@@ -486,7 +486,13 @@ Android 16 (6 tests, 0 failures):
   connection, and that allowance is its finding (only the header's
   `connect-src 'none'` stops WebSocket).
 
-#### Open finding for the owner (2026-11-28, revised after review)
+#### Finding, accepted by the owner (2026-11-28)
+
+**Decision:** the owner accepted this gap on 2026-11-28. The canvas may
+ship with it. Revisit if the canvas page ever loads content it did not
+bundle, or renders document text as markup.
+
+The finding as revised after review:
 
 The spike met every isolation requirement except one. Two network
 channels stay open to a page **whose own bundled script has been taken
@@ -633,16 +639,15 @@ outside this change.
 
 ## Open Questions
 
-O1 and O3 are answered. O2 still uses the recommended default.
+All three were answered by the owner on 2026-11-28.
 
-- **O1. Canvas engine.** Answered 2026-11-28: React Flow now, behind the
-  engine adapter; tldraw as a later second adapter if the owner obtains a
-  Hobby licence. See D14.
-- **O2. Flutter version.** Stay on 3.44 with `a2ui_flutter` 0.4.0
-  (recommended to start: no fork-wide upgrade), or move the fork to a
-  current Flutter for 0.5.x.
-- **O3. First loop.** Answered 2026-11-28: all five milestones in one
-  run, for examination as a whole. See goal.md.
+- **O1. Canvas engine.** React Flow, behind the engine adapter. tldraw
+  stays a possible second adapter, waiting on a Hobby licence. See D14.
+- **O2. Flutter version.** Stay on 3.44 with `a2ui_flutter` 0.4.0 and
+  `a2ui_core` 0.8.0 pinned exactly. Moving to the current renderer means
+  moving the fork to Flutter 3.47 or later, which is a separate change.
+- **O3. First loop.** Everything except MCP Apps, in one run. See
+  goal.md.
 
 Deferrable, with a default already chosen:
 
