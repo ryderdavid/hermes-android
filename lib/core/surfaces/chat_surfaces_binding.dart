@@ -441,6 +441,12 @@ class ChatSurfacesBinding extends ChangeNotifier {
   final Map<String, DateTime?> _listedCanvases = {};
   // canvas: end
 
+  /// How tall each card was when it was last drawn in full. A card that is
+  /// being read again (it was scrolled away and its payload let go, or the
+  /// history was re-read) keeps that height meanwhile, so the transcript
+  /// around it does not move.
+  final Map<String, double> _cardHeights = {};
+
   /// The card for a [ChatSurfaceItem], or `null` for any other item.
   Widget? buildItem(BuildContext context, Object? item) {
     if (item is! ChatSurfaceItem) return null;
@@ -982,54 +988,75 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
       listenable: binding.store,
       builder: (context, _) {
         final entry = binding.store.entry(widget.item.surfaceId);
+        final surfaceId = widget.item.surfaceId;
         // Until the saved local state has been read, drawing would start
         // the surface from the gateway's values and overwrite the owner's.
         if (entry == null || !binding.localStateReady) {
-          return SurfaceCard(
-            surfaceId: widget.item.surfaceId,
-            title: entry?.title ?? row?.title ?? '',
-            fallbackText: entry?.fallbackText ?? row?.fallbackText ?? '',
-            status: entry?.status ?? row?.status ?? SurfaceStatus.unknown,
-            registry: binding.registry,
-            loading: true,
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: binding._cardHeights[surfaceId] ?? 0,
+            ),
+            child: SurfaceCard(
+              surfaceId: surfaceId,
+              title: entry?.title ?? row?.title ?? '',
+              fallbackText: entry?.fallbackText ?? row?.fallbackText ?? '',
+              status: entry?.status ?? row?.status ?? SurfaceStatus.unknown,
+              registry: binding.registry,
+              loading: true,
+            ),
           );
+        }
+        final drawn = entry.envelope?.hasPayload ?? false;
+        if (drawn) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            final height = context.size?.height;
+            if (height != null && height > 0) {
+              binding._cardHeights[surfaceId] = height;
+            }
+          });
         }
         final action = binding.actionState(entry.surfaceId);
         final outcome = action?.outcome;
         final l10n = context.l10n;
-        return SurfaceCard.entry(
-          entry: entry,
-          registry: binding.registry,
-          localState: binding.localState,
-          onAction: (name, actionContext) => unawaited(
-            binding.sendAction(entry.surfaceId, name, actionContext),
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: drawn ? 0 : binding._cardHeights[surfaceId] ?? 0,
           ),
-          onOpenLink: binding.openLink,
-          fileRefBuilder: binding.fileRefBuilder,
-          trustedImageOrigins: binding.trustedImageOrigins,
-          busy: action?.busy ?? false,
-          awaitingReply: action?.awaitingReply ?? false,
-          notice: switch (outcome) {
-            null => null,
-            SurfaceActionOutcome.sent => switch (action?.chosen) {
-              final String chosen => l10n.surface_action_chose(chosen),
-              null => l10n.surface_action_sent,
+          child: SurfaceCard.entry(
+            entry: entry,
+            registry: binding.registry,
+            localState: binding.localState,
+            onAction: (name, actionContext) => unawaited(
+              binding.sendAction(entry.surfaceId, name, actionContext),
+            ),
+            onOpenLink: binding.openLink,
+            fileRefBuilder: binding.fileRefBuilder,
+            trustedImageOrigins: binding.trustedImageOrigins,
+            busy: action?.busy ?? false,
+            awaitingReply: action?.awaitingReply ?? false,
+            notice: switch (outcome) {
+              null => null,
+              SurfaceActionOutcome.sent => switch (action?.chosen) {
+                final String chosen => l10n.surface_action_chose(chosen),
+                null => l10n.surface_action_sent,
+              },
+              SurfaceActionOutcome.stale => l10n.surface_action_stale,
+              SurfaceActionOutcome.closed => l10n.surface_action_closed,
+              SurfaceActionOutcome.busy => l10n.surface_action_busy,
+              SurfaceActionOutcome.failed => l10n.surface_action_failed,
             },
-            SurfaceActionOutcome.stale => l10n.surface_action_stale,
-            SurfaceActionOutcome.closed => l10n.surface_action_closed,
-            SurfaceActionOutcome.busy => l10n.surface_action_busy,
-            SurfaceActionOutcome.failed => l10n.surface_action_failed,
-          },
-          noticeIsError:
-              outcome == SurfaceActionOutcome.busy ||
-              outcome == SurfaceActionOutcome.failed,
-          onExpand: binding.workspace == null
-              ? null
-              : () => binding.openWorkspace(entry.surfaceId),
-          onRenderFailure: (reason) => binding.store.log(
-            'render_failed',
-            surfaceId: entry.surfaceId,
-            reason: reason,
+            noticeIsError:
+                outcome == SurfaceActionOutcome.busy ||
+                outcome == SurfaceActionOutcome.failed,
+            onExpand: binding.workspace == null
+                ? null
+                : () => binding.openWorkspace(entry.surfaceId),
+            onRenderFailure: (reason) => binding.store.log(
+              'render_failed',
+              surfaceId: entry.surfaceId,
+              reason: reason,
+            ),
           ),
         );
       },

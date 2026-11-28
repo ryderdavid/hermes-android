@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart'
+    show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/hermes_components.dart';
@@ -539,6 +541,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final _scrollCoordinator = ChatScrollCoordinator();
   final _endAffordanceController = ChatEndAffordanceController();
   bool _streamFollowScheduled = false;
+
+  /// The transcript was at its end the last time its position moved, so it
+  /// is kept there when the keyboard opens, the history is read again or a
+  /// card is laid out. Scrolling away by hand clears it; content that grows
+  /// below the viewport does not.
+  bool _stickToEnd = true;
+  double? _lastViewportDimension;
+
+  /// The identity of each drawn transcript item, by list index, for
+  /// [_holdScrollAnchor].
+  List<String?> _displayItemIds = const [];
+  int _displayIndexOffset = 0;
   bool _initialEndFrameScheduled = false;
   double? _initialEndLastExtent;
   int _initialEndStableFrames = 0;
@@ -818,6 +832,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     setState(() {});
     // A card that was just placed is read and laid out after this.
     _followSurfaceContent();
+    // A card at the end of the transcript that was just read grows over
+    // the next frames: a transcript that is at its end stays there.
+    if (_stickToEnd &&
+        _surfaces.active &&
+        _scrollCoordinator.initialEndAlignmentConsumed) {
+      _startEndAlignment();
+    }
   }
 
   /// The session was resumed while a turn is running in it. When that turn
@@ -1642,7 +1663,130 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    _syncEndAffordance(_scrollController.position);
+    final position = _scrollController.position;
+    _stickToEnd =
+        position.maxScrollExtent - position.pixels <=
+        _endAffordanceController.endTolerance;
+    _syncEndAffordance(position);
+  }
+
+  /// The viewport or its content changed size. A viewport that got shorter
+  /// or taller (the keyboard, a composer that grew) keeps showing the end
+  /// of the transcript when it was at its end.
+  bool _handleScrollMetricsNotification(
+    ScrollMetricsNotification notification,
+  ) {
+    // A table or diagram inside a card scrolls too; it is not the transcript.
+    if (notification.depth != 0) return false;
+    final dimension = notification.metrics.viewportDimension;
+    final previous = _lastViewportDimension;
+    _lastViewportDimension = dimension;
+    final resized = previous != null && (dimension - previous).abs() > 0.5;
+    if (resized && _stickToEnd) {
+      _startEndAlignment();
+      return false;
+    }
+    _syncEndAffordance(notification.metrics, clearUnreadAtEnd: false);
+    return false;
+  }
+
+  RenderSliverMultiBoxAdaptor? _transcriptSliver() {
+    if (!_scrollController.hasClients) return null;
+    final root = _scrollController.position.context.notificationContext
+        ?.findRenderObject();
+    RenderSliverMultiBoxAdaptor? found;
+    void visit(RenderObject object) {
+      if (found != null) return;
+      if (object is RenderSliverMultiBoxAdaptor) {
+        found = object;
+        return;
+      }
+      object.visitChildren(visit);
+    }
+
+    root?.visitChildren(visit);
+    return found;
+  }
+
+  ({RenderBox child, int index})? _transcriptChildWhere(
+    bool Function(int index, double offset, double extent) test,
+  ) {
+    final sliver = _transcriptSliver();
+    if (sliver == null) return null;
+    var child = sliver.firstChild;
+    while (child != null) {
+      final data = child.parentData;
+      if (data is SliverMultiBoxAdaptorParentData) {
+        final index = data.index;
+        final offset = data.layoutOffset;
+        if (index != null &&
+            offset != null &&
+            child.hasSize &&
+            test(index, offset, child.size.height)) {
+          return (child: child, index: index);
+        }
+      }
+      child = sliver.childAfter(child);
+    }
+    return null;
+  }
+
+  /// Call just before the transcript's rows are replaced. When the owner
+  /// has scrolled up, the first item in view is found again after the next
+  /// layout and put back exactly where it was, whatever was added, removed
+  /// or resized above it. At its end the transcript is not held: it stays
+  /// at its end instead.
+  void _holdScrollAnchor() {
+    if (_stickToEnd || !_scrollController.hasClients) return;
+    final pixels = _scrollController.position.pixels;
+    String? anchorId;
+    double? anchorOffset;
+    _transcriptChildWhere((index, offset, extent) {
+      if (offset + extent <= pixels) return false;
+      final at = index - _displayIndexOffset;
+      final id = at >= 0 && at < _displayItemIds.length
+          ? _displayItemIds[at]
+          : null;
+      if (id == null) return false;
+      anchorId = id;
+      anchorOffset = offset - pixels;
+      return true;
+    });
+    final id = anchorId;
+    final held = anchorOffset;
+    if (id == null || held == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _stickToEnd || !_scrollController.hasClients) return;
+      final at = _displayItemIds.indexOf(id);
+      if (at < 0) return;
+      final wanted = at + _displayIndexOffset;
+      double? now;
+      _transcriptChildWhere((index, offset, extent) {
+        if (index != wanted) return false;
+        now = offset;
+        return true;
+      });
+      final offset = now;
+      if (offset == null) return;
+      final position = _scrollController.position;
+      final target = (offset - held).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if ((target - position.pixels).abs() > 0.5) {
+        _scrollController.jumpTo(target);
+      }
+    });
+  }
+
+  static String? _displayItemId(Object? item) {
+    if (item is ChatTurnFold) return 'turn-fold:${item.id}';
+    if (item is ChatActivityStep) return 'activity:${item.id}';
+    if (item is ChatActivityGroupItem) return 'activity:${item.id}';
+    if (item is ChatSurfaceItem) return 'surface:${item.id}';
+    if (item is GatewayNotice) return 'notice:${item.identity}';
+    final id = chatBubbleMessage(item)?['id'];
+    return id == null ? null : 'message:$id';
   }
 
   bool _isNearEnd([ScrollMetrics? metrics]) {
@@ -1673,6 +1817,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   bool _handleScrollNotification(ScrollNotification notification) {
+    // A table or diagram inside a card scrolls too; it is not the transcript.
+    if (notification.depth != 0) return false;
     final isDirectUserScroll =
         (notification is ScrollUpdateNotification &&
             notification.dragDetails != null) ||
@@ -1741,9 +1887,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _scheduleInitialEndAlignment() {
     if (_scrollCoordinator.consumeInitialEndAlignment() == null) {
-      _scheduleScrollTarget(null);
+      // Not the opening: the rows were read again. At its end the
+      // transcript stays at its end; anywhere else it is left alone.
+      if (_stickToEnd) {
+        _startEndAlignment();
+      } else {
+        _scheduleScrollTarget(null);
+      }
       return;
     }
+    _stickToEnd = true;
     _initialEndFramesRemaining = _initialEndFrameBudget;
     _initialEndStableFrames = 0;
     _initialEndLastExtent = null;
@@ -1789,6 +1942,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initialEndFrameScheduled = false;
       if (!mounted || _initialEndFramesRemaining <= 0) return;
+      if (!_stickToEnd) {
+        // The owner scrolled away while the layout was settling.
+        _initialEndFramesRemaining = 0;
+        return;
+      }
       _initialEndFramesRemaining -= 1;
 
       if (!_scrollController.hasClients) {
@@ -1849,6 +2007,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final completedPendingReattach =
           _pendingReattachResync &&
           _hasTerminalAssistantAfterWatermark(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = messages;
         // Server history is now authoritative; a submit catch that starts
@@ -1991,6 +2150,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
       _acceptRecentMessages(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = _historyWindow.rows;
         _historyGeneration += 1;
@@ -2187,6 +2347,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
       final completed = _hasTerminalAssistantAfterWatermark(messages);
       _acceptRecentMessages(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = _historyWindow.rows;
         _historyGeneration += 1;
@@ -2236,6 +2397,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final messages = await _getRecentMessages(widget.session.id);
       if (!mounted || _appInBackground) return;
       _acceptRecentMessages(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = _historyWindow.rows;
         _legacyHistoryResyncPending = false;
@@ -5752,11 +5914,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
     }
 
+    _displayIndexOffset = _historyWindow.hasOlder ? 1 : 0;
+    _displayItemIds = [
+      for (final item in displayMessages) _displayItemId(item),
+    ];
+
     final list = NotificationListener<ScrollMetricsNotification>(
-      onNotification: (notification) {
-        _syncEndAffordance(notification.metrics, clearUnreadAtEnd: false);
-        return false;
-      },
+      onNotification: _handleScrollMetricsNotification,
       child: NotificationListener<ScrollNotification>(
         onNotification: _handleScrollNotification,
         child: ListView.builder(
@@ -5882,7 +6046,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ),
       ),
     );
-    if (!_loading && _error == null) return list;
+    // Always the same shape: a list that moved in the tree when a re-read
+    // started would be built anew, at the top of the transcript.
     return Column(
       children: [
         if (_loading) const LinearProgressIndicator(),
@@ -5896,7 +6061,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ),
             ],
           ),
-        Expanded(child: list),
+        Expanded(key: const ValueKey<String>('chat-transcript'), child: list),
       ],
     );
   }
