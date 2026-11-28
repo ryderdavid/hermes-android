@@ -260,6 +260,19 @@ class _SurfaceCardState extends State<SurfaceCard> {
     );
   }
 
+  /// With reduced motion, the surface's controls give no ink ripple: a
+  /// press changes state at once.
+  static Widget? _stillIfAsked(BuildContext context, Widget? body) {
+    if (body == null ||
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      return body;
+    }
+    return Theme(
+      data: Theme.of(context).copyWith(splashFactory: NoSplash.splashFactory),
+      child: body,
+    );
+  }
+
   Widget? _buildBody(BuildContext context) {
     final envelope = widget.envelope!;
     final renderer = _renderer!;
@@ -465,7 +478,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
                               DefaultTextStyle.merge(
                                 style: frameText,
                                 child:
-                                    body ??
+                                    _stillIfAsked(context, body) ??
                                     _FallbackBody(
                                       text: widget.fallbackText,
                                       struck:

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/cron_screen.dart';
@@ -17,6 +18,9 @@ import 'package:hermes_android/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/composer_harness.dart';
+import 'support/a2ui_harness.dart';
+import 'support/a2ui_payloads.dart';
+import 'support/catalog_payloads.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/fixture_gateway.dart';
 
@@ -255,6 +259,52 @@ void main() {
       await _expectGuidelines(tester);
       handle.dispose();
     });
+  }
+
+  // UI surfaces, drawn by the real renderer: a metrics card, a form, a chart
+  // and an option comparison. Tap targets of 48dp, labelled targets and
+  // text contrast, in every scheme.
+  final surfaces = <String, SurfaceEnvelope Function()>{
+    'metrics card': () => a2uiEnvelope(a2uiMetricsCard(), title: 'Homelab'),
+    'form': () => a2uiEnvelope(
+      a2uiForm(name: 'Nightly'),
+      title: 'Nightly vault backup',
+      actions: const ['not_now', 'submit_backup'],
+      status: SurfaceStatus.waiting,
+    ),
+    'form held back by a check': () => a2uiEnvelope(
+      a2uiForm(),
+      title: 'Nightly vault backup',
+      actions: const ['not_now', 'submit_backup'],
+      status: SurfaceStatus.waiting,
+    ),
+    'chart': lineChartSurface,
+    'pie chart': pieChartSurface,
+    'option comparison': optionCompareSurface,
+    'decision card': decisionCardSurface,
+    'data': tableSurface,
+    'content and toggle': contentSurface,
+  };
+  for (final MapEntry(key: name, value: theme) in _schemes.entries) {
+    for (final MapEntry(key: surfaceName, value: build) in surfaces.entries) {
+      testWidgets('surface: $surfaceName meets Android guidelines ($name)', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await _pump(
+          tester,
+          theme,
+          Scaffold(
+            body: ListView(
+              children: [a2uiSurfaceCard(build(), probe: A2uiProbe())],
+            ),
+          ),
+        );
+        expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+        await _expectGuidelines(tester);
+        handle.dispose();
+      });
+    }
   }
 
   testWidgets('composer actions have TalkBack labels', (tester) async {

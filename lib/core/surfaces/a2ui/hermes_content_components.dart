@@ -208,7 +208,7 @@ Widget buildHermesToggle(
           // Only while the card can send: the switch itself always works.
           if (action != null && (scope?.actionsEnabled ?? true)) action();
         };
-  return SwitchListTile(
+  final tile = SwitchListTile(
     key: const Key('surface-toggle'),
     contentPadding: EdgeInsets.zero,
     value: value,
@@ -225,9 +225,11 @@ Widget buildHermesToggle(
               buildChild,
             ),
           ),
-    // A switch that does not slide when the system asks for reduced motion.
     splashRadius: still ? 0 : null,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     activeThumbColor: theme.colorScheme.onPrimary,
   );
+  // Reduced motion: a switch built anew for each value starts at that
+  // value, so its thumb does not slide.
+  return still ? KeyedSubtree(key: ValueKey<bool>(value), child: tile) : tile;
 }
