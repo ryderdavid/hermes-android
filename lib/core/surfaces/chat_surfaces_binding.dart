@@ -587,6 +587,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
         state._awaitingSince = DateTime.now();
       } else {
         _followUp.notSent();
+        // A waiting form was answered: the turn that asked goes on. After a
+        // restart of the app no submit of this chat's is listening for it.
+        if (result.isAnswer) attachRunningTurn();
       }
       _settle(state, SurfaceActionOutcome.sent);
       final current = result.revision;
@@ -692,6 +695,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
     final change = _followUp.apply(type, data, messages);
     if (change == SurfaceFollowUpChange.finished) {
       _replySettled();
+      _notify();
       return change;
     }
     if (failed) {
@@ -712,6 +716,29 @@ class ChatSurfacesBinding extends ChangeNotifier {
       return SurfaceFollowUpChange.refresh;
     }
     return change;
+  }
+
+  // ── A turn found running ──────────────────────────────────────────────
+
+  /// The session has a turn in flight that this chat did not submit in this
+  /// process: the gateway said so when the session was resumed, or a waiting
+  /// form was just answered. Its text is shown as it streams, like the reply
+  /// to a follow-up action. [partialText] is what it has written so far.
+  void attachRunningTurn({String partialText = ''}) {
+    if (!active || _disposed || _followUp.expected) return;
+    _followUp.attach(partialText: partialText);
+    _notify();
+  }
+
+  /// A turn found running is being followed: the chat offers Stop.
+  bool get attachedTurnRunning => _followUp.attached;
+
+  /// Stops following the running turn: it was stopped, or it ended.
+  void detachRunningTurn(List<Map<String, dynamic>> messages) {
+    if (!_followUp.attached) return;
+    _followUp.finishNow(messages);
+    _replySettled();
+    _notify();
   }
 
   /// Events that announce a coordinator turn for a thread.

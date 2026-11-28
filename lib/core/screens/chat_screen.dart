@@ -642,6 +642,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _desktopGateway!.setAsyncEventListener(_handleDesktopAsyncEvent);
         _desktopGateway!.setConnectionListener(_onDesktopConnectionChanged);
         _desktopGateway!.setSessionBoundListener(_onDesktopSessionBound);
+        _desktopGateway!.setRunningTurnListener(_onDesktopRunningTurn);
       } on ArgumentError {
         // The regular mobile chat remains usable; selection surfaces the
         // actionable configuration error when Desktop attachments are needed.
@@ -812,6 +813,48 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _onThreadsChanged() {
     if (mounted) setState(() {});
+  }
+
+  /// The session was resumed while a turn is running in it. When that turn
+  /// is not one this screen submitted (the app was restarted while a form
+  /// waited, say), its reply is followed live and Stop is offered.
+  void _onDesktopRunningTurn(String localSessionId, String partialText) {
+    if (!mounted || localSessionId != widget.session.id || _ownTurnRunning) {
+      return;
+    }
+    _surfaces.attachRunningTurn(partialText: partialText);
+  }
+
+  /// A turn this screen did not submit is being followed.
+  bool get _attachedTurnRunning =>
+      _surfaces.attachedTurnRunning && !_ownTurnRunning;
+
+  /// Stop, for a turn found running: it is interrupted on the gateway.
+  Future<void> _stopAttachedTurn() async {
+    var interrupted = false;
+    try {
+      interrupted =
+          await _desktopGateway?.interruptPrompt(
+            sessionId: widget.session.id,
+          ) ??
+          false;
+    } catch (_) {
+      interrupted = false;
+    }
+    if (!mounted) return;
+    setState(() => _surfaces.detachRunningTurn(_messages));
+    _scheduleThreadHistoryRefresh();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          interrupted
+              ? context.l10n.response_stopped
+              : context
+                    .l10n
+                    .response_closed_locally_no_active_gateway_turn_was_found,
+        ),
+      ),
+    );
   }
 
   // canvas: begin
@@ -1028,6 +1071,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _workspace.dispose();
     _desktopGateway?.setAsyncEventListener(null);
     _desktopGateway?.setSessionBoundListener(null);
+    _desktopGateway?.setRunningTurnListener(null);
     _desktopGateway?.close();
     final registration = _turnApplicationAsyncEventRegistration;
     if (registration != null) {
@@ -4910,7 +4954,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _stopResponse() async {
-    if (!_streaming) return;
+    if (!_streaming) {
+      if (_attachedTurnRunning) await _stopAttachedTurn();
+      return;
+    }
 
     final transport = _activeResponseTransport;
     final activeClientTurnId = _activeClientTurnId;
@@ -5533,7 +5580,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       voiceComposer: _voiceComposer,
       onStartVoice: controlsBlocked ? null : _startVoiceInput,
       onAttach: controlsBlocked ? null : _showAttachmentPicker,
-      streaming: _streaming,
+      streaming: _streaming || _attachedTurnRunning,
       onSend: sendBlocked ? null : _sendMessage,
       onStop: _stopResponse,
     );

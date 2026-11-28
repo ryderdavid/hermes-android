@@ -34,6 +34,9 @@ class FakeThreadGateway {
   /// The `info` object returned by session.resume and session.create.
   Map<String, dynamic>? sessionInfo;
 
+  /// More fields for the session.resume result (`running`, `inflight`, …).
+  Map<String, dynamic> resumeExtras = {};
+
   int connectionCount = 0;
   int _runtimeCounter = 0;
   String? lastRuntimeSessionId;
@@ -127,6 +130,7 @@ class FakeThreadGateway {
           reply = rpcResult({
             'session_id': lastRuntimeSessionId,
             'info': ?sessionInfo,
+            ...resumeExtras,
           });
         }
       } else if (method == 'session.create') {

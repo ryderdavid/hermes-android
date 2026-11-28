@@ -16,6 +16,8 @@ import 'ws_client.dart';
 typedef DesktopAsyncEventCallback =
     void Function(String mobileSessionId, StreamEvent event);
 typedef DesktopAsyncEventSessionPredicate = bool Function(String sessionId);
+typedef DesktopRunningTurnCallback =
+    void Function(String mobileSessionId, String partialText);
 typedef DesktopConnectionCallback =
     void Function(DesktopConnectionState connectionState);
 
@@ -72,6 +74,7 @@ class DesktopGatewayClient {
   DesktopAsyncEventSessionPredicate? _asyncEventAcceptsSession;
   DesktopConnectionCallback? _connectionListener;
   GatewayTurnSessionBoundCallback? _sessionBoundListener;
+  DesktopRunningTurnCallback? _runningTurnListener;
   GatewayTurnCoordinatorRegistry? _turnCoordinatorRegistry;
   ProjectsGatewayClient? _projects;
   final CapabilityRegistry _capabilities = CapabilityRegistry();
@@ -487,6 +490,17 @@ class DesktopGatewayClient {
       'canceled',
     };
     if (resumed != null &&
+        resumed.running == true &&
+        error.isEmpty &&
+        !terminalFailures.contains(status)) {
+      // The session is mid-turn: a turn this process may not have started
+      // (the app was restarted, or another client submitted it).
+      _runningTurnListener?.call(
+        mobileSessionId,
+        inflight?['assistant']?.toString() ?? '',
+      );
+    }
+    if (resumed != null &&
         (error.isNotEmpty || terminalFailures.contains(status))) {
       if (binding.resumeStateDelivered) return;
       binding.resumeStateDelivered = true;
@@ -640,6 +654,12 @@ class DesktopGatewayClient {
 
   void setConnectionListener(DesktopConnectionCallback? listener) {
     _connectionListener = listener;
+  }
+
+  /// Told each time a session is resumed while a turn is running in it, with
+  /// the text that turn has written so far.
+  void setRunningTurnListener(DesktopRunningTurnCallback? listener) {
+    _runningTurnListener = listener;
   }
 
   /// Observes each authoritative legacy session binding.
@@ -1482,6 +1502,7 @@ class DesktopGatewayClient {
     _asyncEventListener = null;
     _asyncEventAcceptsSession = null;
     _connectionListener = null;
+    _runningTurnListener = null;
     _projects = null;
     _ws?.close();
     _ws = null;

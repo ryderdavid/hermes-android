@@ -97,6 +97,9 @@ class SurfaceFollowUpReply {
   /// Inside a turn that is not the reply, until its terminal event.
   bool _foreign = false;
 
+  /// The turn being shown was found already running (see [attach]).
+  bool _attached = false;
+
   /// A thread reported: the next gateway-started turn is the coordinator's.
   bool _skipNext = false;
 
@@ -121,6 +124,24 @@ class SurfaceFollowUpReply {
 
   /// The reply has begun and is being shown.
   bool get streaming => _reply != null || _adopted;
+
+  /// A turn this chat did not submit in this process is running on the
+  /// gateway and its text is taken as it comes: the session was resumed
+  /// mid-turn (the app was restarted while a form waited), or a waiting form
+  /// was answered and the turn that asked goes on. The turn began before
+  /// this chat was listening, so no `message.start` is waited for, and it is
+  /// the user's own turn, so no hidden boundary is put in front of it.
+  /// [partialText] is what the gateway says the turn has written so far.
+  void attach({String partialText = ''}) {
+    reset();
+    _expectedAt = _now();
+    _attached = true;
+    _adopted = true;
+    _earlyText.write(partialText);
+  }
+
+  /// A turn found running is being followed (see [attach]).
+  bool get attached => _attached && _expectedAt != null;
 
   /// An action is being sent. Until [expect] or [notSent], the start of a
   /// turn is remembered: it may be the reply's, ahead of the call's result.
@@ -176,6 +197,7 @@ class SurfaceFollowUpReply {
     _earlyStart = null;
     _earlyText.clear();
     _adopted = false;
+    _attached = false;
   }
 
   /// A thread of this chat completed or sent a message: the gateway starts a
@@ -210,6 +232,7 @@ class SurfaceFollowUpReply {
 
   /// Whether the turn `message.start` announces is the reply.
   bool _claims(Map<String, dynamic> data) {
+    if (_attached) return true;
     final turnId = _text(data['turn_id']);
     final origin = _originOf(data);
     final expectedTurn = _turnId;
@@ -235,7 +258,7 @@ class SurfaceFollowUpReply {
   /// Whether a completed turn was not a hidden follow-up turn after all.
   /// Only asked of a gateway that does not mark turns.
   bool _disproved(Map<String, dynamic> data) {
-    if (_marked) return false;
+    if (_marked || _attached) return false;
     final receipt = data['persisted_turn'];
     if (receipt is! Map) return false;
     // A hidden row is not a rendered user row: a follow-up turn lists none.
@@ -264,6 +287,11 @@ class SurfaceFollowUpReply {
       '_gateway_pending_response': true,
       '_surface_follow_up': true,
     };
+    if (_attached) {
+      // The turn's own user message is already in the transcript.
+      messages.add(reply);
+      return _reply = reply;
+    }
     messages
       ..add(marker)
       ..add(reply);
