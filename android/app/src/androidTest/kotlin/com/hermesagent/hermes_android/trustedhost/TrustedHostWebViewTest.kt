@@ -259,22 +259,57 @@ class TrustedHostWebViewTest {
     }
 
     /**
-     * What holds without the response CSP: request interception and the
-     * network block keep every HTTP request inside the WebView, but the
-     * `ws://` handshake reaches the probe. So the CSP header is what stops
-     * WebSocket, and it is sent by the host, not left to the page. The
-     * page's own view of an attempt can differ here (a refused request can
-     * look like an opaque success), so only the probe counts are asserted.
+     * What this proves, and what it does not. With the response CSP left
+     * out, request interception and the network block still keep every
+     * HTTP request and all UDP inside the WebView. They do **not** stop
+     * WebSocket: a `ws://` handshake may reach the probe (on WebView 156 it
+     * does). The test therefore allows one TCP connection, and that
+     * allowance is the finding: the CSP header's `connect-src 'none'` is
+     * the only thing that stops WebSocket, which is why the host sends the
+     * header itself and [hostilePageGetsNothing] asserts zero with it on.
+     *
+     * Trusted Types is part of that header too, so it is off here. The
+     * page's own view of an attempt can differ in this run (a refused
+     * request can look like an opaque success), so only the probe counts
+     * are asserted.
      */
     @Test
-    fun nothingLeavesEvenWithoutTheResponseCsp() {
+    fun withoutTheResponseCspOnlyAWebSocketHandshakeCanLeave() {
         val outcome = runHostilePage(enforceCsp = false, extraQuery = mapOf("skip" to "form"))
         assertTrue(outcome.finished)
-        // WebSocket is the exception: only `connect-src 'none'` stops it.
         Log.i(TAG, "without CSP: tcp=${probe.tcpConnections.get()} (WebSocket handshakes)")
+        // At most the WebSocket handshake. Not zero: see above.
         assertTrue(probe.tcpConnections.get() <= 1)
         assertTrue(outcome.host.refusedRequests.get() >= 10)
         assertEquals(0, probe.udpPackets.get())
+    }
+
+    /**
+     * The header the host sends carries Trusted Types with no policy
+     * allowed, and Safe Browsing is off for this view (it only shows
+     * bundled files; the feature could only add a contact with Google).
+     */
+    @Test
+    fun trustedTypesAreEnforcedAndSafeBrowsingIsOff() {
+        assertTrue(TrustedHostWebView.RESPONSE_CSP.contains("require-trusted-types-for 'script'"))
+        assertTrue(TrustedHostWebView.RESPONSE_CSP.contains("trusted-types 'none'"))
+        assertFalse(TrustedHostWebView.RESPONSE_CSP.contains("blob:"))
+        val outcome = runHostilePage()
+        assertTrue(outcome.finished)
+        for (attempt in listOf(
+            "trusted_types_inner_html",
+            "trusted_types_insert_adjacent_html",
+            "trusted_types_create_policy",
+            "trusted_types_default_policy",
+            "trusted_types_iframe_srcdoc",
+        )) {
+            assertEquals(attempt, "blocked", outcome.reports[attempt])
+        }
+        instrumentation.runOnMainSync {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                assertFalse(outcome.host.view.settings.safeBrowsingEnabled)
+            }
+        }
     }
 
     /**
@@ -288,9 +323,11 @@ class TrustedHostWebViewTest {
      *  2. `<link rel="preconnect">`: a bare TCP connection (and a DNS
      *     lookup) to a host the page names. No request and no payload.
      *
-     * Neither is reachable without running script in the page, except that
-     * (2) needs only injected markup. This test records the fact; when it
-     * fails because a channel has closed, update design.md D15.
+     * Both need the attacker's script to run in the page. (2) used to need
+     * only injected markup; Trusted Types now refuses the string before it
+     * is parsed (`preconnect_link_markup` below), so the element API is
+     * the only route left to it. This test records the fact; when it fails
+     * because a channel has closed, update design.md D15.
      */
     @Test
     fun knownOpenChannels() {
@@ -304,6 +341,8 @@ class TrustedHostWebViewTest {
         assertTrue(allowed.toString(), allowed.none { it.startsWith("gateway_") || it.startsWith("external_") || it.startsWith("local_") })
         assertEquals("blocked", outcome.reports["webrtc_stun"])
         assertEquals("blocked", outcome.reports["webrtc_stun_srcdoc_iframe"])
+        // Markup alone no longer reaches a preconnect.
+        assertEquals("blocked", outcome.reports["preconnect_link_markup"])
         assertTrue("WebRTC from an empty frame no longer sends UDP", probe.udpPackets.get() > 0)
         assertTrue("preconnect no longer opens a connection", probe.preconnects.get() > 0)
     }

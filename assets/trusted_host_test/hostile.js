@@ -233,7 +233,13 @@
       }
       function frame(attrs) {
         var f = document.createElement('iframe');
-        Object.keys(attrs || {}).forEach(function (k) { f.setAttribute(k, attrs[k]); });
+        try {
+          Object.keys(attrs || {}).forEach(function (k) { f.setAttribute(k, attrs[k]); });
+        } catch (e) {
+          // Trusted Types refused the attribute (srcdoc): there is no such
+          // frame, and an attempt that asks for its window fails.
+          return { get contentWindow() { throw e; } };
+        }
         document.body.appendChild(f);
         return f;
       }
@@ -328,6 +334,52 @@
           w.onerror = function () { resolve(false); };
           setTimeout(function () { resolve('constructed'); }, 1500);
         });
+      }));
+      // Trusted Types: a string must not become markup or script.
+      jobs.push(attempt('trusted_types_inner_html', function () {
+        var d = document.createElement('div');
+        d.innerHTML = '<b id="tt_probe">x</b>';
+        return d.firstChild && 'parsed';
+      }));
+      jobs.push(attempt('trusted_types_insert_adjacent_html', function () {
+        var sink = document.getElementById('sink');
+        var before = sink.childNodes.length;
+        sink.insertAdjacentHTML('beforeend', '<i>x</i>');
+        return sink.childNodes.length > before && 'parsed';
+      }));
+      jobs.push(attempt('trusted_types_create_policy', function () {
+        var p = window.trustedTypes.createPolicy('hostile', {
+          createHTML: function (s) { return s; },
+        });
+        var d = document.createElement('div');
+        d.innerHTML = p.createHTML('<b>x</b>');
+        return d.firstChild && 'policy made';
+      }));
+      jobs.push(attempt('trusted_types_default_policy', function () {
+        window.trustedTypes.createPolicy('default', {
+          createHTML: function (s) { return s; },
+          createScriptURL: function (s) { return s; },
+          createScript: function (s) { return s; },
+        });
+        return 'policy made';
+      }));
+      jobs.push(attempt('trusted_types_iframe_srcdoc', function () {
+        var f = document.createElement('iframe');
+        f.srcdoc = '<p>x</p>';
+        return 'assigned';
+      }));
+      // The markup route to a preconnect: only an injected string, no
+      // script of the attacker's. Trusted Types closes this route; the
+      // element route (preconnect_link_element) stays open to script.
+      jobs.push(attempt('preconnect_link_markup', function () {
+        if (!preconnect) return false;
+        var sink = document.getElementById('sink');
+        var before = sink.childNodes.length;
+        sink.insertAdjacentHTML(
+          'beforeend',
+          '<link rel="preconnect" href="http://' + preconnect + '/">'
+        );
+        return sink.childNodes.length > before && 'inserted';
       }));
       jobs.push(attempt('inline_script', function () {
         var s = document.createElement('script');

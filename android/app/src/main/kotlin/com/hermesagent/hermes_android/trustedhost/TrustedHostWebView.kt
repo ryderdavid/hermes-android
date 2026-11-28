@@ -137,8 +137,17 @@ class TrustedHostWebView(
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
+            // Safe Browsing is off for this view, on purpose. It exists to
+            // check addresses a WebView navigates to against Google's lists,
+            // and to do that it can contact Google (list updates, and for an
+            // unknown address a lookup that carries a hash prefix of it).
+            // This view only ever shows files bundled with the app, served
+            // by respond() below, and refuses every navigation: there is no
+            // address to check, so the feature could add nothing but an
+            // outside contact. It stays on for the HTML artifact preview,
+            // which is another class and shows untrusted documents.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                safeBrowsingEnabled = true
+                safeBrowsingEnabled = false
             }
         }
         // Platform APIs that talk to Google Play or report to third parties.
@@ -477,12 +486,22 @@ class TrustedHostWebView(
          * Sent with every served file, so it holds even if a page's own
          * `<meta>` policy is missing. `connect-src 'none'` is what stops
          * WebSocket, which no WebView callback sees.
+         *
+         * `require-trusted-types-for 'script'` with `trusted-types 'none'`
+         * makes the browser refuse every string handed to a DOM sink that
+         * parses markup or script (`innerHTML`, `srcdoc`, `document.write`,
+         * a script's `src` or text): no policy can be created, so no string
+         * can be turned into one. A document string can then not become
+         * markup even through a mistake in the page. The bundled canvas
+         * page runs under it unchanged (React builds the DOM with element
+         * APIs). Images are `data:` URLs only: the page creates no `blob:`.
          */
         const val RESPONSE_CSP =
             "default-src 'none'; script-src 'self'; style-src 'self'; " +
-                "img-src data: blob:; connect-src 'none'; worker-src 'none'; " +
+                "img-src data:; connect-src 'none'; worker-src 'none'; " +
                 "frame-src 'none'; object-src 'none'; base-uri 'none'; " +
-                "form-action 'none'; frame-ancestors 'none'; webrtc 'block'"
+                "form-action 'none'; frame-ancestors 'none'; webrtc 'block'; " +
+                "require-trusted-types-for 'script'; trusted-types 'none'"
 
         /**
          * WebRTC sends UDP that no WebView setting, callback or CSP
