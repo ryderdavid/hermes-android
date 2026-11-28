@@ -241,7 +241,8 @@ export function validateInbound(msg: Record<string, unknown>): Validated<Inbound
       if (!mode.ok) return mode;
       const theme = validateTheme(msg.theme);
       if (!theme.ok) return theme;
-      const images = validateImages(msg.images);
+      // The contract's init carries no images (they follow as `image` messages); accept one if sent.
+      const images = validateImages(msg.images === undefined ? {} : msg.images);
       if (!images.ok) return images;
       return pass({
         type: 'init',
