@@ -58,6 +58,14 @@ dependencies:
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
 
+  # A2UI native surface renderer. Alpha packages with weekly breaking
+  # releases: pinned exactly, and used only behind lib/core/surfaces/a2ui/.
+  # 0.5.0 needs Flutter >= 3.47; 0.4.0 is the newest that resolves on 3.44.
+  a2ui_core: 0.8.0
+  a2ui_flutter: 0.4.0
+  # Schema type used by a2ui_core's catalog API (already a transitive pin).
+  json_schema_builder: 0.1.7
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
