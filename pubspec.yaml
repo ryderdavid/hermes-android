@@ -82,3 +82,5 @@ flutter:
         - asset: assets/fonts/Cinzel-Variable.ttf
   assets:
     - assets/
+    # The canvas page, loaded only by TrustedHostView (built in web/canvas).
+    - assets/canvas/
