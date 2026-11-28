@@ -234,15 +234,15 @@ have a bead on the gateway board.
 
 ## 10. Gateway: `ui_ask` and prompt guidance (GW, D5, D9)
 
-- [ ] 10.1 Add `ui_ask`: blocks on the answer, with timeout, turn
+- [x] 10.1 Add `ui_ask`: blocks on the answer, with timeout, turn
   interrupt and session teardown; open asks listed by `ui.surface.list`;
   status transitions to `answered` or `error`. Verify with tests for
   answer, timeout, interrupt, teardown and reconnect listing.
-- [ ] 10.2 Add the system prompt section: when to draw, text-first rule,
+- [x] 10.2 Add the system prompt section: when to draw, text-first rule,
   catalog instructions, Express examples, canvas guidance. Verify with a
   prompt-surface test and that the section is absent for sessions
   without a capable viewer.
-- [ ] 10.3 Complete the catalog JSON for D11 (all components and
+- [x] 10.3 Complete the catalog JSON for D11 (all components and
   functions) as the source of truth. Verify with schema tests and the
   hash manifest.
 

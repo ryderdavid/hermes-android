@@ -110,6 +110,9 @@ the same vocabulary.
 - `delete` on an element also deletes every edge that touches it, and
   clears `parent` on its children.
 - `connect` is shorthand for creating an `edge`.
+- `{"op": "set_engine_data", "engine_data": {...}}` replaces `engine_data`
+  (or removes it with `null`). It is the only way to write it, raises the
+  revision, and counts toward the document byte limit.
 - A batch is atomic. If any operation is invalid the whole batch is
   refused and the document is unchanged.
 
