@@ -15,6 +15,7 @@ import {
   labelOf,
   positioned,
 } from '../model/geometry';
+import { own } from '../model/safe';
 import type { CanvasDocument, CanvasElement, Facts, Theme } from '../model/types';
 import { type ResolvedColors, resolveColors } from '../ui/theme';
 
@@ -280,7 +281,11 @@ function drawEdge(
   }
 }
 
-const KIND_ORDER: Record<string, number> = { group: 0, image: 1 };
+const KIND_ORDER: ReadonlyMap<string, number> = new Map([
+  ['group', 0],
+  ['image', 1],
+]);
+const orderOf = (kind: string): number => KIND_ORDER.get(kind) ?? 2;
 
 export async function rasterizeDocument(
   doc: CanvasDocument,
@@ -300,7 +305,7 @@ export async function rasterizeDocument(
   const images = new Map<string, HTMLImageElement>();
   for (const el of doc.elements) {
     if (el.kind !== 'image' || typeof el.image_id !== 'string' || images.has(el.image_id)) continue;
-    const url = Object.prototype.hasOwnProperty.call(imageUrls, el.image_id) ? imageUrls[el.image_id] : undefined;
+    const url = own(imageUrls, el.image_id);
     if (!url) continue;
     const img = await loadImage(url);
     if (img) images.set(el.image_id, img);
@@ -316,7 +321,7 @@ export async function rasterizeDocument(
   for (const el of drawn) boxes.set(el.id, boxOf(el));
   const ordered = drawn
     .map((el, i) => ({ el, i }))
-    .sort((a, b) => (KIND_ORDER[a.el.kind] ?? 2) - (KIND_ORDER[b.el.kind] ?? 2) || a.i - b.i);
+    .sort((a, b) => orderOf(a.el.kind) - orderOf(b.el.kind) || a.i - b.i);
   for (const { el } of ordered) {
     if (el.kind === 'group') drawElement(ctx, el, facts, images, colors);
   }

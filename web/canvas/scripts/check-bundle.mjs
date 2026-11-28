@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONTENT_SECURITY_POLICY, isKnownInertUrl } from './bundle-allowlist.mjs';
 
 const out = resolve(dirname(fileURLToPath(import.meta.url)), '../../../assets/canvas');
 const EXPECTED = ['THIRD_PARTY_LICENSES.md', 'canvas.css', 'canvas.js', 'index.html'];
@@ -10,16 +11,6 @@ const files = readdirSync(out).sort();
 const problems = [];
 if (JSON.stringify(files) !== JSON.stringify(EXPECTED)) problems.push(`unexpected files: ${files.join(', ')}`);
 
-// URLs that are text, never a request: React Flow's attribution link (kept
-// on purpose, opened only if the owner taps it and the host allows it),
-// XML namespaces, and URLs inside error messages.
-const KNOWN_INERT = [
-  /^https:\/\/reactflow\.dev/,
-  /^https:\/\/react\.dev\/errors\//,
-  /^http:\/\/www\.w3\.org\//,
-  // React Flow builds its error-help link from a template string.
-  /^https:\/\/\$\{\w+\}flow\.dev\/error/,
-];
 
 let total = 0;
 const found = new Map();
@@ -31,10 +22,10 @@ for (const file of files) {
   for (const match of text.matchAll(/https?:\/\/[^\s"'`)<>\\]+/g)) {
     const url = match[0];
     found.set(url, (found.get(url) ?? new Set()).add(file));
-    if (!KNOWN_INERT.some((p) => p.test(url))) problems.push(`${file}: unexpected URL ${url}`);
+    if (!isKnownInertUrl(url)) problems.push(`${file}: unexpected URL ${url}`);
   }
   if (/\.(js|css)$/.test(file)) {
-    for (const pattern of [/@import\s/, /url\(\s*['"]?(?!data:)[a-z]+:/i, /\bfetch\(/, /XMLHttpRequest/, /new WebSocket/, /sendBeacon/, /importScripts/]) {
+    for (const pattern of [/@import\s/, /url\(\s*['"]?(?!data:)[a-z]+:/i, /\bfetch\(/, /XMLHttpRequest/, /new WebSocket/, /sendBeacon/, /importScripts/, /createObjectURL/, /trustedTypes/]) {
       if (pattern.test(text)) problems.push(`${file}: contains ${pattern}`);
     }
   }
@@ -42,7 +33,7 @@ for (const file of files) {
 
 const html = readFileSync(join(out, 'index.html'), 'utf8');
 const policy = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)?.[1] ?? '';
-const WANT = "default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'";
+const WANT = CONTENT_SECURITY_POLICY;
 if (policy !== WANT) problems.push(`content security policy is "${policy}"`);
 if (/<script(?![^>]*\ssrc=)/.test(html) || /<style/.test(html) || /\sstyle=/.test(html) || /\son[a-z]+=/.test(html)) {
   problems.push('index.html has inline script, style or event handlers');

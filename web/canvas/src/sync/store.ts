@@ -14,6 +14,7 @@
 import type { InboundMessage, OutboundMessage } from '../bridge/messages';
 import { LIMITS } from '../model/limits';
 import { applyOps, applyOpsLenient, type OpError } from '../model/ops';
+import { own } from '../model/safe';
 import {
   type ActionName,
   type AnyOp,
@@ -94,11 +95,12 @@ function describe(error: OpError): string {
   }
 }
 
-const REJECT_TEXT: Record<string, string> = {
-  stale_revision: 'The canvas changed elsewhere. Your last change was not saved.',
-  limit_exceeded: 'The canvas is full. Your last change was not saved.',
-  unknown_surface: 'This canvas is no longer available.',
-};
+/** Keyed by the `reason` of a `reject`, which is any string the app sends. */
+const REJECT_TEXT: ReadonlyMap<string, string> = new Map([
+  ['stale_revision', 'The canvas changed elsewhere. Your last change was not saved.'],
+  ['limit_exceeded', 'The canvas is full. Your last change was not saved.'],
+  ['unknown_surface', 'This canvas is no longer available.'],
+]);
 
 export class CanvasStore {
   private state: CanvasState = {
@@ -193,7 +195,7 @@ export class CanvasStore {
         });
         this.emit({ type: 'document', cause: 'reject', ops: [] });
         this.announceSelection();
-        this.notify(REJECT_TEXT[message.reason] ?? 'Your last change was not saved.');
+        this.notify(REJECT_TEXT.get(message.reason) ?? 'Your last change was not saved.');
         return;
       }
       case 'facts':
@@ -277,11 +279,26 @@ export class CanvasStore {
     return true;
   }
 
+  /**
+   * Saves the engine's private layout block (`null` removes it) as a
+   * `set_engine_data` operation, sent like any other edit. Only the engine
+   * that owns the block calls this; a foreign block is otherwise kept as
+   * it came.
+   */
+  setEngineData(engineData: Record<string, unknown> | null): boolean {
+    return this.edit([{ op: 'set_engine_data', engine_data: engineData }]);
+  }
+
   /** Consecutive updates of one element travel as one update. */
   private enqueue(op: DocOp): void {
     const last = this.queue[this.queue.length - 1];
     if (op.op === 'update' && last && last.op === 'update' && last.id === op.id) {
       this.queue[this.queue.length - 1] = { ...last, patch: { ...last.patch, ...op.patch } };
+      return;
+    }
+    // Each one replaces the block whole, so only the newest need travel.
+    if (op.op === 'set_engine_data' && last && last.op === 'set_engine_data') {
+      this.queue[this.queue.length - 1] = op;
       return;
     }
     this.queue.push(op);
@@ -343,7 +360,7 @@ export class CanvasStore {
     const el = this.state.document.elements.find((e) => e.id === id);
     if (!el) return '';
     if (typeof el.label === 'string' && el.label !== '') return el.label;
-    const title = this.state.facts[id]?.title;
+    const title = own(this.state.facts, id)?.title;
     return typeof title === 'string' ? title : '';
   }
 

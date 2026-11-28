@@ -48,6 +48,8 @@ export interface EngineHost {
   newId(kind: string): string;
   /** A short message for the owner. */
   notice(text: string): void;
+  /** The engine's own view threw while drawing and shows the retry state. */
+  renderError?(): void;
 }
 
 export interface CanvasEngine {

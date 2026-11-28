@@ -8,6 +8,7 @@ export const LIMITS = {
   label_chars: 500,
   data_bytes: 2048,
   message_bytes: 524288,
+  nesting_depth: 16,
 } as const;
 
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;

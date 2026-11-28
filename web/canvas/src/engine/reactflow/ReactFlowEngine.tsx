@@ -21,7 +21,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { type Root, createRoot } from 'react-dom/client';
 import { rasterizeDocument } from '../../export/raster';
 import { boundsOf, centerOf, labelOf } from '../../model/geometry';
+import { own } from '../../model/safe';
 import type { CanvasDocument, Facts, Mode, Theme, Viewport } from '../../model/types';
+import { ErrorBoundary } from '../../ui/ErrorBoundary';
 import type { CanvasEngine, DocumentChange, EngineHost, EngineInput } from '../types';
 import { FloatingEdge } from './FloatingEdge';
 import {
@@ -242,7 +244,7 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
   );
 
   const menuElement = menuFor ? input.document.elements.find((el) => el.id === menuFor) : undefined;
-  const menuName = menuElement ? input.facts[menuElement.id]?.title || labelOf(menuElement) || menuElement.id : '';
+  const menuName = menuElement ? own(input.facts, menuElement.id)?.title || labelOf(menuElement) || menuElement.id : '';
 
   return (
     <div ref={wrapperRef} className={`hc-flow${connecting ? ' is-connecting' : ''}${editable ? '' : ' is-read'}`}>
@@ -356,6 +358,7 @@ export class ReactFlowEngine implements CanvasEngine {
     this.model = new ViewModel(input);
     this.root = createRoot(container);
     this.root.render(
+      <ErrorBoundary onError={() => host.renderError?.()}>
       <ReactFlowProvider>
         <FlowView
           model={this.model}
@@ -371,7 +374,8 @@ export class ReactFlowEngine implements CanvasEngine {
             }
           }}
         />
-      </ReactFlowProvider>,
+      </ReactFlowProvider>
+      </ErrorBoundary>,
     );
   }
 

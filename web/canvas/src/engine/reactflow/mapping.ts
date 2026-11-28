@@ -6,6 +6,7 @@
  */
 import { type Edge, MarkerType, type Node } from '@xyflow/react';
 import { boxOf, labelOf } from '../../model/geometry';
+import { own } from '../../model/safe';
 import {
   type CanvasDocument,
   type CanvasElement,
@@ -36,7 +37,7 @@ export const PLACEHOLDER_TYPE = 'hermes_placeholder';
 export const EDGE_TYPE = 'hermes_edge';
 
 export function nodeTypeFor(kind: string): string {
-  return (isKnownKind(kind) && NODE_TYPE_FOR_KIND[kind]) || PLACEHOLDER_TYPE;
+  return (isKnownKind(kind) && own(NODE_TYPE_FOR_KIND, kind)) || PLACEHOLDER_TYPE;
 }
 
 function layerOf(el: CanvasElement, byId: Map<string, CanvasElement>): number {
@@ -54,9 +55,6 @@ export interface FlowInput {
   selection: readonly string[];
 }
 
-function own<T>(map: Record<string, T>, key: string): T | undefined {
-  return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
-}
 
 /**
  * Builds the React Flow view of a document. `previous` nodes are reused

@@ -51,10 +51,12 @@ describe('the page source', () => {
       'default-src': "'none'",
       'script-src': "'self'",
       'style-src': "'self'",
-      'img-src': 'data: blob:',
+      'img-src': 'data:',
       'connect-src': "'none'",
       'base-uri': "'none'",
       'form-action': "'none'",
+      'require-trusted-types-for': "'script'",
+      'trusted-types': "'none'",
     });
     expect(policy).not.toContain('unsafe');
   });

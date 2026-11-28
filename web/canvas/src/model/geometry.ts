@@ -1,3 +1,4 @@
+import { own } from './safe';
 import type { CanvasDocument, CanvasElement, Fact, Facts } from './types';
 
 export interface Box {
@@ -7,17 +8,18 @@ export interface Box {
   h: number;
 }
 
-export const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
-  node: { w: 160, h: 64 },
-  note: { w: 180, h: 120 },
-  image: { w: 240, h: 180 },
-  group: { w: 360, h: 260 },
-  card: { w: 260, h: 176 },
-};
+/** Keyed by a document's `kind`, which can be any string: a Map, never an object. */
+export const DEFAULT_SIZE: ReadonlyMap<string, { w: number; h: number }> = new Map([
+  ['node', { w: 160, h: 64 }],
+  ['note', { w: 180, h: 120 }],
+  ['image', { w: 240, h: 180 }],
+  ['group', { w: 360, h: 260 }],
+  ['card', { w: 260, h: 176 }],
+]);
 const FALLBACK_SIZE = { w: 160, h: 64 };
 
 export function defaultSize(kind: string): { w: number; h: number } {
-  return DEFAULT_SIZE[kind] ?? FALLBACK_SIZE;
+  return DEFAULT_SIZE.get(kind) ?? FALLBACK_SIZE;
 }
 
 function num(value: unknown, fallback: number): number {
@@ -89,7 +91,7 @@ export interface CardView {
 const STATUSES = ['running', 'waiting', 'done', 'failed', 'open', 'closed', 'unknown'];
 
 export function cardView(el: CanvasElement, facts: Facts): CardView {
-  const fact: Fact | undefined = Object.prototype.hasOwnProperty.call(facts, el.id) ? facts[el.id] : undefined;
+  const fact: Fact | undefined = own(facts, el.id);
   const label = typeof el.label === 'string' ? el.label : '';
   if (!fact) {
     return { title: label, status: 'unknown', detail: '', progress: null, readAt: null, stale: true, hasFacts: false };

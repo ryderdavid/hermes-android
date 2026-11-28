@@ -28,6 +28,8 @@ export class Controller {
   readonly bridge: Bridge | null;
   readonly channel: string | null;
   private mounted = false;
+  private container: HTMLElement | null = null;
+  private renderErrorSent = false;
   private readonly win: Window;
 
   constructor(options: ControllerOptions) {
@@ -59,16 +61,22 @@ export class Controller {
     action: (name, id) => this.store.action(name, id),
     newId: (kind) => newElementId(this.store.getState().document, kind),
     notice: (text) => this.store.notify(text),
+    renderError: () => this.reportRenderError(),
   };
 
-  get canEdit(): boolean {
-    return this.engine.editable && this.store.getState().initialized && this.store.getState().mode === 'edit';
+  /**
+   * Tells the app, once, that a view threw while drawing. The owner is shown
+   * a retry; the message carries no detail, since an error's text may quote
+   * the document.
+   */
+  reportRenderError(): void {
+    if (this.renderErrorSent) return;
+    this.renderErrorSent = true;
+    this.bridge?.send({ type: 'error', message: 'render: the canvas could not be drawn' });
   }
 
-  /** Mounts the engine into `container`, then tells the app the page is ready. */
-  mount(container: HTMLElement): void {
-    if (this.mounted) return;
-    this.mounted = true;
+  private mountEngine(container: HTMLElement): void {
+    this.container = container;
     const state = this.store.getState();
     this.engine.mount(container, this.host, {
       document: state.document,
@@ -78,6 +86,28 @@ export class Controller {
       theme: state.theme,
       selection: state.selection,
     });
+  }
+
+  get canEdit(): boolean {
+    return this.engine.editable && this.store.getState().initialized && this.store.getState().mode === 'edit';
+  }
+
+  /**
+   * Mounts the engine into `container`, then tells the app the page is ready.
+   * Called again with another element, it only moves the engine there.
+   */
+  mount(container: HTMLElement): void {
+    if (this.mounted) {
+      // The page was drawn again after a render error: move the engine to
+      // the new element, with the store's current state.
+      if (container !== this.container) {
+        this.engine.unmount();
+        this.mountEngine(container);
+      }
+      return;
+    }
+    this.mounted = true;
+    this.mountEngine(container);
     this.store.subscribe((event) => {
       const now = this.store.getState();
       switch (event.type) {
@@ -178,7 +208,7 @@ export class Controller {
   }
 
   placeImage(imageId: string): string | null {
-    if (!Object.prototype.hasOwnProperty.call(this.store.getState().images, imageId)) return null;
+    if (!Object.hasOwn(this.store.getState().images, imageId)) return null;
     return this.place('image', { image_id: imageId, alt: '' }, '');
   }
 

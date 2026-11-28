@@ -7,6 +7,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONTENT_SECURITY_POLICY } from './bundle-allowlist.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const roots = {
@@ -33,6 +34,9 @@ createServer((req, res) => {
     res.writeHead(404).end('not found');
     return;
   }
-  res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+  const headers = { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' };
+  // The app's host sends the policy as a response header too; do the same here.
+  if (top === 'canvas') headers['content-security-policy'] = CONTENT_SECURITY_POLICY;
+  res.writeHead(200, headers);
   createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/dev/host.html?src=/canvas/index.html`));

@@ -259,7 +259,46 @@ test('works top-level through an injected hermesCanvasHost object, with no CSP v
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
   await page.getByRole('button', { name: 'Add note' }).tap();
   await expect.poll(async () => (await out()).filter((m) => m.type === 'ops').length).toBe(1);
+  // An export under the same policy: a data URL, and still no violation.
+  await send({ type: 'export_request', id: 'x1' });
+  await expect.poll(async () => (await out()).filter((m) => m.type === 'export_result').length).toBe(1);
+  expect(String((await out()).find((m) => m.type === 'export_result')?.png_data_url).startsWith('data:image/png;base64,')).toBe(true);
   expect((await out()).filter((m) => m.type === 'CSP')).toEqual([]);
+
+  // Trusted Types is enforced with no policy allowed: markup cannot be
+  // written as a string, and no policy can be created to get round that.
+  const probes = await page.evaluate(() => {
+    const result: Record<string, string> = {};
+    const attempt = (name: string, run: () => void) => {
+      try {
+        run();
+        result[name] = 'allowed';
+      } catch (err) {
+        result[name] = err instanceof Error ? err.name : 'thrown';
+      }
+    };
+    const div = document.createElement('div');
+    const sink = 'inner' + 'HTML';
+    attempt('markup', () => void ((div as unknown as Record<string, string>)[sink] = '<b>x</b>'));
+    attempt('policy', () =>
+      void (window as unknown as { trustedTypes: { createPolicy: (n: string, r: object) => unknown } }).trustedTypes.createPolicy('p', {
+        createHTML: (t: string) => t,
+      }),
+    );
+    attempt('default_policy', () =>
+      void (window as unknown as { trustedTypes: { createPolicy: (n: string, r: object) => unknown } }).trustedTypes.createPolicy('default', {
+        createHTML: (t: string) => t,
+      }),
+    );
+    return result;
+  });
+  expect(probes).toEqual({ markup: 'TypeError', policy: 'TypeError', default_policy: 'TypeError' });
+  // Those probes are the only violations there have been (each is reported
+  // once per policy: the response header and the page's own meta tag).
+  expect([...new Set((await out()).filter((m) => m.type === 'CSP').map((m) => m.directive))].sort()).toEqual([
+    'require-trusted-types-for',
+    'trusted-types',
+  ]);
   // The page asked for its own three files and nothing else.
   expect(requests.sort()).toEqual(['/canvas/canvas.css', '/canvas/canvas.js', '/canvas/index.html']);
 });

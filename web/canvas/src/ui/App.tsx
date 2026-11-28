@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Controller } from '../app/controller';
 import { LIMITS } from '../model/limits';
 import { labelOf } from '../model/geometry';
+import { own } from '../model/safe';
 import { type CanvasElement, SHAPES, TONES } from '../model/types';
 import type { CanvasState } from '../sync/store';
 
@@ -176,7 +177,7 @@ function ImagesDialog({ controller, state, close }: { controller: Controller; st
                   if (controller.placeImage(id)) close();
                 }}
               >
-                <img src={state.images[id]} alt="" draggable={false} />
+                <img src={own(state.images, id)} alt="" draggable={false} />
               </button>
             </li>
           ))}

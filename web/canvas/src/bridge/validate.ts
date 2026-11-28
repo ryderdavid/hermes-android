@@ -2,8 +2,15 @@
  * Hand-written shape checks for every message the app may send. A message
  * is used only after it has passed here. Nothing is coerced except the
  * theme's numeric range; a message that does not fit is refused whole.
+ *
+ * The limits of CONTRACT.md section 1 are applied here to what arrives
+ * (element count, label length, `data` bytes, document bytes, operations
+ * per batch) and not only to the owner's edits. An object with a key named
+ * `__proto__`, `constructor` or `prototype`, at any depth, and anything
+ * nested deeper than LIMITS.nesting_depth, is refused too.
  */
-import { ID_PATTERN, LIMITS, isAllowedImageDataUrl } from '../model/limits';
+import { ID_PATTERN, LIMITS, byteLength, isAllowedImageDataUrl, jsonBytes } from '../model/limits';
+import { isSafeKey, jsonProblem } from '../model/safe';
 import type {
   AnyOp,
   CanvasDocument,
@@ -41,9 +48,15 @@ function isStringArray(value: unknown, max: number): value is string[] {
   return Array.isArray(value) && value.length <= max && value.every((v) => typeof v === 'string');
 }
 
-/** Prototype-polluting keys are never accepted as map keys. */
-function isSafeKey(key: string): boolean {
-  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype';
+/** The label and `data` limits, for an element or for a patch that sets them. */
+function fieldLimitProblem(value: Rec): string | null {
+  if (typeof value.label === 'string' && [...value.label].length > LIMITS.label_chars) {
+    return `label is over ${LIMITS.label_chars} characters`;
+  }
+  if (isRecord(value.data) && jsonBytes(value.data) > LIMITS.data_bytes) {
+    return `data is over ${LIMITS.data_bytes} bytes`;
+  }
+  return null;
 }
 
 export function validateElement(value: unknown): Validated<CanvasElement> {
@@ -52,6 +65,10 @@ export function validateElement(value: unknown): Validated<CanvasElement> {
   if (typeof value.kind !== 'string' || value.kind === '') return fail('element kind is missing');
   if (value.label !== undefined && typeof value.label !== 'string') return fail('element label is not a string');
   if (value.data !== undefined && !isRecord(value.data)) return fail('element data is not an object');
+  const unsafe = jsonProblem(value);
+  if (unsafe) return fail(`element ${unsafe}`);
+  const over = fieldLimitProblem(value);
+  if (over) return fail(`element ${over}`);
   for (const key of ['x', 'y', 'w', 'h']) {
     if (value[key] !== undefined && !isFiniteNumber(value[key])) return fail(`element ${key} is not a number`);
   }
@@ -87,11 +104,21 @@ export function validateDocument(value: unknown): Validated<CanvasDocument> {
     seen.add(checked.value.id);
   }
   if (value.engine_data !== undefined && !isRecord(value.engine_data)) return fail('engine_data is not an object');
+  // Elements were checked one by one above; this covers everything else.
+  for (const key of Object.keys(value)) {
+    if (!isSafeKey(key)) return fail(`document has the key "${key}", which is not accepted`);
+    if (key === 'elements') continue;
+    const unsafe = jsonProblem(value[key]);
+    if (unsafe) return fail(`document ${key} ${unsafe}`);
+  }
+  if (byteLength(JSON.stringify(value)) > LIMITS.document_bytes) return fail('document is over the size limit');
   return pass(value as CanvasDocument);
 }
 
 function validateFact(value: unknown): Validated<Fact> {
   if (!isRecord(value)) return fail('fact is not an object');
+  const unsafe = jsonProblem(value);
+  if (unsafe) return fail(`fact ${unsafe}`);
   for (const key of ['title', 'status', 'detail', 'read_at']) {
     if (value[key] !== undefined && typeof value[key] !== 'string') return fail(`fact ${key} is not a string`);
   }
@@ -168,7 +195,19 @@ export function validateOp(value: unknown): Validated<AnyOp> {
     case 'update': {
       if (typeof value.id !== 'string') return fail('update id is not a string');
       if (!isRecord(value.patch)) return fail('update patch is not an object');
-      if ('id' in value.patch || 'kind' in value.patch) return fail('a patch cannot change id or kind');
+      if (Object.hasOwn(value.patch, 'id') || Object.hasOwn(value.patch, 'kind')) {
+        return fail('a patch cannot change id or kind');
+      }
+      const unsafe = jsonProblem(value.patch);
+      if (unsafe) return fail(`update patch ${unsafe}`);
+      if (value.patch.label !== undefined && value.patch.label !== null && typeof value.patch.label !== 'string') {
+        return fail('update label is not a string');
+      }
+      if (value.patch.data !== undefined && value.patch.data !== null && !isRecord(value.patch.data)) {
+        return fail('update data is not an object');
+      }
+      const over = fieldLimitProblem(value.patch);
+      if (over) return fail(`update ${over}`);
       return pass({ op: 'update', id: value.id, patch: value.patch });
     }
     case 'delete': {
@@ -181,6 +220,8 @@ export function validateOp(value: unknown): Validated<AnyOp> {
         return fail('connect needs source and target');
       }
       if (value.label !== undefined && typeof value.label !== 'string') return fail('connect label is not a string');
+      const over = fieldLimitProblem(value);
+      if (over) return fail(`connect ${over}`);
       if (value.directed !== undefined && typeof value.directed !== 'boolean') {
         return fail('connect directed is not a boolean');
       }
@@ -188,6 +229,14 @@ export function validateOp(value: unknown): Validated<AnyOp> {
       if (value.label !== undefined) op.label = value.label;
       if (value.directed !== undefined) op.directed = value.directed;
       return pass(op);
+    }
+    case 'set_engine_data': {
+      const data = value.engine_data;
+      if (data !== null && !isRecord(data)) return fail('engine_data is not an object or null');
+      const unsafe = jsonProblem(data);
+      if (unsafe) return fail(`engine_data ${unsafe}`);
+      if (data !== null && jsonBytes(data) > LIMITS.document_bytes) return fail('engine_data is over the size limit');
+      return pass({ op: 'set_engine_data', engine_data: data });
     }
     case 'select': {
       if (!isStringArray(value.ids, LIMITS.elements)) return fail('select ids is not a list of strings');

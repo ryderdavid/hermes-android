@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
+import { ErrorBoundary } from '../../ui/ErrorBoundary';
 import { rasterizeDocument } from '../../export/raster';
 import { boundsOf, cardView, centerOf, edgesOf, formatReadAt, labelOf, positioned } from '../../model/geometry';
 import {
@@ -130,7 +131,11 @@ export class ListEngine implements CanvasEngine {
   mount(container: HTMLElement, host: EngineHost, input: EngineInput): void {
     this.model = new ListModel({ input, selectMore: false });
     this.root = createRoot(container);
-    this.root.render(<ListView model={this.model} host={host} />);
+    this.root.render(
+      <ErrorBoundary onError={() => host.renderError?.()}>
+        <ListView model={this.model} host={host} />
+      </ErrorBoundary>,
+    );
   }
 
   unmount(): void {

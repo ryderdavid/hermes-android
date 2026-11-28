@@ -92,8 +92,13 @@ export type ConnectOp = {
   label?: string;
   directed?: boolean;
 };
+/**
+ * Replaces the document's `engine_data` whole; `null` removes it. Only the
+ * engine that owns the block sends it.
+ */
+export type SetEngineDataOp = { op: 'set_engine_data'; engine_data: Record<string, unknown> | null };
 /** Operations that change the document. */
-export type DocOp = CreateOp | UpdateOp | DeleteOp | ConnectOp;
+export type DocOp = CreateOp | UpdateOp | DeleteOp | ConnectOp | SetEngineDataOp;
 
 export type SelectHint = { op: 'select'; ids: string[] };
 export type ViewportHint = { op: 'set_viewport'; x: number; y: number; zoom: number };

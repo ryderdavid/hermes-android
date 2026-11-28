@@ -276,6 +276,25 @@ places where the page had to choose, and one conflict inside the contract.
     over 500 characters and `data` over 2048 bytes (section 1), counts the
     document limit in UTF-8 bytes of its JSON, and counts "images per
     canvas" as distinct `image_id` values in use.
+10a. **The limits also apply to what arrives.** A message is dropped whole
+    (note 9) when a document in `init` or `reject` has more than 500
+    elements or is over 262144 bytes as the page serializes it, when an
+    element, a `create`, an `update` patch or a `connect` has a label over
+    500 characters (counted in code points) or `data` over 2048 bytes, or
+    when `apply` carries more than 200 operations. A document the gateway
+    accepted is within all of these.
+10b. **Three key names are refused everywhere.** An object with a key
+    named `__proto__`, `constructor` or `prototype` is not accepted in an
+    element (any field, at any depth, `data` included), an `update` patch,
+    `engine_data`, a `set_engine_data` block, the document's own top-level
+    fields, a fact or a facts id, or an image id. The message is dropped
+    whole and `error` is sent; the same in a local edit is an `invalid_op`.
+    This is the one exception to "unknown fields are preserved": the page
+    will not draw a document that carries such a key. Lookups keyed by a
+    `kind`, an id or a `reason` never read an inherited property.
+10c. **Nesting depth.** An element, a patch, a fact and an `engine_data`
+    block may each nest at most 16 levels of objects and arrays (the value
+    itself is level 1). Deeper is refused like 10b.
 11. **Geometry is rounded to 0.1** canvas units when the owner moves or
     resizes. Elements the owner did not touch are never rewritten.
 12. **`parent` on drag.** Dropping an element inside a group sets its
@@ -286,11 +305,25 @@ places where the page had to choose, and one conflict inside the contract.
 13. **New cards.** A card added by the owner carries the `ref` kind and id
     they typed. It is drawn stale until facts arrive.
 14. **`engine_data`.** The React Flow engine stores nothing there and
-    never writes the field.
+    never writes the field. The page does know the gateway's
+    `{"op": "set_engine_data", "engine_data": {...} | null}` operation
+    (`docs/ui-surfaces.md` C2): in an `apply` batch it replaces or removes
+    the block, and the page's store can send one itself
+    (`CanvasStore.setEngineData`), as an ordinary `ops` batch that needs
+    edit mode; several queued in a row travel as the newest only. Every
+    other operation keeps the block exactly as it came.
 15. **The list engine (`?engine=list`) is read-only**: it shows "Read
     only" whatever `mode` says, and sends no `ops`.
 16. **Messages are JSON strings**, on both transports and in both
     directions, so the size limit is counted on the exact bytes sent.
+17. **A render error is recoverable.** If the page or the engine's view
+    throws while drawing, the owner sees "The canvas could not be drawn."
+    with a "Try again" button in place of the failed part, and the page
+    sends `error` with the message `render: the canvas could not be drawn`
+    once per page load (no detail: an error's text may quote the
+    document). "Try again" draws again from the page's stored document;
+    nothing is re-requested and `ready` is not sent again. The bridge
+    keeps working meanwhile, so the app may also send `init` again.
 
 ### Loading the page (for the app)
 
@@ -318,5 +351,14 @@ places where the page had to choose, and one conflict inside the contract.
   is kept visible. The WebView should block that navigation or open it in
   the browser.
 - Content security policy: `default-src 'none'; script-src 'self';
-  style-src 'self'; img-src data: blob:; connect-src 'none'; base-uri
-  'none'; form-action 'none'`. No `unsafe-inline` was needed.
+  style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none';
+  form-action 'none'; require-trusted-types-for 'script'; trusted-types
+  'none'`. No `unsafe-inline` was needed. Trusted Types is enforced with
+  no policy allowed: React and React Flow as bundled never write markup
+  or script as a string, so none had to be defined. `blob:` is not in
+  `img-src`: images arrive as data URLs and the export is
+  `canvas.toDataURL`, so nothing in the page makes an object URL (the
+  bundle check fails if `createObjectURL` or `trustedTypes` appears).
+  `scripts/bundle-allowlist.mjs` holds this exact string; the bundle check
+  and the dev server (which also sends it as a response header, as the
+  app's host does) read it from there.

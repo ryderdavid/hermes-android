@@ -10,19 +10,19 @@ function randomSuffix(length: number): string {
   return out;
 }
 
-const PREFIX: Record<string, string> = {
-  node: 'n',
-  note: 't',
-  image: 'i',
-  group: 'g',
-  card: 'c',
-  edge: 'e',
-};
+const PREFIX: ReadonlyMap<string, string> = new Map([
+  ['node', 'n'],
+  ['note', 't'],
+  ['image', 'i'],
+  ['group', 'g'],
+  ['card', 'c'],
+  ['edge', 'e'],
+]);
 
 /** A fresh id matching the contract's pattern that is not in the document. */
 export function newElementId(doc: CanvasDocument, kind: string, taken?: Set<string>): string {
   const used = new Set(doc.elements.map((el) => el.id));
-  const prefix = PREFIX[kind] ?? 'x';
+  const prefix = PREFIX.get(kind) ?? 'x';
   for (;;) {
     const id = `${prefix}_${randomSuffix(10)}`;
     if (!used.has(id) && !taken?.has(id)) {

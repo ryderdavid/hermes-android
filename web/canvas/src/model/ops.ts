@@ -7,6 +7,7 @@
  * page refuses locally what the gateway would refuse.
  */
 import { ID_PATTERN, LIMITS, byteLength, jsonBytes } from './limits';
+import { isSafeKey, jsonProblem } from './safe';
 import {
   type AnyOp,
   type CanvasDocument,
@@ -61,6 +62,8 @@ function refuse(detail: OpError): never {
 }
 
 function checkElementFields(el: Record<string, unknown>, index: number): void {
+  const problem = jsonProblem(el);
+  if (problem) refuse({ reason: 'invalid_op', index, message: `the element ${problem}` });
   if (el.label !== undefined) {
     if (typeof el.label !== 'string') {
       refuse({ reason: 'invalid_op', index, message: 'label must be a string' });
@@ -104,6 +107,8 @@ function checkElementFields(el: Record<string, unknown>, index: number): void {
 /** A working copy that keeps order and gives lookups by id. */
 class Draft {
   elements: CanvasElement[];
+  /** Set by `set_engine_data`: the block to store, or null to remove it. */
+  engineData: { value: Record<string, unknown> | null } | null = null;
   private index = new Map<string, number>();
 
   constructor(doc: CanvasDocument) {
@@ -230,11 +235,15 @@ function applyOne(draft: Draft, op: DocOp, index: number, changed: Set<string>):
       if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) {
         refuse({ reason: 'invalid_op', index, message: 'update needs a patch object' });
       }
-      if ('id' in patch || 'kind' in patch) {
+      if (Object.hasOwn(patch, 'id') || Object.hasOwn(patch, 'kind')) {
         refuse({ reason: 'invalid_op', index, message: 'a patch cannot change id or kind' });
       }
       const next: Record<string, unknown> = { ...current };
       for (const [key, value] of Object.entries(patch)) {
+        // Assigning to `__proto__` would replace the element's prototype.
+        if (!isSafeKey(key)) {
+          refuse({ reason: 'invalid_op', index, message: `a patch cannot set "${key}"` });
+        }
         if (value === null) delete next[key];
         else next[key] = value;
       }
@@ -260,9 +269,33 @@ function applyOne(draft: Draft, op: DocOp, index: number, changed: Set<string>):
       for (const id of draft.remove(op.id)) changed.add(id);
       return;
     }
+    case 'set_engine_data': {
+      const value = op.engine_data;
+      if (value === null) {
+        draft.engineData = { value: null };
+        return;
+      }
+      if (typeof value !== 'object' || Array.isArray(value)) {
+        refuse({ reason: 'invalid_op', index, message: 'engine_data must be an object or null' });
+      }
+      const problem = jsonProblem(value);
+      if (problem) refuse({ reason: 'invalid_op', index, message: `engine_data ${problem}` });
+      draft.engineData = { value };
+      return;
+    }
     default:
       refuse({ reason: 'invalid_op', index, message: 'unknown operation' });
   }
+}
+
+/** The document after a batch: the draft's elements, and `engine_data` if the batch wrote it. */
+function finish(doc: CanvasDocument, draft: Draft): CanvasDocument {
+  const next: CanvasDocument = { ...doc, elements: draft.elements };
+  if (draft.engineData) {
+    if (draft.engineData.value === null) delete next.engine_data;
+    else next.engine_data = draft.engineData.value;
+  }
+  return next;
 }
 
 function checkDocumentLimits(doc: CanvasDocument): void {
@@ -317,7 +350,7 @@ export function applyOps(
       if (isHintOp(op)) return;
       applyOne(draft, op, index, changed);
     });
-    const next: CanvasDocument = { ...doc, elements: draft.elements };
+    const next = finish(doc, draft);
     if (enforce) checkDocumentLimits(next);
     return { ok: true, document: next, changed: [...changed] };
   } catch (err) {
@@ -343,5 +376,5 @@ export function applyOpsLenient(doc: CanvasDocument, ops: readonly AnyOp[]): Len
       else throw err;
     }
   });
-  return { document: { ...doc, elements: draft.elements }, changed: [...changed], skipped };
+  return { document: finish(doc, draft), changed: [...changed], skipped };
 }
