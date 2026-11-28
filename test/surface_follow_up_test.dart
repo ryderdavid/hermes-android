@@ -413,6 +413,209 @@ void main() {
     });
   });
 
+  // Review finding M3: the reply is matched by turn, not by time.
+  group('which turn is the reply', () {
+    late DateTime clock;
+    late SurfaceFollowUpReply reply;
+    late List<Map<String, dynamic>> messages;
+
+    setUp(() {
+      clock = DateTime(2026, 11, 28, 9);
+      reply = SurfaceFollowUpReply(now: () => clock);
+      messages = [];
+    });
+
+    List<String> shown() => [
+      for (final message in messages)
+        if (message['role'] == 'assistant') '${message['content']}',
+    ];
+
+    test('text of a turn already running when the action was accepted is '
+        'not the reply', () {
+      reply.expect();
+      // No message.start was seen for it.
+      expect(
+        reply.apply('message.delta', {'text': 'thread report…'}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      expect(messages, isEmpty);
+      reply.apply('message.complete', {'text': 'thread report.'}, messages);
+      expect(messages, isEmpty);
+      expect(reply.expected, isTrue);
+
+      // The queued follow-up starts next and is shown.
+      reply
+        ..apply('message.start', {}, messages)
+        ..apply('message.delta', {'text': 'Tea it is.'}, messages);
+      expect(shown(), ['Tea it is.']);
+      expect(
+        reply.apply('message.complete', {
+          'text': 'Tea it is.',
+          'persisted_turn': {
+            'user_row_id': 7,
+            'row_ids': [7, 8],
+          },
+        }, messages),
+        SurfaceFollowUpChange.finished,
+      );
+      expect(shown(), ['Tea it is.']);
+      expect(reply.expected, isFalse);
+    });
+
+    test('the coordinator turn after a thread completes is not the reply; '
+        'the real reply still renders', () {
+      reply
+        ..expect()
+        ..noteThreadReport();
+      expect(
+        reply.apply('message.start', {}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      reply.apply('message.delta', {'text': 'The thread found…'}, messages);
+      expect(messages, isEmpty);
+      // Its end says the history has something new, and the wait goes on.
+      expect(
+        reply.apply('message.complete', {
+          'text': 'The thread found three.',
+        }, messages),
+        SurfaceFollowUpChange.refresh,
+      );
+      expect(messages, isEmpty);
+      expect(reply.expected, isTrue);
+
+      reply
+        ..apply('message.start', {}, messages)
+        ..apply('message.delta', {'text': 'Tea it is.'}, messages)
+        ..apply('message.complete', {'text': 'Tea it is.'}, messages);
+      expect(shown(), ['Tea it is.']);
+      expect(reply.expected, isFalse);
+    });
+
+    test('a turn with a rendered user row is removed again at its end', () {
+      reply
+        ..expect()
+        ..apply('message.start', {}, messages)
+        ..apply('message.delta', {'text': 'Typed on the desktop'}, messages);
+      expect(messages, hasLength(2));
+      expect(
+        reply.apply('message.complete', {
+          'text': 'An answer to the desktop.',
+          'persisted_turn': {
+            'user_row_id': 11,
+            'user_row_ids': [11],
+            'row_ids': [11, 12],
+          },
+        }, messages),
+        SurfaceFollowUpChange.refresh,
+      );
+      expect(messages, isEmpty);
+      // Still waiting for the real one.
+      expect(reply.expected, isTrue);
+      reply
+        ..apply('message.start', {}, messages)
+        ..apply('message.complete', {'text': 'Tea it is.'}, messages);
+      expect(shown(), ['Tea it is.']);
+    });
+
+    test('with a turn_id only that turn is taken', () {
+      reply.expect(turnId: 't-9');
+      expect(reply.named, isTrue);
+      expect(
+        reply.apply('message.start', {'turn_id': 't-1'}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      reply
+        ..apply('message.delta', {'text': 'other'}, messages)
+        ..apply('message.complete', {'text': 'other'}, messages);
+      expect(messages, isEmpty);
+      // Well past the unnamed window.
+      clock = clock.add(const Duration(minutes: 5));
+      expect(reply.expected, isTrue);
+      reply
+        ..apply('message.start', {'turn_id': 't-9'}, messages)
+        ..apply('message.delta', {'text': 'Tea it is.'}, messages)
+        ..apply('message.complete', {
+          'text': 'Tea it is.',
+          'turn_id': 't-9',
+        }, messages);
+      expect(shown(), ['Tea it is.']);
+    });
+
+    test('an origin on message.start decides', () {
+      reply.expect();
+      for (final origin in <Object>[
+        'thread_report',
+        'async_delegation_complete',
+        {'kind': 'loop_wakeup'},
+        {'unknown_shape': true},
+      ]) {
+        expect(
+          reply.apply('message.start', {'origin': origin}, messages),
+          SurfaceFollowUpChange.none,
+          reason: '$origin',
+        );
+        reply.apply('message.complete', {'text': 'x'}, messages);
+        expect(messages, isEmpty);
+      }
+      expect(
+        reply.apply('message.start', {
+          'origin': {'kind': 'surface_action'},
+        }, messages),
+        SurfaceFollowUpChange.changed,
+      );
+      // An origin outranks the thread hint.
+      final second = SurfaceFollowUpReply()
+        ..expect()
+        ..noteThreadReport();
+      expect(
+        second.apply('message.start', {'origin': 'surface_action'}, messages),
+        SurfaceFollowUpChange.changed,
+      );
+    });
+
+    test('an unnamed reply is waited for 45 seconds, from the end of the '
+        'turn it was queued behind', () {
+      reply.expect();
+      clock = clock.add(const Duration(seconds: 44));
+      expect(reply.expected, isTrue);
+      clock = clock.add(const Duration(seconds: 2));
+      expect(reply.expected, isFalse);
+      expect(
+        reply.apply('message.start', {}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      expect(messages, isEmpty);
+
+      reply.expect();
+      clock = clock.add(const Duration(seconds: 30));
+      reply.apply('turn.end', {}, messages); // the turn before it
+      clock = clock.add(const Duration(seconds: 30));
+      expect(reply.expected, isTrue);
+      expect(
+        reply.apply('message.start', {}, messages),
+        SurfaceFollowUpChange.changed,
+      );
+      // A reply that has begun does not time out.
+      clock = clock.add(const Duration(minutes: 20));
+      expect(reply.expected, isTrue);
+    });
+
+    test('reset forgets everything', () {
+      reply
+        ..expect(turnId: 't-1')
+        ..noteThreadReport()
+        ..apply('message.start', {'turn_id': 't-1'}, messages)
+        ..reset();
+      expect(reply.expected, isFalse);
+      expect(reply.named, isFalse);
+      expect(reply.streaming, isFalse);
+      expect(
+        reply.apply('message.delta', {'text': 'late'}, messages),
+        SurfaceFollowUpChange.none,
+      );
+    });
+  });
+
   group('surfaceActionLabel', () {
     test('finds the pressed button by its event and context', () {
       final surface = _pickCard();

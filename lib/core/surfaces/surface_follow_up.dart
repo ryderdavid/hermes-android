@@ -12,6 +12,11 @@ enum SurfaceFollowUpChange {
 
   /// The reply is complete. The stored history can be read.
   finished,
+
+  /// A turn that was not the reply ended while one was awaited, or a turn
+  /// taken for the reply turned out not to be (what was shown of it has been
+  /// removed). The stored history can be read; the reply is still awaited.
+  refresh,
 }
 
 /// Puts the reply to a surface action into the live transcript.
@@ -23,7 +28,26 @@ enum SurfaceFollowUpChange {
 /// are appended to the chat's message list, and the message grows with each
 /// delta. No user bubble is ever added, and the action's labelled text is
 /// never shown.
+///
+/// Which turn is the reply:
+///
+/// - When the gateway names the turn (`turn_id` on the action result and on
+///   `message.start`), only that turn.
+/// - When `message.start` carries an `origin`, only a turn whose origin is a
+///   surface action.
+/// - Without either, the first turn that *starts* after the action was
+///   accepted, within [patience]. A turn already running then is never
+///   taken (its `message.start` came before), nor is the turn that follows a
+///   thread's completion or message (the coordinator's report). At
+///   `message.complete` the turn is checked again: a follow-up turn has no
+///   rendered user row (`persisted_turn.user_row_ids` is absent); a turn
+///   that has one was typed elsewhere or written by the gateway for another
+///   reason, and what was shown of it is removed.
 class SurfaceFollowUpReply {
+  SurfaceFollowUpReply({DateTime Function()? now}) : _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
+
   /// The event types [apply] reads.
   static const eventTypes = {
     'message.start',
@@ -34,34 +58,115 @@ class SurfaceFollowUpReply {
     'error',
   };
 
-  /// How long an accepted action waits for its reply to begin.
-  static const patience = Duration(minutes: 3);
+  /// How long an accepted action waits for its reply to begin when the
+  /// gateway does not name the turn. The wait starts again when a turn the
+  /// action was queued behind ends.
+  static const patience = Duration(seconds: 45);
+
+  /// How long a reply the gateway named is waited for.
+  static const namedPatience = Duration(minutes: 10);
 
   DateTime? _expectedAt;
+  String? _turnId;
   Map<String, dynamic>? _marker;
   Map<String, dynamic>? _reply;
+
+  /// Inside a turn that is not the reply, until its terminal event.
+  bool _foreign = false;
+
+  /// A thread reported: the next gateway-started turn is the coordinator's.
+  bool _skipNext = false;
 
   /// A reply is on its way: an action was accepted and its turn has not
   /// completed.
   bool get expected {
     final since = _expectedAt;
     if (since == null) return false;
-    if (_reply == null && DateTime.now().difference(since) > patience) {
-      _expectedAt = null;
+    final limit = _turnId == null ? patience : namedPatience;
+    if (_reply == null && !_foreign && _now().difference(since) > limit) {
+      reset();
       return false;
     }
     return true;
   }
 
-  /// An action was accepted as a follow-up turn.
-  void expect() => _expectedAt = DateTime.now();
+  /// The gateway named the reply's turn, so it is matched exactly.
+  bool get named => _expectedAt != null && _turnId != null;
 
-  /// Forgets a reply that will not be shown here (the chat was closed over,
-  /// or its history was read instead).
+  /// The reply has begun and is being shown.
+  bool get streaming => _reply != null;
+
+  /// An action was accepted as a follow-up turn. [turnId] is the gateway's
+  /// name for that turn, when it gave one.
+  void expect({String? turnId}) {
+    reset();
+    _expectedAt = _now();
+    _turnId = turnId == null || turnId.isEmpty ? null : turnId;
+  }
+
+  /// Forgets a reply that will not be shown here: the chat was closed over,
+  /// its session was bound again, the action went into the chat's own turn,
+  /// or the turn failed.
   void reset() {
     _expectedAt = null;
+    _turnId = null;
     _marker = null;
     _reply = null;
+    _foreign = false;
+    _skipNext = false;
+  }
+
+  /// A thread of this chat completed or sent a message: the gateway starts a
+  /// coordinator turn for it, which is not the reply.
+  void noteThreadReport() {
+    if (_expectedAt != null && _reply == null && !_foreign) _skipNext = true;
+  }
+
+  static String? _text(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value.trim() : null;
+
+  /// The `origin` of a turn as `message.start` gives it: a string, or an
+  /// object with a `kind`. `null` when the gateway sends none.
+  static String? _originOf(Map<String, dynamic> data) {
+    final origin = data['origin'];
+    if (origin is Map) {
+      return _text(origin['kind']) ?? _text(origin['type']) ?? 'unknown';
+    }
+    return _text(origin);
+  }
+
+  /// Whether an origin names a surface action.
+  static bool isSurfaceActionOrigin(String origin) =>
+      origin == 'surface_action' ||
+      origin == 'ui.surface.action' ||
+      origin == 'surface.action' ||
+      origin == 'ui_surface_action';
+
+  /// Whether the turn `message.start` announces is the reply.
+  bool _claims(Map<String, dynamic> data) {
+    final turnId = _text(data['turn_id']);
+    final origin = _originOf(data);
+    final expectedTurn = _turnId;
+    if (expectedTurn != null && turnId != null) return turnId == expectedTurn;
+    if (origin != null) return isSurfaceActionOrigin(origin);
+    if (_skipNext) {
+      _skipNext = false;
+      return false;
+    }
+    return true;
+  }
+
+  /// Whether a completed turn was not a hidden follow-up turn after all.
+  bool _disproved(Map<String, dynamic> data) {
+    final turnId = _text(data['turn_id']);
+    if (_turnId != null && turnId != null && turnId != _turnId) return true;
+    final origin = _originOf(data);
+    if (origin != null && !isSurfaceActionOrigin(origin)) return true;
+    final receipt = data['persisted_turn'];
+    if (receipt is! Map) return false;
+    // A hidden row is not a rendered user row: a follow-up turn lists none.
+    final rendered = receipt['user_row_ids'];
+    return rendered is List && rendered.isNotEmpty;
   }
 
   Map<String, dynamic> _ensureReply(List<Map<String, dynamic>> messages) {
@@ -100,15 +205,29 @@ class SurfaceFollowUpReply {
     }
     switch (type) {
       case 'message.start':
+        if (_reply != null) return SurfaceFollowUpChange.none;
+        if (!_claims(data)) {
+          _foreign = true;
+          return SurfaceFollowUpChange.none;
+        }
+        _foreign = false;
         _ensureReply(messages);
         return SurfaceFollowUpChange.changed;
       case 'message.delta':
+        // Text of a turn whose start was not seen (it was already running
+        // when the action was accepted) or was not taken is not the reply.
+        if (_reply == null) return SurfaceFollowUpChange.none;
         final token = data['text']?.toString() ?? '';
         if (token.isEmpty) return SurfaceFollowUpChange.none;
         final reply = _ensureReply(messages);
         reply['content'] = '${reply['content'] ?? ''}$token';
         return SurfaceFollowUpChange.changed;
       case 'message.complete':
+        if (_reply == null) return _otherTurnEnded();
+        if (_disproved(data)) {
+          _discard(messages);
+          return SurfaceFollowUpChange.refresh;
+        }
         final text =
             data['rendered']?.toString() ?? data['text']?.toString() ?? '';
         if (text.isNotEmpty) _ensureReply(messages)['content'] = text;
@@ -117,11 +236,40 @@ class SurfaceFollowUpReply {
       default:
         // The end of a turn with no reply begun is another turn's (the one
         // the action was queued behind): keep waiting.
-        if (_reply == null) return SurfaceFollowUpChange.none;
+        if (_reply == null) return _otherTurnEnded();
         _finish(messages);
         return SurfaceFollowUpChange.finished;
     }
   }
+
+  /// A turn that is not the reply ended. A queued follow-up starts next, so
+  /// the wait begins again; the history holds what that turn wrote.
+  SurfaceFollowUpChange _otherTurnEnded() {
+    final wasForeign = _foreign;
+    _foreign = false;
+    _expectedAt = _now();
+    return wasForeign
+        ? SurfaceFollowUpChange.refresh
+        : SurfaceFollowUpChange.none;
+  }
+
+  /// Removes what was shown of a turn that was not the reply, and goes on
+  /// waiting.
+  void _discard(List<Map<String, dynamic>> messages) {
+    final reply = _reply;
+    final marker = _marker;
+    messages
+      ..removeWhere((message) => identical(message, reply))
+      ..removeWhere((message) => identical(message, marker));
+    _reply = null;
+    _marker = null;
+    _foreign = false;
+    _expectedAt = _now();
+  }
+
+  /// Ends the reply as it stands: what was shown stays, nothing more is
+  /// taken for it.
+  void finishNow(List<Map<String, dynamic>> messages) => _finish(messages);
 
   void _finish(List<Map<String, dynamic>> messages) {
     final reply = _reply;

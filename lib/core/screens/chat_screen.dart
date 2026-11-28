@@ -3971,6 +3971,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return null;
   }
 
+  /// A turn this chat submitted is running, being sent, or being recovered.
+  /// Its `message.*` events are its own and are never read as the reply to
+  /// a surface action.
+  bool get _ownTurnRunning =>
+      _sending || _streaming || _pendingReattachResync || _recoveringTurn;
+
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
     const interactiveTypes = {
@@ -3996,12 +4002,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       event.type,
       event.data,
       _messages,
-      ownTurn: _sending || _streaming || _pendingReattachResync,
+      ownTurn: _ownTurnRunning,
     );
     if (followUp != SurfaceFollowUpChange.none) {
       setState(() {});
       _scheduleStreamingFollow();
-      if (followUp == SurfaceFollowUpChange.finished) {
+      if (followUp == SurfaceFollowUpChange.finished ||
+          followUp == SurfaceFollowUpChange.refresh) {
         _scheduleThreadHistoryRefresh();
       }
     }

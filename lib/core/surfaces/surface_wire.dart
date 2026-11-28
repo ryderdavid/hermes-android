@@ -567,7 +567,11 @@ abstract final class SurfaceActionWire {
 }
 
 class SurfaceActionResult {
-  const SurfaceActionResult({required this.kind, required this.revision});
+  const SurfaceActionResult({
+    required this.kind,
+    required this.revision,
+    this.turnId,
+  });
 
   /// `follow_up`: submitted as a hidden user turn. `answer` (later): the
   /// action resolved a waiting ask.
@@ -575,6 +579,11 @@ class SurfaceActionResult {
 
   /// The surface's current revision.
   final int? revision;
+
+  /// The gateway's name for the hidden turn a follow-up runs as, when it
+  /// gives one (`turn_id`). The same id on that turn's `message.start`
+  /// lets the reply be matched exactly. `null` on a gateway that sends none.
+  final String? turnId;
 
   bool get isFollowUp => kind == 'follow_up';
 
@@ -585,6 +594,10 @@ class SurfaceActionResult {
       SurfaceActionResult(
         kind: result['kind'] is String ? result['kind'] as String : '',
         revision: _revision(result['revision']),
+        turnId: switch (result['turn_id']) {
+          final String id when id.isNotEmpty && id.length <= 200 => id,
+          _ => null,
+        },
       );
 }
 

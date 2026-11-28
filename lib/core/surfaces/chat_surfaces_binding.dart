@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../l10n/l10n.dart';
 import '../services/desktop_gateway_client.dart';
+import '../services/thread_wire.dart' show ThreadEventType;
 import '../services/ws_client.dart' show JsonRpcError;
 import '../utils/chat_display_items.dart';
 import '../widgets/surface_card.dart';
@@ -302,6 +303,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
   void onSessionBound() {
     if (!active) return;
     // A reply that was streaming over the old socket is read from history.
+    _forgetFollowUp();
+    _unaccountedSince = null;
     _replySettled();
     store.reseed();
     unawaited(_reseedOpenAsks());
@@ -375,41 +378,45 @@ class ChatSurfacesBinding extends ChangeNotifier {
         builder: (context) => CanvasScope(
           binding: canvas,
           child: ListenableBuilder(
-          listenable: store,
-          builder: (context, _) {
-            final current = store.entry(surfaceId);
-            final envelope = current?.envelope;
-            final renderer = envelope == null
-                ? null
-                : registry.lookup(envelope.renderer, envelope.rendererVersion);
-            if (envelope == null ||
-                !envelope.hasPayload ||
-                renderer is! SurfaceWorkspaceRenderer) {
-              return const SizedBox.shrink();
-            }
-            final closed = current!.status.isClosed;
-            return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
-              context,
-              SurfaceRenderRequest(
-                envelope: envelope,
-                onFailure: (reason) => store.log(
-                  'render_failed',
-                  surfaceId: surfaceId,
-                  reason: reason,
+            listenable: store,
+            builder: (context, _) {
+              final current = store.entry(surfaceId);
+              final envelope = current?.envelope;
+              final renderer = envelope == null
+                  ? null
+                  : registry.lookup(
+                      envelope.renderer,
+                      envelope.rendererVersion,
+                    );
+              if (envelope == null ||
+                  !envelope.hasPayload ||
+                  renderer is! SurfaceWorkspaceRenderer) {
+                return const SizedBox.shrink();
+              }
+              final closed = current!.status.isClosed;
+              return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
+                context,
+                SurfaceRenderRequest(
+                  envelope: envelope,
+                  onFailure: (reason) => store.log(
+                    'render_failed',
+                    surfaceId: surfaceId,
+                    reason: reason,
+                  ),
+                  onAction: closed
+                      ? null
+                      : (name, actionContext) => unawaited(
+                          sendAction(surfaceId, name, actionContext),
+                        ),
+                  localState: localState,
+                  onOpenLink: openLink,
+                  fileRefBuilder: fileRefBuilder,
+                  trustedImageOrigins: trustedImageOrigins,
+                  actionsEnabled: !closed,
                 ),
-                onAction: closed
-                    ? null
-                    : (name, actionContext) =>
-                          unawaited(sendAction(surfaceId, name, actionContext)),
-                localState: localState,
-                onOpenLink: openLink,
-                fileRefBuilder: fileRefBuilder,
-                trustedImageOrigins: trustedImageOrigins,
-                actionsEnabled: !closed,
-              ),
-            );
-          },
-        ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -475,7 +482,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
       state.chosen = surfaceActionLabel(surface, action, context);
       if (result.isFollowUp) {
         // The reply comes in a turn this chat did not submit.
-        _followUp.expect();
+        _followUp.expect(turnId: result.turnId);
         state._awaitingSince = DateTime.now();
       }
       _settle(state, SurfaceActionOutcome.sent);
@@ -536,21 +543,86 @@ class ChatSurfacesBinding extends ChangeNotifier {
     List<Map<String, dynamic>> messages, {
     required bool ownTurn,
   }) {
+    // A thread that completed or wrote to the chat makes the gateway start a
+    // coordinator turn: that turn is not the reply.
+    if (_threadReportEvents.contains(type)) {
+      _followUp.noteThreadReport();
+      return SurfaceFollowUpChange.none;
+    }
     if (!SurfaceFollowUpReply.eventTypes.contains(type)) {
       return SurfaceFollowUpChange.none;
     }
     final terminal = type != 'message.start' && type != 'message.delta';
     if (ownTurn) {
-      // An action steered into the chat's own running turn is answered by
-      // that turn.
-      if (terminal) _replySettled();
+      // An action taken while the chat's own turn runs is steered into that
+      // turn or queued behind it, and the gateway does not say which. The
+      // own turn's end therefore settles it: nothing is waited for after it
+      // unless the gateway named the reply's turn. A queued reply that then
+      // runs is read from the stored history when it ends (see below).
+      if (terminal) {
+        if (_followUp.streaming) {
+          // The reply was overtaken by a turn of the chat's own.
+          _followUp.finishNow(messages);
+        } else {
+          _forgetFollowUp(keepNamed: true);
+        }
+        _replySettled();
+      }
       return SurfaceFollowUpChange.none;
     }
     if (!active) return SurfaceFollowUpChange.none;
+    final failed = type == 'turn.error' || type == 'error';
     final change = _followUp.apply(type, data, messages);
-    if (change == SurfaceFollowUpChange.finished) _replySettled();
+    if (change == SurfaceFollowUpChange.finished) {
+      _replySettled();
+      return change;
+    }
+    if (failed) {
+      // A turn of the session failed while the reply was awaited: nothing
+      // more is taken for it.
+      final was = _followUp.expected;
+      _forgetFollowUp();
+      _replySettled();
+      return was ? SurfaceFollowUpChange.refresh : change;
+    }
+    // A turn the chat did not start ended soon after an action it gave up
+    // waiting for live (queued behind the chat's own turn): its reply is in
+    // the stored history now.
+    if (change == SurfaceFollowUpChange.none &&
+        terminal &&
+        _unaccountedReply()) {
+      _unaccountedSince = null;
+      return SurfaceFollowUpChange.refresh;
+    }
     return change;
   }
+
+  /// Events that announce a coordinator turn for a thread.
+  static const _threadReportEvents = {
+    ThreadEventType.complete,
+    ThreadEventType.message,
+  };
+
+  /// When a reply stopped being awaited live without having been shown.
+  DateTime? _unaccountedSince;
+
+  bool _unaccountedReply() {
+    final since = _unaccountedSince;
+    return since != null &&
+        DateTime.now().difference(since) <= SurfaceFollowUpReply.namedPatience;
+  }
+
+  /// Stops waiting for a reply. With [keepNamed] a reply whose turn the
+  /// gateway named is still waited for: it can be matched exactly.
+  void _forgetFollowUp({bool keepNamed = false}) {
+    if (keepNamed && _followUp.named) return;
+    if (_followUp.expected) _unaccountedSince = DateTime.now();
+    _followUp.reset();
+  }
+
+  /// A reply is being awaited or shown. For tests and the inspector.
+  @visibleForTesting
+  bool get followUpExpected => _followUp.expected;
 
   /// Whether [type] is an event only [applyFollowUpEvent] reads: the chat
   /// has no other use for it outside a turn of its own.
@@ -592,6 +664,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _followUp.reset();
     canvas.dispose(); // canvas: unwatch, and release every open document.
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);

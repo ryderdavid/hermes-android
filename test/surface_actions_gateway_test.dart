@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
+import 'package:hermes_android/core/surfaces/surface_follow_up.dart';
 import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
@@ -317,6 +318,121 @@ void main() {
     expect(messages[2], containsPair('role', 'assistant'));
     expect(messages[2]['content'], 'B it is.');
     expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+  });
+
+  // Review finding M3.
+  group('the reply is matched by turn', () {
+    Future<(_Chat, List<Map<String, dynamic>>)> picked({
+      Map<String, dynamic> result = const {'kind': 'follow_up', 'revision': 3},
+    }) async {
+      final chat = await _chat();
+      chat.gateway.handlers[SurfaceRpc.action] = (_) => rpcResult(result);
+      await chat.pick();
+      expect(chat.binding.followUpExpected, isTrue);
+      return (chat, <Map<String, dynamic>>[]);
+    }
+
+    SurfaceFollowUpChange send(
+      _Chat chat,
+      List<Map<String, dynamic>> messages,
+      String type, [
+      Map<String, dynamic> data = const {},
+      bool ownTurn = false,
+    ]) =>
+        chat.binding.applyFollowUpEvent(type, data, messages, ownTurn: ownTurn);
+
+    test('a thread report inside the window is not taken; the reply still '
+        'renders', () async {
+      final (chat, messages) = await picked();
+      send(chat, messages, 'subagent.complete', {'subagent_id': 'sa-1'});
+      expect(send(chat, messages, 'message.start'), SurfaceFollowUpChange.none);
+      send(chat, messages, 'message.delta', {'text': 'The thread found 3.'});
+      expect(messages, isEmpty);
+      expect(
+        send(chat, messages, 'message.complete', {
+          'text': 'The thread found 3.',
+          'persisted_turn': {
+            'user_row_id': 4,
+            'user_row_ids': [4],
+          },
+        }),
+        // The history has the report; the card still waits.
+        SurfaceFollowUpChange.refresh,
+      );
+      expect(messages, isEmpty);
+      expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isTrue);
+
+      send(chat, messages, 'message.start');
+      send(chat, messages, 'message.delta', {'text': 'B it is.'});
+      expect(
+        send(chat, messages, 'message.complete', {
+          'text': 'B it is.',
+          'persisted_turn': {'user_row_id': 6},
+        }),
+        SurfaceFollowUpChange.finished,
+      );
+      expect(messages.last['content'], 'B it is.');
+      expect(chat.binding.followUpExpected, isFalse);
+      expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+    });
+
+    test('the gateway names the turn: only that turn is the reply', () async {
+      final (chat, messages) = await picked(
+        result: {'kind': 'follow_up', 'revision': 3, 'turn_id': 't-77'},
+      );
+      send(chat, messages, 'message.start', {'turn_id': 't-70'});
+      send(chat, messages, 'message.delta', {'text': 'not this'});
+      send(chat, messages, 'message.complete', {'text': 'not this'});
+      expect(messages, isEmpty);
+      send(chat, messages, 'message.start', {'turn_id': 't-77'});
+      send(chat, messages, 'message.delta', {'text': 'B it is.'});
+      expect(messages.last['content'], 'B it is.');
+    });
+
+    test('an action steered into the chat\'s own turn resets the state when '
+        'that turn ends', () async {
+      final (chat, messages) = await picked();
+      // The chat's own turn is running: its events are never the reply.
+      send(chat, messages, 'message.start', const {}, true);
+      send(chat, messages, 'message.delta', {'text': 'own'}, true);
+      expect(messages, isEmpty);
+      send(chat, messages, 'message.complete', {'text': 'own'}, true);
+      expect(chat.binding.followUpExpected, isFalse);
+      expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+      // A turn that starts afterwards is nobody's reply…
+      expect(send(chat, messages, 'message.start'), SurfaceFollowUpChange.none);
+      send(chat, messages, 'message.delta', {'text': 'queued reply'});
+      expect(messages, isEmpty);
+      // …but its end has the history read, which shows it.
+      expect(
+        send(chat, messages, 'message.complete', {'text': 'queued reply'}),
+        SurfaceFollowUpChange.refresh,
+      );
+      // Once.
+      expect(
+        send(chat, messages, 'message.complete', {'text': 'another'}),
+        SurfaceFollowUpChange.none,
+      );
+    });
+
+    test('an error and a new session binding reset the state', () async {
+      var (chat, messages) = await picked();
+      send(chat, messages, 'error', {'message': 'boom'});
+      expect(chat.binding.followUpExpected, isFalse);
+      expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+
+      (chat, messages) = await picked();
+      send(chat, messages, 'message.start');
+      send(chat, messages, 'message.delta', {'text': 'half a rep'});
+      chat.binding.onSessionBound();
+      expect(chat.binding.followUpExpected, isFalse);
+      expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+      // The old socket's reply is not continued.
+      expect(
+        send(chat, messages, 'message.delta', {'text': 'ly'}),
+        SurfaceFollowUpChange.none,
+      );
+    });
   });
 
   test('with the setting off nothing is sent', () async {
