@@ -1043,6 +1043,66 @@ void main() {
       expect(surface.id, 'surface:s_live');
     });
 
+    test('live: the ui_render call that made a surface is drawn as it', () {
+      final messages = [
+        user('compare them'),
+        assistant('Looking at the three options.', interim: true),
+        {
+          'role': 'assistant',
+          'content': 'B is the one to pick.',
+          '_gateway_pending_response': true,
+        },
+      ];
+      GatewayToolActivity call(String id, String name) => GatewayToolActivity(
+        name: name,
+        toolId: id,
+        phase: GatewayToolActivityPhase.completed,
+      ).anchoredAt(1);
+
+      final items = buildChatDisplayItems(
+        messages: messages,
+        toolActivities: [
+          call('call_a', 'terminal'),
+          call('call_b', 'ui_render'),
+          // The same name again only updates the surface.
+          call('call_c', 'ui_render'),
+        ],
+        surfaces: true,
+        liveSurfaces: const [
+          ChatLiveSurface(surfaceId: 's_live', anchorMessageIndex: 1),
+        ],
+        surfaceToolCalls: const {'call_b': 's_live'},
+        turnActive: true,
+      );
+
+      // The surface takes the call's place, once: the transcript reads the
+      // same live as it will from history.
+      expect(shape(items), [
+        'user:compare them',
+        'assistant:Looking at the three options.',
+        'tool:terminal',
+        'surface:s_live',
+        'tool:ui_render',
+        'assistant:B is the one to pick.',
+      ]);
+    });
+
+    test('live: a tool-call mapping is ignored with surfaces off', () {
+      final items = buildChatDisplayItems(
+        messages: [user('go'), assistant('one', interim: true)],
+        toolActivities: [
+          GatewayToolActivity(
+            name: 'ui_render',
+            toolId: 'call_b',
+            phase: GatewayToolActivityPhase.completed,
+          ).anchoredAt(1),
+        ],
+        surfaceToolCalls: const {'call_b': 's_live'},
+        turnActive: true,
+      );
+      expect(shape(items), ['user:go', 'assistant:one', 'tool:ui_render']);
+    });
+
     test('live: a surface with no anchor is placed at the end', () {
       final items = buildChatDisplayItems(
         messages: [user('go'), assistant('working')],

@@ -114,7 +114,7 @@ void main() {
   test('ui.surface.get without a readable surface is an error', () async {
     final (gateway, client) = await _connect();
     gateway.handlers[SurfaceRpc.get] = (_) => rpcResult({
-      'surface': {..._envelope(), 'fallback_text': ''},
+      'surface': {..._envelope(), 'schema': 2},
     });
 
     await expectLater(

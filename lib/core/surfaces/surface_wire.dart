@@ -186,7 +186,8 @@ class SurfaceEnvelope {
   final int revision;
   final String title;
 
-  /// Never empty.
+  /// The contract says it is never empty. An envelope that arrives without
+  /// one is kept, so its title and status are known, but it is not drawn.
   final String fallbackText;
   final SurfaceStatus status;
 
@@ -210,9 +211,9 @@ class SurfaceEnvelope {
   List<Map<String, dynamic>>? get a2uiMessages =>
       _messageList(payload?['messages']);
 
-  /// Reads an envelope. Returns `null` for anything this build cannot draw
-  /// safely: another schema, a missing or mistyped required field, or an
-  /// empty fallback.
+  /// Reads an envelope. Returns `null` for anything this build cannot read:
+  /// another schema, or a missing or mistyped required field. A missing or
+  /// empty `fallback_text` reads as empty; see [fallbackText].
   static SurfaceEnvelope? parse(Object? raw) {
     final map = _jsonObject(raw);
     if (map == null) return null;
@@ -221,7 +222,8 @@ class SurfaceEnvelope {
     final renderer = _nonEmptyString(map['renderer']);
     final rendererVersion = _nonEmptyString(map['renderer_version']);
     final revision = _revision(map['revision']);
-    final fallbackText = _nonEmptyString(map['fallback_text']);
+    final rawFallback = map['fallback_text'];
+    final Object fallbackText = rawFallback ?? '';
     final title = map['title'];
     final name = map['name'];
     final actions = _stringList(map['actions']);
@@ -231,7 +233,7 @@ class SurfaceEnvelope {
         renderer == null ||
         rendererVersion == null ||
         revision == null ||
-        fallbackText == null ||
+        fallbackText is! String ||
         title is! String ||
         (name != null && name is! String) ||
         actions == null ||

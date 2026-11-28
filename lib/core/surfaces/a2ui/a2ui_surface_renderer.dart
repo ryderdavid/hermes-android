@@ -256,7 +256,14 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
   }
 
   void _process(List<Map<String, dynamic>> messages) {
-    final errors = _processor!.processMessagesWithErrors(messages);
+    // A finished surface must be whole: no dangling child, no missing root,
+    // no orphan. While it is still streaming, parts may not have arrived.
+    final errors = _processor!.processMessagesWithErrors(
+      messages,
+      validationConfig: _envelope.status == SurfaceStatus.streaming
+          ? ValidationConfig.relaxed
+          : ValidationConfig.strict,
+    );
     if (errors.isNotEmpty) {
       throw A2uiPayloadProblem('invalid_payload:${errors.first.error.code}');
     }

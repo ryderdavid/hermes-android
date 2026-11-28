@@ -1,8 +1,8 @@
 {
-  "description": "sha256 of each fixture file. App-authored: the gateway's canonical fixtures did not exist when these were written.",
+  "description": "sha256 of each fixture file. App-authored cases that add to the gateway's canonical fixtures, which are copied byte for byte under gateway/ with their own manifest.",
   "files": {
     "envelope_valid.json": "fb3f51e287dda7e0562f820ea04fdc9db813453ad2e0f9eb2111b00a54afc512",
-    "envelopes_invalid.json": "b8138ed1218760c7c1521ac6faacf44436efd82dc72a81cc2841742795df7182",
+    "envelopes_invalid.json": "dcca3c0c9fee5cd69dbe81dcb782f1155323a9df3f35b6a7599cc2c10ef6cab8",
     "sequence_in_order.json": "7c2e53d56e816e84616ae98f559d7f0cdc718b3ec1ac69b46a0337c0dfc01c68",
     "sequence_duplicate.json": "dac8f1a8572b801988f83d2a54b25f7762bb39474f02e77814bbad447c8f0dc9",
     "sequence_gap.json": "ae39e260cf24a307d9a2c4eec6d498ac4e2fe30a8070a40ae6b98a6cf4f2acbd",

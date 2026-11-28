@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -55,6 +57,7 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.onRenderFailure,
+    this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
     super.key,
   });
 
@@ -69,6 +72,7 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.onRenderFailure,
+    this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
     super.key,
   }) : surfaceId = entry.surfaceId,
        title = entry.title,
@@ -102,6 +106,10 @@ class SurfaceCard extends StatefulWidget {
   /// Told the reason code when the renderer fails, for the log.
   final void Function(String reason)? onRenderFailure;
 
+  /// The largest payload this card draws, in bytes of compact JSON: the
+  /// limit the app advertised. A larger one shows the fallback.
+  final int maxPayloadBytes;
+
   @override
   State<SurfaceCard> createState() => _SurfaceCardState();
 }
@@ -109,6 +117,23 @@ class SurfaceCard extends StatefulWidget {
 class _SurfaceCardState extends State<SurfaceCard> {
   /// The revision the renderer failed at. A newer revision gets a new try.
   int? _failedRevision;
+
+  /// The payload last measured, and whether it was within the limit.
+  Map<String, dynamic>? _measured;
+  bool _withinLimit = true;
+
+  bool _payloadWithinLimit(Map<String, dynamic> payload) {
+    if (!identical(payload, _measured)) {
+      _measured = payload;
+      try {
+        _withinLimit =
+            utf8.encode(jsonEncode(payload)).length <= widget.maxPayloadBytes;
+      } catch (_) {
+        _withinLimit = false;
+      }
+    }
+    return _withinLimit;
+  }
 
   SurfaceRenderer? get _renderer {
     final envelope = widget.envelope;
@@ -132,6 +157,13 @@ class _SurfaceCardState extends State<SurfaceCard> {
       return SurfaceFallbackReason.loading;
     }
     if (_renderer == null) return SurfaceFallbackReason.unsupported;
+    // The gateway refuses both; a client checks them all the same. A
+    // surface with no text fallback is not drawn, and neither is a payload
+    // over the limit the app advertised.
+    if (envelope.fallbackText.trim().isEmpty ||
+        !_payloadWithinLimit(envelope.payload!)) {
+      return SurfaceFallbackReason.failed;
+    }
     if (_failedRevision == envelope.revision) {
       return SurfaceFallbackReason.failed;
     }

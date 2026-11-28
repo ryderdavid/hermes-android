@@ -3822,6 +3822,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     if (event.type.startsWith('tool.')) {
       _upsertToolProgress(event.data, eventType: event.type);
+      _surfaces.noteToolEvent(
+        event.type,
+        event.data,
+        anchor: () => _anchorForToolActivity(seal: false),
+      );
       return;
     }
     if (event.type.startsWith('subagent.')) {
@@ -5394,6 +5399,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       liveThreadMessages: _threads.threads.liveMessages,
       surfaces: _surfaces.active,
       liveSurfaces: _surfaces.liveSurfaces,
+      surfaceToolCalls: _surfaces.surfaceToolCalls,
       notices: _gatewayNotices,
       turnActive: _streaming,
       foldChoice: (turnId) => _turnFoldPins[turnId],

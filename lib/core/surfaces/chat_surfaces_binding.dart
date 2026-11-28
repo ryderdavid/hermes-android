@@ -110,6 +110,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
   final Future<bool> Function(Uri url) _openLink;
   final String Function() _newRequestId;
   final Map<String, int?> _liveAnchors = {};
+  final Map<String, String> _toolSurfaces = {};
   final Map<String, SurfaceActionState> _actions = {};
   bool _stateLoading = false;
   bool _disposed = false;
@@ -143,9 +144,48 @@ class ChatSurfacesBinding extends ChangeNotifier {
       ChatLiveSurface(surfaceId: entry.key, anchorMessageIndex: entry.value),
   ];
 
+  /// The tool call that created each live surface: tool call id to surface
+  /// id. The chat draws the surface in that call's place, as history does.
+  Map<String, String> get surfaceToolCalls => Map.unmodifiable(_toolSurfaces);
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
+
+  /// Reads a `tool.*` event of the running turn. The `tool.complete` of a
+  /// `ui_render` call names the surface it drew in its result, which ties
+  /// the surface to that call's place in the transcript. A gateway that
+  /// sends no tool events still places the surface: by where the snapshot
+  /// arrived.
+  void noteToolEvent(
+    String type,
+    Map<String, dynamic> data, {
+    int? Function()? anchor,
+  }) {
+    if (!active || type != 'tool.complete' || data['name'] != _renderTool) {
+      return;
+    }
+    final result = data['result'];
+    final surfaceId = result is Map ? result['surface_id'] : null;
+    final toolId = data['tool_id'];
+    if (surfaceId is! String || surfaceId.isEmpty) return;
+    var changed = false;
+    if (toolId is String &&
+        toolId.isNotEmpty &&
+        // The call that created the surface holds its place; a later call
+        // with the same name only updates it.
+        !_toolSurfaces.containsValue(surfaceId)) {
+      _toolSurfaces[toolId] = surfaceId;
+      changed = true;
+    }
+    if (!_liveAnchors.containsKey(surfaceId)) {
+      _liveAnchors[surfaceId] = anchor?.call();
+      changed = true;
+    }
+    if (changed) _notify();
+  }
+
+  static const _renderTool = 'ui_render';
 
   /// Applies one async gateway event. Returns true when it was a
   /// `ui.surface.*` event, which no other handler should see. [anchor] gives

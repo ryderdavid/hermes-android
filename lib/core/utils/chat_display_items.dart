@@ -370,7 +370,9 @@ String? messageRowId(Map<String, dynamic> message) => _rowId(message);
 /// usable metadata is an ordinary row. Each of [liveSurfaces] that no stored
 /// row names yet is placed after the message it is anchored to. With
 /// [surfaces] off (the default) the result is what it was before surfaces
-/// existed.
+/// existed. [surfaceToolCalls] maps the id of a live tool call to the
+/// surface it created: that call's row is drawn as the surface, so the live
+/// transcript matches the stored one.
 ///
 /// Stored tool-result messages consume [toolActivities] in order. An activity
 /// left over (streamed, not yet stored) is placed after the message it is
@@ -389,6 +391,7 @@ List<dynamic> buildChatDisplayItems({
   List<ThreadMessageAnnotation> liveThreadMessages = const [],
   bool surfaces = false,
   List<ChatLiveSurface> liveSurfaces = const [],
+  Map<String, String> surfaceToolCalls = const {},
   bool turnActive = false,
   bool? Function(String turnId)? foldChoice,
 }) {
@@ -414,17 +417,6 @@ List<dynamic> buildChatDisplayItems({
     storedRow: storedRow,
   );
 
-  // Unstored activities anchored at or before message [index] belong here.
-  // Start order is kept: one without an anchor holds back those after it,
-  // and they all land at the end.
-  void placeLiveUpTo(int index) {
-    while (liveIndex < live.length) {
-      final anchor = live[liveIndex].anchorMessageIndex;
-      if (anchor == null || anchor > index) break;
-      current.entries.add(toolStep(live[liveIndex++]));
-    }
-  }
-
   // Surfaces: each is drawn once, at its first stored row; a live one only
   // until a stored row names it.
   final storedSurfaceIds = <String>{};
@@ -435,6 +427,29 @@ List<dynamic> buildChatDisplayItems({
       if (annotation != null) storedSurfaceIds.add(annotation.surfaceId);
     }
   }
+
+  /// A live tool call as its row, or as the surface it created.
+  Object liveEntry(GatewayToolActivity activity) {
+    final surfaceId = surfaces ? surfaceToolCalls[activity.toolId] : null;
+    if (surfaceId != null &&
+        !storedSurfaceIds.contains(surfaceId) &&
+        placedSurfaceIds.add(surfaceId)) {
+      return ChatSurfaceItem(surfaceId: surfaceId);
+    }
+    return toolStep(activity);
+  }
+
+  // Unstored activities anchored at or before message [index] belong here.
+  // Start order is kept: one without an anchor holds back those after it,
+  // and they all land at the end.
+  void placeLiveUpTo(int index) {
+    while (liveIndex < live.length) {
+      final anchor = live[liveIndex].anchorMessageIndex;
+      if (anchor == null || anchor > index) break;
+      current.entries.add(liveEntry(live[liveIndex++]));
+    }
+  }
+
   final pendingLiveSurfaces = [
     if (surfaces)
       for (final surface in liveSurfaces)
@@ -528,7 +543,7 @@ List<dynamic> buildChatDisplayItems({
   }
   // Activities with no anchor (or one past the end) trail the last turn.
   while (liveIndex < live.length) {
-    current.entries.add(toolStep(live[liveIndex++]));
+    current.entries.add(liveEntry(live[liveIndex++]));
   }
   for (final surface in pendingLiveSurfaces) {
     if (placedSurfaceIds.add(surface.surfaceId)) {

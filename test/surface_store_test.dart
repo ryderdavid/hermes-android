@@ -264,6 +264,28 @@ void main() {
       expect(reads.calls, [_surfaceId]);
     });
 
+    test('a removal across a gap is repaired, not applied', () async {
+      final reads = _Reads({
+        _surfaceId: _valid(revision: 6, status: 'removed'),
+      });
+      final store = SurfaceStore(fetch: reads.call);
+      addTearDown(store.dispose);
+      store.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _valid(revision: 3),
+      });
+
+      store.applyEvent(SurfaceEventType.removed, {
+        'surface_id': _surfaceId,
+        'revision': 6,
+      });
+      expect(store.envelope(_surfaceId)!.status, SurfaceStatus.ready);
+      await _settle();
+
+      expect(reads.calls, [_surfaceId]);
+      expect(store.envelope(_surfaceId)!.status, SurfaceStatus.removed);
+      expect(store.entry(_surfaceId)!.fallbackText, isNotEmpty);
+    });
+
     test('reads for one surface never overlap', () async {
       final reads = _Reads({_surfaceId: _valid(revision: 9)})
         ..gate = Completer<void>();

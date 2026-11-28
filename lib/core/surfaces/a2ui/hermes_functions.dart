@@ -8,6 +8,8 @@
 /// infinite: such a result is 0.
 library;
 
+import 'dart:math' as math;
+
 /// The number [value] stands for, per the catalog's rule.
 num hermesNumber(Object? value) {
   if (value is num) return value.isFinite ? value : 0;
@@ -46,13 +48,16 @@ num hermesDivide(Object? a, Object? b) {
 }
 
 /// [value] rounded to [decimals] places (0 to 10, default 0), halves away
-/// from zero.
+/// from zero: `(value * 10^decimals).round() / 10^decimals` on the double,
+/// so 1.005 at two places is 1.0.
 num hermesRound(Object? value, [Object? decimals]) {
   final places = hermesNumber(decimals).round().clamp(0, 10);
   final number = hermesNumber(value);
-  // toStringAsFixed rounds the decimal expansion half away from zero.
-  final rounded = num.tryParse(number.toStringAsFixed(places));
-  return _result(rounded ?? number);
+  final scale = math.pow(10, places);
+  final scaled = number * scale;
+  // Too large to scale: it has no fractional part to round anyway.
+  if (!scaled.isFinite) return _result(number);
+  return _result(scaled.roundToDouble() / scale);
 }
 
 num hermesMin(Object? a, Object? b) {

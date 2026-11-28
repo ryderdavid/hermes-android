@@ -21,6 +21,7 @@ Widget a2uiSurfaceCard(
   A2uiProbe? probe,
   SurfaceLocalState? localState,
   SurfaceRendererRegistry? registry,
+  int? maxPayloadBytes,
   Key? key,
 }) => SurfaceCard(
   key: key,
@@ -36,6 +37,7 @@ Widget a2uiSurfaceCard(
       : (action, context) => probe.actions.add((action, context)),
   onOpenLink: probe?.links.add,
   onRenderFailure: probe?.failures.add,
+  maxPayloadBytes: maxPayloadBytes ?? SurfaceClientCapabilities.maxPayloadBytes,
 );
 
 Future<A2uiProbe> pumpA2ui(
@@ -44,6 +46,7 @@ Future<A2uiProbe> pumpA2ui(
   A2uiProbe? probe,
   SurfaceLocalState? localState,
   SurfaceRendererRegistry? registry,
+  int? maxPayloadBytes,
 }) async {
   final result = probe ?? A2uiProbe();
   await tester.pumpWidget(
@@ -57,6 +60,7 @@ Future<A2uiProbe> pumpA2ui(
               probe: result,
               localState: localState,
               registry: registry,
+              maxPayloadBytes: maxPayloadBytes,
             ),
             const Text('after the surface'),
           ],

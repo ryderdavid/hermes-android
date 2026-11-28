@@ -223,6 +223,72 @@ void main() {
     expect(gateway.reads, hasLength(2));
   });
 
+  test('the ui_render tool result ties a surface to its call', () {
+    final binding = ChatSurfacesBinding(
+      gateway: FakeSurfacesGateway(),
+      localState: SurfaceLocalStateStore(
+        scope: 'tool-events',
+        preferences: SharedPreferences.getInstance(),
+      ),
+    );
+    addTearDown(binding.dispose);
+    Map<String, dynamic> complete(String toolId, Object? result) => {
+      'tool_id': toolId,
+      'name': 'ui_render',
+      'args': const {'name': 'option_compare'},
+      'result': result,
+    };
+
+    // The result object of contract section 7.
+    binding.noteToolEvent(
+      'tool.complete',
+      complete('call_b', {
+        'surface_id': a2uiSurfaceId,
+        'name': 'option_compare',
+        'revision': 1,
+        'viewer_can_draw': true,
+        'actions': <String>[],
+        'message': 'Surface option_compare created.',
+      }),
+      anchor: () => 4,
+    );
+    expect(binding.surfaceToolCalls, {'call_b': a2uiSurfaceId});
+    expect(binding.liveSurfaces.single.surfaceId, a2uiSurfaceId);
+    expect(binding.liveSurfaces.single.anchorMessageIndex, 4);
+
+    // An update of the same surface keeps the first call's place.
+    binding.noteToolEvent(
+      'tool.complete',
+      complete('call_c', {'surface_id': a2uiSurfaceId, 'revision': 2}),
+      anchor: () => 9,
+    );
+    expect(binding.surfaceToolCalls, {'call_b': a2uiSurfaceId});
+    expect(binding.liveSurfaces.single.anchorMessageIndex, 4);
+
+    // A refused call, another tool, or a start names no surface.
+    binding
+      ..noteToolEvent(
+        'tool.complete',
+        complete('call_d', {'error': 'bad', 'reason': 'unknown_component'}),
+      )
+      ..noteToolEvent('tool.complete', complete('call_e', 'plain text'))
+      ..noteToolEvent('tool.start', complete('call_f', {'surface_id': 's_x'}))
+      ..noteToolEvent('tool.complete', {
+        'tool_id': 'call_g',
+        'name': 'terminal',
+        'result': {'surface_id': 's_y'},
+      });
+    expect(binding.surfaceToolCalls, {'call_b': a2uiSurfaceId});
+
+    // With the setting off nothing is recorded.
+    surfacesEnabled.value = false;
+    binding.noteToolEvent(
+      'tool.complete',
+      complete('call_h', {'surface_id': 's_z'}),
+    );
+    expect(binding.surfaceToolCalls.containsKey('call_h'), isFalse);
+  });
+
   testWidgets('an unknown item kind is not the binding\'s to draw', (
     tester,
   ) async {

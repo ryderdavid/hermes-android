@@ -78,8 +78,8 @@ class SurfaceDiagnostic {
 /// contract (section 3):
 ///
 /// - a snapshot with a higher revision replaces the copy held;
-/// - a patch applies only on top of its `base_revision`, a status event only
-///   on top of `revision - 1`;
+/// - a patch applies only on top of its `base_revision`, a status or removed
+///   event only on top of `revision - 1`;
 /// - an event at or below the revision held is a duplicate and changes
 ///   nothing;
 /// - anything else (a gap, an unknown `ui.surface.*` type, an event for a
@@ -242,8 +242,12 @@ class SurfaceStore extends ChangeNotifier {
       _log('duplicate', surfaceId: event.surfaceId, reason: 'removed');
       return;
     }
-    // Removal is final, so it applies across a gap: the title and fallback
-    // text stay, marked as removed.
+    if (event.revision - 1 != held.revision) {
+      _log('gap', surfaceId: event.surfaceId, reason: 'removed');
+      repair(event.surfaceId);
+      return;
+    }
+    // The title and fallback text stay, marked as removed.
     entry._envelope = held.copyWith(
       revision: event.revision,
       status: SurfaceStatus.removed,
