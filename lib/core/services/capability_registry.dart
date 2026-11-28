@@ -20,6 +20,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
 
@@ -214,6 +215,16 @@ class CapabilityRegistry extends ChangeNotifier {
   /// `session.mode.set`. Advertised only: the app never imitates it.
   bool get coordinatorMode =>
       advertisesSessionCapability(ThreadCapabilityKey.coordinatorMode);
+
+  // ── UI surfaces ────────────────────────────────────────────────────────
+
+  /// The gateway serves the surface envelope, reads, actions, events and
+  /// history rows. Advertised only: a stock gateway has none of them.
+  bool get uiSurfaces =>
+      advertisesSessionCapability(SurfaceCapabilityKey.surfaces);
+
+  /// The gateway serves renderer `a2ui`. Advertised only.
+  bool get uiA2ui => advertisesSessionCapability(SurfaceCapabilityKey.a2ui);
 
   /// Probes `subagent.list` (the per-chat roster) once per connection on a
   /// gateway that has not advertised thread support. [call] performs the RPC.

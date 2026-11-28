@@ -1,0 +1,160 @@
+// Surface negotiation against a fake gateway over a real loopback socket:
+// what `client.capabilities` carries with the setting on and off, and which
+// `ui.*` keys the registry learns. No widget binding: real WS traffic cannot
+// share a suite with it.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/services/desktop_gateway_client.dart';
+import 'package:hermes_android/core/services/thread_wire.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+
+import 'support/fake_thread_gateway.dart';
+
+const _mobileId = 'mobile-1';
+
+List<Map<String, dynamic>> _capabilityFrames(FakeThreadGateway gateway) => [
+  for (final request in gateway.requestsFor('client.capabilities'))
+    Map<String, dynamic>.from(request['params'] as Map),
+];
+
+Future<(FakeThreadGateway, DesktopGatewayClient)> _connect({
+  Map<String, dynamic>? sessionInfo,
+}) async {
+  final gateway = await FakeThreadGateway.start();
+  addTearDown(gateway.stop);
+  gateway.sessionInfo = sessionInfo;
+  final client = DesktopGatewayClient.fromConnection(gateway.connection());
+  addTearDown(client.close);
+  await client.ensureSession(_mobileId);
+  await waitFor(() => gateway.requestsFor('session.create').isNotEmpty);
+  return (gateway, client);
+}
+
+void main() {
+  setUp(() => surfacesEnabled.value = false);
+  tearDown(() => surfacesEnabled.value = false);
+
+  test('setting off: the frame is the one sent before surfaces', () async {
+    final (gateway, client) = await _connect();
+    await waitFor(() => _capabilityFrames(gateway).isNotEmpty);
+    // Let any second frame arrive before asserting there is none.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(_capabilityFrames(gateway), [
+      {'server_requests': true},
+    ]);
+    expect(client.capabilities.uiSurfaces, isFalse);
+  });
+
+  test('setting on: surfaces are advertised per the contract', () async {
+    surfacesEnabled.value = true;
+    final (gateway, _) = await _connect();
+    await waitFor(() => _capabilityFrames(gateway).length == 2);
+
+    final frames = _capabilityFrames(gateway);
+    // The frame every gateway accepts goes first, so a gateway that rejects
+    // the unknown key still has server requests switched on.
+    expect(frames.first, {'server_requests': true});
+    expect(frames.last, {
+      'server_requests': true,
+      'surfaces': {
+        'schema': 1,
+        'renderers': {
+          'a2ui': {
+            'versions': ['1.0'],
+            'catalogs': [hermesCatalogId],
+          },
+        },
+        'max_payload_bytes': 262144,
+      },
+    });
+  });
+
+  test('a gateway that rejects the surfaces key keeps working', () async {
+    surfacesEnabled.value = true;
+    final gateway = await FakeThreadGateway.start();
+    addTearDown(gateway.stop);
+    // A stock gateway forbids unknown keys in client.capabilities.
+    gateway.handlers['client.capabilities'] = (params) =>
+        params.containsKey('surfaces')
+        ? rpcError(4000, 'unknown key: surfaces')
+        : rpcResult({'ok': true});
+    final client = DesktopGatewayClient.fromConnection(gateway.connection());
+    addTearDown(client.close);
+
+    await client.ensureSession(_mobileId);
+    await waitFor(() => _capabilityFrames(gateway).length == 2);
+
+    expect(_capabilityFrames(gateway).first, {'server_requests': true});
+    expect(client.capabilities.uiSurfaces, isFalse);
+    expect(client.capabilities.uiA2ui, isFalse);
+    // The session is bound and usable.
+    expect(gateway.lastRuntimeSessionId, isNotNull);
+  });
+
+  test('toggling the setting takes effect on the next connection', () async {
+    final (gateway, client) = await _connect();
+    await waitFor(() => _capabilityFrames(gateway).isNotEmpty);
+
+    surfacesEnabled.value = true;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // The open socket advertised once and is left alone.
+    expect(_capabilityFrames(gateway), [
+      {'server_requests': true},
+    ]);
+
+    await gateway.dropSockets();
+    await waitFor(() => gateway.connectionCount == 2);
+    await waitFor(() => _capabilityFrames(gateway).length == 3);
+    expect(_capabilityFrames(gateway).last.containsKey('surfaces'), isTrue);
+
+    // And off again: the connection after that advertises none.
+    surfacesEnabled.value = false;
+    await gateway.dropSockets();
+    await waitFor(() => gateway.connectionCount == 3);
+    await waitFor(() => _capabilityFrames(gateway).length == 4);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(_capabilityFrames(gateway), hasLength(4));
+    expect(_capabilityFrames(gateway).last, {'server_requests': true});
+    expect(client.capabilities.uiSurfaces, isFalse);
+  });
+
+  test('ui.* session capability keys are read into the registry', () async {
+    surfacesEnabled.value = true;
+    final (_, client) = await _connect(
+      sessionInfo: {
+        'capabilities': [
+          ...ThreadCapabilityKey.all,
+          SurfaceCapabilityKey.surfaces,
+          SurfaceCapabilityKey.a2ui,
+        ],
+      },
+    );
+    await waitFor(() => client.capabilities.uiSurfaces);
+
+    expect(client.capabilities.uiA2ui, isTrue);
+    // Thread keys in the same list are unaffected.
+    expect(client.capabilities.threadsMessages, isTrue);
+  });
+
+  test('a stock gateway advertises no ui.* key', () async {
+    surfacesEnabled.value = true;
+    final (_, client) = await _connect(
+      sessionInfo: {'capabilities': ThreadCapabilityKey.all.toList()},
+    );
+    await waitFor(() => client.capabilities.threadsMessages);
+
+    expect(client.capabilities.uiSurfaces, isFalse);
+    expect(client.capabilities.uiA2ui, isFalse);
+  });
+
+  test('a gateway with ui.surfaces but no ui.a2ui is told apart', () async {
+    final (_, client) = await _connect(
+      sessionInfo: {
+        'capabilities': [SurfaceCapabilityKey.surfaces],
+      },
+    );
+    await waitFor(() => client.capabilities.uiSurfaces);
+    expect(client.capabilities.uiA2ui, isFalse);
+  });
+}

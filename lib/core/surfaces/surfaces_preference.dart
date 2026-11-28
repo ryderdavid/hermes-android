@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'surface_wire.dart';
+
 /// "Let Hermes show interactive cards": whether the app tells the gateway it
 /// can draw UI surfaces. Off by default.
 ///
@@ -33,3 +35,9 @@ class SurfacesPreferenceStore {
 /// The live setting. Sockets read it when they connect; the Settings switch
 /// and an open chat listen to it.
 final ValueNotifier<bool> surfacesEnabled = ValueNotifier(false);
+
+/// The `surfaces` value for `client.capabilities` while the setting is on,
+/// otherwise `null`: the app then sends exactly the frames it sent before
+/// surfaces existed.
+Map<String, dynamic>? currentSurfaceCapabilities() =>
+    surfacesEnabled.value ? SurfaceClientCapabilities.advertisement() : null;

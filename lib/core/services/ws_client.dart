@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:web_socket_channel/io.dart';
 
+import '../surfaces/surfaces_preference.dart';
 import 'thread_wire.dart';
 
 Object? _deepFreezeJson(Object? value) {
@@ -269,6 +270,11 @@ class WsClient {
   String? _gatewayReadyCanonical;
   JsonRpcError? _gatewayReadyFailure;
   bool _serverRequestsAdvertised = false;
+
+  /// The `surfaces` value to advertise in `client.capabilities`, or `null`
+  /// to advertise none. Read once per socket, after `gateway.ready`.
+  Map<String, dynamic>? Function() surfaceCapabilities =
+      currentSurfaceCapabilities;
 
   /// Global stream listener (receives all untargeted events).
   StreamCallback? onStreamEvent;
@@ -620,6 +626,18 @@ class WsClient {
     unawaited(
       send('client.capabilities', const {
         'server_requests': true,
+      }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
+    );
+    // UI surfaces, only while the owner's setting is on. A second frame, so
+    // a gateway that rejects the unknown key keeps the first one's
+    // server_requests. The value is read once per socket: a changed setting
+    // takes effect on the next connection.
+    final surfaces = surfaceCapabilities();
+    if (surfaces == null) return;
+    unawaited(
+      send('client.capabilities', {
+        'server_requests': true,
+        'surfaces': surfaces,
       }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
     );
   }
