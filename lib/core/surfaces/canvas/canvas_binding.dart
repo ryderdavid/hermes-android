@@ -825,9 +825,41 @@ class CanvasSession extends ChangeNotifier {
         requestId: _binding._newRequestId(),
       ),
     );
+    _relabelSelection(ops);
     _refreshMode();
     _notify();
     unawaited(_pump());
+  }
+
+  /// The owner's own edit renamed or deleted something that is selected:
+  /// the chip follows at once. The page only reports the selection when
+  /// which elements are selected changes.
+  void _relabelSelection(List<Map<String, dynamic>> ops) {
+    if (_selectionIds.isEmpty) return;
+    final labels = {
+      for (final (index, id) in _selectionIds.indexed)
+        id: index < _selectionLabels.length ? _selectionLabels[index] : '',
+    };
+    var changed = false;
+    for (final op in ops) {
+      final id = op['id'];
+      if (!labels.containsKey(id)) continue;
+      final patch = op['patch'];
+      if (op['op'] == 'delete') {
+        labels.remove(id);
+        changed = true;
+      } else if (op['op'] == 'update' &&
+          patch is Map &&
+          patch['label'] is String &&
+          patch['label'] != labels[id]) {
+        labels[id as String] = patch['label'] as String;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    _selectionIds = labels.keys.toList();
+    _selectionLabels = labels.values.toList();
+    _publishSelection();
   }
 
   Future<void> _pump() async {

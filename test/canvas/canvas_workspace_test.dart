@@ -854,6 +854,47 @@ void main() {
   });
 
   group('selection as context', () {
+    testWidgets('the chip follows a rename and a delete made on the canvas', (
+      tester,
+    ) async {
+      final harness = await _pump(tester, size: const Size(1200, 900));
+      await _open(tester, harness);
+      harness.page.say('selection', {
+        'ids': ['n_fix', 'n_ship'],
+        'labels': ['Fix the build', 'Ship'],
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('About: Fix the build, +1'), findsOneWidget);
+
+      // The owner renames the selected element in the page.
+      harness.page.say('ops', {
+        'ops': [
+          {
+            'op': 'update',
+            'id': 'n_fix',
+            'patch': {'label': 'Fix the tests'},
+          },
+        ],
+        'local_seq': 1,
+        'base_revision': 4,
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('About: Fix the tests, +1'), findsOneWidget);
+      expect(find.text('About: Fix the build, +1'), findsNothing);
+      expect(harness.canvas.selection.value!.labels, ['Fix the tests', 'Ship']);
+
+      // Deleting it leaves the other one on the chip.
+      harness.page.say('ops', {
+        'ops': [
+          {'op': 'delete', 'id': 'n_fix'},
+        ],
+        'local_seq': 2,
+        'base_revision': 5,
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('About: Ship'), findsOneWidget);
+    });
+
     testWidgets('the chip names the selection and stays after the workspace '
         'closes, until it is dismissed', (tester) async {
       final harness = await _pump(tester, size: const Size(1200, 900));
