@@ -48,11 +48,12 @@ class CapabilityRegistry extends ChangeNotifier {
   /// for a new connection to it until that connection's own `session.info`
   /// arrives: a chat that has not bound a session yet (a new chat before
   /// its first message) still knows what the gateway offers.
-  CapabilityRegistry({String? memoryKey}) : _memoryKey = memoryKey;
+  CapabilityRegistry({this.memoryKey});
 
   static const _unknownMethodCode = -32601;
 
-  final String? _memoryKey;
+  /// Names the gateway whose capabilities are remembered, or `null`.
+  final String? memoryKey;
   static final Map<String, Set<String>> _remembered = {};
 
   /// A `session.info` was read on this connection.
@@ -66,7 +67,7 @@ class CapabilityRegistry extends ChangeNotifier {
   /// connection read a `session.info`, or an earlier one to the same
   /// gateway did. While false, an absent capability is not a "no".
   bool get sessionCapabilitiesKnown =>
-      _sessionInfoSeen || _remembered.containsKey(_memoryKey);
+      _sessionInfoSeen || _remembered.containsKey(memoryKey);
 
   /// Method prefixes that a differently named capability family covers.
   static const _familyAliases = <String, String>{'turn': 'turn_recovery'};
@@ -215,7 +216,7 @@ class CapabilityRegistry extends ChangeNotifier {
   /// what is known untouched; only [reset] (a new connection) forgets keys.
   void ingestSessionInfo(Object? info) {
     final parsed = ThreadSessionInfo.parse(info);
-    final memoryKey = _memoryKey;
+    final memoryKey = this.memoryKey;
     if (parsed == null || parsed.capabilities.isEmpty) {
       // The first session.info of a connection without the list: a stock
       // gateway. What an earlier gateway at this address said is void.
@@ -241,7 +242,7 @@ class CapabilityRegistry extends ChangeNotifier {
   /// this connection has read one, on the last connection to this gateway.
   bool advertisesSessionCapability(String key) =>
       _sessionCapabilities.contains(key) ||
-      (!_sessionInfoSeen && (_remembered[_memoryKey]?.contains(key) ?? false));
+      (!_sessionInfoSeen && (_remembered[memoryKey]?.contains(key) ?? false));
 
   bool get _threadRosterProbed => isSupported(ThreadRpc.list);
 
