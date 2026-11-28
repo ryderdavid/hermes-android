@@ -98,8 +98,11 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
 
   /// HTML refs download themselves once the message is final, so the
   /// preview can mount without a tap (bounded by [kMaxPreviewBytes]).
+  /// Image refs auto-download on final messages too, so the inline
+  /// [Image.memory] renders immediately — a download-then-wait card is
+  /// worse than no card when the user is watching agent screenshots.
   void _maybeStartPreviewDownload() {
-    if (widget.allowPreview && isPreviewableHtmlRef(widget.ref)) {
+    if (widget.allowPreview && (isPreviewableHtmlRef(widget.ref) || _isImage)) {
       unawaited(_ensureBytes());
     }
   }

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'Build 2.1.31-you.22 has the exact release identity and an upgrade-safe code',
+    'Build 2.1.31-you.23 has the exact release identity and an upgrade-safe code',
     () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final match = RegExp(
@@ -14,11 +14,11 @@ void main() {
 
       expect(match, isNotNull);
       // The fork appends -you.<n> to the upstream version it is based on.
-      expect(match!.group(1), '2.1.31-you.22');
-      expect(int.parse(match.group(2)!), 2185);
-      expect(int.parse(match.group(2)!), greaterThan(2184));
+      expect(match!.group(1), '2.1.31-you.23');
+      expect(int.parse(match.group(2)!), 2186);
+      expect(int.parse(match.group(2)!), greaterThan(2185));
       // F-Droid ABI split: packaged arm64 code is base * 10 + ABI code.
-      expect(int.parse(match.group(2)!) * 10 + 2, 21852);
+      expect(int.parse(match.group(2)!) * 10 + 2, 21862);
     },
   );
 

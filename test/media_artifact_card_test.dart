@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
@@ -185,4 +187,51 @@ void main() {
       expect(find.byKey(const Key('preview-stub')), findsOneWidget);
     },
   );
+
+  group('image refs', () {
+    // 1x1 transparent PNG.
+    final pngBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    );
+
+    testWidgets(
+      'image ref on a final message auto-downloads and renders inline (no tap)',
+      (tester) async {
+        final files = FakeMediaFiles({'/out/chart.png': pngBytes});
+        await pumpCard(
+          tester,
+          ref: const MediaTagRef(path: '/out/chart.png'),
+          files: files,
+          allowPreview: true,
+        );
+        expect(files.requested, ['/out/chart.png']);
+        final inlineImages = tester
+            .widgetList<Image>(find.byType(Image))
+            // cacheWidth wraps the bytes in a ResizeImage; either wrapper
+            // means the inline Image.memory branch rendered without a tap.
+            .where(
+              (image) =>
+                  image.image is MemoryImage || image.image is ResizeImage,
+            )
+            .toList();
+        expect(inlineImages, hasLength(1));
+        expect(find.byKey(const Key('preview-stub')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'streaming message (allowPreview=false) does not auto-download an image',
+      (tester) async {
+        final files = FakeMediaFiles({'/out/chart.png': pngBytes});
+        await pumpCard(
+          tester,
+          ref: const MediaTagRef(path: '/out/chart.png'),
+          files: files,
+          allowPreview: false,
+        );
+        expect(files.requested, isEmpty);
+        expect(find.byType(Image), findsNothing);
+      },
+    );
+  });
 }
