@@ -824,5 +824,7 @@
   "thread_notification_private_finished": "有线程已结束。",
   "thread_notification_private_attention": "有线程需要你关注。",
   "notification_hide_content": "隐藏通知内容",
-  "notification_hide_content_subtitle": "线程通知只提示线程已结束或需要关注。"
+  "notification_hide_content_subtitle": "线程通知只提示线程已结束或需要关注。",
+  "surfaces_setting_title": "允许 Hermes 显示交互式卡片",
+  "surfaces_setting_subtitle": "回答可以以带控件的卡片形式出现。从下次连接起生效。"
 }

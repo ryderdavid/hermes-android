@@ -4,6 +4,7 @@ import 'package:hermes_android/core/services/config_backup.dart';
 import 'package:hermes_android/core/services/config_backup_service.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/coordinator_mode_store.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MemoryCredentialStore implements CredentialStore {
@@ -358,6 +359,36 @@ void main() {
       expect(restored.newChatsDefault, isTrue);
       // The Settings switch follows the restore without a restart.
       expect(coordinatorNewChatsDefault.value, isTrue);
+    });
+  });
+  group('interactive cards preference', () {
+    test('survives an encrypted export and import', () async {
+      final (source, _, sourcePrefs) = await buildService(<String, Object>{});
+      await SurfacesPreferenceStore(sourcePrefs).save(true);
+      final exported = await source.export(appVersion: 'test');
+      expect(exported.preferences[SurfacesPreferenceStore.preferenceKey], true);
+      final file = await ConfigBackupCodec.encrypt(
+        exported,
+        passphrase: 'correct horse',
+        iterations: 1000,
+      );
+
+      // A fresh install: nothing stored, the live setting is off.
+      surfacesEnabled.value = false;
+      final (target, _, targetPrefs) = await buildService(<String, Object>{});
+      expect(SurfacesPreferenceStore(targetPrefs).read(), isFalse);
+      await target.import(
+        await ConfigBackupCodec.decrypt(file, passphrase: 'correct horse'),
+        mode: ConfigImportMode.replace,
+      );
+
+      expect(
+        targetPrefs.getBool(SurfacesPreferenceStore.preferenceKey),
+        isTrue,
+      );
+      // The Settings switch and the next connection follow the restore.
+      expect(surfacesEnabled.value, isTrue);
+      surfacesEnabled.value = false;
     });
   });
 }

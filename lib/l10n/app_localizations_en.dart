@@ -3190,4 +3190,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'Thread notifications only say that a thread finished or needs attention.';
+
+  @override
+  String get surfaces_setting_title => 'Let Hermes show interactive cards';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'Answers can arrive as cards with controls. Applies from the next connection.';
 }

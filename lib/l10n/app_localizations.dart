@@ -5283,6 +5283,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thread notifications only say that a thread finished or needs attention.'**
   String get notification_hide_content_subtitle;
+
+  /// No description provided for @surfaces_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Hermes show interactive cards'**
+  String get surfaces_setting_title;
+
+  /// No description provided for @surfaces_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers can arrive as cards with controls. Applies from the next connection.'**
+  String get surfaces_setting_subtitle;
 }
 
 class _AppLocalizationsDelegate

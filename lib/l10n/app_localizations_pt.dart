@@ -3212,6 +3212,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'As notificações de threads informam apenas que uma thread terminou ou precisa de atenção.';
+
+  @override
+  String get surfaces_setting_title =>
+      'Permitir que o Hermes mostre cartões interativos';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'As respostas podem chegar como cartões com controles. Vale a partir da próxima conexão.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6314,4 +6322,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get notification_hide_content_subtitle =>
       'As notificações de threads informam apenas que uma thread terminou ou precisa de atenção.';
+
+  @override
+  String get surfaces_setting_title =>
+      'Permitir que o Hermes mostre cartões interativos';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'As respostas podem chegar como cartões com controles. Vale a partir da próxima conexão.';
 }

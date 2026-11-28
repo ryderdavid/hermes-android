@@ -824,5 +824,7 @@
   "thread_notification_private_finished": "Поток завершился.",
   "thread_notification_private_attention": "Поток требует вашего внимания.",
   "notification_hide_content": "Скрывать содержимое уведомлений",
-  "notification_hide_content_subtitle": "Уведомления о потоках сообщают только, что поток завершился или требует внимания."
+  "notification_hide_content_subtitle": "Уведомления о потоках сообщают только, что поток завершился или требует внимания.",
+  "surfaces_setting_title": "Разрешить Hermes показывать интерактивные карточки",
+  "surfaces_setting_subtitle": "Ответы могут приходить в виде карточек с элементами управления. Действует со следующего подключения."
 }

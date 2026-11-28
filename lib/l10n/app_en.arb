@@ -1131,5 +1131,7 @@
   "thread_notification_private_finished": "A thread finished.",
   "thread_notification_private_attention": "A thread needs your attention.",
   "notification_hide_content": "Hide content in notifications",
-  "notification_hide_content_subtitle": "Thread notifications only say that a thread finished or needs attention."
+  "notification_hide_content_subtitle": "Thread notifications only say that a thread finished or needs attention.",
+  "surfaces_setting_title": "Let Hermes show interactive cards",
+  "surfaces_setting_subtitle": "Answers can arrive as cards with controls. Applies from the next connection."
 }

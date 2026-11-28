@@ -3212,4 +3212,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'Las notificaciones de hilos solo indican que un hilo terminó o necesita atención.';
+
+  @override
+  String get surfaces_setting_title =>
+      'Permitir que Hermes muestre tarjetas interactivas';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'Las respuestas pueden llegar como tarjetas con controles. Se aplica desde la próxima conexión.';
 }

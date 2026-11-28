@@ -3092,6 +3092,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notification_hide_content_subtitle => '线程通知只提示线程已结束或需要关注。';
+
+  @override
+  String get surfaces_setting_title => '允许 Hermes 显示交互式卡片';
+
+  @override
+  String get surfaces_setting_subtitle => '回答可以以带控件的卡片形式出现。从下次连接起生效。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6073,4 +6079,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get notification_hide_content_subtitle => '线程通知只提示线程已结束或需要关注。';
+
+  @override
+  String get surfaces_setting_title => '允许 Hermes 显示交互式卡片';
+
+  @override
+  String get surfaces_setting_subtitle => '回答可以以带控件的卡片形式出现。从下次连接起生效。';
 }

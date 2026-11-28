@@ -824,5 +824,7 @@
   "thread_notification_private_finished": "Un hilo terminó.",
   "thread_notification_private_attention": "Un hilo necesita tu atención.",
   "notification_hide_content": "Ocultar el contenido en las notificaciones",
-  "notification_hide_content_subtitle": "Las notificaciones de hilos solo indican que un hilo terminó o necesita atención."
+  "notification_hide_content_subtitle": "Las notificaciones de hilos solo indican que un hilo terminó o necesita atención.",
+  "surfaces_setting_title": "Permitir que Hermes muestre tarjetas interactivas",
+  "surfaces_setting_subtitle": "Las respuestas pueden llegar como tarjetas con controles. Se aplica desde la próxima conexión."
 }

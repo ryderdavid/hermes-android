@@ -824,5 +824,7 @@
   "thread_notification_private_finished": "Ein Thread ist fertig.",
   "thread_notification_private_attention": "Ein Thread braucht deine Aufmerksamkeit.",
   "notification_hide_content": "Inhalte in Benachrichtigungen ausblenden",
-  "notification_hide_content_subtitle": "Thread-Benachrichtigungen melden nur, dass ein Thread fertig ist oder Aufmerksamkeit braucht."
+  "notification_hide_content_subtitle": "Thread-Benachrichtigungen melden nur, dass ein Thread fertig ist oder Aufmerksamkeit braucht.",
+  "surfaces_setting_title": "Hermes darf interaktive Karten zeigen",
+  "surfaces_setting_subtitle": "Antworten können als Karten mit Bedienelementen kommen. Gilt ab der nächsten Verbindung."
 }

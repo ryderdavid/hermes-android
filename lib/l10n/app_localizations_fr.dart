@@ -3223,4 +3223,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'Les notifications de fils indiquent seulement qu’un fil est terminé ou requiert votre attention.';
+
+  @override
+  String get surfaces_setting_title =>
+      'Autoriser Hermes à afficher des cartes interactives';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'Les réponses peuvent arriver sous forme de cartes avec des commandes. S’applique à la prochaine connexion.';
 }

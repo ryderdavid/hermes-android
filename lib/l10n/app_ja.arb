@@ -824,5 +824,7 @@
   "thread_notification_private_finished": "スレッドが終了しました。",
   "thread_notification_private_attention": "スレッドが確認を必要としています。",
   "notification_hide_content": "通知の内容を隠す",
-  "notification_hide_content_subtitle": "スレッドの通知には、終了したことや確認が必要なことだけを表示します。"
+  "notification_hide_content_subtitle": "スレッドの通知には、終了したことや確認が必要なことだけを表示します。",
+  "surfaces_setting_title": "Hermes にインタラクティブなカードの表示を許可",
+  "surfaces_setting_subtitle": "回答が操作できるカードとして届くことがあります。次回の接続から適用されます。"
 }

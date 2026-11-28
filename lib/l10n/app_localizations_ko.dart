@@ -3121,4 +3121,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       '스레드 알림에는 스레드가 끝났거나 확인이 필요하다는 사실만 표시합니다.';
+
+  @override
+  String get surfaces_setting_title => 'Hermes가 대화형 카드를 표시하도록 허용';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      '답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다.';
 }

@@ -3223,4 +3223,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'Thread-Benachrichtigungen melden nur, dass ein Thread fertig ist oder Aufmerksamkeit braucht.';
+
+  @override
+  String get surfaces_setting_title => 'Hermes darf interaktive Karten zeigen';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'Antworten können als Karten mit Bedienelementen kommen. Gilt ab der nächsten Verbindung.';
 }

@@ -30,6 +30,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/l10n/app_localizations_en.dart';
 import 'core/expressive/expressive.dart';
+import 'core/surfaces/surfaces_preference.dart';
 import 'core/chat_icons/chat_icon_settings.dart';
 
 void main() {
@@ -329,6 +330,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     AppearancePreferences(widget.connManager.prefs).read();
     ChatIconPreferences(widget.connManager.prefs).read();
+    SurfacesPreferenceStore(widget.connManager.prefs).read();
     _turnApplicationController = GatewayTurnApplicationController();
     pendingNotificationApprovals.addListener(_onPendingApprovalsChanged);
     // The keep-alive follows the work: a turn settling (or starting) while

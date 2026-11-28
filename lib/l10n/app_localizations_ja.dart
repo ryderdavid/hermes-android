@@ -3120,4 +3120,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'スレッドの通知には、終了したことや確認が必要なことだけを表示します。';
+
+  @override
+  String get surfaces_setting_title => 'Hermes にインタラクティブなカードの表示を許可';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      '回答が操作できるカードとして届くことがあります。次回の接続から適用されます。';
 }

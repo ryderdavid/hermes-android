@@ -3238,4 +3238,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get notification_hide_content_subtitle =>
       'Уведомления о потоках сообщают только, что поток завершился или требует внимания.';
+
+  @override
+  String get surfaces_setting_title =>
+      'Разрешить Hermes показывать интерактивные карточки';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'Ответы могут приходить в виде карточек с элементами управления. Действует со следующего подключения.';
 }

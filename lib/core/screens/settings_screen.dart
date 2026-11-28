@@ -21,6 +21,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/app_update_service.dart';
 import '../widgets/coordinator_default_tile.dart';
+import '../widgets/surfaces_setting_tile.dart';
 import '../widgets/update_available_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -482,6 +483,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         const CoordinatorDefaultTile(),
+        const SurfacesSettingTile(),
       ],
     );
   }

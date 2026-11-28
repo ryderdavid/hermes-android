@@ -824,5 +824,7 @@
   "thread_notification_private_finished": "Un fil est terminé.",
   "thread_notification_private_attention": "Un fil requiert votre attention.",
   "notification_hide_content": "Masquer le contenu des notifications",
-  "notification_hide_content_subtitle": "Les notifications de fils indiquent seulement qu’un fil est terminé ou requiert votre attention."
+  "notification_hide_content_subtitle": "Les notifications de fils indiquent seulement qu’un fil est terminé ou requiert votre attention.",
+  "surfaces_setting_title": "Autoriser Hermes à afficher des cartes interactives",
+  "surfaces_setting_subtitle": "Les réponses peuvent arriver sous forme de cartes avec des commandes. S’applique à la prochaine connexion."
 }

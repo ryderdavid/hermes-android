@@ -9,6 +9,7 @@ import 'chat_density_preference.dart';
 import 'connection_manager.dart';
 import 'coordinator_mode_store.dart';
 import 'local_chat_pin_store.dart';
+import '../surfaces/surfaces_preference.dart';
 
 /// How an imported backup is applied to the connections already on the device.
 enum ConfigImportMode {
@@ -74,6 +75,8 @@ class ConfigBackupService {
     'hermes_notification_prefs',
     // "New chats use coordinator mode".
     CoordinatorModeStore.newChatsDefaultKey,
+    // "Let Hermes show interactive cards".
+    SurfacesPreferenceStore.preferenceKey,
   };
 
   /// Prefixes for per-connection and per-chat preferences, which are keyed by
@@ -198,6 +201,7 @@ class ConfigBackupService {
       _preferences,
     ).newChatsDefault;
     AppearancePreferences(_preferences).read();
+    SurfacesPreferenceStore(_preferences).read();
 
     return ConfigImportResult(
       connectionsAdded: added,
