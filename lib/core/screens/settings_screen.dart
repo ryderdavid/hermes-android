@@ -422,7 +422,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               items: _providerModels[_selectedProvider]!.map((m) {
                 final id = m['id'] as String? ?? '';
                 final name = m['name'] as String? ?? id;
-                return DropdownMenuItem(value: id, child: Text(name));
+                return DropdownMenuItem(
+                  value: id,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                );
               }).toList(),
               onChanged: (val) {
                 setState(() => _selectedModel = val!);
@@ -487,6 +494,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     return DropdownButtonFormField<T>(
       initialValue: value,
+      isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
         contentPadding: const EdgeInsets.symmetric(
