@@ -58,6 +58,29 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 <!-- END BEADS INTEGRATION -->
 
 
+## Git authority (owner's standing instruction, 2026-11-28)
+
+This repository opts in to the **Team-maintainer** profile. It overrides the
+"Conservative (default)" wording in the Beads block.
+
+Inside the owner's fork (`origin`, `ryderdavid/...`), once the repository's
+checks pass, agents may do the following without asking:
+
+- commit, and push branches;
+- merge into `main` when the work calls for it. Use merge commits. Do not
+  squash and do not rebase away history, so any change can be rolled back;
+- tag and publish a release on the fork, following the release steps in
+  this repository.
+
+Still ask first: force-pushing or otherwise rewriting pushed history, and
+deleting branches, tags or releases.
+
+Never: push, open pull requests or publish anything to an upstream
+repository. Pulling upstream changes in is fine.
+
+If checks fail, do not commit to a shared branch, merge or release. Report
+the failure.
+
 ## Build & Test
 
 Flutter **3.44.0** (the version upstream CI pins). Run from the repo root:

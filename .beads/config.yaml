@@ -75,3 +75,5 @@ sync:
     remote: "git+https://github.com/ryderdavid/hermes-android"
 export:
     auto: true
+
+no-git-ops: false
