@@ -858,5 +858,21 @@
   "workspace_divider_label": "ペインのサイズを変更",
   "surface_action_chose": "選択: {choice}",
   "surface_image_load": "画像を読み込む",
-  "surface_image_placeholder": "画像"
+  "surface_image_placeholder": "画像",
+  "surface_table_yes": "はい",
+  "surface_table_no": "いいえ",
+  "surface_a11y_table": "表、{rows} 行。列: {columns}",
+  "surface_a11y_latest": "最新 {value}",
+  "surface_a11y_range": "{count} 個の値、{low} から {high}",
+  "surface_a11y_values": "値: {values}",
+  "surface_a11y_diagram_nodes": "ノード: {nodes}",
+  "surface_a11y_diagram_edges": "接続: {edges}",
+  "surface_a11y_diagram_edge": "{from} から {to}",
+  "surface_a11y_diagram_group": "グループ {name}: {members}",
+  "surface_recommended": "おすすめ",
+  "surface_choose": "選ぶ",
+  "surface_a11y_choose": "{option} を選ぶ",
+  "surface_a11y_file": "ファイル",
+  "surface_a11y_file_image": "画像ファイル",
+  "surface_a11y_file_artifact": "アーティファクト"
 }

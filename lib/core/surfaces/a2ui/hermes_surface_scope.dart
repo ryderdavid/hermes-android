@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../surface_renderer.dart' show SurfaceFileRefBuilder;
+
 /// What the card around an A2UI surface tells the Hermes components inside
 /// it. The catalog is shared by every surface, so anything per surface
 /// reaches a component builder through this.
@@ -11,7 +13,7 @@ class HermesSurfaceScope extends InheritedWidget {
     this.readOnly = false,
     this.framed = false,
     this.trustedImageOrigins = const {},
-    this.onOpenFile,
+    this.fileRefBuilder,
     super.key,
   });
 
@@ -32,7 +34,7 @@ class HermesSurfaceScope extends InheritedWidget {
   final Set<String> trustedImageOrigins;
 
   /// Opens a file a `FileRef` names. `null` when the chat offers no way to.
-  final void Function(String path, String kind)? onOpenFile;
+  final SurfaceFileRefBuilder? fileRefBuilder;
 
   static HermesSurfaceScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HermesSurfaceScope>();
@@ -50,5 +52,5 @@ class HermesSurfaceScope extends InheritedWidget {
       readOnly != oldWidget.readOnly ||
       framed != oldWidget.framed ||
       !setEquals(trustedImageOrigins, oldWidget.trustedImageOrigins) ||
-      onOpenFile != oldWidget.onOpenFile;
+      fileRefBuilder != oldWidget.fileRefBuilder;
 }

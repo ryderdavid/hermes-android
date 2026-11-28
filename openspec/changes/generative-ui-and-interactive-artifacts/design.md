@@ -285,6 +285,15 @@ catalog. Restyled once: `Card` padding and `Text` heading sizes.
 The catalog JSON is the source of truth in the gateway repo. A Dart copy
 is generated into the app and checked by a test that compares hashes.
 
+**Dependencies.** Charts (`Chart`: line, bar, scatter, pie) are drawn with
+`fl_chart` 1.3.2, pinned exactly in `pubspec.yaml`. Licence: MIT (the
+`LICENSE` file of the package as published on pub.dev, copyright Flutter 4
+Fun). It resolves on Flutter 3.44 / Dart 3.12 and brings one transitive
+package, `equatable` 3.0.0 (MIT). It is used in one file,
+`lib/core/surfaces/a2ui/hermes_charts.dart`. `Sparkline`, `BarList`,
+`Table` and `Diagram` are drawn by the app's own widgets and need no
+package.
+
 ### D12. Workspace host: inline, full screen, split
 
 A surface card has an Expand control when its renderer supports a

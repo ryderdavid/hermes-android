@@ -107,7 +107,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
     required SurfacesGateway? gateway,
     SurfaceRendererRegistry? registry,
     String connectionIdentity = '',
-    this.onOpenFile,
+    this.fileRefBuilder,
     SurfaceLocalStateStore? localState,
     Future<bool> Function(Uri url)? openLink,
     String Function()? newRequestId,
@@ -129,7 +129,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
   /// Opens a file a surface refers to (`FileRef`): its path and kind. Set by
   /// the screen that can show files; `null` means a reference only displays.
-  void Function(String path, String kind)? onOpenFile;
+  SurfaceFileRefBuilder? fileRefBuilder;
   final SurfaceRendererRegistry registry;
   late final SurfaceStore store;
 
@@ -369,7 +369,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
                           unawaited(sendAction(surfaceId, name, actionContext)),
                 localState: localState,
                 onOpenLink: openLink,
-                onOpenFile: onOpenFile,
+                fileRefBuilder: fileRefBuilder,
                 trustedImageOrigins: trustedImageOrigins,
                 actionsEnabled: !closed,
               ),
@@ -683,7 +683,7 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
             binding.sendAction(entry.surfaceId, name, actionContext),
           ),
           onOpenLink: binding.openLink,
-          onOpenFile: binding.onOpenFile,
+          fileRefBuilder: binding.fileRefBuilder,
           trustedImageOrigins: binding.trustedImageOrigins,
           busy: action?.busy ?? false,
           awaitingReply: action?.awaitingReply ?? false,

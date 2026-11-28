@@ -5487,6 +5487,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image'**
   String get surface_image_placeholder;
+
+  /// No description provided for @surface_table_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get surface_table_yes;
+
+  /// No description provided for @surface_table_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get surface_table_no;
+
+  /// No description provided for @surface_a11y_table.
+  ///
+  /// In en, this message translates to:
+  /// **'Table, {rows} rows. Columns: {columns}'**
+  String surface_a11y_table(Object columns, Object rows);
+
+  /// No description provided for @surface_a11y_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'latest {value}'**
+  String surface_a11y_latest(Object value);
+
+  /// No description provided for @surface_a11y_range.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} values from {low} to {high}'**
+  String surface_a11y_range(Object count, Object high, Object low);
+
+  /// No description provided for @surface_a11y_values.
+  ///
+  /// In en, this message translates to:
+  /// **'Values: {values}'**
+  String surface_a11y_values(Object values);
+
+  /// No description provided for @surface_a11y_diagram_nodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes: {nodes}'**
+  String surface_a11y_diagram_nodes(Object nodes);
+
+  /// No description provided for @surface_a11y_diagram_edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections: {edges}'**
+  String surface_a11y_diagram_edges(Object edges);
+
+  /// No description provided for @surface_a11y_diagram_edge.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String surface_a11y_diagram_edge(Object from, Object to);
+
+  /// No description provided for @surface_a11y_diagram_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {name}: {members}'**
+  String surface_a11y_diagram_group(Object members, Object name);
+
+  /// No description provided for @surface_recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get surface_recommended;
+
+  /// No description provided for @surface_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get surface_choose;
+
+  /// No description provided for @surface_a11y_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {option}'**
+  String surface_a11y_choose(Object option);
+
+  /// No description provided for @surface_a11y_file.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get surface_a11y_file;
+
+  /// No description provided for @surface_a11y_file_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Image file'**
+  String get surface_a11y_file_image;
+
+  /// No description provided for @surface_a11y_file_artifact.
+  ///
+  /// In en, this message translates to:
+  /// **'Artifact'**
+  String get surface_a11y_file_artifact;
 }
 
 class _AppLocalizationsDelegate

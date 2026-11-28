@@ -55,7 +55,12 @@ void main() {
           .listSync(recursive: true)
           .whereType<File>()
           .map((file) => file.path.substring(_root.length + 1))
-          .where((name) => name != 'manifest.json')
+          // The canvas page's own fixture folder carries a README the
+          // gateway's manifest does not list.
+          .where(
+            (name) =>
+                name != 'manifest.json' && name != 'canvas_page/README.md',
+          )
           .toSet();
       expect(onDisk, files.keys.toSet());
       for (final entry in files.entries) {
@@ -90,6 +95,7 @@ void main() {
     expect(fixture['session_info_capabilities_subset'], [
       SurfaceCapabilityKey.surfaces,
       SurfaceCapabilityKey.a2ui,
+      SurfaceCapabilityKey.ask,
     ]);
   });
 
@@ -314,12 +320,52 @@ void main() {
   });
 
   group('rendering', () {
-    for (final name in [
-      'valid_metric_card',
-      'valid_follow_up_card',
-      'valid_json_messages',
-      'valid_calculator',
-    ]) {
+    // Every accepted render in the fixture folder, whatever it holds: a
+    // component the gateway can send is a component this build draws.
+    final validCases = [
+      for (final file in Directory(
+        '$_root/render',
+      ).listSync().whereType<File>())
+        if (file.uri.pathSegments.last.startsWith('valid_'))
+          file.uri.pathSegments.last.replaceAll('.json', ''),
+    ]..sort();
+
+    test('there is a valid render for every Hermes component', () {
+      final drawn = <String>{};
+      for (final name in validCases) {
+        final surface = SurfaceEnvelope.parse(
+          _read('render/$name.json')['envelope'],
+        )!;
+        for (final message in surface.a2uiMessages!) {
+          for (final body in message.values.whereType<Map>()) {
+            for (final component in (body['components'] as List? ?? [])) {
+              drawn.add((component as Map)['component'] as String);
+            }
+          }
+        }
+      }
+      expect(
+        drawn,
+        containsAll([
+          'Metric',
+          'StatusRow',
+          'Progress',
+          'Badge',
+          'Table',
+          'BarList',
+          'Sparkline',
+          'Chart',
+          'Diagram',
+          'OptionCompare',
+          'DecisionCard',
+          'CodeBlock',
+          'FileRef',
+          'Toggle',
+        ]),
+      );
+    });
+
+    for (final name in validCases) {
       testWidgets('$name is drawn', (tester) async {
         final fixture = _read('render/$name.json');
         final surface = SurfaceEnvelope.parse(fixture['envelope'])!;
@@ -367,10 +413,13 @@ void main() {
 
     test('there is a client case for each kind of bad envelope', () {
       expect(clientCases, [
+        'invalid_dangling_reference.json',
         'invalid_malformed_a2ui.json',
         'invalid_missing_fallback.json',
+        'invalid_over_limit.json',
         'invalid_oversized.json',
         'invalid_unknown_component.json',
+        'invalid_wrong_enum.json',
       ]);
     });
 

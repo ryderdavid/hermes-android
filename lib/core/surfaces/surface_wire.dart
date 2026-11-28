@@ -22,6 +22,10 @@ abstract final class SurfaceCapabilityKey {
 
   /// Renderer `a2ui` and the `ui_render` tool.
   static const a2ui = 'ui.a2ui';
+
+  /// The `ui_ask` tool: forms that hold the turn (`waiting`, `answered`,
+  /// `open_asks`, the `answer` action kind).
+  static const ask = 'ui.ask';
 }
 
 /// Renderer ids used in the envelope and in `client.capabilities`.
@@ -403,6 +407,7 @@ sealed class SurfaceEvent {
           revision: revision,
           status: SurfaceStatus.parse(data['status']),
           reason: _nonEmptyString(data['reason']),
+          answer: _jsonObject(data['answer']),
         );
       case SurfaceEventType.removed:
         if (surfaceId == null || revision == null) break;
@@ -445,12 +450,19 @@ class SurfaceStatusEvent extends SurfaceEvent {
     required this.revision,
     required this.status,
     this.reason,
+    this.answer,
   });
   @override
   final String surfaceId;
   final int revision;
   final SurfaceStatus status;
+
+  /// With `error`: why a form ended without an answer (`timeout`,
+  /// `interrupted`).
   final String? reason;
+
+  /// With `answered`: the `payload.answer` the surface now has.
+  final Map<String, dynamic>? answer;
 }
 
 class SurfaceRemovedEvent extends SurfaceEvent {
@@ -466,6 +478,36 @@ class SurfaceUnknownEvent extends SurfaceEvent {
   final String type;
   @override
   final String? surfaceId;
+}
+
+/// What a form was answered with: `payload.answer` of an `answered` surface
+/// (section 7a).
+class SurfaceAnswer {
+  const SurfaceAnswer({required this.action, required this.context});
+
+  final String action;
+  final Map<String, dynamic> context;
+
+  /// The answer in [payload], or `null` when it holds none.
+  static SurfaceAnswer? ofPayload(Map<String, dynamic>? payload) {
+    final raw = _jsonObject(payload?['answer']);
+    final action = _nonEmptyString(raw?['action']);
+    if (raw == null || action == null) return null;
+    return SurfaceAnswer(
+      action: action,
+      context: _jsonObject(raw['context']) ?? const {},
+    );
+  }
+}
+
+/// `reason` of a `ui.surface.status` event that closes a form without an
+/// answer (section 7a).
+abstract final class SurfaceCloseReason {
+  static const timeout = 'timeout';
+  static const interrupted = 'interrupted';
+
+  static bool isFormClose(String? reason) =>
+      reason == timeout || reason == interrupted;
 }
 
 /// Result of `ui.surface.list` (section 4).
@@ -521,6 +563,9 @@ class SurfaceActionResult {
   final int? revision;
 
   bool get isFollowUp => kind == 'follow_up';
+
+  /// The action answered the surface's waiting form (section 7a).
+  bool get isAnswer => kind == 'answer';
 
   static SurfaceActionResult parse(Map<String, dynamic> result) =>
       SurfaceActionResult(

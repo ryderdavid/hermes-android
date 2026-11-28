@@ -43,6 +43,11 @@ class SurfaceEntry {
 
   bool _refetch = false;
 
+  /// Why the surface is in its `error` status, when a status event said:
+  /// `timeout` or `interrupted` for a form that ended with no answer.
+  String? get statusReason => _statusReason;
+  String? _statusReason;
+
   int? get revision => _envelope?.revision ?? _row?.revision;
   String get title => _envelope?.title ?? _row?.title ?? '';
   String get fallbackText =>
@@ -167,6 +172,7 @@ class SurfaceStore extends ChangeNotifier {
     }
     entry
       .._envelope = surface
+      .._statusReason = null
       .._failure = null;
     _notify();
   }
@@ -221,10 +227,17 @@ class SurfaceStore extends ChangeNotifier {
       repair(event.surfaceId);
       return;
     }
-    entry._envelope = held.copyWith(
-      revision: event.revision,
-      status: event.status,
-    );
+    final answer = event.answer;
+    entry
+      .._envelope = held.copyWith(
+        revision: event.revision,
+        status: event.status,
+        // The answer is the only thing an `answered` event adds.
+        payload: answer == null || held.payload == null
+            ? null
+            : {...held.payload!, 'answer': answer},
+      )
+      .._statusReason = event.reason;
     _notify();
   }
 
@@ -301,6 +314,11 @@ class SurfaceStore extends ChangeNotifier {
         if (_disposed) return;
         if (surface.surfaceId != surfaceId) {
           throw StateError('read returned another surface');
+        }
+        // A read does not say why a form closed: what an event told stays
+        // while the surface is still in that state.
+        if (surface.status != entry._envelope?.status) {
+          entry._statusReason = null;
         }
         entry
           .._envelope = surface

@@ -858,5 +858,21 @@
   "workspace_divider_label": "Redimensionar painéis",
   "surface_action_chose": "Você escolheu: {choice}",
   "surface_image_load": "Carregar imagem",
-  "surface_image_placeholder": "Imagem"
+  "surface_image_placeholder": "Imagem",
+  "surface_table_yes": "Sim",
+  "surface_table_no": "Não",
+  "surface_a11y_table": "Tabela, {rows} linhas. Colunas: {columns}",
+  "surface_a11y_latest": "último valor {value}",
+  "surface_a11y_range": "{count} valores de {low} a {high}",
+  "surface_a11y_values": "Valores: {values}",
+  "surface_a11y_diagram_nodes": "Nós: {nodes}",
+  "surface_a11y_diagram_edges": "Conexões: {edges}",
+  "surface_a11y_diagram_edge": "{from} para {to}",
+  "surface_a11y_diagram_group": "Grupo {name}: {members}",
+  "surface_recommended": "Recomendado",
+  "surface_choose": "Escolher",
+  "surface_a11y_choose": "Escolher {option}",
+  "surface_a11y_file": "Arquivo",
+  "surface_a11y_file_image": "Arquivo de imagem",
+  "surface_a11y_file_artifact": "Artefato"
 }

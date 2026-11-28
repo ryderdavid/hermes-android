@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 /// Splits raw markdown into text segments and fenced code blocks.
 ///
 /// Returns a list of [String] (regular markdown, rendered by MarkdownBody)
@@ -41,14 +42,26 @@ class MarkdownCodeBlock extends StatefulWidget {
   final String code;
   final String? language;
 
-  const MarkdownCodeBlock({super.key, required this.code, this.language});
+  /// Whether long lines start wrapped. The reader can still switch.
+  final bool initialWrap;
+
+  /// The side of the header's copy and wrap buttons, in logical pixels.
+  final double controlSize;
+
+  const MarkdownCodeBlock({
+    super.key,
+    required this.code,
+    this.language,
+    this.initialWrap = false,
+    this.controlSize = 40,
+  });
 
   @override
   State<MarkdownCodeBlock> createState() => _MarkdownCodeBlockState();
 }
 
 class _MarkdownCodeBlockState extends State<MarkdownCodeBlock> {
-  bool _wrap = false;
+  late bool _wrap = widget.initialWrap;
 
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: widget.code));
@@ -133,27 +146,27 @@ class _MarkdownCodeBlockState extends State<MarkdownCodeBlock> {
                     tooltip: context.l10n.scroll_horizontally,
                     icon: const Icon(Icons.swap_horiz, size: 18),
                     onPressed: () => setState(() => _wrap = false),
-                    constraints: const BoxConstraints.tightFor(
-                      width: 40,
-                      height: 40,
+                    constraints: BoxConstraints.tightFor(
+                      width: widget.controlSize,
+                      height: widget.controlSize,
                     ),
                   ),
                 IconButton(
                   tooltip: context.l10n.wrap_lines,
                   icon: const Icon(Icons.wrap_text, size: 18),
                   onPressed: () => setState(() => _wrap = true),
-                  constraints: const BoxConstraints.tightFor(
-                    width: 40,
-                    height: 40,
+                  constraints: BoxConstraints.tightFor(
+                    width: widget.controlSize,
+                    height: widget.controlSize,
                   ),
                 ),
                 IconButton(
                   tooltip: context.l10n.copy_code,
                   icon: const Icon(Icons.copy_outlined, size: 18),
                   onPressed: _copy,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 40,
-                    height: 40,
+                  constraints: BoxConstraints.tightFor(
+                    width: widget.controlSize,
+                    height: widget.controlSize,
                   ),
                 ),
               ],

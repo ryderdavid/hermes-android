@@ -61,6 +61,7 @@ import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/chat_surfaces_binding.dart';
+import '../surfaces/surface_file_ref.dart';
 import '../surfaces/surface_follow_up.dart';
 import '../surfaces/workspace/surface_workspace.dart';
 import '../widgets/chat_threads_binding.dart';
@@ -690,6 +691,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   sessionId: widget.session.id,
                 )),
       connectionIdentity: _connectionIdentity,
+      fileRefBuilder: mediaFileRefBuilder(
+        () =>
+            widget.testMediaFilesClient?.call(_storedSessionKey) ??
+            RemoteFilesClient.fromConnection(
+              widget.connection,
+              sessionId: _storedSessionKey,
+            ),
+      ),
     )..workspace = _workspace;
     _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);

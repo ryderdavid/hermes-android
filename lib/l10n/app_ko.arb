@@ -858,5 +858,21 @@
   "workspace_divider_label": "창 크기 조절",
   "surface_action_chose": "선택: {choice}",
   "surface_image_load": "이미지 불러오기",
-  "surface_image_placeholder": "이미지"
+  "surface_image_placeholder": "이미지",
+  "surface_table_yes": "예",
+  "surface_table_no": "아니요",
+  "surface_a11y_table": "표, {rows}행. 열: {columns}",
+  "surface_a11y_latest": "최신 {value}",
+  "surface_a11y_range": "값 {count}개, {low}에서 {high}까지",
+  "surface_a11y_values": "값: {values}",
+  "surface_a11y_diagram_nodes": "노드: {nodes}",
+  "surface_a11y_diagram_edges": "연결: {edges}",
+  "surface_a11y_diagram_edge": "{from}에서 {to}",
+  "surface_a11y_diagram_group": "그룹 {name}: {members}",
+  "surface_recommended": "추천",
+  "surface_choose": "선택",
+  "surface_a11y_choose": "{option} 선택",
+  "surface_a11y_file": "파일",
+  "surface_a11y_file_image": "이미지 파일",
+  "surface_a11y_file_artifact": "아티팩트"
 }

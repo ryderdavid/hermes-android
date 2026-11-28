@@ -7,6 +7,18 @@ import 'surface_wire.dart';
 typedef SurfaceActionCallback =
     void Function(String action, Map<String, dynamic> context);
 
+/// Builds the widget for a file a surface refers to (its path, its kind:
+/// `file`, `image` or `artifact`, and an optional display name), through the
+/// chat's own file flows. Returns `null` to leave the reference as a plain
+/// label.
+typedef SurfaceFileRefBuilder =
+    Widget? Function(
+      BuildContext context,
+      String path,
+      String kind,
+      String? label,
+    );
+
 /// A renderer's local state for one surface (for A2UI, its data model as the
 /// owner edited it), kept by surface id so it outlives the widget.
 abstract class SurfaceLocalState {
@@ -28,7 +40,7 @@ class SurfaceRenderRequest {
     this.onOpenLink,
     this.actionsEnabled = true,
     this.readOnly = false,
-    this.onOpenFile,
+    this.fileRefBuilder,
     this.framed = false,
     this.trustedImageOrigins = const {},
   });
@@ -66,7 +78,7 @@ class SurfaceRenderRequest {
 
   /// Opens a file reference the owner tapped: its path and kind (`file`,
   /// `image` or `artifact`). `null` when the chat offers no way to.
-  final void Function(String path, String kind)? onOpenFile;
+  final SurfaceFileRefBuilder? fileRefBuilder;
 }
 
 /// Draws the payload of one renderer id. Implementations hide the package

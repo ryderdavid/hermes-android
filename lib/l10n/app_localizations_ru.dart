@@ -3350,4 +3350,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get surface_image_placeholder => 'Изображение';
+
+  @override
+  String get surface_table_yes => 'Да';
+
+  @override
+  String get surface_table_no => 'Нет';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return 'Таблица, строк: $rows. Столбцы: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return 'последнее значение $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return 'значений: $count, от $low до $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return 'Значения: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return 'Узлы: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return 'Связи: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from → $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return 'Группа $name: $members';
+  }
+
+  @override
+  String get surface_recommended => 'Рекомендуется';
+
+  @override
+  String get surface_choose => 'Выбрать';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return 'Выбрать: $option';
+  }
+
+  @override
+  String get surface_a11y_file => 'Файл';
+
+  @override
+  String get surface_a11y_file_image => 'Файл изображения';
+
+  @override
+  String get surface_a11y_file_artifact => 'Артефакт';
 }

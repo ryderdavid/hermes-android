@@ -65,6 +65,9 @@ dependencies:
   a2ui_flutter: 0.4.0
   # Schema type used by a2ui_core's catalog API (already a transitive pin).
   json_schema_builder: 0.1.7
+  # Charts of the Hermes catalog (design D11). MIT. Pinned exactly; used only
+  # in lib/core/surfaces/a2ui/hermes_charts.dart.
+  fl_chart: 1.3.2
 
 dev_dependencies:
   flutter_test:

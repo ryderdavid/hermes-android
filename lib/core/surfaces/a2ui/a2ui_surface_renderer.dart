@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import 'hermes_catalog.dart';
+import 'hermes_catalog_checks.dart';
 import 'hermes_surface_scope.dart';
 
 /// Draws renderer `a2ui` surfaces with `a2ui_flutter`, under the Hermes
@@ -97,6 +98,10 @@ void guardA2uiMessages(
         }
         if (!catalog.components.containsKey(type)) {
           throw const A2uiPayloadProblem('unknown_component');
+        }
+        final problem = hermesComponentProblem(component as Map);
+        if (problem != null) {
+          throw A2uiPayloadProblem('invalid_payload:$problem');
         }
       }
     }
@@ -323,7 +328,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       readOnly: request.readOnly,
       framed: request.framed,
       trustedImageOrigins: request.trustedImageOrigins,
-      onOpenFile: request.onOpenFile,
+      fileRefBuilder: request.fileRefBuilder,
       child: A2uiSurface(surface: surface),
     );
   }

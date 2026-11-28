@@ -858,5 +858,21 @@
   "workspace_divider_label": "Изменить размер панелей",
   "surface_action_chose": "Вы выбрали: {choice}",
   "surface_image_load": "Загрузить изображение",
-  "surface_image_placeholder": "Изображение"
+  "surface_image_placeholder": "Изображение",
+  "surface_table_yes": "Да",
+  "surface_table_no": "Нет",
+  "surface_a11y_table": "Таблица, строк: {rows}. Столбцы: {columns}",
+  "surface_a11y_latest": "последнее значение {value}",
+  "surface_a11y_range": "значений: {count}, от {low} до {high}",
+  "surface_a11y_values": "Значения: {values}",
+  "surface_a11y_diagram_nodes": "Узлы: {nodes}",
+  "surface_a11y_diagram_edges": "Связи: {edges}",
+  "surface_a11y_diagram_edge": "{from} → {to}",
+  "surface_a11y_diagram_group": "Группа {name}: {members}",
+  "surface_recommended": "Рекомендуется",
+  "surface_choose": "Выбрать",
+  "surface_a11y_choose": "Выбрать: {option}",
+  "surface_a11y_file": "Файл",
+  "surface_a11y_file_image": "Файл изображения",
+  "surface_a11y_file_artifact": "Артефакт"
 }

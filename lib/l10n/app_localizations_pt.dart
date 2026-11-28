@@ -3325,6 +3325,72 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get surface_image_placeholder => 'Imagem';
+
+  @override
+  String get surface_table_yes => 'Sim';
+
+  @override
+  String get surface_table_no => 'Não';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return 'Tabela, $rows linhas. Colunas: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return 'último valor $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count valores de $low a $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return 'Valores: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return 'Nós: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return 'Ligações: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from para $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return 'Grupo $name: $members';
+  }
+
+  @override
+  String get surface_recommended => 'Recomendado';
+
+  @override
+  String get surface_choose => 'Escolher';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return 'Escolher $option';
+  }
+
+  @override
+  String get surface_a11y_file => 'Ficheiro';
+
+  @override
+  String get surface_a11y_file_image => 'Ficheiro de imagem';
+
+  @override
+  String get surface_a11y_file_artifact => 'Artefacto';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6540,4 +6606,70 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_image_placeholder => 'Imagem';
+
+  @override
+  String get surface_table_yes => 'Sim';
+
+  @override
+  String get surface_table_no => 'Não';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return 'Tabela, $rows linhas. Colunas: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return 'último valor $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count valores de $low a $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return 'Valores: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return 'Nós: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return 'Conexões: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from para $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return 'Grupo $name: $members';
+  }
+
+  @override
+  String get surface_recommended => 'Recomendado';
+
+  @override
+  String get surface_choose => 'Escolher';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return 'Escolher $option';
+  }
+
+  @override
+  String get surface_a11y_file => 'Arquivo';
+
+  @override
+  String get surface_a11y_file_image => 'Arquivo de imagem';
+
+  @override
+  String get surface_a11y_file_artifact => 'Artefato';
 }

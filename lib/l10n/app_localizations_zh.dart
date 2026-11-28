@@ -3196,6 +3196,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surface_image_placeholder => '图片';
+
+  @override
+  String get surface_table_yes => '是';
+
+  @override
+  String get surface_table_no => '否';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '表格，$rows 行。列：$columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '最新值 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count 个值，从 $low 到 $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '数值：$values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return '节点：$nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '连接：$edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from 到 $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return '分组 $name：$members';
+  }
+
+  @override
+  String get surface_recommended => '推荐';
+
+  @override
+  String get surface_choose => '选择';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '选择 $option';
+  }
+
+  @override
+  String get surface_a11y_file => '文件';
+
+  @override
+  String get surface_a11y_file_image => '图片文件';
+
+  @override
+  String get surface_a11y_file_artifact => '工件';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6281,4 +6347,70 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_image_placeholder => '图片';
+
+  @override
+  String get surface_table_yes => '是';
+
+  @override
+  String get surface_table_no => '否';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '表格，$rows 行。列：$columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '最新值 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count 个值，从 $low 到 $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '数值：$values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return '节点：$nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '连接：$edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from 到 $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return '分组 $name：$members';
+  }
+
+  @override
+  String get surface_recommended => '推荐';
+
+  @override
+  String get surface_choose => '选择';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '选择 $option';
+  }
+
+  @override
+  String get surface_a11y_file => '文件';
+
+  @override
+  String get surface_a11y_file_image => '图片文件';
+
+  @override
+  String get surface_a11y_file_artifact => '工件';
 }

@@ -3225,4 +3225,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get surface_image_placeholder => '画像';
+
+  @override
+  String get surface_table_yes => 'はい';
+
+  @override
+  String get surface_table_no => 'いいえ';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '表、$rows 行。列: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '最新 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count 個の値、$low から $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '値: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return 'ノード: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '接続: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from から $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return 'グループ $name: $members';
+  }
+
+  @override
+  String get surface_recommended => 'おすすめ';
+
+  @override
+  String get surface_choose => '選ぶ';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '$option を選ぶ';
+  }
+
+  @override
+  String get surface_a11y_file => 'ファイル';
+
+  @override
+  String get surface_a11y_file_image => '画像ファイル';
+
+  @override
+  String get surface_a11y_file_artifact => 'アーティファクト';
 }

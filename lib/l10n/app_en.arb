@@ -1165,5 +1165,21 @@
   "workspace_divider_label": "Resize panes",
   "surface_action_chose": "You chose: {choice}",
   "surface_image_load": "Load image",
-  "surface_image_placeholder": "Image"
+  "surface_image_placeholder": "Image",
+  "surface_table_yes": "Yes",
+  "surface_table_no": "No",
+  "surface_a11y_table": "Table, {rows} rows. Columns: {columns}",
+  "surface_a11y_latest": "latest {value}",
+  "surface_a11y_range": "{count} values from {low} to {high}",
+  "surface_a11y_values": "Values: {values}",
+  "surface_a11y_diagram_nodes": "Nodes: {nodes}",
+  "surface_a11y_diagram_edges": "Connections: {edges}",
+  "surface_a11y_diagram_edge": "{from} to {to}",
+  "surface_a11y_diagram_group": "Group {name}: {members}",
+  "surface_recommended": "Recommended",
+  "surface_choose": "Choose",
+  "surface_a11y_choose": "Choose {option}",
+  "surface_a11y_file": "File",
+  "surface_a11y_file_image": "Image file",
+  "surface_a11y_file_artifact": "Artifact"
 }

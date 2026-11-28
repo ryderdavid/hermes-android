@@ -3334,4 +3334,70 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get surface_image_placeholder => 'Image';
+
+  @override
+  String get surface_table_yes => 'Oui';
+
+  @override
+  String get surface_table_no => 'Non';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return 'Tableau, $rows lignes. Colonnes : $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return 'dernière valeur $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count valeurs de $low à $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return 'Valeurs : $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return 'Nœuds : $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return 'Liens : $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from vers $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return 'Groupe $name : $members';
+  }
+
+  @override
+  String get surface_recommended => 'Recommandé';
+
+  @override
+  String get surface_choose => 'Choisir';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return 'Choisir $option';
+  }
+
+  @override
+  String get surface_a11y_file => 'Fichier';
+
+  @override
+  String get surface_a11y_file_image => 'Fichier image';
+
+  @override
+  String get surface_a11y_file_artifact => 'Artefact';
 }

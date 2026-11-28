@@ -858,5 +858,21 @@
   "workspace_divider_label": "Bereichsgröße ändern",
   "surface_action_chose": "Deine Wahl: {choice}",
   "surface_image_load": "Bild laden",
-  "surface_image_placeholder": "Bild"
+  "surface_image_placeholder": "Bild",
+  "surface_table_yes": "Ja",
+  "surface_table_no": "Nein",
+  "surface_a11y_table": "Tabelle, {rows} Zeilen. Spalten: {columns}",
+  "surface_a11y_latest": "zuletzt {value}",
+  "surface_a11y_range": "{count} Werte von {low} bis {high}",
+  "surface_a11y_values": "Werte: {values}",
+  "surface_a11y_diagram_nodes": "Knoten: {nodes}",
+  "surface_a11y_diagram_edges": "Verbindungen: {edges}",
+  "surface_a11y_diagram_edge": "{from} nach {to}",
+  "surface_a11y_diagram_group": "Gruppe {name}: {members}",
+  "surface_recommended": "Empfohlen",
+  "surface_choose": "Wählen",
+  "surface_a11y_choose": "{option} wählen",
+  "surface_a11y_file": "Datei",
+  "surface_a11y_file_image": "Bilddatei",
+  "surface_a11y_file_artifact": "Artefakt"
 }

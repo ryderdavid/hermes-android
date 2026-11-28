@@ -858,5 +858,21 @@
   "workspace_divider_label": "调整窗格大小",
   "surface_action_chose": "你选择了：{choice}",
   "surface_image_load": "加载图片",
-  "surface_image_placeholder": "图片"
+  "surface_image_placeholder": "图片",
+  "surface_table_yes": "是",
+  "surface_table_no": "否",
+  "surface_a11y_table": "表格，{rows} 行。列：{columns}",
+  "surface_a11y_latest": "最新值 {value}",
+  "surface_a11y_range": "{count} 个值，从 {low} 到 {high}",
+  "surface_a11y_values": "数值：{values}",
+  "surface_a11y_diagram_nodes": "节点：{nodes}",
+  "surface_a11y_diagram_edges": "连接：{edges}",
+  "surface_a11y_diagram_edge": "{from} 到 {to}",
+  "surface_a11y_diagram_group": "分组 {name}：{members}",
+  "surface_recommended": "推荐",
+  "surface_choose": "选择",
+  "surface_a11y_choose": "选择 {option}",
+  "surface_a11y_file": "文件",
+  "surface_a11y_file_image": "图片文件",
+  "surface_a11y_file_artifact": "工件"
 }

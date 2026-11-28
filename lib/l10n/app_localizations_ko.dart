@@ -3226,4 +3226,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get surface_image_placeholder => '이미지';
+
+  @override
+  String get surface_table_yes => '예';
+
+  @override
+  String get surface_table_no => '아니요';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '표, $rows행. 열: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '최신 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '값 $count개, $low에서 $high까지';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '값: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return '노드: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '연결: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from에서 $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return '그룹 $name: $members';
+  }
+
+  @override
+  String get surface_recommended => '추천';
+
+  @override
+  String get surface_choose => '선택';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '$option 선택';
+  }
+
+  @override
+  String get surface_a11y_file => '파일';
+
+  @override
+  String get surface_a11y_file_image => '이미지 파일';
+
+  @override
+  String get surface_a11y_file_artifact => '아티팩트';
 }

@@ -5,6 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import 'hermes_charts.dart';
+import 'hermes_choice_components.dart';
+import 'hermes_content_components.dart';
+import 'hermes_data_components.dart';
+import 'hermes_diagram.dart';
 import 'hermes_image.dart';
 import 'hermes_surface_scope.dart';
 
@@ -30,6 +35,17 @@ final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
       'Metric': _buildMetric,
       'StatusRow': _buildStatusRow,
       'Progress': _buildProgress,
+      'Badge': buildHermesBadge,
+      'Table': buildHermesTable,
+      'BarList': buildHermesBarList,
+      'Sparkline': buildHermesSparkline,
+      'Chart': buildHermesChart,
+      'Diagram': buildHermesDiagram,
+      'OptionCompare': buildHermesOptionCompare,
+      'DecisionCard': buildHermesDecisionCard,
+      'CodeBlock': buildHermesCodeBlock,
+      'FileRef': buildHermesFileRef,
+      'Toggle': buildHermesToggle,
     });
 
 /// Basic `Card`. The outermost card of a surface drawn in the chat adds
@@ -80,8 +96,9 @@ class _InnerCard extends InheritedWidget {
   bool updateShouldNotify(_InnerCard oldWidget) => false;
 }
 
-/// Basic `Row`, except a row made only of `Metric`s: those sit side by side
-/// at equal widths and wrap onto further lines when the card is narrow.
+/// Basic `Row`, except a row made only of `Metric`s (they sit side by side
+/// at equal widths and wrap onto further lines when the card is narrow) or
+/// only of `Badge`s (they wrap at their own widths).
 Widget _buildRow(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -92,6 +109,21 @@ Widget _buildRow(
       .children('children')
       .where((child) => !child.isPlaceholder)
       .toList();
+  // Badges keep their own width and wrap; an equal share each would cut
+  // their words short.
+  if (children.isNotEmpty && children.every((child) => child.type == 'Badge')) {
+    return Wrap(
+      spacing: HermesSpacing.sm,
+      runSpacing: HermesSpacing.sm,
+      children: [
+        for (final child in children)
+          KeyedSubtree(
+            key: NodeKey(child.instanceId),
+            child: buildChild(child),
+          ),
+      ],
+    );
+  }
   if (children.length < 2 || children.any((child) => child.type != 'Metric')) {
     return BasicComponents.row.builder(context, node, props, buildChild);
   }
