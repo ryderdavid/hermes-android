@@ -52,12 +52,9 @@ void main() {
           await tester.pump(const Duration(milliseconds: 200));
         }
 
-        final modelPicker = find.widgetWithText(
-          DropdownButtonFormField<String>,
-          'Model',
-        );
+        final modelLabel = find.text('Model');
         await tester.scrollUntilVisible(
-          modelPicker,
+          modelLabel,
           300,
           scrollable: find
               .descendant(
@@ -65,6 +62,10 @@ void main() {
                 matching: find.byType(Scrollable),
               )
               .first,
+        );
+        final modelPicker = find.descendant(
+          of: find.ancestor(of: modelLabel, matching: find.byType(Column)).first,
+          matching: find.byType(DropdownButtonFormField<String>),
         );
         await tester.ensureVisible(modelPicker);
         await tester.pumpAndSettle();

@@ -2075,6 +2075,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
 
   void _acceptRecentMessages(List<Map<String, dynamic>> recent) {
+    final previous = List<Map<String, dynamic>>.from(_messages);
     _historyWindow.acceptRecent(
       ChatHistoryPageBatch(
         recent,
@@ -2082,6 +2083,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         recent.length == ChatHistoryWindow.pageSize,
       ),
     );
+    restorePostedImages(previous, _historyWindow.rows);
     _extractToolMessages(_historyWindow.rows);
   }
 
@@ -3727,16 +3729,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             text,
             refTexts.join('\n'),
           ].where((part) => part.trim().isNotEmpty).join('\n\n');
-          final attachmentLabels = attachments
-              .map(
-                (attachment) =>
-                    '[${context.l10n.attached_file}: ${attachment.name}]',
-              )
-              .join('\n');
-          final localContent = [
-            text,
-            attachmentLabels,
-          ].where((part) => part.trim().isNotEmpty).join('\n\n');
+          final imageUrls = <String, String>{};
+          for (final attachment in attachments) {
+            if (!attachment.isImage) continue;
+            try {
+              imageUrls[attachment.id] = await _attachmentDraftService
+                  .readDataUrl(attachment);
+            } catch (_) {}
+          }
+          final localContent = postedAttachmentContent(
+            text: text,
+            fileLabel: context.l10n.attached_file,
+            attachments: [
+              for (final attachment in attachments)
+                (
+                  id: attachment.id,
+                  name: attachment.name,
+                  isImage: attachment.isImage,
+                  dataUrl: imageUrls[attachment.id],
+                ),
+            ],
+          );
           _commitComposerForSend();
           _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
           setState(() {
@@ -3952,15 +3965,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
-    final attachmentLabels = attachments
-        .map(
-          (attachment) => '[${context.l10n.attached_file}: ${attachment.name}]',
-        )
-        .join('\n');
-    final localContent = [
-      text,
-      attachmentLabels,
-    ].where((part) => part.trim().isNotEmpty).join('\n\n');
+    final imageUrls = <String, String>{};
+    for (final attachment in attachments) {
+      if (!attachment.isImage) continue;
+      try {
+        imageUrls[attachment.id] = await _attachmentDraftService.readDataUrl(
+          attachment,
+        );
+      } catch (_) {}
+    }
+    final localContent = postedAttachmentContent(
+      text: text,
+      fileLabel: context.l10n.attached_file,
+      attachments: [
+        for (final attachment in attachments)
+          (
+            id: attachment.id,
+            name: attachment.name,
+            isImage: attachment.isImage,
+            dataUrl: imageUrls[attachment.id],
+          ),
+      ],
+    );
     _commitComposerForSend();
     _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
     setState(() {

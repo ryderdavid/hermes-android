@@ -499,18 +499,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?> onChanged,
   }) {
-    return DropdownButtonFormField<T>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: label,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        DropdownButtonFormField<T>(
+          initialValue: value,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+          ),
+          items: items,
+          onChanged: onChanged,
         ),
-      ),
-      items: items,
-      onChanged: onChanged,
+      ],
     );
   }
 }
@@ -872,9 +878,15 @@ class _VoicePickerState extends State<_VoicePicker> {
 
     return DropdownButtonFormField<Map<String, String>?>(
       initialValue: current,
-      decoration: InputDecoration(
-        labelText: context.l10n.voice,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      isExpanded: true,
+      // The section title is already "Voice". A floating field label is a
+      // second style, and the settings tile clips it.
+      decoration: const InputDecoration(
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
       items: items,
       onChanged: _set,

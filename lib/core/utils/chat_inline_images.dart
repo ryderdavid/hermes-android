@@ -191,3 +191,95 @@ Uint8List? decodeRasterDataUrl(String url) {
     return null;
   }
 }
+
+/// What a posted message should show for composer attachments.
+///
+/// Images become `image_url` parts so the bubble draws pixels. Other files
+/// keep a short text label. A data URL is required for an image; without one
+/// the image cannot be drawn and falls back to the file label.
+dynamic postedAttachmentContent({
+  required String text,
+  required List<({String id, String name, bool isImage, String? dataUrl})>
+  attachments,
+  required String fileLabel,
+}) {
+  final parts = <Map<String, dynamic>>[];
+  if (text.trim().isNotEmpty) {
+    parts.add({'type': 'text', 'text': text.trim()});
+  }
+  for (final attachment in attachments) {
+    final dataUrl = attachment.dataUrl;
+    if (attachment.isImage &&
+        dataUrl != null &&
+        dataUrl.startsWith('data:image/')) {
+      parts.add({
+        'type': 'image_url',
+        'image_url': {'url': dataUrl},
+      });
+      continue;
+    }
+    parts.add({
+      'type': 'text',
+      'text': '[$fileLabel: ${attachment.name}]',
+    });
+  }
+  if (parts.isEmpty) return text;
+  if (parts.length == 1 && parts.first['type'] == 'text') {
+    return parts.first['text'];
+  }
+  return parts;
+}
+
+/// Keep pixels on a user row when a history refresh replaces it with text.
+void restorePostedImages(
+  List<Map<String, dynamic>> previous,
+  List<Map<String, dynamic>> incoming,
+) {
+  Map<String, dynamic>? source;
+  for (final message in previous.reversed) {
+    if (message['role'] != 'user') continue;
+    if (chatContentHasInlineImage(message['content'])) {
+      source = message;
+      break;
+    }
+  }
+  if (source == null) return;
+  final sourceText = messageContentToText(
+    _textOnlyContent(source['content']),
+  );
+  for (final message in incoming.reversed) {
+    if (message['role'] != 'user') continue;
+    if (chatContentHasInlineImage(message['content'])) return;
+    final incomingText = messageContentToText(message['content']);
+    if (incomingText != sourceText) return;
+    final images = chatDisplayPieces(source['content'])
+        .whereType<ChatImagePiece>()
+        .map(
+          (piece) => {
+            'type': 'image_url',
+            'image_url': {'url': piece.image.url},
+          },
+        )
+        .toList();
+    if (images.isEmpty) return;
+    final text = incomingText.trim();
+    final index = incoming.indexOf(message);
+    incoming[index] = Map<String, dynamic>.from(message)
+      ..['content'] = [
+        if (text.isNotEmpty) {'type': 'text', 'text': text},
+        ...images,
+      ];
+    return;
+  }
+}
+
+dynamic _textOnlyContent(dynamic content) {
+  if (content is! List) return content;
+  return [
+    for (final part in content)
+      if (part is! Map ||
+          !(part['type']?.toString().contains('image') ?? false) &&
+              !part.containsKey('image_url'))
+        part,
+  ];
+}

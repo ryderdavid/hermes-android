@@ -69,4 +69,48 @@ void main() {
       expect(chatContentHasInlineImage('hello'), isFalse);
     });
   });
+
+  test('posted image attachment is an image part, not a bracket label', () {
+    final content = postedAttachmentContent(
+      text: 'look',
+      fileLabel: 'Attached file',
+      attachments: [
+        (
+          id: '1',
+          name: 'shot.jpg',
+          isImage: true,
+          dataUrl: 'data:image/jpeg;base64,aaaa',
+        ),
+      ],
+    );
+    expect(content, isA<List>());
+    final parts = content as List;
+    expect(parts.first['text'], 'look');
+    expect(parts.last['type'], 'image_url');
+    expect(
+      (parts.last['image_url'] as Map)['url'],
+      'data:image/jpeg;base64,aaaa',
+    );
+  });
+
+  test('history refresh keeps the posted image when the text matches', () {
+    const dataUrl = 'data:image/jpeg;base64,aaaa';
+    final previous = [
+      {
+        'role': 'user',
+        'content': [
+          {'type': 'text', 'text': 'look'},
+          {
+            'type': 'image_url',
+            'image_url': {'url': dataUrl},
+          },
+        ],
+      },
+    ];
+    final incoming = <Map<String, dynamic>>[
+      {'role': 'user', 'content': 'look'},
+    ];
+    restorePostedImages(previous, incoming);
+    expect(chatContentHasInlineImage(incoming.single['content']), isTrue);
+  });
 }
