@@ -3335,6 +3335,163 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_expand => 'Развернуть';
 
   @override
+  String get canvas_empty =>
+      'Этот холст пуст. Откройте его, чтобы начать рисовать.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Элементы: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Связи: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Изменено $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'Не показано в этом предпросмотре: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Предпросмотр холста. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Устарело';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Устарело · последнее чтение $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Устарело · не читалось';
+
+  @override
+  String get canvas_status_running => 'Выполняется';
+
+  @override
+  String get canvas_status_waiting => 'Ожидает';
+
+  @override
+  String get canvas_status_done => 'Готово';
+
+  @override
+  String get canvas_status_failed => 'Сбой';
+
+  @override
+  String get canvas_status_open => 'Открыто';
+
+  @override
+  String get canvas_status_closed => 'Закрыто';
+
+  @override
+  String get canvas_status_unknown => 'Неизвестно';
+
+  @override
+  String get canvas_mode_edit => 'Редактирование';
+
+  @override
+  String get canvas_mode_read => 'Только чтение';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Этот шлюз не может сохранять изменения холста.';
+
+  @override
+  String get canvas_read_closed => 'Этот холст закрыт.';
+
+  @override
+  String get canvas_read_offline =>
+      'Нет соединения. Подключитесь снова, чтобы продолжить.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Нет соединения. Изменения сохранятся после подключения.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Некоторые изменения не удалось сохранить. Показан сохранённый холст.';
+
+  @override
+  String get canvas_note_refused =>
+      'Это изменение отклонено. Показан сохранённый холст.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Это изменение превышает лимит холста: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Этот шлюз пока не принимает это действие с холста.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Не удалось открыть.';
+
+  @override
+  String get canvas_note_export_failed => 'Не удалось экспортировать холст.';
+
+  @override
+  String get canvas_note_image_failed => 'Не удалось добавить изображение.';
+
+  @override
+  String get canvas_note_dismiss => 'Скрыть';
+
+  @override
+  String get canvas_share => 'Поделиться как изображением';
+
+  @override
+  String get canvas_add_image => 'Добавить изображение';
+
+  @override
+  String get canvas_unavailable => 'Холст нельзя показать на этом устройстве.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'О: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'О: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Снять выделение на холсте';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Этот шлюз пока не может получать выделение с холста. Сообщение отправляется без него.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Последнее чтение $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Поток';
+
+  @override
+  String get canvas_ref_bead => 'Задача';
+
+  @override
+  String get canvas_ref_session => 'Чат';
+
+  @override
+  String get canvas_ref_artifact => 'Файл';
+
+  @override
+  String get canvas_ref_close => 'Закрыть';
+
+  @override
   String get workspace_close => 'Закрыть рабочую область';
 
   @override

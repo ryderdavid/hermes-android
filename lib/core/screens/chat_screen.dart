@@ -60,6 +60,9 @@ import '../widgets/chat_context_header.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_end_affordance.dart';
+import '../surfaces/canvas/canvas_binding.dart';
+import '../surfaces/canvas/canvas_chrome.dart';
+import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/surface_file_ref.dart';
 import '../surfaces/surface_follow_up.dart';
@@ -700,6 +703,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
       ),
     )..workspace = _workspace;
+    _attachCanvas(desktopGateway); // canvas
     _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);
     if (widget.testThreadsGateway != null) _threads.onSessionBound();
@@ -807,6 +811,60 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void _onThreadsChanged() {
     if (mounted) setState(() {});
   }
+
+  // canvas: begin
+  /// Gives the chat's canvases their gateway and the native screens a live
+  /// card opens.
+  void _attachCanvas(DesktopGatewayClient? desktopGateway) {
+    final Object? test = widget.testSurfacesGateway;
+    final CanvasGateway? gateway = test is CanvasGateway
+        ? test
+        : desktopGateway == null
+        ? null
+        : DesktopCanvasGateway(desktopGateway, sessionId: widget.session.id);
+    _surfaces.canvas
+      ..gateway = gateway
+      ..pickImage = pickCanvasImage
+      ..openers = CanvasRefOpeners(
+        openThread: (context, subagentId) async {
+          if (_threads.threads.thread(subagentId) == null) return false;
+          unawaited(_threads.openThread(context, subagentId));
+          return true;
+        },
+        openSession: (context, sessionId) async {
+          final session = await _client.getSessionById(sessionId);
+          if (session == null || !context.mounted) return false;
+          unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ChatScreen(
+                  connection: widget.connection,
+                  session: session,
+                  turnApplicationController: widget.turnApplicationController,
+                ),
+              ),
+            ),
+          );
+          return true;
+        },
+        openArtifact: (context, path) async {
+          unawaited(
+            showCanvasArtifactSheet(
+              context,
+              path: path,
+              filesClient: () =>
+                  widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                  RemoteFilesClient.fromConnection(
+                    widget.connection,
+                    sessionId: _storedSessionKey,
+                  ),
+            ),
+          );
+          return true;
+        },
+      );
+  }
+  // canvas: end
 
   /// A thread finished or sent a message, so the gateway starts a parent
   /// turn this chat did not submit. Read the history once the chat is idle
@@ -1070,6 +1128,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     if (state != DesktopConnectionState.connected) _pauseReattachRetry();
     setState(() => _desktopConnectionState = state);
+    // canvas: edits made while disconnected wait in the canvas's queue.
+    _surfaces.canvas.setConnected(state == DesktopConnectionState.connected);
     if (connectionChanged && state == DesktopConnectionState.connected) {
       unawaited(_refreshProjectName());
       _requestImmediateReattachResync();
@@ -5337,6 +5397,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           ],
                         ),
                       ),
+                      // canvas: what is selected in the open canvas.
+                      CanvasSelectionChip(binding: _surfaces.canvas),
                       _buildInputBar(availableHeight: viewport.maxHeight),
                     ],
                   ),

@@ -3211,6 +3211,157 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_expand => '확대';
 
   @override
+  String get canvas_empty => '이 캔버스는 비어 있습니다. 열어서 그리기를 시작하세요.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '요소: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return '연결: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '$time에 편집됨';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return '이 미리보기에 표시되지 않음: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return '캔버스 미리보기. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => '오래됨';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '오래됨 · 마지막 읽기 $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '오래됨 · 읽은 적 없음';
+
+  @override
+  String get canvas_status_running => '실행 중';
+
+  @override
+  String get canvas_status_waiting => '대기 중';
+
+  @override
+  String get canvas_status_done => '완료';
+
+  @override
+  String get canvas_status_failed => '실패';
+
+  @override
+  String get canvas_status_open => '열림';
+
+  @override
+  String get canvas_status_closed => '닫힘';
+
+  @override
+  String get canvas_status_unknown => '알 수 없음';
+
+  @override
+  String get canvas_mode_edit => '편집 중';
+
+  @override
+  String get canvas_mode_read => '읽기 전용';
+
+  @override
+  String get canvas_read_unsupported => '이 게이트웨이는 캔버스 편집을 저장할 수 없습니다.';
+
+  @override
+  String get canvas_read_closed => '이 캔버스는 닫혔습니다.';
+
+  @override
+  String get canvas_read_offline => '오프라인입니다. 다시 연결하면 계속 편집할 수 있습니다.';
+
+  @override
+  String get canvas_offline_queued => '오프라인입니다. 다시 연결되면 편집 내용이 저장됩니다.';
+
+  @override
+  String get canvas_note_edits_lost => '일부 편집을 저장하지 못했습니다. 저장된 캔버스를 표시합니다.';
+
+  @override
+  String get canvas_note_refused => '해당 편집이 거부되었습니다. 저장된 캔버스를 표시합니다.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return '해당 편집은 캔버스 한도를 넘습니다: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      '이 게이트웨이는 아직 캔버스에서 이 작업을 받을 수 없습니다.';
+
+  @override
+  String get canvas_note_ref_unavailable => '열 수 없습니다.';
+
+  @override
+  String get canvas_note_export_failed => '캔버스를 내보낼 수 없습니다.';
+
+  @override
+  String get canvas_note_image_failed => '이미지를 추가할 수 없습니다.';
+
+  @override
+  String get canvas_note_dismiss => '닫기';
+
+  @override
+  String get canvas_share => '이미지로 공유';
+
+  @override
+  String get canvas_add_image => '이미지 추가';
+
+  @override
+  String get canvas_unavailable => '이 기기에서는 캔버스를 표시할 수 없습니다.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '대상: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '대상: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => '캔버스 선택 해제';
+
+  @override
+  String get canvas_selection_not_sent =>
+      '이 게이트웨이는 아직 캔버스 선택을 받을 수 없습니다. 메시지는 선택 없이 전송됩니다.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '마지막 읽기 $time';
+  }
+
+  @override
+  String get canvas_ref_thread => '스레드';
+
+  @override
+  String get canvas_ref_bead => '작업';
+
+  @override
+  String get canvas_ref_session => '채팅';
+
+  @override
+  String get canvas_ref_artifact => '파일';
+
+  @override
+  String get canvas_ref_close => '닫기';
+
+  @override
   String get workspace_close => '작업 공간 닫기';
 
   @override

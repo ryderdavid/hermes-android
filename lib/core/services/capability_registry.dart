@@ -20,6 +20,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
@@ -239,6 +240,10 @@ class CapabilityRegistry extends ChangeNotifier {
 
   /// The gateway serves renderer `a2ui`. Advertised only.
   bool get uiA2ui => advertisesSessionCapability(SurfaceCapabilityKey.a2ui);
+
+  /// The gateway serves renderer `canvas` and the `ui.canvas.*` calls and
+  /// events. Advertised only.
+  bool get uiCanvas => advertisesSessionCapability(CanvasCapabilityKey.canvas);
 
   /// Probes `subagent.list` (the per-chat roster) once per connection on a
   /// gateway that has not advertised thread support. [call] performs the RPC.

@@ -3284,6 +3284,161 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_expand => 'Expand';
 
   @override
+  String get canvas_empty => 'This canvas is empty. Open it to start drawing.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Elements: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Links: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Edited $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'Not shown in this preview: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Canvas preview. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Stale';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Stale · last read $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Stale · never read';
+
+  @override
+  String get canvas_status_running => 'Running';
+
+  @override
+  String get canvas_status_waiting => 'Waiting';
+
+  @override
+  String get canvas_status_done => 'Done';
+
+  @override
+  String get canvas_status_failed => 'Failed';
+
+  @override
+  String get canvas_status_open => 'Open';
+
+  @override
+  String get canvas_status_closed => 'Closed';
+
+  @override
+  String get canvas_status_unknown => 'Unknown';
+
+  @override
+  String get canvas_mode_edit => 'Editing';
+
+  @override
+  String get canvas_mode_read => 'Read only';
+
+  @override
+  String get canvas_read_unsupported =>
+      'This gateway can\'t save canvas edits.';
+
+  @override
+  String get canvas_read_closed => 'This canvas is closed.';
+
+  @override
+  String get canvas_read_offline => 'Offline. Reconnect to keep editing.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Offline. Your edits will be saved when you reconnect.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Some edits could not be saved. Showing the saved canvas.';
+
+  @override
+  String get canvas_note_refused =>
+      'That edit was refused. Showing the saved canvas.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'That edit goes over a canvas limit: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'This gateway can\'t take that from a canvas yet.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Couldn\'t open that.';
+
+  @override
+  String get canvas_note_export_failed => 'Couldn\'t export the canvas.';
+
+  @override
+  String get canvas_note_image_failed => 'Couldn\'t add that image.';
+
+  @override
+  String get canvas_note_dismiss => 'Dismiss';
+
+  @override
+  String get canvas_share => 'Share as image';
+
+  @override
+  String get canvas_add_image => 'Add image';
+
+  @override
+  String get canvas_unavailable => 'The canvas can\'t be shown on this device.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'About: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'About: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Clear canvas selection';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'This gateway can\'t receive a canvas selection yet. Your message is sent without it.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Last read $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Thread';
+
+  @override
+  String get canvas_ref_bead => 'Task';
+
+  @override
+  String get canvas_ref_session => 'Chat';
+
+  @override
+  String get canvas_ref_artifact => 'File';
+
+  @override
+  String get canvas_ref_close => 'Close';
+
+  @override
   String get workspace_close => 'Close workspace';
 
   @override

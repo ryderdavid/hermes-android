@@ -3321,6 +3321,166 @@ class AppLocalizationsDe extends AppLocalizations {
   String get surface_expand => 'Erweitern';
 
   @override
+  String get canvas_empty =>
+      'Dieses Canvas ist leer. Öffne es, um zu zeichnen.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Elemente: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Verbindungen: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Bearbeitet $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'In dieser Vorschau nicht gezeigt: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Canvas-Vorschau. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Veraltet';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Veraltet · zuletzt gelesen $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Veraltet · nie gelesen';
+
+  @override
+  String get canvas_status_running => 'Läuft';
+
+  @override
+  String get canvas_status_waiting => 'Wartet';
+
+  @override
+  String get canvas_status_done => 'Fertig';
+
+  @override
+  String get canvas_status_failed => 'Fehlgeschlagen';
+
+  @override
+  String get canvas_status_open => 'Offen';
+
+  @override
+  String get canvas_status_closed => 'Geschlossen';
+
+  @override
+  String get canvas_status_unknown => 'Unbekannt';
+
+  @override
+  String get canvas_mode_edit => 'Bearbeiten';
+
+  @override
+  String get canvas_mode_read => 'Schreibgeschützt';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Dieses Gateway kann Canvas-Änderungen nicht speichern.';
+
+  @override
+  String get canvas_read_closed => 'Dieses Canvas ist geschlossen.';
+
+  @override
+  String get canvas_read_offline =>
+      'Offline. Verbinde dich neu, um weiterzuarbeiten.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Offline. Deine Änderungen werden nach dem Verbinden gespeichert.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Einige Änderungen konnten nicht gespeichert werden. Das gespeicherte Canvas wird gezeigt.';
+
+  @override
+  String get canvas_note_refused =>
+      'Diese Änderung wurde abgelehnt. Das gespeicherte Canvas wird gezeigt.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Diese Änderung überschreitet ein Canvas-Limit: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Dieses Gateway kann das von einem Canvas noch nicht annehmen.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Das ließ sich nicht öffnen.';
+
+  @override
+  String get canvas_note_export_failed =>
+      'Das Canvas konnte nicht exportiert werden.';
+
+  @override
+  String get canvas_note_image_failed =>
+      'Das Bild konnte nicht hinzugefügt werden.';
+
+  @override
+  String get canvas_note_dismiss => 'Schließen';
+
+  @override
+  String get canvas_share => 'Als Bild teilen';
+
+  @override
+  String get canvas_add_image => 'Bild hinzufügen';
+
+  @override
+  String get canvas_unavailable =>
+      'Das Canvas kann auf diesem Gerät nicht angezeigt werden.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'Zu: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'Zu: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Canvas-Auswahl entfernen';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Dieses Gateway kann eine Canvas-Auswahl noch nicht empfangen. Deine Nachricht wird ohne sie gesendet.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Zuletzt gelesen $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Thread';
+
+  @override
+  String get canvas_ref_bead => 'Aufgabe';
+
+  @override
+  String get canvas_ref_session => 'Chat';
+
+  @override
+  String get canvas_ref_artifact => 'Datei';
+
+  @override
+  String get canvas_ref_close => 'Schließen';
+
+  @override
   String get workspace_close => 'Arbeitsbereich schließen';
 
   @override

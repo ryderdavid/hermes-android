@@ -3310,6 +3310,164 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_expand => 'Expandir';
 
   @override
+  String get canvas_empty =>
+      'Esta tela está vazia. Abra-a para começar a desenhar.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Elementos: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Ligações: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Editado $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'Não mostrados nesta pré-visualização: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Pré-visualização da tela. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Desatualizado';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Desatualizado · última leitura $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Desatualizado · nunca lido';
+
+  @override
+  String get canvas_status_running => 'Em execução';
+
+  @override
+  String get canvas_status_waiting => 'Aguardando';
+
+  @override
+  String get canvas_status_done => 'Concluído';
+
+  @override
+  String get canvas_status_failed => 'Falhou';
+
+  @override
+  String get canvas_status_open => 'Aberto';
+
+  @override
+  String get canvas_status_closed => 'Fechado';
+
+  @override
+  String get canvas_status_unknown => 'Desconhecido';
+
+  @override
+  String get canvas_mode_edit => 'Editando';
+
+  @override
+  String get canvas_mode_read => 'Somente leitura';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Este gateway não consegue salvar edições da tela.';
+
+  @override
+  String get canvas_read_closed => 'Esta tela está fechada.';
+
+  @override
+  String get canvas_read_offline =>
+      'Offline. Reconecte para continuar editando.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Offline. Suas edições serão salvas ao reconectar.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Algumas edições não puderam ser salvas. Mostrando a tela salva.';
+
+  @override
+  String get canvas_note_refused =>
+      'Essa edição foi recusada. Mostrando a tela salva.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Essa edição ultrapassa um limite da tela: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Este gateway ainda não aceita isso a partir de uma tela.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Não foi possível abrir.';
+
+  @override
+  String get canvas_note_export_failed => 'Não foi possível exportar a tela.';
+
+  @override
+  String get canvas_note_image_failed => 'Não foi possível adicionar a imagem.';
+
+  @override
+  String get canvas_note_dismiss => 'Dispensar';
+
+  @override
+  String get canvas_share => 'Compartilhar como imagem';
+
+  @override
+  String get canvas_add_image => 'Adicionar imagem';
+
+  @override
+  String get canvas_unavailable =>
+      'A tela não pode ser mostrada neste dispositivo.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'Sobre: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'Sobre: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Limpar seleção da tela';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Este gateway ainda não recebe uma seleção da tela. Sua mensagem é enviada sem ela.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Última leitura $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Thread';
+
+  @override
+  String get canvas_ref_bead => 'Tarefa';
+
+  @override
+  String get canvas_ref_session => 'Conversa';
+
+  @override
+  String get canvas_ref_artifact => 'Arquivo';
+
+  @override
+  String get canvas_ref_close => 'Fechar';
+
+  @override
   String get workspace_close => 'Fechar a área de trabalho';
 
   @override
@@ -6662,6 +6820,164 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_expand => 'Expandir';
+
+  @override
+  String get canvas_empty =>
+      'Esta tela está vazia. Abra-a para começar a desenhar.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Elementos: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Ligações: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Editado $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'Não mostrados nesta pré-visualização: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Pré-visualização da tela. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Desatualizado';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Desatualizado · última leitura $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Desatualizado · nunca lido';
+
+  @override
+  String get canvas_status_running => 'Em execução';
+
+  @override
+  String get canvas_status_waiting => 'Aguardando';
+
+  @override
+  String get canvas_status_done => 'Concluído';
+
+  @override
+  String get canvas_status_failed => 'Falhou';
+
+  @override
+  String get canvas_status_open => 'Aberto';
+
+  @override
+  String get canvas_status_closed => 'Fechado';
+
+  @override
+  String get canvas_status_unknown => 'Desconhecido';
+
+  @override
+  String get canvas_mode_edit => 'Editando';
+
+  @override
+  String get canvas_mode_read => 'Somente leitura';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Este gateway não consegue salvar edições da tela.';
+
+  @override
+  String get canvas_read_closed => 'Esta tela está fechada.';
+
+  @override
+  String get canvas_read_offline =>
+      'Offline. Reconecte para continuar editando.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Offline. Suas edições serão salvas ao reconectar.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Algumas edições não puderam ser salvas. Mostrando a tela salva.';
+
+  @override
+  String get canvas_note_refused =>
+      'Essa edição foi recusada. Mostrando a tela salva.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Essa edição ultrapassa um limite da tela: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Este gateway ainda não aceita isso a partir de uma tela.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Não foi possível abrir.';
+
+  @override
+  String get canvas_note_export_failed => 'Não foi possível exportar a tela.';
+
+  @override
+  String get canvas_note_image_failed => 'Não foi possível adicionar a imagem.';
+
+  @override
+  String get canvas_note_dismiss => 'Dispensar';
+
+  @override
+  String get canvas_share => 'Compartilhar como imagem';
+
+  @override
+  String get canvas_add_image => 'Adicionar imagem';
+
+  @override
+  String get canvas_unavailable =>
+      'A tela não pode ser mostrada neste dispositivo.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'Sobre: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'Sobre: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Limpar seleção da tela';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Este gateway ainda não recebe uma seleção da tela. Sua mensagem é enviada sem ela.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Última leitura $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Thread';
+
+  @override
+  String get canvas_ref_bead => 'Tarefa';
+
+  @override
+  String get canvas_ref_session => 'Conversa';
+
+  @override
+  String get canvas_ref_artifact => 'Arquivo';
+
+  @override
+  String get canvas_ref_close => 'Fechar';
 
   @override
   String get workspace_close => 'Fechar área de trabalho';

@@ -12,6 +12,8 @@ import '../services/ws_client.dart' show JsonRpcError;
 import '../utils/chat_display_items.dart';
 import '../widgets/surface_card.dart';
 import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
+import 'canvas/canvas_binding.dart';
+import 'canvas/canvas_chrome.dart';
 import 'surface_follow_up.dart';
 import 'surface_local_state_store.dart';
 import 'surface_renderer.dart';
@@ -119,6 +121,17 @@ class ChatSurfacesBinding extends ChangeNotifier {
        _openLink = openLink ?? _launchExternally,
        _newRequestId = newRequestId ?? const Uuid().v4 {
     store = SurfaceStore(fetch: gateway?.getSurface)..addListener(_notify);
+    // canvas: begin
+    canvas =
+        ChatCanvasBinding(
+            store: store,
+            sendAction: sendAction,
+            openWorkspace: openWorkspace,
+            newRequestId: _newRequestId,
+          )
+          ..factsSheet = showCanvasFactsSheet
+          ..shareImage = shareCanvasPng;
+    // canvas: end
     gateway?.supportChanges?.addListener(_onSupportChanged);
     surfacesEnabled.addListener(_onSupportChanged);
     _onSupportChanged();
@@ -132,6 +145,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
   SurfaceFileRefBuilder? fileRefBuilder;
   final SurfaceRendererRegistry registry;
   late final SurfaceStore store;
+
+  /// canvas: the chat's canvases (documents open in the workspace, their
+  /// unsaved edits, the selection). The chat screen attaches its gateway.
+  late final ChatCanvasBinding canvas;
 
   /// What the owner typed or picked on each surface.
   final SurfaceLocalStateStore localState;
@@ -257,9 +274,17 @@ class ChatSurfacesBinding extends ChangeNotifier {
     Map<String, dynamic> data, {
     int? Function()? anchor,
   }) {
+    // canvas: begin — facts and hints are not `ui.surface.*` events.
+    if (ChatCanvasBinding.handles(type)) {
+      if (active) canvas.applyEvent(type, data);
+      return true;
+    }
+    // canvas: end
     if (!SurfaceEventType.isSurfaceEvent(type)) return false;
     if (!active) return true;
     final event = SurfaceEvent.parse(type, data);
+    // canvas: the open canvas hands a patch's operations to its page.
+    if (event is SurfacePatchEvent) canvas.notePatch(event);
     final surfaceId = event?.surfaceId;
     if (event is SurfaceSnapshotEvent &&
         surfaceId != null &&
@@ -280,6 +305,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
     _replySettled();
     store.reseed();
     unawaited(_reseedOpenAsks());
+    // canvas: watches are per connection, and unsaved edits are sent now.
+    canvas.onSessionBound();
   }
 
   /// Asks the gateway which forms are still waiting for an answer and shows
@@ -324,10 +351,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// The card for a [ChatSurfaceItem], or `null` for any other item.
   Widget? buildItem(BuildContext context, Object? item) {
     if (item is! ChatSurfaceItem) return null;
-    return SurfaceCardHost(
-      key: ValueKey<String>(item.id),
-      binding: this,
-      item: item,
+    // canvas: the scope gives the canvas renderer this chat's binding.
+    return CanvasScope(
+      binding: canvas,
+      child: SurfaceCardHost(
+        key: ValueKey<String>(item.id),
+        binding: this,
+        item: item,
+      ),
     );
   }
 
@@ -340,7 +371,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
       SurfaceWorkspace(
         id: surfaceId,
         title: entry.title,
-        builder: (context) => ListenableBuilder(
+        // canvas: the scope gives the canvas renderer this chat's binding.
+        builder: (context) => CanvasScope(
+          binding: canvas,
+          child: ListenableBuilder(
           listenable: store,
           builder: (context, _) {
             final current = store.entry(surfaceId);
@@ -375,6 +409,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
               ),
             );
           },
+        ),
         ),
       ),
     );
@@ -557,6 +592,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    canvas.dispose(); // canvas: unwatch, and release every open document.
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);
     _gateway?.supportChanges?.removeListener(_onSupportChanged);

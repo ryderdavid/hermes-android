@@ -5458,6 +5458,264 @@ abstract class AppLocalizations {
   /// **'Expand'**
   String get surface_expand;
 
+  /// No description provided for @canvas_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'This canvas is empty. Open it to start drawing.'**
+  String get canvas_empty;
+
+  /// No description provided for @canvas_elements_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements: {count}'**
+  String canvas_elements_count(Object count);
+
+  /// No description provided for @canvas_edges_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Links: {count}'**
+  String canvas_edges_count(Object count);
+
+  /// No description provided for @canvas_edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited {time}'**
+  String canvas_edited(Object time);
+
+  /// No description provided for @canvas_preview_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown in this preview: {count}'**
+  String canvas_preview_partial(Object count);
+
+  /// No description provided for @canvas_preview_a11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas preview. {summary}'**
+  String canvas_preview_a11y(Object summary);
+
+  /// No description provided for @canvas_card_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale'**
+  String get canvas_card_stale;
+
+  /// No description provided for @canvas_card_stale_since.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale · last read {time}'**
+  String canvas_card_stale_since(Object time);
+
+  /// No description provided for @canvas_card_never_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale · never read'**
+  String get canvas_card_never_read;
+
+  /// No description provided for @canvas_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get canvas_status_running;
+
+  /// No description provided for @canvas_status_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get canvas_status_waiting;
+
+  /// No description provided for @canvas_status_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get canvas_status_done;
+
+  /// No description provided for @canvas_status_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get canvas_status_failed;
+
+  /// No description provided for @canvas_status_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get canvas_status_open;
+
+  /// No description provided for @canvas_status_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get canvas_status_closed;
+
+  /// No description provided for @canvas_status_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get canvas_status_unknown;
+
+  /// No description provided for @canvas_mode_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing'**
+  String get canvas_mode_edit;
+
+  /// No description provided for @canvas_mode_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get canvas_mode_read;
+
+  /// No description provided for @canvas_read_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t save canvas edits.'**
+  String get canvas_read_unsupported;
+
+  /// No description provided for @canvas_read_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This canvas is closed.'**
+  String get canvas_read_closed;
+
+  /// No description provided for @canvas_read_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Reconnect to keep editing.'**
+  String get canvas_read_offline;
+
+  /// No description provided for @canvas_offline_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Your edits will be saved when you reconnect.'**
+  String get canvas_offline_queued;
+
+  /// No description provided for @canvas_note_edits_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Some edits could not be saved. Showing the saved canvas.'**
+  String get canvas_note_edits_lost;
+
+  /// No description provided for @canvas_note_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'That edit was refused. Showing the saved canvas.'**
+  String get canvas_note_refused;
+
+  /// No description provided for @canvas_note_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'That edit goes over a canvas limit: {limit}.'**
+  String canvas_note_limit(Object limit);
+
+  /// No description provided for @canvas_note_action_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t take that from a canvas yet.'**
+  String get canvas_note_action_unavailable;
+
+  /// No description provided for @canvas_note_ref_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that.'**
+  String get canvas_note_ref_unavailable;
+
+  /// No description provided for @canvas_note_export_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the canvas.'**
+  String get canvas_note_export_failed;
+
+  /// No description provided for @canvas_note_image_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add that image.'**
+  String get canvas_note_image_failed;
+
+  /// No description provided for @canvas_note_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get canvas_note_dismiss;
+
+  /// No description provided for @canvas_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get canvas_share;
+
+  /// No description provided for @canvas_add_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get canvas_add_image;
+
+  /// No description provided for @canvas_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The canvas can\'t be shown on this device.'**
+  String get canvas_unavailable;
+
+  /// No description provided for @canvas_selection_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'About: {label}'**
+  String canvas_selection_chip(Object label);
+
+  /// No description provided for @canvas_selection_chip_more.
+  ///
+  /// In en, this message translates to:
+  /// **'About: {label}, +{count}'**
+  String canvas_selection_chip_more(Object count, Object label);
+
+  /// No description provided for @canvas_selection_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear canvas selection'**
+  String get canvas_selection_clear;
+
+  /// No description provided for @canvas_selection_not_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t receive a canvas selection yet. Your message is sent without it.'**
+  String get canvas_selection_not_sent;
+
+  /// No description provided for @canvas_ref_last_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read {time}'**
+  String canvas_ref_last_read(Object time);
+
+  /// No description provided for @canvas_ref_thread.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get canvas_ref_thread;
+
+  /// No description provided for @canvas_ref_bead.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get canvas_ref_bead;
+
+  /// No description provided for @canvas_ref_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get canvas_ref_session;
+
+  /// No description provided for @canvas_ref_artifact.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get canvas_ref_artifact;
+
+  /// No description provided for @canvas_ref_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get canvas_ref_close;
+
   /// No description provided for @workspace_close.
   ///
   /// In en, this message translates to:
