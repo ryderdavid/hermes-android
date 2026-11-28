@@ -67,6 +67,39 @@ flutter test --update-goldens test/goldens   # only after checking the diff is i
    `rusty4444/hermes-android`. The update check compares `-you.<n>`
    suffixes, so `2.1.30-you.2` is offered to a `2.1.30-you.1` install.
 
+## Rolling back to the last working release
+
+Every build that goes onto a device is tagged (`v<version>`) and published
+as a release on this fork, so the last working APK is always downloadable.
+
+Android refuses to install a lower version code over a higher one, so a
+rollback is one of two things:
+
+**Roll forward (preferred, keeps app data).** Re-release the last good code
+under a new, higher number: branch from the last good tag (or revert the
+bad commits with ordinary revert commits, no history rewrite), bump
+`-you.<n>` and the version code, then follow Releasing above. The in-app
+update check offers it like any other release.
+
+**Reinstall the older APK (immediate).** This removes the app's data, so
+carry the settings across with the encrypted config backup:
+
+1. In the app: Settings → Backup & restore → export. Keep the file and its
+   password somewhere outside the app (Files, Drive).
+2. Uninstall Hermes.
+3. Install the APK from the last good release on this fork
+   (`app-arm64-v8a-release.apk` for the Fold).
+4. Open it, then Settings → Backup & restore → import the file.
+
+The backup carries connections and settings. Chats and their history live
+on the gateway, not on the phone, and reappear once the connection is
+restored. Anything not in the backup (notification permission, battery
+exemption, the debug build's separate data) has to be granted again.
+
+Keep a current export at all times, not only before a rollback: export
+after changing connections or settings, and again before installing any
+new release.
+
 ## Accessibility audit
 
 Audited 2026-10-23 for task 8.2 with Flutter's Android guideline matchers
