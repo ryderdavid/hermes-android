@@ -826,5 +826,21 @@
   "notification_hide_content": "Ocultar conteúdo nas notificações",
   "notification_hide_content_subtitle": "As notificações de threads informam apenas que uma thread terminou ou precisa de atenção.",
   "surfaces_setting_title": "Permitir que o Hermes mostre cartões interativos",
-  "surfaces_setting_subtitle": "As respostas podem chegar como cartões com controles. Vale a partir da próxima conexão."
+  "surfaces_setting_subtitle": "As respostas podem chegar como cartões com controles. Vale a partir da próxima conexão.",
+  "surface_untitled": "Cartão",
+  "surface_status_streaming": "O Hermes está desenhando este cartão…",
+  "surface_status_ready": "Cartão interativo",
+  "surface_status_waiting": "O Hermes está aguardando sua resposta",
+  "surface_status_answered": "Respondido",
+  "surface_status_loading": "Carregando cartão…",
+  "surface_note_unsupported": "Mostrando o texto: este app ainda não consegue desenhar este cartão.",
+  "surface_note_failed": "Mostrando o texto: não foi possível desenhar este cartão.",
+  "surface_note_removed": "Este cartão foi removido.",
+  "surface_note_error": "O Hermes não conseguiu concluir este cartão.",
+  "surface_note_unavailable": "Mostrando o texto: não foi possível carregar o cartão.",
+  "surface_action_failed": "Não foi possível enviar. Tente de novo.",
+  "surface_action_busy": "O Hermes está ocupado. Tente de novo em instantes.",
+  "surface_action_stale": "Este cartão mudou. Mostrando a versão mais recente.",
+  "surface_action_closed": "Este cartão não aceita mais ações.",
+  "surface_action_sent": "Enviado ao Hermes"
 }

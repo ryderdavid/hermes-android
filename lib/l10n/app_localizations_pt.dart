@@ -3220,6 +3220,61 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       'As respostas podem chegar como cartões com controles. Vale a partir da próxima conexão.';
+
+  @override
+  String get surface_untitled => 'Cartão';
+
+  @override
+  String get surface_status_streaming =>
+      'O Hermes está desenhando este cartão…';
+
+  @override
+  String get surface_status_ready => 'Cartão interativo';
+
+  @override
+  String get surface_status_waiting => 'O Hermes está aguardando sua resposta';
+
+  @override
+  String get surface_status_answered => 'Respondido';
+
+  @override
+  String get surface_status_loading => 'Carregando cartão…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Mostrando o texto: este app ainda não consegue desenhar este cartão.';
+
+  @override
+  String get surface_note_failed =>
+      'Mostrando o texto: não foi possível desenhar este cartão.';
+
+  @override
+  String get surface_note_removed => 'Este cartão foi removido.';
+
+  @override
+  String get surface_note_error =>
+      'O Hermes não conseguiu concluir este cartão.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Mostrando o texto: não foi possível carregar o cartão.';
+
+  @override
+  String get surface_action_failed => 'Não foi possível enviar. Tente de novo.';
+
+  @override
+  String get surface_action_busy =>
+      'O Hermes está ocupado. Tente de novo em instantes.';
+
+  @override
+  String get surface_action_stale =>
+      'Este cartão mudou. Mostrando a versão mais recente.';
+
+  @override
+  String get surface_action_closed => 'Este cartão não aceita mais ações.';
+
+  @override
+  String get surface_action_sent => 'Enviado ao Hermes';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6330,4 +6385,59 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get surfaces_setting_subtitle =>
       'As respostas podem chegar como cartões com controles. Vale a partir da próxima conexão.';
+
+  @override
+  String get surface_untitled => 'Cartão';
+
+  @override
+  String get surface_status_streaming =>
+      'O Hermes está desenhando este cartão…';
+
+  @override
+  String get surface_status_ready => 'Cartão interativo';
+
+  @override
+  String get surface_status_waiting => 'O Hermes está aguardando sua resposta';
+
+  @override
+  String get surface_status_answered => 'Respondido';
+
+  @override
+  String get surface_status_loading => 'Carregando cartão…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Mostrando o texto: este app ainda não consegue desenhar este cartão.';
+
+  @override
+  String get surface_note_failed =>
+      'Mostrando o texto: não foi possível desenhar este cartão.';
+
+  @override
+  String get surface_note_removed => 'Este cartão foi removido.';
+
+  @override
+  String get surface_note_error =>
+      'O Hermes não conseguiu concluir este cartão.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Mostrando o texto: não foi possível carregar o cartão.';
+
+  @override
+  String get surface_action_failed => 'Não foi possível enviar. Tente de novo.';
+
+  @override
+  String get surface_action_busy =>
+      'O Hermes está ocupado. Tente de novo em instantes.';
+
+  @override
+  String get surface_action_stale =>
+      'Este cartão mudou. Mostrando a versão mais recente.';
+
+  @override
+  String get surface_action_closed => 'Este cartão não aceita mais ações.';
+
+  @override
+  String get surface_action_sent => 'Enviado ao Hermes';
 }

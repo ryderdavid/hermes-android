@@ -3246,4 +3246,58 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       'Ответы могут приходить в виде карточек с элементами управления. Действует со следующего подключения.';
+
+  @override
+  String get surface_untitled => 'Карточка';
+
+  @override
+  String get surface_status_streaming => 'Hermes рисует эту карточку…';
+
+  @override
+  String get surface_status_ready => 'Интерактивная карточка';
+
+  @override
+  String get surface_status_waiting => 'Hermes ждёт вашего ответа';
+
+  @override
+  String get surface_status_answered => 'Отвечено';
+
+  @override
+  String get surface_status_loading => 'Загрузка карточки…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Показан текст: приложение пока не умеет рисовать эту карточку.';
+
+  @override
+  String get surface_note_failed =>
+      'Показан текст: карточку не удалось нарисовать.';
+
+  @override
+  String get surface_note_removed => 'Эта карточка удалена.';
+
+  @override
+  String get surface_note_error => 'Hermes не смог завершить эту карточку.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Показан текст: карточку не удалось загрузить.';
+
+  @override
+  String get surface_action_failed =>
+      'Не удалось отправить. Повторите попытку.';
+
+  @override
+  String get surface_action_busy => 'Hermes занят. Повторите чуть позже.';
+
+  @override
+  String get surface_action_stale =>
+      'Карточка изменилась. Показана последняя версия.';
+
+  @override
+  String get surface_action_closed =>
+      'Эта карточка больше не принимает действия.';
+
+  @override
+  String get surface_action_sent => 'Отправлено Hermes';
 }

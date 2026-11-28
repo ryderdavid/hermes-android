@@ -3231,4 +3231,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       'Les réponses peuvent arriver sous forme de cartes avec des commandes. S’applique à la prochaine connexion.';
+
+  @override
+  String get surface_untitled => 'Carte';
+
+  @override
+  String get surface_status_streaming => 'Hermes dessine cette carte…';
+
+  @override
+  String get surface_status_ready => 'Carte interactive';
+
+  @override
+  String get surface_status_waiting => 'Hermes attend votre réponse';
+
+  @override
+  String get surface_status_answered => 'Répondu';
+
+  @override
+  String get surface_status_loading => 'Chargement de la carte…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Texte affiché : cette appli ne sait pas encore dessiner cette carte.';
+
+  @override
+  String get surface_note_failed =>
+      'Texte affiché : cette carte n’a pas pu être dessinée.';
+
+  @override
+  String get surface_note_removed => 'Cette carte a été supprimée.';
+
+  @override
+  String get surface_note_error => 'Hermes n’a pas pu terminer cette carte.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Texte affiché : la carte n’a pas pu être chargée.';
+
+  @override
+  String get surface_action_failed => 'Échec de l’envoi. Réessayez.';
+
+  @override
+  String get surface_action_busy =>
+      'Hermes est occupé. Réessayez dans un instant.';
+
+  @override
+  String get surface_action_stale =>
+      'Cette carte a changé. La dernière version est affichée.';
+
+  @override
+  String get surface_action_closed => 'Cette carte n’accepte plus d’actions.';
+
+  @override
+  String get surface_action_sent => 'Envoyé à Hermes';
 }

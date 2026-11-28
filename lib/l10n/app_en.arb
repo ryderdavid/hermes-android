@@ -1133,5 +1133,21 @@
   "notification_hide_content": "Hide content in notifications",
   "notification_hide_content_subtitle": "Thread notifications only say that a thread finished or needs attention.",
   "surfaces_setting_title": "Let Hermes show interactive cards",
-  "surfaces_setting_subtitle": "Answers can arrive as cards with controls. Applies from the next connection."
+  "surfaces_setting_subtitle": "Answers can arrive as cards with controls. Applies from the next connection.",
+  "surface_untitled": "Card",
+  "surface_status_streaming": "Hermes is drawing this card…",
+  "surface_status_ready": "Interactive card",
+  "surface_status_waiting": "Hermes is waiting for your answer",
+  "surface_status_answered": "Answered",
+  "surface_status_loading": "Loading card…",
+  "surface_note_unsupported": "Showing text: this app can't draw this card yet.",
+  "surface_note_failed": "Showing text: this card couldn't be drawn.",
+  "surface_note_removed": "This card was removed.",
+  "surface_note_error": "Hermes couldn't finish this card.",
+  "surface_note_unavailable": "Showing text: the card couldn't be loaded.",
+  "surface_action_failed": "That didn't go through. Try again.",
+  "surface_action_busy": "Hermes is busy. Try again in a moment.",
+  "surface_action_stale": "This card changed. Showing the latest version.",
+  "surface_action_closed": "This card no longer takes actions.",
+  "surface_action_sent": "Sent to Hermes"
 }

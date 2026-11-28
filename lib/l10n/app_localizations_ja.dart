@@ -3127,4 +3127,52 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       '回答が操作できるカードとして届くことがあります。次回の接続から適用されます。';
+
+  @override
+  String get surface_untitled => 'カード';
+
+  @override
+  String get surface_status_streaming => 'Hermes がこのカードを作成中…';
+
+  @override
+  String get surface_status_ready => 'インタラクティブカード';
+
+  @override
+  String get surface_status_waiting => 'Hermes が回答を待っています';
+
+  @override
+  String get surface_status_answered => '回答済み';
+
+  @override
+  String get surface_status_loading => 'カードを読み込み中…';
+
+  @override
+  String get surface_note_unsupported => 'テキストを表示中: このアプリはまだこのカードを表示できません。';
+
+  @override
+  String get surface_note_failed => 'テキストを表示中: このカードを表示できませんでした。';
+
+  @override
+  String get surface_note_removed => 'このカードは削除されました。';
+
+  @override
+  String get surface_note_error => 'Hermes はこのカードを完成できませんでした。';
+
+  @override
+  String get surface_note_unavailable => 'テキストを表示中: カードを読み込めませんでした。';
+
+  @override
+  String get surface_action_failed => '送信できませんでした。もう一度お試しください。';
+
+  @override
+  String get surface_action_busy => 'Hermes は処理中です。少ししてからお試しください。';
+
+  @override
+  String get surface_action_stale => 'このカードは更新されました。最新版を表示しています。';
+
+  @override
+  String get surface_action_closed => 'このカードは操作を受け付けなくなりました。';
+
+  @override
+  String get surface_action_sent => 'Hermes に送信しました';
 }

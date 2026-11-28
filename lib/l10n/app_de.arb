@@ -826,5 +826,21 @@
   "notification_hide_content": "Inhalte in Benachrichtigungen ausblenden",
   "notification_hide_content_subtitle": "Thread-Benachrichtigungen melden nur, dass ein Thread fertig ist oder Aufmerksamkeit braucht.",
   "surfaces_setting_title": "Hermes darf interaktive Karten zeigen",
-  "surfaces_setting_subtitle": "Antworten können als Karten mit Bedienelementen kommen. Gilt ab der nächsten Verbindung."
+  "surfaces_setting_subtitle": "Antworten können als Karten mit Bedienelementen kommen. Gilt ab der nächsten Verbindung.",
+  "surface_untitled": "Karte",
+  "surface_status_streaming": "Hermes zeichnet diese Karte…",
+  "surface_status_ready": "Interaktive Karte",
+  "surface_status_waiting": "Hermes wartet auf deine Antwort",
+  "surface_status_answered": "Beantwortet",
+  "surface_status_loading": "Karte wird geladen…",
+  "surface_note_unsupported": "Text wird angezeigt: Diese App kann diese Karte noch nicht darstellen.",
+  "surface_note_failed": "Text wird angezeigt: Diese Karte konnte nicht dargestellt werden.",
+  "surface_note_removed": "Diese Karte wurde entfernt.",
+  "surface_note_error": "Hermes konnte diese Karte nicht fertigstellen.",
+  "surface_note_unavailable": "Text wird angezeigt: Die Karte konnte nicht geladen werden.",
+  "surface_action_failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+  "surface_action_busy": "Hermes ist beschäftigt. Versuch es gleich noch einmal.",
+  "surface_action_stale": "Diese Karte hat sich geändert. Die neueste Version wird angezeigt.",
+  "surface_action_closed": "Diese Karte nimmt keine Aktionen mehr an.",
+  "surface_action_sent": "An Hermes gesendet"
 }

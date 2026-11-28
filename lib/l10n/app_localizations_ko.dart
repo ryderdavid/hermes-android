@@ -3128,4 +3128,52 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       '답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다.';
+
+  @override
+  String get surface_untitled => '카드';
+
+  @override
+  String get surface_status_streaming => 'Hermes가 이 카드를 그리는 중…';
+
+  @override
+  String get surface_status_ready => '대화형 카드';
+
+  @override
+  String get surface_status_waiting => 'Hermes가 답변을 기다리고 있습니다';
+
+  @override
+  String get surface_status_answered => '답변 완료';
+
+  @override
+  String get surface_status_loading => '카드 불러오는 중…';
+
+  @override
+  String get surface_note_unsupported => '텍스트 표시 중: 이 앱은 아직 이 카드를 그릴 수 없습니다.';
+
+  @override
+  String get surface_note_failed => '텍스트 표시 중: 이 카드를 그릴 수 없었습니다.';
+
+  @override
+  String get surface_note_removed => '이 카드는 삭제되었습니다.';
+
+  @override
+  String get surface_note_error => 'Hermes가 이 카드를 완성하지 못했습니다.';
+
+  @override
+  String get surface_note_unavailable => '텍스트 표시 중: 카드를 불러올 수 없었습니다.';
+
+  @override
+  String get surface_action_failed => '전송하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get surface_action_busy => 'Hermes가 작업 중입니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get surface_action_stale => '이 카드가 변경되었습니다. 최신 버전을 표시합니다.';
+
+  @override
+  String get surface_action_closed => '이 카드는 더 이상 동작을 받지 않습니다.';
+
+  @override
+  String get surface_action_sent => 'Hermes에 보냈습니다';
 }

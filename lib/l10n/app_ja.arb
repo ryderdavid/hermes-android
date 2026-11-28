@@ -826,5 +826,21 @@
   "notification_hide_content": "通知の内容を隠す",
   "notification_hide_content_subtitle": "スレッドの通知には、終了したことや確認が必要なことだけを表示します。",
   "surfaces_setting_title": "Hermes にインタラクティブなカードの表示を許可",
-  "surfaces_setting_subtitle": "回答が操作できるカードとして届くことがあります。次回の接続から適用されます。"
+  "surfaces_setting_subtitle": "回答が操作できるカードとして届くことがあります。次回の接続から適用されます。",
+  "surface_untitled": "カード",
+  "surface_status_streaming": "Hermes がこのカードを作成中…",
+  "surface_status_ready": "インタラクティブカード",
+  "surface_status_waiting": "Hermes が回答を待っています",
+  "surface_status_answered": "回答済み",
+  "surface_status_loading": "カードを読み込み中…",
+  "surface_note_unsupported": "テキストを表示中: このアプリはまだこのカードを表示できません。",
+  "surface_note_failed": "テキストを表示中: このカードを表示できませんでした。",
+  "surface_note_removed": "このカードは削除されました。",
+  "surface_note_error": "Hermes はこのカードを完成できませんでした。",
+  "surface_note_unavailable": "テキストを表示中: カードを読み込めませんでした。",
+  "surface_action_failed": "送信できませんでした。もう一度お試しください。",
+  "surface_action_busy": "Hermes は処理中です。少ししてからお試しください。",
+  "surface_action_stale": "このカードは更新されました。最新版を表示しています。",
+  "surface_action_closed": "このカードは操作を受け付けなくなりました。",
+  "surface_action_sent": "Hermes に送信しました"
 }

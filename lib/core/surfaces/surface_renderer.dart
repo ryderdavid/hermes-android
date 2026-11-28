@@ -1,0 +1,86 @@
+import 'package:flutter/widgets.dart';
+
+import 'surface_wire.dart';
+
+/// An action the owner took on a surface: its name as the payload defines
+/// it, and the resolved context to send.
+typedef SurfaceActionCallback =
+    void Function(String action, Map<String, dynamic> context);
+
+/// A renderer's local state for one surface (for A2UI, its data model as the
+/// owner edited it), kept by surface id so it outlives the widget.
+abstract class SurfaceLocalState {
+  /// The saved state for [surfaceId] at [revision], or `null`. State saved
+  /// for another revision is not returned: the payload it belonged to is
+  /// gone.
+  Map<String, dynamic>? read(String surfaceId, int revision);
+
+  void write(String surfaceId, int revision, Map<String, dynamic> state);
+}
+
+/// Everything a renderer gets for one surface.
+class SurfaceRenderRequest {
+  const SurfaceRenderRequest({
+    required this.envelope,
+    required this.onFailure,
+    this.onAction,
+    this.localState,
+    this.onOpenLink,
+  });
+
+  /// The surface to draw. Its payload is present.
+  final SurfaceEnvelope envelope;
+
+  /// The renderer cannot draw this payload. The card shows the fallback
+  /// text. [reason] is a short code for the log; never payload content.
+  final void Function(String reason) onFailure;
+
+  /// `null` when the surface takes no actions (closed, or offline).
+  final SurfaceActionCallback? onAction;
+
+  final SurfaceLocalState? localState;
+
+  /// Opens a web link the owner tapped. `null` when links are not offered.
+  final void Function(Uri url)? onOpenLink;
+}
+
+/// Draws the payload of one renderer id. Implementations hide the package
+/// that does the drawing.
+abstract class SurfaceRenderer {
+  /// The envelope's `renderer` value this draws.
+  String get id;
+
+  /// Whether this build draws `renderer_version` [version].
+  bool supportsVersion(String version);
+
+  /// Builds the surface body. It must lay out inside a scrolling column
+  /// without a vertical scroll area of its own. A payload it cannot draw is
+  /// reported through [SurfaceRenderRequest.onFailure]; an exception thrown
+  /// here, or while its widgets build, also ends in the fallback.
+  Widget build(BuildContext context, SurfaceRenderRequest request);
+}
+
+/// The renderers this build has, by id.
+class SurfaceRendererRegistry {
+  SurfaceRendererRegistry([Iterable<SurfaceRenderer> renderers = const []]) {
+    for (final renderer in renderers) {
+      register(renderer);
+    }
+  }
+
+  /// A registry with no renderer: every surface shows its fallback.
+  static final SurfaceRendererRegistry empty = SurfaceRendererRegistry();
+
+  final Map<String, SurfaceRenderer> _renderers = {};
+
+  void register(SurfaceRenderer renderer) => _renderers[renderer.id] = renderer;
+
+  /// The renderer for [id] at [version], or `null` when either is
+  /// unsupported.
+  SurfaceRenderer? lookup(String id, String version) {
+    final renderer = _renderers[id];
+    return renderer != null && renderer.supportsVersion(version)
+        ? renderer
+        : null;
+  }
+}

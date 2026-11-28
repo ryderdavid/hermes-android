@@ -826,5 +826,21 @@
   "notification_hide_content": "Скрывать содержимое уведомлений",
   "notification_hide_content_subtitle": "Уведомления о потоках сообщают только, что поток завершился или требует внимания.",
   "surfaces_setting_title": "Разрешить Hermes показывать интерактивные карточки",
-  "surfaces_setting_subtitle": "Ответы могут приходить в виде карточек с элементами управления. Действует со следующего подключения."
+  "surfaces_setting_subtitle": "Ответы могут приходить в виде карточек с элементами управления. Действует со следующего подключения.",
+  "surface_untitled": "Карточка",
+  "surface_status_streaming": "Hermes рисует эту карточку…",
+  "surface_status_ready": "Интерактивная карточка",
+  "surface_status_waiting": "Hermes ждёт вашего ответа",
+  "surface_status_answered": "Отвечено",
+  "surface_status_loading": "Загрузка карточки…",
+  "surface_note_unsupported": "Показан текст: приложение пока не умеет рисовать эту карточку.",
+  "surface_note_failed": "Показан текст: карточку не удалось нарисовать.",
+  "surface_note_removed": "Эта карточка удалена.",
+  "surface_note_error": "Hermes не смог завершить эту карточку.",
+  "surface_note_unavailable": "Показан текст: карточку не удалось загрузить.",
+  "surface_action_failed": "Не удалось отправить. Повторите попытку.",
+  "surface_action_busy": "Hermes занят. Повторите чуть позже.",
+  "surface_action_stale": "Карточка изменилась. Показана последняя версия.",
+  "surface_action_closed": "Эта карточка больше не принимает действия.",
+  "surface_action_sent": "Отправлено Hermes"
 }

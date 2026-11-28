@@ -3098,6 +3098,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surfaces_setting_subtitle => '回答可以以带控件的卡片形式出现。从下次连接起生效。';
+
+  @override
+  String get surface_untitled => '卡片';
+
+  @override
+  String get surface_status_streaming => 'Hermes 正在绘制此卡片…';
+
+  @override
+  String get surface_status_ready => '交互式卡片';
+
+  @override
+  String get surface_status_waiting => 'Hermes 正在等待你的回答';
+
+  @override
+  String get surface_status_answered => '已回答';
+
+  @override
+  String get surface_status_loading => '正在加载卡片…';
+
+  @override
+  String get surface_note_unsupported => '显示文本：此应用还无法绘制这张卡片。';
+
+  @override
+  String get surface_note_failed => '显示文本：无法绘制这张卡片。';
+
+  @override
+  String get surface_note_removed => '此卡片已移除。';
+
+  @override
+  String get surface_note_error => 'Hermes 未能完成这张卡片。';
+
+  @override
+  String get surface_note_unavailable => '显示文本：无法加载卡片。';
+
+  @override
+  String get surface_action_failed => '未能发送，请重试。';
+
+  @override
+  String get surface_action_busy => 'Hermes 正忙，请稍后重试。';
+
+  @override
+  String get surface_action_stale => '此卡片已更改，正在显示最新版本。';
+
+  @override
+  String get surface_action_closed => '此卡片不再接受操作。';
+
+  @override
+  String get surface_action_sent => '已发送给 Hermes';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6085,4 +6133,52 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surfaces_setting_subtitle => '回答可以以带控件的卡片形式出现。从下次连接起生效。';
+
+  @override
+  String get surface_untitled => '卡片';
+
+  @override
+  String get surface_status_streaming => 'Hermes 正在绘制此卡片…';
+
+  @override
+  String get surface_status_ready => '交互式卡片';
+
+  @override
+  String get surface_status_waiting => 'Hermes 正在等待你的回答';
+
+  @override
+  String get surface_status_answered => '已回答';
+
+  @override
+  String get surface_status_loading => '正在加载卡片…';
+
+  @override
+  String get surface_note_unsupported => '显示文本：此应用还无法绘制这张卡片。';
+
+  @override
+  String get surface_note_failed => '显示文本：无法绘制这张卡片。';
+
+  @override
+  String get surface_note_removed => '此卡片已移除。';
+
+  @override
+  String get surface_note_error => 'Hermes 未能完成这张卡片。';
+
+  @override
+  String get surface_note_unavailable => '显示文本：无法加载卡片。';
+
+  @override
+  String get surface_action_failed => '未能发送，请重试。';
+
+  @override
+  String get surface_action_busy => 'Hermes 正忙，请稍后重试。';
+
+  @override
+  String get surface_action_stale => '此卡片已更改，正在显示最新版本。';
+
+  @override
+  String get surface_action_closed => '此卡片不再接受操作。';
+
+  @override
+  String get surface_action_sent => '已发送给 Hermes';
 }

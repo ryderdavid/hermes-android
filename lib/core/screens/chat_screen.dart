@@ -60,6 +60,7 @@ import '../widgets/chat_context_header.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_end_affordance.dart';
+import '../surfaces/chat_surfaces_binding.dart';
 import '../widgets/chat_threads_binding.dart';
 import '../widgets/gateway_approval_dialog.dart';
 import '../widgets/gateway_clarify_dialog.dart';
@@ -349,6 +350,9 @@ class ChatScreen extends StatefulWidget {
   @visibleForTesting
   final AgentThreadsGateway? testThreadsGateway;
 
+  /// Test seam: stands in for the gateway's UI surface calls.
+  final SurfacesGateway? testSurfacesGateway;
+
   const ChatScreen({
     required this.connection,
     required this.session,
@@ -375,6 +379,7 @@ class ChatScreen extends StatefulWidget {
     this.testStoredSessionKey,
     this.testMediaFilesClient,
     this.testThreadsGateway,
+    this.testSurfacesGateway,
     super.key,
   });
 
@@ -394,6 +399,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// The chat's threads and coordinator-mode setting.
   late final ChatThreadsBinding _threads;
+  late final ChatSurfacesBinding _surfaces;
   late final Listenable _threadsChanges;
   Timer? _threadHistoryRefreshTimer;
   final Map<String, GatewayNotification> _gatewayNotifications = {};
@@ -668,7 +674,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       sendCoordinatorPrompt: _sendThreadCoordinatorPrompt,
       onThreadActivity: _scheduleThreadHistoryRefresh,
     );
-    _threadsChanges = Listenable.merge([_threads, _threads.threads])
+    _surfaces = ChatSurfacesBinding(
+      gateway:
+          widget.testSurfacesGateway ??
+          (desktopGateway == null
+              ? null
+              : DesktopSurfacesGateway(
+                  desktopGateway,
+                  sessionId: widget.session.id,
+                )),
+    );
+    _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);
     if (widget.testThreadsGateway != null) _threads.onSessionBound();
     // Test seam: with no real gateway, hand the same handler to the test
@@ -768,6 +784,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _onSessionBound(localSessionId, storedSessionId);
     if (localSessionId == widget.session.id) {
       _threads.onSessionBound(storedSessionId);
+      _surfaces.onSessionBound();
     }
   }
 
@@ -891,6 +908,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _threadHistoryRefreshTimer?.cancel();
     _threadsChanges.removeListener(_onThreadsChanged);
     _threads.dispose();
+    _surfaces.dispose();
     _desktopGateway?.setAsyncEventListener(null);
     _desktopGateway?.setSessionBoundListener(null);
     _desktopGateway?.close();
@@ -3892,6 +3910,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _scheduleThreadHistoryRefresh();
     }
     if (_handlePendingReattachTerminalEvent(event)) return;
+    if (_surfaces.applyEvent(
+      event.type,
+      event.data,
+      anchor: () => _anchorForToolActivity(seal: false),
+    )) {
+      if (_surfaces.active) _scheduleStreamingFollow();
+      return;
+    }
     if (event.type == 'notification.show') {
       final notification = GatewayNotification.fromEventData(event.data);
       if (notification == null) return;
@@ -5365,6 +5391,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ? _threads.threads.threadsInStartOrder
           : const [],
       liveThreadMessages: _threads.threads.liveMessages,
+      surfaces: _surfaces.active,
+      liveSurfaces: _surfaces.liveSurfaces,
       notices: _gatewayNotices,
       turnActive: _streaming,
       foldChoice: (turnId) => _turnFoldPins[turnId],
@@ -5456,6 +5484,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               busy: _sending || _streaming,
             );
             if (threadItem != null) return threadItem;
+            final surfaceItem = _surfaces.buildItem(context, item);
+            if (surfaceItem != null) return surfaceItem;
             if (item is List<GatewaySubagentActivity>) {
               return GatewaySubagentCard(activities: item);
             }

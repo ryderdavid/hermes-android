@@ -1,0 +1,379 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+import '../l10n/l10n.dart';
+import '../surfaces/surface_renderer.dart';
+import '../surfaces/surface_store.dart';
+import '../surfaces/surface_wire.dart';
+import '../theme/hermes_theme.dart';
+import 'surface_error_scope.dart';
+
+/// Why a surface shows its fallback text instead of being drawn.
+enum SurfaceFallbackReason {
+  /// The app has no renderer for this renderer id or version.
+  unsupported,
+
+  /// The renderer refused the payload, or threw while drawing it.
+  failed,
+
+  /// The surface was removed. Its text stays in the transcript.
+  removed,
+
+  /// The surface ended in the `error` status.
+  error,
+
+  /// The payload could not be read from the gateway.
+  unavailable,
+
+  /// The payload is being read. Not a failure: the text stands in until it
+  /// arrives.
+  loading,
+}
+
+/// One UI surface in the transcript: a title, the drawn surface or its
+/// fallback text, and a small status line.
+///
+/// A surface is drawn only when its envelope has a payload, a renderer in
+/// [registry] supports its renderer id and version, and its status is not
+/// `removed` or `error`. In every other case, and whenever the renderer
+/// fails, the card shows the title, the fallback text and a short note. A
+/// renderer exception never leaves the card.
+class SurfaceCard extends StatefulWidget {
+  const SurfaceCard({
+    required this.surfaceId,
+    required this.title,
+    required this.fallbackText,
+    required this.status,
+    required this.registry,
+    this.envelope,
+    this.loading = false,
+    this.failure,
+    this.onAction,
+    this.localState,
+    this.onOpenLink,
+    this.notice,
+    this.noticeIsError = false,
+    this.busy = false,
+    this.onRenderFailure,
+    super.key,
+  });
+
+  /// A card for [entry] as the store holds it now.
+  SurfaceCard.entry({
+    required SurfaceEntry entry,
+    required this.registry,
+    this.onAction,
+    this.localState,
+    this.onOpenLink,
+    this.notice,
+    this.noticeIsError = false,
+    this.busy = false,
+    this.onRenderFailure,
+    super.key,
+  }) : surfaceId = entry.surfaceId,
+       title = entry.title,
+       fallbackText = entry.fallbackText,
+       status = entry.status,
+       envelope = entry.envelope,
+       loading = entry.loading,
+       failure = entry.failure;
+
+  final String surfaceId;
+  final String title;
+  final String fallbackText;
+  final SurfaceStatus status;
+  final SurfaceRendererRegistry registry;
+
+  /// The envelope, when one is held. Its payload may still be missing.
+  final SurfaceEnvelope? envelope;
+  final bool loading;
+  final SurfaceLoadFailure? failure;
+  final SurfaceActionCallback? onAction;
+  final SurfaceLocalState? localState;
+  final void Function(Uri url)? onOpenLink;
+
+  /// A brief inline message under the card, such as a refused action.
+  final String? notice;
+  final bool noticeIsError;
+
+  /// An action is being sent.
+  final bool busy;
+
+  /// Told the reason code when the renderer fails, for the log.
+  final void Function(String reason)? onRenderFailure;
+
+  @override
+  State<SurfaceCard> createState() => _SurfaceCardState();
+}
+
+class _SurfaceCardState extends State<SurfaceCard> {
+  /// The revision the renderer failed at. A newer revision gets a new try.
+  int? _failedRevision;
+
+  SurfaceRenderer? get _renderer {
+    final envelope = widget.envelope;
+    if (envelope == null) return null;
+    return widget.registry.lookup(envelope.renderer, envelope.rendererVersion);
+  }
+
+  SurfaceFallbackReason? get _fallbackReason {
+    if (widget.status == SurfaceStatus.removed) {
+      return SurfaceFallbackReason.removed;
+    }
+    if (widget.status == SurfaceStatus.error) {
+      return SurfaceFallbackReason.error;
+    }
+    final envelope = widget.envelope;
+    if (envelope == null || !envelope.hasPayload) {
+      // A row whose renderer this build does not have needs no read to say
+      // so; otherwise the payload is on its way or could not be read.
+      if (widget.loading) return SurfaceFallbackReason.loading;
+      if (widget.failure != null) return SurfaceFallbackReason.unavailable;
+      return SurfaceFallbackReason.loading;
+    }
+    if (_renderer == null) return SurfaceFallbackReason.unsupported;
+    if (_failedRevision == envelope.revision) {
+      return SurfaceFallbackReason.failed;
+    }
+    return null;
+  }
+
+  void _fail(String reason) {
+    final revision = widget.envelope?.revision;
+    if (!mounted || revision == null || _failedRevision == revision) return;
+    widget.onRenderFailure?.call(reason);
+    void apply() {
+      if (mounted) setState(() => _failedRevision = revision);
+    }
+
+    // A renderer may report while it is being built or laid out.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => apply());
+      SchedulerBinding.instance.scheduleFrame();
+    } else {
+      apply();
+    }
+  }
+
+  Widget? _buildBody(BuildContext context) {
+    final envelope = widget.envelope!;
+    final renderer = _renderer!;
+    final closed = widget.status.isClosed;
+    try {
+      return SurfaceErrorScope(
+        key: ValueKey<int>(envelope.revision),
+        onError: () => _fail('build_exception'),
+        child: renderer.build(
+          context,
+          SurfaceRenderRequest(
+            envelope: envelope,
+            onFailure: _fail,
+            onAction: closed || widget.busy ? null : widget.onAction,
+            localState: widget.localState,
+            onOpenLink: widget.onOpenLink,
+          ),
+        ),
+      );
+    } catch (_) {
+      _fail('build_exception');
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final l10n = context.l10n;
+    final title = widget.title.trim().isEmpty
+        ? l10n.surface_untitled
+        : widget.title.trim();
+
+    var reason = _fallbackReason;
+    final body = reason == null ? _buildBody(context) : null;
+    if (reason == null && body == null) reason = SurfaceFallbackReason.failed;
+
+    final (IconData icon, Color color, String label) = switch (reason) {
+      SurfaceFallbackReason.unsupported => (
+        Icons.info_outline,
+        tokens.muted,
+        l10n.surface_note_unsupported,
+      ),
+      SurfaceFallbackReason.failed => (
+        Icons.info_outline,
+        tokens.muted,
+        l10n.surface_note_failed,
+      ),
+      SurfaceFallbackReason.removed => (
+        Icons.delete_outline,
+        tokens.muted,
+        l10n.surface_note_removed,
+      ),
+      SurfaceFallbackReason.error => (
+        Icons.error_outline,
+        tokens.danger,
+        l10n.surface_note_error,
+      ),
+      SurfaceFallbackReason.unavailable => (
+        Icons.cloud_off_outlined,
+        tokens.muted,
+        l10n.surface_note_unavailable,
+      ),
+      SurfaceFallbackReason.loading => (
+        Icons.hourglass_empty,
+        tokens.muted,
+        l10n.surface_status_loading,
+      ),
+      null => switch (widget.status) {
+        SurfaceStatus.streaming => (
+          Icons.auto_awesome_outlined,
+          theme.colorScheme.primary,
+          l10n.surface_status_streaming,
+        ),
+        SurfaceStatus.waiting => (
+          Icons.pause_circle_outline,
+          tokens.blocked,
+          l10n.surface_status_waiting,
+        ),
+        SurfaceStatus.answered => (
+          Icons.check,
+          tokens.muted,
+          l10n.surface_status_answered,
+        ),
+        _ => (Icons.bolt_outlined, tokens.muted, l10n.surface_status_ready),
+      },
+    };
+
+    final notice = widget.notice;
+    return Semantics(
+      container: true,
+      label: title,
+      child: Padding(
+        key: ValueKey<String>('surface-card-${widget.surfaceId}'),
+        padding: const EdgeInsets.fromLTRB(
+          HermesSpacing.lg,
+          HermesSpacing.xs,
+          HermesSpacing.lg,
+          HermesSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: ExcludeSemantics(
+                child: Text(
+                  title,
+                  key: const Key('surface-card-title'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+            ),
+            if (reason == null && widget.status == SurfaceStatus.streaming)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 4),
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            if (body != null)
+              body
+            else
+              _FallbackBody(
+                text: widget.fallbackText,
+                struck: reason == SurfaceFallbackReason.removed,
+              ),
+            const SizedBox(height: 6),
+            _StatusLine(
+              key: const Key('surface-card-status'),
+              icon: icon,
+              color: color,
+              label: label,
+            ),
+            if (notice != null && notice.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Semantics(
+                  liveRegion: true,
+                  child: _StatusLine(
+                    key: const Key('surface-card-notice'),
+                    icon: widget.noticeIsError
+                        ? Icons.error_outline
+                        : Icons.check_circle_outline,
+                    color: widget.noticeIsError ? tokens.danger : tokens.muted,
+                    label: notice,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The surface's plain-text fallback. Shown as text: markup in it is never
+/// interpreted.
+class _FallbackBody extends StatelessWidget {
+  const _FallbackBody({required this.text, this.struck = false});
+
+  final String text;
+  final bool struck;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    return Card(
+      key: const Key('surface-card-fallback'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(HermesSpacing.lg),
+        child: SizedBox(
+          width: double.infinity,
+          child: SelectableText(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: struck ? tokens.muted : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    required this.icon,
+    required this.color,
+    required this.label,
+    super.key,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 14, color: color),
+        ),
+        const SizedBox(width: HermesSpacing.xs),
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          ),
+        ),
+      ],
+    );
+  }
+}

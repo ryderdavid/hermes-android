@@ -5295,6 +5295,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answers can arrive as cards with controls. Applies from the next connection.'**
   String get surfaces_setting_subtitle;
+
+  /// No description provided for @surface_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get surface_untitled;
+
+  /// No description provided for @surface_status_streaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is drawing this card…'**
+  String get surface_status_streaming;
+
+  /// No description provided for @surface_status_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive card'**
+  String get surface_status_ready;
+
+  /// No description provided for @surface_status_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is waiting for your answer'**
+  String get surface_status_waiting;
+
+  /// No description provided for @surface_status_answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get surface_status_answered;
+
+  /// No description provided for @surface_status_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading card…'**
+  String get surface_status_loading;
+
+  /// No description provided for @surface_note_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing text: this app can\'t draw this card yet.'**
+  String get surface_note_unsupported;
+
+  /// No description provided for @surface_note_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing text: this card couldn\'t be drawn.'**
+  String get surface_note_failed;
+
+  /// No description provided for @surface_note_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This card was removed.'**
+  String get surface_note_removed;
+
+  /// No description provided for @surface_note_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes couldn\'t finish this card.'**
+  String get surface_note_error;
+
+  /// No description provided for @surface_note_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing text: the card couldn\'t be loaded.'**
+  String get surface_note_unavailable;
+
+  /// No description provided for @surface_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get surface_action_failed;
+
+  /// No description provided for @surface_action_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is busy. Try again in a moment.'**
+  String get surface_action_busy;
+
+  /// No description provided for @surface_action_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'This card changed. Showing the latest version.'**
+  String get surface_action_stale;
+
+  /// No description provided for @surface_action_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This card no longer takes actions.'**
+  String get surface_action_closed;
+
+  /// No description provided for @surface_action_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Hermes'**
+  String get surface_action_sent;
 }
 
 class _AppLocalizationsDelegate

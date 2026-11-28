@@ -3220,4 +3220,57 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       'Las respuestas pueden llegar como tarjetas con controles. Se aplica desde la próxima conexión.';
+
+  @override
+  String get surface_untitled => 'Tarjeta';
+
+  @override
+  String get surface_status_streaming => 'Hermes está dibujando esta tarjeta…';
+
+  @override
+  String get surface_status_ready => 'Tarjeta interactiva';
+
+  @override
+  String get surface_status_waiting => 'Hermes espera tu respuesta';
+
+  @override
+  String get surface_status_answered => 'Respondido';
+
+  @override
+  String get surface_status_loading => 'Cargando tarjeta…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Se muestra el texto: esta app aún no puede dibujar esta tarjeta.';
+
+  @override
+  String get surface_note_failed =>
+      'Se muestra el texto: no se pudo dibujar esta tarjeta.';
+
+  @override
+  String get surface_note_removed => 'Esta tarjeta se eliminó.';
+
+  @override
+  String get surface_note_error => 'Hermes no pudo terminar esta tarjeta.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Se muestra el texto: no se pudo cargar la tarjeta.';
+
+  @override
+  String get surface_action_failed => 'No se pudo enviar. Inténtalo de nuevo.';
+
+  @override
+  String get surface_action_busy =>
+      'Hermes está ocupado. Inténtalo en un momento.';
+
+  @override
+  String get surface_action_stale =>
+      'Esta tarjeta cambió. Se muestra la versión más reciente.';
+
+  @override
+  String get surface_action_closed => 'Esta tarjeta ya no admite acciones.';
+
+  @override
+  String get surface_action_sent => 'Enviado a Hermes';
 }

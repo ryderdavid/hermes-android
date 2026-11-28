@@ -826,5 +826,21 @@
   "notification_hide_content": "알림 내용 숨기기",
   "notification_hide_content_subtitle": "스레드 알림에는 스레드가 끝났거나 확인이 필요하다는 사실만 표시합니다.",
   "surfaces_setting_title": "Hermes가 대화형 카드를 표시하도록 허용",
-  "surfaces_setting_subtitle": "답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다."
+  "surfaces_setting_subtitle": "답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다.",
+  "surface_untitled": "카드",
+  "surface_status_streaming": "Hermes가 이 카드를 그리는 중…",
+  "surface_status_ready": "대화형 카드",
+  "surface_status_waiting": "Hermes가 답변을 기다리고 있습니다",
+  "surface_status_answered": "답변 완료",
+  "surface_status_loading": "카드 불러오는 중…",
+  "surface_note_unsupported": "텍스트 표시 중: 이 앱은 아직 이 카드를 그릴 수 없습니다.",
+  "surface_note_failed": "텍스트 표시 중: 이 카드를 그릴 수 없었습니다.",
+  "surface_note_removed": "이 카드는 삭제되었습니다.",
+  "surface_note_error": "Hermes가 이 카드를 완성하지 못했습니다.",
+  "surface_note_unavailable": "텍스트 표시 중: 카드를 불러올 수 없었습니다.",
+  "surface_action_failed": "전송하지 못했습니다. 다시 시도하세요.",
+  "surface_action_busy": "Hermes가 작업 중입니다. 잠시 후 다시 시도하세요.",
+  "surface_action_stale": "이 카드가 변경되었습니다. 최신 버전을 표시합니다.",
+  "surface_action_closed": "이 카드는 더 이상 동작을 받지 않습니다.",
+  "surface_action_sent": "Hermes에 보냈습니다"
 }

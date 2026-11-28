@@ -3197,4 +3197,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get surfaces_setting_subtitle =>
       'Answers can arrive as cards with controls. Applies from the next connection.';
+
+  @override
+  String get surface_untitled => 'Card';
+
+  @override
+  String get surface_status_streaming => 'Hermes is drawing this card…';
+
+  @override
+  String get surface_status_ready => 'Interactive card';
+
+  @override
+  String get surface_status_waiting => 'Hermes is waiting for your answer';
+
+  @override
+  String get surface_status_answered => 'Answered';
+
+  @override
+  String get surface_status_loading => 'Loading card…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Showing text: this app can\'t draw this card yet.';
+
+  @override
+  String get surface_note_failed =>
+      'Showing text: this card couldn\'t be drawn.';
+
+  @override
+  String get surface_note_removed => 'This card was removed.';
+
+  @override
+  String get surface_note_error => 'Hermes couldn\'t finish this card.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Showing text: the card couldn\'t be loaded.';
+
+  @override
+  String get surface_action_failed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get surface_action_busy => 'Hermes is busy. Try again in a moment.';
+
+  @override
+  String get surface_action_stale =>
+      'This card changed. Showing the latest version.';
+
+  @override
+  String get surface_action_closed => 'This card no longer takes actions.';
+
+  @override
+  String get surface_action_sent => 'Sent to Hermes';
 }
