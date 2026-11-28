@@ -225,3 +225,24 @@ describe('transports', () => {
     expect(readChannel({ search: '?channel=has%20space', hash: '' })).toBeNull();
   });
 });
+
+import sampleDocumentJson from '../fixtures/sample-document.json';
+import sampleThemeJson from '../fixtures/sample-theme.json';
+import { validateInbound as validateInboundForInit } from '../src/bridge/validate';
+
+describe('init without images', () => {
+  it('is accepted, since the contract sends images as separate messages', () => {
+    const doc = sampleDocumentJson as Record<string, unknown>;
+    const result = validateInboundForInit({
+      v: 1,
+      channel: 'c1',
+      type: 'init',
+      document: (doc.document ?? doc) as Record<string, unknown>,
+      facts: {},
+      revision: 1,
+      mode: 'edit',
+      theme: sampleThemeJson.light as Record<string, unknown>,
+    });
+    expect(result.ok).toBe(true);
+  });
+});
