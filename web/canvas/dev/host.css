@@ -1,0 +1,12 @@
+body { margin: 0; font: 14px system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+header { display: flex; gap: 12px; padding: 6px 10px; background: #eee; }
+.buttons { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #ccc; }
+.buttons button { min-height: 30px; }
+main { flex: 1; display: flex; min-height: 0; }
+iframe { flex: 2; border: 0; border-right: 1px solid #ccc; min-width: 0; }
+.side { flex: 1; min-width: 240px; overflow: auto; }
+#log { margin: 0; padding: 6px 6px 6px 34px; font: 11px ui-monospace, monospace; }
+#log li { white-space: pre-wrap; word-break: break-all; margin-bottom: 4px; }
+#log li.in { color: #064; }
+#log li.out { color: #036; }
+#export-preview { max-width: 100%; border: 1px solid #ccc; }

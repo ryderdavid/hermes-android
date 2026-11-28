@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canvas dev host (not shipped)</title>
+    <link rel="stylesheet" href="./host.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Canvas dev host</strong>
+      <span id="status">waiting for ready</span>
+    </header>
+    <div class="buttons" id="buttons">
+      <button data-act="init-edit">init (edit)</button>
+      <button data-act="init-read">init (read)</button>
+      <button data-act="apply">remote apply</button>
+      <button data-act="facts">facts update</button>
+      <button data-act="ack">ack last ops</button>
+      <button data-act="reject">reject last ops</button>
+      <label><input type="checkbox" id="auto-ack" checked /> auto-ack</label>
+      <button data-act="mode-edit">set_mode edit</button>
+      <button data-act="mode-read">set_mode read</button>
+      <button data-act="theme-light">theme light</button>
+      <button data-act="theme-dark">theme dark</button>
+      <button data-act="theme-big">text_scale 1.5</button>
+      <button data-act="image">send image</button>
+      <button data-act="hint-select">hint select</button>
+      <button data-act="hint-viewport">hint viewport</button>
+      <button data-act="export">export_request</button>
+      <button data-act="bad-channel">wrong channel</button>
+      <button data-act="bad-version">wrong v</button>
+      <button data-act="bad-type">unknown type</button>
+      <button data-act="clear-log">clear log</button>
+    </div>
+    <main>
+      <iframe id="canvas" title="Canvas page"></iframe>
+      <section class="side">
+        <img id="export-preview" alt="Last export" hidden />
+        <ol id="log" aria-label="Messages"></ol>
+      </section>
+    </main>
+    <script src="./host.js"></script>
+  </body>
+</html>
