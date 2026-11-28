@@ -17,12 +17,12 @@ have a bead on the gateway board.
 
 ## 1. Setup and baselines
 
-- [ ] 1.1 Create the gateway worktree and branch from `v0.23.0-you.1`,
+- [x] 1.1 Create the gateway worktree and branch from `v0.23.0-you.1`,
   leaving `~/Code/hermes-agent` as it is. Verify with `git worktree list`
   and `git log -1` in the new worktree.
 - [ ] 1.2 Record base SHAs and baseline check results for both repos in
   the epic's notes. Verify the note names each command and its result.
-- [ ] 1.3 Confirm from the gateway code that the dashboard process
+- [x] 1.3 Confirm from the gateway code that the dashboard process
   matcher and the nightly update job key on the home path, then create
   the test home `~/.hermes-staging` with its own config, database, socket
   and ports, and a start script under the gateway worktree's `scripts/`.
@@ -34,54 +34,54 @@ have a bead on the gateway board.
 
 ## 2. Gateway: surface contract, store and tool (GW, D2 to D7)
 
-- [ ] 2.1 Prove whether annotating a tool-result row with
+- [x] 2.1 Prove whether annotating a tool-result row with
   `display_kind`/`display_metadata` changes what the model receives on
   later turns (D6). Write the finding and the chosen row design into
   design.md D6. Verify with a test that builds the next turn's messages
   from a session containing an annotated row.
-- [ ] 2.2 Add a `ui_surfaces` package: envelope model, limits, and the
+- [x] 2.2 Add a `ui_surfaces` package: envelope model, limits, and the
   store with tables `ui_surfaces` and `ui_surface_revisions` (bounded
   history), behind a migration with a downgrade. Verify with unit tests
   for create, update, revision bump, history bound, get, list, remove,
   cross-session refusal, and a migration up/down test.
-- [ ] 2.3 Add a public setter for a message's display metadata and use
+- [x] 2.3 Add a public setter for a message's display metadata and use
   it for the surface row. Verify with a test that REST history returns
   the row with `display_kind: "ui_surface"` and its metadata.
-- [ ] 2.4 Widen the `client.capabilities` contract to accept `surfaces`,
+- [x] 2.4 Widen the `client.capabilities` contract to accept `surfaces`,
   store it per transport, and add a session-level query for "does any
   attached viewer support renderer X". Add `ui.surfaces` and `ui.a2ui`
   to `session.info.capabilities`. Regenerate the shared contract. Verify
   with contract tests and `gen_gateway_contracts.py --check`.
-- [ ] 2.5 Pin `a2ui-agent-sdk` exactly and add the validator: Express or
+- [x] 2.5 Pin `a2ui-agent-sdk` exactly and add the validator: Express or
   JSON in, validated wire messages out, component types checked against
   the advertised catalogs, size limits, readable errors. Verify with unit
   tests over the shared fixtures (valid, unknown component, oversized,
   malformed, missing fallback).
-- [ ] 2.6 Add the `ui_surfaces` toolset with `ui_render`, folded in only
+- [x] 2.6 Add the `ui_surfaces` toolset with `ui_render`, folded in only
   for sessions with a capable viewer; at call time store the surface,
   annotate the row, emit `ui.surface.snapshot`, and tell the model when
   no viewer can draw it. Verify with tests for capable, incapable and
   mixed viewers, and that validation errors come back as the tool result.
-- [ ] 2.7 Add `methods_surfaces.py`: `ui.surface.get`, `ui.surface.list`,
+- [x] 2.7 Add `methods_surfaces.py`: `ui.surface.get`, `ui.surface.list`,
   events `ui.surface.snapshot|patch|status|removed` kept out of
   `turn.reconcile`. Verify with gateway tests for each method, unknown
   params, cross-session refusal, and that a reconcile page never carries
   a surface event.
-- [ ] 2.8 Add `ui.surface.action` (D8): scope check, action-name check
+- [x] 2.8 Add `ui.surface.action` (D8): scope check, action-name check
   against the stored revision, size limit, idempotency by `request_id`,
   stale-revision refusal, and the follow-up path through the existing
   hidden `prompt.submit`. Verify with tests for each refusal, a retried
   request, and a follow-up that produces a hidden turn.
-- [ ] 2.9 Add diagnostics lines (negotiation, validation failure, gap
+- [x] 2.9 Add diagnostics lines (negotiation, validation failure, gap
   repair, action outcome) that carry ids and reasons only. Verify with a
   test asserting no payload or form value appears in the log record.
-- [ ] 2.10 Write `docs/ui-surfaces.md` in the gateway repo: the wire
+- [x] 2.10 Write `docs/ui-surfaces.md` in the gateway repo: the wire
   contract for groups 2 and 7, in the style of `coordinator-threads.md`.
   Verify every method and event in code appears in the doc.
 
 ## 3. Shared fixtures
 
-- [ ] 3.1 Create golden fixtures (valid and invalid envelopes, update
+- [x] 3.1 Create golden fixtures (valid and invalid envelopes, update
   sequences with a duplicate, a gap and an out-of-order update, a
   fallback case, an action refusal, a persisted snapshot) in the gateway
   repo under `tests/fixtures/ui_surfaces/`, with a copy here under
@@ -90,56 +90,56 @@ have a bead on the gateway board.
 
 ## 4. App: transport, model and transcript (D4, D6, D7)
 
-- [ ] 4.1 Add the surfaces preference (off by default) with its global
+- [x] 4.1 Add the surfaces preference (off by default) with its global
   notifier, add it to the config backup key list, and add the Settings
   switch with strings in every `app_*.arb`. Verify with a preference
   test, a backup round-trip test and a settings widget test.
-- [ ] 4.2 Send `surfaces` in `client.capabilities` when the preference
+- [x] 4.2 Send `surfaces` in `client.capabilities` when the preference
   is on, and read `ui.*` keys in `CapabilityRegistry`. Verify with tests
   against the fake socket: on, off, toggled then reconnect, stock gateway.
-- [ ] 4.3 Add `WsClient` wrappers for `ui.surface.get`, `ui.surface.list`
+- [x] 4.3 Add `WsClient` wrappers for `ui.surface.get`, `ui.surface.list`
   and `ui.surface.action`, and route `ui.surface.*` through
   `_asyncEventTypes`. Verify with fake-socket tests for success, error
   and that a reconcile page is unaffected.
-- [ ] 4.4 Add the surface model and a per-chat `SurfaceStore`: apply in
+- [x] 4.4 Add the surface model and a per-chat `SurfaceStore`: apply in
   revision order, ignore duplicates, repair a gap or unknown event by
   `ui.surface.get`, reseed on reconnect and new replay epoch. Verify with
   unit tests over the shared fixtures.
-- [ ] 4.5 Add `ChatSurfaceItem` to `buildChatDisplayItems`: lift
+- [x] 4.5 Add `ChatSurfaceItem` to `buildChatDisplayItems`: lift
   `display_kind: "ui_surface"` rows out of the activity fold into
   transcript order, live and from history, and handle the item in the
   chat list builder before the final map cast. Verify by extending
   `chat_display_items_test.dart` (live order, history order, folded turn,
   old row without metadata) and a widget test that an unknown item kind
   cannot throw.
-- [ ] 4.6 Add the renderer registry and `SurfaceCard` chrome: title,
+- [x] 4.6 Add the renderer registry and `SurfaceCard` chrome: title,
   status line, fallback card for unsupported, failed or removed
   surfaces, error boundary. Verify with widget tests for each state and
   goldens `surface_card_*` across the matrix.
 
 ## 5. App: native renderer, first card and action (D8, D10, D12)
 
-- [ ] 5.1 Pin `a2ui_core` and `a2ui_flutter` exactly at the newest
+- [x] 5.1 Pin `a2ui_core` and `a2ui_flutter` exactly at the newest
   versions that resolve on Flutter 3.44.0, and record versions and
   licences in design.md D10. Verify `flutter pub get`, `flutter analyze`
   and the full test suite still pass.
-- [ ] 5.2 Add the A2UI adapter behind `SurfaceRenderer`: message
+- [x] 5.2 Add the A2UI adapter behind `SurfaceRenderer`: message
   processor per surface, the unknown-component guard, error capture into
   the fallback, no nested vertical scrolling. Verify with widget tests
   for a valid payload, an unknown component, a renderer error and a
   partial stream.
-- [ ] 5.3 Add the first Hermes catalog slice: restyled `Card` and `Text`,
+- [x] 5.3 Add the first Hermes catalog slice: restyled `Card` and `Text`,
   `Metric`, `StatusRow`, `Progress`, and the arithmetic functions (D11).
   Generate the Dart catalog from the gateway's catalog JSON and check
   hashes. Verify with unit tests for each function, goldens per
   component, and the hash test.
-- [ ] 5.4 Persist local surface state by surface id across rotation,
+- [x] 5.4 Persist local surface state by surface id across rotation,
   fold, scroll-away and process recreation. Verify with widget tests
   that restore state after a simulated rebuild and restoration.
-- [ ] 5.5 Wire follow-up actions: button to `ui.surface.action` with a
+- [x] 5.5 Wire follow-up actions: button to `ui.surface.action` with a
   request id, retry-safe, with a refresh on stale-revision refusal.
   Verify with fake-socket tests for success, retry and stale.
-- [ ] 5.6 Links open only from a tap and only for web schemes. Verify
+- [x] 5.6 Links open only from a tap and only for web schemes. Verify
   with tests for a tap, a load-time attempt and an unsafe scheme.
 - [ ] 5.7 Milestone A check on the test gateway with a debug build:
   goal.md "Milestone A" lines, with evidence recorded in the epic. Tag
