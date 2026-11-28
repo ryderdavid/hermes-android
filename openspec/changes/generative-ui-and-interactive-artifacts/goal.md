@@ -143,9 +143,25 @@ Read all three specs in full before starting.
   (`com.ryderdavid.hermes_you.dev`), which install beside the release app
   and leave its data alone. Tag the commit of each build that goes onto
   the Fold (`genui-preview-<n>`), in both repos, so it can be rebuilt.
-- A new dependency needs a licence check recorded in design.md before it
-  is added. MIT, BSD and Apache-2.0 are fine. Anything else: stop and
-  ask.
+- A new dependency, direct or transitive, needs a licence check recorded
+  in design.md. Permissive licences are fine: MIT, BSD, Apache-2.0, ISC,
+  0BSD, Zlib, Unlicense, CC0, and MPL-2.0. Stop and ask for GPL, LGPL,
+  AGPL, anything source-available, and anything that needs a key or
+  payment.
+- **Devices (owner, 2026-11-28).** Device checks may use an Android
+  emulator or the connected Android tablet as well as the Fold 8. A
+  device check that cannot be done is never a blocker: list it under
+  "saved for the morning" in the report and keep building.
+- **Test credentials.** The test gateway has its own throwaway login in
+  `~/.hermes-staging/TEST-LOGIN.txt`, generated for this work. It may be
+  typed into the debug app on an emulator or the tablet. Never use a
+  production password for testing. The OpenRouter key in
+  `~/.hermes-staging/.env` is the owner's, placed there from the
+  HomeAgentic 1Password vault at the owner's direction; never print,
+  log or commit it. Do not copy any other credential from production.
+- **Overnight.** The owner expects this to run unattended. Prefer
+  finishing a rough version of everything over stopping on one hard
+  part; bugs are worked through afterwards.
 - Never push to, or open anything on, the upstream repositories.
 - No secrets in code, fixtures, prompts, logs or commits.
 - Keep the gateway change to the touch points in design.md D2.
@@ -243,7 +259,9 @@ screenshot from the device. Leave a line open if the evidence is missing.
 - The bridge spike fails both options.
 - React Flow cannot be made usable by touch in the WebView on the Fold.
 - A licence question comes up.
-- The same task has failed three attempts.
+- The same task has failed three attempts. Overnight, do not wait: mark
+  the task blocked with what was tried, and move to the next task that
+  does not depend on it.
 
 Otherwise make ordinary technical choices, note them in the bead, and
 keep going.
