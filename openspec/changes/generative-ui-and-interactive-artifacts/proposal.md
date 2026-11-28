@@ -26,7 +26,7 @@ change the design. See design.md, Context, for the list.
 ## What Changes
 
 - **Surfaces in the transcript.** A new kind of chat item: a titled,
-  versioned surface with a stable id, drawn by one of three renderers, with
+  versioned surface with a stable id, drawn by one of two renderers, with
   a plain-text fallback that is always present. Surfaces stream in, update
   in place, survive history reload and reconnect, and can be referred to in
   later turns.
@@ -42,21 +42,18 @@ change the design. See design.md, Context, for the list.
 - **Actions.** A surface can send a scoped action back to the gateway. An
   action answers a waiting form, or becomes a hidden follow-up turn. It
   never calls a tool directly, so the existing approval rules still apply.
-- **Canvas artifacts (renderer `canvas`).** A persistent, editable diagram
-  document: nodes, edges, notes and placed images. It shows as a compact
+- **Canvas artifacts (renderer `canvas`).** A persistent, editable
+  workspace: nodes, edges, notes and placed images, plus live cards that
+  show the current state of real things (a thread, a bead, a service, an
+  artifact). It shows as a compact
   preview in chat, opens full screen, and docks beside the conversation on
   a wide or unfolded screen. The owner edits by touch. The agent edits with
   structured operations against stable ids and revisions. Moving or
   deleting a shape never changes real work.
-- **MCP Apps (renderer `mcp_app`).** A host for MCP servers that ship a
-  `ui://` interface. The app runs in an isolated frame, and every tool
-  call it makes goes through the gateway, limited to that server's
-  app-visible tools.
 - **Gateway (cross-repo, `ryderdavid/hermes-agent` fork).** Capability
   negotiation, the agent tools (`ui_render`, `ui_ask`, `canvas_edit`),
   validation, a surface store with revision history, live events, a
-  snapshot read, the action entry point, and MCP Apps metadata and proxy
-  support. These go into the fork's `tui_gateway` surface, the way
+  snapshot read, and the action entry point. These go into the fork's `tui_gateway` surface, the way
   coordinator threads did.
 - **Settings.** One switch decides whether the app advertises surfaces at
   all. Off means plain text everywhere. A developer inspector shows a
@@ -66,7 +63,8 @@ No **BREAKING** changes. A gateway without the capability sends no
 surfaces. A client without it is never offered the tools, and sees
 ordinary text.
 
-Not in this change: cards pinned to Home by cron jobs (`hmy-lt7.4`),
+Not in this change: hosting MCP Apps, which is now its own change
+(`mcp-apps-host`); cards pinned to Home by cron jobs (`hmy-lt7.4`),
 direct Home Assistant actions that skip the model, replacing the clarify
 dialog, multi-user or multiplayer canvases, and the Desktop and TUI
 renderers.
@@ -86,15 +84,12 @@ renderers.
 - `canvas-artifacts`: persistent editable canvas documents. Preview,
   full-screen and split workspace, human and agent edits, revisions and
   conflicts, and the rule that geometry is separate from real work.
-- `mcp-apps-host`: hosting third-party MCP App interfaces. Discovery,
-  isolation, mediated tool calls, lifecycle and graceful refusal.
 
 ### Modified Capabilities
 
 None. `chat-artifacts` (the HTML preview) is still an unarchived change
 and is not modified: the HTML preview keeps its no-bridge sandbox exactly
-as specified. The canvas and MCP Apps hosts are a separate, stricter
-WebView class.
+as specified. The canvas host is a separate, stricter WebView class.
 
 ## Impact
 
@@ -111,8 +106,8 @@ WebView class.
   - `lib/core/screens/settings_screen.dart`,
     `config_backup_service.dart`, all `lib/l10n/app_*.arb`.
   - `android/`: Kotlin for origin-scoped WebView messaging, if the spike
-    picks that route. New web bundle sources for the canvas and MCP Apps
-    host pages, built into app assets.
+    picks that route. New web bundle sources for the canvas page,
+    built into app assets.
 - **Gateway** (`~/Code/hermes-agent`, branched from the production tip
   `6b6af86c53`):
   - `tui_gateway/contracts/` (`client.capabilities`, new methods and
@@ -121,13 +116,12 @@ WebView class.
   - new tools and a toolset for `ui_render`, `ui_ask` and `canvas_edit`.
   - state database: surface and revision tables with a reversible
     migration, and a public way to set a message's display metadata.
-  - `tools/mcp_tool_schema.py` and `mcp_tool_handlers.py` (keep
-    `_meta.ui`, read `ui://` resources with their type and metadata).
   - new dependency `a2ui-agent-sdk`, pinned exactly.
 - **Deployment.** A second, isolated gateway home and ports for testing.
   The production clone at `~/.hermes/hermes-agent`, its launchd jobs and
   its config are not touched.
-- **Licences.** tldraw's SDK may not be used in production without a key.
-  See design.md D14 for how the canvas avoids depending on that.
+- **Licences.** The canvas uses the tldraw SDK. Development and
+  evaluation need no key; daily use needs the owner's Hobby licence key.
+  See design.md D14.
 - **Beads.** Supersedes the phase plan under epic `hmy-lt7`. Its children
   are re-pointed at this change's task groups when tasks.md is written.

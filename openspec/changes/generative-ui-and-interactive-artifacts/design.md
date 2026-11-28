@@ -77,7 +77,8 @@ Production runs from a third clone, `~/.hermes/hermes-agent`, at the same
 
 **Goals:**
 
-- One surface contract, three renderers, one host in the app.
+- One surface contract, two renderers now and room for a third, one host
+  in the app.
 - Every surface has a text fallback and a stored final state.
 - Old app builds, Telegram, the TUI and stock gateways keep working
   without change.
@@ -311,26 +312,57 @@ navigation that upstream churns.
   detection. No multiplayer.
 - **Limits.** Element count, document bytes, image bytes and image types
   are bounded. Images are stored by the gateway and referenced by id.
-- **Geometry is not work.** A `ref` is a label. Deleting or moving an
-  element never calls a tool, closes a bead or stops a job. Acting on the
-  referenced object is a follow-up action (D8).
+- **Live cards.** An element with a `ref` can be a live card: a custom
+  shape that shows the referenced object's current state (a thread's
+  status and progress, a bead's status, a service's health, an artifact's
+  preview). The gateway resolves refs to facts and sends them with a
+  timestamp; the canvas only displays them. v1 ref kinds: coordinator
+  thread, bead, session, file artifact. A ref that cannot be resolved
+  shows as stale, not as healthy.
+- **Geometry is not work.** Deleting or moving an element, a live card
+  included, never calls a tool, closes a bead or stops a job. Acting on
+  the referenced object is a follow-up action (D8), offered from the
+  card.
 - **Follow-up by selection.** The current selection's ids and labels can
   be attached to the next message as context.
 
-### D14. Canvas engine behind an adapter; tldraw is not the default
+### D14. The canvas engine is tldraw, behind an adapter
 
-tldraw's licence forbids production use without a key. The free route is
-a Hobby key: an application that tldraw reviews, a mandatory watermark,
-and a key bound to a hostname. Whether a personal sideloaded app counts as
-production is not stated anywhere. Without a key on an HTTPS origin the
-editor stops drawing after five seconds. The licence also forbids working
-around the key check.
+Decided by the owner on 2026-11-28 (O1). tldraw is chosen because the
+vision needs **custom shapes**: live cards for a thread, a bead, a service
+or an artifact, drawn as real components on the canvas. tldraw supports
+custom React shapes; a plain whiteboard engine does not.
 
-So the canvas page is built against an engine adapter, and the engine is
-open decision O1. The recommendation is Excalidraw (MIT) as the first
-engine, with tldraw as a second adapter that is built and enabled only
-once a key is granted. Hosting tldraw's own MCP App does not avoid the
-licence, and its current tools are `search` and `exec` (arbitrary
+Licence position, as read on 2026-11-27:
+
+- Development and evaluation need no key. tldraw's SDK treats a page as
+  development when it is served from localhost or without HTTPS.
+- A free 100-day trial key exists, with no watermark.
+- Use beyond that needs a key. For a personal project the route is the
+  Hobby licence: an application tldraw reviews, a "made with tldraw"
+  watermark, and a key bound to hostnames.
+- On an HTTPS origin with no key the editor stops drawing after five
+  seconds. The licence forbids working around the key check.
+
+So:
+
+1. **Build and evaluate now** in debug builds, in tldraw's development
+   mode or with tldraw's own trial key. This is the use the licence
+   allows without a Hobby key.
+2. **Before the canvas ships in a release build** that the owner uses
+   daily, the owner applies for and holds a Hobby key. The key is supplied
+   at build time from outside the repository, never committed.
+3. **To confirm in the bridge spike:** which origin the canvas page is
+   served from in release builds, and that a hostname-bound key works for
+   that origin inside an Android WebView. If it cannot, that is a question
+   for tldraw in the licence application, not something to work around.
+
+The adapter stays, so the engine can be replaced if the licence is
+refused or the terms change. Excalidraw (MIT) is the fallback engine, with
+the known loss of custom live shapes.
+
+Hosting tldraw's own MCP App is not an alternative: it carries the same
+SDK licence, and its current tools are `search` and `exec` (arbitrary
 JavaScript against the editor), which D8 and D13 do not allow.
 
 ### D15. A separate trusted-host WebView class
@@ -353,7 +385,9 @@ custom Kotlin on the native WebView that `webview_flutter_android`
 exposes, and `flutter_inappwebview`. The spike's pass criteria are the
 bullets above, tested with a hostile page.
 
-### D16. MCP Apps host
+### D16. MCP Apps host (moved to change `mcp-apps-host`)
+
+Kept here as the recorded approach. It is not built under this change.
 
 - **Gateway.** Keep `_meta.ui` when registering MCP tools. Read `ui://`
   resources through the existing MCP connection with their MIME type and
@@ -393,10 +427,14 @@ will not act on the second instance.
 | | Scope | Replaces |
 |---|---|---|
 | A | Negotiation, `ui_render`, one native card, fallback, storage and reload, one follow-up action, local calculator | `hmy-lt7.1`, `.2` |
+| C | Workspace host, bridge spike, tldraw canvas, live cards, `canvas_edit`, persistence | part of `hmy-lt7.5` |
 | B | Full Hermes catalog, charts, diagram, brainstorm components, `ui_ask`, inspector, settings | `hmy-lt7.3`, part of `.5` |
-| C | Workspace host, bridge spike, canvas engine, `canvas_edit`, persistence | part of `hmy-lt7.5` |
-| D | MCP Apps gateway support and host, fixtures, hostile-view tests | new |
 | E | Integrated acceptance on the Fold 8 against the staging gateway, two provider paths, measurements | new |
+
+Build order is A, C, B, E. The canvas needs only the surface contract
+from A, it matters most to the owner, and it carries the most risk, so it
+goes second. MCP Apps (formerly D) is the separate change
+`mcp-apps-host`.
 
 Each milestone ends with the app and gateway branches in a state that
 passes both repos' checks. `hmy-lt7.4` (Home pinning) stays open and
@@ -420,9 +458,8 @@ outside this change.
   `ui.surface.get`. A waiting `ui_ask` ends with an error status.
 - [Custom WebView bridge is security-sensitive] → spike with explicit
   pass criteria and hostile-page tests before any feature is built on it.
-- [tldraw licence] → D14.
-- [MCP Apps on mobile is unproven] → last milestone, fixtures first, and
-  the app degrades to the tool's text result.
+- [tldraw Hobby licence refused, or the key does not work for the
+  WebView origin] → the adapter and the Excalidraw fallback (D14).
 - [Fork divergence in `tui_gateway`] → one new module and a short, listed
   set of touch points (D2).
 - [Scope] → five milestones is a lot for one change. A and B alone
@@ -442,12 +479,10 @@ outside this change.
 
 ## Open Questions
 
-These three change the task list, so tasks.md is not written until the
-owner answers them.
+O1 and O3 are answered. O2 still uses the recommended default.
 
-- **O1. Canvas engine.** Excalidraw first with tldraw gated on a granted
-  key (recommended), or tldraw only, with the canvas milestone waiting on
-  a Hobby licence application.
+- **O1. Canvas engine.** Answered 2026-11-28: tldraw. Build and evaluate
+  first, then the owner applies for a Hobby licence. See D14.
 - **O2. Flutter version.** Stay on 3.44 with `a2ui_flutter` 0.4.0
   (recommended to start: no fork-wide upgrade), or move the fork to a
   current Flutter for 0.5.x.

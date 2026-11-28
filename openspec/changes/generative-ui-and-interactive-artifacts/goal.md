@@ -1,31 +1,30 @@
-# Goal: generative UI and interactive artifacts, milestones A to E
+# Goal: generative UI and interactive artifacts
 
-Draft, 2026-11-28. Not yet approved by the owner.
+Updated 2026-11-28 with the owner's decisions. Ready to run once the owner
+says start.
 
-This is the working goal for an autonomous build loop. It covers all five
-milestones of design.md D19 in one run, so the owner can examine the whole
-feature at once: native cards (A, B), canvas artifacts (C), MCP Apps (D)
-and integrated acceptance (E).
+This is the working goal for an autonomous build loop. It builds native
+cards and the tldraw canvas in one run, so the owner can examine the whole
+feature at once. MCP Apps is a separate change (`mcp-apps-host`) and is
+not part of this goal.
 
-The milestones are still built in order, because each rests on the one
-before. The two riskiest pieces come late: the WebView bridge (C) and the
-mobile MCP Apps host (D), which has no published precedent. If one of
-them cannot be finished, the earlier milestones must still stand on their
-own and be reported as done, with the blocked scope stated exactly.
+Build order is **A, C, B, E** (design.md D19): the surface contract and
+one card, then the canvas, then the full card catalog, then acceptance on
+the device. The canvas goes second because it matters most and carries
+the most risk. Each milestone must stand on its own: if a later one is
+blocked, the earlier ones are still reported as done, with the blocked
+scope stated exactly.
 
-## Assumed decisions
+## Decisions
 
-The owner has not yet answered the three open questions in design.md. This
-goal assumes the recommended answers. If the owner chooses otherwise,
-change this section first.
-
-- **O1 canvas engine:** Excalidraw (MIT) is the engine that ships. A
-  tldraw adapter is built against the same interface and left disabled
-  until the owner holds a tldraw licence key. No trial key, and no
-  bypass of tldraw's key check.
-- **O2 Flutter:** stay on 3.44.0. Pin `a2ui_flutter` 0.4.0 and the
-  matching `a2ui_core` 0.8.x exactly.
-- **O3 first loop:** all five milestones (owner's decision, 2026-11-28).
+- **Canvas engine: tldraw** (owner, 2026-11-28). Build and evaluate in
+  debug builds, in tldraw's development mode or with tldraw's own free
+  trial key. No Hobby key is needed for that. Do not work around the key
+  check in any build. A key is never committed. See design.md D14.
+- **Scope: everything except MCP Apps, in one run** (owner, 2026-11-28).
+- **Flutter: stay on 3.44.0** (recommended default; the owner has not
+  ruled). Pin `a2ui_flutter` 0.4.0 and the matching `a2ui_core` 0.8.x
+  exactly.
 
 ## Outcome
 
@@ -37,13 +36,14 @@ or start a coordinator thread. A form can hold the turn until answered.
 The card is still there, in the same state, after the chat is closed and
 reopened.
 
-The agent can also answer with an editable canvas: a diagram of nodes,
-edges, notes and images that opens full screen on the folded phone and
-beside the conversation when unfolded. The owner edits it by touch, the
-agent edits it with structured operations, and it is the same document
-the next day. An MCP server that ships its own interface is shown as a
-live app inside the chat, isolated, with its tool calls going through the
-gateway.
+The agent can also answer with a tldraw canvas: a shared workspace of
+nodes, edges, notes and images that opens full screen on the folded phone
+and beside the conversation when unfolded. The owner edits it by touch,
+the agent edits it with structured operations, and it is the same
+document the next day. Cards on the canvas can be live: a running thread,
+a bead or an artifact shows its real, current state. The owner can select
+something on the canvas and tell the agent to look into it, or start a
+thread from it. Moving or deleting a card never changes the real thing.
 
 With the setting off, or on an old app or a stock gateway, everything is
 plain text as before.
@@ -59,15 +59,16 @@ plain text as before.
 | Checks | `flutter analyze`, `flutter test`, `tools/check_no_hardcoded_colors.sh` | `ruff check ./`, `scripts/run_tests.sh` for touched areas, `scripts/gen_gateway_contracts.py --check` |
 
 Requirements are in this change's `specs/`. Decisions are in `design.md`.
-Read all four specs in full before starting.
+Read all three specs in full before starting.
 
 ## Steps
 
-1. **Write `tasks.md`** for milestones A to E from design.md D2 to D19, in the repo's format (see `coordinator-threads/tasks.md`).
+1. **Write `tasks.md`** for milestones A, C, B and E from design.md D2 to
+   D19 (not D16), in the repo's format (see `coordinator-threads/tasks.md`).
    Every task states how it is verified. Run
    `openspec validate generative-ui-and-interactive-artifacts --strict`.
    Create Beads under epic `hmy-lt7`, re-pointing `.1`, `.2`, `.3` and
-   `.5`, and adding children for canvas, MCP Apps and acceptance. Gateway tasks get beads in the
+   `.5`, and adding children for the canvas and for acceptance. Gateway tasks get beads in the
    gateway repo's board.
 2. **Record baselines.** Base SHAs and the current results of each
    repo's checks, in the epic's notes. Known gateway failures are in
@@ -91,11 +92,7 @@ Read all four specs in full before starting.
       unknown-component guard, fallback card.
    4. Shared golden fixtures used by both repos' tests: valid and invalid
       envelopes, update order, fallback, action refusal, persistence.
-5. **Milestone B:** the Hermes catalog (design.md D11) with arithmetic
-   functions, charts, table, diagram, option comparison and decision
-   card; `ui_ask`; the answered-form record; the inspector; the system
-   prompt guidance on when to draw.
-6. **Milestone C, in this order:**
+5. **Milestone C, in this order:**
    1. Bridge spike (design.md D15): choose between custom Kotlin on the
       native WebView and `flutter_inappwebview`. It passes only if a
       hostile test page cannot reach files, other documents, the network
@@ -105,28 +102,29 @@ Read all four specs in full before starting.
       transcript at 840dp and above, state kept across fold and rotation.
    3. Gateway: canvas document store, operations with revisions and
       conflict refusal, limits, image storage, `canvas_edit`.
-   4. App: the canvas page built into app assets, the Excalidraw adapter,
-      human edits as debounced operations, preview image, export,
-      selection as follow-up context. Then the disabled tldraw adapter.
-7. **Milestone D:**
-   1. Gateway: keep `_meta.ui` on MCP tools, read `ui://` resources with
-      type and metadata, `ui.mcp.resource`, `ui.mcp.call` limited to the
-      same server's app-callable tools and the existing approval rules.
-   2. App: the MCP Apps host page with the official host bridge, pinned;
-      the app's HTML in a nested sandboxed frame on a second origin with
-      the declared content policy.
-   3. A local fixture server, then an example server from the MCP Apps
-      repository, then one real app the owner already has permission to
-      use. Hostile-view tests.
-8. **Milestone E:** the whole feature on the Fold 8 against the test
+   4. Gateway: resolve live-card refs (coordinator thread, bead, session,
+      file artifact) to current facts with a timestamp, and push changes
+      to an open canvas.
+   5. App: the canvas page built into app assets with the tldraw SDK
+      behind the engine adapter, custom shapes for the live cards, human
+      edits as debounced operations, preview image, export, and the
+      selection as follow-up context.
+   6. Record in design.md which origin the canvas page uses in debug and
+      in release builds, and what the owner must ask for in the Hobby
+      licence application (hostnames, WebView use).
+6. **Milestone B:** the Hermes catalog (design.md D11) with arithmetic
+   functions, charts, table, diagram, option comparison and decision
+   card; `ui_ask`; the answered-form record; the inspector; the system
+   prompt guidance on when to draw.
+7. **Milestone E:** the whole feature on the Fold 8 against the test
    gateway: streaming, reconnect, gateway restart, phone and unfolded
    layouts, screenshots or recordings, two provider paths, and measured
    render time and memory against the `v2.1.31-you.24` baseline.
-9. **Each task:** claim its bead, implement, add its tests, run the
+8. **Each task:** claim its bead, implement, add its tests, run the
    repo's checks, tick the task, close the bead, commit and push the
    branch. Small commits. No squashing.
-10. **Review.** After B, after C, and after D, get an independent review
-    of the diff in both repos, with a security focus for C and D. Fix
+9. **Review.** After C and after B, get an independent review of the
+   diff in both repos, with a security focus for the canvas bridge. Fix
     what matters and rerun the checks.
 
 ## Rules
@@ -159,7 +157,7 @@ Read all four specs in full before starting.
 Each line needs evidence: a test name, a command and its output, or a
 screenshot from the device. Leave a line open if the evidence is missing.
 
-**Milestone A**
+**Milestone A (contract and first card)**
 
 - [ ] A status or metric card built from real, timestamped data streams
       into a chat and is drawn natively.
@@ -176,7 +174,31 @@ screenshot from the device. Leave a line open if the evidence is missing.
       by tests in both repos, using the shared fixtures.
 - [ ] The migration upgrades and downgrades cleanly in a test.
 
-**Milestone B**
+**Milestone C (canvas)**
+
+- [ ] The bridge spike's hostile page fails every escape attempt, with
+      the test checked in.
+- [ ] Inline preview, expand, human edit (add, move, connect, annotate an
+      image), agent structured edit, close the app, reopen: the same
+      document.
+- [ ] Unfolded, the conversation and canvas sit side by side. Folding
+      and unfolding keep the selection and viewport. Screenshots of both.
+- [ ] Deleting a node that represents a running thread leaves the thread
+      running.
+- [ ] An agent edit against a stale revision is refused and the owner's
+      edit survives.
+- [ ] A selected node's id and label reach the agent with the next
+      message.
+- [ ] A live card for a real coordinator thread changes from running to
+      finished on an open canvas with nobody editing it. A card whose
+      object is gone shows as stale.
+- [ ] The owner starts a thread from a selected node, and the new thread
+      appears as a live card.
+- [ ] tldraw runs in the debug build in development mode or under a
+      tldraw trial key, with no change to its key check. The report says
+      which, and lists what the Hobby application must cover.
+
+**Milestone B (card catalog)**
 
 - [ ] A chart redraws when a slider on the same card moves.
 - [ ] An option-comparison card and a decision card are drawn from a real
@@ -194,46 +216,14 @@ screenshot from the device. Leave a line open if the evidence is missing.
 - [ ] Both repos' checks pass. Independent review done and findings
       addressed.
 
-**Milestone C**
+**Milestone E (acceptance)**
 
-- [ ] The bridge spike's hostile page fails every escape attempt, with
-      the test checked in.
-- [ ] Inline preview, expand, human edit (add, move, connect, annotate an
-      image), agent structured edit, close the app, reopen: the same
-      document.
-- [ ] Unfolded, the conversation and canvas sit side by side. Folding
-      and unfolding keep the selection and viewport. Screenshots of both.
-- [ ] Deleting a node that represents a running thread leaves the thread
-      running.
-- [ ] An agent edit against a stale revision is refused and the owner's
-      edit survives.
-- [ ] A selected node's id and label reach the agent with the next
-      message.
-- [ ] The tldraw adapter exists, is covered by adapter tests against a
-      fixture, and is not loaded in the build. Its blocked scope is
-      stated in the report.
-
-**Milestone D**
-
-- [ ] The fixture app draws an interactive view and completes a permitted
-      read-only tool call through the gateway.
-- [ ] A hostile view cannot read another surface, call a tool of another
-      server, call a tool not marked for apps, fetch an undeclared host,
-      navigate, or download. One test per attempt.
-- [ ] A forged or unknown message is dropped or answered with an error.
-- [ ] One real MCP app runs, or the reason none could be used is stated.
-- [ ] An unsupported app shows the tool's text result and the chat
-      carries on.
-
-**Milestone E**
-
-- [ ] A recorded end-to-end session on the Fold 8: a card, a form, a
-      canvas and an MCP app in one conversation, through a reconnect and
+- [ ] A recorded end-to-end session on the Fold 8: a card, a form and a
+      canvas in one conversation, through a reconnect and
       a test-gateway restart.
 - [ ] Plain text chat with the setting off shows no regression: the full
       existing test suites pass in both repos.
-- [ ] Measured cold render time and memory for a card, a canvas and an
-      MCP app, beside the same chat on `v2.1.31-you.24`. Numbers as
+- [ ] Measured cold render time and memory for a card and a canvas, beside the same chat on `v2.1.31-you.24`. Numbers as
       measured, with the method.
 - [ ] Views are released when a conversation closes, shown by a memory
       or process check.
@@ -245,8 +235,7 @@ screenshot from the device. Leave a line open if the evidence is missing.
 - The row-annotation test (step 4.1) fails both designs.
 - The pinned A2UI packages cannot do something the specs require.
 - The bridge spike fails both options.
-- The MCP Apps host cannot meet the isolation requirements on Android.
-  Report D as blocked with the exact scope; do not ship a weaker host.
+- tldraw will not run in the WebView without changing its key check.
 - A licence question comes up.
 - The same task has failed three attempts.
 

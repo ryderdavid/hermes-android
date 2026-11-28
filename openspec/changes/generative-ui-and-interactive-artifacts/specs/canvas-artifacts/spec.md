@@ -109,6 +109,27 @@ that represents a job, a task or a service.
 - **THEN** the request goes to the agent as a follow-up under the normal
   approval rules
 
+### Requirement: A canvas can hold live cards for real things
+A canvas element SHALL be able to represent a real object (a background
+thread, a tracked task, a conversation, a file artifact) and show that
+object's current state with the time it was read. The state SHALL come
+from the gateway, not from the canvas or the model's memory.
+
+#### Scenario: Thread card updates
+- **WHEN** a thread shown as a card on an open canvas finishes
+- **THEN** the card shows it as finished without the owner or the agent
+  editing the canvas
+
+#### Scenario: Object cannot be read
+- **WHEN** the object a card represents can no longer be read
+- **THEN** the card is marked stale with the time of its last good
+  reading, and is not shown as healthy
+
+#### Scenario: Open the real thing
+- **WHEN** the owner taps a live card's open control
+- **THEN** the app opens the thread, task, conversation or artifact it
+  represents
+
 ### Requirement: The owner can point the agent at part of a canvas
 The owner SHALL be able to send a message about the current selection.
 The agent SHALL receive the selected elements' ids and labels with that
