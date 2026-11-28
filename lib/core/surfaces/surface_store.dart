@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
 import '../services/ws_client.dart' show JsonRpcError;
 import 'canvas/canvas_store_ops.dart';
+import 'canvas/canvas_wire.dart' show CanvasRenderer;
 import 'surface_wire.dart';
 
 /// Reads one surface with its payload (`ui.surface.get`).
@@ -17,6 +20,10 @@ enum SurfaceLoadFailure {
   /// The read did not complete (offline, timeout, another error). A reseed
   /// tries again.
   unavailable,
+
+  /// The payload is larger than this app accepts. It is not held and not
+  /// drawn; the fallback text is shown.
+  tooLarge,
 }
 
 /// What the chat knows about one surface.
@@ -43,6 +50,20 @@ class SurfaceEntry {
   SurfaceLoadFailure? _failure;
 
   bool _refetch = false;
+
+  /// Cards on screen (or a workspace) showing this surface.
+  int _retained = 0;
+
+  /// When the surface was last shown or changed, as a store-wide counter.
+  int _used = 0;
+
+  /// The payload was let go to save memory, or a reseed left it unread: it
+  /// is read again when the surface is next shown.
+  bool _needsRead = false;
+
+  /// Bytes of the payload held, as compact JSON. For an A2UI surface that
+  /// has taken patches, the sum of what was added.
+  int _payloadBytes = 0;
 
   /// Why the surface is in its `error` status, when a status event said:
   /// `timeout` or `interrupted` for a form that ended with no answer.
@@ -95,7 +116,39 @@ class SurfaceDiagnostic {
 /// It notifies when any entry changes.
 class SurfaceStore extends ChangeNotifier {
   // ignore: prefer_initializing_formals
-  SurfaceStore({SurfaceFetcher? fetch}) : _fetch = fetch;
+  SurfaceStore({
+    SurfaceFetcher? fetch,
+    this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
+    this.maxHeldPayloads = 24,
+    this.maxEntries = 400,
+    this.maxPatchMessages = 500,
+    // ignore: prefer_initializing_formals
+  }) : _fetch = fetch;
+
+  /// The largest payload kept, in bytes of compact UTF-8 JSON: what the app
+  /// advertised. A canvas may be twice that, because its facts are sent on
+  /// top of a document that has this limit itself (contract C11, item 19).
+  final int maxPayloadBytes;
+
+  /// Payloads kept for surfaces that are not on screen. Past this the least
+  /// recently shown one is let go, and read again when it is shown.
+  final int maxHeldPayloads;
+
+  /// Surfaces remembered per chat at all. The gateway keeps 200.
+  final int maxEntries;
+
+  /// A2UI messages a surface may grow to through patches before it is read
+  /// again whole.
+  final int maxPatchMessages;
+
+  /// Reads a reseed runs at once.
+  static const reseedBatch = 3;
+
+  /// Surfaces not on screen a reseed reads straight away. The rest are read
+  /// when they are shown.
+  static const reseedEager = 12;
+
+  int _clock = 0;
 
   final SurfaceFetcher? _fetch;
   final Map<String, SurfaceEntry> _entries = {};
@@ -171,11 +224,128 @@ class SurfaceStore extends ChangeNotifier {
       _log('duplicate', surfaceId: surface.surfaceId, reason: 'snapshot');
       return;
     }
+    _hold(entry, surface);
+    entry._statusReason = null;
+    _notify();
+  }
+
+  /// The size of [payload] as the contract counts it, or `null` when it is
+  /// not JSON.
+  static int? payloadBytes(Map<String, dynamic>? payload) {
+    if (payload == null) return 0;
+    try {
+      return utf8.encode(jsonEncode(payload)).length;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Levels of JSON a payload may nest. Code further on walks a payload
+  /// recursively; nothing deeper than this reaches it.
+  static const maxPayloadDepth = 64;
+
+  /// Whether [payload] nests deeper than [maxPayloadDepth]. Walked without
+  /// recursion.
+  static bool payloadTooDeep(Object? payload) {
+    final stack = <(Object?, int)>[(payload, 1)];
+    while (stack.isNotEmpty) {
+      final (value, depth) = stack.removeLast();
+      final Iterable<Object?> children;
+      if (value is Map) {
+        children = value.values;
+      } else if (value is List) {
+        children = value;
+      } else {
+        continue;
+      }
+      if (depth > maxPayloadDepth) return true;
+      for (final child in children) {
+        if (child is Map || child is List) stack.add((child, depth + 1));
+      }
+    }
+    return false;
+  }
+
+  int _limitFor(SurfaceEnvelope surface) =>
+      surface.renderer == CanvasRenderer.id
+      ? maxPayloadBytes * 2
+      : maxPayloadBytes;
+
+  /// Makes [surface] the copy held by [entry], unless its payload is over
+  /// the limit: then only what describes it is kept.
+  void _hold(SurfaceEntry entry, SurfaceEnvelope surface, {int? bytes}) {
+    final size = payloadTooDeep(surface.payload)
+        ? null
+        : bytes ?? payloadBytes(surface.payload);
+    entry._used = ++_clock;
+    if (size == null || size > _limitFor(surface)) {
+      _log('too_large', surfaceId: surface.surfaceId);
+      entry
+        .._envelope = surface.withoutPayload()
+        .._payloadBytes = 0
+        .._needsRead = false
+        .._failure = SurfaceLoadFailure.tooLarge;
+      return;
+    }
     entry
       .._envelope = surface
-      .._statusReason = null
+      .._payloadBytes = size
+      .._needsRead = false
       .._failure = null;
-    _notify();
+    _trim();
+  }
+
+  /// Lets go of what is past the caps: payloads of surfaces not on screen,
+  /// least recently shown first, then whole entries nothing shows.
+  void _trim() {
+    final idle = [
+      for (final entry in _entries.values)
+        if (entry._retained == 0 && !entry._loading) entry,
+    ]..sort((a, b) => a._used.compareTo(b._used));
+    var held = idle.where((entry) => entry.hasPayload).length;
+    for (final entry in idle) {
+      if (held <= maxHeldPayloads) break;
+      if (!entry.hasPayload) continue;
+      // A form that is waiting keeps what it needs to be answered.
+      if (entry.status == SurfaceStatus.waiting) continue;
+      entry
+        .._envelope = entry._envelope!.withoutPayload()
+        .._payloadBytes = 0
+        .._needsRead = true;
+      held--;
+      _log('evicted', surfaceId: entry.surfaceId, reason: 'payload');
+    }
+    var extra = _entries.length - maxEntries;
+    for (final entry in idle) {
+      if (extra <= 0) break;
+      if (entry.status == SurfaceStatus.waiting) continue;
+      _entries.remove(entry.surfaceId);
+      extra--;
+      _log('evicted', surfaceId: entry.surfaceId, reason: 'entry');
+    }
+  }
+
+  /// A card (or a workspace) now shows [surfaceId]. Its payload is kept
+  /// while it does, and read if it was let go.
+  void retain(String surfaceId) {
+    if (_disposed) return;
+    final entry = _entryFor(surfaceId);
+    entry
+      .._retained += 1
+      .._used = ++_clock;
+    if (entry._needsRead && !entry._loading) {
+      entry._needsRead = false;
+      unawaited(repair(surfaceId));
+    }
+  }
+
+  /// The card that showed [surfaceId] is gone.
+  void release(String surfaceId) {
+    if (_disposed) return;
+    final entry = _entries[surfaceId];
+    if (entry == null) return;
+    if (entry._retained > 0) entry._retained -= 1;
+    if (entry._retained == 0) _trim();
   }
 
   void _applyPatch(SurfacePatchEvent patch) {
@@ -200,7 +370,8 @@ class SurfaceStore extends ChangeNotifier {
         repair(patch.surfaceId);
         return;
       }
-      entry._envelope = next;
+      // The document after an edit is measured again: operations add up.
+      _hold(entry, next);
       _notify();
       return;
     }
@@ -213,15 +384,36 @@ class SurfaceStore extends ChangeNotifier {
       repair(patch.surfaceId);
       return;
     }
-    entry._envelope = held.copyWith(
-      revision: patch.revision,
-      status: patch.status,
-      actions: patch.actions,
-      // The stored list stays the complete list that rebuilds the surface.
-      payload: {
-        ...?held.payload,
-        'messages': [...messages, ...patch.messages],
-      },
+    // What a patch adds counts toward the payload limit like the rest: the
+    // list a surface is rebuilt from never grows past what a snapshot of it
+    // could be. Past the limit, or past a count of messages, the surface is
+    // read again whole: the gateway's copy is the bounded one.
+    final added = payloadBytes({'messages': patch.messages});
+    final total = added == null ? null : entry._payloadBytes + added;
+    if (total == null ||
+        total > maxPayloadBytes ||
+        messages.length + patch.messages.length > maxPatchMessages) {
+      _log('gap', surfaceId: patch.surfaceId, reason: 'patch_over_limit');
+      entry
+        .._envelope = held.withoutPayload()
+        .._payloadBytes = 0;
+      repair(patch.surfaceId);
+      _notify();
+      return;
+    }
+    _hold(
+      entry,
+      held.copyWith(
+        revision: patch.revision,
+        status: patch.status,
+        actions: patch.actions,
+        // The stored list stays the complete list that rebuilds the surface.
+        payload: {
+          ...?held.payload,
+          'messages': UnmodifiableListView([...messages, ...patch.messages]),
+        },
+      ),
+      bytes: total,
     );
     _notify();
   }
@@ -244,16 +436,22 @@ class SurfaceStore extends ChangeNotifier {
       return;
     }
     final answer = event.answer;
-    entry
-      .._envelope = held.copyWith(
-        revision: event.revision,
-        status: event.status,
-        // The answer is the only thing an `answered` event adds.
-        payload: answer == null || held.payload == null
-            ? null
-            : {...held.payload!, 'answer': answer},
-      )
-      .._statusReason = event.reason;
+    final next = held.copyWith(
+      revision: event.revision,
+      status: event.status,
+      // The answer is the only thing an `answered` event adds.
+      payload: answer == null || held.payload == null
+          ? null
+          : {...held.payload!, 'answer': answer},
+    );
+    if (answer == null || held.payload == null) {
+      entry
+        .._envelope = next
+        .._used = ++_clock;
+    } else {
+      _hold(entry, next);
+    }
+    entry._statusReason = event.reason;
     _notify();
   }
 
@@ -323,6 +521,7 @@ class SurfaceStore extends ChangeNotifier {
       .._loading = true
       .._failure = null;
     _notify();
+    var staleReads = 0;
     try {
       do {
         entry._refetch = false;
@@ -336,9 +535,25 @@ class SurfaceStore extends ChangeNotifier {
         if (surface.status != entry._envelope?.status) {
           entry._statusReason = null;
         }
-        entry
-          .._envelope = surface
-          .._failure = null;
+        // A read that is older than what events have brought since it was
+        // asked for must not replace it (review L8). The same revision is
+        // taken: it may carry the payload a placeholder lacks.
+        final heldNow = entry._envelope;
+        if (heldNow != null && surface.revision < heldNow.revision) {
+          _log('stale_read', surfaceId: surfaceId);
+          entry._failure = null;
+          // With no payload held there is nothing to draw: ask once more.
+          if (!heldNow.hasPayload && staleReads++ < 1) entry._refetch = true;
+          continue;
+        }
+        if (heldNow != null &&
+            surface.revision == heldNow.revision &&
+            heldNow.hasPayload &&
+            !surface.hasPayload) {
+          entry._failure = null;
+          continue;
+        }
+        _hold(entry, surface);
         _log('repaired', surfaceId: surfaceId);
       } while (entry._refetch);
     } catch (error) {
@@ -363,13 +578,52 @@ class SurfaceStore extends ChangeNotifier {
     }
   }
 
-  /// Reads every known surface again: after a reconnect, or when the gateway
+  /// Reads the known surfaces again: after a reconnect, or when the gateway
   /// announces a new replay epoch (its event ring was lost).
+  ///
+  /// The reads are bounded: [reseedBatch] run at a time, and only the
+  /// surfaces on screen, the waiting forms and the [reseedEager] most
+  /// recently shown others are read now. Any other surface is read when it
+  /// is next shown.
   void reseed({String reason = 'reconnect'}) {
     if (_entries.isEmpty) return;
     _log('reseed', reason: reason);
-    for (final surfaceId in _entries.keys.toList()) {
-      unawaited(repair(surfaceId));
+    final entries = _entries.values.toList()
+      ..sort((a, b) => b._used.compareTo(a._used));
+    final now = <String>[];
+    var eager = 0;
+    for (final entry in entries) {
+      if (entry._retained > 0 || entry.status == SurfaceStatus.waiting) {
+        now.add(entry.surfaceId);
+      } else if (eager < reseedEager) {
+        eager++;
+        now.add(entry.surfaceId);
+      } else {
+        entry._needsRead = true;
+      }
+    }
+    _reseedQueue
+      ..removeWhere(now.contains)
+      ..addAll(now);
+    _pumpReseed();
+  }
+
+  final List<String> _reseedQueue = [];
+  int _reseedRunning = 0;
+
+  void _pumpReseed() {
+    while (!_disposed &&
+        _reseedRunning < reseedBatch &&
+        _reseedQueue.isNotEmpty) {
+      final surfaceId = _reseedQueue.removeAt(0);
+      if (!_entries.containsKey(surfaceId)) continue;
+      _reseedRunning++;
+      unawaited(
+        repair(surfaceId).whenComplete(() {
+          _reseedRunning--;
+          _pumpReseed();
+        }),
+      );
     }
   }
 
@@ -399,7 +653,8 @@ class SurfaceStore extends ChangeNotifier {
     if (entry == null || held == null || !held.hasPayload) return;
     final next = canvasEnvelopeWithFacts(held, facts, replaceAll: replaceAll);
     if (next == null) return;
-    entry._envelope = next;
+    // Facts are part of what is held, so they count toward its limit.
+    _hold(entry, next);
     _notify();
   }
   // canvas: end

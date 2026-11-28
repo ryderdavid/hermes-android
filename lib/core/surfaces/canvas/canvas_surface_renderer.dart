@@ -66,7 +66,9 @@ class CanvasSurfaceRenderer
   static CanvasDocument? documentOf(SurfaceEnvelope envelope) {
     final raw = envelope.payload?['document'];
     if (raw is! Map) return null;
-    return _documents[raw] ??= CanvasDocument.parse(raw) ?? _invalid;
+    return _documents[raw] ??= canvasDocumentProblem(raw) != null
+        ? _invalid
+        : CanvasDocument.parse(raw) ?? _invalid;
   }
 
   static final CanvasDocument _invalid = CanvasDocument.empty();

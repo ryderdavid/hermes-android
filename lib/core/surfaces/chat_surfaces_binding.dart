@@ -13,6 +13,7 @@ import '../services/ws_client.dart' show JsonRpcError;
 import '../utils/chat_display_items.dart';
 import '../widgets/surface_card.dart';
 import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
+import 'a2ui/hermes_image.dart' show hermesOriginOf;
 import 'canvas/canvas_binding.dart';
 import 'canvas/canvas_chrome.dart';
 import 'surface_follow_up.dart';
@@ -342,13 +343,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
   /// Origins an `Image` on a surface may load from without being asked:
   /// the gateway this chat is connected to.
-  late final Set<String> trustedImageOrigins = _originsOf(_connectionIdentity);
+  late final Set<String> trustedImageOrigins = originsOf(_connectionIdentity);
 
-  static Set<String> _originsOf(String identity) => {
+  /// The origins named by a connection identity. A part that is not a web
+  /// or WebSocket URL names none: [Uri.origin] would throw for `ws://`.
+  @visibleForTesting
+  static Set<String> originsOf(String identity) => {
     for (final part in identity.split('|'))
-      if (Uri.tryParse(part.trim()) case final Uri uri
-          when uri.hasScheme && uri.host.isNotEmpty)
-        uri.origin,
+      if (Uri.tryParse(part.trim()) case final Uri uri) ?hermesOriginOf(uri),
   };
 
   /// The card for a [ChatSurfaceItem], or `null` for any other item.
@@ -377,45 +379,49 @@ class ChatSurfacesBinding extends ChangeNotifier {
         // canvas: the scope gives the canvas renderer this chat's binding.
         builder: (context) => CanvasScope(
           binding: canvas,
-          child: ListenableBuilder(
-            listenable: store,
-            builder: (context, _) {
-              final current = store.entry(surfaceId);
-              final envelope = current?.envelope;
-              final renderer = envelope == null
-                  ? null
-                  : registry.lookup(
-                      envelope.renderer,
-                      envelope.rendererVersion,
-                    );
-              if (envelope == null ||
-                  !envelope.hasPayload ||
-                  renderer is! SurfaceWorkspaceRenderer) {
-                return const SizedBox.shrink();
-              }
-              final closed = current!.status.isClosed;
-              return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
-                context,
-                SurfaceRenderRequest(
-                  envelope: envelope,
-                  onFailure: (reason) => store.log(
-                    'render_failed',
-                    surfaceId: surfaceId,
-                    reason: reason,
+          child: _SurfaceRetainer(
+            store: store,
+            surfaceId: surfaceId,
+            child: ListenableBuilder(
+              listenable: store,
+              builder: (context, _) {
+                final current = store.entry(surfaceId);
+                final envelope = current?.envelope;
+                final renderer = envelope == null
+                    ? null
+                    : registry.lookup(
+                        envelope.renderer,
+                        envelope.rendererVersion,
+                      );
+                if (envelope == null ||
+                    !envelope.hasPayload ||
+                    renderer is! SurfaceWorkspaceRenderer) {
+                  return const SizedBox.shrink();
+                }
+                final closed = current!.status.isClosed;
+                return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
+                  context,
+                  SurfaceRenderRequest(
+                    envelope: envelope,
+                    onFailure: (reason) => store.log(
+                      'render_failed',
+                      surfaceId: surfaceId,
+                      reason: reason,
+                    ),
+                    onAction: closed
+                        ? null
+                        : (name, actionContext) => unawaited(
+                            sendAction(surfaceId, name, actionContext),
+                          ),
+                    localState: localState,
+                    onOpenLink: openLink,
+                    fileRefBuilder: fileRefBuilder,
+                    trustedImageOrigins: trustedImageOrigins,
+                    actionsEnabled: !closed,
                   ),
-                  onAction: closed
-                      ? null
-                      : (name, actionContext) => unawaited(
-                          sendAction(surfaceId, name, actionContext),
-                        ),
-                  localState: localState,
-                  onOpenLink: openLink,
-                  fileRefBuilder: fileRefBuilder,
-                  trustedImageOrigins: trustedImageOrigins,
-                  actionsEnabled: !closed,
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -737,12 +743,34 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
   @override
   void initState() {
     super.initState();
+    _retain(widget.binding.store, widget.item.surfaceId);
     _seed();
+  }
+
+  /// The store keeps the payload of a surface that is on screen, and reads
+  /// it again if it was let go. It notifies, so not during build.
+  static void _retain(SurfaceStore store, String surfaceId) {
+    scheduleMicrotask(() => store.retain(surfaceId));
+  }
+
+  static void _release(SurfaceStore store, String surfaceId) {
+    scheduleMicrotask(() => store.release(surfaceId));
+  }
+
+  @override
+  void dispose() {
+    _release(widget.binding.store, widget.item.surfaceId);
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(SurfaceCardHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.surfaceId != widget.item.surfaceId ||
+        !identical(oldWidget.binding, widget.binding)) {
+      _release(oldWidget.binding.store, oldWidget.item.surfaceId);
+      _retain(widget.binding.store, widget.item.surfaceId);
+    }
     if (oldWidget.item.row?.revision != widget.item.row?.revision ||
         oldWidget.item.surfaceId != widget.item.surfaceId ||
         !listEquals(oldWidget.item.rowKeys, widget.item.rowKeys)) {
@@ -822,4 +850,41 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
       },
     );
   }
+}
+
+/// Tells the store a surface is on screen for as long as [child] is.
+class _SurfaceRetainer extends StatefulWidget {
+  const _SurfaceRetainer({
+    required this.store,
+    required this.surfaceId,
+    required this.child,
+  });
+
+  final SurfaceStore store;
+  final String surfaceId;
+  final Widget child;
+
+  @override
+  State<_SurfaceRetainer> createState() => _SurfaceRetainerState();
+}
+
+class _SurfaceRetainerState extends State<_SurfaceRetainer> {
+  @override
+  void initState() {
+    super.initState();
+    final store = widget.store;
+    final surfaceId = widget.surfaceId;
+    scheduleMicrotask(() => store.retain(surfaceId));
+  }
+
+  @override
+  void dispose() {
+    final store = widget.store;
+    final surfaceId = widget.surfaceId;
+    scheduleMicrotask(() => store.release(surfaceId));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

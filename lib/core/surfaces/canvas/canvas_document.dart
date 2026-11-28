@@ -214,6 +214,82 @@ bool _number(Object? value) => value is num && value.isFinite;
 
 int _utf8Length(Object? json) => utf8.encode(jsonEncode(json)).length;
 
+/// Key names the canvas page refuses anywhere in a document: assigning them
+/// on a JavaScript object reaches its prototype.
+const canvasUnsafeKeys = {'__proto__', 'constructor', 'prototype'};
+
+/// Levels of JSON the canvas page accepts inside one element, or inside
+/// `engine_data` (the value itself is level 1).
+const canvasMaxNesting = 16;
+
+/// Why a JSON value is over [maxDepth] levels or holds an unsafe key, or
+/// `null`. Walked without recursion.
+String? _nestingProblem(Object? root, {int maxDepth = canvasMaxNesting}) {
+  final stack = <(Object?, int)>[(root, 1)];
+  while (stack.isNotEmpty) {
+    final (value, depth) = stack.removeLast();
+    if (value is! Map && value is! List) continue;
+    if (depth > maxDepth) return 'too_deep';
+    if (value is Map) {
+      for (final entry in value.entries) {
+        if (entry.key is! String) return 'key';
+        if (canvasUnsafeKeys.contains(entry.key)) return 'unsafe_key';
+        stack.add((entry.value, depth + 1));
+      }
+    } else if (value is List) {
+      for (final item in value) {
+        stack.add((item, depth + 1));
+      }
+    }
+  }
+  return null;
+}
+
+/// Why the canvas [raw] document is not shown, as a short code for the log,
+/// or `null` when it is within the bounds every party applies: the
+/// contract's limits (elements, label length, `data` bytes, document
+/// bytes) and the page's (nesting depth, no prototype-named key). The
+/// gateway refuses the first group itself; a client checks all the same,
+/// and shows the fallback rather than hand the page a document it drops.
+String? canvasDocumentProblem(Object? raw) {
+  if (raw is! Map) return 'not_a_document';
+  final elements = raw['elements'];
+  if (elements is! List) return 'not_a_document';
+  if (elements.length > CanvasLimits.maxElements) return 'too_many_elements';
+  for (final key in raw.keys) {
+    if (key is! String) return 'key';
+    if (canvasUnsafeKeys.contains(key)) return 'unsafe_key';
+  }
+  for (final element in elements) {
+    if (element is! Map) return 'not_a_document';
+    final nesting = _nestingProblem(element);
+    if (nesting != null) return nesting;
+    final label = element['label'];
+    if (label is String && label.runes.length > CanvasLimits.maxLabelChars) {
+      return 'label_too_long';
+    }
+  }
+  final engineData = raw['engine_data'];
+  if (engineData != null) {
+    final nesting = _nestingProblem(engineData);
+    if (nesting != null) return nesting;
+  }
+  try {
+    for (final element in elements) {
+      final data = (element as Map)['data'];
+      if (data is Map && _utf8Length(data) > CanvasLimits.maxDataBytes) {
+        return 'data_too_large';
+      }
+    }
+    if (_utf8Length(raw) > CanvasLimits.maxDocumentBytes) {
+      return 'document_too_large';
+    }
+  } catch (_) {
+    return 'not_json';
+  }
+  return null;
+}
+
 /// A canvas document: `{"schema": 1, "elements": [...], "engine_data"?}`.
 ///
 /// Immutable from the outside. [json] is the document as it would be sent:
@@ -379,6 +455,22 @@ class CanvasDocument {
             applied.add(_update(typed, byId));
           case 'delete':
             applied.add(_delete(typed, elements, byId));
+          case 'set_engine_data':
+            // Replaces the engine's private block whole; null removes it
+            // (contract C2). It changes no element.
+            if (!typed.containsKey('engine_data')) {
+              throw const _Invalid('set_engine_data needs engine_data');
+            }
+            final block = typed['engine_data'];
+            if (block == null) {
+              result.remove('engine_data');
+            } else if (block is Map &&
+                block.keys.every((key) => key is String)) {
+              result['engine_data'] = _deepCopy(block);
+            } else {
+              throw const _Invalid('engine_data must be a JSON object or null');
+            }
+            applied.add({'op': 'set_engine_data', 'engine_data': block});
           default:
             throw const _Invalid('unknown op');
         }

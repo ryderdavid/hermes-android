@@ -291,6 +291,25 @@ class SurfaceEnvelope {
     );
   }
 
+  /// This envelope with no payload: what is known of a surface whose
+  /// payload is not held (too large, or let go to save memory).
+  SurfaceEnvelope withoutPayload() => SurfaceEnvelope(
+    schema: schema,
+    surfaceId: surfaceId,
+    name: name,
+    renderer: renderer,
+    rendererVersion: rendererVersion,
+    catalogId: catalogId,
+    revision: revision,
+    title: title,
+    fallbackText: fallbackText,
+    status: status,
+    actions: actions,
+    messageId: messageId,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
+
   SurfaceEnvelope copyWith({
     int? revision,
     SurfaceStatus? status,

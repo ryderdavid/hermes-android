@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/capability_registry.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_image.dart';
-import 'package:hermes_android/core/surfaces/a2ui/hermes_surface_scope.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
 import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+import 'package:hermes_android/core/widgets/surface_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_surfaces.dart';
+import 'support/l10n_test_utils.dart';
 
 // A 1x1 transparent PNG.
 const _pixel =
@@ -148,9 +149,32 @@ void main() {
     test('sources', () {
       const trusted = {'https://gateway.example:8642'};
       expect(hermesImageSource(_pixel, trusted), HermesImageSource.inline);
+      // The gateway documents no image route for surfaces, so an image on
+      // the gateway waits for a tap like any other.
+      expect(hermesSurfaceImageRoutes, isEmpty);
       expect(
         hermesImageSource('https://gateway.example:8642/media/a.png', trusted),
-        HermesImageSource.trusted,
+        HermesImageSource.remote,
+      );
+      // With a documented route, only that route loads when drawn: not
+      // another path, not with a query, not by climbing out of it.
+      const routes = ['/media/surfaces/'];
+      HermesImageSource at(String path) => hermesImageSource(
+        'https://gateway.example:8642$path',
+        trusted,
+        routes: routes,
+      );
+      expect(at('/media/surfaces/a.png'), HermesImageSource.trusted);
+      expect(at('/api/sessions'), HermesImageSource.remote);
+      expect(at('/media/surfaces/a.png?next=/api'), HermesImageSource.remote);
+      expect(at('/media/surfaces/../../api/x'), HermesImageSource.remote);
+      expect(
+        hermesImageSource(
+          'https://other.example/media/surfaces/a.png',
+          trusted,
+          routes: routes,
+        ),
+        HermesImageSource.remote,
       );
       for (final url in [
         'https://tracker.example/pixel.png',
@@ -210,28 +234,9 @@ void main() {
       expect(find.text('Load image'), findsNothing);
     });
 
-    testWidgets('an image on this connection\'s gateway loads when drawn', (
+    testWidgets('an image on this connection\'s gateway waits for a tap too', (
       tester,
     ) async {
-      final envelope = a2uiEnvelope(
-        _imageCard('https://gateway.example:8642/media/rack.png'),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: HermesSurfaceScope(
-              trustedImageOrigins: const {'https://gateway.example:8642'},
-              child: Builder(
-                builder: (context) => Text(
-                  '${hermesImageSource('https://gateway.example:8642/media/rack.png', HermesSurfaceScope.maybeOf(context)!.trustedImageOrigins)}',
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('HermesImageSource.trusted'), findsOneWidget);
-      // Through the binding: the origins come from the connection identity.
       final binding = ChatSurfacesBinding(
         gateway: FakeSurfacesGateway(),
         connectionIdentity: 'https://gateway.example:8642||',
@@ -242,7 +247,52 @@ void main() {
       );
       addTearDown(binding.dispose);
       expect(binding.trustedImageOrigins, {'https://gateway.example:8642'});
-      expect(envelope.hasPayload, isTrue);
+      await tester.pumpWidget(
+        testAppWithL10n(
+          Scaffold(
+            body: SurfaceCard(
+              surfaceId: a2uiSurfaceId,
+              title: 'Rack',
+              fallbackText: 'A photo of the rack.',
+              status: SurfaceStatus.ready,
+              registry: binding.registry,
+              envelope: a2uiEnvelope(
+                _imageCard('https://gateway.example:8642/api/sessions'),
+              ),
+              trustedImageOrigins: binding.trustedImageOrigins,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_networkImages(tester), isEmpty);
+      expect(find.text('Load image'), findsOneWidget);
+    });
+
+    test('a connection identity with ws:// and wss:// parts names origins '
+        'without throwing', () {
+      expect(
+        ChatSurfacesBinding.originsOf(
+          'http://10.0.2.2:9119|/gw|ws://10.0.2.2:8642/ws',
+        ),
+        {'http://10.0.2.2:9119', 'http://10.0.2.2:8642'},
+      );
+      expect(
+        ChatSurfacesBinding.originsOf('wss://gateway.example/ws||not a url'),
+        {'https://gateway.example'},
+      );
+      expect(ChatSurfacesBinding.originsOf('||'), isEmpty);
+      // The getter the card reads on every build.
+      final binding = ChatSurfacesBinding(
+        gateway: FakeSurfacesGateway(),
+        connectionIdentity: 'https://gateway.example|/p|wss://gateway.example',
+        localState: SurfaceLocalStateStore(
+          scope: 'ws-test',
+          preferences: SharedPreferences.getInstance(),
+        ),
+      );
+      addTearDown(binding.dispose);
+      expect(binding.trustedImageOrigins, {'https://gateway.example'});
     });
 
     testWidgets('a URL that is not a web or data image is never loaded', (

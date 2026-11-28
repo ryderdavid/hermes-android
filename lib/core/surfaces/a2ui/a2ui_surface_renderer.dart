@@ -8,6 +8,7 @@ import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import 'hermes_catalog.dart';
 import 'hermes_catalog_checks.dart';
+import 'hermes_payload_guard.dart';
 import 'hermes_support.dart' show hermesHasUnsafeNumber;
 import 'hermes_surface_scope.dart';
 
@@ -63,6 +64,10 @@ void guardA2uiMessages(
   required CatalogImplementation catalog,
   bool requireCreate = true,
 }) {
+  // Bounds on the shape of the whole payload come first: nothing below
+  // walks a structure that has not passed them.
+  final structure = hermesStructureProblem(messages);
+  if (structure != null) throw A2uiPayloadProblem(structure);
   var created = false;
   for (final message in messages) {
     // No widget is given a number that is not finite or is absurdly large:
@@ -157,6 +162,10 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
 
   /// The messages the processor has been given, in order.
   List<Map<String, dynamic>> _applied = const [];
+
+  /// The messages were last processed with the relaxed rules of a surface
+  /// that is still streaming in.
+  bool _relaxed = false;
   bool _failed = false;
 
   SurfaceEnvelope get _envelope => widget.request.envelope;
@@ -193,6 +202,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     _processor?.dispose();
     _processor = null;
     _applied = const [];
+    _relaxed = false;
   }
 
   void _fail(String code) {
@@ -215,6 +225,11 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       _fail('unsupported_catalog');
       return;
     }
+    // A surface that has stopped streaming must be whole. What is mounted
+    // may only ever have been checked with the relaxed rules, and the
+    // change of status need not bring a message with it: the graph as it
+    // stands is then checked under the strict ones (below).
+    final settle = _relaxed && envelope.status != SurfaceStatus.streaming;
     final grows =
         _processor != null &&
         _surface != null &&
@@ -261,6 +276,13 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       }
       _applied = messages;
       final surface = _surface!;
+      if (settle) {
+        final problems = surface.componentsModel.validateReferences();
+        if (problems.isNotEmpty) {
+          throw A2uiPayloadProblem('invalid_payload:${problems.first.code}');
+        }
+        _relaxed = false;
+      }
       hermesLinkOpeners[surface.dataModel] = _openLink;
       if (grows) _saveLocalState();
     } on A2uiPayloadProblem catch (problem) {
@@ -287,9 +309,11 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
   void _process(List<Map<String, dynamic>> messages) {
     // A finished surface must be whole: no dangling child, no missing root,
     // no orphan. While it is still streaming, parts may not have arrived.
+    final relaxed = _envelope.status == SurfaceStatus.streaming;
+    _relaxed = relaxed;
     final errors = _processor!.processMessagesWithErrors(
       messages,
-      validationConfig: _envelope.status == SurfaceStatus.streaming
+      validationConfig: relaxed
           ? ValidationConfig.relaxed
           : ValidationConfig.strict,
     );

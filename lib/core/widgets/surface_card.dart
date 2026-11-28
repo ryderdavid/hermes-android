@@ -201,6 +201,10 @@ class _SurfaceCardState extends State<SurfaceCard> {
       // A row whose renderer this build does not have needs no read to say
       // so; otherwise the payload is on its way or could not be read.
       if (widget.loading) return SurfaceFallbackReason.loading;
+      // Over the size the app accepts: not held, not drawn.
+      if (widget.failure == SurfaceLoadFailure.tooLarge) {
+        return SurfaceFallbackReason.failed;
+      }
       if (widget.failure != null) return SurfaceFallbackReason.unavailable;
       return SurfaceFallbackReason.loading;
     }
