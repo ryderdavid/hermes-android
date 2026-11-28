@@ -144,9 +144,10 @@ The running log of evidence is `~/.hermes-staging/EVIDENCE.md`.
 
 ## Decisions for you
 
-Answered by the owner on 2026-11-28: (1) accepted; (2) stay on Flutter
-3.44; (4) continue without tldraw for now. Item 3 was explained and is
-awaiting confirmation.
+All four were answered by the owner on 2026-11-28: (1) accepted;
+(2) stay on Flutter 3.44, with the upgrade tracked separately as bead
+`hmy-d5z`; (3) all three behaviour changes confirmed; (4) continue
+without tldraw for now.
 
 1. **The canvas WebView has two network channels it cannot close.** If
    the canvas page's own bundled script were ever compromised, it could
