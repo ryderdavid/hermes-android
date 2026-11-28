@@ -1,0 +1,1902 @@
+// Design mockups for A2UI 1.0 generative UI in Hermes (bead hmy-8km).
+// Not part of the suite. Needs a2ui_flutter ^0.3.0 + a2ui_core ^0.7.0 (and
+// json_schema_builder as a dev dependency) in pubspec.yaml:
+//   flutter test --update-goldens test/goldens/zz_a2ui_mockup_test.dart
+//
+// Every agent card below is a REAL A2UI v1.0 payload, validated and rendered
+// by Google's a2ui_flutter renderer under hermesTheme. Nothing is drawn by
+// hand except the Hermes chrome (app bar, bubbles, composer, shell) and the
+// proposed Hermes catalog components, which are ordinary
+// ComponentImplementations built from theme roles only.
+import 'dart:convert';
+
+import 'package:a2ui_core/a2ui_core.dart';
+import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:a2ui_flutter/basic_catalog.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/chat_context_header.dart';
+import 'package:hermes_android/core/widgets/markdown_code_block.dart';
+import 'package:hermes_android/core/widgets/settings_group.dart';
+import 'package:json_schema_builder/json_schema_builder.dart';
+
+import '../support/composer_harness.dart';
+import 'golden_harness.dart';
+
+const _variants = ['dark_blue', 'light_gold'];
+
+// ═════════════════════════════════════════════════════════════════════════
+// The proposed Hermes catalog
+// ═════════════════════════════════════════════════════════════════════════
+
+/// Identifier only; A2UI never fetches it.
+const hermesCatalogId =
+    'https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json';
+
+ComponentImplementation _component(
+  String name,
+  Map<String, Schema> properties,
+  ComponentWidgetBuilder builder, {
+  List<String> required = const [],
+}) => ComponentImplementation(
+  name: name,
+  schema: Schema.object(properties: properties, required: required),
+  builder: builder,
+);
+
+/// Basic `Card`, restyled once for Hermes: theme card, 16dp padding instead of
+/// the stock 8dp. Same name and schema, so agents write plain basic-catalog
+/// JSON and still get the Hermes look.
+final _hermesCard = ComponentImplementation(
+  name: 'Card',
+  schema: BasicComponents.card.schema,
+  allowedParents: BasicComponents.card.allowedParents,
+  allowedChildren: BasicComponents.card.allowedChildren,
+  builder: (context, node, props, buildChild) {
+    final child = props.child('child');
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(HermesSpacing.lg),
+        child: child == null ? null : buildChild(child),
+      ),
+    );
+  },
+);
+
+/// Basic `Text`, with Markdown headings stepped down for a chat column: the
+/// stock renderer maps `###` to headlineSmall, which shouts next to 16sp body
+/// text. Delegates to the stock builder under a tuned TextTheme.
+final _hermesText = ComponentImplementation(
+  name: 'Text',
+  schema: BasicComponents.text.schema,
+  allowedParents: BasicComponents.text.allowedParents,
+  allowedChildren: BasicComponents.text.allowedChildren,
+  builder: (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final t = theme.textTheme;
+    final tuned = t.copyWith(
+      headlineLarge: t.titleLarge,
+      headlineMedium: t.titleLarge,
+      headlineSmall: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      titleLarge: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+    );
+    return Theme(
+      data: theme.copyWith(textTheme: tuned),
+      child: Builder(
+        builder: (inner) =>
+            BasicComponents.text.builder(inner, node, props, buildChild),
+      ),
+    );
+  },
+);
+
+/// One step of a plan or job: running / completed / failed / blocked / pending.
+final _statusRow = _component(
+  'StatusRow',
+  {
+    'label': CommonSchemasV1.dynamicString,
+    'status': CommonSchemasV1.dynamicString,
+    'detail': CommonSchemasV1.dynamicString,
+  },
+  required: ['label', 'status'],
+  (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final status = props.string('status') ?? 'pending';
+    final (Widget icon, Color color) = switch (status) {
+      'running' => (
+        const Padding(
+          padding: EdgeInsets.all(3),
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        theme.colorScheme.onSurface,
+      ),
+      'completed' => (
+        Icon(Icons.check_circle, size: 20, color: tokens.success),
+        tokens.muted,
+      ),
+      'failed' => (
+        Icon(Icons.error, size: 20, color: tokens.danger),
+        tokens.danger,
+      ),
+      'blocked' => (
+        Icon(Icons.pause_circle, size: 20, color: tokens.blocked),
+        theme.colorScheme.onSurface,
+      ),
+      _ => (
+        Icon(Icons.radio_button_unchecked, size: 20, color: tokens.muted),
+        tokens.muted,
+      ),
+    };
+    final detail = props.string('detail');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox.square(dimension: 20, child: icon),
+          const SizedBox(width: HermesSpacing.md),
+          Expanded(
+            child: Text(
+              props.string('label') ?? '',
+              style: theme.textTheme.bodyMedium?.copyWith(color: color),
+            ),
+          ),
+          if (detail != null && detail.isNotEmpty)
+            Text(
+              detail,
+              style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+            ),
+        ],
+      ),
+    );
+  },
+);
+
+/// A stat tile: label, big value, caption. `tone` = ok | warn | bad.
+final _metric = _component(
+  'Metric',
+  {
+    'label': CommonSchemasV1.dynamicString,
+    'value': CommonSchemasV1.dynamicString,
+    'caption': CommonSchemasV1.dynamicString,
+    'tone': CommonSchemasV1.dynamicString,
+  },
+  required: ['label', 'value'],
+  (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final tone = switch (props.string('tone')) {
+      'warn' => tokens.warning,
+      'bad' => tokens.danger,
+      _ => tokens.success,
+    };
+    return Container(
+      padding: const EdgeInsets.all(HermesSpacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(HermesRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            props.string('label') ?? '',
+            style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+          ),
+          const SizedBox(height: 4),
+          Text(props.string('value') ?? '', style: theme.textTheme.titleLarge),
+          if (props.string('caption') case final caption?) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: tone,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    caption,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: tokens.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  },
+);
+
+/// A small line chart over a bound number list.
+final _sparkline = _component(
+  'Sparkline',
+  {
+    'label': CommonSchemasV1.dynamicString,
+    'values': CommonSchemasV1.dynamicValue,
+    'summary': CommonSchemasV1.dynamicString,
+  },
+  required: ['values'],
+  (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final values = [
+      for (final v in props.list('values'))
+        if (v is num) v.toDouble(),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                props.string('label') ?? '',
+                style: theme.textTheme.labelLarge,
+              ),
+            ),
+            Text(
+              props.string('summary') ?? '',
+              style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: HermesSpacing.sm),
+        SizedBox(
+          height: 56,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _SparkPainter(values, theme.colorScheme.primary),
+          ),
+        ),
+      ],
+    );
+  },
+);
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.values, this.color);
+  final List<double> values;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.length < 2) return;
+    final lo = values.reduce((a, b) => a < b ? a : b);
+    final hi = values.reduce((a, b) => a > b ? a : b);
+    final span = (hi - lo) == 0 ? 1 : hi - lo;
+    final dx = size.width / (values.length - 1);
+    final line = Path();
+    for (var i = 0; i < values.length; i++) {
+      final p = Offset(
+        i * dx,
+        size.height - 4 - (values[i] - lo) / span * (size.height - 8),
+      );
+      i == 0 ? line.moveTo(p.dx, p.dy) : line.lineTo(p.dx, p.dy);
+    }
+    final fill = Path.from(line)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(fill, Paint()..color = color.withValues(alpha: 0.14));
+    canvas.drawPath(
+      line,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) =>
+      old.values != values || old.color != color;
+}
+
+/// Horizontal bars over a bound list of {label, value, display}.
+final _barList = _component(
+  'BarList',
+  {
+    'label': CommonSchemasV1.dynamicString,
+    'items': CommonSchemasV1.dynamicValue,
+  },
+  required: ['items'],
+  (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final items = props
+        .list('items')
+        .whereType<Map<Object?, Object?>>()
+        .toList();
+    final max = items
+        .map((e) => (e['value'] as num?)?.toDouble() ?? 0)
+        .fold<double>(1, (a, b) => a > b ? a : b);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (props.string('label') case final label?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: HermesSpacing.sm),
+            child: Text(label, style: theme.textTheme.labelLarge),
+          ),
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 96,
+                  child: Text(
+                    '${item['label']}',
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Stack(
+                      children: [
+                        Container(
+                          height: 10,
+                          color: theme.colorScheme.surfaceContainerHighest,
+                        ),
+                        FractionallySizedBox(
+                          widthFactor:
+                              ((item['value'] as num?)?.toDouble() ?? 0) / max,
+                          child: Container(
+                            height: 10,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 64,
+                  child: Text(
+                    '${item['display'] ?? item['value']}',
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: tokens.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  },
+);
+
+/// Determinate progress, 0–1.
+final _progress = _component(
+  'Progress',
+  {
+    'label': CommonSchemasV1.dynamicString,
+    'value': CommonSchemasV1.dynamicNumber,
+  },
+  required: ['value'],
+  (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final value = props.number('value') ?? 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                props.string('label') ?? '',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: tokens.muted,
+                ),
+              ),
+            ),
+            Text(
+              '${(value * 100).round()}%',
+              style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        LinearProgressIndicator(value: value),
+      ],
+    );
+  },
+);
+
+/// Code or a diff, through the app's own MarkdownCodeBlock.
+final _codeBlock = _component(
+  'CodeBlock',
+  {'code': CommonSchemasV1.dynamicString, 'language': Schema.string()},
+  required: ['code'],
+  (context, node, props, buildChild) {
+    return MarkdownCodeBlock(
+      code: props.string('code') ?? '',
+      language: props.string('language'),
+    );
+  },
+);
+
+/// A switch row with an icon. `value` is two-way.
+final _toggle = _component(
+  'Toggle',
+  {
+    'label': CommonSchemasV1.dynamicString,
+    'detail': CommonSchemasV1.dynamicString,
+    'icon': Schema.string(),
+    'value': CommonSchemasV1.dynamicBoolean,
+    'action': Schema.fromMap({r'$ref': r'common_types.json#/$defs/Action'}),
+  },
+  required: ['label', 'value'],
+  (context, node, props, buildChild) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final on = props.boolean('value') ?? false;
+    final binding = props.writable('value');
+    final icon = switch (props.string('icon')) {
+      'light' => on ? Icons.lightbulb : Icons.lightbulb_outline,
+      'tv' => Icons.tv,
+      'speaker' => Icons.speaker,
+      'blinds' => Icons.blinds,
+      _ => Icons.toggle_on_outlined,
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: on ? theme.colorScheme.primary : tokens.muted,
+            size: 22,
+          ),
+          const SizedBox(width: HermesSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  props.string('label') ?? '',
+                  style: theme.textTheme.bodyLarge,
+                ),
+                if (props.string('detail') case final d?)
+                  Text(
+                    d,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: tokens.muted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Switch(
+            value: on,
+            onChanged: binding == null
+                ? null
+                : (v) {
+                    binding.set(v);
+                    props.action('action')?.call();
+                  },
+          ),
+        ],
+      ),
+    );
+  },
+);
+
+/// Superset catalog: every basic component (Card restyled) + Hermes extras.
+final CatalogImplementation hermesCatalog = CatalogImplementation(
+  id: hermesCatalogId,
+  components: [
+    for (final c in BasicComponents.all)
+      if (c.name != 'Card' && c.name != 'Text') c,
+    _hermesCard,
+    _hermesText,
+    _statusRow,
+    _metric,
+    _sparkline,
+    _barList,
+    _progress,
+    _codeBlock,
+    _toggle,
+  ],
+  functions: BasicCatalog.v1_0().functions.values.toList(),
+  protocolVersion: A2uiProtocolVersion.v1_0,
+  title: 'Hermes',
+  instructions: 'Hermes components for status, metrics and device control.',
+  definitions: BasicComponents.api.definitions,
+);
+
+// ═════════════════════════════════════════════════════════════════════════
+// Rendering a payload
+// ═════════════════════════════════════════════════════════════════════════
+
+/// Wire messages for one surface: createSurface (+ inline data) and its
+/// components, exactly what the gateway would relay as `ui.messages`.
+List<Map<String, Object?>> surfacePayload(
+  String surfaceId,
+  List<Map<String, Object?>> components, {
+  Map<String, Object?> data = const {},
+  String catalogId = hermesCatalogId,
+}) => [
+  {
+    'version': '1.0',
+    'createSurface': {
+      'surfaceId': surfaceId,
+      'catalogId': catalogId,
+      'sendDataModel': true,
+      'dataModel': data,
+    },
+  },
+  {
+    'version': '1.0',
+    'updateComponents': {'surfaceId': surfaceId, 'components': components},
+  },
+];
+
+/// Processes [messages] through a real MessageProcessor and renders the
+/// first surface. Throws (failing the golden) if the payload is invalid.
+class A2uiPayloadView extends StatefulWidget {
+  const A2uiPayloadView(this.messages, {super.key, this.onInvalid});
+  final List<Map<String, Object?>> messages;
+
+  /// Built instead of throwing when the payload fails validation, e.g. it
+  /// names a component this app's catalogs do not have.
+  final Widget Function(BuildContext, A2uiError)? onInvalid;
+
+  @override
+  State<A2uiPayloadView> createState() => _A2uiPayloadViewState();
+}
+
+class _A2uiPayloadViewState extends State<A2uiPayloadView> {
+  late final MessageProcessor<ComponentImplementation> _processor;
+  SurfaceModel<ComponentImplementation>? _surface;
+  A2uiError? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _processor = MessageProcessor<ComponentImplementation>(
+      catalogs: [basicCatalog(), hermesCatalog],
+    );
+    try {
+      _guardComponentTypes(widget.messages);
+      _processor.processMessages(widget.messages);
+    } on A2uiError catch (e) {
+      if (widget.onInvalid == null) rethrow;
+      _error = e;
+    }
+    _surface = _processor.model.allSurfaces.firstOrNull;
+  }
+
+  /// Hermes-side guard. a2ui_flutter renders an unknown component type as
+  /// nothing (diagnostic only after build), which would leave an empty card.
+  /// Refuse the surface up front so the chat can show the text fallback.
+  static void _guardComponentTypes(List<Map<String, Object?>> messages) {
+    final known = {for (final c in hermesCatalog.components.values) c.name};
+    for (final m in messages) {
+      final body = (m['updateComponents'] ?? m['createSurface']) as Map?;
+      for (final c in (body?['components'] as List?) ?? const []) {
+        final type = (c as Map)['component'];
+        if (!known.contains(type)) {
+          throw A2uiValidationError(
+            'Unknown component type "$type" for the offered catalogs',
+            code: 'UNKNOWN_COMPONENT',
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _processor.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _error != null
+      ? widget.onInvalid!(context, _error!)
+      : A2uiSurface(surface: _surface!);
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// Hermes chrome around surfaces
+// ═════════════════════════════════════════════════════════════════════════
+
+enum SurfaceState { live, waiting, answered, streaming }
+
+/// How a surface sits in the transcript: full assistant width, plus a small
+/// status line tied to HermesStatus (waiting = turn blocked on the user).
+class AgentSurface extends StatelessWidget {
+  const AgentSurface(
+    this.messages, {
+    super.key,
+    this.state = SurfaceState.live,
+    this.footer,
+  });
+
+  final List<Map<String, Object?>> messages;
+  final SurfaceState state;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = HermesTokens.of(context);
+    final (IconData icon, Color color, String label) = switch (state) {
+      SurfaceState.waiting => (
+        Icons.pause_circle_outline,
+        tokens.blocked,
+        'Hermes is waiting for your answer',
+      ),
+      SurfaceState.answered => (Icons.check, tokens.muted, 'Answered'),
+      SurfaceState.live => (Icons.bolt_outlined, tokens.muted, 'Live card'),
+      SurfaceState.streaming => (
+        Icons.auto_awesome_outlined,
+        theme.colorScheme.primary,
+        'Hermes is drawing this card…',
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (state == SurfaceState.streaming)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 4),
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+          A2uiPayloadView(messages),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 4),
+              Text(
+                footer ?? label,
+                style: theme.textTheme.labelSmall?.copyWith(color: color),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+PreferredSizeWidget _bar(
+  String title, {
+  bool streaming = false,
+  String project = 'homelab',
+}) => AppBar(
+  title: Text(title),
+  bottom: PreferredSize(
+    preferredSize: const Size.fromHeight(48),
+    child: ChatContextHeader(
+      projectName: project,
+      model: 'claude-opus-5-5',
+      reasoningEffort: 'high',
+      connectionLabel: 'Mac Studio',
+      connectionStatus: ChatConnectionStatus.connected,
+    ),
+  ),
+  actions: [
+    if (streaming)
+      const Padding(
+        padding: EdgeInsets.only(right: 16),
+        child: SizedBox.square(
+          dimension: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      )
+    else
+      IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+  ],
+);
+
+Widget _chat(
+  String title,
+  List<Widget> body, {
+  bool streaming = false,
+  String project = 'homelab',
+}) {
+  final host = ComposerHost()..streaming = streaming;
+  return Scaffold(
+    appBar: _bar(title, streaming: streaming, project: project),
+    body: Column(
+      children: [
+        Expanded(
+          child: ListView(
+            reverse: true,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: body.reversed.toList(),
+          ),
+        ),
+        host.build(),
+      ],
+    ),
+  );
+}
+
+Widget _user(String t) => MessageBubble(content: t, isUser: true);
+Widget _bot(String t) => MessageBubble(content: t, isUser: false);
+
+Map<String, Object?> _text(String id, String text, {String? variant}) => {
+  'id': id,
+  'component': 'Text',
+  'text': text,
+  'variant': ?variant,
+};
+
+Map<String, Object?> _col(String id, List<String> children) => {
+  'id': id,
+  'component': 'Column',
+  'children': children,
+};
+
+Map<String, Object?> _row(
+  String id,
+  List<String> children, {
+  String justify = 'start',
+  String align = 'center',
+}) => {
+  'id': id,
+  'component': 'Row',
+  'children': children,
+  'justify': justify,
+  'align': align,
+};
+
+List<Map<String, Object?>> _button(
+  String id,
+  String label,
+  String event, {
+  String variant = 'default',
+  Map<String, Object?> context = const {},
+  List<Map<String, Object?>>? checks,
+}) => [
+  {
+    'id': id,
+    'component': 'Button',
+    'variant': variant,
+    'child': '${id}_label',
+    'action': {
+      'event': {'name': event, 'context': context},
+    },
+    'checks': ?checks,
+  },
+  _text('${id}_label', label),
+];
+
+// ═════════════════════════════════════════════════════════════════════════
+// 01 · Clarify, upgraded: an agent-composed form (basic catalog only)
+// ═════════════════════════════════════════════════════════════════════════
+
+final _cronForm = surfacePayload(
+  'sess42_turn7_backup_form',
+  [
+    {'id': 'root', 'component': 'Card', 'child': 'form'},
+    _col('form', [
+      'title',
+      'sub',
+      'dest',
+      'when_row',
+      'days',
+      'notify',
+      'actions',
+    ]),
+    _text('title', '### Nightly vault backup'),
+    _text(
+      'sub',
+      'Snapshots ~/ObsidianVault with restic. I filled in what I could infer.',
+      variant: 'caption',
+    ),
+    {
+      'id': 'dest',
+      'component': 'ChoicePicker',
+      'label': 'Destination',
+      'displayStyle': 'chips',
+      'variant': 'mutuallyExclusive',
+      'options': [
+        {'label': 'Backblaze B2', 'value': 'b2'},
+        {'label': 'Synology NAS', 'value': 'nas'},
+        {'label': 'iCloud Drive', 'value': 'icloud'},
+      ],
+      'value': {'@path': '/job/dest'},
+    },
+    _row('when_row', ['time'], align: 'start'),
+    {
+      'id': 'time',
+      'component': 'DateTimeInput',
+      'label': 'Time',
+      'enableTime': true,
+      'value': {'@path': '/job/time'},
+      'weight': 1,
+    },
+    {
+      'id': 'days',
+      'component': 'ChoicePicker',
+      'label': 'Days',
+      'displayStyle': 'chips',
+      'variant': 'multipleSelection',
+      'options': [
+        for (final d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+          {'label': d, 'value': d.toLowerCase()},
+      ],
+      'value': {'@path': '/job/days'},
+    },
+    {
+      'id': 'notify',
+      'component': 'CheckBox',
+      'label': 'Message me only if it fails',
+      'value': {'@path': '/job/notifyOnFailure'},
+    },
+    _row('actions', ['cancel', 'create'], justify: 'end'),
+    ..._button('cancel', 'Not now', 'cancel', variant: 'borderless'),
+    ..._button(
+      'create',
+      'Create job',
+      'create_cron_job',
+      variant: 'primary',
+      context: {
+        'job': {'@path': '/job'},
+      },
+      checks: [
+        {
+          'condition': {
+            '@call': 'required',
+            'args': {
+              'value': {'@path': '/job/days'},
+            },
+          },
+          'message': 'Pick at least one day',
+        },
+      ],
+    ),
+  ],
+  data: {
+    'job': {
+      'dest': ['b2'],
+      'time': '2026-11-12T02:30:00',
+      'days': ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+      'notifyOnFailure': true,
+    },
+  },
+);
+
+Widget _s01(BuildContext context) => _chat('Vault backup', [
+  _user('Back up my Obsidian vault every night and tell me if it ever fails'),
+  _bot(
+    'restic is already installed on the Mac Studio and your B2 bucket '
+    'credentials are in 1Password, so this can be a cron job. Check the '
+    'details:',
+  ),
+  AgentSurface(_cronForm, state: SurfaceState.waiting),
+], project: 'obsidian-tailnet');
+
+// ═════════════════════════════════════════════════════════════════════════
+// 02 · Home control: two-way bindings (Hermes Toggle + basic Slider)
+// ═════════════════════════════════════════════════════════════════════════
+
+final _movieMode = surfacePayload(
+  'sess51_turn2_living_room',
+  [
+    {'id': 'root', 'component': 'Card', 'child': 'col'},
+    _col('col', ['head', 'lamp', 'ceiling', 'dim', 'blinds', 'tv', 'scenes']),
+    _row('head', ['head_title', 'head_state'], justify: 'spaceBetween'),
+    _text('head_title', '### Living room'),
+    _text('head_state', 'Movie scene on', variant: 'caption'),
+    {
+      'id': 'lamp',
+      'component': 'Toggle',
+      'icon': 'light',
+      'label': 'Floor lamp',
+      'detail': {
+        '@call': 'formatString',
+        'args': {'value': r'${/lamp/pct}% · warm white'},
+      },
+      'value': {'@path': '/lamp/on'},
+      'action': {
+        'event': {
+          'name': 'set_entity',
+          'context': {
+            'entity_id': 'light.floor_lamp',
+            'on': {'@path': '/lamp/on'},
+          },
+        },
+      },
+    },
+    {
+      'id': 'ceiling',
+      'component': 'Toggle',
+      'icon': 'light',
+      'label': 'Ceiling lights',
+      'detail': 'Off',
+      'value': {'@path': '/ceiling/on'},
+    },
+    {
+      'id': 'dim',
+      'component': 'Slider',
+      'label': 'Lamp brightness',
+      'min': 0,
+      'max': 100,
+      'value': {'@path': '/lamp/pct'},
+    },
+    {
+      'id': 'blinds',
+      'component': 'Toggle',
+      'icon': 'blinds',
+      'label': 'Blinds',
+      'detail': 'Closed',
+      'value': {'@path': '/blinds/open'},
+    },
+    {
+      'id': 'tv',
+      'component': 'Toggle',
+      'icon': 'tv',
+      'label': 'LG OLED',
+      'detail': 'Plex · input HDMI 2',
+      'value': {'@path': '/tv/on'},
+    },
+    _row('scenes', ['s_bright', 's_off'], justify: 'end'),
+    ..._button('s_bright', 'Lights up', 'scene', context: {'scene': 'bright'}),
+    ..._button(
+      's_off',
+      'All off',
+      'scene',
+      variant: 'borderless',
+      context: {'scene': 'off'},
+    ),
+  ],
+  data: {
+    'lamp': {'on': true, 'pct': 30},
+    'ceiling': {'on': false},
+    'blinds': {'open': false},
+    'tv': {'on': true},
+  },
+);
+
+Widget _s02(BuildContext context) => _chat('Movie night', [
+  _user('dim the living room for a movie'),
+  _bot(
+    'Done: ceiling off, floor lamp at 30%, blinds closed, TV on Plex. '
+    'Adjust here, changes go straight to Home Assistant:',
+  ),
+  AgentSurface(_movieMode),
+], project: 'home');
+
+// ═════════════════════════════════════════════════════════════════════════
+// 03 · Live progress while a turn runs (updateDataModel streaming)
+// ═════════════════════════════════════════════════════════════════════════
+
+final _deploy = surfacePayload(
+  'sess60_turn1_deploy',
+  [
+    {'id': 'root', 'component': 'Card', 'child': 'col'},
+    _col('col', [
+      'title',
+      'progress',
+      'steps',
+      'divider',
+      'log_title',
+      'log',
+      'actions',
+    ]),
+    _text('title', '### Deploy hermes-agent to Mac Studio'),
+    {
+      'id': 'progress',
+      'component': 'Progress',
+      'label': {
+        '@call': 'formatString',
+        'args': {'value': r'Step ${/done} of ${/total}'},
+      },
+      'value': {'@path': '/fraction'},
+    },
+    {
+      'id': 'steps',
+      'component': 'Column',
+      'children': {'componentId': 'step', 'path': '/steps'},
+    },
+    {
+      'id': 'step',
+      'component': 'StatusRow',
+      'label': {'@path': 'label'},
+      'status': {'@path': 'status'},
+      'detail': {'@path': 'detail'},
+    },
+    {'id': 'divider', 'component': 'Divider'},
+    _text('log_title', 'Latest output', variant: 'caption'),
+    {
+      'id': 'log',
+      'component': 'CodeBlock',
+      'language': 'text',
+      'code': {'@path': '/log'},
+    },
+    _row('actions', ['stop'], justify: 'end'),
+    ..._button('stop', 'Stop deploy', 'stop', variant: 'borderless'),
+  ],
+  data: {
+    'done': 3,
+    'total': 5,
+    'fraction': 0.6,
+    'steps': [
+      {
+        'label': 'Pull origin/main (a41c9e2)',
+        'status': 'completed',
+        'detail': '2s',
+      },
+      {'label': 'Run test suite', 'status': 'completed', 'detail': '1m 12s'},
+      {'label': 'Build wheel', 'status': 'completed', 'detail': '18s'},
+      {'label': 'Restart gateway (launchd)', 'status': 'running', 'detail': ''},
+      {'label': 'Health check :9119', 'status': 'pending', 'detail': ''},
+    ],
+    'log':
+        'launchctl kickstart -k gui/501/ai.hermes.gateway\n'
+        'waiting for ws://0.0.0.0:8642 …',
+  },
+);
+
+Widget _s03(BuildContext context) => _chat(
+  'Deploy gateway',
+  [
+    _user('deploy hermes-agent to the Mac Studio and restart the gateway'),
+    _bot('On it. I\'ll keep this card up to date as each step finishes.'),
+    AgentSurface(_deploy, footer: 'Updating live · 3 of 5'),
+  ],
+  streaming: true,
+  project: 'hermes-agent',
+);
+
+// ═════════════════════════════════════════════════════════════════════════
+// 04 · Answer as a dashboard (Hermes Metric, Sparkline, BarList)
+// ═════════════════════════════════════════════════════════════════════════
+
+final _homelab = surfacePayload(
+  'sess63_turn1_homelab',
+  [
+    {'id': 'root', 'component': 'Card', 'child': 'col'},
+    _col('col', ['title', 'metrics', 'latency', 'talkers', 'actions']),
+    _text('title', '### Homelab · now'),
+    _row('metrics', ['m_cpu', 'm_mem', 'm_disk'], align: 'stretch'),
+    {
+      'id': 'm_cpu',
+      'component': 'Metric',
+      'label': 'CPU',
+      'value': '23%',
+      'caption': 'Mac Studio',
+      'weight': 1,
+    },
+    {
+      'id': 'm_mem',
+      'component': 'Metric',
+      'label': 'Memory',
+      'value': '61%',
+      'caption': '78 of 128 GB',
+      'weight': 1,
+    },
+    {
+      'id': 'm_disk',
+      'component': 'Metric',
+      'label': 'NAS',
+      'value': '87%',
+      'caption': '~3 wks left',
+      'tone': 'warn',
+      'weight': 1,
+    },
+    {
+      'id': 'latency',
+      'component': 'Sparkline',
+      'label': 'WAN latency, 24 h',
+      'summary': {
+        '@call': 'formatString',
+        'args': {'value': r'${/wan/now} ms now'},
+      },
+      'values': {'@path': '/wan/series'},
+    },
+    {
+      'id': 'talkers',
+      'component': 'BarList',
+      'label': 'Top talkers today (UniFi)',
+      'items': {'@path': '/talkers'},
+    },
+    _row('actions', ['why', 'unifi'], justify: 'end'),
+    ..._button(
+      'why',
+      'NAS breakdown',
+      'ask',
+      context: {'prompt': 'Break down NAS usage by share'},
+    ),
+    {
+      'id': 'unifi',
+      'component': 'Button',
+      'variant': 'borderless',
+      'child': 'unifi_label',
+      'action': {
+        'functionCall': {
+          '@call': 'openUrl',
+          'args': {'url': 'https://unifi.ui.com'},
+        },
+      },
+    },
+    _text('unifi_label', 'Open UniFi'),
+  ],
+  data: {
+    'wan': {
+      'now': 14,
+      'series': [
+        12,
+        13,
+        12,
+        15,
+        14,
+        13,
+        22,
+        38,
+        19,
+        14,
+        13,
+        12,
+        13,
+        15,
+        14,
+        13,
+        16,
+        14,
+        13,
+        12,
+        13,
+        14,
+        15,
+        14,
+      ],
+    },
+    'talkers': [
+      {'label': 'Mac Studio', 'value': 41.2, 'display': '41.2 GB'},
+      {'label': 'Shield TV', 'value': 18.9, 'display': '18.9 GB'},
+      {'label': 'Synology', 'value': 9.4, 'display': '9.4 GB'},
+      {'label': 'Pixel 10', 'value': 2.1, 'display': '2.1 GB'},
+    ],
+  },
+);
+
+Widget _s04(BuildContext context) => _chat('Homelab check', [
+  _user('how\'s the homelab doing?'),
+  _bot(
+    'Mostly healthy. One thing needs attention: the NAS is at 87%, and at '
+    'this week\'s growth it fills in about three weeks.',
+  ),
+  AgentSurface(_homelab),
+]);
+
+// ═════════════════════════════════════════════════════════════════════════
+// 05 · After the answer: the surface freezes into a receipt
+// ═════════════════════════════════════════════════════════════════════════
+
+final _cronReceipt = surfacePayload('sess42_turn7_backup_receipt', [
+  {'id': 'root', 'component': 'Card', 'child': 'col'},
+  _col('col', ['head', 's1', 's2', 's3', 'actions']),
+  _row('head', ['icon', 'title'], align: 'center'),
+  {'id': 'icon', 'component': 'Icon', 'name': 'event'},
+  _text('title', '#### Nightly vault backup'),
+  {
+    'id': 's1',
+    'component': 'StatusRow',
+    'label': 'Every day at 02:30, to Backblaze B2',
+    'status': 'completed',
+    'detail': 'cron 30 2 * * *',
+  },
+  {
+    'id': 's2',
+    'component': 'StatusRow',
+    'label': 'First run tonight',
+    'status': 'pending',
+    'detail': 'in 23h 40m',
+  },
+  {
+    'id': 's3',
+    'component': 'StatusRow',
+    'label': 'Notify only on failure',
+    'status': 'completed',
+  },
+  _row('actions', ['run', 'edit'], justify: 'end'),
+  ..._button('run', 'Run now', 'run_job', context: {'job': 'vault-backup'}),
+  ..._button(
+    'edit',
+    'Open in Cron',
+    'open_cron',
+    variant: 'borderless',
+    context: {'job': 'vault-backup'},
+  ),
+]);
+
+Widget _s05(BuildContext context) => _chat('Vault backup', [
+  _user('Back up my Obsidian vault every night and tell me if it ever fails'),
+  _bot('restic is already installed… Check the details:'),
+  const _AnsweredChip(
+    'Create job · Backblaze B2 · 02:30 · every day · notify on failure',
+  ),
+  _bot(
+    'Created **vault-backup**. I ran a dry run: 2,431 files, 1.8 GB, '
+    'nothing excluded by mistake.',
+  ),
+  AgentSurface(_cronReceipt, state: SurfaceState.answered, footer: 'Cron job'),
+], project: 'obsidian-tailnet');
+
+/// What a submitted form collapses to in scroll-back: the action, as a
+/// user-side row, so the transcript reads like a conversation.
+class _AnsweredChip extends StatelessWidget {
+  const _AnsweredChip(this.summary);
+  final String summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(56, 4, 16, 8),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(HermesRadius.lg),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.touch_app_outlined,
+                size: 16,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(child: Text(summary, style: theme.textTheme.bodySmall)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// 06 · Home pane: surfaces pinned from cron jobs (morning briefing)
+// ═════════════════════════════════════════════════════════════════════════
+
+final _briefing = surfacePayload(
+  'cron_morning_briefing_20261112',
+  [
+    {'id': 'root', 'component': 'Card', 'child': 'col'},
+    _col('col', ['title', 'metrics', 'agenda_t', 'agenda', 'actions']),
+    _text('title', '### Thursday, Nov 12'),
+    _row('metrics', ['m_wx', 'm_cal', 'm_tasks'], align: 'stretch'),
+    {
+      'id': 'm_wx',
+      'component': 'Metric',
+      'label': 'Weather',
+      'value': '9°',
+      'caption': 'Rain after 3',
+      'tone': 'warn',
+      'weight': 1,
+    },
+    {
+      'id': 'm_cal',
+      'component': 'Metric',
+      'label': 'Meetings',
+      'value': '3',
+      'caption': 'First 10:00',
+      'weight': 1,
+    },
+    {
+      'id': 'm_tasks',
+      'component': 'Metric',
+      'label': 'Due',
+      'value': '5',
+      'caption': '2 overdue',
+      'tone': 'bad',
+      'weight': 1,
+    },
+    _text('agenda_t', 'Overnight', variant: 'caption'),
+    {
+      'id': 'agenda',
+      'component': 'Column',
+      'children': {'componentId': 'agenda_row', 'path': '/overnight'},
+    },
+    {
+      'id': 'agenda_row',
+      'component': 'StatusRow',
+      'label': {'@path': 'label'},
+      'status': {'@path': 'status'},
+      'detail': {'@path': 'detail'},
+    },
+    _row('actions', ['plan'], justify: 'end'),
+    ..._button(
+      'plan',
+      'Plan my day',
+      'ask',
+      variant: 'primary',
+      context: {'prompt': 'Plan my day around the meetings'},
+    ),
+  ],
+  data: {
+    'overnight': [
+      {'label': 'Vault backup', 'status': 'completed', 'detail': '02:31'},
+      {'label': 'hermes-agent CI', 'status': 'failed', 'detail': '1 test'},
+      {'label': 'Fastmail: 4 need a reply', 'status': 'blocked', 'detail': ''},
+    ],
+  },
+);
+
+final _nas = surfacePayload('cron_nas_watch', [
+  {'id': 'root', 'component': 'Card', 'child': 'col'},
+  _col('col', ['title', 'progress']),
+  _text('title', '#### NAS capacity'),
+  {
+    'id': 'progress',
+    'component': 'Progress',
+    'label': '7.0 of 8.0 TB · checked hourly',
+    'value': 0.87,
+  },
+]);
+
+Widget _s06(BuildContext context) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  Widget source(String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+    child: Row(
+      children: [
+        Icon(Icons.schedule, size: 14, color: tokens.muted),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+          ),
+        ),
+        Icon(Icons.push_pin, size: 14, color: tokens.muted),
+      ],
+    ),
+  );
+  return Scaffold(
+    appBar: AppBar(
+      title: const Text('Home'),
+      actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.search))],
+    ),
+    body: ListView(
+      children: [
+        source('Morning briefing · cron · 07:00'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: A2uiPayloadView(_briefing),
+        ),
+        source('NAS watch · cron · hourly'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: A2uiPayloadView(_nas),
+        ),
+      ],
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: 0,
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+        NavigationDestination(
+          icon: Icon(Icons.chat_bubble_outline),
+          label: 'Chats',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.folder_outlined),
+          label: 'Projects',
+        ),
+        NavigationDestination(icon: Icon(Icons.timeline), label: 'Activity'),
+        NavigationDestination(icon: Icon(Icons.more_horiz), label: 'More'),
+      ],
+    ),
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// 07 · Full-screen canvas: a PR review surface with Tabs
+// ═════════════════════════════════════════════════════════════════════════
+
+final _review = surfacePayload(
+  'sess70_turn3_pr_review',
+  [
+    {
+      'id': 'root',
+      'component': 'Column',
+      'children': ['tabs'],
+    },
+    {
+      'id': 'tabs',
+      'component': 'Tabs',
+      'tabs': [
+        {'title': 'Summary', 'child': 'summary'},
+        {'title': 'Diff', 'child': 'diff'},
+        {'title': 'Checks', 'child': 'checks'},
+      ],
+    },
+    _col('summary', ['sum_text']),
+    _text('sum_text', 'Not selected'),
+    _col('diff', ['diff_head', 'diff_code', 'verdict', 'note', 'actions']),
+    _text(
+      'diff_head',
+      'lib/core/services/ws_client.dart · +18 −4',
+      variant: 'caption',
+    ),
+    {
+      'id': 'diff_code',
+      'component': 'CodeBlock',
+      'language': 'diff',
+      'code':
+          "   void _sendCapabilities() {\n"
+          "     send('client.capabilities', const {\n"
+          "       'server_requests': true,\n"
+          "+      'a2ui': {\n"
+          "+        '1.0': {'supportedCatalogIds': [\n"
+          "+          basicCatalogId, hermesCatalogId,\n"
+          "+        ]},\n"
+          "+      },\n"
+          "     }, includeProfile: false);\n",
+    },
+    {
+      'id': 'verdict',
+      'component': 'ChoicePicker',
+      'label': 'Your review',
+      'displayStyle': 'chips',
+      'options': [
+        {'label': 'Approve', 'value': 'approve'},
+        {'label': 'Request changes', 'value': 'changes'},
+        {'label': 'Comment', 'value': 'comment'},
+      ],
+      'value': {'@path': '/review/verdict'},
+    },
+    {
+      'id': 'note',
+      'component': 'TextField',
+      'label': 'Note for Hermes',
+      'variant': 'longText',
+      'placeholder': 'e.g. gate this behind the Settings toggle',
+      'value': {'@path': '/review/note'},
+    },
+    _row('actions', ['submit'], justify: 'end'),
+    ..._button(
+      'submit',
+      'Send review',
+      'submit_review',
+      variant: 'primary',
+      context: {
+        'review': {'@path': '/review'},
+      },
+    ),
+    _col('checks', ['c1']),
+    _text('c1', 'Not selected'),
+  ],
+  data: {
+    'review': {
+      'verdict': ['approve'],
+      'note': '',
+    },
+  },
+);
+
+Widget _s07(BuildContext context) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  return Scaffold(
+    appBar: AppBar(
+      leading: IconButton(onPressed: () {}, icon: const Icon(Icons.close)),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Advertise A2UI capability'),
+          Text(
+            'hermes-android #212 · from chat "A2UI client"',
+            style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+          ),
+        ],
+      ),
+      actions: [
+        IconButton(onPressed: () {}, icon: const Icon(Icons.chat_outlined)),
+        IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+      ],
+    ),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: _TabsAt(index: 1, child: A2uiPayloadView(_review)),
+    ),
+  );
+}
+
+/// Selects a tab inside the rendered surface after the first frame, so the
+/// golden shows the Diff tab.
+class _TabsAt extends StatefulWidget {
+  const _TabsAt({required this.index, required this.child});
+  final int index;
+  final Widget child;
+  @override
+  State<_TabsAt> createState() => _TabsAtState();
+}
+
+class _TabsAtState extends State<_TabsAt> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final controller = _findController(context);
+      controller?.index = widget.index;
+    });
+  }
+
+  TabController? _findController(BuildContext context) {
+    TabController? found;
+    void visit(Element e) {
+      if (found != null) return;
+      if (e.widget is TabBar) {
+        found =
+            (e.widget as TabBar).controller ?? DefaultTabController.maybeOf(e);
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+    return found;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// 08 · Inspector: long-press a card → its A2UI JSON, catalog, errors
+// ═════════════════════════════════════════════════════════════════════════
+
+Widget _s08(BuildContext context) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  final excerpt = const JsonEncoder.withIndent('  ').convert({
+    'version': '1.0',
+    'updateComponents': {
+      'surfaceId': 'sess63_turn1_homelab',
+      'components': [
+        {
+          'id': 'm_disk',
+          'component': 'Metric',
+          'label': 'NAS',
+          'value': '87%',
+          'tone': 'warn',
+        },
+      ],
+    },
+  });
+  return Stack(
+    children: [
+      _s04(context),
+      ModalBarrier(
+        dismissible: false,
+        color: theme.colorScheme.scrim.withValues(alpha: 0.4),
+      ),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          color:
+              theme.bottomSheetTheme.backgroundColor ??
+              theme.colorScheme.surfaceContainerLow,
+          shape: const RoundedRectangleBorder(borderRadius: HermesRadius.sheet),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.4,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text('Card details', style: theme.textTheme.titleLarge),
+                const SizedBox(height: 12),
+                _kv(context, 'Surface', 'sess63_turn1_homelab'),
+                _kv(context, 'Catalog', 'Hermes v1 (+ basic)'),
+                _kv(context, 'Components', '19 · data model 2 keys'),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline,
+                      size: 16,
+                      color: tokens.success,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Valid · no renderer errors',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: tokens.muted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                MarkdownCodeBlock(code: excerpt, language: 'json'),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.copy, size: 18),
+                      label: const Text('Copy JSON'),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.text_snippet_outlined, size: 18),
+                      label: const Text('Show text fallback'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _kv(BuildContext context, String k, String v) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 104,
+          child: Text(
+            k,
+            style: theme.textTheme.labelLarge?.copyWith(color: tokens.muted),
+          ),
+        ),
+        Expanded(child: Text(v, style: theme.textTheme.bodyMedium)),
+      ],
+    ),
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// 09 · Settings: opt-in + what the phone advertises
+// ═════════════════════════════════════════════════════════════════════════
+
+Widget _s09(BuildContext context) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  Widget caption(String t) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+    child: Text(
+      t,
+      style: theme.textTheme.bodySmall?.copyWith(color: tokens.muted),
+    ),
+  );
+  return Scaffold(
+    appBar: AppBar(title: const Text('Interactive cards')),
+    body: ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        SettingsGroup(
+          children: [
+            SwitchListTile(
+              value: true,
+              onChanged: (_) {},
+              secondary: const Icon(Icons.dashboard_customize_outlined),
+              title: const Text('Let Hermes show interactive cards'),
+              subtitle: const Text(
+                'Forms, controls and live status, drawn in your theme',
+              ),
+            ),
+            SwitchListTile(
+              value: true,
+              onChanged: (_) {},
+              secondary: const Icon(Icons.push_pin_outlined),
+              title: const Text('Allow cron jobs to pin cards to Home'),
+            ),
+            SwitchListTile(
+              value: false,
+              onChanged: (_) {},
+              secondary: const Icon(Icons.open_in_new),
+              title: const Text('Open links from cards without asking'),
+            ),
+          ],
+        ),
+        caption(
+          'Cards are data, not code: Hermes can only use the components '
+          'listed below. Turn this off to get plain text replies instead.',
+        ),
+        const SizedBox(height: 16),
+        SettingsGroup(
+          title: 'Catalogs this phone offers',
+          children: [
+            ListTile(
+              leading: const Icon(Icons.widgets_outlined),
+              title: const Text('A2UI basic · v1.0'),
+              subtitle: const Text(
+                '18 components · text, layout, inputs, media',
+              ),
+              trailing: Icon(Icons.check, color: tokens.success),
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: const Text('Hermes · v1'),
+              subtitle: const Text(
+                'Status rows, metrics, charts, code, device toggles',
+              ),
+              trailing: Icon(Icons.check, color: tokens.success),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SettingsGroup(
+          title: 'Developer',
+          children: [
+            SwitchListTile(
+              value: false,
+              onChanged: (_) {},
+              secondary: const Icon(Icons.bug_report_outlined),
+              title: const Text('Show card inspector on long-press'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: const Text('Recent renderer errors'),
+              subtitle: const Text('None in the last 7 days'),
+              trailing: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// 10 · Streaming in: the renderer draws what has arrived (root, title,
+//      metrics); 'latency' and 'talkers' are referenced but not sent yet,
+//      so the real renderer simply leaves them out until they land.
+// ═════════════════════════════════════════════════════════════════════════
+
+final _homelabPartial = surfacePayload('sess63_turn1_homelab', [
+  for (final c
+      in (_homelab[1]['updateComponents']! as Map)['components']
+          as List<Map<String, Object?>>)
+    if (const {
+      'root',
+      'col',
+      'title',
+      'metrics',
+      'm_cpu',
+      'm_mem',
+      'm_disk',
+    }.contains(c['id']))
+      c,
+]);
+
+Widget _s10(BuildContext context) => _chat('Homelab check', [
+  _user('how\'s the homelab doing?'),
+  _bot('Checking the Mac Studio, the NAS and UniFi…'),
+  AgentSurface(_homelabPartial, state: SurfaceState.streaming),
+], streaming: true);
+
+// ═════════════════════════════════════════════════════════════════════════
+// 11 · Graceful fallback: a component this app does not have. The real
+//      validator rejects the payload; Hermes shows the text version that
+//      the plugin sends alongside every surface.
+// ═════════════════════════════════════════════════════════════════════════
+
+final _unknownComponent = surfacePayload('sess80_turn2_route', [
+  {'id': 'root', 'component': 'Card', 'child': 'map'},
+  {'id': 'map', 'component': 'MapView', 'center': '51.5,-0.12', 'zoom': 13},
+]);
+
+Widget _s11(BuildContext context) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  return _chat('Run route', [
+    _user('plan a 5k loop from home that avoids the canal path'),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: A2uiPayloadView(
+        _unknownComponent,
+        onInvalid: (context, error) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const MessageBubble(
+              isUser: false,
+              content:
+                  '**5.1 km loop**, mostly flat (+18 m)\n\n'
+                  '1. Out the front door, left on Elm Rd (0.8 km)\n'
+                  '2. Through Victoria Park, east gate to west gate (1.9 km)\n'
+                  '3. Right on Grove St, back via the high street (2.4 km)\n\n'
+                  'Avoids the canal towpath entirely.',
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 0, 0),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, size: 14, color: tokens.muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Showing text: this card needs a map, which this app '
+                      'can\'t draw yet.',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: tokens.muted,
+                      ),
+                    ),
+                  ),
+                  TextButton(onPressed: () {}, child: const Text('Details')),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ], project: 'home');
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+
+void main() {
+  final screens = <String, Widget Function(BuildContext)>{
+    '01_clarify_form': _s01,
+    '02_home_control': _s02,
+    '03_live_progress': _s03,
+    '04_dashboard_answer': _s04,
+    '05_answered_receipt': _s05,
+    '06_home_pinned': _s06,
+    '07_canvas_review': _s07,
+    '08_inspector': _s08,
+    '09_settings': _s09,
+    '10_streaming_in': _s10,
+    '11_fallback_text': _s11,
+  };
+  for (final variant in goldenMatrix.where((v) => _variants.contains(v.name))) {
+    for (final e in screens.entries) {
+      testWidgets('a2ui ${e.key} ${variant.name}', (tester) async {
+        await pumpGolden(
+          tester,
+          Builder(builder: e.value),
+          variant: variant,
+          settle: false,
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        await matchGolden(tester, 'mockups/a2ui/${e.key}_${variant.name}.png');
+      });
+    }
+  }
+}
