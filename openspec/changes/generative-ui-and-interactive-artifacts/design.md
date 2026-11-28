@@ -463,32 +463,79 @@ engine.
 
 What limits them: the header CSP allows only bundled script (`script-src
 'self'`, no inline, no eval), so (1) needs a flaw in the bundled page's own
-code. For (2) the page must never insert document-supplied HTML. The test
-`knownOpenChannels` records both and fails when either closes.
+code. (2) used to need only injected markup; since the review of
+2026-11-28 the header also carries `require-trusted-types-for 'script';
+trusted-types 'none'`, so a string cannot become markup at all and (2)
+needs script too. The test `knownOpenChannels` records both and fails when
+either closes.
 
-A candidate fix, not tried: host the WebView in a separate process that is
-denied `INTERNET` and embed it with `SurfaceControlViewHost` (API 30+).
-That is a larger design and needs its own decision.
+Added after the review (2026-11-28), measured by the same test class on
+Android 16 (6 tests, 0 failures):
 
-#### Open finding for the owner (2026-11-28)
+- **Trusted Types, no policy allowed**, in the host-sent header and in the
+  page's own `<meta>`. `innerHTML`, `insertAdjacentHTML`, `srcdoc`, a named
+  policy and a `default` policy are all refused in the hostile page. The
+  bundled React page needed no policy.
+- **`img-src data:` only.** `blob:` is gone from both policies: images
+  arrive as data URLs and the export is a data URL.
+- **Safe Browsing is off for this view.** It only shows bundled files and
+  refuses every navigation, so the feature had nothing to check and could
+  only add a contact with Google. The HTML artifact preview keeps it.
+- The test that ran without the response CSP is renamed
+  `withoutTheResponseCspOnlyAWebSocketHandshakeCanLeave`: it allows one TCP
+  connection, and that allowance is its finding (only the header's
+  `connect-src 'none'` stops WebSocket).
+
+#### Open finding for the owner (2026-11-28, revised after review)
 
 The spike met every isolation requirement except one. Two network
-channels stay open to a page **whose own bundled script has been
-compromised or which inserts document-supplied HTML**:
+channels stay open to a page **whose own bundled script has been taken
+over** (injected markup alone no longer reaches either: see Trusted Types
+above):
 
 1. WebRTC created inside a fresh `about:blank` frame sends UDP. Android
    WebView has no switch to turn WebRTC off, and the content policy
    directive for it is not recognised by this WebView version.
-2. `<link rel="preconnect">` opens a bare TCP connection (no payload).
+2. `<link rel="preconnect">`, created with the element API, opens a bare
+   TCP connection and a DNS lookup (no request, no payload).
 
 Neither is reachable today: the page loads only its own bundled script
-under a host-sent content policy, and it renders every document string as
-text (tested). So this is a defence-in-depth gap, not a known hole. It
-means the spec line "no access to the network beyond its own bundled
-content" is not fully met. The candidate fix, not yet tried, is to host
-the WebView in a separate process that lacks the INTERNET permission.
-The canvas ships for examination with this gap recorded; closing it or
-accepting it is the owner's decision before any release.
+under a host-sent content policy, renders every document string as text
+(tested), and cannot turn a string into markup or script (Trusted Types).
+So this is a defence-in-depth gap, not a known hole. It means the spec
+line "no access to the network beyond its own bundled content" is not
+fully met.
+
+**The fix recorded here before was wrong as written.** It said: host the
+WebView in a separate process that lacks the `INTERNET` permission. That
+does not work: permissions belong to the app's UID, and a second process
+of the same app (`android:process`) has the same UID and therefore keeps
+`INTERNET`. A process that really has none is an `isolatedProcess`
+service, and that cannot host a WebView (WebView needs its own sandboxed
+renderer and app data, which an isolated process may not create). It was
+never tried, and should not be.
+
+What is actually available:
+
+- **Accept the gap**, with the layers above as the mitigation. This is
+  what the canvas ships with for examination.
+- **A separate helper APK** with no `INTERNET` permission in its manifest,
+  hosting the WebView and embedded with `SurfaceControlViewHost` (API
+  30+). A different package has a different UID, so the kernel would
+  refuse its sockets. Cost: a second installable, signed and updated in
+  step with the app, and an IPC bridge in place of the in-process one. A
+  design of its own.
+- **`ProxyController.setProxyOverride` to a dead loopback proxy**
+  (`androidx.webkit`), so that the preconnect and its DNS lookup go
+  nowhere. Two limits: it is **process-wide**, so it would also apply to
+  every other WebView in the app, the HTML artifact preview included
+  (which loads `https:` images when its policy allows); and a proxy
+  setting is not known to cover WebRTC's UDP, which does not go through
+  an HTTP proxy. **Not enabled, and not tried**: recorded as an option
+  only.
+
+Closing the gap or accepting it is the owner's decision before any
+release.
 
 ### D16. MCP Apps host (moved to change `mcp-apps-host`)
 
