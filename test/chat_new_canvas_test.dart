@@ -128,4 +128,21 @@ void main() {
       expect(find.text('Release plan'), findsWidgets);
     });
   }
+
+  testWidgets('the keyboard is closed once the new canvas is created', (
+    tester,
+  ) async {
+    await _pumpChat(tester, const Size(1200, 900));
+    // The owner was typing: the composer has the keyboard.
+    await tester.showKeyboard(find.byType(TextField).last);
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await _createFromMenu(tester, 'Release plan');
+    expect(find.byKey(const Key('workspace-pane')), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    final focus = FocusManager.instance.primaryFocus?.context;
+    expect(focus?.findAncestorWidgetOfExactType<EditableText>(), isNull);
+    expect(tester.takeException(), isNull);
+  });
 }

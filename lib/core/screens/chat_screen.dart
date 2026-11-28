@@ -908,8 +908,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// "New canvas": asks for a title, creates an empty canvas with the
   /// gateway, places it in the transcript and opens it in the workspace.
   Future<void> _newCanvas() async {
+    // The composer gives up the focus first. Otherwise the menu's and the
+    // dialog's routes hand it back when they close, and the keyboard stays
+    // open over the new canvas. The chat's own focus scope is asked: the
+    // menu that was just closed may still hold the primary focus.
+    FocusScope.of(context).focusedChild?.unfocus();
     final title = await askCanvasTitle(context);
     if (title == null || !mounted) return;
+    FocusScope.of(context).focusedChild?.unfocus();
     // A chat with no message yet has no session on the gateway: it is made
     // now, the way the first send makes it (a project chat with its cwd).
     final gateway = _desktopGateway;
