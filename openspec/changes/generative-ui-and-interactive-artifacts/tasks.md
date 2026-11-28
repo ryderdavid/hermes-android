@@ -141,7 +141,7 @@ have a bead on the gateway board.
   Verify with fake-socket tests for success, retry and stale.
 - [x] 5.6 Links open only from a tap and only for web schemes. Verify
   with tests for a tap, a load-time attempt and an unsafe scheme.
-- [ ] 5.7 Milestone A check on the test gateway with a debug build:
+- [x] 5.7 Milestone A check on the test gateway with a debug build:
   goal.md "Milestone A" lines, with evidence recorded in the epic. Tag
   the build `genui-preview-<n>` in both repos.
 
@@ -225,7 +225,7 @@ have a bead on the gateway board.
 
 ## 9. Canvas milestone check
 
-- [ ] 9.1 goal.md "Milestone C" lines on the Fold 8 against the test
+- [x] 9.1 goal.md "Milestone C" lines on the Fold 8 against the test
   gateway, folded and unfolded, with screenshots and evidence recorded
   in the epic. Tag the build.
 - [x] 9.2 Independent review of the canvas diff in both repos with a
@@ -274,7 +274,7 @@ have a bead on the gateway board.
 
 ## 12. Card milestone check
 
-- [ ] 12.1 goal.md "Milestone B" lines on the Fold 8, including a
+- [x] 12.1 goal.md "Milestone B" lines on the Fold 8, including a
   TalkBack pass, rotation and fold, and two provider paths, with evidence
   recorded in the epic. Tag the build.
 - [x] 12.2 Independent review of the card diff in both repos; fix
@@ -283,11 +283,11 @@ have a bead on the gateway board.
 
 ## 13. Integrated acceptance
 
-- [ ] 13.1 goal.md "Milestone E" lines: a recorded session with a card,
+- [x] 13.1 goal.md "Milestone E" lines: a recorded session with a card,
   a form and a canvas through a reconnect and a test-gateway restart;
   both full test suites; measurements against `v2.1.31-you.24` with the
   method; view release on close; production unchanged.
-- [ ] 13.2 Write the hand-back report in
+- [x] 13.2 Write the hand-back report in
   `docs/generative-ui-report.md`: branch tips and tags, evidence per
   goal line, not run, blocked, limits, licences, install and start
   instructions, a suggested order for trying things, and what remains
