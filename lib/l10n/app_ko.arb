@@ -842,5 +842,15 @@
   "surface_action_busy": "Hermes가 작업 중입니다. 잠시 후 다시 시도하세요.",
   "surface_action_stale": "이 카드가 변경되었습니다. 최신 버전을 표시합니다.",
   "surface_action_closed": "이 카드는 더 이상 동작을 받지 않습니다.",
-  "surface_action_sent": "Hermes에 보냈습니다"
+  "surface_action_sent": "Hermes에 보냈습니다",
+  "surface_a11y_status_ok": "정상",
+  "surface_a11y_status_warning": "경고",
+  "surface_a11y_status_error": "오류",
+  "surface_a11y_status_info": "정보",
+  "surface_a11y_status_pending": "대기 중",
+  "surface_a11y_status_running": "실행 중",
+  "surface_a11y_trend_up": "상승",
+  "surface_a11y_trend_down": "하락",
+  "surface_a11y_trend_flat": "변화 없음",
+  "surface_a11y_progress_unknown": "진행 중"
 }

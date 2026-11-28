@@ -1,0 +1,315 @@
+import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
+import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:a2ui_flutter/basic_catalog.dart';
+import 'package:flutter/material.dart';
+
+import '../../l10n/l10n.dart';
+import '../../theme/hermes_theme.dart';
+
+/// Widget builders for the Hermes catalog, by component name.
+///
+/// The basic catalog's builders are used as they are, apart from three that
+/// are restyled once for a chat column: `Card`, `Text` and `List`. The Hermes
+/// additions (`Metric`, `StatusRow`, `Progress`) are built here. Colours come
+/// only from the theme: a payload cannot set one.
+final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
+    Map.unmodifiable({
+      for (final component in BasicComponents.all)
+        // Video and AudioPlayer are not part of the Hermes catalog.
+        if (component.name != 'Video' && component.name != 'AudioPlayer')
+          component.name: component.builder,
+      'Card': _buildCard,
+      'Text': _buildText,
+      'List': _buildList,
+      'Metric': _buildMetric,
+      'StatusRow': _buildStatusRow,
+      'Progress': _buildProgress,
+    });
+
+/// Basic `Card` with the theme's card and 16dp padding instead of the stock
+/// 8dp.
+Widget _buildCard(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final child = props.child('child');
+  return Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(HermesSpacing.lg),
+      child: child == null ? null : buildChild(child),
+    ),
+  );
+}
+
+/// Basic `Text` with headings stepped down for a chat column: the stock
+/// builder maps `#` to headlineLarge, which shouts next to body text.
+Widget _buildText(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final theme = Theme.of(context);
+  final text = theme.textTheme;
+  final tuned = text.copyWith(
+    headlineLarge: text.titleLarge,
+    headlineMedium: text.titleLarge,
+    headlineSmall: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    titleLarge: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+    titleMedium: text.titleSmall,
+  );
+  return Theme(
+    data: theme.copyWith(textTheme: tuned),
+    child: Builder(
+      builder: (inner) =>
+          BasicComponents.text.builder(inner, node, props, buildChild),
+    ),
+  );
+}
+
+/// Basic `List`. A vertical list is laid out in full, like a `Column`, so a
+/// surface never has a vertical scroll area inside the transcript. A
+/// horizontal list keeps the stock sideways scroll.
+Widget _buildList(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) => props.string('direction') == 'horizontal'
+    ? BasicComponents.list.builder(context, node, props, buildChild)
+    : BasicComponents.column.builder(context, node, props, buildChild);
+
+/// One headline number with its label: label, value, optional delta with a
+/// direction arrow, optional caption.
+Widget _buildMetric(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  final l10n = context.l10n;
+  final label = props.string('label') ?? '';
+  final value = props.string('value') ?? '';
+  final delta = _nonEmpty(props.string('delta'));
+  final caption = _nonEmpty(props.string('caption'));
+  final (IconData? arrow, String? trendWord) = switch (props.string('trend')) {
+    'up' => (Icons.arrow_upward, l10n.surface_a11y_trend_up),
+    'down' => (Icons.arrow_downward, l10n.surface_a11y_trend_down),
+    'flat' => (Icons.arrow_forward, l10n.surface_a11y_trend_flat),
+    _ => (null, null),
+  };
+  final spoken = [
+    '$label: $value',
+    if (delta != null || trendWord != null) [?delta, ?trendWord].join(' '),
+    ?caption,
+  ].join(', ');
+  return Semantics(
+    container: true,
+    label: spoken,
+    child: ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.all(HermesSpacing.md),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(HermesRadius.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+            ),
+            const SizedBox(height: HermesSpacing.xs),
+            Text(value, style: theme.textTheme.titleLarge),
+            if (delta != null || arrow != null) ...[
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (arrow != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 2),
+                      child: Icon(
+                        arrow,
+                        size: 14,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  if (delta != null)
+                    Flexible(
+                      child: Text(
+                        delta,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            if (caption != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                caption,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: tokens.muted,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// One line of state: a status mark, a label and an optional detail.
+Widget _buildStatusRow(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  final l10n = context.l10n;
+  final status = props.string('status') ?? 'pending';
+  final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final (Widget mark, Color textColor, String word) = switch (status) {
+    'ok' => (
+      Icon(Icons.check_circle, size: 20, color: tokens.success),
+      theme.colorScheme.onSurface,
+      l10n.surface_a11y_status_ok,
+    ),
+    'warning' => (
+      Icon(Icons.warning_amber_rounded, size: 20, color: tokens.warning),
+      theme.colorScheme.onSurface,
+      l10n.surface_a11y_status_warning,
+    ),
+    'error' => (
+      Icon(Icons.error, size: 20, color: tokens.danger),
+      tokens.danger,
+      l10n.surface_a11y_status_error,
+    ),
+    'info' => (
+      Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
+      theme.colorScheme.onSurface,
+      l10n.surface_a11y_status_info,
+    ),
+    'running' => (
+      still
+          ? Icon(Icons.sync, size: 20, color: tokens.running)
+          : Padding(
+              padding: const EdgeInsets.all(3),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: tokens.running,
+              ),
+            ),
+      theme.colorScheme.onSurface,
+      l10n.surface_a11y_status_running,
+    ),
+    _ => (
+      Icon(Icons.radio_button_unchecked, size: 20, color: tokens.muted),
+      tokens.muted,
+      l10n.surface_a11y_status_pending,
+    ),
+  };
+  final label = props.string('label') ?? '';
+  final detail = _nonEmpty(props.string('detail'));
+  return Semantics(
+    container: true,
+    label: [label, word, ?detail].join(', '),
+    child: ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            SizedBox.square(dimension: 20, child: mark),
+            const SizedBox(width: HermesSpacing.md),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
+              ),
+            ),
+            if (detail != null) ...[
+              const SizedBox(width: HermesSpacing.sm),
+              Flexible(
+                child: Text(
+                  detail,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: tokens.muted,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A progress bar from 0 to `max` (default 100). Without a `value` it shows
+/// activity with no known amount.
+Widget _buildProgress(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final theme = Theme.of(context);
+  final tokens = HermesTokens.of(context);
+  final l10n = context.l10n;
+  final max = switch (props.number('max')) {
+    final double max when max > 0 && max.isFinite => max,
+    _ => 100.0,
+  };
+  final raw = props.number('value');
+  final fraction = raw == null || !raw.isFinite
+      ? null
+      : (raw / max).clamp(0.0, 1.0).toDouble();
+  final label = _nonEmpty(props.string('label'));
+  final percent = fraction == null ? null : '${(fraction * 100).round()}%';
+  final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final muted = theme.textTheme.labelMedium?.copyWith(color: tokens.muted);
+  return Semantics(
+    container: true,
+    label: label,
+    value: percent ?? l10n.surface_a11y_progress_unknown,
+    child: ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label != null || percent != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Expanded(child: Text(label ?? '', style: muted)),
+                  if (percent != null) Text(percent, style: muted),
+                ],
+              ),
+            ),
+          // With reduced motion an unknown amount is an empty, still bar.
+          LinearProgressIndicator(value: fraction ?? (still ? 0 : null)),
+        ],
+      ),
+    ),
+  );
+}
+
+String? _nonEmpty(String? value) =>
+    value == null || value.trim().isEmpty ? null : value;

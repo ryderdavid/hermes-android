@@ -3176,4 +3176,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get surface_action_sent => 'Hermes에 보냈습니다';
+
+  @override
+  String get surface_a11y_status_ok => '정상';
+
+  @override
+  String get surface_a11y_status_warning => '경고';
+
+  @override
+  String get surface_a11y_status_error => '오류';
+
+  @override
+  String get surface_a11y_status_info => '정보';
+
+  @override
+  String get surface_a11y_status_pending => '대기 중';
+
+  @override
+  String get surface_a11y_status_running => '실행 중';
+
+  @override
+  String get surface_a11y_trend_up => '상승';
+
+  @override
+  String get surface_a11y_trend_down => '하락';
+
+  @override
+  String get surface_a11y_trend_flat => '변화 없음';
+
+  @override
+  String get surface_a11y_progress_unknown => '진행 중';
 }

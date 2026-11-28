@@ -3175,4 +3175,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get surface_action_sent => 'Hermes に送信しました';
+
+  @override
+  String get surface_a11y_status_ok => 'OK';
+
+  @override
+  String get surface_a11y_status_warning => '警告';
+
+  @override
+  String get surface_a11y_status_error => 'エラー';
+
+  @override
+  String get surface_a11y_status_info => '情報';
+
+  @override
+  String get surface_a11y_status_pending => '保留中';
+
+  @override
+  String get surface_a11y_status_running => '実行中';
+
+  @override
+  String get surface_a11y_trend_up => '上昇';
+
+  @override
+  String get surface_a11y_trend_down => '下降';
+
+  @override
+  String get surface_a11y_trend_flat => '変化なし';
+
+  @override
+  String get surface_a11y_progress_unknown => '進行中';
 }

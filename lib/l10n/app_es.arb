@@ -842,5 +842,15 @@
   "surface_action_busy": "Hermes está ocupado. Inténtalo en un momento.",
   "surface_action_stale": "Esta tarjeta cambió. Se muestra la versión más reciente.",
   "surface_action_closed": "Esta tarjeta ya no admite acciones.",
-  "surface_action_sent": "Enviado a Hermes"
+  "surface_action_sent": "Enviado a Hermes",
+  "surface_a11y_status_ok": "Correcto",
+  "surface_a11y_status_warning": "Advertencia",
+  "surface_a11y_status_error": "Error",
+  "surface_a11y_status_info": "Información",
+  "surface_a11y_status_pending": "Pendiente",
+  "surface_a11y_status_running": "En curso",
+  "surface_a11y_trend_up": "sube",
+  "surface_a11y_trend_down": "baja",
+  "surface_a11y_trend_flat": "sin cambios",
+  "surface_a11y_progress_unknown": "En curso"
 }

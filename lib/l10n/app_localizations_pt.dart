@@ -3275,6 +3275,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get surface_action_sent => 'Enviado ao Hermes';
+
+  @override
+  String get surface_a11y_status_ok => 'OK';
+
+  @override
+  String get surface_a11y_status_warning => 'Aviso';
+
+  @override
+  String get surface_a11y_status_error => 'Erro';
+
+  @override
+  String get surface_a11y_status_info => 'Informação';
+
+  @override
+  String get surface_a11y_status_pending => 'Pendente';
+
+  @override
+  String get surface_a11y_status_running => 'Em execução';
+
+  @override
+  String get surface_a11y_trend_up => 'em alta';
+
+  @override
+  String get surface_a11y_trend_down => 'em baixa';
+
+  @override
+  String get surface_a11y_trend_flat => 'sem alteração';
+
+  @override
+  String get surface_a11y_progress_unknown => 'Em andamento';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6440,4 +6470,34 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_action_sent => 'Enviado ao Hermes';
+
+  @override
+  String get surface_a11y_status_ok => 'OK';
+
+  @override
+  String get surface_a11y_status_warning => 'Aviso';
+
+  @override
+  String get surface_a11y_status_error => 'Erro';
+
+  @override
+  String get surface_a11y_status_info => 'Informação';
+
+  @override
+  String get surface_a11y_status_pending => 'Pendente';
+
+  @override
+  String get surface_a11y_status_running => 'Em execução';
+
+  @override
+  String get surface_a11y_trend_up => 'em alta';
+
+  @override
+  String get surface_a11y_trend_down => 'em baixa';
+
+  @override
+  String get surface_a11y_trend_flat => 'sem alteração';
+
+  @override
+  String get surface_a11y_progress_unknown => 'Em andamento';
 }

@@ -842,5 +842,15 @@
   "surface_action_busy": "Hermes занят. Повторите чуть позже.",
   "surface_action_stale": "Карточка изменилась. Показана последняя версия.",
   "surface_action_closed": "Эта карточка больше не принимает действия.",
-  "surface_action_sent": "Отправлено Hermes"
+  "surface_action_sent": "Отправлено Hermes",
+  "surface_a11y_status_ok": "ОК",
+  "surface_a11y_status_warning": "Предупреждение",
+  "surface_a11y_status_error": "Ошибка",
+  "surface_a11y_status_info": "Информация",
+  "surface_a11y_status_pending": "Ожидание",
+  "surface_a11y_status_running": "Выполняется",
+  "surface_a11y_trend_up": "рост",
+  "surface_a11y_trend_down": "снижение",
+  "surface_a11y_trend_flat": "без изменений",
+  "surface_a11y_progress_unknown": "Выполняется"
 }

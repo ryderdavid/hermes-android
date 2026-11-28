@@ -3146,6 +3146,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surface_action_sent => '已发送给 Hermes';
+
+  @override
+  String get surface_a11y_status_ok => '正常';
+
+  @override
+  String get surface_a11y_status_warning => '警告';
+
+  @override
+  String get surface_a11y_status_error => '错误';
+
+  @override
+  String get surface_a11y_status_info => '信息';
+
+  @override
+  String get surface_a11y_status_pending => '待处理';
+
+  @override
+  String get surface_a11y_status_running => '进行中';
+
+  @override
+  String get surface_a11y_trend_up => '上升';
+
+  @override
+  String get surface_a11y_trend_down => '下降';
+
+  @override
+  String get surface_a11y_trend_flat => '无变化';
+
+  @override
+  String get surface_a11y_progress_unknown => '进行中';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6181,4 +6211,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_action_sent => '已发送给 Hermes';
+
+  @override
+  String get surface_a11y_status_ok => '正常';
+
+  @override
+  String get surface_a11y_status_warning => '警告';
+
+  @override
+  String get surface_a11y_status_error => '错误';
+
+  @override
+  String get surface_a11y_status_info => '信息';
+
+  @override
+  String get surface_a11y_status_pending => '待处理';
+
+  @override
+  String get surface_a11y_status_running => '进行中';
+
+  @override
+  String get surface_a11y_trend_up => '上升';
+
+  @override
+  String get surface_a11y_trend_down => '下降';
+
+  @override
+  String get surface_a11y_trend_flat => '无变化';
+
+  @override
+  String get surface_a11y_progress_unknown => '进行中';
 }

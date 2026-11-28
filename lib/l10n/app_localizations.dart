@@ -5391,6 +5391,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent to Hermes'**
   String get surface_action_sent;
+
+  /// No description provided for @surface_a11y_status_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get surface_a11y_status_ok;
+
+  /// No description provided for @surface_a11y_status_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get surface_a11y_status_warning;
+
+  /// No description provided for @surface_a11y_status_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get surface_a11y_status_error;
+
+  /// No description provided for @surface_a11y_status_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get surface_a11y_status_info;
+
+  /// No description provided for @surface_a11y_status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get surface_a11y_status_pending;
+
+  /// No description provided for @surface_a11y_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get surface_a11y_status_running;
+
+  /// No description provided for @surface_a11y_trend_up.
+  ///
+  /// In en, this message translates to:
+  /// **'up'**
+  String get surface_a11y_trend_up;
+
+  /// No description provided for @surface_a11y_trend_down.
+  ///
+  /// In en, this message translates to:
+  /// **'down'**
+  String get surface_a11y_trend_down;
+
+  /// No description provided for @surface_a11y_trend_flat.
+  ///
+  /// In en, this message translates to:
+  /// **'no change'**
+  String get surface_a11y_trend_flat;
+
+  /// No description provided for @surface_a11y_progress_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get surface_a11y_progress_unknown;
 }
 
 class _AppLocalizationsDelegate

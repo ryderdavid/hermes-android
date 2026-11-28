@@ -1149,5 +1149,15 @@
   "surface_action_busy": "Hermes is busy. Try again in a moment.",
   "surface_action_stale": "This card changed. Showing the latest version.",
   "surface_action_closed": "This card no longer takes actions.",
-  "surface_action_sent": "Sent to Hermes"
+  "surface_action_sent": "Sent to Hermes",
+  "surface_a11y_status_ok": "OK",
+  "surface_a11y_status_warning": "Warning",
+  "surface_a11y_status_error": "Error",
+  "surface_a11y_status_info": "Info",
+  "surface_a11y_status_pending": "Pending",
+  "surface_a11y_status_running": "Running",
+  "surface_a11y_trend_up": "up",
+  "surface_a11y_trend_down": "down",
+  "surface_a11y_trend_flat": "no change",
+  "surface_a11y_progress_unknown": "In progress"
 }

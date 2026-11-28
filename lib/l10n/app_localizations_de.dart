@@ -3286,4 +3286,34 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get surface_action_sent => 'An Hermes gesendet';
+
+  @override
+  String get surface_a11y_status_ok => 'OK';
+
+  @override
+  String get surface_a11y_status_warning => 'Warnung';
+
+  @override
+  String get surface_a11y_status_error => 'Fehler';
+
+  @override
+  String get surface_a11y_status_info => 'Info';
+
+  @override
+  String get surface_a11y_status_pending => 'Ausstehend';
+
+  @override
+  String get surface_a11y_status_running => 'Läuft';
+
+  @override
+  String get surface_a11y_trend_up => 'gestiegen';
+
+  @override
+  String get surface_a11y_trend_down => 'gefallen';
+
+  @override
+  String get surface_a11y_trend_flat => 'unverändert';
+
+  @override
+  String get surface_a11y_progress_unknown => 'In Arbeit';
 }

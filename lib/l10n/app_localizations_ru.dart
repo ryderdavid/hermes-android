@@ -3300,4 +3300,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get surface_action_sent => 'Отправлено Hermes';
+
+  @override
+  String get surface_a11y_status_ok => 'ОК';
+
+  @override
+  String get surface_a11y_status_warning => 'Предупреждение';
+
+  @override
+  String get surface_a11y_status_error => 'Ошибка';
+
+  @override
+  String get surface_a11y_status_info => 'Информация';
+
+  @override
+  String get surface_a11y_status_pending => 'Ожидание';
+
+  @override
+  String get surface_a11y_status_running => 'Выполняется';
+
+  @override
+  String get surface_a11y_trend_up => 'рост';
+
+  @override
+  String get surface_a11y_trend_down => 'снижение';
+
+  @override
+  String get surface_a11y_trend_flat => 'без изменений';
+
+  @override
+  String get surface_a11y_progress_unknown => 'Выполняется';
 }
