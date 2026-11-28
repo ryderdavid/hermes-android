@@ -62,6 +62,8 @@ const edgeTypes: EdgeTypes = { [EDGE_TYPE]: FloatingEdge };
 
 /** The opening zoom keeps labels readable: never below half size. */
 const FIT = { padding: 0.15, minZoom: 0.5, maxZoom: 1.25 };
+/** The pane's own zoom range. "Show the whole canvas" may go down to its floor. */
+const ZOOM = { min: 0.2, max: 3 };
 
 interface ViewState {
   input: EngineInput;
@@ -288,8 +290,8 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
           panOnDrag
           zoomOnPinch
           zoomOnDoubleClick={false}
-          minZoom={0.2}
-          maxZoom={3}
+          minZoom={ZOOM.min}
+          maxZoom={ZOOM.max}
           elevateNodesOnSelect={false}
           onlyRenderVisibleElements={false}
           aria-label="Canvas"
@@ -351,11 +353,23 @@ export class ReactFlowEngine implements CanvasEngine {
   private instance: ReactFlowInstance<FlowNode, FlowEdge> | null = null;
   private lastHint: { current: Viewport | null } = { current: null };
   private pendingViewport: Viewport | null = null;
-  private pendingFit = false;
+  /** A fit that could not be done yet: the view had no size, or no instance. */
+  private pendingFit: 'readable' | 'whole' | null = null;
+  private resizeWatch: ResizeObserver | null = null;
+  private hostRef: EngineHost | null = null;
 
   mount(container: HTMLElement, host: EngineHost, input: EngineInput): void {
+    this.hostRef = host;
     this.container = container;
     this.model = new ViewModel(input);
+    // A WebView can deliver `init` before it has been laid out: the fit
+    // asked for then is done as soon as the view has a size.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeWatch = new ResizeObserver(() => {
+        if (this.pendingFit) this.fit(this.pendingFit);
+      });
+      this.resizeWatch.observe(container);
+    }
     this.root = createRoot(container);
     this.root.render(
       <ErrorBoundary onError={() => host.renderError?.()}>
@@ -366,7 +380,7 @@ export class ReactFlowEngine implements CanvasEngine {
           lastHint={this.lastHint}
           onInstance={(instance) => {
             this.instance = instance;
-            if (instance && this.pendingFit) this.fitView();
+            if (instance && this.pendingFit) this.fit(this.pendingFit);
             if (instance && this.pendingViewport) {
               const pending = this.pendingViewport;
               this.pendingViewport = null;
@@ -380,6 +394,8 @@ export class ReactFlowEngine implements CanvasEngine {
   }
 
   unmount(): void {
+    this.resizeWatch?.disconnect();
+    this.resizeWatch = null;
     this.root?.unmount();
     this.root = null;
     this.model = null;
@@ -390,7 +406,7 @@ export class ReactFlowEngine implements CanvasEngine {
   setDocument(document: CanvasDocument, change: DocumentChange): void {
     if (!this.model) return;
     this.model.patchInput({ document }, true);
-    if (change.cause === 'init') this.fitView();
+    if (change.cause === 'init') this.fit('readable');
   }
 
   setFacts(facts: Facts): void {
@@ -442,24 +458,36 @@ export class ReactFlowEngine implements CanvasEngine {
   }
 
   fitView(): void {
+    this.fit('whole');
+  }
+
+  /**
+   * `readable` is how a document opens: fitted, but never below half size,
+   * so a large canvas opens on its middle with labels that can be read.
+   * `whole` is the owner asking to see everything.
+   */
+  private fit(how: 'readable' | 'whole'): void {
     if (!this.model) return;
     const bounds = boundsOf(this.model.get().input.document);
     const rect = this.container?.getBoundingClientRect();
     if (!this.instance || !rect || rect.width === 0 || rect.height === 0) {
-      this.pendingFit = true;
+      this.pendingFit = how;
       return;
     }
-    this.pendingFit = false;
+    this.pendingFit = null;
     if (!bounds) return;
     const viewport = getViewportForBounds(
       { x: bounds.x, y: bounds.y, width: bounds.w, height: bounds.h },
       rect.width,
       rect.height,
-      FIT.minZoom,
+      how === 'whole' ? ZOOM.min : FIT.minZoom,
       FIT.maxZoom,
       FIT.padding,
     );
+    // The owner moved the view on purpose: this is not a hint to swallow.
+    this.lastHint.current = null;
     void this.instance.setViewport(viewport, { duration: 0 });
+    if (how === 'whole') this.hostRef?.viewport(fromFlowViewport(viewport));
   }
 
   exportPng(maxSide: number): Promise<string> {

@@ -119,41 +119,97 @@ function EditDialog({ element, controller, close }: { element: CanvasElement; co
   );
 }
 
-function CardDialog({ controller, close }: { controller: Controller; close: () => void }) {
+const KIND_NAME: ReadonlyMap<string, string> = new Map([
+  ['thread', 'Thread'],
+  ['bead', 'Bead'],
+  ['session', 'Chat'],
+  ['artifact', 'File'],
+]);
+
+/**
+ * Adds a live card. The app is asked what of this chat a card can show (its
+ * threads, the chat itself) and the owner picks one. "Other" keeps the way
+ * for an id the app did not offer.
+ */
+function CardDialog({ controller, state, close }: { controller: Controller; state: CanvasState; close: () => void }) {
+  const [manual, setManual] = useState(false);
   const [refKind, setRefKind] = useState<string>('thread');
   const [refId, setRefId] = useState('');
   const [label, setLabel] = useState('');
+  useEffect(() => {
+    controller.store.requestRefOptions();
+  }, [controller]);
+  const options = state.refOptions;
   const add = () => {
     if (refId.trim() === '') return;
     if (controller.addCard(refKind, refId.trim(), label)) close();
   };
   return (
     <div className="hc-dialog" role="dialog" aria-label="Add a live card" aria-modal="false">
-      <label className="hc-field">
-        <span>Shows a</span>
-        <select className="hc-input" value={refKind} onChange={(e) => setRefKind(e.target.value)}>
-          {REF_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="hc-field">
-        <span>Its id</span>
-        <input className="hc-input" value={refId} maxLength={200} autoFocus onChange={(e) => setRefId(e.target.value)} />
-      </label>
-      <label className="hc-field">
-        <span>Label (optional)</span>
-        <input className="hc-input" value={label} maxLength={LIMITS.label_chars} onChange={(e) => setLabel(e.target.value)} />
-      </label>
+      {manual ? (
+        <>
+          <label className="hc-field">
+            <span>Shows a</span>
+            <select className="hc-input" value={refKind} onChange={(e) => setRefKind(e.target.value)}>
+              {REF_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="hc-field">
+            <span>Its id</span>
+            <input className="hc-input" value={refId} maxLength={200} autoFocus onChange={(e) => setRefId(e.target.value)} />
+          </label>
+          <label className="hc-field">
+            <span>Label (optional)</span>
+            <input className="hc-input" value={label} maxLength={LIMITS.label_chars} onChange={(e) => setLabel(e.target.value)} />
+          </label>
+        </>
+      ) : options === null ? (
+        <p className="hc-dialog-text" role="status">
+          Looking for what this chat has…
+        </p>
+      ) : options.length === 0 ? (
+        <p className="hc-dialog-text">This chat has no threads to show yet.</p>
+      ) : (
+        <ul className="hc-option-list" aria-label="From this chat">
+          {options.map((option) => {
+            const kind = KIND_NAME.get(option.kind) ?? option.kind;
+            const title = option.title || option.id;
+            return (
+              <li key={`${option.kind}:${option.id}`}>
+                <button
+                  type="button"
+                  className="hc-btn hc-option"
+                  aria-label={`Add a card for ${kind}: ${title}`}
+                  onClick={() => {
+                    if (controller.addCard(option.kind, option.id, option.title.slice(0, LIMITS.label_chars))) close();
+                  }}
+                >
+                  <span className="hc-chip">{kind}</span>
+                  <span className="hc-option-title">{title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <div className="hc-dialog-actions">
+        {manual ? null : (
+          <button type="button" className="hc-btn" aria-label="Other: type an id" onClick={() => setManual(true)}>
+            Other…
+          </button>
+        )}
         <button type="button" className="hc-btn" onClick={close}>
           Cancel
         </button>
-        <button type="button" className="hc-btn hc-btn-primary" disabled={refId.trim() === ''} onClick={add}>
-          Add card
-        </button>
+        {manual ? (
+          <button type="button" className="hc-btn hc-btn-primary" disabled={refId.trim() === ''} onClick={add}>
+            Add card
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -270,7 +326,9 @@ export function App({ controller }: { controller: Controller }) {
       {editing && canEdit ? (
         <EditDialog key={editing.id} element={editing} controller={controller} close={() => setDialog(null)} />
       ) : null}
-      {dialog?.kind === 'card' && canEdit ? <CardDialog controller={controller} close={() => setDialog(null)} /> : null}
+      {dialog?.kind === 'card' && canEdit ? (
+        <CardDialog controller={controller} state={state} close={() => setDialog(null)} />
+      ) : null}
       {dialog?.kind === 'images' && canEdit ? (
         <ImagesDialog controller={controller} state={state} close={() => setDialog(null)} />
       ) : null}
@@ -281,17 +339,24 @@ export function App({ controller }: { controller: Controller }) {
             {selected.length === 1 ? controller.store.labelOf(selected[0]?.id ?? '') || selected[0]?.id : `${selected.length} selected`}
           </span>
           {single?.kind === 'card' ? (
+            <button type="button" className="hc-btn" aria-label="Open what this card shows" onClick={() => controller.store.action('open_ref', single.id)}>
+              Open
+            </button>
+          ) : null}
+          {single && single.kind !== 'edge' ? (
             <>
-              <button type="button" className="hc-btn" aria-label="Open what this card shows" onClick={() => controller.store.action('open_ref', single.id)}>
-                Open
-              </button>
-              <button type="button" className="hc-btn" aria-label="Ask about this card" onClick={() => controller.store.action('ask_about', single.id)}>
+              <button
+                type="button"
+                className="hc-btn"
+                aria-label={single.kind === 'card' ? 'Ask about this card' : 'Ask about this'}
+                onClick={() => controller.store.action('ask_about', single.id)}
+              >
                 Ask
               </button>
               <button
                 type="button"
                 className="hc-btn"
-                aria-label="Start a thread from this card"
+                aria-label={single.kind === 'card' ? 'Start a thread from this card' : 'Start a thread from this'}
                 onClick={() => controller.store.action('start_thread', single.id)}
               >
                 Thread
@@ -326,6 +391,7 @@ export function App({ controller }: { controller: Controller }) {
 
       {state.initialized ? (
         <div className="hc-bar hc-toolbar" role="toolbar" aria-label="Canvas tools">
+          <div className="hc-tools">
           {canEdit ? (
             <>
               <button type="button" className="hc-btn" aria-label="Add node" onClick={() => controller.addNode()}>
@@ -359,7 +425,13 @@ export function App({ controller }: { controller: Controller }) {
           >
             Select more
           </button>
-          <button type="button" className="hc-btn" aria-label="Show the whole canvas" onClick={() => controller.engine.fitView()}>
+          </div>
+          <button
+            type="button"
+            className="hc-btn hc-tool-pinned"
+            aria-label="Show the whole canvas"
+            onClick={() => controller.engine.fitView()}
+          >
             Fit
           </button>
         </div>

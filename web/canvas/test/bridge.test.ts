@@ -81,6 +81,15 @@ describe('bridge shapes', () => {
     ['image with a javascript URL', { type: 'image', image_id: 'a', data_url: 'javascript:alert(1)' }],
     ['image with a prototype key', { type: 'image', image_id: '__proto__', data_url: 'data:image/png;base64,AAAA' }],
     ['export_request without id', { type: 'export_request' }],
+    ['ref_options without an id', { type: 'ref_options', options: [] }],
+    ['ref_options with options not a list', { type: 'ref_options', id: 'r1', options: {} }],
+    ['ref_options with an unknown kind', { type: 'ref_options', id: 'r1', options: [{ kind: 'url', id: 'a', title: '' }] }],
+    ['ref_options with an empty option id', { type: 'ref_options', id: 'r1', options: [{ kind: 'thread', id: '', title: '' }] }],
+    ['ref_options with a title that is not text', { type: 'ref_options', id: 'r1', options: [{ kind: 'thread', id: 'a', title: 5 }] }],
+    [
+      'ref_options with too many options',
+      { type: 'ref_options', id: 'r1', options: Array.from({ length: 101 }, (_, i) => ({ kind: 'thread', id: `t${i}`, title: '' })) },
+    ],
   ];
   it.each(bad)('drops %s', (_name, body) => {
     expect(drop(envelope(body))).toBe('bad_shape');
@@ -97,7 +106,19 @@ describe('bridge shapes', () => {
     ['theme', { type: 'theme', theme: lightTheme() }],
     ['image', { type: 'image', image_id: 'a', data_url: 'data:image/jpeg;base64,AAAA' }],
     ['export_request', { type: 'export_request', id: 'x1' }],
+    ['ref_options', { type: 'ref_options', id: 'r1', options: [{ kind: 'thread', id: 'sa-0-1a2b', title: 'Fix the build' }] }],
+    ['empty ref_options', { type: 'ref_options', id: 'r1', options: [] }],
   ];
+
+  it('keeps only kind, id and title of a ref option', () => {
+    const decoded = decodeInbound(
+      envelope({ type: 'ref_options', id: 'r1', options: [{ kind: 'session', id: 's1', title: 'This chat', extra: { a: 1 } }] }),
+      CHANNEL,
+    );
+    expect(decoded.ok && decoded.message.type === 'ref_options' ? decoded.message.options : null).toEqual([
+      { kind: 'session', id: 's1', title: 'This chat' },
+    ]);
+  });
   it.each(good)('accepts %s', (_name, body) => {
     expect(drop(envelope(body))).toBe('accepted');
   });

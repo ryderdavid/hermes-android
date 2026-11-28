@@ -11,7 +11,7 @@
  * `base_revision` is always the revision of the last `ack`, `apply`,
  * `reject` or `init`.
  */
-import type { InboundMessage, OutboundMessage } from '../bridge/messages';
+import type { InboundMessage, OutboundMessage, RefOption } from '../bridge/messages';
 import { LIMITS } from '../model/limits';
 import { applyOps, applyOpsLenient, type OpError } from '../model/ops';
 import { own } from '../model/safe';
@@ -54,6 +54,11 @@ export interface CanvasState {
   notice: Notice | null;
   /** Operations applied here that the gateway has not confirmed yet. */
   unsaved: number;
+  /**
+   * What the app offers for a new live card: `null` until the answer to the
+   * newest request has arrived.
+   */
+  refOptions: RefOption[] | null;
 }
 
 export type DocumentCause = 'init' | 'local' | 'remote' | 'reject';
@@ -68,7 +73,8 @@ export type StoreEvent =
   | { type: 'notice' }
   | { type: 'sync' }
   | { type: 'viewport_hint'; viewport: Viewport }
-  | { type: 'export_request'; id: string };
+  | { type: 'export_request'; id: string }
+  | { type: 'ref_options' };
 
 export interface StoreOptions {
   send: (message: OutboundMessage) => boolean;
@@ -114,6 +120,7 @@ export class CanvasStore {
     selection: [],
     notice: null,
     unsaved: 0,
+    refOptions: null,
   };
   private listeners = new Set<Listener>();
   private queue: DocOp[] = [];
@@ -123,6 +130,8 @@ export class CanvasStore {
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private viewportTimer: ReturnType<typeof setTimeout> | null = null;
   private lastSentSelection: string[] = [];
+  private refRequestSeq = 0;
+  private refRequestId: string | null = null;
   private readonly debounceMs: number;
 
   constructor(private readonly options: StoreOptions) {
@@ -221,6 +230,13 @@ export class CanvasStore {
         return;
       case 'export_request':
         this.emit({ type: 'export_request', id: message.id });
+        return;
+      case 'ref_options':
+        // Only the answer to the newest request is used.
+        if (message.id !== this.refRequestId) return;
+        this.refRequestId = null;
+        this.set({ refOptions: message.options });
+        this.emit({ type: 'ref_options' });
         return;
     }
   }
@@ -383,6 +399,19 @@ export class CanvasStore {
   action(name: ActionName, elementId: string): void {
     if (!this.state.document.elements.some((el) => el.id === elementId)) return;
     this.options.send({ type: 'action', name, element_id: elementId });
+  }
+
+  /**
+   * Asks the app what of this chat a live card can show (its threads, the
+   * session). The answer arrives as `ref_options` and lands in
+   * `state.refOptions`; an app that does not answer leaves it `null`.
+   */
+  requestRefOptions(): void {
+    this.refRequestSeq += 1;
+    this.refRequestId = `r${this.refRequestSeq}`;
+    this.set({ refOptions: null });
+    this.emit({ type: 'ref_options' });
+    this.options.send({ type: 'ref_options_request', id: this.refRequestId });
   }
 
   notify(text: string): void {

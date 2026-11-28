@@ -130,6 +130,7 @@ export function CardNode(props: NodeProps<FlowNode>) {
       minWidth={200}
       minHeight={150}
     >
+      <span className="hc-card-body">
       <span className="hc-card-head">
         <span className="hc-card-kind">{refKind}</span>
         {view.stale ? (
@@ -164,6 +165,7 @@ export function CardNode(props: NodeProps<FlowNode>) {
             More
           </button>
         </span>
+      </span>
       </span>
     </Frame>
   );

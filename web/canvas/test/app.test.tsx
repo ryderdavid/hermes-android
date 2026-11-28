@@ -139,12 +139,97 @@ describe('editing from the toolbar', () => {
     const { transport, controller } = open();
     init(transport);
     tap('Add live card');
+    // The manual way stays, behind "Other".
+    expect(screen.queryByLabelText('Its id')).toBeNull();
+    tap('Other: type an id');
     fireEvent.change(screen.getByLabelText('Its id'), { target: { value: 'thr_new' } });
     fireEvent.change(screen.getByLabelText('Label (optional)'), { target: { value: 'New thread' } });
     tap('Add card');
     const card = elements(controller).at(-1);
     expect(card).toMatchObject({ kind: 'card', label: 'New thread', ref: { kind: 'thread', id: 'thr_new' } });
     expect(document.querySelector(`[data-element-id="${card?.id}"]`)?.className).toContain('is-stale');
+  });
+
+  it('offers what the app says this chat has for a live card, and adds the one picked', () => {
+    const { transport, controller } = open();
+    init(transport);
+    tap('Add live card');
+    const request = transport.ofType('ref_options_request');
+    expect(request).toEqual([{ v: 1, channel: CHANNEL, type: 'ref_options_request', id: expect.any(String) }]);
+    expect(screen.getByText(/Looking for what this chat has/)).toBeTruthy();
+    // An answer to another request is not used.
+    transport.deliver({ type: 'ref_options', id: 'someone-else', options: [{ kind: 'thread', id: 'x', title: 'Not mine' }] });
+    expect(screen.queryByText('Not mine')).toBeNull();
+    transport.deliver({
+      type: 'ref_options',
+      id: request[0]?.id,
+      options: [
+        { kind: 'thread', id: 'sa-0-1a2b3c4d', title: 'Fix the model picker' },
+        { kind: 'session', id: 'sess_9', title: 'This chat' },
+      ],
+    });
+    expect(screen.getByRole('button', { name: 'Add a card for Chat: This chat' })).toBeTruthy();
+    tap('Add a card for Thread: Fix the model picker');
+    const card = elements(controller).at(-1);
+    expect(card).toMatchObject({
+      kind: 'card',
+      label: 'Fix the model picker',
+      ref: { kind: 'thread', id: 'sa-0-1a2b3c4d' },
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('says so when the chat has nothing to offer, and still allows an id', () => {
+    const { transport } = open();
+    init(transport);
+    tap('Add live card');
+    transport.deliver({ type: 'ref_options', id: transport.ofType('ref_options_request')[0]?.id, options: [] });
+    expect(screen.getByText('This chat has no threads to show yet.')).toBeTruthy();
+    tap('Other: type an id');
+    expect(screen.getByLabelText('Its id')).toBeTruthy();
+  });
+
+  it('puts new elements in free space near the middle, never on top of another', () => {
+    const { transport, controller } = open();
+    init(transport);
+    const before = elements(controller).length;
+    for (let i = 0; i < 6; i += 1) tap(i % 2 === 0 ? 'Add node' : 'Add note');
+    const all = elements(controller).filter((el) => el.kind !== 'edge' && el.kind !== 'group');
+    expect(elements(controller)).toHaveLength(before + 6);
+    const box = (el: CanvasElement) => ({ x: el.x as number, y: el.y as number, w: el.w as number, h: el.h as number });
+    for (const added of elements(controller).slice(before)) {
+      const a = box(added);
+      for (const other of all) {
+        if (other.id === added.id || typeof other.x !== 'number') continue;
+        const b = box(other);
+        const apart = a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
+        expect(apart, `${added.id} overlaps ${other.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('offers Ask and Thread for a node and a note, and Open only for a card', () => {
+    const { transport, controller } = open();
+    init(transport);
+    act(() => controller.store.select(['n_start']));
+    expect(screen.queryByRole('button', { name: 'Open what this card shows' })).toBeNull();
+    tap('Ask about this');
+    tap('Start a thread from this');
+    expect(transport.ofType('action')).toMatchObject([
+      { name: 'ask_about', element_id: 'n_start' },
+      { name: 'start_thread', element_id: 'n_start' },
+    ]);
+    const edge = elements(controller).find((el) => el.kind === 'edge');
+    act(() => controller.store.select([edge?.id ?? '']));
+    expect(screen.queryByRole('button', { name: 'Ask about this' })).toBeNull();
+  });
+
+  it('keeps Fit outside the scrolling tools', () => {
+    const { transport } = open();
+    init(transport);
+    const fit = screen.getByRole('button', { name: 'Show the whole canvas' });
+    expect(fit.closest('.hc-tools')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add node' }).closest('.hc-tools')).not.toBeNull();
   });
 
   it('edits a label through the explicit Edit button', () => {

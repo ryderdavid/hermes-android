@@ -61,6 +61,45 @@ export function boundsOf(doc: CanvasDocument): Box | null {
   return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
 }
 
+function overlaps(a: Box, b: Box, gap: number): boolean {
+  return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+}
+
+/**
+ * Where a new element of `size` goes: centred on `center` when nothing is
+ * there, otherwise the nearest place around it that touches no existing
+ * element. Groups do not block (a new element may be put inside one);
+ * everything else that has a place does. Returns the top-left corner.
+ */
+export function freeSpot(
+  doc: CanvasDocument,
+  center: { x: number; y: number },
+  size: { w: number; h: number },
+  gap = 16,
+): { x: number; y: number } {
+  const taken = positioned(doc)
+    .filter((el) => el.kind !== 'group')
+    .map(boxOf);
+  const base = { x: Math.round(center.x - size.w / 2), y: Math.round(center.y - size.h / 2) };
+  const stepX = size.w + gap;
+  const stepY = size.h + gap;
+  for (let ring = 0; ring <= 12; ring += 1) {
+    const cells: { dx: number; dy: number }[] = [];
+    for (let dx = -ring; dx <= ring; dx += 1) {
+      for (let dy = -ring; dy <= ring; dy += 1) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === ring) cells.push({ dx, dy });
+      }
+    }
+    // Nearest first; below and to the right before above and to the left.
+    cells.sort((a, b) => a.dx * a.dx + a.dy * a.dy - (b.dx * b.dx + b.dy * b.dy) || b.dy - a.dy || b.dx - a.dx);
+    for (const cell of cells) {
+      const spot = { x: base.x + cell.dx * stepX, y: base.y + cell.dy * stepY, w: size.w, h: size.h };
+      if (!taken.some((box) => overlaps(spot, box, gap))) return { x: spot.x, y: spot.y };
+    }
+  }
+  return base;
+}
+
 export function centerOf(b: Box): { x: number; y: number } {
   return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
 }

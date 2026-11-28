@@ -2,10 +2,12 @@ package com.hermesagent.hermes_android.trustedhost
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Message
+import android.util.Log
 import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
@@ -98,6 +100,10 @@ class TrustedHostWebView(
 
     val view: WebView = WebView(context)
 
+    /** A debug build logs the view's attach, detach and destroy. */
+    private val debuggable =
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
     private var channelId: String? = null
     private var allowedTypes: Set<String> = emptySet()
     private var allowedDirectory: String? = null
@@ -107,6 +113,17 @@ class TrustedHostWebView(
 
     init {
         configure()
+        if (debuggable) {
+            view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    Log.d(LOG_TAG, "attached to window (${System.identityHashCode(v)})")
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    Log.d(LOG_TAG, "detached from window (${System.identityHashCode(v)})")
+                }
+            })
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -249,8 +266,17 @@ class TrustedHostWebView(
         view.stopLoading()
         view.webChromeClient = null
         view.setDownloadListener(null)
+        // Out of the hierarchy first, then an empty document so the page's
+        // script and DOM are let go, then the WebView itself. After this
+        // nothing of this class keeps the renderer process: when no other
+        // WebView of the app is alive, WebView decides when to end it.
         (view.parent as? android.view.ViewGroup)?.removeView(view)
+        view.loadUrl("about:blank")
+        view.removeAllViews()
         view.destroy()
+        if (debuggable) {
+            Log.d(LOG_TAG, "destroyed (${System.identityHashCode(view)})")
+        }
         clearOriginData()
     }
 
@@ -468,6 +494,7 @@ class TrustedHostWebView(
     }
 
     companion object {
+        private const val LOG_TAG = "TrustedHostWebView"
         const val ASSET_HOST = "appassets.androidplatform.net"
         const val ORIGIN = "https://$ASSET_HOST"
         const val BRIDGE_NAME = "hermesCanvasHost"

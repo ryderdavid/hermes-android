@@ -125,6 +125,28 @@ body {
 
 .hc-toolbar {
   padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  /* The tools scroll; what is pinned after them (Fit) is always in view. */
+  overflow-x: visible;
+}
+
+.hc-tools {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  /* A cut-off button at the edge says there is more to scroll to. */
+  scrollbar-width: none;
+}
+
+.hc-tools::-webkit-scrollbar {
+  display: none;
+}
+
+.hc-tool-pinned {
+  flex: 0 0 auto;
+  border-color: var(--c-primary);
 }
 
 .hc-bar-text {
@@ -221,18 +243,20 @@ body {
 }
 
 .hc-dialog {
+  /* At the top of the page: the on-screen keyboard covers the bottom, and
+     in the app's side-by-side layout the page is not resized for it. */
   position: absolute;
+  top: 48px;
   right: 8px;
-  bottom: calc(var(--touch) * 2 + 40px);
   left: 8px;
   z-index: 40;
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-width: 28rem;
-  max-height: 70%;
+  max-height: min(50%, calc(100% - 56px));
   margin: 0 auto;
-  padding: 14px;
+  padding: 14px 14px 0;
   overflow-y: auto;
   border: 1px solid var(--c-outline);
   border-radius: 16px;
@@ -279,9 +303,41 @@ body {
 }
 
 .hc-dialog-actions {
+  /* Stays in view while the fields above it scroll. */
+  position: sticky;
+  bottom: 0;
   display: flex;
+  flex: 0 0 auto;
   justify-content: flex-end;
   gap: 8px;
+  padding: 8px 0 14px;
+  background: var(--c-surface-container);
+}
+
+.hc-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.hc-option-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hc-image-tray {
@@ -540,13 +596,53 @@ body {
 /* ---- live card -------------------------------------------------------- */
 
 .hc-card {
-  flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 4px;
-  padding: 8px 10px;
   border: 2px solid var(--status, var(--c-primary));
   border-radius: 12px;
+}
+
+/* Everything the card says stays inside its frame, whatever size the
+   element was given: text is cut with an ellipsis, and parts that do not
+   fit a small card are left out (the selection bar offers the actions). */
+.hc-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  container-type: size;
+}
+
+@container (max-height: 150px) {
+  .hc-card-detail,
+  .hc-card-progress,
+  .hc-card-time {
+    display: none;
+  }
+}
+
+@container (max-height: 104px) {
+  .hc-card-foot {
+    display: none;
+  }
+}
+
+@container (max-height: 48px) {
+  .hc-card-head {
+    display: none;
+  }
+}
+
+@container (max-width: 200px) {
+  .hc-card-time,
+  .hc-card-kind {
+    display: none;
+  }
 }
 
 .hc-status-running,
@@ -592,7 +688,18 @@ body {
   gap: 6px;
 }
 
+.hc-card-head .hc-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .hc-card-kind {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   flex: 1 1 auto;
   color: var(--c-on-surface-variant);
   font-size: 0.72rem;
@@ -647,6 +754,9 @@ body {
 .hc-card-time {
   flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--c-on-surface-variant);
   font-size: 0.72rem;
 }
@@ -655,6 +765,7 @@ body {
   display: flex;
   flex: 0 0 auto;
   gap: 6px;
+  margin-left: auto;
 }
 
 /* ---- handles: small to look at, a finger wide to touch ---------------- */

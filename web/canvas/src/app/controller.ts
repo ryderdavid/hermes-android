@@ -6,7 +6,7 @@ import { Bridge } from '../bridge/bridge';
 import { type Transport, createTransport, readChannel } from '../bridge/transport';
 import { createEngine } from '../engine';
 import type { CanvasEngine, EngineHost } from '../engine/types';
-import { boxOf, defaultSize } from '../model/geometry';
+import { boxOf, defaultSize, freeSpot } from '../model/geometry';
 import { newElementId } from '../model/ids';
 import { applyOps } from '../model/ops';
 import type { CanvasElement, DocOp } from '../model/types';
@@ -164,15 +164,15 @@ export class Controller {
     const size = defaultSize(kind);
     const center = this.engine.getViewCenter();
     const state = this.store.getState();
-    // Step new elements so that several taps do not stack exactly.
-    const step = (state.document.elements.length % 6) * 16;
+    // In free space near the middle of the view, never on top of something.
+    const spot = freeSpot(state.document, center, size);
     const id = this.host.newId(kind);
     const element: CanvasElement = {
       id,
       kind,
       label,
-      x: Math.round(center.x - size.w / 2 + step),
-      y: Math.round(center.y - size.h / 2 + step),
+      x: spot.x,
+      y: spot.y,
       w: size.w,
       h: size.h,
       ...extra,

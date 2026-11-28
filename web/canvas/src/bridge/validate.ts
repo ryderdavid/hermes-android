@@ -23,7 +23,7 @@ import type {
   Viewport,
 } from '../model/types';
 import { THEME_COLOR_KEYS } from '../model/types';
-import type { InboundMessage } from './messages';
+import type { InboundMessage, RefOption } from './messages';
 
 export type Validated<T> = { ok: true; value: T } | { ok: false; problem: string };
 
@@ -275,6 +275,7 @@ export const INBOUND_TYPES = [
   'theme',
   'image',
   'export_request',
+  'ref_options',
 ] as const;
 
 /** Validates the body of a message whose envelope has already been checked. */
@@ -367,7 +368,29 @@ export function validateInbound(msg: Record<string, unknown>): Validated<Inbound
       if (typeof msg.id !== 'string' || msg.id.length > 128) return fail('export id is not valid');
       return pass({ type: 'export_request', id: msg.id });
     }
+    case 'ref_options': {
+      if (typeof msg.id !== 'string' || msg.id === '' || msg.id.length > 128) return fail('request id is not valid');
+      if (!Array.isArray(msg.options) || msg.options.length > REF_OPTIONS_MAX) return fail('options is not a short list');
+      const options: RefOption[] = [];
+      for (const raw of msg.options) {
+        if (!isRecord(raw)) return fail('an option is not an object');
+        const { kind, id, title } = raw;
+        if (typeof kind !== 'string' || !(REF_OPTION_KINDS as readonly string[]).includes(kind)) {
+          return fail('an option has an unknown kind');
+        }
+        if (typeof id !== 'string' || id === '' || id.length > 200) return fail('an option id is not valid');
+        if (typeof title !== 'string' || [...title].length > LIMITS.label_chars) return fail('an option title is not valid');
+        // Only the three fields are kept: nothing else an option carries is read.
+        options.push({ kind, id, title });
+      }
+      return pass({ type: 'ref_options', id: msg.id, options });
+    }
     default:
       return fail('unknown type');
   }
 }
+
+/** What a live card may refer to (CONTRACT.md section 1). */
+export const REF_OPTION_KINDS = ['thread', 'bead', 'session', 'artifact'] as const;
+/** The most options one `ref_options` message may carry. */
+export const REF_OPTIONS_MAX = 100;

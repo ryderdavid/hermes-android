@@ -922,6 +922,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           _turnApplicationSession == null ||
           _legacyTransportFallback);
 
+  /// What the canvas's "Add live card" picker offers: this chat's threads,
+  /// newest first, then the chat itself.
+  List<CanvasRefOption> _canvasRefOptions() {
+    final sessionKey = _storedSessionId ?? _storedSessionKey;
+    return [
+      for (final thread in _threads.threads.threadsInStartOrder.reversed)
+        CanvasRefOption(kind: 'thread', id: thread.id, title: thread.goal),
+      if (sessionKey.isNotEmpty)
+        CanvasRefOption(kind: 'session', id: sessionKey, title: _sessionTitle),
+    ];
+  }
+
   /// Gives the chat's canvases their gateway and the native screens a live
   /// card opens.
   void _attachCanvas(DesktopGatewayClient? desktopGateway) {
@@ -934,6 +946,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _surfaces.canvas
       ..gateway = gateway
       ..pickImage = pickCanvasImage
+      ..refOptions = _canvasRefOptions
       // A selection travels on the legacy prompt.submit only: the
       // recovery transport's submit has no such param.
       ..selectionTransport = (() =>

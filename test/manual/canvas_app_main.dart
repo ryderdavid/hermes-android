@@ -51,10 +51,24 @@ class _CanvasAppCheckState extends State<CanvasAppCheck> {
     _gateway = FakeCanvasGateway(
       document: init['document'] as Map<String, dynamic>,
       facts: Map<String, dynamic>.from(init['facts'] as Map),
-    );
+    )..canCreateCanvas = true;
     _binding = ChatSurfacesBinding(gateway: _gateway)..workspace = _workspace;
     _binding.canvas
       ..gateway = _gateway
+      // What the "Add live card" picker offers.
+      ..refOptions = (() => const [
+        CanvasRefOption(
+          kind: 'thread',
+          id: 'thr_8f2a',
+          title: 'Fix the model picker',
+        ),
+        CanvasRefOption(
+          kind: 'thread',
+          id: 'thr_77aa',
+          title: 'Write 120 numbered eight-line poems about mountains',
+        ),
+        CanvasRefOption(kind: 'session', id: 'sess_check', title: 'This chat'),
+      ])
       ..openers = CanvasRefOpeners(
         openThread: (context, id) async {
           _navigator.currentState?.push(
@@ -124,6 +138,16 @@ class _CanvasAppCheckState extends State<CanvasAppCheck> {
         'target': 'n_agent_$n',
       },
     ]);
+  }
+
+  /// The chat menu's "New canvas", through the real title dialog.
+  Future<void> _newCanvas() async {
+    final context = _navigator.currentContext;
+    if (context == null) return;
+    final title = await askCanvasTitle(context);
+    if (title == null || !mounted) return;
+    await _binding.createCanvas(title);
+    if (mounted) setState(() {});
   }
 
   void _facts() => _gateway.pushFacts({
@@ -219,6 +243,12 @@ class _CanvasAppCheckState extends State<CanvasAppCheck> {
                           context,
                           ChatSurfaceItem(surfaceId: _gateway.surfaceId),
                         ),
+                        for (final live in _binding.liveSurfaces)
+                          if (live.surfaceId != _gateway.surfaceId)
+                            ?_binding.buildItem(
+                              context,
+                              ChatSurfaceItem(surfaceId: live.surfaceId),
+                            ),
                       ],
                     ),
                   ),
@@ -226,6 +256,11 @@ class _CanvasAppCheckState extends State<CanvasAppCheck> {
                 Wrap(
                   spacing: 6,
                   children: [
+                    OutlinedButton(
+                      key: const Key('check-new-canvas'),
+                      onPressed: _newCanvas,
+                      child: const Text('New canvas'),
+                    ),
                     OutlinedButton(
                       onPressed: _agentEdit,
                       child: const Text('Agent edit'),

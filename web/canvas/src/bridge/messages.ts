@@ -11,6 +11,13 @@ import type {
 
 export const BRIDGE_VERSION = 1;
 
+/** Something of this chat a live card can show, offered by the app. */
+export interface RefOption {
+  kind: string;
+  id: string;
+  title: string;
+}
+
 /** App to page. */
 export type InboundMessage =
   | {
@@ -30,7 +37,8 @@ export type InboundMessage =
   | { type: 'set_mode'; mode: Mode }
   | { type: 'theme'; theme: Theme }
   | { type: 'image'; image_id: string; data_url: string }
-  | { type: 'export_request'; id: string };
+  | { type: 'export_request'; id: string }
+  | { type: 'ref_options'; id: string; options: RefOption[] };
 
 export type InboundType = InboundMessage['type'];
 
@@ -42,4 +50,5 @@ export type OutboundMessage =
   | { type: 'action'; name: ActionName; element_id: string }
   | { type: 'viewport'; x: number; y: number; zoom: number }
   | { type: 'export_result'; id: string; png_data_url: string }
+  | { type: 'ref_options_request'; id: string }
   | { type: 'error'; message: string };

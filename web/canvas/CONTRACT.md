@@ -183,6 +183,7 @@ App to page:
 | `theme` | `theme` |
 | `image` | `image_id`, `data_url` |
 | `export_request` | `id` |
+| `ref_options` | `id` (the request's), `options`: `[{"kind", "id", "title"}]` — the answer to `ref_options_request` |
 
 Page to app:
 
@@ -194,7 +195,39 @@ Page to app:
 | `action` | `name` (`open_ref` \| `start_thread` \| `ask_about`), `element_id` |
 | `viewport` | `x`, `y`, `zoom` (debounced; view state only) |
 | `export_result` | `id`, `png_data_url` |
+| `ref_options_request` | `id` — asks what of this chat a new live card can show |
 | `error` | `message` |
+
+### The live card picker (`ref_options_request`, `ref_options`)
+
+Added 2026-11-28. So that "Add live card" does not ask the owner to type
+a raw id, the page asks the app what this chat has:
+
+```json
+{"v": 1, "channel": "<id>", "type": "ref_options_request", "id": "r1"}
+{"v": 1, "channel": "<id>", "type": "ref_options", "id": "r1",
+ "options": [{"kind": "thread", "id": "sa-0-1a2b3c4d", "title": "Fix the model picker"},
+             {"kind": "session", "id": "20261128_0705_ab12", "title": "Launch plan"}]}
+```
+
+- `id` is the page's own request id: 1 to 128 characters. The app repeats
+  it; the page uses only the answer to its newest request.
+- `options`: at most 100. Each has exactly `kind` (one of the `card` ref
+  kinds: `thread`, `bead`, `session`, `artifact`), `id` (1 to 200
+  characters, what goes into the card's `ref.id`) and `title` (at most 500
+  characters, may be empty; shown to the owner and used as the new card's
+  label). Any other key is ignored. A message with an option that breaks
+  these rules is dropped whole, like every other message.
+- The app answers from its own roster: the coordinator threads of this
+  chat (`subagent_id`, goal), then the chat's own stored session. It does
+  not read the document or ask the gateway, and an app with nothing to
+  offer answers with an empty list. An app that predates the pair drops
+  the request as an unknown type; the page then keeps showing "Looking…"
+  with the manual way ("Other…": a kind and an id typed by hand) still
+  offered.
+- Picking an option is an ordinary `create` of a `card` through `ops`.
+  The options are not facts: the card is drawn stale until facts arrive.
+- The gateway is not involved: this pair never leaves the device.
 
 ### Theme
 
@@ -303,7 +336,21 @@ places where the page had to choose, and one conflict inside the contract.
     its children by the same amount (their coordinates are absolute), as
     `update` operations in the same batch.
 13. **New cards.** A card added by the owner carries the `ref` kind and id
-    they typed. It is drawn stale until facts arrive.
+    of the option they picked from the app's list (`ref_options`, section
+    4), or the ones they typed under "Other…". It is drawn stale until
+    facts arrive.
+13a. **Where new elements go.** A new node, note, group, card or image is
+    placed in free space: centred in the view when nothing is there,
+    otherwise at the nearest place around the centre that overlaps no
+    existing element (groups do not count: an element may be put inside
+    one).
+13b. **Fitting.** A document opens fitted to the view but never below
+    half size, so labels can be read; a larger canvas opens on its middle.
+    "Show the whole canvas" fits everything, down to the pane's smallest
+    zoom (0.2), and reports the result as a `viewport` message.
+13c. **Actions on any element.** `ask_about` and `start_thread` are
+    offered for a selected node, note, group, image or card (not an
+    edge); `open_ref` only for a card.
 14. **`engine_data`.** The React Flow engine stores nothing there and
     never writes the field. The page does know the gateway's
     `{"op": "set_engine_data", "engine_data": {...} | null}` operation

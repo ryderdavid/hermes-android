@@ -76,7 +76,10 @@ export interface CanvasEngine {
   getViewport(): Viewport;
   /** The canvas point at the middle of the view: where new elements go. */
   getViewCenter(): { x: number; y: number };
-  /** Shows the whole document. */
+  /**
+   * Shows the whole document, however far that zooms out. (Opening a
+   * document fits it too, but never below a readable zoom.)
+   */
   fitView(): void;
 
   /** A PNG data URL of the whole document, at most `maxSide` pixels long. */

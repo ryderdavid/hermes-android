@@ -59,6 +59,7 @@ class TrustedHostMessageValidator {
     'action',
     'viewport',
     'export_result',
+    'ref_options_request',
     'error',
   ];
 
@@ -149,6 +150,10 @@ class TrustedHostMessageValidator {
           return null;
         }
         return {'id': id, 'png_data_url': png};
+      case 'ref_options_request':
+        final id = m['id'];
+        if (!_shortText(id)) return null;
+        return {'id': id};
       case 'error':
         final message = m['message'];
         if (message is! String) return null;

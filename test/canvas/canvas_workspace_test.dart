@@ -853,6 +853,57 @@ void main() {
     });
   });
 
+  group('the live card picker', () {
+    testWidgets('the page asks and gets what the app offers, bounded and '
+        'filtered', (tester) async {
+      final harness = await _pump(tester, size: const Size(1200, 900));
+      harness.canvas.refOptions = () => [
+        const CanvasRefOption(
+          kind: 'thread',
+          id: 'thr_8f2a',
+          title: 'Fix the model picker',
+        ),
+        const CanvasRefOption(kind: 'session', id: 's1', title: 'This chat'),
+        // Not a kind a card can show, and an empty id: neither is sent.
+        const CanvasRefOption(kind: 'url', id: 'x', title: 'No'),
+        const CanvasRefOption(kind: 'thread', id: '', title: 'No'),
+        CanvasRefOption(kind: 'bead', id: 'b1', title: 'x' * 900),
+      ];
+      await _open(tester, harness);
+      harness.page.say('ref_options_request', {'id': 'r1'});
+      await tester.pumpAndSettle();
+      final answer = harness.page.of('ref_options').single;
+      expect(answer['id'], 'r1');
+      final options = (answer['options'] as List).cast<Map<String, dynamic>>();
+      expect(options.take(2), [
+        {'kind': 'thread', 'id': 'thr_8f2a', 'title': 'Fix the model picker'},
+        {'kind': 'session', 'id': 's1', 'title': 'This chat'},
+      ]);
+      expect(options, hasLength(3));
+      expect((options[2]['title'] as String).length, 500);
+    });
+
+    testWidgets('with nothing to offer the answer is an empty list', (
+      tester,
+    ) async {
+      final harness = await _pump(tester, size: const Size(1200, 900));
+      await _open(tester, harness);
+      harness.page.say('ref_options_request', {'id': 'r7'});
+      await tester.pumpAndSettle();
+      expect(harness.page.of('ref_options').single, {
+        'v': 1,
+        'channel': harness.page.channelId,
+        'type': 'ref_options',
+        'id': 'r7',
+        'options': <Object>[],
+      });
+      // A request without an id is dropped by the validator.
+      harness.page.say('ref_options_request', {'id': ''});
+      await tester.pumpAndSettle();
+      expect(harness.page.of('ref_options'), hasLength(1));
+    });
+  });
+
   group('selection as context', () {
     testWidgets('the chip follows a rename and a delete made on the canvas', (
       tester,

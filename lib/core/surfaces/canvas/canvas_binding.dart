@@ -92,6 +92,44 @@ class CanvasSelection {
   bool get isEmpty => ids.isEmpty;
 }
 
+/// Something of this chat a new live card can show: what the page's "Add
+/// live card" picker offers (bridge message `ref_options`).
+class CanvasRefOption {
+  const CanvasRefOption({
+    required this.kind,
+    required this.id,
+    required this.title,
+  });
+
+  /// `thread`, `session`, `bead` or `artifact`.
+  final String kind;
+  final String id;
+  final String title;
+
+  static const _kinds = {'thread', 'bead', 'session', 'artifact'};
+
+  /// The most options sent, and the longest id and title, as the page
+  /// accepts them.
+  static const maxOptions = 100;
+  static const maxIdChars = 200;
+
+  /// The options as the bridge carries them: bounded, and without any the
+  /// page would refuse (which would drop the whole message).
+  static List<Map<String, String>> wire(Iterable<CanvasRefOption> options) => [
+    for (final option in options)
+      if (_kinds.contains(option.kind) &&
+          option.id.isNotEmpty &&
+          option.id.length <= maxIdChars)
+        {
+          'kind': option.kind,
+          'id': option.id,
+          'title': String.fromCharCodes(
+            option.title.runes.take(CanvasLimits.maxLabelChars),
+          ),
+        },
+  ].take(maxOptions).toList();
+}
+
 /// Opens the real thing a live card refers to. Each returns `false` when it
 /// could not be opened. A `null` opener means the app has no screen for
 /// that kind here.
@@ -222,6 +260,10 @@ class ChatCanvasBinding extends ChangeNotifier {
   bool _connected = true;
   bool _supportedSeen = false;
   bool _disposed = false;
+
+  /// What of this chat a new live card can show (its threads, the chat
+  /// itself). Set by the chat screen; `null` offers nothing.
+  List<CanvasRefOption> Function()? refOptions;
 
   /// The selection of the canvas open in the workspace, for the chip above
   /// the composer. `null` when no canvas is open or nothing is selected.
@@ -671,6 +713,20 @@ class CanvasSession extends ChangeNotifier {
         unawaited(
           _onAction(fields['name'] as String, fields['element_id'] as String),
         );
+      case 'ref_options_request':
+        // What a new live card can show comes from the app's own roster,
+        // never from the page or the document.
+        List<CanvasRefOption> options;
+        try {
+          options = _binding.refOptions?.call() ?? const [];
+        } catch (_) {
+          options = const [];
+        }
+        _send({
+          'type': 'ref_options',
+          'id': fields['id'],
+          'options': CanvasRefOption.wire(options),
+        });
       case 'export_result':
         final pending = _exports.remove(fields['id']);
         if (pending != null && !pending.isCompleted) {

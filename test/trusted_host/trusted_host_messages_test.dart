@@ -29,6 +29,7 @@ final Map<String, Map<String, dynamic>> _valid = {
   'action': {'name': 'open_ref', 'element_id': 'n1'},
   'viewport': {'x': -12.5, 'y': 0, 'zoom': 1.25},
   'export_result': {'id': 'e1', 'png_data_url': 'data:image/png;base64,AAAA'},
+  'ref_options_request': {'id': 'r1'},
   'error': {'message': 'something broke'},
 };
 
@@ -104,6 +105,11 @@ final Map<String, List<Map<String, dynamic>>> _broken = {
     {'png_data_url': null},
     {'png_data_url': 'data:text/html;base64,AAAA'},
     {'png_data_url': 'https://example.com/x.png'},
+  ],
+  'ref_options_request': [
+    {'id': null},
+    {'id': ''},
+    {'id': 7},
   ],
   'error': [
     {'message': null},
