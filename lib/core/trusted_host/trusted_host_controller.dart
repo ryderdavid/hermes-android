@@ -1,0 +1,270 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import 'trusted_host_messages.dart';
+
+/// The native side of one trusted host view. Injectable, so widget tests
+/// run without a platform view.
+abstract class TrustedHostBackend {
+  /// The widget that shows the page. Removing it from the tree releases the
+  /// native view.
+  Widget buildView(BuildContext context);
+
+  /// Loads the bundled page. `false` when the device cannot host it (no
+  /// origin-scoped messaging) or the arguments were refused.
+  Future<bool> load({
+    required String assetPath,
+    required String channelId,
+    required List<String> allowedTypes,
+    required Map<String, String> query,
+  });
+
+  /// Posts [json] to the page. `false` when the page is not listening yet.
+  Future<bool> send(String json);
+
+  /// Message texts from the page that passed the native gate.
+  Stream<String> get rawMessages;
+
+  /// One event per message the native gate dropped.
+  Stream<void> get nativeDrops;
+
+  /// The page's process ended; the view shows nothing more.
+  Stream<void> get gone;
+
+  Future<void> dispose();
+}
+
+/// Owns one trusted host page: which bundled page it is, its channel id, and
+/// the validated messages in both directions.
+///
+/// Create one per open workspace and keep it above anything that rebuilds on
+/// a layout change. [dispose] tears the native view down.
+class TrustedHostController {
+  TrustedHostController({TrustedHostBackend? backend, String? channelId})
+    : backend = backend ?? PlatformTrustedHostBackend(),
+      channelId = channelId ?? newChannelId() {
+    _validator = TrustedHostMessageValidator(channelId: this.channelId);
+    _rawSub = this.backend.rawMessages.listen(_onRaw);
+    _dropSub = this.backend.nativeDrops.listen(
+      (_) => _validator.noteNativeDrop(),
+    );
+    _goneSub = this.backend.gone.listen((_) {
+      _failed = true;
+      _notify();
+    });
+  }
+
+  final TrustedHostBackend backend;
+
+  // Not disposed with the controller: a view may still be listening when
+  // the controller goes, and has to learn that it went.
+  final ValueNotifier<int> _changes = ValueNotifier<int>(0);
+
+  /// Notifies when [failed] or [isDisposed] changes.
+  Listenable get changes => _changes;
+
+  void _notify() => _changes.value++;
+
+  /// This document's channel: 256 random bits, base64url. A message without
+  /// it is dropped on both sides.
+  final String channelId;
+
+  late final TrustedHostMessageValidator _validator;
+  late final StreamSubscription<String> _rawSub;
+  late final StreamSubscription<void> _dropSub;
+  late final StreamSubscription<void> _goneSub;
+  final StreamController<TrustedHostMessage> _messages =
+      StreamController<TrustedHostMessage>.broadcast();
+  bool _disposed = false;
+  bool _failed = false;
+  bool _loadStarted = false;
+
+  /// Validated messages from the page. Dropped ones never appear.
+  Stream<TrustedHostMessage> get messages => _messages.stream;
+
+  /// Dropped inbound messages by reason (debugging and tests).
+  Map<TrustedHostDropReason, int> get droppedMessages =>
+      Map.unmodifiable(_validator.dropped);
+
+  bool get isDisposed => _disposed;
+
+  /// The page could not be loaded, or its process ended.
+  bool get failed => _failed;
+
+  static String newChannelId() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    return base64UrlEncode(bytes).replaceAll('=', '');
+  }
+
+  /// Loads the bundled page at [assetPath] (a Flutter asset key such as
+  /// `assets/canvas/index.html`). [channelId] must be this controller's; it
+  /// is a parameter so a call site states which channel it is opening.
+  /// [queryParameters] are added to the page URL; `channel` is always set by
+  /// the host.
+  Future<bool> load(
+    String assetPath, {
+    required String channelId,
+    Map<String, String> queryParameters = const {},
+  }) async {
+    if (_disposed || _loadStarted || channelId != this.channelId) return false;
+    _loadStarted = true;
+    var ok = false;
+    try {
+      ok = await backend.load(
+        assetPath: assetPath,
+        channelId: channelId,
+        allowedTypes: TrustedHostMessageValidator.pageTypes,
+        query: Map.of(queryParameters)..remove('channel'),
+      );
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok && !_disposed) {
+      _failed = true;
+      _notify();
+    }
+    return ok;
+  }
+
+  /// Sends [message] to the page with `v` and `channel` set. `false` when it
+  /// was not sent: no `type`, over the size limit, the page has not said
+  /// `ready` yet, or the view is gone.
+  Future<bool> send(Map<String, dynamic> message) async {
+    if (_disposed || _failed) return false;
+    if (message['type'] is! String) return false;
+    final String json;
+    try {
+      json = jsonEncode({
+        ...message,
+        'v': trustedHostProtocolVersion,
+        'channel': channelId,
+      });
+    } catch (_) {
+      return false;
+    }
+    if (!TrustedHostMessageValidator.withinLimit(json)) return false;
+    try {
+      return await backend.send(json);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _onRaw(String raw) {
+    if (_disposed) return;
+    final message = _validator.validate(raw);
+    if (message != null) _messages.add(message);
+  }
+
+  /// Releases the native view and closes [messages]. The widget showing this
+  /// controller stops building the view.
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _notify();
+    unawaited(_rawSub.cancel());
+    unawaited(_dropSub.cancel());
+    unawaited(_goneSub.cancel());
+    unawaited(_messages.close());
+    unawaited(backend.dispose().catchError((_) {}));
+  }
+}
+
+/// The Android platform view `hermes/trusted_host_view`
+/// (`android/.../trustedhost/TrustedHostWebView.kt`).
+class PlatformTrustedHostBackend implements TrustedHostBackend {
+  static const String viewType = 'hermes/trusted_host_view';
+
+  final Completer<MethodChannel> _channel = Completer<MethodChannel>();
+  final StreamController<String> _raw = StreamController<String>.broadcast();
+  final StreamController<void> _drops = StreamController<void>.broadcast();
+  final StreamController<void> _gone = StreamController<void>.broadcast();
+  bool _disposed = false;
+
+  @override
+  Stream<String> get rawMessages => _raw.stream;
+
+  @override
+  Stream<void> get nativeDrops => _drops.stream;
+
+  @override
+  Stream<void> get gone => _gone.stream;
+
+  @override
+  Widget buildView(BuildContext context) {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return const SizedBox.shrink();
+    }
+    return AndroidView(
+      viewType: viewType,
+      onPlatformViewCreated: _onCreated,
+      // The page pans, pinches and drags; no ancestor scroll view may take
+      // those gestures from it.
+      gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{
+        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+      },
+    );
+  }
+
+  void _onCreated(int id) {
+    if (_channel.isCompleted || _disposed) return;
+    final channel = MethodChannel('$viewType/$id');
+    channel.setMethodCallHandler((call) async {
+      if (_disposed) return;
+      switch (call.method) {
+        case 'message':
+          final text = call.arguments;
+          if (text is String) _raw.add(text);
+        case 'dropped':
+          _drops.add(null);
+        case 'gone':
+          _gone.add(null);
+      }
+    });
+    _channel.complete(channel);
+  }
+
+  @override
+  Future<bool> load({
+    required String assetPath,
+    required String channelId,
+    required List<String> allowedTypes,
+    required Map<String, String> query,
+  }) async {
+    final channel = await _channel.future;
+    if (_disposed) return false;
+    return await channel.invokeMethod<bool>('load', {
+          'assetPath': assetPath,
+          'channelId': channelId,
+          'allowedTypes': allowedTypes,
+          'query': query,
+        }) ??
+        false;
+  }
+
+  @override
+  Future<bool> send(String json) async {
+    if (!_channel.isCompleted || _disposed) return false;
+    final channel = await _channel.future;
+    return await channel.invokeMethod<bool>('send', {'json': json}) ?? false;
+  }
+
+  @override
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    if (_channel.isCompleted) {
+      (await _channel.future).setMethodCallHandler(null);
+    }
+    await _raw.close();
+    await _drops.close();
+    await _gone.close();
+  }
+}
