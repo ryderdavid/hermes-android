@@ -37,7 +37,12 @@ android {
        versionCode = flutter.versionCode
        versionName = flutter.versionName
        manifestPlaceholders["appLabel"] = "Hermes"
+       testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
    }
+
+   // The hostile page for the trusted-host WebView test. It is packaged
+   // only into the instrumentation test APK, never into the app.
+   sourceSets.getByName("androidTest").assets.srcDir("../../assets/trusted_host_test")
 
    signingConfigs {
        create("release") {
@@ -105,4 +110,9 @@ dependencies {
    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
    // Material You fork: themed launch splash on every API level.
    implementation("androidx.core:core-splashscreen:1.0.1")
+   // Origin-scoped WebView messaging for the trusted host view. The same
+   // version webview_flutter_android already brings in.
+   implementation("androidx.webkit:webkit:1.15.0")
+   androidTestImplementation("androidx.test:runner:1.7.0")
+   androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }

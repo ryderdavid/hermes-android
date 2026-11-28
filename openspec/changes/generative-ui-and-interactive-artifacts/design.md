@@ -394,6 +394,73 @@ custom Kotlin on the native WebView that `webview_flutter_android`
 exposes, and `flutter_inappwebview`. The spike's pass criteria are the
 bullets above, tested with a hostile page.
 
+#### Spike result (task 6.1)
+
+**Chosen: custom Kotlin, a platform view that owns its own
+`android.webkit.WebView`** (`android/.../trustedhost/TrustedHostWebView.kt`,
+about 450 lines, no Flutter dependency in the security code; Dart side
+`lib/core/trusted_host/`, widget `TrustedHostView`).
+
+| Option | Version, licence | Result |
+|---|---|---|
+| Custom Kotlin + `androidx.webkit:webkit` | 1.15.0, Apache-2.0 | Builds. Adds no bytes: `webview_flutter_android` 4.14.1 already ships this exact artifact. |
+| `flutter_inappwebview` | 6.1.5 (`flutter_inappwebview_android` 1.1.3), Apache-2.0 | **Does not build** with this project's AGP 9.0.1 / Gradle 9.1.0: its `build.gradle` line 44 calls `getDefaultProguardFile('proguard-android.txt')`, which AGP 9 refuses. Not evaluated further. |
+
+Test-only additions (instrumentation APK, not the app):
+`androidx.test:runner` 1.7.0 and `androidx.test.ext:junit` 1.3.0, both
+Apache-2.0.
+
+The page is served from `https://appassets.androidplatform.net/<asset key>`
+by the view's own `shouldInterceptRequest` (not `WebViewAssetLoader`: the
+allow-list is one directory and one regular expression, which is easier to
+audit). The hostile page is `assets/trusted_host_test/`; it is packaged
+only into the instrumentation test APK through the `androidTest` asset
+source set, is not listed in `pubspec.yaml`, and is in no app build.
+
+What each layer holds, measured on the emulator (Android 16, WebView
+156.0.8078.47) by `TrustedHostWebViewTest`, with a TCP and a UDP listener
+counting what actually arrives:
+
+- Request interception refuses every request outside the page's own
+  bundled directory with an empty 403. `setBlockNetworkLoads(true)` works
+  together with interception.
+- **WebSocket is not seen by interception or by `setBlockNetworkLoads`.**
+  Without a CSP the `ws://` handshake reached the listener. The view
+  therefore sends the CSP itself as a response header on every file
+  (`connect-src 'none'`, `worker-src 'none'`, `frame-src 'none'` and the
+  rest), so it does not depend on the page's `<meta>`.
+- A POST form navigation is not offered to `shouldOverrideUrlLoading`;
+  `form-action 'none'` in that header stops it.
+- `localStorage` is off. Cookies, `sessionStorage` and IndexedDB for the
+  asset origin cannot be turned off per WebView; the view deletes the
+  origin's cookies and storage before a load and on teardown, and the test
+  checks that a second view finds nothing.
+- `window.android.webview` is WebView's own namespace (Media Integrity).
+  It is set to disabled; a call is rejected.
+
+**Not blocked.** Two channels stay open to a page whose own script has
+been taken over. `flutter_inappwebview` would not differ: it is the same
+engine.
+
+1. **WebRTC from a new `about:blank` frame** sends UDP (STUN requests
+   reached the listener; a data channel would follow). CSP `webrtc 'block'`
+   is not recognised by this WebView, and no setting or callback covers
+   WebRTC. A fixed document-start script removes the WebRTC constructors
+   from the page's own window and from `srcdoc` frames, but an empty frame
+   is a new realm the script does not reach.
+2. **`<link rel="preconnect">`** opens a bare TCP connection (and a DNS
+   lookup) to a host the page names. No request, no payload. It needs only
+   injected markup, not script.
+
+What limits them: the header CSP allows only bundled script (`script-src
+'self'`, no inline, no eval), so (1) needs a flaw in the bundled page's own
+code. For (2) the page must never insert document-supplied HTML. The test
+`knownOpenChannels` records both and fails when either closes.
+
+A candidate fix, not tried: host the WebView in a separate process that is
+denied `INTERNET` and embed it with `SurfaceControlViewHost` (API 30+).
+That is a larger design and needs its own decision.
+
 ### D16. MCP Apps host (moved to change `mcp-apps-host`)
 
 Kept here as the recorded approach. It is not built under this change.

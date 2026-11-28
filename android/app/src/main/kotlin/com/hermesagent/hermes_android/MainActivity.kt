@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -35,6 +36,12 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // The WebView for Hermes-authored bundled pages (canvas). See
+        // trustedhost/TrustedHostWebView.kt for what it refuses.
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            TrustedHostViewFactory.VIEW_TYPE,
+            TrustedHostViewFactory(flutterEngine.dartExecutor.binaryMessenger),
+        )
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shareChannelName).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
