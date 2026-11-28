@@ -296,41 +296,59 @@ Future<bool> confirmCanvasOpenRef(
 /// Asks for the title of a new canvas. Returns it trimmed, or `null` when
 /// the owner cancelled.
 Future<String?> askCanvasTitle(BuildContext context) async {
-  final controller = TextEditingController();
-  try {
-    final title = await showDialog<String>(
-      context: context,
-      builder: (context) {
-        final l10n = context.l10n;
-        return AlertDialog(
-          key: const Key('canvas-new-dialog'),
-          title: Text(l10n.canvas_new),
-          content: TextField(
-            key: const Key('canvas-new-title'),
-            controller: controller,
-            autofocus: true,
-            maxLength: 200,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l10n.canvas_new_title_label),
-            onSubmitted: (value) => Navigator.of(context).pop(value),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.canvas_open_ref_cancel),
-            ),
-            FilledButton(
-              key: const Key('canvas-new-create'),
-              onPressed: () => Navigator.of(context).pop(controller.text),
-              child: Text(l10n.canvas_new_create),
-            ),
-          ],
-        );
-      },
+  final title = await showDialog<String>(
+    context: context,
+    builder: (_) => const _CanvasTitleDialog(),
+  );
+  final trimmed = title?.trim() ?? '';
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+/// The title dialog. It owns its text controller: the field is still on
+/// screen while the dialog's route animates out, after the dialog's future
+/// has completed, so the controller cannot be disposed by the caller.
+class _CanvasTitleDialog extends StatefulWidget {
+  const _CanvasTitleDialog();
+
+  @override
+  State<_CanvasTitleDialog> createState() => _CanvasTitleDialogState();
+}
+
+class _CanvasTitleDialogState extends State<_CanvasTitleDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      key: const Key('canvas-new-dialog'),
+      title: Text(l10n.canvas_new),
+      content: TextField(
+        key: const Key('canvas-new-title'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: 200,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(labelText: l10n.canvas_new_title_label),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.canvas_open_ref_cancel),
+        ),
+        FilledButton(
+          key: const Key('canvas-new-create'),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(l10n.canvas_new_create),
+        ),
+      ],
     );
-    final trimmed = title?.trim() ?? '';
-    return trimmed.isEmpty ? null : trimmed;
-  } finally {
-    controller.dispose();
   }
 }
