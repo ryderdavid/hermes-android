@@ -600,6 +600,130 @@ void main() {
       expect(reply.expected, isTrue);
     });
 
+    // The contract's table (section 5, "The follow-up turn on the wire").
+    test('idle session: the turn may start before the result is back', () {
+      reply
+        ..sending()
+        // Another turn's tail, then the follow-up's own start and text.
+        ..apply('message.delta', {'text': 'stray', 'turn_id': 't-0'}, messages)
+        ..apply('message.start', {
+          'turn_id': 't-9',
+          'origin': {
+            'kind': 'surface_action',
+            'surface_id': 's_9f2c41a07b3e',
+            'request_id': 'req-1',
+            'action': 'pick',
+          },
+        }, messages)
+        ..apply('message.delta', {'text': 'Tea ', 'turn_id': 't-9'}, messages);
+      expect(messages, isEmpty);
+      reply.expect(turnId: 't-9', marked: true, requestId: 'req-1');
+      expect(reply.streaming, isTrue);
+      reply.apply('message.delta', {
+        'text': 'it is.',
+        'turn_id': 't-9',
+      }, messages);
+      expect(shown(), ['Tea it is.']);
+      expect(
+        reply.apply('message.complete', {'text': 'Tea it is.'}, messages),
+        SurfaceFollowUpChange.finished,
+      );
+      expect(shown(), ['Tea it is.']);
+    });
+
+    test('a start seen while sending that is not the named turn is not '
+        'taken', () {
+      reply
+        ..sending()
+        ..apply('message.start', {'turn_id': 't-1'}, messages)
+        ..apply('message.delta', {'text': 'report', 'turn_id': 't-1'}, messages)
+        ..expect(turnId: 't-9', marked: true, requestId: 'req-1');
+      expect(reply.streaming, isFalse);
+      reply.apply('message.delta', {
+        'text': 'more',
+        'turn_id': 't-1',
+      }, messages);
+      expect(messages, isEmpty);
+    });
+
+    test('a refused action forgets what was seen while sending', () {
+      reply
+        ..sending()
+        ..apply('message.start', {}, messages)
+        ..notSent();
+      expect(
+        reply.apply('message.delta', {'text': 'x'}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      expect(messages, isEmpty);
+    });
+
+    test('queued: nothing is taken until the named turn starts', () {
+      reply.expect(turnId: 't-9', marked: true, requestId: 'req-1');
+      // The running turn (a thread report) goes on and ends; no hint given.
+      reply
+        ..apply('message.delta', {'text': 'report', 'turn_id': 't-1'}, messages)
+        ..apply('message.complete', {'text': 'report'}, messages)
+        // Another unmarked turn starts inside the window.
+        ..apply('message.start', {'turn_id': 't-2'}, messages)
+        ..apply('message.delta', {'text': 'typed', 'turn_id': 't-2'}, messages)
+        ..apply('message.complete', {'text': 'typed'}, messages);
+      expect(messages, isEmpty);
+      reply
+        ..apply('message.start', {'turn_id': 't-9'}, messages)
+        ..apply('message.delta', {'text': 'Tea.', 'turn_id': 't-9'}, messages);
+      expect(shown(), ['Tea.']);
+    });
+
+    test('folded into a running turn: that turn\'s remaining text is the '
+        'answer', () {
+      // The result names the turn that was already running.
+      reply.expect(turnId: 't-run', marked: true, requestId: 'req-1');
+      reply.apply('message.delta', {
+        'text': '…and tea it is.',
+        'turn_id': 't-run',
+      }, messages);
+      expect(shown(), ['…and tea it is.']);
+      expect(
+        reply.apply('message.complete', {
+          'text': 'Looking. …and tea it is.',
+          // Typed by the user: a marked gateway is not second-guessed.
+          'persisted_turn': {
+            'user_row_ids': [3],
+          },
+        }, messages),
+        SurfaceFollowUpChange.finished,
+      );
+      expect(shown(), ['Looking. …and tea it is.']);
+    });
+
+    test('turn_id null: the origin with this request id decides', () {
+      reply.expect(marked: true, requestId: 'req-1');
+      expect(reply.named, isFalse);
+      // An unmarked turn, then another device's action, are not the reply.
+      expect(
+        reply.apply('message.start', {'turn_id': 't-1'}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      reply.apply('message.complete', {'text': 'x'}, messages);
+      expect(
+        reply.apply('message.start', {
+          'turn_id': 't-2',
+          'origin': {'kind': 'surface_action', 'request_id': 'req-other'},
+        }, messages),
+        SurfaceFollowUpChange.none,
+      );
+      reply.apply('message.complete', {'text': 'y'}, messages);
+      expect(messages, isEmpty);
+      expect(
+        reply.apply('message.start', {
+          'turn_id': 't-3',
+          'origin': {'kind': 'surface_action', 'request_id': 'req-1'},
+        }, messages),
+        SurfaceFollowUpChange.changed,
+      );
+    });
+
     test('reset forgets everything', () {
       reply
         ..expect(turnId: 't-1')

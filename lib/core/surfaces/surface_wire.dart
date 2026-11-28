@@ -664,6 +664,8 @@ class SurfaceActionResult {
     required this.kind,
     required this.revision,
     this.turnId,
+    this.queued,
+    this.marksTurns = false,
   });
 
   /// `follow_up`: submitted as a hidden user turn. `answer` (later): the
@@ -673,10 +675,19 @@ class SurfaceActionResult {
   /// The surface's current revision.
   final int? revision;
 
-  /// The gateway's name for the hidden turn a follow-up runs as, when it
-  /// gives one (`turn_id`). The same id on that turn's `message.start`
-  /// lets the reply be matched exactly. `null` on a gateway that sends none.
+  /// The gateway's name for the turn that answers a follow-up (`turn_id`):
+  /// the id on that turn's `message.start` and `message.delta`. `null` when
+  /// another process runs the turn, and on a gateway that sends none.
   final String? turnId;
+
+  /// The follow-up waits behind a running turn (`queued`). `null` when the
+  /// gateway does not say.
+  final bool? queued;
+
+  /// The result had `turn_id` or `queued`: this gateway marks follow-up
+  /// turns, so a turn without the id or a surface-action `origin` is not
+  /// the reply.
+  final bool marksTurns;
 
   bool get isFollowUp => kind == 'follow_up';
 
@@ -691,6 +702,9 @@ class SurfaceActionResult {
           final String id when id.isNotEmpty && id.length <= 200 => id,
           _ => null,
         },
+        queued: result['queued'] is bool ? result['queued'] as bool : null,
+        marksTurns:
+            result.containsKey('turn_id') || result.containsKey('queued'),
       );
 }
 

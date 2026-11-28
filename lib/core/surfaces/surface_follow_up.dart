@@ -29,20 +29,25 @@ enum SurfaceFollowUpChange {
 /// delta. No user bubble is ever added, and the action's labelled text is
 /// never shown.
 ///
-/// Which turn is the reply:
+/// Which turn is the reply (contract section 5, "The follow-up turn on the
+/// wire"):
 ///
-/// - When the gateway names the turn (`turn_id` on the action result and on
-///   `message.start`), only that turn.
-/// - When `message.start` carries an `origin`, only a turn whose origin is a
-///   surface action.
-/// - Without either, the first turn that *starts* after the action was
-///   accepted, within [patience]. A turn already running then is never
-///   taken (its `message.start` came before), nor is the turn that follows a
-///   thread's completion or message (the coordinator's report). At
-///   `message.complete` the turn is checked again: a follow-up turn has no
-///   rendered user row (`persisted_turn.user_row_ids` is absent); a turn
-///   that has one was typed elsewhere or written by the gateway for another
-///   reason, and what was shown of it is removed.
+/// - The action result names the turn (`turn_id`), and that turn's
+///   `message.start` and `message.delta` carry the same id: only frames with
+///   that id are the reply. This also covers a `message.start` that arrived
+///   before the result did, and an action folded into a turn that was
+///   already running (its remaining text is the answer).
+/// - `message.start.origin` says a turn came from a surface action
+///   (`{"kind": "surface_action", "request_id": …}`). It decides when the
+///   result gave no id (`"turn_id": null`: another process runs the turn).
+/// - A gateway whose result has neither `turn_id` nor `queued` predates
+///   both. For it only: the first turn that *starts* after the action was
+///   sent, within [patience], is taken. A turn already running is never
+///   taken (its `message.start` came before), nor is the turn that follows
+///   a thread's completion or message (the coordinator's report). At
+///   `message.complete` such a turn is checked again: a follow-up turn has
+///   no rendered user row (`persisted_turn.user_row_ids` is absent); a turn
+///   that has one is not the reply, and what was shown of it is removed.
 class SurfaceFollowUpReply {
   SurfaceFollowUpReply({DateTime Function()? now}) : _now = now ?? DateTime.now;
 
@@ -68,8 +73,26 @@ class SurfaceFollowUpReply {
 
   DateTime? _expectedAt;
   String? _turnId;
+  String? _requestId;
+
+  /// The gateway marks turns (the result had `turn_id` or `queued`): a turn
+  /// with neither a matching id nor a surface-action origin is not the
+  /// reply, whenever it starts.
+  bool _marked = false;
   Map<String, dynamic>? _marker;
   Map<String, dynamic>? _reply;
+
+  /// An action call is in flight. The turn it starts can announce itself
+  /// before the call's result arrives.
+  bool _sending = false;
+
+  /// The `message.start` seen while the call was in flight, and the text
+  /// that followed it.
+  Map<String, dynamic>? _earlyStart;
+  final StringBuffer _earlyText = StringBuffer();
+
+  /// A turn was taken before any event could put it in the transcript.
+  bool _adopted = false;
 
   /// Inside a turn that is not the reply, until its terminal event.
   bool _foreign = false;
@@ -83,7 +106,10 @@ class SurfaceFollowUpReply {
     final since = _expectedAt;
     if (since == null) return false;
     final limit = _turnId == null ? patience : namedPatience;
-    if (_reply == null && !_foreign && _now().difference(since) > limit) {
+    if (_reply == null &&
+        !_adopted &&
+        !_foreign &&
+        _now().difference(since) > limit) {
       reset();
       return false;
     }
@@ -94,15 +120,45 @@ class SurfaceFollowUpReply {
   bool get named => _expectedAt != null && _turnId != null;
 
   /// The reply has begun and is being shown.
-  bool get streaming => _reply != null;
+  bool get streaming => _reply != null || _adopted;
+
+  /// An action is being sent. Until [expect] or [notSent], the start of a
+  /// turn is remembered: it may be the reply's, ahead of the call's result.
+  void sending() {
+    if (_expectedAt != null) return;
+    _sending = true;
+    _earlyStart = null;
+    _earlyText.clear();
+  }
+
+  /// The action was refused, or no answer came: nothing is expected.
+  void notSent() {
+    _sending = false;
+    _earlyStart = null;
+    _earlyText.clear();
+  }
 
   /// An action was accepted as a follow-up turn. [turnId] is the gateway's
-  /// name for that turn, when it gave one.
-  void expect({String? turnId}) {
+  /// name for that turn, when it gave one; [marked] says the gateway marks
+  /// turns at all (its result had `turn_id` or `queued`); [requestId] is
+  /// the action's, which a surface-action `origin` repeats.
+  void expect({String? turnId, bool marked = false, String? requestId}) {
+    final early = _sending ? _earlyStart : null;
+    final earlyText = _earlyText.toString();
     reset();
     _expectedAt = _now();
     _turnId = turnId == null || turnId.isEmpty ? null : turnId;
+    _marked = marked || _turnId != null;
+    _requestId = requestId;
+    // The turn announced itself while the call was still in flight.
+    if (early != null && _claims(early)) {
+      _adopted = true;
+      _earlyText.write(earlyText);
+    }
   }
+
+  /// Whether [turnId] (the `turn_id` of an event) is the reply's turn.
+  bool isTurn(Object? turnId) => _turnId != null && _text(turnId) == _turnId;
 
   /// Forgets a reply that will not be shown here: the chat was closed over,
   /// its session was bound again, the action went into the chat's own turn,
@@ -110,37 +166,47 @@ class SurfaceFollowUpReply {
   void reset() {
     _expectedAt = null;
     _turnId = null;
+    _requestId = null;
+    _marked = false;
     _marker = null;
     _reply = null;
     _foreign = false;
     _skipNext = false;
+    _sending = false;
+    _earlyStart = null;
+    _earlyText.clear();
+    _adopted = false;
   }
 
   /// A thread of this chat completed or sent a message: the gateway starts a
   /// coordinator turn for it, which is not the reply.
   void noteThreadReport() {
-    if (_expectedAt != null && _reply == null && !_foreign) _skipNext = true;
+    if (_expectedAt != null && _reply == null && !_foreign && !_adopted) {
+      _skipNext = true;
+    }
   }
 
   static String? _text(Object? value) =>
       value is String && value.trim().isNotEmpty ? value.trim() : null;
 
-  /// The `origin` of a turn as `message.start` gives it: a string, or an
-  /// object with a `kind`. `null` when the gateway sends none.
-  static String? _originOf(Map<String, dynamic> data) {
+  /// The `origin` of a turn as `message.start` gives it: an object with a
+  /// `kind` (a bare string is read as the kind). `null` when there is none.
+  static ({String kind, String? requestId})? _originOf(
+    Map<String, dynamic> data,
+  ) {
     final origin = data['origin'];
     if (origin is Map) {
-      return _text(origin['kind']) ?? _text(origin['type']) ?? 'unknown';
+      return (
+        kind: _text(origin['kind']) ?? 'unknown',
+        requestId: _text(origin['request_id']),
+      );
     }
-    return _text(origin);
+    final kind = _text(origin);
+    return kind == null ? null : (kind: kind, requestId: null);
   }
 
-  /// Whether an origin names a surface action.
-  static bool isSurfaceActionOrigin(String origin) =>
-      origin == 'surface_action' ||
-      origin == 'ui.surface.action' ||
-      origin == 'surface.action' ||
-      origin == 'ui_surface_action';
+  /// The `origin.kind` of a turn a surface action started.
+  static const surfaceActionOrigin = 'surface_action';
 
   /// Whether the turn `message.start` announces is the reply.
   bool _claims(Map<String, dynamic> data) {
@@ -148,7 +214,17 @@ class SurfaceFollowUpReply {
     final origin = _originOf(data);
     final expectedTurn = _turnId;
     if (expectedTurn != null && turnId != null) return turnId == expectedTurn;
-    if (origin != null) return isSurfaceActionOrigin(origin);
+    if (origin != null) {
+      if (origin.kind != surfaceActionOrigin) return false;
+      final mine = _requestId;
+      // Another action's turn (another device's tap) is not this reply.
+      if (mine != null && origin.requestId != null) {
+        return origin.requestId == mine;
+      }
+      return true;
+    }
+    // A gateway that marks turns left this one unmarked: not the reply.
+    if (_marked) return false;
     if (_skipNext) {
       _skipNext = false;
       return false;
@@ -157,11 +233,9 @@ class SurfaceFollowUpReply {
   }
 
   /// Whether a completed turn was not a hidden follow-up turn after all.
+  /// Only asked of a gateway that does not mark turns.
   bool _disproved(Map<String, dynamic> data) {
-    final turnId = _text(data['turn_id']);
-    if (_turnId != null && turnId != null && turnId != _turnId) return true;
-    final origin = _originOf(data);
-    if (origin != null && !isSurfaceActionOrigin(origin)) return true;
+    if (_marked) return false;
     final receipt = data['persisted_turn'];
     if (receipt is! Map) return false;
     // A hidden row is not a rendered user row: a follow-up turn lists none.
@@ -181,9 +255,12 @@ class SurfaceFollowUpReply {
       'display_kind': SurfaceDisplayKind.hidden,
       '_surface_follow_up': true,
     };
+    final early = _earlyText.toString();
+    _earlyText.clear();
+    _adopted = false;
     final reply = <String, dynamic>{
       'role': 'assistant',
-      'content': held?['content'] ?? '',
+      'content': held?['content'] ?? early,
       '_gateway_pending_response': true,
       '_surface_follow_up': true,
     };
@@ -200,13 +277,29 @@ class SurfaceFollowUpReply {
     Map<String, dynamic> data,
     List<Map<String, dynamic>> messages,
   ) {
-    if (!eventTypes.contains(type) || !expected) {
+    if (!eventTypes.contains(type)) return SurfaceFollowUpChange.none;
+    if (_sending && _expectedAt == null) {
+      // The action's result has not arrived. Remember a turn that starts.
+      switch (type) {
+        case 'message.start':
+          _earlyStart = Map<String, dynamic>.of(data);
+          _earlyText.clear();
+        case 'message.delta':
+          if (_earlyStart != null && _earlyText.length < 65536) {
+            _earlyText.write(data['text']?.toString() ?? '');
+          }
+        default:
+          _earlyStart = null;
+          _earlyText.clear();
+      }
       return SurfaceFollowUpChange.none;
     }
+    if (!expected) return SurfaceFollowUpChange.none;
     switch (type) {
       case 'message.start':
         if (_reply != null) return SurfaceFollowUpChange.none;
         if (!_claims(data)) {
+          _adopted = false;
           _foreign = true;
           return SurfaceFollowUpChange.none;
         }
@@ -215,28 +308,36 @@ class SurfaceFollowUpReply {
         return SurfaceFollowUpChange.changed;
       case 'message.delta':
         // Text of a turn whose start was not seen (it was already running
-        // when the action was accepted) or was not taken is not the reply.
-        if (_reply == null) return SurfaceFollowUpChange.none;
+        // when the action was sent) or was not taken is not the reply,
+        // unless the gateway named the reply's turn and this is it: the
+        // action was folded into that running turn, which answers it.
+        if (_reply == null && !_adopted && !isTurn(data['turn_id'])) {
+          return SurfaceFollowUpChange.none;
+        }
         final token = data['text']?.toString() ?? '';
-        if (token.isEmpty) return SurfaceFollowUpChange.none;
+        if (token.isEmpty && _reply != null) return SurfaceFollowUpChange.none;
+        _foreign = false;
         final reply = _ensureReply(messages);
         reply['content'] = '${reply['content'] ?? ''}$token';
         return SurfaceFollowUpChange.changed;
       case 'message.complete':
-        if (_reply == null) return _otherTurnEnded();
-        if (_disproved(data)) {
+        if (_reply == null && !_adopted) return _otherTurnEnded();
+        if (_reply != null && _disproved(data)) {
           _discard(messages);
           return SurfaceFollowUpChange.refresh;
         }
         final text =
             data['rendered']?.toString() ?? data['text']?.toString() ?? '';
-        if (text.isNotEmpty) _ensureReply(messages)['content'] = text;
+        if (text.isNotEmpty || _adopted) {
+          final reply = _ensureReply(messages);
+          if (text.isNotEmpty) reply['content'] = text;
+        }
         _finish(messages);
         return SurfaceFollowUpChange.finished;
       default:
         // The end of a turn with no reply begun is another turn's (the one
         // the action was queued behind): keep waiting.
-        if (_reply == null) return _otherTurnEnded();
+        if (_reply == null && !_adopted) return _otherTurnEnded();
         _finish(messages);
         return SurfaceFollowUpChange.finished;
     }

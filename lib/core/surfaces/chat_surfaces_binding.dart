@@ -501,6 +501,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
       ..chosen = null
       ..outcome = null;
     _notify();
+    // The turn an accepted action starts can announce itself before the
+    // call's result is back.
+    _followUp.sending();
     try {
       final result = await gateway.sendAction(
         surfaceId: surfaceId,
@@ -514,8 +517,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
       state.chosen = surfaceActionLabel(surface, action, context);
       if (result.isFollowUp) {
         // The reply comes in a turn this chat did not submit.
-        _followUp.expect(turnId: result.turnId);
+        _followUp.expect(
+          turnId: result.turnId,
+          marked: result.marksTurns,
+          requestId: requestId,
+        );
         state._awaitingSince = DateTime.now();
+      } else {
+        _followUp.notSent();
       }
       _settle(state, SurfaceActionOutcome.sent);
       final current = result.revision;
@@ -523,6 +532,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
         unawaited(store.repair(surfaceId));
       }
     } on JsonRpcError catch (error) {
+      _followUp.notSent();
       if (error.code == null) {
         // No answer from the gateway: a retry must be the same request.
         state._unanswered = (fingerprint, requestId);
@@ -555,6 +565,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
           _settle(state, SurfaceActionOutcome.failed);
       }
     } catch (_) {
+      _followUp.notSent();
       state._unanswered = (fingerprint, requestId);
       _settle(state, SurfaceActionOutcome.failed);
     }
@@ -586,11 +597,18 @@ class ChatSurfacesBinding extends ChangeNotifier {
     }
     final terminal = type != 'message.start' && type != 'message.delta';
     if (ownTurn) {
-      // An action taken while the chat's own turn runs is steered into that
-      // turn or queued behind it, and the gateway does not say which. The
-      // own turn's end therefore settles it: nothing is waited for after it
-      // unless the gateway named the reply's turn. A queued reply that then
-      // runs is read from the stored history when it ends (see below).
+      // The gateway said which turn answers, and it is this chat's own
+      // running turn: the action was steered into it. Nothing else comes.
+      if (_followUp.isTurn(data['turn_id'])) {
+        _forgetFollowUp();
+        _replySettled();
+        return SurfaceFollowUpChange.none;
+      }
+      // Otherwise an action taken while the chat's own turn runs was
+      // steered into it or queued behind it. A gateway that names the
+      // reply's turn is still waited for after the own turn ends; for one
+      // that does not, the own turn's end settles it, and a queued reply
+      // that then runs is read from the stored history when it ends.
       if (terminal) {
         if (_followUp.streaming) {
           // The reply was overtaken by a turn of the chat's own.

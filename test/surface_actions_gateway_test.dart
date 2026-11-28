@@ -415,6 +415,56 @@ void main() {
       );
     });
 
+    test('the gateway says the chat\'s own running turn answers: the state '
+        'is reset at once', () async {
+      final (chat, messages) = await picked(
+        result: {
+          'kind': 'follow_up',
+          'revision': 3,
+          'turn_id': 't-own',
+          'queued': false,
+        },
+      );
+      send(chat, messages, 'message.delta', {
+        'text': 'own',
+        'turn_id': 't-own',
+      }, true);
+      expect(chat.binding.followUpExpected, isFalse);
+      expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+      expect(messages, isEmpty);
+    });
+
+    test('queued behind the chat\'s own turn: the named reply is still '
+        'taken after that turn ends', () async {
+      final (chat, messages) = await picked(
+        result: {
+          'kind': 'follow_up',
+          'revision': 3,
+          'turn_id': 't-q',
+          'queued': true,
+        },
+      );
+      send(chat, messages, 'message.delta', {
+        'text': 'own',
+        'turn_id': 't-own',
+      }, true);
+      send(chat, messages, 'message.complete', {'text': 'own'}, true);
+      expect(chat.binding.followUpExpected, isTrue);
+      // An unmarked turn in between is left alone.
+      send(chat, messages, 'message.start', {'turn_id': 't-x'});
+      send(chat, messages, 'message.complete', {'text': 'x'});
+      expect(messages, isEmpty);
+      send(chat, messages, 'message.start', {
+        'turn_id': 't-q',
+        'origin': {'kind': 'surface_action', 'request_id': 'r'},
+      });
+      send(chat, messages, 'message.delta', {
+        'text': 'B it is.',
+        'turn_id': 't-q',
+      });
+      expect(messages.last['content'], 'B it is.');
+    });
+
     test('an error and a new session binding reset the state', () async {
       var (chat, messages) = await picked();
       send(chat, messages, 'error', {'message': 'boom'});
