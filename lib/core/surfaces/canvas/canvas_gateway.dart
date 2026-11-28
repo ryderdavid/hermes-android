@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../services/desktop_gateway_client.dart';
+import '../surface_wire.dart';
 import 'canvas_wire.dart';
 
 /// The gateway calls a canvas makes for one chat.
@@ -39,8 +40,26 @@ abstract class CanvasGateway {
   Future<CanvasImageResult> putImage(String surfaceId, Uint8List bytes);
 }
 
+/// What a newer gateway also serves for canvases. Optional, so a
+/// [CanvasGateway] that predates it still works: the binding asks with `is`.
+abstract interface class CanvasGatewayExtras {
+  /// The gateway advertised `ui.canvas.create`.
+  bool get canCreateCanvas;
+
+  /// The gateway advertised `ui.canvas.selection`: `prompt.submit` takes a
+  /// `surface_context`.
+  bool get takesSelection;
+
+  /// `ui.canvas.create`: an empty canvas titled [title]. The same
+  /// [requestId] returns the same canvas.
+  Future<SurfaceEnvelope> createCanvas({
+    required String title,
+    required String requestId,
+  });
+}
+
 /// [CanvasGateway] over a chat's [DesktopGatewayClient].
-class DesktopCanvasGateway implements CanvasGateway {
+class DesktopCanvasGateway implements CanvasGateway, CanvasGatewayExtras {
   DesktopCanvasGateway(this._client, {required this.sessionId});
 
   final DesktopGatewayClient _client;
@@ -53,6 +72,22 @@ class DesktopCanvasGateway implements CanvasGateway {
 
   @override
   Listenable get supportChanges => _client.capabilities;
+
+  @override
+  bool get canCreateCanvas => _client.capabilities.uiCanvasCreate;
+
+  @override
+  bool get takesSelection => _client.capabilities.uiCanvasSelection;
+
+  @override
+  Future<SurfaceEnvelope> createCanvas({
+    required String title,
+    required String requestId,
+  }) => _client.createCanvas(
+    sessionId: sessionId,
+    title: title,
+    requestId: requestId,
+  );
 
   @override
   Future<int> apply({

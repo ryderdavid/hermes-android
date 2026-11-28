@@ -941,5 +941,19 @@
   "surface_inspector_copy": "Copiar JSON",
   "surface_inspector_copied": "JSON copiado",
   "surface_list_more": "Mostrar {count} más",
-  "surface_form_closed": "Este formulario se cerró sin respuesta."
+  "surface_form_closed": "Este formulario se cerró sin respuesta.",
+  "canvas_note_ref_stale": "Hermes no pudo leer a qué apunta esta tarjeta, así que no hay nada que abrir.",
+  "canvas_note_action_sent": "Enviado a Hermes. La respuesta está en el chat.",
+  "canvas_note_action_failed": "No se pudo enviar. Inténtalo de nuevo.",
+  "canvas_stopped": "El lienzo se detuvo. No se ha perdido nada: recárgalo para seguir.",
+  "canvas_reload": "Recargar lienzo",
+  "canvas_ask_selection": "Preguntar sobre la selección",
+  "canvas_open_ref_title": "¿Abrir esto?",
+  "canvas_open_ref_untitled": "Hermes no leyó ningún título.",
+  "canvas_open_ref_open": "Abrir",
+  "canvas_open_ref_cancel": "Cancelar",
+  "canvas_new": "Nuevo lienzo",
+  "canvas_new_title_label": "Título del lienzo",
+  "canvas_new_create": "Crear",
+  "canvas_new_failed": "No se pudo crear el lienzo."
 }

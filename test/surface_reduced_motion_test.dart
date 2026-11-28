@@ -153,4 +153,87 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });
+
+  // Task 11.7 leftover: the controls inside a surface.
+  group('controls under reduced motion', () {
+    SurfaceEnvelope controls() => a2uiEnvelope(
+      a2uiMessages(
+        [
+          a2uiCard('root', 'col'),
+          a2uiColumn('col', ['slider', 'check', 'go']),
+          {
+            'id': 'slider',
+            'component': 'Slider',
+            'label': 'Rate',
+            'min': 0,
+            'max': 10,
+            'value': a2uiPath('/rate'),
+          },
+          {
+            'id': 'check',
+            'component': 'CheckBox',
+            'label': 'Quiet',
+            'value': a2uiPath('/quiet'),
+          },
+          a2uiButton('go', 'go_label', {
+            'event': {'name': 'go', 'context': <String, dynamic>{}},
+          }),
+          a2uiText('go_label', 'Go'),
+        ],
+        data: {'rate': 4, 'quiet': false},
+      ),
+      actions: const ['go'],
+    );
+
+    testWidgets('the surface\'s theme switches off what a theme can', (
+      tester,
+    ) async {
+      await _pump(tester, controls(), reduced: true);
+      final slider = tester.element(find.byType(Slider));
+      final theme = Theme.of(slider);
+      expect(theme.splashFactory, NoSplash.splashFactory);
+      expect(theme.sliderTheme.overlayShape, SliderComponentShape.noOverlay);
+      expect(theme.sliderTheme.showValueIndicator, ShowValueIndicator.never);
+      expect(theme.checkboxTheme.splashRadius, 0);
+      expect(theme.switchTheme.splashRadius, 0);
+      for (final style in [
+        theme.filledButtonTheme.style,
+        theme.outlinedButtonTheme.style,
+        theme.textButtonTheme.style,
+        theme.elevatedButtonTheme.style,
+        theme.iconButtonTheme.style,
+      ]) {
+        expect(style!.animationDuration, Duration.zero);
+      }
+    });
+
+    testWidgets('a continuous slider is at its new value on the next frame, '
+        'with nothing left running', (tester) async {
+      await _pump(tester, controls(), reduced: true);
+      final slider = find.byType(Slider);
+      expect(tester.widget<Slider>(slider).value, 4);
+      final box = tester.getRect(slider);
+      await tester.tapAt(Offset(box.left + box.width * 0.9, box.center.dy));
+      await tester.pump();
+      expect(tester.widget<Slider>(slider).value, greaterThan(7));
+      // No splash, no overlay: the press leaves no ink behind.
+      await tester.tap(find.text('Go'));
+      await tester.pump();
+      expect(find.byType(InkSplash), findsNothing);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('without the setting the theme is the app\'s own', (
+      tester,
+    ) async {
+      await _pump(tester, controls(), reduced: false);
+      final theme = Theme.of(tester.element(find.byType(Slider)));
+      expect(theme.splashFactory, isNot(NoSplash.splashFactory));
+      expect(
+        theme.sliderTheme.overlayShape,
+        isNot(SliderComponentShape.noOverlay),
+      );
+    });
+  });
 }

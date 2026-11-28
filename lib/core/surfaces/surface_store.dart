@@ -210,6 +210,10 @@ class SurfaceStore extends ChangeNotifier {
     return true;
   }
 
+  /// Takes [surface] as a snapshot would be taken: the result of a call
+  /// that returns a whole envelope (`ui.canvas.create`).
+  void applySnapshot(SurfaceEnvelope surface) => _applySnapshot(surface);
+
   void _applySnapshot(SurfaceEnvelope surface) {
     final entry = _entryFor(surface.surfaceId);
     final held = entry._envelope;
@@ -339,6 +343,19 @@ class SurfaceStore extends ChangeNotifier {
     }
   }
 
+  /// A surface the gateway listed, with what the list says of it and no
+  /// payload. Nothing is read now: it is marked to be read when a card
+  /// shows it. An entry that already holds an envelope is left alone.
+  void seedFromList(SurfaceEnvelope listed) {
+    final entry = _entryFor(listed.surfaceId);
+    if (entry._envelope != null || entry._loading) return;
+    entry
+      .._envelope = listed.withoutPayload()
+      .._needsRead = entry._retained == 0;
+    if (entry._retained > 0) unawaited(repair(listed.surfaceId));
+    _trim();
+  }
+
   /// The card that showed [surfaceId] is gone.
   void release(String surfaceId) {
     if (_disposed) return;
@@ -357,6 +374,16 @@ class SurfaceStore extends ChangeNotifier {
       return;
     }
     if (patch.revision <= held.revision) {
+      // canvas: the gateway's patch for an edit the app already applied
+      // still says when it was saved, and the title and summary it has now.
+      final meta = patch.ops == null
+          ? null
+          : canvasEnvelopeWithPatchMeta(held, patch);
+      if (meta != null) {
+        entry._envelope = meta;
+        _notify();
+        return;
+      }
       _log('duplicate', surfaceId: patch.surfaceId, reason: 'patch');
       return;
     }

@@ -54,8 +54,21 @@ enum CanvasNoteKind {
 
   /// The thing a card refers to could not be opened.
   refUnavailable,
+
+  /// The gateway could not read what a card refers to, so there is nothing
+  /// known to open.
+  refStale,
   exportFailed,
   imageFailed,
+
+  /// An action on an element went to Hermes; the reply is in the chat.
+  actionSent,
+
+  /// An action on an element was not taken.
+  actionFailed,
+
+  /// The page's process ended. The document is intact.
+  pageStopped,
 }
 
 class CanvasNote {
@@ -110,6 +123,17 @@ typedef CanvasFactsSheet =
       required CanvasFact fact,
     });
 
+/// Asks the owner before a card's `open_ref` leaves the canvas: [kind] and
+/// [title] say what will be opened, as the gateway read it. Returns whether
+/// to go on. Set by the canvas UI layer.
+typedef CanvasOpenRefConfirm =
+    Future<bool> Function(
+      BuildContext context, {
+      required String kind,
+      required String title,
+      required String id,
+    });
+
 /// Everything a chat needs for canvases, kept out of `ChatSurfacesBinding`
 /// so that file only gains hook points.
 ///
@@ -157,7 +181,8 @@ class ChatCanvasBinding extends ChangeNotifier {
 
   /// Sends a `ui.surface.action` on a surface (the chat binding's own
   /// path, with its request ids and refusal handling).
-  Future<void> Function(
+  /// Completes with whether the gateway accepted it.
+  Future<bool> Function(
     String surfaceId,
     String action,
     Map<String, dynamic> context,
@@ -172,6 +197,19 @@ class ChatCanvasBinding extends ChangeNotifier {
 
   /// Shows a card's facts (the fallback for a `bead` ref).
   CanvasFactsSheet? factsSheet;
+
+  /// Asks before a card is opened. With none set, nothing is opened.
+  CanvasOpenRefConfirm? confirmOpenRef;
+
+  /// Takes the owner back to the composer to write about the selection:
+  /// closes a workspace that covers it, and focuses it. Set by the screen.
+  VoidCallback? returnToComposer;
+
+  /// Whether the next message this chat sends can carry a
+  /// `surface_context`: it goes out on the transport that has the param
+  /// (the legacy `prompt.submit`, contract C9b). Asked each time; set by
+  /// the screen. With none set it can.
+  bool Function()? selectionTransport;
 
   /// Shares an exported PNG through the app's share flow.
   Future<void> Function(Uint8List png, String title)? shareImage;
@@ -297,26 +335,88 @@ class ChatCanvasBinding extends ChangeNotifier {
 
   // ── Selection as context ────────────────────────────────────────────
 
-  /// Whether the gateway defines a way to receive the selection with a
-  /// message. The contract defines none today (`docs/ui-surfaces.md` has no
-  /// `prompt.submit` field for it, and a canvas envelope's `actions` is
-  /// empty), so this is false and nothing is attached. It turns true only
-  /// for a gateway that lists `ask_about` on the canvas surface.
+  /// Whether the selection goes with the next message: the gateway
+  /// advertised `ui.canvas.selection` (`surface_context` on
+  /// `prompt.submit`, contract C9b) and this chat's messages take the
+  /// transport that has the param. Otherwise nothing is attached, and the
+  /// chip says so.
   bool get canAttachSelection {
-    final current = selection.value;
-    if (current == null) return false;
-    return store
-            .envelope(current.surfaceId)
-            ?.actions
-            .contains(CanvasAction.askAbout) ??
-        false;
+    if (selection.value == null) return false;
+    if (!(selectionTransport?.call() ?? true)) return false;
+    final Object? gateway = _gateway;
+    return gateway is CanvasGatewayExtras && gateway.takesSelection;
   }
 
+  /// The `surface_context` for the message being sent, or `null` when there
+  /// is no selection or it cannot be attached. The revision is the one the
+  /// app is showing.
+  Map<String, dynamic>? selectionContext() {
+    final current = selection.value;
+    if (current == null || !canAttachSelection) return null;
+    final revision = store.envelope(current.surfaceId)?.revision;
+    if (revision == null) return null;
+    return CanvasSelectionWire.context(
+      surfaceId: current.surfaceId,
+      revision: revision,
+      elementIds: current.ids,
+      labels: current.labels,
+    );
+  }
+
+  /// The owner dismissed the chip, or the message it went with was sent.
+  /// The selection on the canvas itself stays as it is.
   void clearSelectionContext() => selection.value = null;
+
+  /// Puts the open canvas's selection (back) on the chip and takes the
+  /// owner to the composer.
+  void askAboutSelection(String surfaceId) {
+    _sessions[surfaceId]?._publishSelection();
+    returnToComposer?.call();
+  }
 
   void _setSelection(CanvasSelection? value) {
     if (_disposed) return;
     selection.value = value == null || value.isEmpty ? null : value;
+  }
+
+  // ── Creating a canvas ───────────────────────────────────────────────
+
+  /// Whether "New canvas" is offered: the gateway advertised
+  /// `ui.canvas.create`.
+  bool get canCreate {
+    final Object? gateway = _gateway;
+    return gateway is CanvasGatewayExtras &&
+        gateway.canCreateCanvas &&
+        supported;
+  }
+
+  /// Creates an empty canvas titled [title] (`ui.canvas.create`). The
+  /// envelope is put in the store and returned; `null` when the gateway
+  /// cannot or the call failed. One request id per call: the gateway
+  /// creates nothing twice for it.
+  Future<SurfaceEnvelope?> create(String title) async {
+    final Object? gateway = _gateway;
+    final trimmed = title.trim();
+    if (gateway is! CanvasGatewayExtras ||
+        !gateway.canCreateCanvas ||
+        trimmed.isEmpty ||
+        trimmed.runes.length > CanvasCreateWire.maxTitleChars) {
+      return null;
+    }
+    try {
+      final surface = await gateway.createCanvas(
+        title: trimmed,
+        requestId: _newRequestId(),
+      );
+      if (_disposed) return null;
+      store
+        ..log('canvas_created', surfaceId: surface.surfaceId)
+        ..applySnapshot(surface);
+      return surface;
+    } catch (_) {
+      store.log('canvas_create_failed');
+      return null;
+    }
   }
 
   @override
@@ -385,6 +485,7 @@ class CanvasSession extends ChangeNotifier {
 
   TrustedHostController? _page;
   StreamSubscription<TrustedHostMessage>? _pageSub;
+  Listenable? _pageChanges;
   bool _pageReady = false;
   int? _pageRevision;
   CanvasMode? _pageMode;
@@ -465,6 +566,7 @@ class CanvasSession extends ChangeNotifier {
     _sentTheme = null;
     _sentImages.clear();
     _pageSub = controller.messages.listen(_onMessage);
+    _pageChanges = controller.changes..addListener(_onPageFailed);
     // Not during the build that created the workspace.
     scheduleMicrotask(_publishSelection);
     _watch();
@@ -476,6 +578,8 @@ class CanvasSession extends ChangeNotifier {
     if (_page == null) return;
     unawaited(_pageSub?.cancel());
     _pageSub = null;
+    _pageChanges?.removeListener(_onPageFailed);
+    _pageChanges = null;
     _page = null;
     _context = null;
     _pageReady = false;
@@ -483,13 +587,38 @@ class CanvasSession extends ChangeNotifier {
       if (!export.isCompleted) export.complete(null);
     }
     _exports.clear();
-    scheduleMicrotask(() {
-      if (_page == null && _binding.selection.value?.surfaceId == surfaceId) {
-        _binding._setSelection(null);
-      }
-    });
+    // The selection stays on the chip after the workspace closes: the owner
+    // may have closed it to write about what they selected. It goes when
+    // the message is sent or the chip is dismissed.
     _unwatch();
   }
+
+  /// The page's process ended, or the page never loaded. What the session
+  /// believed about the page is forgotten; the document, the unsaved
+  /// batches, the selection and the viewport are the app's and stay.
+  void _onPageFailed() {
+    final page = _page;
+    if (page == null || !page.failed || _disposed) return;
+    final wasReady = _pageReady;
+    _pageReady = false;
+    _pageRevision = null;
+    _pageMode = null;
+    _sentTheme = null;
+    _sentImages.clear();
+    for (final export in _exports.values) {
+      if (!export.isCompleted) export.complete(null);
+    }
+    _exports.clear();
+    _binding.store.log(
+      'canvas_page_gone',
+      surfaceId: surfaceId,
+      reason: wasReady ? 'after_ready' : 'before_ready',
+    );
+    _notify();
+  }
+
+  /// The page of this canvas stopped after it had loaded.
+  bool get pageStopped => (_page?.gone ?? false) && !_pageReady;
 
   /// The app's colours for the page (contract section 4, "Theme"). Sent
   /// with `init`, and again whenever it changes.
@@ -1004,9 +1133,9 @@ class CanvasSession extends ChangeNotifier {
       await _openRef(element, envelope);
       return;
     }
-    // `start_thread` and `ask_about` are surface actions for the agent.
-    // The gateway decides which a surface takes: an action its envelope
-    // does not list would be refused, so it is not sent.
+    // `start_thread` and `ask_about` are surface actions for the agent
+    // (contract C9a). The envelope lists what the surface takes: an action
+    // it does not list would be refused, so it is not sent.
     final send = _binding.sendAction;
     if (send == null || !envelope.actions.contains(name)) {
       _binding.store.log(
@@ -1017,13 +1146,30 @@ class CanvasSession extends ChangeNotifier {
       _setNote(const CanvasNote(CanvasNoteKind.actionUnavailable));
       return;
     }
-    await send(
+    final accepted = await send(
       surfaceId,
       name,
       CanvasAction.context(elementId: element.id, label: element.label),
     );
+    if (_disposed) return;
+    // The reply comes in the chat, which a full-screen workspace covers.
+    _setNote(
+      CanvasNote(
+        accepted ? CanvasNoteKind.actionSent : CanvasNoteKind.actionFailed,
+      ),
+    );
   }
 
+  /// Opens what a card refers to. The id in `ref` was written by the model
+  /// (or typed by the owner), so it is not followed on its word:
+  ///
+  /// - the gateway must have read the thing, and said so in the card's
+  ///   fact (`stale: false`). A ref it could not resolve opens nothing;
+  /// - the owner is shown what will be opened (its kind, and the title the
+  ///   gateway read, not the card's own label) and has to agree.
+  ///
+  /// A `bead` has no screen: its facts are shown in a sheet, which is the
+  /// same information and navigates nowhere.
   Future<void> _openRef(CanvasElement element, SurfaceEnvelope envelope) async {
     final ref = element.ref;
     final context = _context?.call();
@@ -1031,31 +1177,49 @@ class CanvasSession extends ChangeNotifier {
       _setNote(const CanvasNote(CanvasNoteKind.refUnavailable));
       return;
     }
+    final fact = CanvasFact.parse(
+      canvasFactsOfPayload(envelope.payload)[element.id],
+    );
+    if (fact.stale) {
+      _binding.store.log(
+        'canvas_ref_stale',
+        surfaceId: surfaceId,
+        reason: ref.kind,
+      );
+      _setNote(const CanvasNote(CanvasNoteKind.refStale));
+      return;
+    }
     final openers = _binding.openers;
     var opened = false;
     try {
-      switch (ref.kind) {
-        case 'thread':
-          opened = await openers.openThread?.call(context, ref.id) ?? false;
-        case 'session':
-          opened = await openers.openSession?.call(context, ref.id) ?? false;
-        case 'artifact':
-          opened = await openers.openArtifact?.call(context, ref.id) ?? false;
-        case 'bead':
-          final open = openers.openBead;
-          final sheet = _binding.factsSheet;
-          if (open != null) {
-            opened = await open(context, ref.id);
-          } else if (sheet != null) {
-            await sheet(
-              context,
-              card: element,
-              fact: CanvasFact.parse(
-                canvasFactsOfPayload(envelope.payload)[element.id],
-              ),
-            );
-            opened = true;
-          }
+      if (ref.kind == 'bead' && openers.openBead == null) {
+        final sheet = _binding.factsSheet;
+        if (sheet != null) {
+          await sheet(context, card: element, fact: fact);
+          opened = true;
+        }
+      } else {
+        final open = switch (ref.kind) {
+          'thread' => openers.openThread,
+          'session' => openers.openSession,
+          'artifact' => openers.openArtifact,
+          'bead' => openers.openBead,
+          _ => null,
+        };
+        final confirm = _binding.confirmOpenRef;
+        if (open != null && confirm != null) {
+          final title = (fact.title ?? '').trim();
+          final agreed = await confirm(
+            context,
+            kind: ref.kind,
+            title: title,
+            id: ref.id,
+          );
+          if (!agreed) return;
+          final still = _context?.call();
+          if (_disposed || still == null || !still.mounted) return;
+          opened = await open(still, ref.id);
+        }
       }
     } catch (_) {
       opened = false;

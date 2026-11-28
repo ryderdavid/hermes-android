@@ -102,7 +102,12 @@ void main() {
             's_removed',
             envelope: fakeEnvelope(status: SurfaceStatus.removed),
           ),
-          _card('s_error', envelope: fakeEnvelope(status: SurfaceStatus.error)),
+          _card(
+            's_error',
+            // No payload held: a form that closed with its payload held is
+            // drawn as the closed form, not as this fallback.
+            envelope: fakeEnvelope(status: SurfaceStatus.error, payload: null),
+          ),
         ]),
         variant: variant,
       );

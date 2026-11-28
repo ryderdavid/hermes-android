@@ -13,12 +13,83 @@ abstract final class CanvasRpc {
   static const unwatch = 'ui.canvas.unwatch';
   static const imagePut = 'ui.canvas.image.put';
   static const imageGet = 'ui.canvas.image.get';
+
+  /// The app creates an empty canvas (section C4a).
+  static const create = 'ui.canvas.create';
 }
 
 /// The key in `session.info.capabilities` that says the gateway serves
 /// canvases.
 abstract final class CanvasCapabilityKey {
   static const canvas = 'ui.canvas';
+
+  /// `ui.canvas.create` (C4a).
+  static const create = 'ui.canvas.create';
+
+  /// `ask_about` and `start_thread` on an element (C9a).
+  static const actions = 'ui.canvas.actions';
+
+  /// `surface_context` on `prompt.submit` (C9b). Without it the gateway
+  /// refuses the param, and the message with it.
+  static const selection = 'ui.canvas.selection';
+
+  /// `updated_at`, `title` and `fallback_text` in a canvas patch (C3).
+  static const patchMeta = 'ui.canvas.patch_meta';
+}
+
+/// `ui.canvas.create` params (C4a).
+abstract final class CanvasCreateWire {
+  static const maxTitleChars = 200;
+
+  static Map<String, dynamic> params({
+    required String sessionId,
+    required String title,
+    required String requestId,
+  }) => {'session_id': sessionId, 'title': title, 'request_id': requestId};
+}
+
+/// The `surface_context` of a `prompt.submit` (C9b): what the owner had
+/// selected on a canvas when they wrote the message.
+abstract final class CanvasSelectionWire {
+  static const maxElements = 20;
+  static const maxLabelChars = 200;
+  static final _elementId = RegExp(r'^[a-z][a-z0-9_]{0,47}$');
+  static final _surfaceId = RegExp(r'^s_[0-9a-f]{12}$');
+
+  /// The param, or `null` when nothing well-formed can be sent: the gateway
+  /// refuses a malformed context and does not submit the message, so a
+  /// selection that does not fit the rules is left out, never sent broken.
+  /// More than [maxElements] ids are cut to the first twenty; a longer
+  /// label is cut to [maxLabelChars] characters.
+  static Map<String, dynamic>? context({
+    required String surfaceId,
+    required int revision,
+    required List<String> elementIds,
+    required List<String> labels,
+  }) {
+    if (!_surfaceId.hasMatch(surfaceId) || revision < 1) return null;
+    final ids = <String>[];
+    final names = <String>[];
+    for (var index = 0; index < elementIds.length; index++) {
+      if (ids.length >= maxElements) break;
+      final id = elementIds[index];
+      if (!_elementId.hasMatch(id)) continue;
+      final label = index < labels.length ? labels[index] : '';
+      ids.add(id);
+      names.add(
+        label.runes.length > maxLabelChars
+            ? String.fromCharCodes(label.runes.take(maxLabelChars))
+            : label,
+      );
+    }
+    if (ids.isEmpty) return null;
+    return {
+      'surface_id': surfaceId,
+      'revision': revision,
+      'element_ids': ids,
+      'labels': names,
+    };
+  }
 }
 
 /// The envelope's `renderer` value, and what the app advertises under

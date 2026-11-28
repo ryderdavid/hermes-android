@@ -939,12 +939,18 @@ class WsClient {
   /// Sends `prompt.submit`, then waits for the gateway's terminal turn event.
   /// The RPC acknowledgement only confirms that the turn was accepted; it is
   /// not the end of streamed model output.
+  ///
+  /// [surfaceContext] is the optional `surface_context` param (a canvas
+  /// selection). It is sent only when given; the caller checks that the
+  /// gateway advertised it, because a gateway that does not know the param
+  /// refuses the whole call.
   Future<void> submitPrompt(
     String message, {
     required String sessionId,
     required StreamCallback onEvent,
     void Function()? onSent,
     Duration timeout = const Duration(minutes: 10),
+    Map<String, dynamic>? surfaceContext,
   }) async {
     final completion = Completer<void>();
     final terminalFuture = completion.future;
@@ -997,7 +1003,11 @@ class WsClient {
     try {
       final response = await send(
         'prompt.submit',
-        {'session_id': sessionId, 'text': message},
+        {
+          'session_id': sessionId,
+          'text': message,
+          'surface_context': ?surfaceContext,
+        },
         onSent: onSent,
         timeout: promptSubmitAckTimeout,
       );
@@ -1719,6 +1729,28 @@ class WsClient {
 
   /// Applies one batch of operations (`ui.canvas.apply`) and returns the
   /// new revision. [requestId] makes it idempotent: a retry must reuse it.
+  /// Creates an empty canvas (`ui.canvas.create`). Reuse [requestId] on a
+  /// retry: a repeat returns the canvas the first call made.
+  Future<SurfaceEnvelope> createCanvas({
+    required String sessionId,
+    required String title,
+    required String requestId,
+  }) async {
+    final result = await _threadCall(
+      CanvasRpc.create,
+      CanvasCreateWire.params(
+        sessionId: sessionId,
+        title: title,
+        requestId: requestId,
+      ),
+    );
+    final surface = SurfaceEnvelope.parse(result['surface']);
+    if (surface == null) {
+      throw JsonRpcError(CanvasRpc.create, 'Gateway returned no surface');
+    }
+    return surface;
+  }
+
   Future<int> applyCanvasOps({
     required String sessionId,
     required String surfaceId,

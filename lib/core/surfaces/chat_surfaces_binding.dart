@@ -16,6 +16,7 @@ import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
 import 'a2ui/hermes_image.dart' show hermesOriginOf;
 import 'canvas/canvas_binding.dart';
 import 'canvas/canvas_chrome.dart';
+import 'canvas/canvas_wire.dart' show CanvasRenderer;
 import 'surface_follow_up.dart';
 import 'surface_local_state_store.dart';
 import 'surface_renderer.dart';
@@ -134,6 +135,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
             newRequestId: _newRequestId,
           )
           ..factsSheet = showCanvasFactsSheet
+          ..confirmOpenRef = confirmCanvasOpenRef
           ..shareImage = shareCanvasPng;
     // canvas: end
     gateway?.supportChanges?.addListener(_onSupportChanged);
@@ -236,6 +238,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
   List<ChatLiveSurface> get liveSurfaces => [
     for (final entry in _liveAnchors.entries)
       ChatLiveSurface(surfaceId: entry.key, anchorMessageIndex: entry.value),
+    // canvas: listed canvases this screen did not see arrive.
+    for (final entry in _listedCanvases.entries)
+      if (!_liveAnchors.containsKey(entry.key))
+        ChatLiveSurface(
+          surfaceId: entry.key,
+          createdAt: entry.value,
+          byTime: true,
+        ),
   ];
 
   /// The tool call that created each live surface: tool call id to surface
@@ -354,6 +364,25 @@ class ChatSurfacesBinding extends ChangeNotifier {
     }
     if (_disposed || !active) return;
     var placed = false;
+    // canvas: begin
+    final canvases = <String, DateTime?>{
+      for (final surface in listed.surfaces)
+        if (surface.renderer == CanvasRenderer.id &&
+            surface.status != SurfaceStatus.removed)
+          surface.surfaceId: DateTime.tryParse(
+            surface.createdAt ?? '',
+          )?.toUtc(),
+    };
+    for (final surface in listed.surfaces) {
+      if (canvases.containsKey(surface.surfaceId)) store.seedFromList(surface);
+    }
+    if (!mapEquals(canvases, _listedCanvases)) {
+      _listedCanvases
+        ..clear()
+        ..addAll(canvases);
+      placed = true;
+    }
+    // canvas: end
     for (final surfaceId in listed.openAsks) {
       if (store.entry(surfaceId) == null) {
         if (!_liveAnchors.containsKey(surfaceId)) {
@@ -378,6 +407,35 @@ class ChatSurfacesBinding extends ChangeNotifier {
     for (final part in identity.split('|'))
       if (Uri.tryParse(part.trim()) case final Uri uri) ?hermesOriginOf(uri),
   };
+
+  // canvas: begin
+  /// "New canvas" is offered: surfaces are drawn in this chat and the
+  /// gateway advertised `ui.canvas.create`.
+  bool get canCreateCanvas => active && canvas.canCreate;
+
+  /// Creates an empty canvas titled [title], places it in the transcript
+  /// after the newest message ([anchor]) and opens it in the workspace.
+  /// The gateway also announces it with a snapshot, which is then a
+  /// duplicate. Returns false when nothing was created.
+  Future<bool> createCanvas(String title, {int? Function()? anchor}) async {
+    if (!canCreateCanvas) return false;
+    final placedAt = anchor?.call();
+    final surface = await canvas.create(title);
+    if (surface == null || _disposed) return false;
+    if (!_liveAnchors.containsKey(surface.surfaceId)) {
+      _liveAnchors[surface.surfaceId] = placedAt;
+    }
+    _notify();
+    openWorkspace(surface.surfaceId);
+    return true;
+  }
+
+  /// Canvases the gateway lists for this chat, with when each was created.
+  /// A canvas the owner created has a display-only transcript row that an
+  /// ordinary history read does not return (contract C4a), so it is placed
+  /// by its time instead. One that a stored row does name is drawn there.
+  final Map<String, DateTime?> _listedCanvases = {};
+  // canvas: end
 
   /// The card for a [ChatSurfaceItem], or `null` for any other item.
   Widget? buildItem(BuildContext context, Object? item) {
@@ -466,7 +524,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// connection dropped, or the call timed out), tapping the same action
   /// again reuses that id, so the gateway applies it once. A stale revision
   /// refreshes the surface; other refusals leave a brief inline message.
-  Future<void> sendAction(
+  ///
+  /// Completes with whether the gateway accepted the action.
+  Future<bool> sendAction(
     String surfaceId,
     String action,
     Map<String, dynamic> context,
@@ -475,20 +535,22 @@ class ChatSurfacesBinding extends ChangeNotifier {
     final surface = store.envelope(surfaceId);
     // Not gated on the gateway's advertisement: during a reconnect it is
     // unknown for a moment, and the call itself waits for the session.
-    if (gateway == null || surface == null || !surfacesEnabled.value) return;
+    if (gateway == null || surface == null || !surfacesEnabled.value) {
+      return false;
+    }
     final state = _actions.putIfAbsent(surfaceId, SurfaceActionState._new);
-    if (state.busy) return;
+    if (state.busy) return false;
 
     final String contextJson;
     try {
       contextJson = jsonEncode(context);
     } catch (_) {
       _settle(state, SurfaceActionOutcome.failed);
-      return;
+      return false;
     }
     if (utf8.encode(contextJson).length > SurfaceActionWire.maxContextBytes) {
       _settle(state, SurfaceActionOutcome.failed);
-      return;
+      return false;
     }
     final fingerprint = '${surface.revision}\u0000$action\u0000$contextJson';
     final unanswered = state._unanswered;
@@ -531,6 +593,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
       if (current != null && current != store.envelope(surfaceId)?.revision) {
         unawaited(store.repair(surfaceId));
       }
+      return true;
     } on JsonRpcError catch (error) {
       _followUp.notSent();
       if (error.code == null) {
@@ -538,7 +601,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
         state._unanswered = (fingerprint, requestId);
         store.log('action_unanswered', surfaceId: surfaceId, reason: action);
         _settle(state, SurfaceActionOutcome.failed);
-        return;
+        return false;
       }
       state._unanswered = null;
       final refusal = SurfaceRefusal.fromErrorData(error.data);
@@ -550,7 +613,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
             : refusal.reason.wire,
       );
       switch (refusal.reason) {
-        case SurfaceRefusalReason.staleRevision:
+        // An element that is gone means the canvas moved on: the same
+        // outcome as a stale revision.
+        case SurfaceRefusalReason.staleRevision ||
+            SurfaceRefusalReason.unknownElement:
           _settle(state, SurfaceActionOutcome.stale);
           unawaited(store.repair(surfaceId));
         case SurfaceRefusalReason.unknownSurface ||
@@ -569,6 +635,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
       state._unanswered = (fingerprint, requestId);
       _settle(state, SurfaceActionOutcome.failed);
     }
+    return false;
   }
 
   // ── The reply to a follow-up action ───────────────────────────────────

@@ -1248,5 +1248,19 @@
   "surface_inspector_copy": "Copy JSON",
   "surface_inspector_copied": "JSON copied",
   "surface_list_more": "Show {count} more",
-  "surface_form_closed": "This form was closed without an answer."
+  "surface_form_closed": "This form was closed without an answer.",
+  "canvas_note_ref_stale": "Hermes couldn't read what this card points to, so there's nothing to open.",
+  "canvas_note_action_sent": "Sent to Hermes. The reply is in the chat.",
+  "canvas_note_action_failed": "That didn't go through. Try again.",
+  "canvas_stopped": "The canvas stopped. Nothing is lost: reload it to keep working.",
+  "canvas_reload": "Reload canvas",
+  "canvas_ask_selection": "Ask about selection",
+  "canvas_open_ref_title": "Open this?",
+  "canvas_open_ref_untitled": "Hermes read no title for it.",
+  "canvas_open_ref_open": "Open",
+  "canvas_open_ref_cancel": "Cancel",
+  "canvas_new": "New canvas",
+  "canvas_new_title_label": "Canvas title",
+  "canvas_new_create": "Create",
+  "canvas_new_failed": "Couldn't create the canvas."
 }

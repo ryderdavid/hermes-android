@@ -813,6 +813,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   // canvas: begin
+  /// "New canvas": asks for a title, creates an empty canvas with the
+  /// gateway, places it in the transcript and opens it in the workspace.
+  Future<void> _newCanvas() async {
+    final title = await askCanvasTitle(context);
+    if (title == null || !mounted) return;
+    final created = await _surfaces.createCanvas(
+      title,
+      anchor: () => _anchorForToolActivity(seal: false),
+    );
+    if (!mounted) return;
+    if (!created) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.canvas_new_failed)),
+      );
+      return;
+    }
+    _scheduleStreamingFollow();
+  }
+
   /// Gives the chat's canvases their gateway and the native screens a live
   /// card opens.
   void _attachCanvas(DesktopGatewayClient? desktopGateway) {
@@ -825,6 +844,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _surfaces.canvas
       ..gateway = gateway
       ..pickImage = pickCanvasImage
+      // A selection travels on the legacy prompt.submit only: the
+      // recovery transport's submit has no such param.
+      ..selectionTransport = (() =>
+          (_desktopGateway != null || widget.testRemotePromptSubmit != null) &&
+          (_turnApplicationSession == null || _legacyTransportFallback))
+      // The workspace covers the composer when it is full screen: closing
+      // it is the way back. Beside the chat the composer is already there.
+      ..returnToComposer = () {
+        if (!mounted) return;
+        if (MediaQuery.sizeOf(context).width <
+            SurfaceWorkspaceHost.splitBreakpoint) {
+          _workspace.close();
+        }
+      }
       ..openers = CanvasRefOpeners(
         openThread: (context, subagentId) async {
           if (_threads.threads.thread(subagentId) == null) return false;
@@ -832,8 +865,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           return true;
         },
         openSession: (context, sessionId) async {
-          final session = await _client.getSessionById(sessionId);
-          if (session == null || !context.mounted) return false;
+          // One direct read of that session. The id was written on a card:
+          // it is never looked for by paging through the whole chat list.
+          final Session session;
+          try {
+            session = Session.fromJson(await _client.getSession(sessionId));
+          } catch (_) {
+            return false;
+          }
+          if (session.id != sessionId || !context.mounted) return false;
           unawaited(
             Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -3408,11 +3448,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 onSent: markPromptSent,
               );
             } else {
+              // canvas: what is selected on the canvas goes with this
+              // message (`surface_context`), when the gateway takes one.
+              final selection = _surfaces.active
+                  ? _surfaces.canvas.selectionContext()
+                  : null;
               await desktopGateway!.submitPrompt(
                 sessionId: widget.session.id,
                 text: prompt,
                 onEvent: onEvent,
-                onSent: markPromptSent,
+                onSent: () {
+                  markPromptSent();
+                  // Sent with this message, and with no other.
+                  if (selection != null) {
+                    _surfaces.canvas.clearSelectionContext();
+                  }
+                },
+                surfaceContext: selection,
               );
             }
           } finally {
@@ -5313,6 +5365,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               if (action == ChatThreadsBinding.menuValue) {
                 unawaited(_threads.onMenuSelected(context));
               }
+              if (action == 'new_canvas') unawaited(_newCanvas()); // canvas
             },
             itemBuilder: (_) => [
               // Spoken replies moved here from the composer (design D7).
@@ -5322,6 +5375,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 child: Text(context.l10n.spoken_replies),
               ),
               _threads.buildMenuItem(context),
+              // canvas: only when the setting is on and the gateway serves
+              // `ui.canvas.create`.
+              if (_surfaces.canCreateCanvas)
+                PopupMenuItem(
+                  key: const Key('chat-menu-new-canvas'),
+                  value: 'new_canvas',
+                  child: ListTile(
+                    leading: const Icon(Icons.draw_outlined),
+                    title: Text(context.l10n.canvas_new),
+                  ),
+                ),
               PopupMenuItem(
                 value: 'rename',
                 enabled: _canRename,

@@ -34,7 +34,7 @@ Map<String, dynamic> pageSampleFacts() =>
 /// canvas, held as a document and a revision, changed by the contract's
 /// rules. Every call is recorded in [calls].
 class FakeCanvasGateway extends ChangeNotifier
-    implements SurfacesGateway, CanvasGateway {
+    implements SurfacesGateway, CanvasGateway, CanvasGatewayExtras {
   FakeCanvasGateway({
     required Map<String, dynamic> document,
     Map<String, dynamic>? facts,
@@ -61,6 +61,9 @@ class FakeCanvasGateway extends ChangeNotifier
   /// `method` of every call, in order; and the params of each.
   final List<String> calls = [];
   final List<Map<String, dynamic>> params = [];
+
+  /// Refuses the next surface actions with this reason.
+  String? refuseActionWith;
 
   /// No answer comes back while true (a dropped connection).
   bool offline = false;
@@ -156,11 +159,53 @@ class FakeCanvasGateway extends ChangeNotifier
     if (!actions.contains(action)) {
       _refuse(SurfaceRpc.action, 'unknown_action');
     }
+    if (refuseActionWith case final reason?) {
+      _refuse(SurfaceRpc.action, reason, {'id': context['element_id']});
+    }
     return SurfaceActionResult(kind: 'follow_up', revision: this.revision);
   }
 
   @override
   bool get canvasSupported => _canvasSupported;
+
+  /// Capabilities `ui.canvas.create` and `ui.canvas.selection`.
+  @override
+  bool canCreateCanvas = false;
+  @override
+  bool takesSelection = false;
+
+  /// Canvases made with `ui.canvas.create`, by request id.
+  final Map<String, SurfaceEnvelope> created = {};
+
+  @override
+  Future<SurfaceEnvelope> createCanvas({
+    required String title,
+    required String requestId,
+  }) async {
+    _record(CanvasRpc.create, {'title': title, 'request_id': requestId});
+    return created.putIfAbsent(
+      requestId,
+      () => SurfaceEnvelope.parse({
+        'schema': 1,
+        'surface_id': 's_0000000000${(created.length + 10).toRadixString(16)}',
+        'name': 'canvas_${created.length + 1}',
+        'renderer': 'canvas',
+        'renderer_version': '1',
+        'revision': 1,
+        'title': title,
+        'fallback_text': 'Empty canvas.',
+        'status': 'ready',
+        'actions': ['ask_about', 'start_thread'],
+        'payload': {
+          'document': {'schema': 1, 'elements': <Object>[]},
+          'facts': <String, dynamic>{},
+        },
+        'message_id': '77',
+        'created_at': '2026-11-28T10:00:00Z',
+        'updated_at': '2026-11-28T10:00:00Z',
+      })!,
+    );
+  }
 
   @override
   Future<int> apply({
@@ -329,8 +374,13 @@ class FakeCanvasPage implements TrustedHostBackend {
   Stream<String> get rawMessages => raw.stream;
   @override
   Stream<void> get nativeDrops => const Stream.empty();
+
+  final _gone = StreamController<void>.broadcast();
   @override
-  Stream<void> get gone => const Stream.empty();
+  Stream<void> get gone => _gone.stream;
+
+  /// The page's renderer process ends.
+  void crash() => _gone.add(null);
 
   @override
   Future<void> dispose() async => disposed = true;

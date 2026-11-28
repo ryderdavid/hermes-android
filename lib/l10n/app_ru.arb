@@ -941,5 +941,19 @@
   "surface_inspector_copy": "Копировать JSON",
   "surface_inspector_copied": "JSON скопирован",
   "surface_list_more": "Показать ещё {count}",
-  "surface_form_closed": "Эта форма была закрыта без ответа."
+  "surface_form_closed": "Эта форма была закрыта без ответа.",
+  "canvas_note_ref_stale": "Hermes не смог прочитать то, на что указывает эта карточка, поэтому открыть нечего.",
+  "canvas_note_action_sent": "Отправлено Hermes. Ответ появится в чате.",
+  "canvas_note_action_failed": "Не удалось отправить. Попробуйте ещё раз.",
+  "canvas_stopped": "Холст остановился. Ничего не потеряно: перезагрузите его, чтобы продолжить.",
+  "canvas_reload": "Перезагрузить холст",
+  "canvas_ask_selection": "Спросить о выделенном",
+  "canvas_open_ref_title": "Открыть это?",
+  "canvas_open_ref_untitled": "Hermes не прочитал заголовок.",
+  "canvas_open_ref_open": "Открыть",
+  "canvas_open_ref_cancel": "Отмена",
+  "canvas_new": "Новый холст",
+  "canvas_new_title_label": "Название холста",
+  "canvas_new_create": "Создать",
+  "canvas_new_failed": "Не удалось создать холст."
 }

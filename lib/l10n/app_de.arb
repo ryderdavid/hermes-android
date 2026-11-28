@@ -941,5 +941,19 @@
   "surface_inspector_copy": "JSON kopieren",
   "surface_inspector_copied": "JSON kopiert",
   "surface_list_more": "{count} weitere anzeigen",
-  "surface_form_closed": "Dieses Formular wurde ohne Antwort geschlossen."
+  "surface_form_closed": "Dieses Formular wurde ohne Antwort geschlossen.",
+  "canvas_note_ref_stale": "Hermes konnte nicht lesen, worauf diese Karte verweist. Es gibt nichts zu öffnen.",
+  "canvas_note_action_sent": "An Hermes gesendet. Die Antwort steht im Chat.",
+  "canvas_note_action_failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+  "canvas_stopped": "Das Canvas wurde angehalten. Nichts ist verloren: Lade es neu, um weiterzuarbeiten.",
+  "canvas_reload": "Canvas neu laden",
+  "canvas_ask_selection": "Zur Auswahl fragen",
+  "canvas_open_ref_title": "Das öffnen?",
+  "canvas_open_ref_untitled": "Hermes hat dafür keinen Titel gelesen.",
+  "canvas_open_ref_open": "Öffnen",
+  "canvas_open_ref_cancel": "Abbrechen",
+  "canvas_new": "Neues Canvas",
+  "canvas_new_title_label": "Canvas-Titel",
+  "canvas_new_create": "Erstellen",
+  "canvas_new_failed": "Das Canvas konnte nicht erstellt werden."
 }

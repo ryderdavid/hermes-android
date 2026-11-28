@@ -177,9 +177,21 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
               width: chatWidth,
               child: chat,
             ),
-            const SizedBox(
+            // The gap is the theme's surface with a hairline in its
+            // outline colour, not whatever lies behind the window.
+            SizedBox(
+              key: const Key('workspace-gutter'),
               width: SurfaceWorkspaceHost.gutter,
-              child: Center(child: VerticalDivider(width: 1)),
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surface,
+                child: Center(
+                  child: VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+              ),
             ),
             Expanded(
               child: _WorkspacePane(

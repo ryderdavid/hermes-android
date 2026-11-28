@@ -325,6 +325,28 @@ places where the page had to choose, and one conflict inside the contract.
     nothing is re-requested and `ready` is not sent again. The bridge
     keeps working meanwhile, so the app may also send `init` again.
 
+### Notes from the app (2026-11-28)
+
+18. **What the app does around the page.** These follow the gateway's
+    `docs/ui-surfaces.md` and change nothing in sections 1 to 5.
+    - The app checks a document against the limits of section 1 and the
+      page's own (notes 10a to 10c) before it draws or sends it. One that
+      fails shows the surface's fallback text; the page is not loaded.
+    - A canvas `ui.surface.patch` from this gateway also carries
+      `updated_at`, and `title` and `fallback_text` when the edit changed
+      them. The app uses them for the card and the workspace; the page is
+      not told (it has no use for them).
+    - `action` with `ask_about` or `start_thread` becomes `ui.surface.action`
+      with context `{"element_id", "label"}` and nothing else. `open_ref`
+      opens nothing unless the card's fact is not stale, and only after the
+      owner has seen the kind and the title the gateway read.
+    - `selection` is kept by the app after the workspace closes and is sent
+      as `surface_context` with the owner's next message, once, when the
+      gateway advertises `ui.canvas.selection`.
+    - If the page's process ends the app discards the view and offers
+      "Reload canvas". The new page gets `init` with the app's copy of the
+      document, then a `hint` with the selection and viewport it had.
+
 ### Loading the page (for the app)
 
 - Files: `assets/canvas/index.html`, `canvas.js`, `canvas.css`,

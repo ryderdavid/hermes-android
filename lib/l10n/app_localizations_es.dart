@@ -3629,4 +3629,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get surface_form_closed => 'Este formulario se cerró sin respuesta.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes no pudo leer a qué apunta esta tarjeta, así que no hay nada que abrir.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'Enviado a Hermes. La respuesta está en el chat.';
+
+  @override
+  String get canvas_note_action_failed =>
+      'No se pudo enviar. Inténtalo de nuevo.';
+
+  @override
+  String get canvas_stopped =>
+      'El lienzo se detuvo. No se ha perdido nada: recárgalo para seguir.';
+
+  @override
+  String get canvas_reload => 'Recargar lienzo';
+
+  @override
+  String get canvas_ask_selection => 'Preguntar sobre la selección';
+
+  @override
+  String get canvas_open_ref_title => '¿Abrir esto?';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes no leyó ningún título.';
+
+  @override
+  String get canvas_open_ref_open => 'Abrir';
+
+  @override
+  String get canvas_open_ref_cancel => 'Cancelar';
+
+  @override
+  String get canvas_new => 'Nuevo lienzo';
+
+  @override
+  String get canvas_new_title_label => 'Título del lienzo';
+
+  @override
+  String get canvas_new_create => 'Crear';
+
+  @override
+  String get canvas_new_failed => 'No se pudo crear el lienzo.';
 }

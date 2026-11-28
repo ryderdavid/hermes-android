@@ -12,6 +12,7 @@ SurfaceEnvelope _rebuild(
   required Map<String, dynamic> payload,
   String? fallbackText,
   String? updatedAt,
+  String? title,
 }) => SurfaceEnvelope(
   schema: held.schema,
   surfaceId: held.surfaceId,
@@ -20,7 +21,7 @@ SurfaceEnvelope _rebuild(
   rendererVersion: held.rendererVersion,
   catalogId: held.catalogId,
   revision: revision,
-  title: held.title,
+  title: title ?? held.title,
   fallbackText: fallbackText ?? held.fallbackText,
   status: held.status,
   actions: held.actions,
@@ -33,9 +34,14 @@ SurfaceEnvelope _rebuild(
 /// [held] after the operations of [patch], or `null` when they cannot be
 /// applied to the copy held (the store then reads the surface again).
 ///
-/// A patch carries neither `fallback_text` nor `updated_at`. The fallback is
-/// rewritten with the sentence the gateway writes after an edit, and the
-/// edit time is the time the patch was applied here ([now], UTC).
+/// A patch from a gateway with `ui.canvas.patch_meta` says what else the
+/// envelope changed: `updated_at` always, `title` and `fallback_text` when
+/// the edit changed them (absent means "as before"). Those are used as
+/// sent. A patch without `updated_at` is from a gateway that sends none of
+/// the three (or is the app's own optimistic copy of an edit): then the
+/// fallback is rewritten with the sentence the gateway writes after an
+/// edit, and the edit time is the time the patch was applied here ([now],
+/// UTC).
 SurfaceEnvelope? canvasEnvelopeAfterPatch(
   SurfaceEnvelope held,
   SurfacePatchEvent patch, {
@@ -51,12 +57,24 @@ SurfaceEnvelope? canvasEnvelopeAfterPatch(
   } on CanvasOpRefused {
     return null;
   }
+  final title = patch.title ?? held.title;
+  if (patch.updatedAt case final updatedAt?) {
+    return _rebuild(
+      held,
+      revision: patch.revision,
+      payload: {...?held.payload, 'document': next.json},
+      title: title,
+      fallbackText: patch.fallbackText,
+      updatedAt: updatedAt,
+    );
+  }
   final stamp = now().toUtc();
   return _rebuild(
     held,
     revision: patch.revision,
     payload: {...?held.payload, 'document': next.json},
-    fallbackText: canvasSummary(held.title, next),
+    title: title,
+    fallbackText: patch.fallbackText ?? canvasSummary(title, next),
     updatedAt: DateTime.utc(
       stamp.year,
       stamp.month,
@@ -65,6 +83,36 @@ SurfaceEnvelope? canvasEnvelopeAfterPatch(
       stamp.minute,
       stamp.second,
     ).toIso8601String().replaceFirst('.000Z', 'Z'),
+  );
+}
+
+/// [held] with what a patch at the revision already held says about the
+/// envelope (`updated_at`, `title`, `fallback_text`), or `null` when it
+/// says nothing new. The app applies its own accepted edit before the
+/// gateway's patch for it arrives; that patch then only brings these.
+SurfaceEnvelope? canvasEnvelopeWithPatchMeta(
+  SurfaceEnvelope held,
+  SurfacePatchEvent patch,
+) {
+  final updatedAt = patch.updatedAt;
+  final payload = held.payload;
+  if (updatedAt == null || payload == null || patch.revision != held.revision) {
+    return null;
+  }
+  final title = patch.title ?? held.title;
+  final fallbackText = patch.fallbackText ?? held.fallbackText;
+  if (updatedAt == held.updatedAt &&
+      title == held.title &&
+      fallbackText == held.fallbackText) {
+    return null;
+  }
+  return _rebuild(
+    held,
+    revision: held.revision,
+    payload: payload,
+    title: title,
+    fallbackText: fallbackText,
+    updatedAt: updatedAt,
   );
 }
 

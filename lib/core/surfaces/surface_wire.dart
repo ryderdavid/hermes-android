@@ -442,6 +442,9 @@ sealed class SurfaceEvent {
               ? SurfaceStatus.parse(data['status'])
               : null,
           actions: actions,
+          updatedAt: _nonEmptyString(data['updated_at']),
+          title: data['title'] is String ? data['title'] as String : null,
+          fallbackText: _nonEmptyString(data['fallback_text']),
         );
       case SurfaceEventType.status:
         if (surfaceId == null || revision == null) break;
@@ -476,9 +479,20 @@ class SurfacePatchEvent extends SurfaceEvent {
     this.ops,
     this.status,
     this.actions,
+    this.updatedAt,
+    this.title,
+    this.fallbackText,
   });
   @override
   final String surfaceId;
+
+  /// canvas: what the envelope changed besides the document (section C3,
+  /// capability `ui.canvas.patch_meta`). [updatedAt] comes with every such
+  /// patch; [title] and [fallbackText] only when the edit changed them.
+  /// All `null` from a gateway that does not send them.
+  final String? updatedAt;
+  final String? title;
+  final String? fallbackText;
 
   /// canvas: the document operations of a canvas patch, as applied by the
   /// gateway. `null` for an A2UI patch.
@@ -716,6 +730,10 @@ enum SurfaceRefusalReason {
   tooLarge('too_large'),
   notActionable('not_actionable'),
   busy('busy'),
+
+  /// A canvas only: the element the action names is not in the document at
+  /// this revision (section C9a).
+  unknownElement('unknown_element'),
 
   /// An error without a reason this build knows.
   other('');

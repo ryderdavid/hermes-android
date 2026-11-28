@@ -3630,6 +3630,52 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get surface_form_closed => 'Este formulário foi fechado sem resposta.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'O Hermes não conseguiu ler aquilo para que este cartão aponta, por isso não há nada para abrir.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'Enviado para o Hermes. A resposta está na conversa.';
+
+  @override
+  String get canvas_note_action_failed =>
+      'Não foi possível enviar. Tente novamente.';
+
+  @override
+  String get canvas_stopped =>
+      'A tela parou. Nada se perdeu: recarregue-a para continuar.';
+
+  @override
+  String get canvas_reload => 'Recarregar tela';
+
+  @override
+  String get canvas_ask_selection => 'Perguntar sobre a seleção';
+
+  @override
+  String get canvas_open_ref_title => 'Abrir isto?';
+
+  @override
+  String get canvas_open_ref_untitled => 'O Hermes não leu nenhum título.';
+
+  @override
+  String get canvas_open_ref_open => 'Abrir';
+
+  @override
+  String get canvas_open_ref_cancel => 'Cancelar';
+
+  @override
+  String get canvas_new => 'Nova tela';
+
+  @override
+  String get canvas_new_title_label => 'Título da tela';
+
+  @override
+  String get canvas_new_create => 'Criar';
+
+  @override
+  String get canvas_new_failed => 'Não foi possível criar a tela.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7150,4 +7196,50 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_form_closed => 'Este formulário foi fechado sem resposta.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'O Hermes não conseguiu ler aquilo para que este cartão aponta, por isso não há nada para abrir.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'Enviado para o Hermes. A resposta está na conversa.';
+
+  @override
+  String get canvas_note_action_failed =>
+      'Não foi possível enviar. Tente novamente.';
+
+  @override
+  String get canvas_stopped =>
+      'A tela parou. Nada se perdeu: recarregue-a para continuar.';
+
+  @override
+  String get canvas_reload => 'Recarregar tela';
+
+  @override
+  String get canvas_ask_selection => 'Perguntar sobre a seleção';
+
+  @override
+  String get canvas_open_ref_title => 'Abrir isto?';
+
+  @override
+  String get canvas_open_ref_untitled => 'O Hermes não leu nenhum título.';
+
+  @override
+  String get canvas_open_ref_open => 'Abrir';
+
+  @override
+  String get canvas_open_ref_cancel => 'Cancelar';
+
+  @override
+  String get canvas_new => 'Nova tela';
+
+  @override
+  String get canvas_new_title_label => 'Título da tela';
+
+  @override
+  String get canvas_new_create => 'Criar';
+
+  @override
+  String get canvas_new_failed => 'Não foi possível criar a tela.';
 }

@@ -3654,4 +3654,50 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get surface_form_closed => 'Эта форма была закрыта без ответа.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes не смог прочитать то, на что указывает эта карточка, поэтому открыть нечего.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'Отправлено Hermes. Ответ появится в чате.';
+
+  @override
+  String get canvas_note_action_failed =>
+      'Не удалось отправить. Попробуйте ещё раз.';
+
+  @override
+  String get canvas_stopped =>
+      'Холст остановился. Ничего не потеряно: перезагрузите его, чтобы продолжить.';
+
+  @override
+  String get canvas_reload => 'Перезагрузить холст';
+
+  @override
+  String get canvas_ask_selection => 'Спросить о выделенном';
+
+  @override
+  String get canvas_open_ref_title => 'Открыть это?';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes не прочитал заголовок.';
+
+  @override
+  String get canvas_open_ref_open => 'Открыть';
+
+  @override
+  String get canvas_open_ref_cancel => 'Отмена';
+
+  @override
+  String get canvas_new => 'Новый холст';
+
+  @override
+  String get canvas_new_title_label => 'Название холста';
+
+  @override
+  String get canvas_new_create => 'Создать';
+
+  @override
+  String get canvas_new_failed => 'Не удалось создать холст.';
 }

@@ -209,4 +209,246 @@ void main() {
       expect(facts.facts.keys, ['thread_a']);
     },
   );
+
+  // The shapes below are the gateway's own (its fixtures canvas/create.json,
+  // canvas/selection.json and canvas/actions.json, as of 2026-11-28).
+  group('what the gateway added for canvases', () {
+    const all = [
+      SurfaceCapabilityKey.surfaces,
+      CanvasCapabilityKey.canvas,
+      CanvasCapabilityKey.create,
+      CanvasCapabilityKey.actions,
+      CanvasCapabilityKey.selection,
+      CanvasCapabilityKey.patchMeta,
+    ];
+
+    test('the capability keys are read; an older gateway has none', () async {
+      var (_, client) = await _connect(sessionInfo: {'capabilities': all});
+      await waitFor(() => client.capabilities.uiCanvas);
+      expect(client.capabilities.uiCanvasCreate, isTrue);
+      expect(client.capabilities.uiCanvasSelection, isTrue);
+      final gateway = DesktopCanvasGateway(client, sessionId: _mobileId);
+      expect(gateway.canCreateCanvas, isTrue);
+      expect(gateway.takesSelection, isTrue);
+
+      (_, client) = await _connect(
+        sessionInfo: {
+          'capabilities': [
+            SurfaceCapabilityKey.surfaces,
+            CanvasCapabilityKey.canvas,
+          ],
+        },
+      );
+      await waitFor(() => client.capabilities.uiCanvas);
+      expect(client.capabilities.uiCanvasCreate, isFalse);
+      expect(client.capabilities.uiCanvasSelection, isFalse);
+    });
+
+    test('ui.canvas.create sends title and request_id and reads the '
+        'envelope', () async {
+      final (gateway, client) = await _connect(
+        sessionInfo: {'capabilities': all},
+      );
+      gateway.handlers[CanvasRpc.create] = (_) => rpcResult({
+        'surface': {
+          'schema': 1,
+          'surface_id': 's_e7a90b3c11d4',
+          'name': 'canvas_1',
+          'renderer': 'canvas',
+          'renderer_version': '1',
+          'revision': 1,
+          'title': 'Trip plan',
+          'fallback_text': 'Empty canvas.',
+          'status': 'ready',
+          'actions': ['ask_about', 'start_thread'],
+          'payload': {
+            'document': {'schema': 1, 'elements': <Object>[]},
+            'facts': <String, dynamic>{},
+          },
+          'message_id': '1912',
+          'created_at': '2026-11-28T09:14:03Z',
+          'updated_at': '2026-11-28T09:14:03Z',
+        },
+      });
+      final surface = await client.createCanvas(
+        sessionId: _mobileId,
+        title: 'Trip plan',
+        requestId: '9e2b4a10-0000-4000-8000-0000000000c1',
+      );
+      expect(surface.surfaceId, 's_e7a90b3c11d4');
+      expect(surface.name, 'canvas_1');
+      expect(surface.revision, 1);
+      expect(surface.actions, ['ask_about', 'start_thread']);
+      expect(surface.messageId, '1912');
+      expect(surface.hasPayload, isTrue);
+      // Exactly the documented params: an unknown key would be refused.
+      expect(gateway.requestsFor(CanvasRpc.create).single['params'], {
+        'session_id': gateway.lastRuntimeSessionId,
+        'title': 'Trip plan',
+        'request_id': '9e2b4a10-0000-4000-8000-0000000000c1',
+      });
+    });
+
+    test('a refused create is an error with the gateway\'s reason', () async {
+      final (gateway, client) = await _connect(
+        sessionInfo: {'capabilities': all},
+      );
+      gateway.handlers[CanvasRpc.create] = (_) => {
+        'error': {
+          'code': 4013,
+          'message': 'limit exceeded: surfaces per conversation (at most 200)',
+          'data': {
+            'reason': 'limit_exceeded',
+            'limit': 'surfaces per conversation',
+            'max': 200,
+          },
+        },
+      };
+      await expectLater(
+        client.createCanvas(
+          sessionId: _mobileId,
+          title: 'Trip plan',
+          requestId: 'r-1',
+        ),
+        throwsA(
+          isA<JsonRpcError>().having(
+            (error) => CanvasRefusal.fromErrorData(error.data).reason,
+            'reason',
+            CanvasRefusalReason.limitExceeded,
+          ),
+        ),
+      );
+    });
+
+    const selection = {
+      'surface_id': 's_c4a11e5d7b20',
+      'revision': 6,
+      'element_ids': ['api', 'db'],
+      'labels': ['API', 'Database'],
+    };
+
+    test('surface_context goes with prompt.submit when the gateway takes '
+        'one', () async {
+      final (gateway, client) = await _connect(
+        sessionInfo: {'capabilities': all},
+      );
+      await waitFor(() => client.capabilities.uiCanvasSelection);
+      await client.submitPrompt(
+        sessionId: _mobileId,
+        text: 'What connects these two?',
+        onEvent: (_) {},
+        onSent: () {},
+        surfaceContext: selection,
+      );
+      expect(gateway.requestsFor('prompt.submit').single['params'], {
+        'session_id': gateway.lastRuntimeSessionId,
+        'text': 'What connects these two?',
+        'surface_context': selection,
+      });
+      // A message without a selection is exactly what it was.
+      await client.submitPrompt(
+        sessionId: _mobileId,
+        text: 'And now?',
+        onEvent: (_) {},
+        onSent: () {},
+      );
+      expect(gateway.requestsFor('prompt.submit').last['params'], {
+        'session_id': gateway.lastRuntimeSessionId,
+        'text': 'And now?',
+      });
+    });
+
+    test('a gateway that did not advertise it is never sent the param: it '
+        'would refuse the message', () async {
+      final (gateway, client) = await _connect(
+        sessionInfo: {
+          'capabilities': [
+            SurfaceCapabilityKey.surfaces,
+            CanvasCapabilityKey.canvas,
+          ],
+        },
+      );
+      await waitFor(() => client.capabilities.uiCanvas);
+      await client.submitPrompt(
+        sessionId: _mobileId,
+        text: 'What connects these two?',
+        onEvent: (_) {},
+        onSent: () {},
+        surfaceContext: selection,
+      );
+      expect(gateway.requestsFor('prompt.submit').single['params'], {
+        'session_id': gateway.lastRuntimeSessionId,
+        'text': 'What connects these two?',
+      });
+    });
+
+    test(
+      'the follow_up result names the turn, and unknown_element is read',
+      () {
+        final result = SurfaceActionResult.parse({
+          'kind': 'follow_up',
+          'revision': 6,
+          'turn_id': '5d3c1f0a9b8e4c7d8a6f2e1b0c9d8e7f',
+          'queued': false,
+        });
+        expect(result.isFollowUp, isTrue);
+        expect(result.turnId, '5d3c1f0a9b8e4c7d8a6f2e1b0c9d8e7f');
+        expect(result.queued, isFalse);
+        expect(result.marksTurns, isTrue);
+        // Another process runs the turn.
+        final forwarded = SurfaceActionResult.parse({
+          'kind': 'follow_up',
+          'revision': 6,
+          'turn_id': null,
+          'queued': false,
+        });
+        expect(forwarded.turnId, isNull);
+        expect(forwarded.marksTurns, isTrue);
+        // A gateway from before either field.
+        final old = SurfaceActionResult.parse({
+          'kind': 'follow_up',
+          'revision': 6,
+        });
+        expect(old.turnId, isNull);
+        expect(old.marksTurns, isFalse);
+        expect(
+          SurfaceRefusal.fromErrorData({
+            'reason': 'unknown_element',
+            'id': 'nope',
+          }).reason,
+          SurfaceRefusalReason.unknownElement,
+        );
+      },
+    );
+
+    test('a canvas patch carries updated_at, title and fallback_text', () {
+      final patch =
+          SurfaceEvent.parse(SurfaceEventType.patch, {
+                'surface_id': _surfaceId,
+                'base_revision': 6,
+                'revision': 7,
+                'ops': [
+                  {'op': 'delete', 'id': 'api'},
+                ],
+                'updated_at': '2026-11-28T09:20:00Z',
+                'title': 'Renamed',
+                'fallback_text': 'Canvas "Renamed": 1 node.',
+              })
+              as SurfacePatchEvent;
+      expect(patch.updatedAt, '2026-11-28T09:20:00Z');
+      expect(patch.title, 'Renamed');
+      expect(patch.fallbackText, 'Canvas "Renamed": 1 node.');
+      final bare =
+          SurfaceEvent.parse(SurfaceEventType.patch, {
+                'surface_id': _surfaceId,
+                'base_revision': 6,
+                'revision': 7,
+                'ops': <Object>[],
+              })
+              as SurfacePatchEvent;
+      expect(bare.updatedAt, isNull);
+      expect(bare.title, isNull);
+      expect(bare.fallbackText, isNull);
+    });
+  });
 }

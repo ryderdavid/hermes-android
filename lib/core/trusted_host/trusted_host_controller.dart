@@ -56,6 +56,7 @@ class TrustedHostController {
     );
     _goneSub = this.backend.gone.listen((_) {
       _failed = true;
+      _gone = true;
       _notify();
     });
   }
@@ -96,6 +97,11 @@ class TrustedHostController {
 
   /// The page could not be loaded, or its process ended.
   bool get failed => _failed;
+
+  /// The page's renderer process ended (it crashed, or the system took it).
+  /// The view shows nothing more; a new controller can load the page again.
+  bool get gone => _gone;
+  bool _gone = false;
 
   static String newChannelId() {
     final random = Random.secure();

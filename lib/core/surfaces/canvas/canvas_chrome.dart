@@ -15,11 +15,13 @@ import 'canvas_binding.dart';
 import 'canvas_document.dart';
 import 'canvas_preview.dart';
 
-/// The chip above the composer while a canvas workspace is open with
-/// something selected: "About: <label>, +2".
+/// The chip above the composer for what is selected on a canvas:
+/// "About: <label>, +2". It stays after the workspace is closed, until the
+/// message it goes with is sent or the owner dismisses it.
 ///
-/// The gateway defines no way yet to receive a selection with a message
-/// (see [ChatCanvasBinding.canAttachSelection]). Until it does the chip
+/// The selection is sent with the next message as `surface_context`
+/// (contract C9b) when the gateway advertises `ui.canvas.selection` (see
+/// [ChatCanvasBinding.canAttachSelection]). When it cannot be sent the chip
 /// says so when tapped, and nothing is attached to the message.
 class CanvasSelectionChip extends StatefulWidget {
   const CanvasSelectionChip({required this.binding, super.key});
@@ -213,6 +215,8 @@ Future<void> showCanvasArtifactSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    // The file card only: nothing is downloaded or previewed until the
+    // owner taps it. The path came from a card the model may have written.
     builder: (context) => SafeArea(
       child: SingleChildScrollView(
         key: const Key('canvas-artifact-sheet'),
@@ -225,9 +229,108 @@ Future<void> showCanvasArtifactSheet(
         child: MediaArtifactCard(
           ref: MediaTagRef(path: path),
           filesClient: filesClient,
-          allowPreview: true,
         ),
       ),
     ),
   );
+}
+
+/// Asks the owner before a card's reference is opened: what kind of thing
+/// it is and the title the gateway read for it. The id is shown too, small:
+/// it is what the card names, and may have been written by the model.
+Future<bool> confirmCanvasOpenRef(
+  BuildContext context, {
+  required String kind,
+  required String title,
+  required String id,
+}) async {
+  final agreed = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final theme = Theme.of(context);
+      final tokens = HermesTokens.of(context);
+      final l10n = context.l10n;
+      return AlertDialog(
+        key: const Key('canvas-open-ref-dialog'),
+        title: Text(l10n.canvas_open_ref_title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _refKindLabel(l10n, kind),
+              style: theme.textTheme.labelMedium?.copyWith(color: tokens.muted),
+            ),
+            const SizedBox(height: HermesSpacing.xs),
+            Text(
+              title.isEmpty ? l10n.canvas_open_ref_untitled : title,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: HermesSpacing.sm),
+            Text(
+              id,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(color: tokens.muted),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            key: const Key('canvas-open-ref-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.canvas_open_ref_cancel),
+          ),
+          FilledButton(
+            key: const Key('canvas-open-ref-open'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.canvas_open_ref_open),
+          ),
+        ],
+      );
+    },
+  );
+  return agreed ?? false;
+}
+
+/// Asks for the title of a new canvas. Returns it trimmed, or `null` when
+/// the owner cancelled.
+Future<String?> askCanvasTitle(BuildContext context) async {
+  final controller = TextEditingController();
+  try {
+    final title = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        final l10n = context.l10n;
+        return AlertDialog(
+          key: const Key('canvas-new-dialog'),
+          title: Text(l10n.canvas_new),
+          content: TextField(
+            key: const Key('canvas-new-title'),
+            controller: controller,
+            autofocus: true,
+            maxLength: 200,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: l10n.canvas_new_title_label),
+            onSubmitted: (value) => Navigator.of(context).pop(value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.canvas_open_ref_cancel),
+            ),
+            FilledButton(
+              key: const Key('canvas-new-create'),
+              onPressed: () => Navigator.of(context).pop(controller.text),
+              child: Text(l10n.canvas_new_create),
+            ),
+          ],
+        );
+      },
+    );
+    final trimmed = title?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  } finally {
+    controller.dispose();
+  }
 }

@@ -3521,4 +3521,47 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get surface_form_closed => 'このフォームは回答なしで閉じられました。';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes はこのカードの参照先を読み取れなかったため、開けるものがありません。';
+
+  @override
+  String get canvas_note_action_sent => 'Hermes に送信しました。返信はチャットに表示されます。';
+
+  @override
+  String get canvas_note_action_failed => '送信できませんでした。もう一度お試しください。';
+
+  @override
+  String get canvas_stopped => 'キャンバスが停止しました。内容は失われていません。再読み込みして続けてください。';
+
+  @override
+  String get canvas_reload => 'キャンバスを再読み込み';
+
+  @override
+  String get canvas_ask_selection => '選択範囲について質問';
+
+  @override
+  String get canvas_open_ref_title => 'これを開きますか？';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes はタイトルを読み取っていません。';
+
+  @override
+  String get canvas_open_ref_open => '開く';
+
+  @override
+  String get canvas_open_ref_cancel => 'キャンセル';
+
+  @override
+  String get canvas_new => '新しいキャンバス';
+
+  @override
+  String get canvas_new_title_label => 'キャンバスのタイトル';
+
+  @override
+  String get canvas_new_create => '作成';
+
+  @override
+  String get canvas_new_failed => 'キャンバスを作成できませんでした。';
 }

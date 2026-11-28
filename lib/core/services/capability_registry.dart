@@ -245,6 +245,15 @@ class CapabilityRegistry extends ChangeNotifier {
   /// events. Advertised only.
   bool get uiCanvas => advertisesSessionCapability(CanvasCapabilityKey.canvas);
 
+  /// The gateway serves `ui.canvas.create`. Advertised only.
+  bool get uiCanvasCreate =>
+      advertisesSessionCapability(CanvasCapabilityKey.create);
+
+  /// The gateway takes `surface_context` on `prompt.submit`. Advertised
+  /// only: without the key the param is refused, and the message with it.
+  bool get uiCanvasSelection =>
+      advertisesSessionCapability(CanvasCapabilityKey.selection);
+
   /// Probes `subagent.list` (the per-chat roster) once per connection on a
   /// gateway that has not advertised thread support. [call] performs the RPC.
   ///

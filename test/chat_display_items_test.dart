@@ -1009,6 +1009,88 @@ void main() {
           item.runtimeType.toString(),
     ];
 
+    test('a listed surface is placed by the time it was created', () {
+      Map<String, dynamic> at(String role, String text, num time) => {
+        'role': role,
+        'content': text,
+        'timestamp': time,
+      };
+      final t0 = DateTime.utc(2026, 11, 28, 9).millisecondsSinceEpoch / 1000;
+      final messages = [
+        at('user', 'one', t0),
+        at('assistant', 'answer one', t0 + 10),
+        at('user', 'two', t0 + 100),
+        at('assistant', 'answer two', t0 + 110),
+      ];
+      List<String> order(DateTime? createdAt) => shape(
+        buildChatDisplayItems(
+          messages: messages,
+          surfaces: true,
+          liveSurfaces: [
+            ChatLiveSurface(
+              surfaceId: 's_listed',
+              createdAt: createdAt,
+              byTime: true,
+            ),
+          ],
+        ),
+      );
+      final start = DateTime.utc(2026, 11, 28, 9);
+      // Created between the two turns: after the first answer.
+      expect(order(start.add(const Duration(seconds: 50))), [
+        'user:one',
+        'assistant:answer one',
+        'surface:s_listed',
+        'user:two',
+        'assistant:answer two',
+      ]);
+      // Created after everything: at the end.
+      expect(
+        order(start.add(const Duration(hours: 1))).last,
+        'surface:s_listed',
+      );
+      // Created before the oldest message loaded: not part of this window.
+      expect(
+        order(start.subtract(const Duration(hours: 1))),
+        isNot(contains('surface:s_listed')),
+      );
+      // No time known: at the end.
+      expect(order(null).last, 'surface:s_listed');
+      // A stored row that names it wins: it is drawn there, once.
+      final withRow = shape(
+        buildChatDisplayItems(
+          messages: [
+            ...messages,
+            {
+              'role': 'assistant',
+              'content': 'Empty canvas.',
+              'timestamp': t0 + 200,
+              'display_kind': 'ui_surface',
+              'display_metadata': {
+                'surface_id': 's_listed',
+                'name': 'canvas_1',
+                'renderer': 'canvas',
+                'revision': 1,
+                'title': 'Trip plan',
+                'status': 'ready',
+                'fallback_text': 'Empty canvas.',
+              },
+            },
+          ],
+          surfaces: true,
+          liveSurfaces: [
+            ChatLiveSurface(
+              surfaceId: 's_listed',
+              createdAt: start.add(const Duration(seconds: 50)),
+              byTime: true,
+            ),
+          ],
+        ),
+      );
+      expect(withRow.where((item) => item == 'surface:s_listed'), hasLength(1));
+      expect(withRow.last, 'surface:s_listed');
+    });
+
     test('live: text, surface, text keep that order during the turn', () {
       // The tool start sealed the first text; the surface arrived while the
       // sealed message was the newest one; the model then wrote more.

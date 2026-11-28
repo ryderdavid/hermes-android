@@ -580,7 +580,8 @@ void main() {
       expect(harness.gateway.paramsOf(CanvasRpc.apply), isEmpty);
     });
 
-    testWidgets('open_ref navigates natively, or says it could not', (
+    // Review finding L6: the id on a card is not followed on its word.
+    testWidgets('open_ref says what will be opened and waits for a yes', (
       tester,
     ) async {
       final harness = await _pump(tester);
@@ -590,24 +591,113 @@ void main() {
         'element_id': 'c_thread',
       });
       await tester.pumpAndSettle();
-      expect(harness.opened, ['thread:thr_8f2a']);
+      // Nothing is opened yet. The dialog names the kind and the title the
+      // gateway read, not the label on the card.
+      expect(harness.opened, isEmpty);
+      final dialog = find.byKey(const Key('canvas-open-ref-dialog'));
+      expect(dialog, findsOneWidget);
+      expect(
+        find.descendant(of: dialog, matching: find.text('Thread')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.text('Fix the model picker'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text('thr_8f2a')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('canvas-open-ref-cancel')));
+      await tester.pumpAndSettle();
+      expect(harness.opened, isEmpty);
       expect(find.byKey(const Key('canvas-note')), findsNothing);
 
-      // A session the app cannot find.
-      harness.page.say('action', {'name': 'open_ref', 'element_id': 'c_lost'});
+      harness.page.say('action', {
+        'name': 'open_ref',
+        'element_id': 'c_thread',
+      });
       await tester.pumpAndSettle();
-      expect(harness.opened.last, 'session:sess_gone');
-      expect(find.textContaining("Couldn't open that"), findsOneWidget);
-
-      // A bead: the app has no Beads screen, so a sheet shows its facts.
-      harness.page.say('action', {'name': 'open_ref', 'element_id': 'c_bead'});
+      await tester.tap(find.byKey(const Key('canvas-open-ref-open')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('canvas-facts-sheet')), findsOneWidget);
-      expect(find.textContaining('herm-42'), findsOneWidget);
+      expect(harness.opened, ['thread:thr_8f2a']);
+      expect(find.byKey(const Key('canvas-note')), findsNothing);
 
       // Opening never edits or calls anything else.
       expect(harness.gateway.paramsOf(CanvasRpc.apply), isEmpty);
       expect(harness.gateway.calls, isNot(contains(SurfaceRpc.action)));
+    });
+
+    testWidgets('a ref the gateway could not read opens nothing', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      // `c_lost` has a stale fact; `c_bead` has none at all.
+      for (final id in ['c_lost', 'c_bead']) {
+        harness.page.say('action', {'name': 'open_ref', 'element_id': id});
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('canvas-open-ref-dialog')), findsNothing);
+        expect(find.byKey(const Key('canvas-facts-sheet')), findsNothing);
+        expect(harness.opened, isEmpty, reason: id);
+        expect(
+          find.textContaining("couldn't read what this card points to"),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('canvas-note-dismiss')));
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a session the app cannot find says so after the yes', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      harness.binding.applyEvent(CanvasEventType.facts, {
+        'surface_id': fakeCanvasId,
+        'facts': {
+          'c_lost': {
+            'title': 'Old session',
+            'status': 'closed',
+            'read_at': '2026-11-28T09:14:03Z',
+            'stale': false,
+          },
+        },
+      });
+      harness.page.say('action', {'name': 'open_ref', 'element_id': 'c_lost'});
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('canvas-open-ref-open')));
+      await tester.pumpAndSettle();
+      expect(harness.opened, ['session:sess_gone']);
+      expect(find.textContaining("Couldn't open that"), findsOneWidget);
+    });
+
+    testWidgets('a bead the gateway read shows its facts in a sheet', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      harness.binding.applyEvent(CanvasEventType.facts, {
+        'surface_id': fakeCanvasId,
+        'facts': {
+          'c_bead': {
+            'title': 'Canvas page',
+            'status': 'open',
+            'read_at': '2026-11-28T09:14:03Z',
+            'stale': false,
+          },
+        },
+      });
+      harness.page.say('action', {'name': 'open_ref', 'element_id': 'c_bead'});
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('canvas-facts-sheet')), findsOneWidget);
+      expect(find.textContaining('herm-42'), findsOneWidget);
+      expect(harness.opened, isEmpty);
     });
 
     testWidgets('open_ref on something that is not a card never crashes', (
@@ -689,9 +779,57 @@ void main() {
       );
     });
 
-    testWidgets('a gateway that lists them gets ui.surface.action', (
-      tester,
-    ) async {
+    for (final action in ['ask_about', 'start_thread']) {
+      testWidgets('$action on an element is a ui.surface.action whose reply '
+          'comes like a card action\'s', (tester) async {
+        final harness = await _pump(
+          tester,
+          gateway: FakeCanvasGateway(
+            document: pageSampleDocument(),
+            actions: const ['ask_about', 'start_thread'],
+          ),
+        );
+        await _open(tester, harness);
+        harness.page.say('action', {'name': action, 'element_id': 'n_fix'});
+        await tester.pumpAndSettle();
+        final call = harness.gateway.paramsOf(SurfaceRpc.action).single;
+        expect(call['action'], action);
+        expect(call['revision'], 4);
+        // Exactly the two keys the gateway accepts (contract C9a).
+        expect(call['context'], {
+          'element_id': 'n_fix',
+          'label': 'Fix the build',
+        });
+        expect(harness.gateway.paramsOf(CanvasRpc.apply), isEmpty);
+        // The same follow-up path as a card action.
+        expect(harness.binding.followUpExpected, isTrue);
+        expect(
+          harness.binding.actionState(fakeCanvasId)!.awaitingReply,
+          isTrue,
+        );
+        // The chat is behind the workspace: the canvas says where to look.
+        expect(
+          find.text('Sent to Hermes. The reply is in the chat.'),
+          findsOneWidget,
+        );
+        final messages = <Map<String, dynamic>>[];
+        for (final (type, data) in [
+          ('message.start', <String, dynamic>{}),
+          ('message.delta', {'text': 'It builds now.'}),
+        ]) {
+          harness.binding.applyFollowUpEvent(
+            type,
+            data,
+            messages,
+            ownTurn: false,
+          );
+        }
+        expect(messages.last['content'], 'It builds now.');
+      });
+    }
+
+    testWidgets('an element that is gone is refused, and the canvas is read '
+        'again', (tester) async {
       final harness = await _pump(
         tester,
         gateway: FakeCanvasGateway(
@@ -700,26 +838,24 @@ void main() {
         ),
       );
       await _open(tester, harness);
-      harness.page.say('action', {
-        'name': 'start_thread',
-        'element_id': 'n_fix',
-      });
+      harness.gateway.refuseActionWith = 'unknown_element';
+      final reads = harness.gateway.calls
+          .where((call) => call == SurfaceRpc.get)
+          .length;
+      harness.page.say('action', {'name': 'ask_about', 'element_id': 'n_fix'});
       await tester.pumpAndSettle();
-      final call = harness.gateway.paramsOf(SurfaceRpc.action).single;
-      expect(call['action'], 'start_thread');
-      expect(call['revision'], 4);
-      expect(call['context'], {
-        'element_id': 'n_fix',
-        'label': 'Fix the build',
-      });
-      expect(harness.gateway.paramsOf(CanvasRpc.apply), isEmpty);
+      expect(find.text("That didn't go through. Try again."), findsOneWidget);
+      expect(harness.binding.followUpExpected, isFalse);
+      expect(
+        harness.gateway.calls.where((call) => call == SurfaceRpc.get).length,
+        reads + 1,
+      );
     });
   });
 
   group('selection as context', () {
-    testWidgets('the chip names the selection while the workspace is open', (
-      tester,
-    ) async {
+    testWidgets('the chip names the selection and stays after the workspace '
+        'closes, until it is dismissed', (tester) async {
       final harness = await _pump(tester, size: const Size(1200, 900));
       await _open(tester, harness);
       expect(find.byKey(const Key('workspace-split')), findsOneWidget);
@@ -733,16 +869,245 @@ void main() {
       final selection = harness.canvas.selection.value!;
       expect(selection.ids, ['n_fix', 'n_ship', 'n_start']);
       expect(selection.labels, ['Fix the build', 'Ship', 'Start']);
-      // The gateway defines no way to receive it: nothing is attached.
+      // This gateway does not take a selection: nothing is attached, and
+      // the chip says so when tapped.
       expect(harness.canvas.canAttachSelection, isFalse);
+      expect(harness.canvas.selectionContext(), isNull);
       await tester.tap(find.byKey(const Key('canvas-selection-chip')));
       await tester.pump();
       expect(find.byKey(const Key('canvas-selection-note')), findsOneWidget);
 
+      // Closing the workspace keeps it: the owner closed it to write.
       harness.workspace.close();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('canvas-selection-chip')), findsOneWidget);
+      expect(harness.canvas.selection.value, isNotNull);
+
+      // Dismissing the chip clears it.
+      await tester.tap(find.byTooltip('Clear canvas selection'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('canvas-selection-chip')), findsNothing);
       expect(harness.canvas.selection.value, isNull);
+    });
+
+    testWidgets('a gateway that takes a selection gets it as surface_context '
+        'with the next message, once', (tester) async {
+      final harness = await _pump(
+        tester,
+        gateway: FakeCanvasGateway(document: pageSampleDocument())
+          ..takesSelection = true,
+      );
+      await _open(tester, harness);
+      expect(harness.canvas.selectionContext(), isNull);
+      harness.page.say('selection', {
+        'ids': ['n_fix', 'n_ship'],
+        'labels': ['Fix the build', 'Ship'],
+      });
+      await tester.pumpAndSettle();
+      expect(harness.canvas.canAttachSelection, isTrue);
+      expect(harness.canvas.selectionContext(), {
+        'surface_id': fakeCanvasId,
+        'revision': 4,
+        'element_ids': ['n_fix', 'n_ship'],
+        'labels': ['Fix the build', 'Ship'],
+      });
+      // On a transport without the param nothing is attached.
+      harness.canvas.selectionTransport = () => false;
+      expect(harness.canvas.selectionContext(), isNull);
+      harness.canvas.selectionTransport = null;
+
+      // The message was sent: the selection went with it and with no other.
+      harness.canvas.clearSelectionContext();
+      expect(harness.canvas.selectionContext(), isNull);
+      // Deselecting on the canvas also clears it.
+      harness.page.say('selection', {
+        'ids': ['n_fix'],
+        'labels': ['Fix the build'],
+      });
+      await tester.pumpAndSettle();
+      expect(harness.canvas.selection.value, isNotNull);
+      harness.page.say('selection', {'ids': <String>[], 'labels': <String>[]});
+      await tester.pumpAndSettle();
+      expect(harness.canvas.selection.value, isNull);
+    });
+
+    testWidgets('full screen: "Ask about selection" in the workspace bar '
+        'returns to the composer with the selection kept', (tester) async {
+      final harness = await _pump(tester);
+      var returned = 0;
+      harness.canvas.returnToComposer = () {
+        returned++;
+        harness.workspace.close();
+      };
+      await _open(tester, harness);
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      // Nothing selected: no entry point.
+      expect(find.byKey(const Key('canvas-ask-selection')), findsNothing);
+      harness.page.say('selection', {
+        'ids': ['n_fix'],
+        'labels': ['Fix the build'],
+      });
+      await tester.pumpAndSettle();
+      // The owner had dismissed the chip; asking puts the selection back.
+      harness.canvas.clearSelectionContext();
+      await tester.pumpAndSettle();
+      final ask = find.byKey(const Key('canvas-ask-selection'));
+      expect(ask, findsOneWidget);
+      expect(tester.widget<IconButton>(ask).tooltip, 'Ask about selection');
+      await tester.tap(ask);
+      await tester.pumpAndSettle();
+      expect(returned, 1);
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      expect(find.text('About: Fix the build'), findsOneWidget);
+      expect(harness.canvas.selection.value!.ids, ['n_fix']);
+    });
+
+    test('a surface_context is well-formed or not sent at all', () {
+      Map<String, dynamic>? context(
+        List<String> ids, [
+        List<String>? labels,
+        String surfaceId = fakeCanvasId,
+      ]) => CanvasSelectionWire.context(
+        surfaceId: surfaceId,
+        revision: 6,
+        elementIds: ids,
+        labels: labels ?? [for (final id in ids) 'L $id'],
+      );
+      expect(context([]), isNull);
+      expect(context(['a'], null, 'not-a-surface'), isNull);
+      // An id that is not an element id is left out with its label.
+      expect(context(['ok_id', 'Bad Id', 'b2'], ['One', 'Two', 'Three']), {
+        'surface_id': fakeCanvasId,
+        'revision': 6,
+        'element_ids': ['ok_id', 'b2'],
+        'labels': ['One', 'Three'],
+      });
+      final many = context([for (var i = 0; i < 30; i++) 'n$i'])!;
+      expect(many['element_ids'], hasLength(20));
+      expect(many['labels'], hasLength(20));
+      final long = context(['a'], ['x' * 500])!;
+      expect((long['labels'] as List).single, hasLength(200));
+    });
+  });
+
+  group('created from the app', () {
+    testWidgets('New canvas is offered only when the gateway serves it, and '
+        'the new canvas is in the transcript and open', (tester) async {
+      final harness = await _pump(tester);
+      expect(harness.binding.canCreateCanvas, isFalse);
+      expect(await harness.binding.createCanvas('Trip plan'), isFalse);
+      expect(harness.gateway.calls, isNot(contains(CanvasRpc.create)));
+
+      harness.gateway.canCreateCanvas = true;
+      expect(harness.binding.canCreateCanvas, isTrue);
+      surfacesEnabled.value = false;
+      expect(harness.binding.canCreateCanvas, isFalse);
+      surfacesEnabled.value = true;
+
+      expect(
+        await harness.binding.createCanvas('  Trip plan ', anchor: () => 3),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      final call = harness.gateway.paramsOf(CanvasRpc.create).single;
+      expect(call['title'], 'Trip plan');
+      expect(call['request_id'], isNotEmpty);
+      final created = harness.gateway.created.values.single;
+      final entry = harness.binding.store.entry(created.surfaceId)!;
+      expect(entry.title, 'Trip plan');
+      expect(entry.hasPayload, isTrue);
+      // In the transcript, where it was made…
+      final live = harness.binding.liveSurfaces.singleWhere(
+        (surface) => surface.surfaceId == created.surfaceId,
+      );
+      expect(live.anchorMessageIndex, 3);
+      // …and open in the workspace.
+      expect(harness.workspace.current?.id, created.surfaceId);
+      expect(harness.workspace.current?.title, 'Trip plan');
+      // The gateway's own snapshot of it is a duplicate, not a second one.
+      harness.binding.applyEvent(SurfaceEventType.snapshot, {
+        'surface': {
+          'schema': 1,
+          'surface_id': created.surfaceId,
+          'name': created.name,
+          'renderer': 'canvas',
+          'renderer_version': '1',
+          'revision': 1,
+          'title': 'Trip plan',
+          'fallback_text': 'Empty canvas.',
+          'status': 'ready',
+          'actions': ['ask_about', 'start_thread'],
+          'payload': created.payload,
+        },
+      });
+      expect(
+        harness.binding.liveSurfaces.where(
+          (surface) => surface.surfaceId == created.surfaceId,
+        ),
+        hasLength(1),
+      );
+      // A blank or oversize title creates nothing.
+      expect(await harness.binding.createCanvas('   '), isFalse);
+      expect(await harness.binding.createCanvas('x' * 201), isFalse);
+      expect(harness.gateway.paramsOf(CanvasRpc.create), hasLength(1));
+    });
+  });
+
+  group('what a patch says about the envelope', () {
+    testWidgets('updated_at, title and fallback_text are taken as sent', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      final store = harness.binding.store;
+      harness.binding.applyEvent(SurfaceEventType.patch, {
+        'surface_id': fakeCanvasId,
+        'base_revision': 4,
+        'revision': 5,
+        'ops': [_move('n_fix', 12)],
+        'updated_at': '2026-11-28T11:22:33Z',
+        'title': 'Release plan v2',
+        'fallback_text': 'The gateway wrote this summary.',
+      });
+      var envelope = store.envelope(fakeCanvasId)!;
+      expect(envelope.revision, 5);
+      expect(envelope.updatedAt, '2026-11-28T11:22:33Z');
+      expect(envelope.title, 'Release plan v2');
+      expect(envelope.fallbackText, 'The gateway wrote this summary.');
+      expect(store.entry(fakeCanvasId)!.title, 'Release plan v2');
+
+      // Absent means "as before".
+      harness.binding.applyEvent(SurfaceEventType.patch, {
+        'surface_id': fakeCanvasId,
+        'base_revision': 5,
+        'revision': 6,
+        'ops': [_move('n_fix', 20)],
+        'updated_at': '2026-11-28T11:23:00Z',
+      });
+      envelope = store.envelope(fakeCanvasId)!;
+      expect(envelope.updatedAt, '2026-11-28T11:23:00Z');
+      expect(envelope.title, 'Release plan v2');
+      expect(envelope.fallbackText, 'The gateway wrote this summary.');
+
+      // The gateway's patch for an edit the app already applied still
+      // brings its time and summary.
+      harness.binding.applyEvent(SurfaceEventType.patch, {
+        'surface_id': fakeCanvasId,
+        'base_revision': 6,
+        'revision': 7,
+        'ops': [_move('n_fix', 30)],
+      });
+      harness.binding.applyEvent(SurfaceEventType.patch, {
+        'surface_id': fakeCanvasId,
+        'base_revision': 6,
+        'revision': 7,
+        'ops': [_move('n_fix', 30)],
+        'updated_at': '2026-11-28T11:24:00Z',
+        'fallback_text': 'Saved.',
+      });
+      envelope = store.envelope(fakeCanvasId)!;
+      expect(envelope.revision, 7);
+      expect(envelope.updatedAt, '2026-11-28T11:24:00Z');
+      expect(envelope.fallbackText, 'Saved.');
     });
   });
 
@@ -909,6 +1274,95 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('canvas-unavailable')), findsOneWidget);
       expect(find.textContaining("can't be shown on this device"), findsOne);
+    });
+  });
+
+  // Review finding L9.
+  group('the page\'s process ends', () {
+    testWidgets('the session forgets the page, and Reload brings the canvas '
+        'back from the app\'s copy', (tester) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      final first = harness.page;
+      harness.page
+        ..say('selection', {
+          'ids': ['n_fix'],
+          'labels': ['Fix the build'],
+        })
+        ..say('viewport', {'x': 40, 'y': 10, 'zoom': 2});
+      await tester.pumpAndSettle();
+      expect(harness.session.pageReady, isTrue);
+
+      first.crash();
+      await tester.pumpAndSettle();
+      expect(harness.session.pageReady, isFalse);
+      expect(harness.session.pageStopped, isTrue);
+      expect(find.byKey(const Key('fake-canvas-page')), findsNothing);
+      expect(find.textContaining('The canvas stopped'), findsOneWidget);
+      // The app's copy of the document is still drawn.
+      expect(find.byType(CanvasPreview), findsWidgets);
+      // Nothing is sent to a page that is gone.
+      final sentBefore = first.sent.length;
+      harness.binding.applyEvent(CanvasEventType.facts, {
+        'surface_id': fakeCanvasId,
+        'facts': {
+          'c_thread': {'title': 'T', 'status': 'done', 'stale': false},
+        },
+      });
+      // And an edit by the agent meanwhile is kept in the app's copy.
+      harness.binding.applyEvent(SurfaceEventType.patch, {
+        'surface_id': fakeCanvasId,
+        'base_revision': 4,
+        'revision': 5,
+        'ops': [_move('n_fix', 99)],
+      });
+      await tester.pumpAndSettle();
+      expect(first.sent.length, sentBefore);
+      // Share is not offered to a dead page.
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key('canvas-share')))
+            .onPressed,
+        isNull,
+      );
+
+      await tester.tap(find.byKey(const Key('canvas-reload')));
+      await tester.pumpAndSettle();
+      expect(first.disposed, isTrue);
+      expect(harness.pages, hasLength(2));
+      final second = harness.page;
+      expect(identical(first, second), isFalse);
+      expect(find.byKey(const Key('fake-canvas-page')), findsOneWidget);
+      second.ready();
+      await tester.pumpAndSettle();
+      expect(harness.session.pageReady, isTrue);
+      expect(harness.session.pageStopped, isFalse);
+      final init = second.of('init').single;
+      // The document as the app holds it now, at its revision.
+      expect(init['revision'], 5);
+      final moved = (init['document']['elements'] as List).firstWhere(
+        (element) => element['id'] == 'n_fix',
+      );
+      expect(moved['x'], 99);
+      // The selection and the viewport come back.
+      final hint = second.of('hint').single;
+      expect(hint['select'], ['n_fix']);
+      expect(hint['viewport'], {'x': 40, 'y': 10, 'zoom': 2});
+      expect(find.textContaining('The canvas stopped'), findsNothing);
+    });
+
+    testWidgets('a page that never loaded offers no reload', (tester) async {
+      final harness = await _pump(tester);
+      harness.canvas.newController = () {
+        final page = FakeCanvasPage()..loadResult = false;
+        harness.pages.add(page);
+        return TrustedHostController(backend: page);
+      };
+      await tester.tap(find.byKey(const Key('surface-card-expand')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('canvas-unavailable')), findsOneWidget);
+      expect(find.byKey(const Key('canvas-reload')), findsNothing);
+      expect(harness.session.pageStopped, isFalse);
     });
   });
 

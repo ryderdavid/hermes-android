@@ -3490,6 +3490,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surface_form_closed => '此表单已在未回答的情况下关闭。';
+
+  @override
+  String get canvas_note_ref_stale => 'Hermes 无法读取此卡片指向的内容，因此没有可打开的内容。';
+
+  @override
+  String get canvas_note_action_sent => '已发送给 Hermes。回复在聊天中。';
+
+  @override
+  String get canvas_note_action_failed => '未能发送。请重试。';
+
+  @override
+  String get canvas_stopped => '画布已停止。内容没有丢失：重新加载即可继续。';
+
+  @override
+  String get canvas_reload => '重新加载画布';
+
+  @override
+  String get canvas_ask_selection => '询问所选内容';
+
+  @override
+  String get canvas_open_ref_title => '要打开此项吗？';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes 未读取到标题。';
+
+  @override
+  String get canvas_open_ref_open => '打开';
+
+  @override
+  String get canvas_open_ref_cancel => '取消';
+
+  @override
+  String get canvas_new => '新建画布';
+
+  @override
+  String get canvas_new_title_label => '画布标题';
+
+  @override
+  String get canvas_new_create => '创建';
+
+  @override
+  String get canvas_new_failed => '无法创建画布。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6869,4 +6911,46 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_form_closed => '此表单已在未回答的情况下关闭。';
+
+  @override
+  String get canvas_note_ref_stale => 'Hermes 无法读取此卡片指向的内容，因此没有可打开的内容。';
+
+  @override
+  String get canvas_note_action_sent => '已发送给 Hermes。回复在聊天中。';
+
+  @override
+  String get canvas_note_action_failed => '未能发送。请重试。';
+
+  @override
+  String get canvas_stopped => '画布已停止。内容没有丢失：重新加载即可继续。';
+
+  @override
+  String get canvas_reload => '重新加载画布';
+
+  @override
+  String get canvas_ask_selection => '询问所选内容';
+
+  @override
+  String get canvas_open_ref_title => '要打开此项吗？';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes 未读取到标题。';
+
+  @override
+  String get canvas_open_ref_open => '打开';
+
+  @override
+  String get canvas_open_ref_cancel => '取消';
+
+  @override
+  String get canvas_new => '新建画布';
+
+  @override
+  String get canvas_new_title_label => '画布标题';
+
+  @override
+  String get canvas_new_create => '创建';
+
+  @override
+  String get canvas_new_failed => '无法创建画布。';
 }

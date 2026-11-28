@@ -3602,4 +3602,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get surface_form_closed => 'This form was closed without an answer.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes couldn\'t read what this card points to, so there\'s nothing to open.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'Sent to Hermes. The reply is in the chat.';
+
+  @override
+  String get canvas_note_action_failed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get canvas_stopped =>
+      'The canvas stopped. Nothing is lost: reload it to keep working.';
+
+  @override
+  String get canvas_reload => 'Reload canvas';
+
+  @override
+  String get canvas_ask_selection => 'Ask about selection';
+
+  @override
+  String get canvas_open_ref_title => 'Open this?';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes read no title for it.';
+
+  @override
+  String get canvas_open_ref_open => 'Open';
+
+  @override
+  String get canvas_open_ref_cancel => 'Cancel';
+
+  @override
+  String get canvas_new => 'New canvas';
+
+  @override
+  String get canvas_new_title_label => 'Canvas title';
+
+  @override
+  String get canvas_new_create => 'Create';
+
+  @override
+  String get canvas_new_failed => 'Couldn\'t create the canvas.';
 }

@@ -162,13 +162,28 @@ class ChatSurfaceItem {
 
 /// A surface that arrived live, and the message it arrived after.
 class ChatLiveSurface {
-  const ChatLiveSurface({required this.surfaceId, this.anchorMessageIndex});
+  const ChatLiveSurface({
+    required this.surfaceId,
+    this.anchorMessageIndex,
+    this.createdAt,
+    this.byTime = false,
+  });
 
   final String surfaceId;
 
   /// Index of the newest message when the surface first arrived, or `null`
   /// to place it at the end.
   final int? anchorMessageIndex;
+
+  /// When the surface was created, for one placed [byTime].
+  final DateTime? createdAt;
+
+  /// The surface was not seen arriving: it is placed after the newest
+  /// stored message that is not later than [createdAt]. When it was created
+  /// before the oldest message loaded it is not placed at all (it belongs
+  /// to history that is not loaded yet). With no time known, or no message
+  /// that has one, it goes at the end.
+  final bool byTime;
 }
 
 /// The thread card a stored user row stands for, or `null` for a message a
@@ -478,11 +493,42 @@ List<dynamic> buildChatDisplayItems({
     }
   }
 
-  final pendingLiveSurfaces = [
-    if (surfaces)
-      for (final surface in liveSurfaces)
-        if (!storedSurfaceIds.contains(surface.surfaceId)) surface,
-  ];
+  /// Where a surface placed by time goes: the index of the newest stored
+  /// message not later than [at], `-2` when [at] is before every stored
+  /// message, or `null` when no message has a time (the end).
+  int? indexAtTime(DateTime at) {
+    int? last;
+    var any = false;
+    for (final (index, message) in messages.indexed) {
+      final time = GatewayToolActivity.storedResultTime(message['timestamp']);
+      if (time == null) continue;
+      any = true;
+      if (!time.isAfter(at)) last = index;
+    }
+    if (!any) return null;
+    return last ?? -2;
+  }
+
+  final pendingLiveSurfaces = <ChatLiveSurface>[];
+  if (surfaces) {
+    for (final surface in liveSurfaces) {
+      if (storedSurfaceIds.contains(surface.surfaceId)) continue;
+      final at = surface.createdAt;
+      if (!surface.byTime || at == null) {
+        pendingLiveSurfaces.add(surface);
+        continue;
+      }
+      final index = indexAtTime(at);
+      // Older than what is loaded: it is not part of this window.
+      if (index == -2) continue;
+      pendingLiveSurfaces.add(
+        ChatLiveSurface(
+          surfaceId: surface.surfaceId,
+          anchorMessageIndex: index,
+        ),
+      );
+    }
+  }
   void placeLiveSurfacesUpTo(int index) {
     pendingLiveSurfaces.removeWhere((surface) {
       final anchor = surface.anchorMessageIndex;

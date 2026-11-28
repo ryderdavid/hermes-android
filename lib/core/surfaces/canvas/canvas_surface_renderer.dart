@@ -150,16 +150,32 @@ class CanvasWorkspaceView extends StatefulWidget {
 }
 
 class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
-  late final TrustedHostController _controller;
+  late TrustedHostController _controller;
   late final CanvasSession _session;
 
   @override
   void initState() {
     super.initState();
     _session = widget.binding.sessionFor(widget.surfaceId);
+    _start();
+  }
+
+  void _start() {
     _controller = widget.binding.newController();
     _session.attach(_controller, context: () => mounted ? context : null);
     _controller.load(canvasPageAsset, channelId: _controller.channelId);
+  }
+
+  /// The page's process ended: the dead view is torn down and a new page is
+  /// loaded. It is initialised from the app's copy of the document, with
+  /// the selection and the viewport the session kept; unsaved batches are
+  /// still in the session's queue.
+  void _reload() {
+    final old = _controller;
+    _session.detach();
+    old.dispose();
+    setState(_start);
+    _session.setTheme(canvasThemeOf(context));
   }
 
   @override
@@ -182,15 +198,27 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
     return Column(
       children: [
         ListenableBuilder(
-          listenable: Listenable.merge([_session, widget.binding]),
+          listenable: Listenable.merge([
+            _session,
+            widget.binding,
+            widget.binding.selection,
+          ]),
           builder: (context, _) => _CanvasBar(session: _session),
         ),
         Expanded(
-          child: TrustedHostView(
-            controller: _controller,
-            unavailable: _Unavailable(
-              binding: widget.binding,
-              surfaceId: widget.surfaceId,
+          child: ListenableBuilder(
+            listenable: _controller.changes,
+            builder: (context, _) => TrustedHostView(
+              // A new page after a reload is a new view.
+              key: ObjectKey(_controller),
+              controller: _controller,
+              unavailable: _Unavailable(
+                binding: widget.binding,
+                surfaceId: widget.surfaceId,
+                // Only a page that had loaded can be loaded again: a device
+                // that cannot host it would fail the same way.
+                onReload: _controller.gone ? _reload : null,
+              ),
             ),
           ),
         ),
@@ -199,12 +227,19 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
   }
 }
 
-/// Shown when the page could not be loaded: the static preview and a note.
+/// Shown when the page could not be loaded, or stopped: a note, the static
+/// preview of the app's copy of the document and, for a page that stopped,
+/// a way to load it again.
 class _Unavailable extends StatelessWidget {
-  const _Unavailable({required this.binding, required this.surfaceId});
+  const _Unavailable({
+    required this.binding,
+    required this.surfaceId,
+    this.onReload,
+  });
 
   final ChatCanvasBinding binding;
   final String surfaceId;
+  final VoidCallback? onReload;
 
   @override
   Widget build(BuildContext context) {
@@ -212,13 +247,28 @@ class _Unavailable extends StatelessWidget {
     final document = envelope == null
         ? null
         : CanvasSurfaceRenderer.documentOf(envelope);
+    final l10n = context.l10n;
     return SingleChildScrollView(
       key: const Key('canvas-unavailable'),
       padding: const EdgeInsets.all(HermesSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.canvas_unavailable),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              onReload == null ? l10n.canvas_unavailable : l10n.canvas_stopped,
+            ),
+          ),
+          if (onReload != null) ...[
+            const SizedBox(height: HermesSpacing.sm),
+            FilledButton.icon(
+              key: const Key('canvas-reload'),
+              onPressed: onReload,
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.canvas_reload),
+            ),
+          ],
           const SizedBox(height: HermesSpacing.md),
           if (envelope != null && document != null)
             CanvasPreview(
@@ -267,9 +317,16 @@ class _CanvasBar extends StatelessWidget {
       ),
       CanvasNoteKind.actionUnavailable => l10n.canvas_note_action_unavailable,
       CanvasNoteKind.refUnavailable => l10n.canvas_note_ref_unavailable,
+      CanvasNoteKind.refStale => l10n.canvas_note_ref_stale,
       CanvasNoteKind.exportFailed => l10n.canvas_note_export_failed,
       CanvasNoteKind.imageFailed => l10n.canvas_note_image_failed,
+      CanvasNoteKind.actionSent => l10n.canvas_note_action_sent,
+      CanvasNoteKind.actionFailed => l10n.canvas_note_action_failed,
+      CanvasNoteKind.pageStopped => l10n.canvas_stopped,
     };
+    // A confirmation is not an error.
+    final noteIsError = note?.kind != CanvasNoteKind.actionSent;
+    final hasSelection = session.selectionIds.isNotEmpty;
 
     return Material(
       color: scheme.surfaceContainer,
@@ -336,6 +393,16 @@ class _CanvasBar extends StatelessWidget {
                           ),
                         ),
                 ),
+                // The composer is behind a full-screen workspace: this
+                // takes the owner back to it with the selection kept.
+                if (hasSelection)
+                  IconButton(
+                    key: const Key('canvas-ask-selection'),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    tooltip: l10n.canvas_ask_selection,
+                    onPressed: () =>
+                        session.binding.askAboutSelection(session.surfaceId),
+                  ),
                 if (session.binding.pickImage != null)
                   IconButton(
                     key: const Key('canvas-add-image'),
@@ -359,7 +426,9 @@ class _CanvasBar extends StatelessWidget {
               liveRegion: true,
               child: Container(
                 key: const Key('canvas-note'),
-                color: scheme.errorContainer,
+                color: noteIsError
+                    ? scheme.errorContainer
+                    : scheme.secondaryContainer,
                 padding: const EdgeInsets.only(left: HermesSpacing.md),
                 child: Row(
                   children: [
@@ -367,14 +436,18 @@ class _CanvasBar extends StatelessWidget {
                       child: Text(
                         noteText,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onErrorContainer,
+                          color: noteIsError
+                              ? scheme.onErrorContainer
+                              : scheme.onSecondaryContainer,
                         ),
                       ),
                     ),
                     IconButton(
                       key: const Key('canvas-note-dismiss'),
                       icon: const Icon(Icons.close, size: 18),
-                      color: scheme.onErrorContainer,
+                      color: noteIsError
+                          ? scheme.onErrorContainer
+                          : scheme.onSecondaryContainer,
                       tooltip: l10n.canvas_note_dismiss,
                       onPressed: session.dismissNote,
                     ),

@@ -671,6 +671,7 @@ class DesktopGatewayClient {
     required String text,
     required StreamCallback onEvent,
     required void Function() onSent,
+    Map<String, dynamic>? surfaceContext,
   }) async {
     await _callSessionScoped(
       sessionId,
@@ -679,6 +680,9 @@ class DesktopGatewayClient {
         sessionId: gateway.sessionId,
         onEvent: onEvent,
         onSent: onSent,
+        // Only to a gateway that said it takes one: any other refuses the
+        // unknown param, and the message with it.
+        surfaceContext: _capabilities.uiCanvasSelection ? surfaceContext : null,
       ),
     );
   }
@@ -1290,6 +1294,20 @@ class DesktopGatewayClient {
   );
 
   // ── Canvas ────────────────────────────────────────────────────────────
+
+  /// Creates an empty canvas in this chat. Reuse [requestId] on a retry.
+  Future<SurfaceEnvelope> createCanvas({
+    required String sessionId,
+    required String title,
+    required String requestId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.createCanvas(
+      sessionId: gateway.sessionId,
+      title: title,
+      requestId: requestId,
+    ),
+  );
 
   /// Applies one batch of canvas operations. Reuse [requestId] on a retry.
   Future<int> applyCanvasOps({

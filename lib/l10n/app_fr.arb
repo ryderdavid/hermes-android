@@ -941,5 +941,19 @@
   "surface_inspector_copy": "Copier le JSON",
   "surface_inspector_copied": "JSON copié",
   "surface_list_more": "Afficher {count} de plus",
-  "surface_form_closed": "Ce formulaire a été fermé sans réponse."
+  "surface_form_closed": "Ce formulaire a été fermé sans réponse.",
+  "canvas_note_ref_stale": "Hermes n'a pas pu lire ce vers quoi pointe cette carte : il n'y a rien à ouvrir.",
+  "canvas_note_action_sent": "Envoyé à Hermes. La réponse est dans la discussion.",
+  "canvas_note_action_failed": "Cela n'a pas abouti. Réessayez.",
+  "canvas_stopped": "Le canevas s'est arrêté. Rien n'est perdu : rechargez-le pour continuer.",
+  "canvas_reload": "Recharger le canevas",
+  "canvas_ask_selection": "Poser une question sur la sélection",
+  "canvas_open_ref_title": "Ouvrir ceci ?",
+  "canvas_open_ref_untitled": "Hermes n'a lu aucun titre.",
+  "canvas_open_ref_open": "Ouvrir",
+  "canvas_open_ref_cancel": "Annuler",
+  "canvas_new": "Nouveau canevas",
+  "canvas_new_title_label": "Titre du canevas",
+  "canvas_new_create": "Créer",
+  "canvas_new_failed": "Impossible de créer le canevas."
 }

@@ -3640,4 +3640,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get surface_form_closed => 'Ce formulaire a été fermé sans réponse.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes n\'a pas pu lire ce vers quoi pointe cette carte : il n\'y a rien à ouvrir.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'Envoyé à Hermes. La réponse est dans la discussion.';
+
+  @override
+  String get canvas_note_action_failed => 'Cela n\'a pas abouti. Réessayez.';
+
+  @override
+  String get canvas_stopped =>
+      'Le canevas s\'est arrêté. Rien n\'est perdu : rechargez-le pour continuer.';
+
+  @override
+  String get canvas_reload => 'Recharger le canevas';
+
+  @override
+  String get canvas_ask_selection => 'Poser une question sur la sélection';
+
+  @override
+  String get canvas_open_ref_title => 'Ouvrir ceci ?';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes n\'a lu aucun titre.';
+
+  @override
+  String get canvas_open_ref_open => 'Ouvrir';
+
+  @override
+  String get canvas_open_ref_cancel => 'Annuler';
+
+  @override
+  String get canvas_new => 'Nouveau canevas';
+
+  @override
+  String get canvas_new_title_label => 'Titre du canevas';
+
+  @override
+  String get canvas_new_create => 'Créer';
+
+  @override
+  String get canvas_new_failed => 'Impossible de créer le canevas.';
 }

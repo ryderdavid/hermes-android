@@ -273,17 +273,14 @@ class _SurfaceCardState extends State<SurfaceCard> {
     );
   }
 
-  /// With reduced motion, the surface's controls give no ink ripple: a
-  /// press changes state at once.
+  /// With reduced motion, a surface holds still as far as its theme can
+  /// make it (see [surfaceStillTheme]).
   static Widget? _stillIfAsked(BuildContext context, Widget? body) {
     if (body == null ||
         !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
       return body;
     }
-    return Theme(
-      data: Theme.of(context).copyWith(splashFactory: NoSplash.splashFactory),
-      child: body,
-    );
+    return Theme(data: surfaceStillTheme(Theme.of(context)), child: body);
   }
 
   Widget? _buildBody(BuildContext context) {
@@ -708,4 +705,78 @@ class _StatusLine extends StatelessWidget {
       ],
     );
   }
+}
+
+/// [theme] for a surface drawn while the system asks for reduced motion
+/// (`MediaQuery.disableAnimations`): every animation a theme can switch
+/// off is off.
+///
+/// - No ink ripple (the splash is a growing circle).
+/// - Buttons change state at once: their style animation has no duration.
+/// - A slider has no overlay growing round its thumb, and no value
+///   indicator sliding out.
+/// - Check boxes, radios and switches have no state layer spreading from
+///   them.
+///
+/// What a theme cannot reach stays with the framework: the thumb of a
+/// `Slider` with divisions, a check mark being drawn and a switch thumb
+/// sliding are run by animation controllers inside those widgets. Flutter
+/// shortens them itself (to a twentieth) when the system setting is on; a
+/// `MediaQuery` override alone, as in a test, does not. The pressed and
+/// hover highlight of a button is a fade of fixed length, not a movement.
+ThemeData surfaceStillTheme(ThemeData theme) {
+  const none = ButtonStyle(animationDuration: Duration.zero);
+  ButtonStyle still(ButtonStyle? style) =>
+      (style ?? const ButtonStyle()).copyWith(animationDuration: Duration.zero);
+  return theme.copyWith(
+    splashFactory: NoSplash.splashFactory,
+    filledButtonTheme: FilledButtonThemeData(
+      style: still(theme.filledButtonTheme.style),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: still(theme.elevatedButtonTheme.style),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: still(theme.outlinedButtonTheme.style),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: still(theme.textButtonTheme.style),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: still(theme.iconButtonTheme.style),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: still(theme.segmentedButtonTheme.style),
+      selectedIcon: theme.segmentedButtonTheme.selectedIcon,
+    ),
+    menuButtonTheme: MenuButtonThemeData(
+      style: theme.menuButtonTheme.style?.merge(none) ?? none,
+    ),
+    sliderTheme: theme.sliderTheme.copyWith(
+      overlayShape: SliderComponentShape.noOverlay,
+      showValueIndicator: ShowValueIndicator.never,
+    ),
+    checkboxTheme: theme.checkboxTheme.copyWith(splashRadius: 0),
+    radioTheme: theme.radioTheme.copyWith(splashRadius: 0),
+    switchTheme: theme.switchTheme.copyWith(splashRadius: 0),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _NoTransitionsBuilder(),
+        TargetPlatform.iOS: _NoTransitionsBuilder(),
+      },
+    ),
+  );
+}
+
+class _NoTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

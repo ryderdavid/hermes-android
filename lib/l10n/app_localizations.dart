@@ -5985,6 +5985,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This form was closed without an answer.'**
   String get surface_form_closed;
+
+  /// No description provided for @canvas_note_ref_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes couldn\'t read what this card points to, so there\'s nothing to open.'**
+  String get canvas_note_ref_stale;
+
+  /// No description provided for @canvas_note_action_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Hermes. The reply is in the chat.'**
+  String get canvas_note_action_sent;
+
+  /// No description provided for @canvas_note_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get canvas_note_action_failed;
+
+  /// No description provided for @canvas_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The canvas stopped. Nothing is lost: reload it to keep working.'**
+  String get canvas_stopped;
+
+  /// No description provided for @canvas_reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload canvas'**
+  String get canvas_reload;
+
+  /// No description provided for @canvas_ask_selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about selection'**
+  String get canvas_ask_selection;
+
+  /// No description provided for @canvas_open_ref_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this?'**
+  String get canvas_open_ref_title;
+
+  /// No description provided for @canvas_open_ref_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes read no title for it.'**
+  String get canvas_open_ref_untitled;
+
+  /// No description provided for @canvas_open_ref_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get canvas_open_ref_open;
+
+  /// No description provided for @canvas_open_ref_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get canvas_open_ref_cancel;
+
+  /// No description provided for @canvas_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New canvas'**
+  String get canvas_new;
+
+  /// No description provided for @canvas_new_title_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas title'**
+  String get canvas_new_title_label;
+
+  /// No description provided for @canvas_new_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get canvas_new_create;
+
+  /// No description provided for @canvas_new_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the canvas.'**
+  String get canvas_new_failed;
 }
 
 class _AppLocalizationsDelegate

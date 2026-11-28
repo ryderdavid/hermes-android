@@ -941,5 +941,19 @@
   "surface_inspector_copy": "Copiar JSON",
   "surface_inspector_copied": "JSON copiado",
   "surface_list_more": "Mostrar mais {count}",
-  "surface_form_closed": "Este formulário foi fechado sem resposta."
+  "surface_form_closed": "Este formulário foi fechado sem resposta.",
+  "canvas_note_ref_stale": "O Hermes não conseguiu ler aquilo para que este cartão aponta, por isso não há nada para abrir.",
+  "canvas_note_action_sent": "Enviado para o Hermes. A resposta está na conversa.",
+  "canvas_note_action_failed": "Não foi possível enviar. Tente novamente.",
+  "canvas_stopped": "A tela parou. Nada se perdeu: recarregue-a para continuar.",
+  "canvas_reload": "Recarregar tela",
+  "canvas_ask_selection": "Perguntar sobre a seleção",
+  "canvas_open_ref_title": "Abrir isto?",
+  "canvas_open_ref_untitled": "O Hermes não leu nenhum título.",
+  "canvas_open_ref_open": "Abrir",
+  "canvas_open_ref_cancel": "Cancelar",
+  "canvas_new": "Nova tela",
+  "canvas_new_title_label": "Título da tela",
+  "canvas_new_create": "Criar",
+  "canvas_new_failed": "Não foi possível criar a tela."
 }

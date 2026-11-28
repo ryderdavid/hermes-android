@@ -233,6 +233,35 @@ void main() {
       expect(tester.getSize(find.byType(_Chat)).width, 1000);
     });
 
+    testWidgets('the gap between the panes is drawn in the theme\'s surface '
+        'and outline colours', (tester) async {
+      await _pump(tester, width: 1000);
+      await tester.tap(find.byKey(const Key('chat-expand')));
+      await tester.pumpAndSettle();
+      final gutter = find.byKey(const Key('workspace-gutter'));
+      final scheme = Theme.of(tester.element(gutter)).colorScheme;
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find.descendant(of: gutter, matching: find.byType(ColoredBox)),
+            )
+            .color,
+        scheme.surface,
+      );
+      expect(
+        tester
+            .widget<VerticalDivider>(
+              find.descendant(
+                of: gutter,
+                matching: find.byType(VerticalDivider),
+              ),
+            )
+            .color,
+        scheme.outlineVariant,
+      );
+      expect(tester.getSize(gutter).width, SurfaceWorkspaceHost.gutter);
+    });
+
     testWidgets('exactly 840 splits, 839 does not', (tester) async {
       await _pump(tester, width: 840);
       await tester.tap(find.byKey(const Key('chat-expand')));

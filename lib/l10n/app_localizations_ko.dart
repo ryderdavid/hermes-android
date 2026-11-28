@@ -3522,4 +3522,47 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get surface_form_closed => '이 양식은 답변 없이 닫혔습니다.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes가 이 카드가 가리키는 대상을 읽지 못해 열 수 있는 것이 없습니다.';
+
+  @override
+  String get canvas_note_action_sent => 'Hermes에 보냈습니다. 답변은 채팅에 표시됩니다.';
+
+  @override
+  String get canvas_note_action_failed => '전송되지 않았습니다. 다시 시도하세요.';
+
+  @override
+  String get canvas_stopped => '캔버스가 중지되었습니다. 내용은 그대로입니다. 다시 불러와 계속하세요.';
+
+  @override
+  String get canvas_reload => '캔버스 다시 불러오기';
+
+  @override
+  String get canvas_ask_selection => '선택 항목에 대해 질문';
+
+  @override
+  String get canvas_open_ref_title => '이 항목을 열까요?';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes가 읽은 제목이 없습니다.';
+
+  @override
+  String get canvas_open_ref_open => '열기';
+
+  @override
+  String get canvas_open_ref_cancel => '취소';
+
+  @override
+  String get canvas_new => '새 캔버스';
+
+  @override
+  String get canvas_new_title_label => '캔버스 제목';
+
+  @override
+  String get canvas_new_create => '만들기';
+
+  @override
+  String get canvas_new_failed => '캔버스를 만들지 못했습니다.';
 }
