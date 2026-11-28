@@ -451,8 +451,8 @@ owner answers them.
 - **O2. Flutter version.** Stay on 3.44 with `a2ui_flutter` 0.4.0
   (recommended to start: no fork-wide upgrade), or move the fork to a
   current Flutter for 0.5.x.
-- **O3. First loop.** Milestones A and B as the first autonomous goal
-  (recommended), or all five in one run.
+- **O3. First loop.** Answered 2026-11-28: all five milestones in one
+  run, for examination as a whole. See goal.md.
 
 Deferrable, with a default already chosen:
 
