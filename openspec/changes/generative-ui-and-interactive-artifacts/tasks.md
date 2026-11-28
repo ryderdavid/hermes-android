@@ -210,11 +210,11 @@ have a bead on the gateway board.
   optimistic apply and conflict handling; explicit edit and read-only
   modes. Verify with page tests for each gesture's operation and an app
   test for the conflict path.
-- [ ] 8.5 The canvas renderer adapter in the app: inline preview image,
+- [x] 8.5 The canvas renderer adapter in the app: inline preview image,
   Expand into the workspace host, offline queue of edits, export through
   the share flow. Verify with widget tests (preview, expand, offline then
   reconnect) and goldens `canvas_preview_*`.
-- [ ] 8.6 Live cards in the app: draw resolved facts with their time,
+- [x] 8.6 Live cards in the app: draw resolved facts with their time,
   stale state, an open control that navigates to the thread, bead,
   session or artifact. Verify with widget and page tests for fresh,
   stale and open.
@@ -248,28 +248,28 @@ have a bead on the gateway board.
 
 ## 11. App: full catalog, forms and inspector (D9, D11)
 
-- [ ] 11.1 Add a maintained MIT chart package and the `Chart` component
+- [x] 11.1 Add a maintained MIT chart package and the `Chart` component
   (line, bar, scatter, pie), `Sparkline`, `BarList` and `Table`, themed
   from the colour scheme, each with a text alternative. Verify with
   goldens across the matrix and semantics tests that read the values.
-- [ ] 11.2 Add `Diagram` (typed nodes, edges and groups within limits),
+- [x] 11.2 Add `Diagram` (typed nodes, edges and groups within limits),
   `OptionCompare` and `DecisionCard`. Verify with goldens, a limit test
   and semantics tests.
-- [ ] 11.3 Add `Badge`, `CodeBlock`, `FileRef` and `Toggle`. Verify with
+- [x] 11.3 Add `Badge`, `CodeBlock`, `FileRef` and `Toggle`. Verify with
   goldens and tap-target tests.
-- [ ] 11.4 Forms: checks disable submit and show a reason; the waiting
+- [x] 11.4 Forms: checks disable submit and show a reason; the waiting
   footer; the answered read-only record; reappearance after reconnect;
   closed when the turn stops. Verify with widget tests for each state
   and goldens `surface_form_*`.
-- [ ] 11.5 Streaming presentation: draw complete parts with a progress
+- [x] 11.5 Streaming presentation: draw complete parts with a progress
   line. Verify with a widget test over a staged fixture.
-- [ ] 11.6 Developer setting and the surface inspector (id, renderer,
+- [x] 11.6 Developer setting and the surface inspector (id, renderer,
   revision, validation state, payload, fallback, copy). Verify with
   widget tests and a golden.
 - [ ] 11.7 Add surfaces to `test/accessibility_guidelines_test.dart` and
   honour reduced motion. Verify the guideline tests pass and a
   reduced-motion test shows no animation.
-- [ ] 11.8 All new strings in every `app_*.arb`; `flutter gen-l10n`.
+- [x] 11.8 All new strings in every `app_*.arb`; `flutter gen-l10n`.
   Verify `flutter analyze` and `tools/check_no_hardcoded_colors.sh`.
 
 ## 12. Card milestone check
