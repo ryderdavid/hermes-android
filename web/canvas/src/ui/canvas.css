@@ -1,0 +1,806 @@
+/*
+ * Every colour is a variable set from the app's theme message (see
+ * theme.ts). The values here are neutral greys used only before `init`.
+ */
+:root {
+  --c-surface: #ffffff;
+  --c-surface-container: #f0f0f0;
+  --c-on-surface: #1c1c1c;
+  --c-on-surface-variant: #4a4a4a;
+  --c-outline: #7a7a7a;
+  --c-primary: #3a3a3a;
+  --c-on-primary: #ffffff;
+  --c-ok: #4a4a4a;
+  --c-warn: #4a4a4a;
+  --c-bad: #4a4a4a;
+  --c-info: #4a4a4a;
+  --text-scale: 1;
+  --touch: 44px;
+  font-size: calc(16px * var(--text-scale));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.3;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.hc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- page layout ------------------------------------------------------ */
+
+.hc-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hc-engine {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hc-status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hc-badge {
+  padding: 4px 10px;
+  border: 1px solid var(--c-outline);
+  border-radius: 999px;
+  background: var(--c-surface-container);
+  color: var(--c-on-surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hc-badge-read {
+  border-color: var(--c-warn);
+  border-width: 2px;
+}
+
+.hc-badge-edit {
+  border-color: var(--c-primary);
+}
+
+.hc-badge-quiet {
+  font-weight: 400;
+  color: var(--c-on-surface-variant);
+}
+
+.hc-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border-top: 1px solid var(--c-outline);
+  background: var(--c-surface-container);
+}
+
+.hc-toolbar {
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.hc-bar-text {
+  flex: 1 1 auto;
+  min-width: 4rem;
+  overflow: hidden;
+  color: var(--c-on-surface);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hc-btn {
+  flex: 0 0 auto;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--c-outline);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+  font: inherit;
+  font-size: 0.9rem;
+  touch-action: manipulation;
+}
+
+.hc-btn:disabled {
+  opacity: 0.5;
+}
+
+.hc-btn:focus-visible,
+.hc-input:focus-visible,
+.hc-list-pick:focus-visible {
+  outline: 3px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.hc-btn-primary,
+.hc-btn.is-on {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.hc-btn-danger {
+  border-color: var(--c-bad);
+  border-width: 2px;
+}
+
+.hc-notice-slot {
+  position: absolute;
+  top: 48px;
+  right: 8px;
+  left: 8px;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hc-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 34rem;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--c-outline);
+  border-radius: 12px;
+  background: var(--c-surface-container);
+  color: var(--c-on-surface);
+  font-size: 0.9rem;
+  pointer-events: auto;
+}
+
+.hc-dialog {
+  position: absolute;
+  right: 8px;
+  bottom: calc(var(--touch) * 2 + 40px);
+  left: 8px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 28rem;
+  max-height: 70%;
+  margin: 0 auto;
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--c-outline);
+  border-radius: 16px;
+  background: var(--c-surface-container);
+  color: var(--c-on-surface);
+}
+
+.hc-dialog-text {
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.hc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--c-on-surface-variant);
+}
+
+.hc-field-row {
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--touch);
+  gap: 10px;
+}
+
+.hc-field-row input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--c-primary);
+}
+
+.hc-input {
+  min-height: var(--touch);
+  padding: 8px 10px;
+  border: 1px solid var(--c-outline);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.hc-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hc-image-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-image-pick {
+  width: 88px;
+  height: 88px;
+  padding: 2px;
+  border: 1px solid var(--c-outline);
+  border-radius: 10px;
+  background: var(--c-surface);
+}
+
+.hc-image-pick img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* ---- React Flow engine ------------------------------------------------ */
+
+.hc-flow {
+  position: absolute;
+  inset: 0;
+}
+
+.hc-flow .react-flow {
+  --xy-background-color: var(--c-surface);
+  --xy-background-pattern-color: var(--c-outline);
+  --xy-edge-stroke: var(--c-on-surface-variant);
+  --xy-edge-stroke-selected: var(--c-primary);
+  --xy-edge-stroke-width: 1.5;
+  --xy-connectionline-stroke: var(--c-primary);
+  --xy-connectionline-stroke-width: 2;
+  --xy-edge-label-color: var(--c-on-surface);
+  --xy-edge-label-background-color: var(--c-surface);
+  --xy-attribution-background-color: var(--c-surface-container);
+  --xy-handle-background-color: var(--c-primary);
+  --xy-handle-border-color: var(--c-surface);
+  --xy-resize-background-color: var(--c-primary);
+  --xy-node-boxshadow-selected: none;
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+}
+
+.hc-flow .react-flow__attribution a {
+  color: var(--c-on-surface-variant);
+}
+
+.hc-flow .react-flow__arrowhead polyline {
+  fill: var(--c-on-surface-variant);
+  stroke: var(--c-on-surface-variant);
+}
+
+.hc-flow .react-flow__edge-text {
+  font-size: 0.8rem;
+}
+
+.hc-flow .hc-edge.is-selected,
+.hc-flow .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--c-primary);
+  stroke-width: 3;
+}
+
+.hc-flow .react-flow__node {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.hc-node {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--tone, var(--c-outline));
+  background: var(--c-surface-container);
+  color: var(--c-on-surface);
+}
+
+.hc-node.is-selected {
+  outline: 3px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.hc-tone-ok {
+  --tone: var(--c-ok);
+}
+.hc-tone-warn {
+  --tone: var(--c-warn);
+}
+.hc-tone-bad {
+  --tone: var(--c-bad);
+}
+.hc-tone-info {
+  --tone: var(--c-info);
+}
+.hc-tone-ok,
+.hc-tone-warn,
+.hc-tone-bad,
+.hc-tone-info {
+  border-width: 2.5px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--c-surface-container));
+}
+
+.hc-label {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 6px 10px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.hc-shape-box {
+  border-radius: 8px;
+}
+
+.hc-shape-pill {
+  border-radius: 999px;
+}
+
+.hc-shape-diamond {
+  border: 0;
+  background: none;
+}
+
+.hc-diamond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hc-diamond polygon {
+  fill: var(--c-surface-container);
+  stroke: var(--tone, var(--c-outline));
+  stroke-width: 2;
+}
+
+.hc-shape-diamond .hc-label {
+  max-width: 62%;
+}
+
+.hc-note {
+  align-items: flex-start;
+  justify-content: flex-start;
+  border-radius: 4px;
+  box-shadow: 2px 3px 0 var(--c-outline);
+}
+
+.hc-note .hc-label {
+  text-align: left;
+}
+
+.hc-note.is-attached {
+  border-style: dashed;
+}
+
+.hc-image {
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.hc-image-img {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.hc-image-missing {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  color: var(--c-on-surface-variant);
+  text-align: center;
+}
+
+.hc-image-caption {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 3px 8px;
+  overflow: hidden;
+  border-top: 1px solid var(--c-outline);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hc-group {
+  align-items: flex-start;
+  justify-content: flex-start;
+  border-style: dashed;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c-on-surface) 4%, transparent);
+}
+
+.hc-group-label {
+  padding: 6px 10px;
+  color: var(--c-on-surface-variant);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hc-placeholder {
+  flex-direction: column;
+  gap: 4px;
+  border-style: dashed;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--c-surface-container),
+    var(--c-surface-container) 8px,
+    var(--c-surface) 8px,
+    var(--c-surface) 16px
+  );
+  color: var(--c-on-surface-variant);
+}
+
+.hc-chip {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border: 1px solid var(--c-outline);
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- live card -------------------------------------------------------- */
+
+.hc-card {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 2px solid var(--status, var(--c-primary));
+  border-radius: 12px;
+}
+
+.hc-status-running,
+.hc-status-open {
+  --status: var(--c-info);
+}
+.hc-status-waiting {
+  --status: var(--c-warn);
+}
+.hc-status-done,
+.hc-status-closed {
+  --status: var(--c-ok);
+}
+.hc-status-failed {
+  --status: var(--c-bad);
+}
+.hc-status-unknown {
+  --status: var(--c-outline);
+}
+
+.hc-card.is-stale {
+  --status: var(--c-outline);
+  border-style: dashed;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-surface-container),
+    var(--c-surface-container) 10px,
+    var(--c-surface) 10px,
+    var(--c-surface) 20px
+  );
+}
+
+.hc-card.is-stale .hc-card-title,
+.hc-card.is-stale .hc-card-detail {
+  color: var(--c-on-surface-variant);
+}
+
+.hc-card-head,
+.hc-card-foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.hc-card-kind {
+  flex: 1 1 auto;
+  color: var(--c-on-surface-variant);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hc-chip-status {
+  border-color: var(--status);
+  border-width: 2px;
+}
+
+.hc-chip-status.is-muted {
+  border-style: dashed;
+  font-weight: 400;
+}
+
+.hc-chip-stale {
+  border-color: var(--c-warn);
+  border-width: 2px;
+  text-transform: uppercase;
+}
+
+.hc-card-title {
+  flex: 0 0 auto;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hc-card-detail {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--c-on-surface-variant);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.hc-card-progress {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--status);
+}
+
+.hc-card-foot {
+  margin-top: auto;
+}
+
+.hc-card-time {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--c-on-surface-variant);
+  font-size: 0.72rem;
+}
+
+.hc-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+/* ---- handles: small to look at, a finger wide to touch ---------------- */
+
+.hc-flow .hc-handle {
+  top: 50%;
+  right: -9px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--c-surface);
+  border-radius: 50%;
+  background: var(--c-primary);
+}
+
+.hc-flow .hc-handle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--touch);
+  height: var(--touch);
+  transform: translate(-50%, -50%);
+  content: '';
+}
+
+.hc-flow.is-read .hc-handle {
+  visibility: hidden;
+}
+
+/* While a connection is being made, the whole element is the drop target. */
+.hc-flow.is-connecting .hc-handle {
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  border: 2px dashed var(--c-primary);
+  border-radius: 8px;
+  background: none;
+  opacity: 0.9;
+}
+
+.hc-flow .hc-resize.react-flow__resize-control {
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+}
+
+.hc-resize-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--c-surface);
+  border-radius: 4px;
+  background: var(--c-primary);
+}
+
+.hc-connect-hint,
+.hc-sheet {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 8px;
+  border: 1px solid var(--c-outline);
+  border-radius: 14px;
+  background: var(--c-surface-container);
+  color: var(--c-on-surface);
+}
+
+.hc-connect-hint {
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 14px;
+  font-size: 0.9rem;
+}
+
+.hc-sheet {
+  flex-direction: column;
+}
+
+.hc-sheet-title {
+  padding: 2px 6px;
+  overflow: hidden;
+  color: var(--c-on-surface-variant);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hc-sheet-item {
+  width: 100%;
+  text-align: left;
+}
+
+/* ---- list engine ------------------------------------------------------ */
+
+.hc-list {
+  position: absolute;
+  inset: 0;
+  padding: 48px 12px 12px;
+  overflow-y: auto;
+}
+
+.hc-list-heading {
+  margin: 12px 0 6px;
+  font-size: 1rem;
+}
+
+.hc-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--c-outline);
+  border-radius: 10px;
+  background: var(--c-surface-container);
+}
+
+.hc-list-item.is-selected {
+  outline: 3px solid var(--c-primary);
+}
+
+.hc-list-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--c-on-surface);
+  font: inherit;
+  text-align: left;
+}
+
+.hc-list-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hc-list-detail {
+  color: var(--c-on-surface-variant);
+  font-size: 0.85rem;
+}
+
+.hc-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
