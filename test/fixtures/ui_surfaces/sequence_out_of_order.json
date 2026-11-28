@@ -55,7 +55,7 @@
                       "id": "count",
                       "component": "Text",
                       "text": {
-                        "path": "/summary"
+                        "@path": "/summary"
                       }
                     }
                   ]
@@ -159,7 +159,7 @@
                   "id": "count",
                   "component": "Text",
                   "text": {
-                    "path": "/summary"
+                    "@path": "/summary"
                   }
                 }
               ]

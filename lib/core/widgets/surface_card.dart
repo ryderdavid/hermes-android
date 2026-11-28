@@ -161,8 +161,9 @@ class _SurfaceCardState extends State<SurfaceCard> {
     final renderer = _renderer!;
     final closed = widget.status.isClosed;
     try {
+      // Not keyed by revision: a patch must reach the mounted renderer, so
+      // that what the owner typed stays.
       return SurfaceErrorScope(
-        key: ValueKey<int>(envelope.revision),
         onError: () => _fail('build_exception'),
         child: renderer.build(
           context,

@@ -1,6 +1,8 @@
+import 'a2ui/a2ui_surface_renderer.dart';
 import 'surface_renderer.dart';
 
 /// The renderers this build draws surfaces with. What
 /// `SurfaceClientCapabilities.advertisement` tells the gateway must match
 /// what is registered here.
-SurfaceRendererRegistry defaultSurfaceRenderers() => SurfaceRendererRegistry();
+SurfaceRendererRegistry defaultSurfaceRenderers() =>
+    SurfaceRendererRegistry([A2uiSurfaceRenderer()]);
