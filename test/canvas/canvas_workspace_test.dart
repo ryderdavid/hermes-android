@@ -266,7 +266,7 @@ void main() {
         expect(colour, matches(RegExp(r'^#[0-9a-f]{6}$')));
       }
       // Never inside init: one message per image.
-      expect(init.containsKey('images'), isFalse);
+      expect(init['images'], isEmpty);
       final image = harness.page.of('image').single;
       expect(image['image_id'], 'img_shot_1');
       expect(image['data_url'], startsWith('data:image/png;base64,'));

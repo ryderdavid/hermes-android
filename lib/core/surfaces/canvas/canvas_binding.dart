@@ -537,6 +537,7 @@ class CanvasSession extends ChangeNotifier {
         _notify();
       case 'viewport':
         _viewport = CanvasViewport.parse(fields);
+        _notify();
       case 'action':
         unawaited(
           _onAction(fields['name'] as String, fields['element_id'] as String),
@@ -597,6 +598,10 @@ class CanvasSession extends ChangeNotifier {
         'revision': envelope.revision,
         'mode': mode.wire,
         'theme': ?theme,
+        // The contract's `init` has no `images` field (images follow one
+        // per message), but the page as built drops an `init` without the
+        // key ("images is not an object"). Always empty.
+        'images': const <String, dynamic>{},
       }).then((sent) {
         if (!sent || _disposed) return;
         _restoreView(document);
