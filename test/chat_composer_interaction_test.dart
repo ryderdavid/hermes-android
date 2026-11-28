@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 
@@ -30,6 +31,28 @@ class _AttachmentFixture extends AttachmentDraftService {
 
   @override
   Future<void> removeCachedFile(AttachmentDraft draft) async {}
+}
+
+/// Behaves like the real service: once an upload has removed the cached file,
+/// it can no longer be read.
+class _DeletingAttachmentFixture extends AttachmentDraftService {
+  final _removed = <String>{};
+
+  static const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  @override
+  Future<String> readDataUrl(AttachmentDraft draft) async {
+    if (_removed.contains(draft.id)) {
+      throw const FileSystemException('cached file was removed');
+    }
+    return png;
+  }
+
+  @override
+  Future<void> removeCachedFile(AttachmentDraft draft) async {
+    _removed.add(draft.id);
+  }
 }
 
 Future<void> _pumpChat(
@@ -95,6 +118,48 @@ void _expectEditable(WidgetTester tester) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'verbose_mode': false}));
+
+  testWidgets(
+    'a posted image shows as a picture after its upload removed the file',
+    (tester) async {
+      final attachment = AttachmentDraft(
+        id: 'pic',
+        cachedPath: '/fixture/pic.png',
+        name: 'pic.png',
+        byteLength: 68,
+        mediaType: 'image/png',
+        kind: AttachmentDraftKind.image,
+      sanitized: true,
+      );
+      await _pumpChat(
+        tester,
+        attachments: [attachment],
+        attachmentService: _DeletingAttachmentFixture(),
+        upload: ({required draft, required dataUrl}) async =>
+            const AttachmentUploadReceipt(refText: '@file:fixture'),
+        remoteSubmit:
+            ({
+              required sessionId,
+              required text,
+              required onEvent,
+              required onSent,
+            }) async {
+              onSent();
+            },
+      );
+      await tester.enterText(find.byKey(_composerKey), 'Testing');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+        find.textContaining('Attached file', findRichText: true),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('chat-inline-image')), findsOneWidget);
+    },
+  );
 
   testWidgets('Enter inserts a newline; only the send button submits', (
     tester,

@@ -3683,6 +3683,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
       // Coordinator mode is a session flag, never prompt text.
       await _threads.applyCoordinatorModeBeforeSend();
+      // Read the pictures for the bubble before uploading: a successful
+      // upload deletes the cached file, so reading afterwards finds nothing
+      // and the bubble would fall back to "[Attached file: …]".
+      final imageUrls = <String, String>{};
+      for (final attachment in attachments) {
+        if (!attachment.isImage) continue;
+        try {
+          imageUrls[attachment.id] = await _attachmentDraftService.readDataUrl(
+            attachment,
+          );
+        } catch (_) {}
+      }
       if (!mounted || responseGeneration != _responseGeneration) return;
       await _attachmentSendCoordinator.uploadThenSubmit(
         drafts: attachments,
@@ -3729,14 +3741,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             text,
             refTexts.join('\n'),
           ].where((part) => part.trim().isNotEmpty).join('\n\n');
-          final imageUrls = <String, String>{};
-          for (final attachment in attachments) {
-            if (!attachment.isImage) continue;
-            try {
-              imageUrls[attachment.id] = await _attachmentDraftService
-                  .readDataUrl(attachment);
-            } catch (_) {}
-          }
           final localContent = postedAttachmentContent(
             text: text,
             fileLabel: context.l10n.attached_file,
@@ -3965,6 +3969,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    final attachedFileLabel = context.l10n.attached_file;
     final imageUrls = <String, String>{};
     for (final attachment in attachments) {
       if (!attachment.isImage) continue;
@@ -3976,7 +3981,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     final localContent = postedAttachmentContent(
       text: text,
-      fileLabel: context.l10n.attached_file,
+      fileLabel: attachedFileLabel,
       attachments: [
         for (final attachment in attachments)
           (
