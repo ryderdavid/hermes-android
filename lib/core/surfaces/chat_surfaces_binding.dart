@@ -126,7 +126,6 @@ class ChatSurfacesBinding extends ChangeNotifier {
   bool _seenSupport = false;
   final Map<String, SurfaceActionState> _actions = {};
   final SurfaceFollowUpReply _followUp = SurfaceFollowUpReply();
-  Timer? _awaitingTimer;
   bool _stateLoading = false;
   bool _disposed = false;
 
@@ -368,9 +367,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
       if (result.isFollowUp) {
         // The reply comes in a turn this chat did not submit.
         _followUp.expect();
-        state.awaitingReply = true;
-        _awaitingTimer?.cancel();
-        _awaitingTimer = Timer(SurfaceFollowUpReply.patience, _replySettled);
+        state._awaitingSince = DateTime.now();
       }
       _settle(state, SurfaceActionOutcome.sent);
       final current = result.revision;
@@ -452,12 +449,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
       type == 'message.start' || type == 'message.delta';
 
   void _replySettled() {
-    _awaitingTimer?.cancel();
-    _awaitingTimer = null;
     var changed = false;
     for (final state in _actions.values) {
-      if (state.awaitingReply) {
-        state.awaitingReply = false;
+      if (state._awaitingSince != null) {
+        state._awaitingSince = null;
         changed = true;
       }
     }
@@ -488,7 +483,6 @@ class ChatSurfacesBinding extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _awaitingTimer?.cancel();
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);
     _gateway?.supportChanges?.removeListener(_onSupportChanged);
@@ -530,7 +524,15 @@ class SurfaceActionState {
   String? chosen;
 
   /// The action was accepted as a follow-up and its reply has not finished.
-  bool awaitingReply = false;
+  /// It stops counting as awaited after [SurfaceFollowUpReply.patience], so
+  /// a reply that never comes does not lock the card.
+  bool get awaitingReply {
+    final since = _awaitingSince;
+    return since != null &&
+        DateTime.now().difference(since) <= SurfaceFollowUpReply.patience;
+  }
+
+  DateTime? _awaitingSince;
 
   /// The fingerprint and `request_id` of a call that got no answer.
   (String, String)? _unanswered;
