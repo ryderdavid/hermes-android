@@ -22,8 +22,19 @@ class HermesChartSeries {
 
 /// The series of a `Chart`'s `series` property, within the catalog limits:
 /// at most six series of 500 points, or one of twelve for a pie.
-List<HermesChartSeries> hermesChartSeries(Object? raw, {required bool pie}) {
+List<HermesChartSeries> hermesChartSeries(Object? raw, {required bool pie}) =>
+    hermesChartInput(raw, pie: pie).series;
+
+/// The series of a chart, and whether any point had to be refused because
+/// its `x` or `y` is not a number a chart can be given (not finite, beyond
+/// [hermesNumberBound], or text that is not a number where `y` goes). A
+/// chart with a refused point is not drawn: its summary is shown instead.
+({List<HermesChartSeries> series, bool invalid}) hermesChartInput(
+  Object? raw, {
+  required bool pie,
+}) {
   final series = <HermesChartSeries>[];
+  var invalid = false;
   for (final item in hermesObjects(
     raw,
     limit: pie ? 1 : HermesLimits.chartSeries,
@@ -35,13 +46,68 @@ List<HermesChartSeries> hermesChartSeries(Object? raw, {required bool pie}) {
     )) {
       final x = point['x'];
       final y = hermesNumber(point['y']);
-      if (y == null || (x is! num && x is! String)) continue;
-      if (x is num && !x.isFinite) continue;
-      points.add((x: x as Object, y: y));
+      if (y == null || (x is! num && x is! String)) {
+        // A missing y is a gap; a y that is there but unusable is an error.
+        if (point['y'] != null) invalid = true;
+        continue;
+      }
+      if (x is num && hermesSafeNumber(x) == null) {
+        invalid = true;
+        continue;
+      }
+      points.add((x: x is num ? x.toDouble() : x as Object, y: y));
     }
     series.add(HermesChartSeries('${item['name'] ?? ''}', points));
   }
-  return series;
+  return (series: series, invalid: invalid);
+}
+
+/// The lowest and highest of an axis, widened so that the span is never
+/// zero and never so small beside the values that a step along it would
+/// vanish in a double, and the step between labels: about one [steps]th of
+/// the span, rounded to 1, 2 or 5 times a power of ten. Every chart axis
+/// gets its step from here, so the chart package never has to find one (its
+/// own search does not end for very large spans).
+({double low, double high, double interval}) hermesAxis(
+  double low,
+  double high, {
+  int steps = 4,
+}) {
+  if (!low.isFinite || !high.isFinite) {
+    low = 0;
+    high = 1;
+  }
+  if (high < low) (low, high) = (high, low);
+  final magnitude = math.max(1.0, math.max(low.abs(), high.abs()));
+  final least = magnitude * 1e-6;
+  if (high - low < least) {
+    final mid = low + (high - low) / 2;
+    final half = low == high ? math.max(1.0, least) : least / 2;
+    low = mid - half;
+    high = mid + half;
+  }
+  return (
+    low: low,
+    high: high,
+    interval: hermesNiceStep((high - low) / math.max(1, steps)),
+  );
+}
+
+/// [raw] rounded to 1, 2, 5 or 10 times a power of ten, found with a
+/// logarithm so that it is exact work for any finite number.
+double hermesNiceStep(double raw) {
+  if (!raw.isFinite || raw <= 0) return 1;
+  final base = math.pow(10.0, (math.log(raw) / math.ln10).floor()).toDouble();
+  if (!base.isFinite || base <= 0) return raw;
+  final scaled = raw / base;
+  final nice = scaled >= 7.6
+      ? 10.0
+      : scaled >= 2.6
+      ? 5.0
+      : scaled >= 1.6
+      ? 2.0
+      : 1.0;
+  return nice * base;
 }
 
 String _xText(Object x) => x is num ? hermesNumberText(x) : '$x';
@@ -80,10 +146,11 @@ Widget buildHermesChart(
 ) {
   final theme = Theme.of(context);
   final kind = props.string('kind') ?? 'line';
-  final series = hermesChartSeries(props['series'], pie: kind == 'pie');
+  final input = hermesChartInput(props['series'], pie: kind == 'pie');
+  final series = input.series;
   final summary = props.string('summary') ?? '';
   final spoken = hermesChartDescription(context.l10n, summary, series);
-  final drawable = series.any((one) => one.points.isNotEmpty);
+  final drawable = !input.invalid && series.any((one) => one.points.isNotEmpty);
 
   Widget chart;
   try {
@@ -205,62 +272,76 @@ class _HermesChart extends StatelessWidget {
   // and nothing moves when the system asks for reduced motion.
   static const _still = Duration.zero;
 
-  /// The category labels of the x axis, or `null` when every x is a number.
-  List<String>? get _categories {
-    final numeric = series.every(
-      (one) => one.points.every((point) => point.x is num),
+  /// The category labels of the x axis in first-seen order with the
+  /// position of each, or `null` when every x is a number. At most
+  /// [HermesLimits.chartPoints] categories are kept; a point of a later
+  /// one is not drawn.
+  Map<String, int>? _categories({bool always = false}) {
+    if (!always &&
+        series.every((one) => one.points.every((point) => point.x is num))) {
+      return null;
+    }
+    final positions = <String, int>{};
+    for (final one in series) {
+      for (final point in one.points) {
+        if (positions.length >= HermesLimits.chartPoints) break;
+        positions.putIfAbsent(_xText(point.x), () => positions.length);
+      }
+    }
+    return positions;
+  }
+
+  /// The x axis of a chart whose every x is a number: its range, and a
+  /// whole-number step when every x is a whole number, so hours are not
+  /// labelled 0.5, 1, 1.5.
+  ({double low, double high, double interval}) _xAxis() {
+    var low = double.infinity;
+    var high = double.negativeInfinity;
+    var whole = true;
+    for (final one in series) {
+      for (final point in one.points) {
+        final x = (point.x as num).toDouble();
+        if (x != x.roundToDouble()) whole = false;
+        low = math.min(low, x);
+        high = math.max(high, x);
+      }
+    }
+    final axis = hermesAxis(low, high, steps: 6);
+    if (!whole || high <= low) return axis;
+    return (
+      low: axis.low,
+      high: axis.high,
+      interval: math.max(1, ((high - low) / 6).ceilToDouble()),
     );
-    if (numeric) return null;
-    final labels = <String>[];
-    for (final one in series) {
-      for (final point in one.points) {
-        final label = _xText(point.x);
-        if (!labels.contains(label)) labels.add(label);
-      }
-    }
-    return labels;
   }
 
-  /// A whole-number step for the x axis when every x is a whole number, so
-  /// hours are not labelled 0.5, 1, 1.5.
-  double? get _wholeXInterval {
+  ({double low, double high, double interval}) _yAxis({
+    bool fromZero = false,
+    Iterable<double>? values,
+  }) {
     var low = double.infinity;
     var high = double.negativeInfinity;
-    for (final one in series) {
-      for (final point in one.points) {
-        final x = point.x;
-        if (x is! num || x != x.roundToDouble()) return null;
-        low = math.min(low, x.toDouble());
-        high = math.max(high, x.toDouble());
-      }
-    }
-    if (!low.isFinite || high <= low) return null;
-    return math.max(1, ((high - low) / 6).ceilToDouble());
-  }
-
-  (double, double) _yRange({bool fromZero = false}) {
-    var low = double.infinity;
-    var high = double.negativeInfinity;
-    for (final one in series) {
-      for (final point in one.points) {
-        low = math.min(low, point.y);
-        high = math.max(high, point.y);
-      }
+    for (final y
+        in values ??
+            series.expand((one) => one.points.map((point) => point.y))) {
+      low = math.min(low, y);
+      high = math.max(high, y);
     }
     if (fromZero) {
       low = math.min(low, 0);
       high = math.max(high, 0);
     }
-    if (low == high) {
-      low -= 1;
-      high += 1;
-    }
-    final pad = (high - low) * 0.08;
-    return (fromZero && low == 0 ? 0 : low - pad, high + pad);
+    final exact = hermesAxis(low, high);
+    final pad = (exact.high - exact.low) * 0.08;
+    return hermesAxis(
+      fromZero && exact.low == 0 ? 0 : exact.low - pad,
+      exact.high + pad,
+    );
   }
 
   FlTitlesData _titles(
     BuildContext context, {
+    required double yInterval,
     List<String>? categories,
     double? xInterval,
   }) {
@@ -287,6 +368,7 @@ class _HermesChart extends StatelessWidget {
         sideTitles: SideTitles(
           showTitles: true,
           reservedSize: 40,
+          interval: yInterval,
           getTitlesWidget: (value, meta) =>
               value == meta.min || value == meta.max
               ? const SizedBox.shrink()
@@ -302,7 +384,7 @@ class _HermesChart extends StatelessWidget {
         sideTitles: SideTitles(
           showTitles: true,
           reservedSize: 24,
-          interval: categories == null ? xInterval : 1,
+          interval: categories == null ? xInterval : step!.toDouble(),
           getTitlesWidget: (value, meta) {
             if (categories == null) {
               if (value == meta.min || value == meta.max) {
@@ -334,8 +416,9 @@ class _HermesChart extends StatelessWidget {
     );
   }
 
-  FlGridData _grid(BuildContext context) => FlGridData(
+  FlGridData _grid(BuildContext context, double yInterval) => FlGridData(
     drawVerticalLine: false,
+    horizontalInterval: yInterval,
     getDrawingHorizontalLine: (_) => FlLine(
       color: Theme.of(context).colorScheme.outlineVariant,
       strokeWidth: 1,
@@ -344,25 +427,28 @@ class _HermesChart extends StatelessWidget {
 
   static final _noBorder = FlBorderData(show: false);
 
-  double _x(Object x, List<String>? categories) => categories == null
+  /// Where a point sits along x, or `null` for a category past the limit.
+  double? _x(Object x, Map<String, int>? categories) => categories == null
       ? (x as num).toDouble()
-      : categories.indexOf(_xText(x)).toDouble();
+      : categories[_xText(x)]?.toDouble();
 
   Widget _line(BuildContext context, List<Color> colors) {
-    final categories = _categories;
-    final (low, high) = _yRange();
+    final categories = _categories();
+    final y = _yAxis();
+    final x = categories == null ? _xAxis() : null;
     return LineChart(
       LineChartData(
-        minY: low,
-        maxY: high,
-        minX: categories == null ? null : -0.5,
-        maxX: categories == null ? null : categories.length - 0.5,
-        gridData: _grid(context),
+        minY: y.low,
+        maxY: y.high,
+        minX: x?.low ?? -0.5,
+        maxX: x?.high ?? categories!.length - 0.5,
+        gridData: _grid(context, y.interval),
         borderData: _noBorder,
         titlesData: _titles(
           context,
-          categories: categories,
-          xInterval: _wholeXInterval,
+          yInterval: y.interval,
+          categories: categories?.keys.toList(growable: false),
+          xInterval: x?.interval,
         ),
         lineTouchData: const LineTouchData(enabled: false),
         lineBarsData: [
@@ -370,7 +456,8 @@ class _HermesChart extends StatelessWidget {
             LineChartBarData(
               spots: [
                 for (final point in one.points)
-                  FlSpot(_x(point.x, categories), point.y),
+                  if (_x(point.x, categories) case final double at)
+                    FlSpot(at, point.y),
               ],
               color: colors[index % colors.length],
               barWidth: 2,
@@ -383,33 +470,36 @@ class _HermesChart extends StatelessWidget {
   }
 
   Widget _scatter(BuildContext context, List<Color> colors) {
-    final categories = _categories;
-    final (low, high) = _yRange();
+    final categories = _categories();
+    final y = _yAxis();
+    final x = categories == null ? _xAxis() : null;
     return ScatterChart(
       ScatterChartData(
-        minY: low,
-        maxY: high,
-        minX: categories == null ? null : -0.5,
-        maxX: categories == null ? null : categories.length - 0.5,
-        gridData: _grid(context),
+        minY: y.low,
+        maxY: y.high,
+        minX: x?.low ?? -0.5,
+        maxX: x?.high ?? categories!.length - 0.5,
+        gridData: _grid(context, y.interval),
         borderData: _noBorder,
         titlesData: _titles(
           context,
-          categories: categories,
-          xInterval: _wholeXInterval,
+          yInterval: y.interval,
+          categories: categories?.keys.toList(growable: false),
+          xInterval: x?.interval,
         ),
         scatterTouchData: ScatterTouchData(enabled: false),
         scatterSpots: [
           for (final (index, one) in series.indexed)
             for (final point in one.points)
-              ScatterSpot(
-                _x(point.x, categories),
-                point.y,
-                dotPainter: FlDotCirclePainter(
-                  color: colors[index % colors.length],
-                  radius: 4,
+              if (_x(point.x, categories) case final double at)
+                ScatterSpot(
+                  at,
+                  point.y,
+                  dotPainter: FlDotCirclePainter(
+                    color: colors[index % colors.length],
+                    radius: 4,
+                  ),
                 ),
-              ),
         ],
       ),
       duration: _still,
@@ -418,40 +508,52 @@ class _HermesChart extends StatelessWidget {
 
   Widget _bar(BuildContext context, List<Color> colors) {
     // Bars are always by category: a numeric x is its own label.
-    final categories = <String>[];
-    for (final one in series) {
+    final categories = _categories(always: true)!;
+    final labels = categories.keys.toList(growable: false);
+    // One pass per series: the total of each category.
+    final totals = [
+      for (var index = 0; index < series.length; index++)
+        List<double>.filled(labels.length, 0),
+    ];
+    for (final (index, one) in series.indexed) {
       for (final point in one.points) {
-        final label = _xText(point.x);
-        if (!categories.contains(label)) categories.add(label);
+        final position = categories[_xText(point.x)];
+        if (position == null) continue;
+        // A sum of bounded values can still leave the bound.
+        totals[index][position] =
+            hermesSafeNumber(totals[index][position] + point.y) ??
+            totals[index][position];
       }
     }
-    final (low, high) = _yRange(fromZero: true);
+    final y = _yAxis(fromZero: true, values: totals.expand((list) => list));
     return LayoutBuilder(
       builder: (context, constraints) {
         final slot =
             (constraints.maxWidth - 48) /
-            math.max(1, categories.length) /
+            math.max(1, labels.length) /
             math.max(1, series.length);
         final width = (slot * 0.6).clamp(2.0, 28.0);
         return BarChart(
           BarChartData(
-            minY: low,
-            maxY: high,
-            gridData: _grid(context),
+            minY: y.low,
+            maxY: y.high,
+            gridData: _grid(context, y.interval),
             borderData: _noBorder,
-            titlesData: _titles(context, categories: categories),
+            titlesData: _titles(
+              context,
+              yInterval: y.interval,
+              categories: labels,
+            ),
             barTouchData: const BarTouchData(enabled: false),
             barGroups: [
-              for (final (position, category) in categories.indexed)
+              for (var position = 0; position < labels.length; position++)
                 BarChartGroupData(
                   x: position,
                   barsSpace: 2,
                   barRods: [
-                    for (final (index, one) in series.indexed)
+                    for (var index = 0; index < series.length; index++)
                       BarChartRodData(
-                        toY: one.points
-                            .where((point) => _xText(point.x) == category)
-                            .fold(0.0, (sum, point) => sum + point.y),
+                        toY: totals[index][position],
                         color: colors[index % colors.length],
                         width: width,
                         borderRadius: const BorderRadius.vertical(

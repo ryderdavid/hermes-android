@@ -939,5 +939,6 @@
   "surface_inspector_show_fallback": "Показать запасной текст",
   "surface_inspector_hide_fallback": "Скрыть запасной текст",
   "surface_inspector_copy": "Копировать JSON",
-  "surface_inspector_copied": "JSON скопирован"
+  "surface_inspector_copied": "JSON скопирован",
+  "surface_list_more": "Показать ещё {count}"
 }

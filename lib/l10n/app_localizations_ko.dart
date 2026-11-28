@@ -3514,4 +3514,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get surface_inspector_copied => 'JSON을 복사했습니다';
+
+  @override
+  String surface_list_more(Object count) {
+    return '$count개 더 보기';
+  }
 }

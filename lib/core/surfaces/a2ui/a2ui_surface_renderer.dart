@@ -8,6 +8,7 @@ import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import 'hermes_catalog.dart';
 import 'hermes_catalog_checks.dart';
+import 'hermes_support.dart' show hermesHasUnsafeNumber;
 import 'hermes_surface_scope.dart';
 
 /// Draws renderer `a2ui` surfaces with `a2ui_flutter`, under the Hermes
@@ -64,6 +65,11 @@ void guardA2uiMessages(
 }) {
   var created = false;
   for (final message in messages) {
+    // No widget is given a number that is not finite or is absurdly large:
+    // the chart package's axis arithmetic does not end for one.
+    if (hermesHasUnsafeNumber(message)) {
+      throw const A2uiPayloadProblem('number_out_of_range');
+    }
     if (message['version'] != '1.0') {
       throw const A2uiPayloadProblem('unsupported_message_version');
     }

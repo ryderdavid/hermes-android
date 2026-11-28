@@ -939,5 +939,6 @@
   "surface_inspector_show_fallback": "Fallback zeigen",
   "surface_inspector_hide_fallback": "Fallback ausblenden",
   "surface_inspector_copy": "JSON kopieren",
-  "surface_inspector_copied": "JSON kopiert"
+  "surface_inspector_copied": "JSON kopiert",
+  "surface_list_more": "{count} weitere anzeigen"
 }

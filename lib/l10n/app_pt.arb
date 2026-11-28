@@ -939,5 +939,6 @@
   "surface_inspector_show_fallback": "Mostrar texto alternativo",
   "surface_inspector_hide_fallback": "Ocultar texto alternativo",
   "surface_inspector_copy": "Copiar JSON",
-  "surface_inspector_copied": "JSON copiado"
+  "surface_inspector_copied": "JSON copiado",
+  "surface_list_more": "Mostrar mais {count}"
 }

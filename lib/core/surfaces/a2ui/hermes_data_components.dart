@@ -25,6 +25,12 @@ abstract final class HermesLimits {
   static const comparePoints = 8;
   static const decisionChoices = 5;
   static const codeCharacters = 20000;
+
+  /// Children of a `List` built at first, and with each "Show more".
+  static const listPage = 40;
+
+  /// Children of a `List` ever built.
+  static const listItems = 400;
 }
 
 // ── Table ───────────────────────────────────────────────────────────────
@@ -188,7 +194,7 @@ Widget buildHermesBarList(
       ),
   ];
   if (items.isEmpty) return const SizedBox.shrink();
-  final declared = props.number('max');
+  final declared = hermesNumber(props['max']);
   final largest = items.map((item) => item.value).fold(0.0, math.max);
   final full = declared != null && declared > 0 ? declared : largest;
   final muted = theme.colorScheme.onSurfaceVariant;

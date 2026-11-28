@@ -40,18 +40,49 @@ String? hermesText(Object? value) => switch (hermesPlain(value)) {
   _ => null,
 };
 
+/// The largest magnitude a surface may draw. Past this, axis arithmetic in
+/// the chart package stops being exact (and its step search saturates), so
+/// a larger number is treated as no number at all.
+const double hermesNumberBound = 1e15;
+
+/// [value] as a number a widget can draw safely: finite and within
+/// [hermesNumberBound]. A number, or text that reads as one. Anything else
+/// (NaN, an infinity, 1e30, other text) is `null`.
 double? hermesNumber(Object? value) => switch (hermesPlain(value)) {
-  final num number when number.isFinite => number.toDouble(),
-  final String text => switch (double.tryParse(text.trim())) {
-    final double parsed when parsed.isFinite => parsed,
-    _ => null,
-  },
+  final num number => hermesSafeNumber(number),
+  final String text => hermesSafeNumber(double.tryParse(text.trim())),
   _ => null,
 };
 
+/// [number] when it is finite and within [hermesNumberBound], else `null`.
+double? hermesSafeNumber(num? number) =>
+    number != null && number.isFinite && number.abs() <= hermesNumberBound
+    ? number.toDouble()
+    : null;
+
+/// Whether [value] holds, at any depth, a number no widget may be given:
+/// one that is not finite or is beyond [hermesNumberBound]. Used on a
+/// payload before it is mounted.
+bool hermesHasUnsafeNumber(Object? value, [int depth = 0]) {
+  if (depth > 64) return false;
+  return switch (value) {
+    final num number => hermesSafeNumber(number) == null,
+    final Map<Object?, Object?> map => map.values.any(
+      (item) => hermesHasUnsafeNumber(item, depth + 1),
+    ),
+    final List<Object?> list => list.any(
+      (item) => hermesHasUnsafeNumber(item, depth + 1),
+    ),
+    _ => false,
+  };
+}
+
 /// A number as short text: no trailing `.0`, at most three decimals.
 String hermesNumberText(num value) {
-  if (value is int || value == value.roundToDouble()) {
+  if (!value.isFinite) return '';
+  if (value is int) return value.toString();
+  if (value.abs() > hermesNumberBound) return value.toStringAsPrecision(3);
+  if (value == value.roundToDouble()) {
     return value.round().toString();
   }
   final fixed = value.toStringAsFixed(3);

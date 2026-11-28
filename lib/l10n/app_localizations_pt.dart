@@ -3622,6 +3622,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get surface_inspector_copied => 'JSON copiado';
+
+  @override
+  String surface_list_more(Object count) {
+    return 'Mostrar mais $count';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7134,4 +7139,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_inspector_copied => 'JSON copiado';
+
+  @override
+  String surface_list_more(Object count) {
+    return 'Mostrar mais $count';
+  }
 }

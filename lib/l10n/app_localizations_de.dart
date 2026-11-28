@@ -3636,4 +3636,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get surface_inspector_copied => 'JSON kopiert';
+
+  @override
+  String surface_list_more(Object count) {
+    return '$count weitere anzeigen';
+  }
 }

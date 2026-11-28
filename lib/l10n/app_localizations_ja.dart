@@ -3513,4 +3513,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get surface_inspector_copied => 'JSON をコピーしました';
+
+  @override
+  String surface_list_more(Object count) {
+    return 'さらに$count件を表示';
+  }
 }

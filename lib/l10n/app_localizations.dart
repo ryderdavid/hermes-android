@@ -5973,6 +5973,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'JSON copied'**
   String get surface_inspector_copied;
+
+  /// No description provided for @surface_list_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more'**
+  String surface_list_more(Object count);
 }
 
 class _AppLocalizationsDelegate

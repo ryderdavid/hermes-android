@@ -3482,6 +3482,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surface_inspector_copied => '已复制 JSON';
+
+  @override
+  String surface_list_more(Object count) {
+    return '再显示 $count 项';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6853,4 +6858,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_inspector_copied => '已复制 JSON';
+
+  @override
+  String surface_list_more(Object count) {
+    return '再显示 $count 项';
+  }
 }

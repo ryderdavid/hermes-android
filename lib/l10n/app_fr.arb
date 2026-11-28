@@ -939,5 +939,6 @@
   "surface_inspector_show_fallback": "Afficher le repli",
   "surface_inspector_hide_fallback": "Masquer le repli",
   "surface_inspector_copy": "Copier le JSON",
-  "surface_inspector_copied": "JSON copié"
+  "surface_inspector_copied": "JSON copié",
+  "surface_list_more": "Afficher {count} de plus"
 }

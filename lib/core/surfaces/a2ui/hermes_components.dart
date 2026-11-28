@@ -11,6 +11,7 @@ import 'hermes_content_components.dart';
 import 'hermes_data_components.dart';
 import 'hermes_diagram.dart';
 import 'hermes_image.dart';
+import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
@@ -40,39 +41,39 @@ Map<String, ComponentWidgetBuilder> _leavingOutIncomplete(
 };
 
 final Map<String, ComponentWidgetBuilder> _builders = ({
-      for (final component in BasicComponents.all)
-        // Video and AudioPlayer are not part of the Hermes catalog.
-        if (component.name != 'Video' && component.name != 'AudioPlayer')
-          component.name: component.builder,
-      'Card': _buildCard,
-      'Button': _buildButton,
-      'Row': _buildRow,
-      'Image': buildHermesImage,
-      'TextField': _buildTextField,
-      for (final input in const [
-        'CheckBox',
-        'ChoicePicker',
-        'Slider',
-        'DateTimeInput',
-      ])
-        input: _readOnlyAware(input),
-      'Text': _buildText,
-      'List': _buildList,
-      'Metric': _buildMetric,
-      'StatusRow': _buildStatusRow,
-      'Progress': _buildProgress,
-      'Badge': buildHermesBadge,
-      'Table': buildHermesTable,
-      'BarList': buildHermesBarList,
-      'Sparkline': buildHermesSparkline,
-      'Chart': buildHermesChart,
-      'Diagram': buildHermesDiagram,
-      'OptionCompare': buildHermesOptionCompare,
-      'DecisionCard': buildHermesDecisionCard,
-      'CodeBlock': buildHermesCodeBlock,
-      'FileRef': buildHermesFileRef,
-      'Toggle': buildHermesToggle,
-    });
+  for (final component in BasicComponents.all)
+    // Video and AudioPlayer are not part of the Hermes catalog.
+    if (component.name != 'Video' && component.name != 'AudioPlayer')
+      component.name: component.builder,
+  'Card': _buildCard,
+  'Button': _buildButton,
+  'Row': _buildRow,
+  'Image': buildHermesImage,
+  'TextField': _buildTextField,
+  for (final input in const [
+    'CheckBox',
+    'ChoicePicker',
+    'Slider',
+    'DateTimeInput',
+  ])
+    input: _readOnlyAware(input),
+  'Text': _buildText,
+  'List': _buildList,
+  'Metric': _buildMetric,
+  'StatusRow': _buildStatusRow,
+  'Progress': _buildProgress,
+  'Badge': buildHermesBadge,
+  'Table': buildHermesTable,
+  'BarList': buildHermesBarList,
+  'Sparkline': buildHermesSparkline,
+  'Chart': buildHermesChart,
+  'Diagram': buildHermesDiagram,
+  'OptionCompare': buildHermesOptionCompare,
+  'DecisionCard': buildHermesDecisionCard,
+  'CodeBlock': buildHermesCodeBlock,
+  'FileRef': buildHermesFileRef,
+  'Toggle': buildHermesToggle,
+});
 
 /// Basic `Card`. The outermost card of a surface drawn in the chat adds
 /// nothing: the chat card around it is the container and has the padding. A
@@ -315,17 +316,91 @@ Widget _buildText(
   );
 }
 
-/// Basic `List`. A vertical list is laid out in full, like a `Column`, so a
-/// surface never has a vertical scroll area inside the transcript. A
-/// horizontal list keeps the stock sideways scroll.
+/// Basic `List`. A vertical list is laid out like a `Column`, so a surface
+/// never has a vertical scroll area inside the transcript; a horizontal one
+/// keeps the stock sideways scroll.
+///
+/// A list bound to data can be any length, so its children are not all
+/// built at once: the first [HermesLimits.listPage] are, a "Show more"
+/// control builds the next page, and nothing past
+/// [HermesLimits.listItems] is ever built.
 Widget _buildList(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
   ComponentProps props,
   ChildWidgetBuilder buildChild,
+) {
+  final children = props.children('children');
+  if (children.length <= HermesLimits.listPage) {
+    return _listOf(props, context, node, buildChild);
+  }
+  return _PagedList(
+    key: NodeKey(node.instanceId),
+    node: node,
+    props: props,
+    buildChild: buildChild,
+  );
+}
+
+Widget _listOf(
+  ComponentProps props,
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ChildWidgetBuilder buildChild,
 ) => props.string('direction') == 'horizontal'
     ? BasicComponents.list.builder(context, node, props, buildChild)
     : BasicComponents.column.builder(context, node, props, buildChild);
+
+class _PagedList extends StatefulWidget {
+  const _PagedList({
+    required this.node,
+    required this.props,
+    required this.buildChild,
+    super.key,
+  });
+
+  final ComponentNode<ComponentImplementation> node;
+  final ComponentProps props;
+  final ChildWidgetBuilder buildChild;
+
+  @override
+  State<_PagedList> createState() => _PagedListState();
+}
+
+class _PagedListState extends State<_PagedList> {
+  int _shown = HermesLimits.listPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = widget.props.children('children');
+    final most = all.length > HermesLimits.listItems
+        ? HermesLimits.listItems
+        : all.length;
+    final shown = _shown > most ? most : _shown;
+    final list = _listOf(
+      ComponentProps({...widget.props, 'children': all.sublist(0, shown)}),
+      context,
+      widget.node,
+      widget.buildChild,
+    );
+    if (shown >= most) return list;
+    final next = most - shown < HermesLimits.listPage
+        ? most - shown
+        : HermesLimits.listPage;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        list,
+        TextButton(
+          key: const Key('surface-list-more'),
+          onPressed: () => setState(() => _shown = shown + next),
+          child: Text(context.l10n.surface_list_more(next)),
+        ),
+      ],
+    );
+  }
+}
 
 /// One headline number with its label: label, value, optional delta with a
 /// direction arrow, optional caption.
@@ -517,14 +592,12 @@ Widget _buildProgress(
   final theme = Theme.of(context);
   final tokens = HermesTokens.of(context);
   final l10n = context.l10n;
-  final max = switch (props.number('max')) {
-    final double max when max > 0 && max.isFinite => max,
+  final max = switch (hermesNumber(props['max'])) {
+    final double max when max > 0 => max,
     _ => 100.0,
   };
-  final raw = props.number('value');
-  final fraction = raw == null || !raw.isFinite
-      ? null
-      : (raw / max).clamp(0.0, 1.0).toDouble();
+  final raw = hermesNumber(props['value']);
+  final fraction = raw == null ? null : (raw / max).clamp(0.0, 1.0).toDouble();
   final label = _nonEmpty(props.string('label'));
   final percent = fraction == null ? null : '${(fraction * 100).round()}%';
   final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
