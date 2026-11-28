@@ -66,6 +66,8 @@ import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/surface_file_ref.dart';
 import '../surfaces/surface_follow_up.dart';
+import '../surfaces/surface_wire.dart'
+    show SurfaceEvent, SurfaceStatus, SurfaceStatusEvent;
 import '../surfaces/workspace/surface_workspace.dart';
 import '../widgets/chat_threads_binding.dart';
 import '../widgets/gateway_approval_dialog.dart';
@@ -825,6 +827,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _surfaces.attachRunningTurn(partialText: partialText);
   }
 
+  /// Ends the rows of tool calls that are still shown as running: nothing
+  /// more will be heard of them. After Stop the turn's later events are not
+  /// read, and a form that closed has no call waiting on it any more.
+  /// Call inside `setState`.
+  void _settleRunningTools({required bool failed, String? named}) {
+    for (var i = 0; i < _toolActivities.length; i++) {
+      final activity = _toolActivities[i];
+      if (activity.isTerminal || (named != null && activity.name != named)) {
+        continue;
+      }
+      _toolActivities[i] = activity.settled(failed: failed);
+    }
+  }
+
   /// A turn this screen did not submit is being followed.
   bool get _attachedTurnRunning =>
       _surfaces.attachedTurnRunning && !_ownTurnRunning;
@@ -842,7 +858,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       interrupted = false;
     }
     if (!mounted) return;
-    setState(() => _surfaces.detachRunningTurn(_messages));
+    setState(() {
+      _surfaces.detachRunningTurn(_messages);
+      _settleRunningTools(failed: true);
+    });
     _scheduleThreadHistoryRefresh();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -885,9 +904,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
     if (!mounted) return;
     if (!created) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.canvas_new_failed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.canvas_new_failed)));
       return;
     }
     _scheduleStreamingFollow();
@@ -1165,6 +1184,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
       _appInBackground = true;
+      unawaited(_surfaces.flushLocalState());
       // Persist the draft on the way out: a process kill must not lose it.
       unawaited(
         ComposerDraftStore.save(
@@ -4143,7 +4163,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       event.data,
       anchor: () => _anchorForToolActivity(seal: false),
     )) {
-      if (_surfaces.active) _scheduleStreamingFollow();
+      if (_surfaces.active) {
+        // A form that was answered or ended has no ui_ask call waiting on
+        // it. The call's own completion may never be read here (the turn
+        // was stopped, or was not submitted by this screen).
+        final closed = switch (SurfaceEvent.parse(event.type, event.data)) {
+          SurfaceStatusEvent(:final status) =>
+            status == SurfaceStatus.error
+                ? true
+                : status == SurfaceStatus.answered
+                ? false
+                : null,
+          _ => null,
+        };
+        if (closed != null &&
+            _toolActivities.any((a) => !a.isTerminal && a.name == 'ui_ask')) {
+          setState(() => _settleRunningTools(failed: closed, named: 'ui_ask'));
+        }
+        _scheduleStreamingFollow();
+      }
       return;
     }
     if (event.type == 'notification.show') {
@@ -4997,6 +5035,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _awaitingVoiceReply = false;
       _activeResponseTransport = _ResponseTransport.none;
       _activeClientTurnId = null;
+      _settleRunningTools(failed: true);
       if (_messages.isNotEmpty &&
           _messages.last['role'] == 'assistant' &&
           (_messages.last['content']?.toString().isEmpty ?? true)) {
@@ -5406,10 +5445,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => SurfaceWorkspaceHost(
-    controller: _workspace,
-    child: _buildChat(context),
-  );
+  Widget build(BuildContext context) =>
+      SurfaceWorkspaceHost(controller: _workspace, child: _buildChat(context));
 
   Widget _buildChat(BuildContext context) {
     return Scaffold(

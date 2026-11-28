@@ -223,6 +223,48 @@ void main() {
     expect(gateway.reads, hasLength(2));
   });
 
+  testWidgets('after the app is recreated the card still says what was '
+      'chosen, and what was typed', (tester) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = _surface(revision: 3);
+    const item = ChatSurfaceItem(
+      surfaceId: a2uiSurfaceId,
+      row: SurfaceRowAnnotation(
+        surfaceId: a2uiSurfaceId,
+        name: 'test_surface',
+        renderer: 'a2ui',
+        revision: 3,
+        title: 'Option comparison',
+        status: SurfaceStatus.ready,
+        fallbackText: 'Three options; B is cheapest.',
+      ),
+    );
+    final first = await _pump(tester, gateway, item: item);
+    await tester.enterText(find.byType(TextField), 'cheapest');
+    await tester.pump();
+    await tester.tap(find.text('Pick B'));
+    await tester.pumpAndSettle();
+    expect(_notice(tester), 'You chose: Pick B');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(first.flushLocalState);
+
+    // A new process: a new binding and store over the same preferences.
+    final second = await _pump(tester, gateway, item: item);
+    expect(_notice(tester), 'You chose: Pick B');
+    expect(find.text('cheapest'), findsOneWidget);
+
+    // A new revision is a new card: the old choice is not shown on it.
+    second.applyEvent(SurfaceEventType.snapshot, {
+      'surface': _wire(_surface(revision: 4)),
+    });
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(second.flushLocalState);
+    gateway.surfaces[a2uiSurfaceId] = _surface(revision: 4);
+    await _pump(tester, gateway, item: item);
+    expect(_notice(tester), isNull);
+  });
+
   test('the ui_render tool result ties a surface to its call', () {
     final binding = ChatSurfacesBinding(
       gateway: FakeSurfacesGateway(),

@@ -497,6 +497,26 @@ void main() {
     });
   });
 
+  group('Stop', () {
+    testWidgets('a call still running when the turn is stopped stops '
+        'spinning', (tester) async {
+      final remote = await _startRemoteTurn(tester, 'stopped-ask');
+      remote.emit('tool.start', {'tool_id': 'call-ask', 'name': 'ui_ask'});
+      await _frames(tester);
+      ActivityRow row() => tester.widget<ActivityRow>(find.byType(ActivityRow));
+      expect(row().activity!.isTerminal, isFalse);
+
+      await tester.tap(find.byTooltip('Stop response'));
+      await _frames(tester);
+
+      expect(row().activity!.isTerminal, isTrue);
+      expect(row().activity!.isFailed, isTrue);
+      expect(tester.takeException(), isNull);
+      remote.finish();
+      await tester.pumpAndSettle();
+    });
+  });
+
   group('detail sheet', () {
     testWidgets('tapping a row opens the sheet; closing it leaves the draft '
         'and the scroll offset alone', (tester) async {

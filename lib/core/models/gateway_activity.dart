@@ -265,6 +265,28 @@ class GatewayToolActivity {
     );
   }
 
+  /// This activity ended without a `tool.complete` reaching the chat: the
+  /// turn was stopped, or what it waited for is over. [failed] says it did
+  /// not finish its work.
+  GatewayToolActivity settled({required bool failed}) => isTerminal
+      ? this
+      : GatewayToolActivity(
+          toolId: toolId,
+          identity: identity,
+          name: name,
+          phase: failed
+              ? GatewayToolActivityPhase.failed
+              : GatewayToolActivityPhase.completed,
+          detail: detail,
+          summary: summary,
+          durationSeconds: durationSeconds,
+          emoji: emoji,
+          startedAt: startedAt,
+          lastActivityAt: lastActivityAt,
+          lastActivityTimeSource: lastActivityTimeSource,
+          anchorMessageIndex: anchorMessageIndex,
+        );
+
   /// This activity placed after message [index] of the chat.
   GatewayToolActivity anchoredAt(int? index) => GatewayToolActivity(
     toolId: toolId,

@@ -180,7 +180,7 @@ void main() {
     for (final visit in ['first', 'second']) {
       final resumesBefore = gateway.requestsFor('session.resume').length;
       await openChat();
-      await settle(() => find.byKey(_cardKey).evaluate().isNotEmpty);
+      await settle(() => find.textContaining('Sum:').evaluate().isNotEmpty);
       expect(tester.takeException(), isNull, reason: visit);
       expect(
         gateway.requestsFor('session.resume').length,
@@ -189,6 +189,21 @@ void main() {
       );
       expect(status(), ChatConnectionStatus.connected, reason: visit);
       expect(find.byKey(_cardKey), findsOneWidget, reason: visit);
+      if (visit == 'first') {
+        expect(find.text('Sum: 5'), findsOneWidget);
+        await tester.enterText(find.byType(TextField).at(0), '10');
+        await tester.pump();
+        expect(find.text('Sum: 13'), findsOneWidget);
+        // Past the store's debounce, so the edit is written.
+        await tester.pump(const Duration(seconds: 1));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+      } else {
+        // What was typed is still there when the chat is opened again.
+        await settle(() => find.text('Sum: 13').evaluate().isNotEmpty);
+        expect(find.text('Sum: 13'), findsOneWidget);
+      }
       navigator.currentState!.pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

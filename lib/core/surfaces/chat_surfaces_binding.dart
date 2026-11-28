@@ -197,7 +197,11 @@ class ChatSurfacesBinding extends ChangeNotifier {
           status == SurfaceStatus.removed ||
           status == SurfaceStatus.error;
       if (closed) {
-        if (_stateDropped.add(surfaceId)) localState.remove(surfaceId);
+        if (_stateDropped.add(surfaceId)) {
+          localState
+            ..remove(surfaceId)
+            ..remove(_choiceKey(surfaceId));
+        }
       } else {
         _stateDropped.remove(surfaceId);
       }
@@ -516,7 +520,37 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
   /// What the last action on [surfaceId] came to, for the card's inline
   /// line. `null` when there is nothing to say.
-  SurfaceActionState? actionState(String surfaceId) => _actions[surfaceId];
+  SurfaceActionState? actionState(String surfaceId) =>
+      _actions[surfaceId] ?? _restoredChoice(surfaceId);
+
+  /// Where the last accepted choice on a surface is kept, beside its local
+  /// state and with the same lifetime: the gateway does not report it for a
+  /// surface that is still open.
+  static String _choiceKey(String surfaceId) => '$surfaceId#choice';
+
+  /// "You chose: …" from before the app was recreated: the choice saved for
+  /// the revision the surface still has.
+  SurfaceActionState? _restoredChoice(String surfaceId) {
+    final revision = store.envelope(surfaceId)?.revision;
+    if (revision == null || !localState.isLoaded) return null;
+    final saved = localState.read(_choiceKey(surfaceId), revision);
+    if (saved == null) return null;
+    final chosen = saved['chosen'];
+    return _actions[surfaceId] = SurfaceActionState._new()
+      ..outcome = SurfaceActionOutcome.sent
+      ..chosen = chosen is String && chosen.isNotEmpty ? chosen : null;
+  }
+
+  /// Writes what was typed into cards now: the app is going to the
+  /// background and may not come back.
+  Future<void> flushLocalState() async {
+    if (!localState.isLoaded) return;
+    try {
+      await localState.flush();
+    } catch (_) {
+      // Storage is unavailable: the state stays in memory.
+    }
+  }
 
   /// Sends a follow-up action the owner took on a surface.
   ///
@@ -577,6 +611,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
       state._unanswered = null;
       store.log('action_sent', surfaceId: surfaceId, reason: action);
       state.chosen = surfaceActionLabel(surface, action, context);
+      localState.write(_choiceKey(surfaceId), surface.revision, {
+        'chosen': state.chosen ?? '',
+      });
       if (result.isFollowUp) {
         // The reply comes in a turn this chat did not submit.
         _followUp.expect(
