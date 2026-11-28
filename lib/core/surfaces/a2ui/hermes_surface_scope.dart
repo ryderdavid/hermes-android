@@ -1,0 +1,42 @@
+import 'package:flutter/widgets.dart';
+
+/// What the card around an A2UI surface tells the Hermes components inside
+/// it. The catalog is shared by every surface, so anything per surface
+/// reaches a component builder through this.
+class HermesSurfaceScope extends InheritedWidget {
+  const HermesSurfaceScope({
+    required super.child,
+    this.actionsEnabled = true,
+    this.readOnly = false,
+    this.onOpenFile,
+    super.key,
+  });
+
+  /// Controls that send an action to the gateway can be pressed. False while
+  /// an action is being sent or its reply is awaited, and once the surface
+  /// takes no more actions.
+  final bool actionsEnabled;
+
+  /// Inputs show their values but cannot be changed: the surface is a record
+  /// of what was submitted, or its form was closed.
+  final bool readOnly;
+
+  /// Opens a file a `FileRef` names. `null` when the chat offers no way to.
+  final void Function(String path, String kind)? onOpenFile;
+
+  static HermesSurfaceScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HermesSurfaceScope>();
+
+  /// Whether event actions can be sent from [context].
+  static bool actionsEnabledOf(BuildContext context) =>
+      maybeOf(context)?.actionsEnabled ?? true;
+
+  static bool readOnlyOf(BuildContext context) =>
+      maybeOf(context)?.readOnly ?? false;
+
+  @override
+  bool updateShouldNotify(HermesSurfaceScope oldWidget) =>
+      actionsEnabled != oldWidget.actionsEnabled ||
+      readOnly != oldWidget.readOnly ||
+      onOpenFile != oldWidget.onOpenFile;
+}

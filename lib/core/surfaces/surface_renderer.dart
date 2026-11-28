@@ -26,6 +26,9 @@ class SurfaceRenderRequest {
     this.onAction,
     this.localState,
     this.onOpenLink,
+    this.actionsEnabled = true,
+    this.readOnly = false,
+    this.onOpenFile,
   });
 
   /// The surface to draw. Its payload is present.
@@ -42,6 +45,17 @@ class SurfaceRenderRequest {
 
   /// Opens a web link the owner tapped. `null` when links are not offered.
   final void Function(Uri url)? onOpenLink;
+
+  /// Controls that send an action look and act enabled. False while an
+  /// action is being sent or its reply is awaited, and on a closed surface.
+  final bool actionsEnabled;
+
+  /// Inputs are shown but cannot be changed (an answered or closed form).
+  final bool readOnly;
+
+  /// Opens a file reference the owner tapped: its path and kind (`file`,
+  /// `image` or `artifact`). `null` when the chat offers no way to.
+  final void Function(String path, String kind)? onOpenFile;
 }
 
 /// Draws the payload of one renderer id. Implementations hide the package

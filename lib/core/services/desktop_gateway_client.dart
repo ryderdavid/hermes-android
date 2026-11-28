@@ -99,6 +99,11 @@ class DesktopGatewayClient {
     'request.cancel',
     // UI surface updates. Async only: never part of a turn.reconcile page.
     ...SurfaceEventType.all,
+    // The reply to a surface action streams in a turn this client did not
+    // submit, so no prompt.submit listener sees it. ChatScreen applies these
+    // only while such a reply is expected and no turn of its own is running.
+    'message.start',
+    'message.delta',
   };
 
   DesktopGatewayClient._({

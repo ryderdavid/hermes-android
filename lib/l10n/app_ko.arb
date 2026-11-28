@@ -855,5 +855,6 @@
   "surface_a11y_progress_unknown": "진행 중",
   "surface_expand": "확대",
   "workspace_close": "작업 공간 닫기",
-  "workspace_divider_label": "창 크기 조절"
+  "workspace_divider_label": "창 크기 조절",
+  "surface_action_chose": "선택: {choice}"
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import 'hermes_catalog.dart';
+import 'hermes_surface_scope.dart';
 
 /// Draws renderer `a2ui` surfaces with `a2ui_flutter`, under the Hermes
 /// catalog. This file and its neighbours are the only code that touches the
@@ -316,6 +317,12 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
   Widget build(BuildContext context) {
     final surface = _surface;
     if (surface == null) return const SizedBox.shrink();
-    return A2uiSurface(surface: surface);
+    final request = widget.request;
+    return HermesSurfaceScope(
+      actionsEnabled: request.actionsEnabled,
+      readOnly: request.readOnly,
+      onOpenFile: request.onOpenFile,
+      child: A2uiSurface(surface: surface),
+    );
   }
 }

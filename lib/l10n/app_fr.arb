@@ -855,5 +855,6 @@
   "surface_a11y_progress_unknown": "En cours",
   "surface_expand": "Agrandir",
   "workspace_close": "Fermer l’espace de travail",
-  "workspace_divider_label": "Redimensionner les volets"
+  "workspace_divider_label": "Redimensionner les volets",
+  "surface_action_chose": "Votre choix : {choice}"
 }

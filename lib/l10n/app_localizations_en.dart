@@ -3288,4 +3288,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workspace_divider_label => 'Resize panes';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return 'You chose: $choice';
+  }
 }

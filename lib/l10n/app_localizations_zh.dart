@@ -3185,6 +3185,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workspace_divider_label => '调整窗格大小';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '你选择了：$choice';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6259,4 +6264,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get workspace_divider_label => '调整窗格大小';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '你选择了：$choice';
+  }
 }

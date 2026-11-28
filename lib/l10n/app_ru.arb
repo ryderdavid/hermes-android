@@ -855,5 +855,6 @@
   "surface_a11y_progress_unknown": "Выполняется",
   "surface_expand": "Развернуть",
   "workspace_close": "Закрыть рабочую область",
-  "workspace_divider_label": "Изменить размер панелей"
+  "workspace_divider_label": "Изменить размер панелей",
+  "surface_action_chose": "Вы выбрали: {choice}"
 }

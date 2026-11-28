@@ -79,6 +79,26 @@ abstract final class SurfaceEventType {
 /// (section 6), and the keys of its `display_metadata`.
 abstract final class SurfaceDisplayKind {
   static const uiSurface = 'ui_surface';
+
+  /// A user turn the gateway submitted for the client and never paints: the
+  /// labelled text of a follow-up action (section 5).
+  static const hidden = 'hidden';
+}
+
+/// The text of the hidden turn a follow-up action becomes (section 5).
+abstract final class SurfaceFollowUpText {
+  /// Its first line.
+  static const header = '[surface action]';
+
+  /// Whether a stored user row is such a turn: annotated `hidden`, or (on a
+  /// history endpoint that drops the annotation) text that begins with the
+  /// gateway's own header and `surface:` line.
+  static bool isHiddenRow(Map<String, dynamic> row, String text) {
+    if (row['display_kind'] == SurfaceDisplayKind.hidden) return true;
+    final kind = row['display_kind'];
+    return (kind == null || kind == '') &&
+        text.startsWith('$header\nsurface: ');
+  }
 }
 
 /// `status` of a surface (section 2).

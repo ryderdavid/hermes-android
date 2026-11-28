@@ -3314,6 +3314,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workspace_divider_label => 'Redimensionar os painéis';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return 'Você escolheu: $choice';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6518,4 +6523,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get workspace_divider_label => 'Redimensionar painéis';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return 'Você escolheu: $choice';
+  }
 }

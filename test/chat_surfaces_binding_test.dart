@@ -110,7 +110,7 @@ void main() {
       'request_id': 'req-1',
       'context': {'option': 'B', 'note': 'cheapest'},
     });
-    expect(_notice(tester), 'Sent to Hermes');
+    expect(_notice(tester), 'You chose: Pick B');
     // What the owner typed is still there after the send.
     expect(find.text('cheapest'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 20));

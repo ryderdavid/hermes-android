@@ -3214,4 +3214,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get workspace_divider_label => 'ペインのサイズを変更';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '選択: $choice';
+  }
 }

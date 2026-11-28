@@ -3325,4 +3325,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workspace_divider_label => 'Bereichsgröße ändern';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return 'Deine Wahl: $choice';
+  }
 }

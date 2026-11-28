@@ -855,5 +855,6 @@
   "surface_a11y_progress_unknown": "En curso",
   "surface_expand": "Ampliar",
   "workspace_close": "Cerrar el espacio de trabajo",
-  "workspace_divider_label": "Cambiar el tamaño de los paneles"
+  "workspace_divider_label": "Cambiar el tamaño de los paneles",
+  "surface_action_chose": "Elegiste: {choice}"
 }

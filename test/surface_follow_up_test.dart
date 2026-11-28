@@ -1,0 +1,359 @@
+// The reply to a follow-up action. The gateway runs it as a hidden turn the
+// chat did not submit; it must still stream into the transcript, with no user
+// bubble and none of the action's labelled text.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/ws_client.dart';
+import 'package:hermes_android/core/surfaces/surface_follow_up.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+import 'package:hermes_android/core/utils/chat_display_items.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/a2ui_payloads.dart';
+import 'support/fake_surfaces.dart';
+import 'support/fake_voice_composer_adapter.dart';
+
+const _cardKey = Key('surface-card-$a2uiSurfaceId');
+const _hiddenText =
+    '[surface action]\nsurface: pick_one (s_9f2c41a07b3e, revision 1)\n'
+    'action: pick\ncontext: {"option":"tea"}';
+
+SurfaceEnvelope _pickCard() => a2uiEnvelope(
+  a2uiMessages([
+    a2uiCard('root', 'col'),
+    a2uiColumn('col', ['question', 'tea', 'coffee']),
+    a2uiText('question', 'Tea or coffee?'),
+    a2uiButton('tea', 'tea_label', {
+      'event': {
+        'name': 'pick',
+        'context': {'option': 'tea'},
+      },
+    }),
+    a2uiText('tea_label', 'Tea'),
+    a2uiButton('coffee', 'coffee_label', {
+      'event': {
+        'name': 'pick',
+        'context': {'option': 'coffee'},
+      },
+    }),
+    a2uiText('coffee_label', 'Coffee'),
+  ]),
+  title: 'Pick one',
+  fallbackText: 'Tea or coffee?',
+  actions: ['pick'],
+);
+
+final _before = <Map<String, dynamic>>[
+  {'id': 1, 'role': 'user', 'content': 'Offer me a drink'},
+  {
+    'id': 2,
+    'role': 'assistant',
+    'content': 'Pick one.',
+    'tool_calls': [
+      {
+        'id': 'call_1',
+        'type': 'function',
+        'function': {'name': 'ui_render', 'arguments': '{}'},
+      },
+    ],
+  },
+  {
+    'id': 3,
+    'role': 'tool',
+    'tool_call_id': 'call_1',
+    'tool_name': 'ui_render',
+    'content': 'Surface pick_one shown.',
+    'display_kind': 'ui_surface',
+    'display_metadata': {
+      'surface_id': a2uiSurfaceId,
+      'name': 'pick_one',
+      'renderer': 'a2ui',
+      'revision': 1,
+      'title': 'Pick one',
+      'status': 'ready',
+      'fallback_text': 'Tea or coffee?',
+    },
+  },
+  {'id': 4, 'role': 'assistant', 'content': 'Take your time.'},
+];
+
+final _after = <Map<String, dynamic>>[
+  ..._before,
+  {'id': 5, 'role': 'user', 'content': _hiddenText, 'display_kind': 'hidden'},
+  {'id': 6, 'role': 'assistant', 'content': 'Tea it is. Good choice.'},
+];
+
+Future<void> _pumpChat(
+  WidgetTester tester, {
+  required FakeSurfacesGateway gateway,
+  required TestDesktopAsyncEventHook hook,
+  required List<Map<String, dynamic>> Function() rows,
+}) async {
+  // Tall enough that the whole transcript is built.
+  await tester.binding.setSurfaceSize(const Size(800, 1600));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  const picker = MethodChannel('plugins.flutter.io/image_picker');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(picker, (_) async => null);
+  addTearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(picker, null),
+  );
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: preferredSupportedLocales(),
+      localeListResolutionCallback: resolvePreferredLocale,
+      home: ChatScreen(
+        connection: SavedConnection(
+          id: 'surface-fixture',
+          label: 'Surface fixture',
+          host: 'surface-fixture.invalid',
+          port: 8642,
+          apiKey: 'fixture-key',
+        ),
+        session: const Session(
+          id: 'surface-session',
+          title: 'Surface chat',
+          model: 'fixture-model',
+          source: 'api_server',
+          messageCount: 4,
+          isActive: true,
+          preview: '',
+          startedAt: 1,
+        ),
+        testApiClient: ApiClient(
+          baseUrl: 'https://surface-fixture.invalid',
+          apiKey: 'fixture-key',
+          httpClient: MockClient(
+            (request) async => http.Response(
+              jsonEncode(
+                request.url.path.endsWith('/messages')
+                    ? {'data': rows()}
+                    : <String, dynamic>{},
+              ),
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            ),
+          ),
+        ),
+        testVoiceComposerAdapter: FakeVoiceComposerAdapter(),
+        testSurfacesGateway: gateway,
+        testDesktopAsyncEventHook: hook,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+bool _enabled(WidgetTester tester, String label) => tester
+    .widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    )
+    .enabled;
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'verbose_mode': false});
+    surfacesEnabled.value = true;
+  });
+  tearDown(() => surfacesEnabled.value = false);
+
+  testWidgets(
+    'an accepted action shows what was chosen, then the reply of the hidden '
+    'turn, with no user bubble',
+    (tester) async {
+      final gateway = FakeSurfacesGateway()
+        ..surfaces[a2uiSurfaceId] = _pickCard();
+      final hook = TestDesktopAsyncEventHook();
+      var rows = _before;
+      await _pumpChat(tester, gateway: gateway, hook: hook, rows: () => rows);
+      expect(find.byKey(_cardKey), findsOneWidget);
+      expect(_enabled(tester, 'Tea'), isTrue);
+
+      await tester.tap(find.text('Tea'));
+      await tester.pumpAndSettle();
+      expect(gateway.actions.single['action'], 'pick');
+      expect(gateway.actions.single['context'], {'option': 'tea'});
+      // Which button was pressed, not a generic caption.
+      expect(find.text('You chose: Tea'), findsOneWidget);
+      expect(find.text('Sent to Hermes'), findsNothing);
+      // A one-shot choice cannot be pressed again while Hermes replies.
+      expect(_enabled(tester, 'Tea'), isFalse);
+      expect(_enabled(tester, 'Coffee'), isFalse);
+      await tester.tap(find.text('Coffee'), warnIfMissed: false);
+      await tester.pump();
+      expect(gateway.actions, hasLength(1));
+
+      // The gateway runs the hidden turn itself: its events reach the chat
+      // only as async events.
+      void send(String type, [Map<String, dynamic> data = const {}]) =>
+          hook.handler!(StreamEvent(type: type, data: {...data}));
+      send('message.start');
+      send('message.delta', {'text': 'Tea it is. '});
+      await tester.pump();
+      expect(find.textContaining('Tea it is.'), findsOneWidget);
+      send('message.delta', {'text': 'Good choice.'});
+      await tester.pump();
+      expect(find.textContaining('Tea it is. Good choice.'), findsOneWidget);
+      expect(find.textContaining('[surface action]'), findsNothing);
+      // The reply is below the earlier answer, which is still shown.
+      expect(
+        tester.getTopLeft(find.text('Take your time.')).dy,
+        lessThan(tester.getTopLeft(find.textContaining('Tea it is. Good')).dy),
+      );
+
+      rows = _after;
+      send('message.complete', {'text': 'Tea it is. Good choice.'});
+      send('turn.end');
+      await tester.pump();
+      expect(_enabled(tester, 'Tea'), isTrue);
+      expect(find.text('You chose: Tea'), findsOneWidget);
+
+      // The stored history is read once the turn is over. Its hidden user
+      // row draws nothing; the reply is there once.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tea it is. Good choice.'), findsOneWidget);
+      expect(find.textContaining('[surface action]'), findsNothing);
+      expect(find.textContaining('surface: pick_one'), findsNothing);
+      expect(find.text('Offer me a drink'), findsOneWidget);
+      expect(find.text('Take your time.'), findsOneWidget);
+      expect(find.byKey(_cardKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a stray turn nobody asked for is not drawn', (tester) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = _pickCard();
+    final hook = TestDesktopAsyncEventHook();
+    await _pumpChat(tester, gateway: gateway, hook: hook, rows: () => _before);
+
+    hook.handler!(StreamEvent(type: 'message.start', data: {}));
+    hook.handler!(
+      StreamEvent(type: 'message.delta', data: {'text': 'Unasked.'}),
+    );
+    await tester.pump();
+    expect(find.textContaining('Unasked.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('the transcript', () {
+    test('a hidden surface-action row starts a turn and draws nothing', () {
+      final items = buildChatDisplayItems(messages: _after, surfaces: true);
+      final texts = [
+        for (final item in items)
+          if (item is Map) item['_display_content'],
+      ];
+      expect(texts, [
+        'Offer me a drink',
+        'Pick one.',
+        'Take your time.',
+        'Tea it is. Good choice.',
+      ]);
+      // The same row without its annotation is recognised by the gateway's
+      // own header.
+      final bare = [
+        for (final row in _after) {...row}..remove('display_kind'),
+      ];
+      expect(
+        buildChatDisplayItems(
+          messages: bare,
+          surfaces: true,
+        ).whereType<Map>().map((item) => item['_display_content']),
+        isNot(contains(startsWith('[surface action]'))),
+      );
+      // A person quoting the header mid-message is left alone.
+      expect(
+        SurfaceFollowUpText.isHiddenRow({
+          'role': 'user',
+        }, 'look: [surface action]\nsurface: x'),
+        isFalse,
+      );
+    });
+
+    test('with surfaces off the transcript is what it was', () {
+      final items = buildChatDisplayItems(messages: _after);
+      expect(
+        items.whereType<Map>().map((item) => item['_display_content']),
+        contains(_hiddenText),
+      );
+    });
+  });
+
+  group('SurfaceFollowUpReply', () {
+    test('does nothing until a reply is expected', () {
+      final reply = SurfaceFollowUpReply();
+      final messages = <Map<String, dynamic>>[];
+      expect(
+        reply.apply('message.delta', {'text': 'x'}, messages),
+        SurfaceFollowUpChange.none,
+      );
+      expect(messages, isEmpty);
+    });
+
+    test('streams the reply after a hidden turn boundary', () {
+      final reply = SurfaceFollowUpReply()..expect();
+      final messages = <Map<String, dynamic>>[
+        {'role': 'assistant', 'content': 'before'},
+      ];
+      // The end of the turn the action was queued behind is not the reply.
+      expect(reply.apply('turn.end', {}, messages), SurfaceFollowUpChange.none);
+      reply
+        ..apply('message.start', {}, messages)
+        ..apply('message.delta', {'text': 'Hel'}, messages)
+        ..apply('message.delta', {'text': 'lo'}, messages);
+      expect(messages, hasLength(3));
+      expect(messages[1]['display_kind'], 'hidden');
+      expect(messages[2]['content'], 'Hello');
+      expect(messages[2]['_gateway_pending_response'], isTrue);
+      expect(
+        reply.apply('message.complete', {'text': 'Hello.'}, messages),
+        SurfaceFollowUpChange.finished,
+      );
+      expect(messages[2]['content'], 'Hello.');
+      expect(messages[2]['_gateway_pending_response'], isFalse);
+      expect(reply.expected, isFalse);
+    });
+
+    test('a turn that ends with no text leaves nothing behind', () {
+      final reply = SurfaceFollowUpReply()..expect();
+      final messages = <Map<String, dynamic>>[];
+      reply.apply('message.start', {}, messages);
+      expect(messages, hasLength(2));
+      expect(
+        reply.apply('turn.error', {}, messages),
+        SurfaceFollowUpChange.finished,
+      );
+      expect(messages, isEmpty);
+    });
+  });
+
+  group('surfaceActionLabel', () {
+    test('finds the pressed button by its event and context', () {
+      final surface = _pickCard();
+      expect(surfaceActionLabel(surface, 'pick', {'option': 'tea'}), 'Tea');
+      expect(
+        surfaceActionLabel(surface, 'pick', {'option': 'coffee'}),
+        'Coffee',
+      );
+      // Two buttons share the name and neither context matches: the name.
+      expect(surfaceActionLabel(surface, 'pick', {'option': '?'}), 'pick');
+      // Not an action of any button on the surface.
+      expect(surfaceActionLabel(surface, 'other', {}), isNull);
+    });
+  });
+}

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import 'hermes_surface_scope.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
 ///
@@ -19,6 +20,7 @@ final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
         if (component.name != 'Video' && component.name != 'AudioPlayer')
           component.name: component.builder,
       'Card': _buildCard,
+      'Button': _buildButton,
       'Text': _buildText,
       'List': _buildList,
       'Metric': _buildMetric,
@@ -42,6 +44,40 @@ Widget _buildCard(
       child: child == null ? null : buildChild(child),
     ),
   );
+}
+
+/// Basic `Button`, except that one whose action goes to the gateway is
+/// disabled while the card says actions cannot be sent: another action is on
+/// its way, Hermes has not replied to the last one, or the surface is closed.
+/// A button that only runs a function on the device stays as it is.
+Widget _buildButton(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  if (HermesSurfaceScope.actionsEnabledOf(context) ||
+      !hermesIsEventAction(node, 'action')) {
+    return BasicComponents.button.builder(context, node, props, buildChild);
+  }
+  final child = props.child('child');
+  final label = child == null ? const SizedBox.shrink() : buildChild(child);
+  return switch (props.string('variant')) {
+    'primary' => FilledButton(onPressed: null, child: label),
+    'borderless' => TextButton(onPressed: null, child: label),
+    _ => OutlinedButton(onPressed: null, child: label),
+  };
+}
+
+/// Whether the payload gave [node]'s property [key] an action that is sent
+/// to the gateway (an `event`), not a function run on the device.
+bool hermesIsEventAction(
+  ComponentNode<ComponentImplementation> node,
+  String key,
+) {
+  final raw = node.context?.componentModel.properties[key];
+  if (raw is! Map) return false;
+  return raw['event'] is Map || raw['name'] is String;
 }
 
 /// Basic `Text` with headings stepped down for a chat column: the stock

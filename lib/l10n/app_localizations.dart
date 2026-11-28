@@ -5469,6 +5469,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resize panes'**
   String get workspace_divider_label;
+
+  /// No description provided for @surface_action_chose.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose: {choice}'**
+  String surface_action_chose(Object choice);
 }
 
 class _AppLocalizationsDelegate

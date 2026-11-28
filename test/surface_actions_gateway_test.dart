@@ -269,6 +269,56 @@ void main() {
     expect(lines.contains('hunter2'), isFalse);
   });
 
+  test('the reply to an accepted action arrives from a turn the gateway '
+      'started, with no prompt.submit of the chat', () async {
+    final chat = await _chat();
+    chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+        rpcResult({'kind': 'follow_up', 'revision': 3});
+    final messages = <Map<String, dynamic>>[
+      {'role': 'assistant', 'content': 'Pick one.'},
+    ];
+    final seen = <String>[];
+    chat.client.setAsyncEventListener((_, event) {
+      seen.add(event.type);
+      chat.binding.applyFollowUpEvent(
+        event.type,
+        event.data,
+        messages,
+        ownTurn: false,
+      );
+    });
+
+    // Before any action a stray turn is not drawn.
+    chat.gateway.sendEvent('message.delta', {'text': 'stray'});
+    await waitFor(() => seen.contains('message.delta'));
+    expect(messages, hasLength(1));
+    seen.clear();
+
+    await chat.pick();
+    expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isTrue);
+    // The gateway runs the hidden turn; this client never submitted it.
+    expect(chat.gateway.requestsFor('prompt.submit'), isEmpty);
+    chat.gateway
+      ..sendEvent('message.start', {})
+      ..sendEvent('message.delta', {'text': 'B it '})
+      ..sendEvent('message.delta', {'text': 'is.'})
+      ..sendEvent('message.complete', {'text': 'B it is.'});
+    await waitFor(() => seen.contains('message.complete'));
+
+    expect(seen, [
+      'message.start',
+      'message.delta',
+      'message.delta',
+      'message.complete',
+    ]);
+    expect(messages, hasLength(3));
+    // A turn boundary that draws nothing, then the reply. No user text.
+    expect(messages[1]['display_kind'], 'hidden');
+    expect(messages[2], containsPair('role', 'assistant'));
+    expect(messages[2]['content'], 'B it is.');
+    expect(chat.binding.actionState(_surfaceId)!.awaitingReply, isFalse);
+  });
+
   test('with the setting off nothing is sent', () async {
     final chat = await _chat();
     surfacesEnabled.value = false;

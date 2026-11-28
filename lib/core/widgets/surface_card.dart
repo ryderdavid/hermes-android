@@ -56,6 +56,7 @@ class SurfaceCard extends StatefulWidget {
     this.notice,
     this.noticeIsError = false,
     this.busy = false,
+    this.awaitingReply = false,
     this.onRenderFailure,
     this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
@@ -72,6 +73,7 @@ class SurfaceCard extends StatefulWidget {
     this.notice,
     this.noticeIsError = false,
     this.busy = false,
+    this.awaitingReply = false,
     this.onRenderFailure,
     this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
@@ -104,6 +106,10 @@ class SurfaceCard extends StatefulWidget {
 
   /// An action is being sent.
   final bool busy;
+
+  /// An action was accepted and Hermes has not replied yet. The controls
+  /// that send actions are disabled meanwhile.
+  final bool awaitingReply;
 
   /// Told the reason code when the renderer fails, for the log.
   final void Function(String reason)? onRenderFailure;
@@ -208,9 +214,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
           SurfaceRenderRequest(
             envelope: envelope,
             onFailure: _fail,
-            onAction: closed || widget.busy ? null : widget.onAction,
+            onAction: closed || widget.busy || widget.awaitingReply
+                ? null
+                : widget.onAction,
             localState: widget.localState,
             onOpenLink: widget.onOpenLink,
+            actionsEnabled: !closed && !widget.busy && !widget.awaitingReply,
           ),
         ),
       );

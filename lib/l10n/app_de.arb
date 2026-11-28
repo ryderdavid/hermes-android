@@ -855,5 +855,6 @@
   "surface_a11y_progress_unknown": "In Arbeit",
   "surface_expand": "Erweitern",
   "workspace_close": "Arbeitsbereich schließen",
-  "workspace_divider_label": "Bereichsgröße ändern"
+  "workspace_divider_label": "Bereichsgröße ändern",
+  "surface_action_chose": "Deine Wahl: {choice}"
 }

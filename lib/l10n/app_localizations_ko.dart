@@ -3215,4 +3215,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get workspace_divider_label => '창 크기 조절';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '선택: $choice';
+  }
 }

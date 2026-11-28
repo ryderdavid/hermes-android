@@ -61,6 +61,7 @@ import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/chat_surfaces_binding.dart';
+import '../surfaces/surface_follow_up.dart';
 import '../surfaces/workspace/surface_workspace.dart';
 import '../widgets/chat_threads_binding.dart';
 import '../widgets/gateway_approval_dialog.dart';
@@ -3921,6 +3922,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _threads.threads.hasThreads) {
       _scheduleThreadHistoryRefresh();
     }
+    // The reply to a surface action runs in a turn the gateway started.
+    final followUp = _surfaces.applyFollowUpEvent(
+      event.type,
+      event.data,
+      _messages,
+      ownTurn: _sending || _streaming || _pendingReattachResync,
+    );
+    if (followUp != SurfaceFollowUpChange.none) {
+      setState(() {});
+      _scheduleStreamingFollow();
+      if (followUp == SurfaceFollowUpChange.finished) {
+        _scheduleThreadHistoryRefresh();
+      }
+    }
+    if (ChatSurfacesBinding.isFollowUpOnlyEvent(event.type)) return;
     if (_handlePendingReattachTerminalEvent(event)) return;
     if (_surfaces.applyEvent(
       event.type,

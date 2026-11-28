@@ -855,5 +855,6 @@
   "surface_a11y_progress_unknown": "進行中",
   "surface_expand": "拡大",
   "workspace_close": "ワークスペースを閉じる",
-  "workspace_divider_label": "ペインのサイズを変更"
+  "workspace_divider_label": "ペインのサイズを変更",
+  "surface_action_chose": "選択: {choice}"
 }

@@ -537,13 +537,19 @@ List<dynamic> buildChatDisplayItems({
 
       if (role == 'user' && content.isNotEmpty) {
         if (!current.isEmpty) turns.add(current);
-        final card = threadCardForUserRow(msg, content, index);
+        // The hidden turn of a surface action starts a turn and draws
+        // nothing: its reply follows with no bubble of the user's.
+        final hidden =
+            surfaces && SurfaceFollowUpText.isHiddenRow(msg, content);
+        final card = hidden ? null : threadCardForUserRow(msg, content, index);
         // A gateway-written turn has no prompt of the user's to retry.
-        lastUserPrompt = card == null ? content : null;
+        lastUserPrompt = card == null && !hidden ? content : null;
         current = _Turn(
           index,
           rawUser: msg,
-          user: card ?? {...msg, 'role': role, '_display_content': content},
+          user: hidden
+              ? null
+              : card ?? {...msg, 'role': role, '_display_content': content},
         );
       } else if (role == 'assistant') {
         if (hasReasoning) {

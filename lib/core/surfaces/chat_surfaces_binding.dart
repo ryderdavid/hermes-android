@@ -12,6 +12,7 @@ import '../services/ws_client.dart' show JsonRpcError;
 import '../utils/chat_display_items.dart';
 import '../widgets/surface_card.dart';
 import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
+import 'surface_follow_up.dart';
 import 'surface_local_state_store.dart';
 import 'surface_renderer.dart';
 import 'surface_renderers.dart';
@@ -124,6 +125,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// is already drawn must stay drawn meanwhile.
   bool _seenSupport = false;
   final Map<String, SurfaceActionState> _actions = {};
+  final SurfaceFollowUpReply _followUp = SurfaceFollowUpReply();
+  Timer? _awaitingTimer;
   bool _stateLoading = false;
   bool _disposed = false;
 
@@ -243,6 +246,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// begins). Every known surface is read again.
   void onSessionBound() {
     if (!active) return;
+    // A reply that was streaming over the old socket is read from history.
+    _replySettled();
     store.reseed();
   }
 
@@ -346,6 +351,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
     state
       ..busy = true
+      ..chosen = null
       ..outcome = null;
     _notify();
     try {
@@ -358,6 +364,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
       );
       state._unanswered = null;
       store.log('action_sent', surfaceId: surfaceId, reason: action);
+      state.chosen = surfaceActionLabel(surface, action, context);
+      if (result.isFollowUp) {
+        // The reply comes in a turn this chat did not submit.
+        _followUp.expect();
+        state.awaitingReply = true;
+        _awaitingTimer?.cancel();
+        _awaitingTimer = Timer(SurfaceFollowUpReply.patience, _replySettled);
+      }
       _settle(state, SurfaceActionOutcome.sent);
       final current = result.revision;
       if (current != null && current != store.envelope(surfaceId)?.revision) {
@@ -401,6 +415,55 @@ class ChatSurfacesBinding extends ChangeNotifier {
     }
   }
 
+  // ── The reply to a follow-up action ───────────────────────────────────
+
+  /// Applies one async event of a turn to [messages] when it belongs to the
+  /// reply of a follow-up action: the gateway ran that turn itself, so no
+  /// submit of the chat's is listening for it. [ownTurn] says a turn the
+  /// chat submitted is running; its events are that turn's and are left to
+  /// it. Returns what the caller has to do: rebuild on
+  /// [SurfaceFollowUpChange.changed], and read the stored history once the
+  /// reply has [SurfaceFollowUpChange.finished].
+  SurfaceFollowUpChange applyFollowUpEvent(
+    String type,
+    Map<String, dynamic> data,
+    List<Map<String, dynamic>> messages, {
+    required bool ownTurn,
+  }) {
+    if (!SurfaceFollowUpReply.eventTypes.contains(type)) {
+      return SurfaceFollowUpChange.none;
+    }
+    final terminal = type != 'message.start' && type != 'message.delta';
+    if (ownTurn) {
+      // An action steered into the chat's own running turn is answered by
+      // that turn.
+      if (terminal) _replySettled();
+      return SurfaceFollowUpChange.none;
+    }
+    if (!active) return SurfaceFollowUpChange.none;
+    final change = _followUp.apply(type, data, messages);
+    if (change == SurfaceFollowUpChange.finished) _replySettled();
+    return change;
+  }
+
+  /// Whether [type] is an event only [applyFollowUpEvent] reads: the chat
+  /// has no other use for it outside a turn of its own.
+  static bool isFollowUpOnlyEvent(String type) =>
+      type == 'message.start' || type == 'message.delta';
+
+  void _replySettled() {
+    _awaitingTimer?.cancel();
+    _awaitingTimer = null;
+    var changed = false;
+    for (final state in _actions.values) {
+      if (state.awaitingReply) {
+        state.awaitingReply = false;
+        changed = true;
+      }
+    }
+    if (changed) _notify();
+  }
+
   void _settle(SurfaceActionState state, SurfaceActionOutcome outcome) {
     state
       ..busy = false
@@ -425,6 +488,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _awaitingTimer?.cancel();
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);
     _gateway?.supportChanges?.removeListener(_onSupportChanged);
@@ -460,6 +524,13 @@ class SurfaceActionState {
   /// A call is in flight; the card offers no action meanwhile.
   bool busy = false;
   SurfaceActionOutcome? outcome;
+
+  /// What the owner chose with the last accepted action: the words on the
+  /// control, or the action's name. `null` when it was not a choice.
+  String? chosen;
+
+  /// The action was accepted as a follow-up and its reply has not finished.
+  bool awaitingReply = false;
 
   /// The fingerprint and `request_id` of a call that got no answer.
   (String, String)? _unanswered;
@@ -537,9 +608,13 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
           ),
           onOpenLink: binding.openLink,
           busy: action?.busy ?? false,
+          awaitingReply: action?.awaitingReply ?? false,
           notice: switch (outcome) {
             null => null,
-            SurfaceActionOutcome.sent => l10n.surface_action_sent,
+            SurfaceActionOutcome.sent => switch (action?.chosen) {
+              final String chosen => l10n.surface_action_chose(chosen),
+              null => l10n.surface_action_sent,
+            },
             SurfaceActionOutcome.stale => l10n.surface_action_stale,
             SurfaceActionOutcome.closed => l10n.surface_action_closed,
             SurfaceActionOutcome.busy => l10n.surface_action_busy,
