@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
@@ -116,6 +117,12 @@ class ChatSurfacesBinding extends ChangeNotifier {
   final String Function() _newRequestId;
   final Map<String, int?> _liveAnchors = {};
   final Map<String, String> _toolSurfaces = {};
+  final Map<String, String> _rowSurfaces = {};
+
+  /// The gateway advertised surfaces at some point in this chat. A dropped
+  /// socket forgets the advertisement until the next `session.info`; what
+  /// is already drawn must stay drawn meanwhile.
+  bool _seenSupport = false;
   final Map<String, SurfaceActionState> _actions = {};
   bool _stateLoading = false;
   bool _disposed = false;
@@ -128,6 +135,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
   bool get localStateReady => localState.isLoaded;
 
   void _onSupportChanged() {
+    if (_gateway?.supported ?? false) _seenSupport = true;
     // Nothing is read from storage until surfaces are in use.
     if (active && !localState.isLoaded && !_stateLoading) {
       _stateLoading = true;
@@ -139,8 +147,11 @@ class ChatSurfacesBinding extends ChangeNotifier {
   }
 
   /// Surfaces are drawn in this chat. While false the chat behaves exactly
-  /// as it did before surfaces existed.
-  bool get active => surfacesEnabled.value && (_gateway?.supported ?? false);
+  /// as it did before surfaces existed. Once the gateway has advertised
+  /// surfaces it stays true through a disconnect, so a card on screen is not
+  /// swapped for its tool row while the socket is down.
+  bool get active =>
+      surfacesEnabled.value && ((_gateway?.supported ?? false) || _seenSupport);
 
   /// Surfaces that arrived live, in arrival order, for
   /// `buildChatDisplayItems`.
@@ -151,7 +162,19 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
   /// The tool call that created each live surface: tool call id to surface
   /// id. The chat draws the surface in that call's place, as history does.
-  Map<String, String> get surfaceToolCalls => Map.unmodifiable(_toolSurfaces);
+  ///
+  /// It also holds the keys of stored rows that named a surface
+  /// ([ChatSurfaceItem.rowKeys]), so a history page that returns such a row
+  /// without its `display_metadata` still draws the surface already held.
+  Map<String, String> get surfaceToolCalls =>
+      Map.unmodifiable({..._rowSurfaces, ..._toolSurfaces});
+
+  /// Remembers which stored row [surfaceId] is anchored to.
+  void noteRowKeys(String surfaceId, Iterable<String> keys) {
+    for (final key in keys) {
+      if (key.isNotEmpty) _rowSurfaces[key] = surfaceId;
+    }
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -465,13 +488,15 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
   void didUpdateWidget(SurfaceCardHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.item.row?.revision != widget.item.row?.revision ||
-        oldWidget.item.surfaceId != widget.item.surfaceId) {
+        oldWidget.item.surfaceId != widget.item.surfaceId ||
+        !listEquals(oldWidget.item.rowKeys, widget.item.rowKeys)) {
       _seed();
     }
   }
 
   void _seed() {
     final row = widget.item.row;
+    widget.binding.noteRowKeys(widget.item.surfaceId, widget.item.rowKeys);
     if (row == null) return;
     final store = widget.binding.store;
     // The store notifies, and the chat rebuilds on that: not during build.

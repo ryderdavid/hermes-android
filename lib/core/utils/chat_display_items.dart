@@ -140,9 +140,17 @@ class ChatThreadMessageItem {
 /// anchored to (`display_kind: "ui_surface"`), or a surface that arrived live
 /// and has no stored row yet.
 class ChatSurfaceItem {
-  const ChatSurfaceItem({required this.surfaceId, this.row});
+  const ChatSurfaceItem({
+    required this.surfaceId,
+    this.row,
+    this.rowKeys = const [],
+  });
 
   final String surfaceId;
+
+  /// What identifies the stored row the surface stands in for: its tool call
+  /// id and its row id. Empty for a live surface.
+  final List<String> rowKeys;
 
   /// The history row's annotation: title, status and fallback text to show
   /// before the payload has been read. `null` for a live surface.
@@ -421,10 +429,28 @@ List<dynamic> buildChatDisplayItems({
   // until a stored row names it.
   final storedSurfaceIds = <String>{};
   final placedSurfaceIds = <String>{};
+  // A stored row may name its surface in `display_metadata`, or be the row
+  // of a call the chat already tied to a surface (a history endpoint that
+  // returns the row without its metadata).
+  List<String> rowKeys(Map<String, dynamic> msg) {
+    final callId = msg['tool_call_id'];
+    return [if (callId is String && callId.isNotEmpty) callId, ?_rowId(msg)];
+  }
+
+  String? heldSurfaceId(Map<String, dynamic> msg) {
+    if (!surfaces || surfaceToolCalls.isEmpty) return null;
+    for (final key in rowKeys(msg)) {
+      final surfaceId = surfaceToolCalls[key];
+      if (surfaceId != null) return surfaceId;
+    }
+    return null;
+  }
+
   if (surfaces) {
     for (final msg in messages) {
-      final annotation = SurfaceRowAnnotation.ofRow(msg);
-      if (annotation != null) storedSurfaceIds.add(annotation.surfaceId);
+      final surfaceId =
+          SurfaceRowAnnotation.ofRow(msg)?.surfaceId ?? heldSurfaceId(msg);
+      if (surfaceId != null) storedSurfaceIds.add(surfaceId);
     }
   }
 
@@ -470,16 +496,20 @@ List<dynamic> buildChatDisplayItems({
     final rawRole = (msg['role'] as String?) ?? 'assistant';
     final role = rawRole == 'agent' ? 'assistant' : rawRole;
     final surfaceRow = surfaces ? SurfaceRowAnnotation.ofRow(msg) : null;
+    final rowSurfaceId = surfaceRow?.surfaceId ?? heldSurfaceId(msg);
     final liftsSurface =
-        surfaceRow != null && placedSurfaceIds.add(surfaceRow.surfaceId);
+        rowSurfaceId != null && placedSurfaceIds.add(rowSurfaceId);
+    ChatSurfaceItem surfaceItem() => ChatSurfaceItem(
+      surfaceId: rowSurfaceId!,
+      row: surfaceRow,
+      rowKeys: rowKeys(msg),
+    );
     if (isToolResultMessage(msg)) {
       if (liftsSurface) {
         // The row still uses up its tool activity; the surface takes the
         // step's place.
         if (storedIndex < storedCount) storedIndex++;
-        current.entries.add(
-          ChatSurfaceItem(surfaceId: surfaceRow.surfaceId, row: surfaceRow),
-        );
+        current.entries.add(surfaceItem());
       } else if (storedIndex < storedCount) {
         current.entries.add(toolStep(toolActivities[storedIndex++], msg));
       }
@@ -489,9 +519,7 @@ List<dynamic> buildChatDisplayItems({
     }
     if (liftsSurface) {
       // A display-only row: the surface stands in for its text.
-      current.entries.add(
-        ChatSurfaceItem(surfaceId: surfaceRow.surfaceId, row: surfaceRow),
-      );
+      current.entries.add(surfaceItem());
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
       continue;
