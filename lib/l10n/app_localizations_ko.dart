@@ -3303,4 +3303,64 @@ class AppLocalizationsKo extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return '내 답변: $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => '카드 검사기';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      '대화형 카드를 길게 눌러 ID, 리비전, 페이로드를 확인합니다. 디버깅용입니다.';
+
+  @override
+  String get surface_inspector_title => '카드 세부정보';
+
+  @override
+  String get surface_inspector_id => '서피스 ID';
+
+  @override
+  String get surface_inspector_name => '이름';
+
+  @override
+  String get surface_inspector_renderer => '렌더러';
+
+  @override
+  String get surface_inspector_catalog => '카탈로그';
+
+  @override
+  String get surface_inspector_revision => '리비전';
+
+  @override
+  String get surface_inspector_status => '상태';
+
+  @override
+  String get surface_inspector_validation => '검증';
+
+  @override
+  String get surface_inspector_valid => '유효: 그려짐';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return '대체 텍스트 표시 중 ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => '페이로드 (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => '이 카드의 페이로드가 없습니다.';
+
+  @override
+  String get surface_inspector_fallback_text => '대체 텍스트';
+
+  @override
+  String get surface_inspector_show_fallback => '대체 텍스트 보기';
+
+  @override
+  String get surface_inspector_hide_fallback => '대체 텍스트 숨기기';
+
+  @override
+  String get surface_inspector_copy => 'JSON 복사';
+
+  @override
+  String get surface_inspector_copied => 'JSON을 복사했습니다';
 }

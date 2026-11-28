@@ -3302,4 +3302,64 @@ class AppLocalizationsJa extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return 'あなたの回答: $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => 'カードインスペクター';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'インタラクティブカードを長押しすると、ID、リビジョン、ペイロードを表示します。デバッグ用です。';
+
+  @override
+  String get surface_inspector_title => 'カードの詳細';
+
+  @override
+  String get surface_inspector_id => 'サーフェス ID';
+
+  @override
+  String get surface_inspector_name => '名前';
+
+  @override
+  String get surface_inspector_renderer => 'レンダラー';
+
+  @override
+  String get surface_inspector_catalog => 'カタログ';
+
+  @override
+  String get surface_inspector_revision => 'リビジョン';
+
+  @override
+  String get surface_inspector_status => 'ステータス';
+
+  @override
+  String get surface_inspector_validation => '検証';
+
+  @override
+  String get surface_inspector_valid => '有効: 描画済み';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'フォールバックを表示中 ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'ペイロード (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => 'このカードのペイロードはありません。';
+
+  @override
+  String get surface_inspector_fallback_text => 'フォールバックテキスト';
+
+  @override
+  String get surface_inspector_show_fallback => 'フォールバックを表示';
+
+  @override
+  String get surface_inspector_hide_fallback => 'フォールバックを非表示';
+
+  @override
+  String get surface_inspector_copy => 'JSON をコピー';
+
+  @override
+  String get surface_inspector_copied => 'JSON をコピーしました';
 }

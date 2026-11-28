@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,8 +9,10 @@ import '../surfaces/surface_follow_up.dart' show surfaceActionLabel;
 import '../surfaces/surface_renderer.dart';
 import '../surfaces/surface_store.dart';
 import '../surfaces/surface_wire.dart';
+import '../surfaces/surfaces_preference.dart';
 import '../theme/hermes_theme.dart';
 import 'surface_error_scope.dart';
+import 'surface_inspector.dart';
 
 /// Why a surface shows its fallback text instead of being drawn.
 enum SurfaceFallbackReason {
@@ -147,6 +150,10 @@ class _SurfaceCardState extends State<SurfaceCard> {
   /// The revision the renderer failed at. A newer revision gets a new try.
   int? _failedRevision;
 
+  /// The reason code the renderer gave when it last failed, for the
+  /// inspector.
+  String? _failureCode;
+
   /// The payload last measured, and whether it was within the limit.
   Map<String, dynamic>? _measured;
   bool _withinLimit = true;
@@ -216,7 +223,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
     if (!mounted || revision == null || _failedRevision == revision) return;
     widget.onRenderFailure?.call(reason);
     void apply() {
-      if (mounted) setState(() => _failedRevision = revision);
+      if (mounted) {
+        setState(() {
+          _failedRevision = revision;
+          _failureCode = reason;
+        });
+      }
     }
 
     // A renderer may report while it is being built or laid out.
@@ -227,6 +239,25 @@ class _SurfaceCardState extends State<SurfaceCard> {
     } else {
       apply();
     }
+  }
+
+  void _inspect(SurfaceFallbackReason? reason) {
+    unawaited(
+      showSurfaceInspector(
+        context,
+        SurfaceInspection(
+          surfaceId: widget.surfaceId,
+          title: widget.title,
+          fallbackText: widget.fallbackText,
+          status: widget.status,
+          envelope: widget.envelope,
+          fallbackReason: reason?.name,
+          failureCode: reason == SurfaceFallbackReason.failed
+              ? _failureCode
+              : null,
+        ),
+      ),
+    );
   }
 
   Widget? _buildBody(BuildContext context) {
@@ -363,83 +394,96 @@ class _SurfaceCardState extends State<SurfaceCard> {
               children: [
                 // One container: the title is its header, the surface (or
                 // its fallback text) its body.
-                Card(
-                  key: const Key('surface-card-frame'),
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (reason == null &&
-                          widget.status == SurfaceStatus.streaming)
-                        LinearProgressIndicator(
-                          key: const Key('surface-card-progress'),
-                          minHeight: 2,
-                          // Reduced motion: a still, empty line.
-                          value:
-                              (MediaQuery.maybeDisableAnimationsOf(context) ??
-                                  false)
-                              ? 0
-                              : null,
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.all(HermesSpacing.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: ExcludeSemantics(
-                                    child: Text(
-                                      title,
-                                      key: const Key('surface-card-title'),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.titleMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                ValueListenableBuilder<bool>(
+                  valueListenable: surfaceInspectorEnabled,
+                  // The developer setting: a long-press opens the inspector.
+                  builder: (context, inspectable, frame) => inspectable
+                      ? GestureDetector(
+                          key: const Key('surface-card-inspect'),
+                          behavior: HitTestBehavior.translucent,
+                          onLongPress: () => _inspect(reason),
+                          child: frame,
+                        )
+                      : frame!,
+                  child: Card(
+                    key: const Key('surface-card-frame'),
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (reason == null &&
+                            widget.status == SurfaceStatus.streaming)
+                          LinearProgressIndicator(
+                            key: const Key('surface-card-progress'),
+                            minHeight: 2,
+                            // Reduced motion: a still, empty line.
+                            value:
+                                (MediaQuery.maybeDisableAnimationsOf(context) ??
+                                    false)
+                                ? 0
+                                : null,
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.all(HermesSpacing.lg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ExcludeSemantics(
+                                      child: Text(
+                                        title,
+                                        key: const Key('surface-card-title'),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                if (reason == null &&
-                                    widget.onExpand != null &&
-                                    _renderer is SurfaceWorkspaceRenderer)
-                                  TextButton.icon(
-                                    key: const Key('surface-card-expand'),
-                                    onPressed: widget.onExpand,
-                                    icon: const Icon(
-                                      Icons.open_in_full,
-                                      size: 18,
+                                  if (reason == null &&
+                                      widget.onExpand != null &&
+                                      _renderer is SurfaceWorkspaceRenderer)
+                                    TextButton.icon(
+                                      key: const Key('surface-card-expand'),
+                                      onPressed: widget.onExpand,
+                                      icon: const Icon(
+                                        Icons.open_in_full,
+                                        size: 18,
+                                      ),
+                                      label: Text(l10n.surface_expand),
                                     ),
-                                    label: Text(l10n.surface_expand),
+                                ],
+                              ),
+                              const SizedBox(height: HermesSpacing.md),
+                              DefaultTextStyle.merge(
+                                style: frameText,
+                                child:
+                                    body ??
+                                    _FallbackBody(
+                                      text: widget.fallbackText,
+                                      struck:
+                                          reason ==
+                                          SurfaceFallbackReason.removed,
+                                    ),
+                              ),
+                              if (reason == null)
+                                if (_answer case final answer?)
+                                  _AnswerReceipt(
+                                    envelope: widget.envelope!,
+                                    answer: answer,
                                   ),
-                              ],
-                            ),
-                            const SizedBox(height: HermesSpacing.md),
-                            DefaultTextStyle.merge(
-                              style: frameText,
-                              child:
-                                  body ??
-                                  _FallbackBody(
-                                    text: widget.fallbackText,
-                                    struck:
-                                        reason == SurfaceFallbackReason.removed,
-                                  ),
-                            ),
-                            if (reason == null)
-                              if (_answer case final answer?)
-                                _AnswerReceipt(
-                                  envelope: widget.envelope!,
-                                  answer: answer,
-                                ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),

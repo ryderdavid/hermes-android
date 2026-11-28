@@ -331,6 +331,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     AppearancePreferences(widget.connManager.prefs).read();
     ChatIconPreferences(widget.connManager.prefs).read();
     SurfacesPreferenceStore(widget.connManager.prefs).read();
+    SurfaceInspectorPreferenceStore(widget.connManager.prefs).read();
     _turnApplicationController = GatewayTurnApplicationController();
     pendingNotificationApprovals.addListener(_onPendingApprovalsChanged);
     // The keep-alive follows the work: a turn settling (or starting) while

@@ -3429,4 +3429,64 @@ class AppLocalizationsRu extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return 'Ваш ответ: $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => 'Инспектор карточек';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'Нажмите и удерживайте интерактивную карточку, чтобы увидеть её ID, ревизию и данные. Для отладки.';
+
+  @override
+  String get surface_inspector_title => 'Сведения о карточке';
+
+  @override
+  String get surface_inspector_id => 'ID поверхности';
+
+  @override
+  String get surface_inspector_name => 'Имя';
+
+  @override
+  String get surface_inspector_renderer => 'Рендерер';
+
+  @override
+  String get surface_inspector_catalog => 'Каталог';
+
+  @override
+  String get surface_inspector_revision => 'Ревизия';
+
+  @override
+  String get surface_inspector_status => 'Статус';
+
+  @override
+  String get surface_inspector_validation => 'Проверка';
+
+  @override
+  String get surface_inspector_valid => 'Корректно: отрисовано';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'Показан запасной текст ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'Данные (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => 'Для этой карточки нет данных.';
+
+  @override
+  String get surface_inspector_fallback_text => 'Запасной текст';
+
+  @override
+  String get surface_inspector_show_fallback => 'Показать запасной текст';
+
+  @override
+  String get surface_inspector_hide_fallback => 'Скрыть запасной текст';
+
+  @override
+  String get surface_inspector_copy => 'Копировать JSON';
+
+  @override
+  String get surface_inspector_copied => 'JSON скопирован';
 }

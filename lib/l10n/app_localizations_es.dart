@@ -3402,4 +3402,65 @@ class AppLocalizationsEs extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return 'Tu respuesta: $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => 'Inspector de tarjetas';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'Mantén pulsada una tarjeta interactiva para ver su ID, revisión y contenido. Para depuración.';
+
+  @override
+  String get surface_inspector_title => 'Detalles de la tarjeta';
+
+  @override
+  String get surface_inspector_id => 'ID de superficie';
+
+  @override
+  String get surface_inspector_name => 'Nombre';
+
+  @override
+  String get surface_inspector_renderer => 'Renderizador';
+
+  @override
+  String get surface_inspector_catalog => 'Catálogo';
+
+  @override
+  String get surface_inspector_revision => 'Revisión';
+
+  @override
+  String get surface_inspector_status => 'Estado';
+
+  @override
+  String get surface_inspector_validation => 'Validación';
+
+  @override
+  String get surface_inspector_valid => 'Válida: dibujada';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'Mostrando texto alternativo ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'Contenido (JSON)';
+
+  @override
+  String get surface_inspector_no_payload =>
+      'No hay contenido guardado para esta tarjeta.';
+
+  @override
+  String get surface_inspector_fallback_text => 'Texto alternativo';
+
+  @override
+  String get surface_inspector_show_fallback => 'Mostrar texto alternativo';
+
+  @override
+  String get surface_inspector_hide_fallback => 'Ocultar texto alternativo';
+
+  @override
+  String get surface_inspector_copy => 'Copiar JSON';
+
+  @override
+  String get surface_inspector_copied => 'JSON copiado';
 }

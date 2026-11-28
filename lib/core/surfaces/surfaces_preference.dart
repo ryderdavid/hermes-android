@@ -41,3 +41,31 @@ final ValueNotifier<bool> surfacesEnabled = ValueNotifier(false);
 /// surfaces existed.
 Map<String, dynamic>? currentSurfaceCapabilities() =>
     surfacesEnabled.value ? SurfaceClientCapabilities.advertisement() : null;
+
+/// The developer setting "Surface inspector": a long-press on a card opens
+/// its id, revision, validation state and payload. Off by default.
+class SurfaceInspectorPreferenceStore {
+  SurfaceInspectorPreferenceStore(this._preferences);
+
+  static const preferenceKey = 'ui_surface_inspector_enabled';
+
+  final SharedPreferences _preferences;
+
+  static Future<SurfaceInspectorPreferenceStore> open() async =>
+      SurfaceInspectorPreferenceStore(await SharedPreferences.getInstance());
+
+  /// Reads the stored value and broadcasts it on [surfaceInspectorEnabled].
+  bool read() {
+    final enabled = _preferences.getBool(preferenceKey) ?? false;
+    surfaceInspectorEnabled.value = enabled;
+    return enabled;
+  }
+
+  Future<void> save(bool enabled) async {
+    await _preferences.setBool(preferenceKey, enabled);
+    surfaceInspectorEnabled.value = enabled;
+  }
+}
+
+/// The live developer setting. Cards listen to it.
+final ValueNotifier<bool> surfaceInspectorEnabled = ValueNotifier(false);

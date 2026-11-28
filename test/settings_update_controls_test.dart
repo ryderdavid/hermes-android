@@ -186,6 +186,17 @@ void main() {
       greaterThan(tester.getTopLeft(find.text('Material You fork')).dy),
     );
 
+    // The surface inspector switch is the other developer setting there:
+    // below the metadata toggle, and off until it is turned on.
+    final inspector = find.byKey(const Key('settings-surface-inspector'));
+    expect(find.descendant(of: about, matching: inspector), findsOneWidget);
+    expect(
+      tester.getTopLeft(inspector).dy,
+      greaterThan(tester.getTopLeft(toggle).dy),
+    );
+    expect(tester.widget<SwitchListTile>(inspector).value, isFalse);
+    expect(find.text('Surface inspector'), findsOneWidget);
+
     // The saved value keeps its effect, under the same key.
     expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
     await tester.tap(toggle);

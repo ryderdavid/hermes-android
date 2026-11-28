@@ -5601,6 +5601,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your answer: {answer}'**
   String surface_answer_receipt(Object answer);
+
+  /// No description provided for @surface_inspector_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface inspector'**
+  String get surface_inspector_setting_title;
+
+  /// No description provided for @surface_inspector_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press an interactive card to see its ID, revision and payload. For debugging.'**
+  String get surface_inspector_setting_subtitle;
+
+  /// No description provided for @surface_inspector_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Card details'**
+  String get surface_inspector_title;
+
+  /// No description provided for @surface_inspector_id.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface ID'**
+  String get surface_inspector_id;
+
+  /// No description provided for @surface_inspector_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get surface_inspector_name;
+
+  /// No description provided for @surface_inspector_renderer.
+  ///
+  /// In en, this message translates to:
+  /// **'Renderer'**
+  String get surface_inspector_renderer;
+
+  /// No description provided for @surface_inspector_catalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get surface_inspector_catalog;
+
+  /// No description provided for @surface_inspector_revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision'**
+  String get surface_inspector_revision;
+
+  /// No description provided for @surface_inspector_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get surface_inspector_status;
+
+  /// No description provided for @surface_inspector_validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation'**
+  String get surface_inspector_validation;
+
+  /// No description provided for @surface_inspector_valid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid: drawn'**
+  String get surface_inspector_valid;
+
+  /// No description provided for @surface_inspector_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing fallback ({reason})'**
+  String surface_inspector_fallback(Object reason);
+
+  /// No description provided for @surface_inspector_payload.
+  ///
+  /// In en, this message translates to:
+  /// **'Payload (JSON)'**
+  String get surface_inspector_payload;
+
+  /// No description provided for @surface_inspector_no_payload.
+  ///
+  /// In en, this message translates to:
+  /// **'No payload is held for this card.'**
+  String get surface_inspector_no_payload;
+
+  /// No description provided for @surface_inspector_fallback_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback text'**
+  String get surface_inspector_fallback_text;
+
+  /// No description provided for @surface_inspector_show_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fallback'**
+  String get surface_inspector_show_fallback;
+
+  /// No description provided for @surface_inspector_hide_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide fallback'**
+  String get surface_inspector_hide_fallback;
+
+  /// No description provided for @surface_inspector_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get surface_inspector_copy;
+
+  /// No description provided for @surface_inspector_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON copied'**
+  String get surface_inspector_copied;
 }
 
 class _AppLocalizationsDelegate

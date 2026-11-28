@@ -5,6 +5,9 @@ import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/widgets/surface_card.dart';
 
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+
+import '../support/a2ui_harness.dart';
 import '../support/a2ui_payloads.dart';
 import 'golden_harness.dart';
 
@@ -65,6 +68,34 @@ final _pages = <String, Widget Function()>{
 };
 
 void main() {
+  for (final variant in goldenMatrix) {
+    testWidgets('surface inspector ${variant.name}', (tester) async {
+      surfaceInspectorEnabled.value = true;
+      addTearDown(() => surfaceInspectorEnabled.value = false);
+      await pumpGolden(
+        tester,
+        Scaffold(
+          appBar: AppBar(title: const Text('Inspector')),
+          body: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: [
+              a2uiSurfaceCard(
+                a2uiEnvelope(a2uiMetricsCard(), title: 'Homelab', revision: 4),
+              ),
+            ],
+          ),
+        ),
+        variant: variant,
+      );
+      await tester.longPress(find.text('Homelab'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('surface-inspector')), findsOneWidget);
+      await matchGolden(
+        tester,
+        'surfaces/surface_inspector_${variant.name}.png',
+      );
+    });
+  }
   for (final variant in goldenMatrix) {
     for (final entry in _pages.entries) {
       testWidgets('surface form ${entry.key} ${variant.name}', (tester) async {

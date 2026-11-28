@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/surface_inspector_setting_tile.dart';
 import '../widgets/hermes_components.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -457,7 +458,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildAboutGroup() {
     return SettingsGroup(
       title: context.l10n.about,
-      children: [_AboutCard(), _MessageMetadataToggle()],
+      children: [
+        _AboutCard(),
+        _MessageMetadataToggle(),
+        const SurfaceInspectorSettingTile(),
+      ],
     );
   }
 

@@ -3273,6 +3273,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return '你的回答：$answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => '卡片检查器';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
+
+  @override
+  String get surface_inspector_title => '卡片详情';
+
+  @override
+  String get surface_inspector_id => '界面 ID';
+
+  @override
+  String get surface_inspector_name => '名称';
+
+  @override
+  String get surface_inspector_renderer => '渲染器';
+
+  @override
+  String get surface_inspector_catalog => '目录';
+
+  @override
+  String get surface_inspector_revision => '修订号';
+
+  @override
+  String get surface_inspector_status => '状态';
+
+  @override
+  String get surface_inspector_validation => '校验';
+
+  @override
+  String get surface_inspector_valid => '有效：已绘制';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return '正在显示备用文本（$reason）';
+  }
+
+  @override
+  String get surface_inspector_payload => '数据 (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => '此卡片没有数据。';
+
+  @override
+  String get surface_inspector_fallback_text => '备用文本';
+
+  @override
+  String get surface_inspector_show_fallback => '显示备用文本';
+
+  @override
+  String get surface_inspector_hide_fallback => '隐藏备用文本';
+
+  @override
+  String get surface_inspector_copy => '复制 JSON';
+
+  @override
+  String get surface_inspector_copied => '已复制 JSON';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6435,4 +6495,64 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String surface_answer_receipt(Object answer) {
     return '你的回答：$answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => '卡片检查器';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
+
+  @override
+  String get surface_inspector_title => '卡片详情';
+
+  @override
+  String get surface_inspector_id => '界面 ID';
+
+  @override
+  String get surface_inspector_name => '名称';
+
+  @override
+  String get surface_inspector_renderer => '渲染器';
+
+  @override
+  String get surface_inspector_catalog => '目录';
+
+  @override
+  String get surface_inspector_revision => '修订号';
+
+  @override
+  String get surface_inspector_status => '状态';
+
+  @override
+  String get surface_inspector_validation => '校验';
+
+  @override
+  String get surface_inspector_valid => '有效：已绘制';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return '正在显示备用文本（$reason）';
+  }
+
+  @override
+  String get surface_inspector_payload => '数据 (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => '此卡片没有数据。';
+
+  @override
+  String get surface_inspector_fallback_text => '备用文本';
+
+  @override
+  String get surface_inspector_show_fallback => '显示备用文本';
+
+  @override
+  String get surface_inspector_hide_fallback => '隐藏备用文本';
+
+  @override
+  String get surface_inspector_copy => '复制 JSON';
+
+  @override
+  String get surface_inspector_copied => '已复制 JSON';
 }

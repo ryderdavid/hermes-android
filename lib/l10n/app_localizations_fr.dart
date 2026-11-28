@@ -3413,4 +3413,65 @@ class AppLocalizationsFr extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return 'Votre réponse : $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => 'Inspecteur de cartes';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'Appuyez longuement sur une carte interactive pour voir son ID, sa révision et ses données. Pour le débogage.';
+
+  @override
+  String get surface_inspector_title => 'Détails de la carte';
+
+  @override
+  String get surface_inspector_id => 'ID de surface';
+
+  @override
+  String get surface_inspector_name => 'Nom';
+
+  @override
+  String get surface_inspector_renderer => 'Moteur de rendu';
+
+  @override
+  String get surface_inspector_catalog => 'Catalogue';
+
+  @override
+  String get surface_inspector_revision => 'Révision';
+
+  @override
+  String get surface_inspector_status => 'État';
+
+  @override
+  String get surface_inspector_validation => 'Validation';
+
+  @override
+  String get surface_inspector_valid => 'Valide : dessinée';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'Texte de repli affiché ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'Données (JSON)';
+
+  @override
+  String get surface_inspector_no_payload =>
+      'Aucune donnée n’est disponible pour cette carte.';
+
+  @override
+  String get surface_inspector_fallback_text => 'Texte de repli';
+
+  @override
+  String get surface_inspector_show_fallback => 'Afficher le repli';
+
+  @override
+  String get surface_inspector_hide_fallback => 'Masquer le repli';
+
+  @override
+  String get surface_inspector_copy => 'Copier le JSON';
+
+  @override
+  String get surface_inspector_copied => 'JSON copié';
 }

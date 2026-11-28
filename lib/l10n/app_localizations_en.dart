@@ -3378,4 +3378,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return 'Your answer: $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => 'Surface inspector';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'Long-press an interactive card to see its ID, revision and payload. For debugging.';
+
+  @override
+  String get surface_inspector_title => 'Card details';
+
+  @override
+  String get surface_inspector_id => 'Surface ID';
+
+  @override
+  String get surface_inspector_name => 'Name';
+
+  @override
+  String get surface_inspector_renderer => 'Renderer';
+
+  @override
+  String get surface_inspector_catalog => 'Catalog';
+
+  @override
+  String get surface_inspector_revision => 'Revision';
+
+  @override
+  String get surface_inspector_status => 'Status';
+
+  @override
+  String get surface_inspector_validation => 'Validation';
+
+  @override
+  String get surface_inspector_valid => 'Valid: drawn';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'Showing fallback ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'Payload (JSON)';
+
+  @override
+  String get surface_inspector_no_payload =>
+      'No payload is held for this card.';
+
+  @override
+  String get surface_inspector_fallback_text => 'Fallback text';
+
+  @override
+  String get surface_inspector_show_fallback => 'Show fallback';
+
+  @override
+  String get surface_inspector_hide_fallback => 'Hide fallback';
+
+  @override
+  String get surface_inspector_copy => 'Copy JSON';
+
+  @override
+  String get surface_inspector_copied => 'JSON copied';
 }

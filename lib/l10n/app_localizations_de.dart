@@ -3415,4 +3415,65 @@ class AppLocalizationsDe extends AppLocalizations {
   String surface_answer_receipt(Object answer) {
     return 'Deine Antwort: $answer';
   }
+
+  @override
+  String get surface_inspector_setting_title => 'Karten-Inspektor';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'Halte eine interaktive Karte gedrückt, um ID, Revision und Payload zu sehen. Zur Fehlersuche.';
+
+  @override
+  String get surface_inspector_title => 'Kartendetails';
+
+  @override
+  String get surface_inspector_id => 'Surface-ID';
+
+  @override
+  String get surface_inspector_name => 'Name';
+
+  @override
+  String get surface_inspector_renderer => 'Renderer';
+
+  @override
+  String get surface_inspector_catalog => 'Katalog';
+
+  @override
+  String get surface_inspector_revision => 'Revision';
+
+  @override
+  String get surface_inspector_status => 'Status';
+
+  @override
+  String get surface_inspector_validation => 'Validierung';
+
+  @override
+  String get surface_inspector_valid => 'Gültig: gezeichnet';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'Fallback wird gezeigt ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'Payload (JSON)';
+
+  @override
+  String get surface_inspector_no_payload =>
+      'Für diese Karte liegt kein Payload vor.';
+
+  @override
+  String get surface_inspector_fallback_text => 'Fallback-Text';
+
+  @override
+  String get surface_inspector_show_fallback => 'Fallback zeigen';
+
+  @override
+  String get surface_inspector_hide_fallback => 'Fallback ausblenden';
+
+  @override
+  String get surface_inspector_copy => 'JSON kopieren';
+
+  @override
+  String get surface_inspector_copied => 'JSON kopiert';
 }

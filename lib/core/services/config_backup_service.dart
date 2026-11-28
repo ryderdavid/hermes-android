@@ -77,6 +77,8 @@ class ConfigBackupService {
     CoordinatorModeStore.newChatsDefaultKey,
     // "Let Hermes show interactive cards".
     SurfacesPreferenceStore.preferenceKey,
+    // Developer setting: the surface inspector.
+    SurfaceInspectorPreferenceStore.preferenceKey,
   };
 
   /// Prefixes for per-connection and per-chat preferences, which are keyed by
@@ -202,6 +204,7 @@ class ConfigBackupService {
     ).newChatsDefault;
     AppearancePreferences(_preferences).read();
     SurfacesPreferenceStore(_preferences).read();
+    SurfaceInspectorPreferenceStore(_preferences).read();
 
     return ConfigImportResult(
       connectionsAdded: added,
