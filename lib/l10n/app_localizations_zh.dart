@@ -3262,6 +3262,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surface_a11y_file_artifact => '工件';
+
+  @override
+  String get surface_form_closed_interrupted => '此表单已关闭：本轮已停止。';
+
+  @override
+  String get surface_form_closed_timeout => '此表单已关闭：未在限定时间内作答。';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return '你的回答：$answer';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6413,4 +6424,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_a11y_file_artifact => '工件';
+
+  @override
+  String get surface_form_closed_interrupted => '此表单已关闭：本轮已停止。';
+
+  @override
+  String get surface_form_closed_timeout => '此表单已关闭：未在限定时间内作答。';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return '你的回答：$answer';
+  }
 }

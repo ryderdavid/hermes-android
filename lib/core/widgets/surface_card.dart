@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../l10n/l10n.dart';
+import '../surfaces/surface_follow_up.dart' show surfaceActionLabel;
 import '../surfaces/surface_renderer.dart';
 import '../surfaces/surface_store.dart';
 import '../surfaces/surface_wire.dart';
@@ -57,6 +58,7 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.awaitingReply = false,
+    this.statusReason,
     this.fileRefBuilder,
     this.trustedImageOrigins = const {},
     this.onRenderFailure,
@@ -88,7 +90,8 @@ class SurfaceCard extends StatefulWidget {
        status = entry.status,
        envelope = entry.envelope,
        loading = entry.loading,
-       failure = entry.failure;
+       failure = entry.failure,
+       statusReason = entry.statusReason;
 
   final String surfaceId;
   final String title;
@@ -113,6 +116,10 @@ class SurfaceCard extends StatefulWidget {
   /// A brief inline message under the card, such as a refused action.
   final String? notice;
   final bool noticeIsError;
+
+  /// Why the surface is in `error`, when the gateway said: `timeout` or
+  /// `interrupted` for a form that ended with no answer.
+  final String? statusReason;
 
   /// An action is being sent.
   final bool busy;
@@ -163,11 +170,23 @@ class _SurfaceCardState extends State<SurfaceCard> {
     return widget.registry.lookup(envelope.renderer, envelope.rendererVersion);
   }
 
+  /// A form that ended with no answer (the turn was stopped, or it timed
+  /// out). It stays drawn, read-only, with a note: it did not fail.
+  bool get _closedForm =>
+      widget.status == SurfaceStatus.error &&
+      SurfaceCloseReason.isFormClose(widget.statusReason) &&
+      (widget.envelope?.hasPayload ?? false);
+
+  /// What a form was answered with, once it has been.
+  SurfaceAnswer? get _answer => widget.status == SurfaceStatus.answered
+      ? SurfaceAnswer.ofPayload(widget.envelope?.payload)
+      : null;
+
   SurfaceFallbackReason? get _fallbackReason {
     if (widget.status == SurfaceStatus.removed) {
       return SurfaceFallbackReason.removed;
     }
-    if (widget.status == SurfaceStatus.error) {
+    if (widget.status == SurfaceStatus.error && !_closedForm) {
       return SurfaceFallbackReason.error;
     }
     final envelope = widget.envelope;
@@ -232,6 +251,9 @@ class _SurfaceCardState extends State<SurfaceCard> {
             fileRefBuilder: widget.fileRefBuilder,
             trustedImageOrigins: widget.trustedImageOrigins,
             actionsEnabled: !closed && !widget.busy && !widget.awaitingReply,
+            // An answered or closed form is a record: its inputs show what
+            // was entered and take no more.
+            readOnly: widget.status == SurfaceStatus.answered || _closedForm,
             framed: true,
           ),
         ),
@@ -285,6 +307,13 @@ class _SurfaceCardState extends State<SurfaceCard> {
         Icons.hourglass_empty,
         tokens.muted,
         l10n.surface_status_loading,
+      ),
+      null when _closedForm => (
+        Icons.block,
+        theme.colorScheme.onSurfaceVariant,
+        widget.statusReason == SurfaceCloseReason.timeout
+            ? l10n.surface_form_closed_timeout
+            : l10n.surface_form_closed_interrupted,
       ),
       null => switch (widget.status) {
         SurfaceStatus.streaming => (
@@ -401,6 +430,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
                                         reason == SurfaceFallbackReason.removed,
                                   ),
                             ),
+                            if (reason == null)
+                              if (_answer case final answer?)
+                                _AnswerReceipt(
+                                  envelope: widget.envelope!,
+                                  answer: answer,
+                                ),
                           ],
                         ),
                       ),
@@ -442,6 +477,85 @@ class _SurfaceCardState extends State<SurfaceCard> {
                       ),
                     ),
                   ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What an answered form was submitted with, as one line under the form:
+/// the words on the button that was pressed, then the submitted values.
+class _AnswerReceipt extends StatelessWidget {
+  const _AnswerReceipt({required this.envelope, required this.answer});
+
+  final SurfaceEnvelope envelope;
+  final SurfaceAnswer answer;
+
+  static const _mostValues = 6;
+
+  static Iterable<String> _values(Object? value, [String? key]) sync* {
+    switch (value) {
+      case final String text when text.trim().isNotEmpty:
+        yield text.trim();
+      case final num number:
+        yield key == null ? '$number' : '$key: $number';
+      // A ticked box is named by its key; an unticked one says nothing.
+      case true when key != null:
+        yield key;
+      case final List<Object?> list:
+        final parts = [for (final item in list) ..._values(item)];
+        if (parts.isNotEmpty) yield parts.join(', ');
+      case final Map<Object?, Object?> map:
+        for (final entry in map.entries) {
+          yield* _values(entry.value, '${entry.key}');
+        }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label =
+        surfaceActionLabel(envelope, answer.action, answer.context) ??
+        answer.action;
+    final values = _values(answer.context).take(_mostValues).toList();
+    final line = [label, ...values].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(top: HermesSpacing.md),
+      child: Semantics(
+        container: true,
+        label: context.l10n.surface_answer_receipt(line),
+        child: ExcludeSemantics(
+          child: Container(
+            key: const Key('surface-card-receipt'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: HermesSpacing.md,
+              vertical: HermesSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+              borderRadius: BorderRadius.circular(HermesRadius.md),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.touch_app_outlined,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: HermesSpacing.sm),
+                Expanded(
+                  child: Text(
+                    line,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
               ],
             ),
           ),

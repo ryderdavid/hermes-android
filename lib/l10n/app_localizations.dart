@@ -5583,6 +5583,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artifact'**
   String get surface_a11y_file_artifact;
+
+  /// No description provided for @surface_form_closed_interrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'This form was closed: the turn was stopped.'**
+  String get surface_form_closed_interrupted;
+
+  /// No description provided for @surface_form_closed_timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'This form was closed: it wasn\'t answered in time.'**
+  String get surface_form_closed_timeout;
+
+  /// No description provided for @surface_answer_receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String surface_answer_receipt(Object answer);
 }
 
 class _AppLocalizationsDelegate

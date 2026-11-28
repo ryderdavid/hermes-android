@@ -874,5 +874,8 @@
   "surface_a11y_choose": "{option} 선택",
   "surface_a11y_file": "파일",
   "surface_a11y_file_image": "이미지 파일",
-  "surface_a11y_file_artifact": "아티팩트"
+  "surface_a11y_file_artifact": "아티팩트",
+  "surface_form_closed_interrupted": "이 양식은 닫혔습니다. 턴이 중지되었습니다.",
+  "surface_form_closed_timeout": "이 양식은 닫혔습니다. 제시간에 답변되지 않았습니다.",
+  "surface_answer_receipt": "내 답변: {answer}"
 }

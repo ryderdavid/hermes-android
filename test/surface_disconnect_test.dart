@@ -224,12 +224,19 @@ void main() {
       expect(gateway.reads, contains(a2uiSurfaceId));
       expect(find.text('Sum: 12.5'), findsOneWidget);
 
-      // Only a newer revision replaces what is drawn.
+      // Only a newer revision with other content replaces what is drawn.
       binding.applyEvent(SurfaceEventType.snapshot, {
-        'surface': _wire(_calculator(revision: 2)),
+        'surface': _wire(
+          a2uiEnvelope(
+            a2uiCalculator(a: 4),
+            revision: 2,
+            title: 'Calculator',
+            fallbackText: '4 + 3 = 7',
+          ),
+        ),
       });
       await tester.pumpAndSettle();
-      expect(find.text('Sum: 5'), findsOneWidget);
+      expect(find.text('Sum: 7'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -874,5 +874,8 @@
   "surface_a11y_choose": "选择 {option}",
   "surface_a11y_file": "文件",
   "surface_a11y_file_image": "图片文件",
-  "surface_a11y_file_artifact": "工件"
+  "surface_a11y_file_artifact": "工件",
+  "surface_form_closed_interrupted": "此表单已关闭：本轮已停止。",
+  "surface_form_closed_timeout": "此表单已关闭：未在限定时间内作答。",
+  "surface_answer_receipt": "你的回答：{answer}"
 }

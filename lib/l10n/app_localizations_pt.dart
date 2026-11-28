@@ -3391,6 +3391,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get surface_a11y_file_artifact => 'Artefacto';
+
+  @override
+  String get surface_form_closed_interrupted =>
+      'Este formulário foi fechado: o turno foi interrompido.';
+
+  @override
+  String get surface_form_closed_timeout =>
+      'Este formulário foi fechado: não foi respondido a tempo.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return 'A sua resposta: $answer';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6672,4 +6685,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_a11y_file_artifact => 'Artefato';
+
+  @override
+  String get surface_form_closed_interrupted =>
+      'Este formulário foi fechado: o turno foi interrompido.';
+
+  @override
+  String get surface_form_closed_timeout =>
+      'Este formulário foi fechado: não foi respondido a tempo.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return 'Sua resposta: $answer';
+  }
 }

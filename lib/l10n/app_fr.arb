@@ -874,5 +874,8 @@
   "surface_a11y_choose": "Choisir {option}",
   "surface_a11y_file": "Fichier",
   "surface_a11y_file_image": "Fichier image",
-  "surface_a11y_file_artifact": "Artefact"
+  "surface_a11y_file_artifact": "Artefact",
+  "surface_form_closed_interrupted": "Ce formulaire a été fermé : le tour a été arrêté.",
+  "surface_form_closed_timeout": "Ce formulaire a été fermé : il n’a pas reçu de réponse à temps.",
+  "surface_answer_receipt": "Votre réponse : {answer}"
 }

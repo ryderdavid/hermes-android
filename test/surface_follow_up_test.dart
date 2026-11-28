@@ -201,8 +201,17 @@ void main() {
       // only as async events.
       void send(String type, [Map<String, dynamic> data = const {}]) =>
           hook.handler!(StreamEvent(type: type, data: {...data}));
-      send('message.start');
-      send('message.delta', {'text': 'Tea it is. '});
+      // Shapes as a live gateway sends them, with the unrelated events that
+      // come in between.
+      send('message.start', {'turn_id': 't-9'});
+      send('thinking.delta', {'text': 'hm'});
+      send('sessions.changed');
+      send('message.delta', {
+        'offset': 0,
+        'segment': 0,
+        'text': 'Tea it is. ',
+        'turn_id': 't-9',
+      });
       await tester.pump();
       expect(find.textContaining('Tea it is.'), findsOneWidget);
       send('message.delta', {'text': 'Good choice.'});
@@ -216,8 +225,19 @@ void main() {
       );
 
       rows = _after;
-      send('message.complete', {'text': 'Tea it is. Good choice.'});
-      send('turn.end');
+      // No user_row_ids: the gateway started this turn.
+      send('message.complete', {
+        'persisted_turn': {
+          'complete': true,
+          'final_assistant_row_id': 6,
+          'row_ids': [5, 6],
+          'user_row_id': 5,
+        },
+        'status': 'complete',
+        'text': 'Tea it is. Good choice.',
+        'usage': <String, dynamic>{},
+      });
+      send('session.info', {'capabilities': <String>[]});
       await tester.pump();
       expect(_enabled(tester, 'Tea'), isTrue);
       expect(find.text('You chose: Tea'), findsOneWidget);

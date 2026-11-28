@@ -11,6 +11,7 @@
     "sequence_removed.json": "602e499f506982a9552d93f25fda70419fe60b652102e686ffbbef4d3b7a3af6",
     "fallback_unsupported_renderer.json": "7a7323c3dc41684a8978e4b3370e8c79b04b1ddbb1fa6b976e4c539ec947c1db",
     "action_refusal_stale.json": "cc32fbf51fe7666ce6b8fc046410dda39a880e5894d67ab03f81555efaec92e8",
-    "persisted_snapshot.json": "d7917e129f9c2f37c30f0b119b9bf2e545b2338bdc2bfd7294ed589fd352dbee"
+    "persisted_snapshot.json": "d7917e129f9c2f37c30f0b119b9bf2e545b2338bdc2bfd7294ed589fd352dbee",
+    "streaming_staged.json": "de73d09735be6f9c1cc9a7e92b05e2c959604ff584073a8731ae4eb0a3f2e2a7"
   }
 }

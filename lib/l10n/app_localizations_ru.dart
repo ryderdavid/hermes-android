@@ -3416,4 +3416,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get surface_a11y_file_artifact => 'Артефакт';
+
+  @override
+  String get surface_form_closed_interrupted =>
+      'Форма закрыта: ход был остановлен.';
+
+  @override
+  String get surface_form_closed_timeout =>
+      'Форма закрыта: ответ не был дан вовремя.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return 'Ваш ответ: $answer';
+  }
 }

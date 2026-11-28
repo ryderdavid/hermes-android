@@ -3292,4 +3292,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get surface_a11y_file_artifact => '아티팩트';
+
+  @override
+  String get surface_form_closed_interrupted => '이 양식은 닫혔습니다. 턴이 중지되었습니다.';
+
+  @override
+  String get surface_form_closed_timeout => '이 양식은 닫혔습니다. 제시간에 답변되지 않았습니다.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return '내 답변: $answer';
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/material.dart';
@@ -211,7 +213,9 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
         _processor != null &&
         _surface != null &&
         messages.length >= _applied.length &&
-        _applied.indexed.every((item) => identical(messages[item.$1], item.$2));
+        _applied.indexed.every(
+          (item) => _sameMessage(messages[item.$1], item.$2),
+        );
     try {
       if (grows) {
         final tail = messages.sublist(_applied.length);
@@ -258,6 +262,19 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     } catch (_) {
       // Anything the packages throw: the fallback, never a broken chat.
       _fail('renderer_exception');
+    }
+  }
+
+  /// Whether two messages are the same message. A surface read again after
+  /// only its status changed (a form that was answered) carries equal
+  /// messages in new objects; rebuilding from them would throw away what the
+  /// owner entered.
+  static bool _sameMessage(Map<String, dynamic> a, Map<String, dynamic> b) {
+    if (identical(a, b)) return true;
+    try {
+      return jsonEncode(a) == jsonEncode(b);
+    } catch (_) {
+      return false;
     }
   }
 

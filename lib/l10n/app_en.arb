@@ -1181,5 +1181,8 @@
   "surface_a11y_choose": "Choose {option}",
   "surface_a11y_file": "File",
   "surface_a11y_file_image": "Image file",
-  "surface_a11y_file_artifact": "Artifact"
+  "surface_a11y_file_artifact": "Artifact",
+  "surface_form_closed_interrupted": "This form was closed: the turn was stopped.",
+  "surface_form_closed_timeout": "This form was closed: it wasn't answered in time.",
+  "surface_answer_receipt": "Your answer: {answer}"
 }

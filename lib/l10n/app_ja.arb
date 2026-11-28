@@ -874,5 +874,8 @@
   "surface_a11y_choose": "{option} を選ぶ",
   "surface_a11y_file": "ファイル",
   "surface_a11y_file_image": "画像ファイル",
-  "surface_a11y_file_artifact": "アーティファクト"
+  "surface_a11y_file_artifact": "アーティファクト",
+  "surface_form_closed_interrupted": "このフォームは閉じられました: ターンが停止されました。",
+  "surface_form_closed_timeout": "このフォームは閉じられました: 時間内に回答がありませんでした。",
+  "surface_answer_receipt": "あなたの回答: {answer}"
 }

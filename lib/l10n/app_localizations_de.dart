@@ -3402,4 +3402,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get surface_a11y_file_artifact => 'Artefakt';
+
+  @override
+  String get surface_form_closed_interrupted =>
+      'Dieses Formular wurde geschlossen: Der Turn wurde gestoppt.';
+
+  @override
+  String get surface_form_closed_timeout =>
+      'Dieses Formular wurde geschlossen: Es wurde nicht rechtzeitig beantwortet.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return 'Deine Antwort: $answer';
+  }
 }

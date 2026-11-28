@@ -3291,4 +3291,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get surface_a11y_file_artifact => 'アーティファクト';
+
+  @override
+  String get surface_form_closed_interrupted => 'このフォームは閉じられました: ターンが停止されました。';
+
+  @override
+  String get surface_form_closed_timeout => 'このフォームは閉じられました: 時間内に回答がありませんでした。';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return 'あなたの回答: $answer';
+  }
 }

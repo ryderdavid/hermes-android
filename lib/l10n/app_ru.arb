@@ -874,5 +874,8 @@
   "surface_a11y_choose": "Выбрать: {option}",
   "surface_a11y_file": "Файл",
   "surface_a11y_file_image": "Файл изображения",
-  "surface_a11y_file_artifact": "Артефакт"
+  "surface_a11y_file_artifact": "Артефакт",
+  "surface_form_closed_interrupted": "Форма закрыта: ход был остановлен.",
+  "surface_form_closed_timeout": "Форма закрыта: ответ не был дан вовремя.",
+  "surface_answer_receipt": "Ваш ответ: {answer}"
 }

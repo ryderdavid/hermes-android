@@ -20,7 +20,26 @@ import 'hermes_surface_scope.dart';
 /// additions (`Metric`, `StatusRow`, `Progress`) are built here. Colours come
 /// only from the theme: a payload cannot set one.
 final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
-    Map.unmodifiable({
+    Map.unmodifiable(_leavingOutIncomplete(_builders));
+
+/// Wraps every builder so that a component whose single child has not
+/// arrived yet (a surface still streaming in) is left out, instead of being
+/// drawn empty: a button with no label, a card with nothing in it.
+Map<String, ComponentWidgetBuilder> _leavingOutIncomplete(
+  Map<String, ComponentWidgetBuilder> builders,
+) => {
+  for (final entry in builders.entries)
+    entry.key: (context, node, props, buildChild) {
+      for (final key in const ['child', 'trigger', 'content']) {
+        if (props.child(key)?.isPlaceholder ?? false) {
+          return const SizedBox.shrink();
+        }
+      }
+      return entry.value(context, node, props, buildChild);
+    },
+};
+
+final Map<String, ComponentWidgetBuilder> _builders = ({
       for (final component in BasicComponents.all)
         // Video and AudioPlayer are not part of the Hermes catalog.
         if (component.name != 'Video' && component.name != 'AudioPlayer')
@@ -30,6 +49,13 @@ final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
       'Row': _buildRow,
       'Image': buildHermesImage,
       'TextField': _buildTextField,
+      for (final input in const [
+        'CheckBox',
+        'ChoicePicker',
+        'Slider',
+        'DateTimeInput',
+      ])
+        input: _readOnlyAware(input),
       'Text': _buildText,
       'List': _buildList,
       'Metric': _buildMetric,
@@ -161,6 +187,20 @@ Widget _buildRow(
   );
 }
 
+/// A basic input that takes no touch or focus on a read-only surface (an
+/// answered or closed form), and shows the value it holds.
+ComponentWidgetBuilder _readOnlyAware(String name) {
+  final builder = BasicComponents.all
+      .firstWhere((component) => component.name == name)
+      .builder;
+  return (context, node, props, buildChild) {
+    final built = builder(context, node, props, buildChild);
+    return HermesSurfaceScope.readOnlyOf(context)
+        ? IgnorePointer(child: ExcludeFocus(child: built))
+        : built;
+  };
+}
+
 /// Basic `TextField` with its label above the field instead of floating on
 /// the field's top edge, and room above and below so neighbouring fields do
 /// not touch. The field itself takes the app's input decoration theme. On a
@@ -205,7 +245,10 @@ Widget _buildTextField(
           ),
         Semantics(
           label: label,
-          child: readOnly ? IgnorePointer(child: field) : field,
+          readOnly: readOnly ? true : null,
+          child: readOnly
+              ? IgnorePointer(child: ExcludeFocus(child: field))
+              : field,
         ),
       ],
     ),

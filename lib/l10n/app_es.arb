@@ -874,5 +874,8 @@
   "surface_a11y_choose": "Elegir {option}",
   "surface_a11y_file": "Archivo",
   "surface_a11y_file_image": "Archivo de imagen",
-  "surface_a11y_file_artifact": "Artefacto"
+  "surface_a11y_file_artifact": "Artefacto",
+  "surface_form_closed_interrupted": "Este formulario se cerró: se detuvo el turno.",
+  "surface_form_closed_timeout": "Este formulario se cerró: no se respondió a tiempo.",
+  "surface_answer_receipt": "Tu respuesta: {answer}"
 }

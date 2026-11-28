@@ -1,0 +1,211 @@
+{
+  "_comment": "A surface that arrives in three stages. Stage 1 is a snapshot with status streaming: the title text and one metric are complete; the second metric, the chart and the label of the button have not arrived. Stages 2 and 3 are patches. At each stage a client draws what is complete, shows that more is coming while the status is streaming, and leaves out any component whose child has not arrived.",
+  "surface_id": "s_57a6ed000001",
+  "stages": [
+    {
+      "event": {
+        "type": "ui.surface.snapshot",
+        "payload": {
+          "surface": {
+            "schema": 1,
+            "surface_id": "s_57a6ed000001",
+            "name": "homelab",
+            "renderer": "a2ui",
+            "renderer_version": "1.0",
+            "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+            "revision": 1,
+            "title": "Homelab",
+            "fallback_text": "CPU 23%, memory 61%. Latency peaked at 30 ms.",
+            "status": "streaming",
+            "actions": [
+              "open_report"
+            ],
+            "payload": {
+              "messages": [
+                {
+                  "version": "1.0",
+                  "createSurface": {
+                    "surfaceId": "s_57a6ed000001",
+                    "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+                  }
+                },
+                {
+                  "version": "1.0",
+                  "updateComponents": {
+                    "surfaceId": "s_57a6ed000001",
+                    "components": [
+                      {
+                        "id": "root",
+                        "component": "Card",
+                        "child": "col"
+                      },
+                      {
+                        "id": "col",
+                        "component": "Column",
+                        "children": [
+                          "intro",
+                          "metrics",
+                          "chart",
+                          "go"
+                        ]
+                      },
+                      {
+                        "id": "intro",
+                        "component": "Text",
+                        "text": "Mostly healthy."
+                      },
+                      {
+                        "id": "metrics",
+                        "component": "Row",
+                        "children": [
+                          "m1",
+                          "m2"
+                        ]
+                      },
+                      {
+                        "id": "m1",
+                        "component": "Metric",
+                        "label": "CPU",
+                        "value": "23%"
+                      },
+                      {
+                        "id": "go",
+                        "component": "Button",
+                        "child": "go_label",
+                        "action": {
+                          "event": {
+                            "name": "open_report",
+                            "context": {}
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "status": "streaming",
+        "shown": [
+          "Mostly healthy.",
+          "CPU"
+        ],
+        "absent": [
+          "Memory",
+          "Open report"
+        ],
+        "chart": false,
+        "button": false,
+        "progress": true
+      }
+    },
+    {
+      "event": {
+        "type": "ui.surface.patch",
+        "payload": {
+          "surface_id": "s_57a6ed000001",
+          "base_revision": 1,
+          "revision": 2,
+          "status": "streaming",
+          "messages": [
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_57a6ed000001",
+                "components": [
+                  {
+                    "id": "m2",
+                    "component": "Metric",
+                    "label": "Memory",
+                    "value": "61%"
+                  },
+                  {
+                    "id": "chart",
+                    "component": "Chart",
+                    "kind": "line",
+                    "summary": "Latency peaked at 30 ms.",
+                    "series": [
+                      {
+                        "name": "ms",
+                        "points": [
+                          {
+                            "x": 0,
+                            "y": 12
+                          },
+                          {
+                            "x": 1,
+                            "y": 30
+                          },
+                          {
+                            "x": 2,
+                            "y": 14
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "status": "streaming",
+        "shown": [
+          "Mostly healthy.",
+          "CPU",
+          "Memory"
+        ],
+        "absent": [
+          "Open report"
+        ],
+        "chart": true,
+        "button": false,
+        "progress": true
+      }
+    },
+    {
+      "event": {
+        "type": "ui.surface.patch",
+        "payload": {
+          "surface_id": "s_57a6ed000001",
+          "base_revision": 2,
+          "revision": 3,
+          "status": "ready",
+          "messages": [
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_57a6ed000001",
+                "components": [
+                  {
+                    "id": "go_label",
+                    "component": "Text",
+                    "text": "Open report"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "status": "ready",
+        "shown": [
+          "Mostly healthy.",
+          "CPU",
+          "Memory",
+          "Open report"
+        ],
+        "absent": [],
+        "chart": true,
+        "button": true,
+        "progress": false
+      }
+    }
+  ]
+}
