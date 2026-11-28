@@ -90,6 +90,12 @@ HERMES_HOME=~/.hermes-staging scripts/run-in-hermes-env python3 ~/.hermes-stagin
 It signs in, asks a real model for a card, and reads the card back over
 the socket and over the API server's history endpoint.
 
+The full live check (ten checks: cards, follow-ups, a blocking form, the
+canvas, live cards, a restart, scoping, a second provider) is
+`tools/genui/ui_surfaces_live_smoke.py` in this repo. Run it the same
+way; it restarts the test gateway once. It reads the test login and test
+API key from `~/.hermes-staging` and prints neither.
+
 ## Emulator
 
 `Nacre_Fold` is a foldable emulator. If it is already running, start a

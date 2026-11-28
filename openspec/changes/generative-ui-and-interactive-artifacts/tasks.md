@@ -20,7 +20,7 @@ have a bead on the gateway board.
 - [x] 1.1 Create the gateway worktree and branch from `v0.23.0-you.1`,
   leaving `~/Code/hermes-agent` as it is. Verify with `git worktree list`
   and `git log -1` in the new worktree.
-- [ ] 1.2 Record base SHAs and baseline check results for both repos in
+- [x] 1.2 Record base SHAs and baseline check results for both repos in
   the epic's notes. Verify the note names each command and its result.
 - [x] 1.3 Confirm from the gateway code that the dashboard process
   matcher and the nightly update job key on the home path, then create
@@ -218,7 +218,7 @@ have a bead on the gateway board.
   stale state, an open control that navigates to the thread, bead,
   session or artifact. Verify with widget and page tests for fresh,
   stale and open.
-- [ ] 8.7 Selection as follow-up context, and "start a thread from
+- [x] 8.7 Selection as follow-up context, and "start a thread from
   this" on a node, through `ui.surface.action`. Verify with a
   fake-socket test that the next message carries the selected ids and
   labels.
@@ -228,7 +228,7 @@ have a bead on the gateway board.
 - [ ] 9.1 goal.md "Milestone C" lines on the Fold 8 against the test
   gateway, folded and unfolded, with screenshots and evidence recorded
   in the epic. Tag the build.
-- [ ] 9.2 Independent review of the canvas diff in both repos with a
+- [x] 9.2 Independent review of the canvas diff in both repos with a
   security focus on the bridge; fix material findings and rerun checks.
   Verify the review notes and fixes are linked from the epic.
 
@@ -277,7 +277,7 @@ have a bead on the gateway board.
 - [ ] 12.1 goal.md "Milestone B" lines on the Fold 8, including a
   TalkBack pass, rotation and fold, and two provider paths, with evidence
   recorded in the epic. Tag the build.
-- [ ] 12.2 Independent review of the card diff in both repos; fix
+- [x] 12.2 Independent review of the card diff in both repos; fix
   material findings and rerun checks. Verify the review notes and fixes
   are linked from the epic.
 

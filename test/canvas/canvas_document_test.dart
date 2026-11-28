@@ -86,6 +86,9 @@ void main() {
       var document = CanvasDocument.parse(
         (fixture['start'] as Map)['document'],
       )!;
+      // The gateway renames the canvas in one step; a patch then carries the
+      // new title, and the summary sentence uses it.
+      var title = 'Release plan';
       for (final step in (fixture['steps'] as List).cast<Map>()) {
         final applied = document.apply(step['ops'] as List);
         document = applied.document;
@@ -103,6 +106,9 @@ void main() {
             jsonEncode(applied.ops),
             jsonEncode((patches.first['payload'] as Map)['ops']),
           );
+          if ((patches.first['payload'] as Map)['title'] case final String t) {
+            title = t;
+          }
         } else {
           expect(applied.ops, isEmpty);
         }
@@ -112,7 +118,7 @@ void main() {
             .where((p) => p['type'] == 'ui.canvas.hint');
         expect(applied.hints.isEmpty, hints.isEmpty);
         if (step['fallback_text_after'] case final String text) {
-          expect(canvasSummary('Release plan', document), text);
+          expect(canvasSummary(title, document), text);
         }
       }
       expect(
