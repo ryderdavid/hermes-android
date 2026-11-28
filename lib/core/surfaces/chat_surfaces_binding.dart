@@ -1,10 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:uuid/uuid.dart';
 
+import '../l10n/l10n.dart';
 import '../services/desktop_gateway_client.dart';
+import '../services/ws_client.dart' show JsonRpcError;
 import '../utils/chat_display_items.dart';
 import '../widgets/surface_card.dart';
+import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
+import 'surface_local_state_store.dart';
 import 'surface_renderer.dart';
 import 'surface_renderers.dart';
 import 'surface_store.dart';
@@ -78,18 +85,52 @@ class ChatSurfacesBinding extends ChangeNotifier {
   ChatSurfacesBinding({
     required SurfacesGateway? gateway,
     SurfaceRendererRegistry? registry,
+    String connectionIdentity = '',
+    SurfaceLocalStateStore? localState,
+    Future<bool> Function(Uri url)? openLink,
+    String Function()? newRequestId,
   }) : _gateway = gateway,
-       registry = registry ?? defaultSurfaceRenderers() {
+       registry = registry ?? defaultSurfaceRenderers(),
+       localState =
+           localState ?? SurfaceLocalStateStore(scope: connectionIdentity),
+       _openLink = openLink ?? _launchExternally,
+       _newRequestId = newRequestId ?? const Uuid().v4 {
     store = SurfaceStore(fetch: gateway?.getSurface)..addListener(_notify);
-    gateway?.supportChanges?.addListener(_notify);
-    surfacesEnabled.addListener(_notify);
+    gateway?.supportChanges?.addListener(_onSupportChanged);
+    surfacesEnabled.addListener(_onSupportChanged);
+    _onSupportChanged();
   }
 
   final SurfacesGateway? _gateway;
   final SurfaceRendererRegistry registry;
   late final SurfaceStore store;
+
+  /// What the owner typed or picked on each surface.
+  final SurfaceLocalStateStore localState;
+  final Future<bool> Function(Uri url) _openLink;
+  final String Function() _newRequestId;
   final Map<String, int?> _liveAnchors = {};
+  final Map<String, SurfaceActionState> _actions = {};
+  bool _stateLoading = false;
   bool _disposed = false;
+
+  static Future<bool> _launchExternally(Uri url) =>
+      launchUrl(url, mode: LaunchMode.externalApplication);
+
+  /// The saved local state has been read, so a surface drawn now gets back
+  /// what the owner entered before the app was recreated.
+  bool get localStateReady => localState.isLoaded;
+
+  void _onSupportChanged() {
+    // Nothing is read from storage until surfaces are in use.
+    if (active && !localState.isLoaded && !_stateLoading) {
+      _stateLoading = true;
+      unawaited(
+        localState.load().then<void>((_) => _notify(), onError: (_) {}),
+      );
+    }
+    _notify();
+  }
 
   /// Surfaces are drawn in this chat. While false the chat behaves exactly
   /// as it did before surfaces existed.
@@ -147,16 +188,167 @@ class ChatSurfacesBinding extends ChangeNotifier {
     );
   }
 
+  // ── Actions ───────────────────────────────────────────────────────────
+
+  /// What the last action on [surfaceId] came to, for the card's inline
+  /// line. `null` when there is nothing to say.
+  SurfaceActionState? actionState(String surfaceId) => _actions[surfaceId];
+
+  /// Sends a follow-up action the owner took on a surface.
+  ///
+  /// A fresh `request_id` is made per action. When no answer came back (the
+  /// connection dropped, or the call timed out), tapping the same action
+  /// again reuses that id, so the gateway applies it once. A stale revision
+  /// refreshes the surface; other refusals leave a brief inline message.
+  Future<void> sendAction(
+    String surfaceId,
+    String action,
+    Map<String, dynamic> context,
+  ) async {
+    final gateway = _gateway;
+    final surface = store.envelope(surfaceId);
+    // Not gated on the gateway's advertisement: during a reconnect it is
+    // unknown for a moment, and the call itself waits for the session.
+    if (gateway == null || surface == null || !surfacesEnabled.value) return;
+    final state = _actions.putIfAbsent(surfaceId, SurfaceActionState._new);
+    if (state.busy) return;
+
+    final String contextJson;
+    try {
+      contextJson = jsonEncode(context);
+    } catch (_) {
+      _settle(state, SurfaceActionOutcome.failed);
+      return;
+    }
+    if (utf8.encode(contextJson).length > SurfaceActionWire.maxContextBytes) {
+      _settle(state, SurfaceActionOutcome.failed);
+      return;
+    }
+    final fingerprint = '${surface.revision}\u0000$action\u0000$contextJson';
+    final unanswered = state._unanswered;
+    final requestId = unanswered != null && unanswered.$1 == fingerprint
+        ? unanswered.$2
+        : _newRequestId();
+
+    state
+      ..busy = true
+      ..outcome = null;
+    _notify();
+    try {
+      final result = await gateway.sendAction(
+        surfaceId: surfaceId,
+        revision: surface.revision,
+        action: action,
+        requestId: requestId,
+        context: context,
+      );
+      state._unanswered = null;
+      store.log('action_sent', surfaceId: surfaceId, reason: action);
+      _settle(state, SurfaceActionOutcome.sent);
+      final current = result.revision;
+      if (current != null && current != store.envelope(surfaceId)?.revision) {
+        unawaited(store.repair(surfaceId));
+      }
+    } on JsonRpcError catch (error) {
+      if (error.code == null) {
+        // No answer from the gateway: a retry must be the same request.
+        state._unanswered = (fingerprint, requestId);
+        store.log('action_unanswered', surfaceId: surfaceId, reason: action);
+        _settle(state, SurfaceActionOutcome.failed);
+        return;
+      }
+      state._unanswered = null;
+      final refusal = SurfaceRefusal.fromErrorData(error.data);
+      store.log(
+        'action_refused',
+        surfaceId: surfaceId,
+        reason: refusal.reason == SurfaceRefusalReason.other
+            ? 'error'
+            : refusal.reason.wire,
+      );
+      switch (refusal.reason) {
+        case SurfaceRefusalReason.staleRevision:
+          _settle(state, SurfaceActionOutcome.stale);
+          unawaited(store.repair(surfaceId));
+        case SurfaceRefusalReason.unknownSurface ||
+            SurfaceRefusalReason.notActionable:
+          _settle(state, SurfaceActionOutcome.closed);
+          unawaited(store.repair(surfaceId));
+        case SurfaceRefusalReason.busy:
+          _settle(state, SurfaceActionOutcome.busy);
+        case SurfaceRefusalReason.unknownAction ||
+            SurfaceRefusalReason.tooLarge ||
+            SurfaceRefusalReason.other:
+          _settle(state, SurfaceActionOutcome.failed);
+      }
+    } catch (_) {
+      state._unanswered = (fingerprint, requestId);
+      _settle(state, SurfaceActionOutcome.failed);
+    }
+  }
+
+  void _settle(SurfaceActionState state, SurfaceActionOutcome outcome) {
+    state
+      ..busy = false
+      ..outcome = outcome;
+    _notify();
+  }
+
+  // ── Links ─────────────────────────────────────────────────────────────
+
+  /// Opens a link a surface asked for. The renderer only calls this from a
+  /// tap; the scheme is checked again here, so only a web link ever leaves
+  /// the app.
+  void openLink(Uri url) {
+    final target = hermesLinkTarget(url.toString());
+    if (target == null) {
+      store.log('link_refused', reason: 'scheme');
+      return;
+    }
+    unawaited(_openLink(target).then<void>((_) {}, onError: (_) {}));
+  }
+
   @override
   void dispose() {
     _disposed = true;
-    surfacesEnabled.removeListener(_notify);
-    _gateway?.supportChanges?.removeListener(_notify);
+    unawaited(localState.dispose());
+    surfacesEnabled.removeListener(_onSupportChanged);
+    _gateway?.supportChanges?.removeListener(_onSupportChanged);
     store
       ..removeListener(_notify)
       ..dispose();
     super.dispose();
   }
+}
+
+/// How the last action on a surface ended.
+enum SurfaceActionOutcome {
+  /// Accepted: the agent gets it as a follow-up turn.
+  sent,
+
+  /// The surface had changed; the latest version is being shown.
+  stale,
+
+  /// The surface no longer takes actions.
+  closed,
+
+  /// The session could not take a follow-up right now.
+  busy,
+
+  /// Refused for another reason, or no answer came back.
+  failed,
+}
+
+/// The action line under one surface card.
+class SurfaceActionState {
+  SurfaceActionState._new();
+
+  /// A call is in flight; the card offers no action meanwhile.
+  bool busy = false;
+  SurfaceActionOutcome? outcome;
+
+  /// The fingerprint and `request_id` of a call that got no answer.
+  (String, String)? _unanswered;
 }
 
 /// Draws one [ChatSurfaceItem] from the binding's store, and tells the store
@@ -205,17 +397,47 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
       listenable: binding.store,
       builder: (context, _) {
         final entry = binding.store.entry(widget.item.surfaceId);
-        if (entry == null) {
+        // Until the saved local state has been read, drawing would start
+        // the surface from the gateway's values and overwrite the owner's.
+        if (entry == null || !binding.localStateReady) {
           return SurfaceCard(
             surfaceId: widget.item.surfaceId,
-            title: row?.title ?? '',
-            fallbackText: row?.fallbackText ?? '',
-            status: row?.status ?? SurfaceStatus.unknown,
+            title: entry?.title ?? row?.title ?? '',
+            fallbackText: entry?.fallbackText ?? row?.fallbackText ?? '',
+            status: entry?.status ?? row?.status ?? SurfaceStatus.unknown,
             registry: binding.registry,
             loading: true,
           );
         }
-        return SurfaceCard.entry(entry: entry, registry: binding.registry);
+        final action = binding.actionState(entry.surfaceId);
+        final outcome = action?.outcome;
+        final l10n = context.l10n;
+        return SurfaceCard.entry(
+          entry: entry,
+          registry: binding.registry,
+          localState: binding.localState,
+          onAction: (name, actionContext) => unawaited(
+            binding.sendAction(entry.surfaceId, name, actionContext),
+          ),
+          onOpenLink: binding.openLink,
+          busy: action?.busy ?? false,
+          notice: switch (outcome) {
+            null => null,
+            SurfaceActionOutcome.sent => l10n.surface_action_sent,
+            SurfaceActionOutcome.stale => l10n.surface_action_stale,
+            SurfaceActionOutcome.closed => l10n.surface_action_closed,
+            SurfaceActionOutcome.busy => l10n.surface_action_busy,
+            SurfaceActionOutcome.failed => l10n.surface_action_failed,
+          },
+          noticeIsError:
+              outcome == SurfaceActionOutcome.busy ||
+              outcome == SurfaceActionOutcome.failed,
+          onRenderFailure: (reason) => binding.store.log(
+            'render_failed',
+            surfaceId: entry.surfaceId,
+            reason: reason,
+          ),
+        );
       },
     );
   }

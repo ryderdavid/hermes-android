@@ -108,6 +108,10 @@ class SurfaceStore extends ChangeNotifier {
   /// The most recent log lines, oldest first.
   List<SurfaceDiagnostic> get diagnostics => List.unmodifiable(_diagnostics);
 
+  /// Adds a log line. Callers pass ids and reason codes only.
+  void log(String event, {String? surfaceId, String? reason}) =>
+      _log(event, surfaceId: surfaceId, reason: reason);
+
   void _log(String event, {String? surfaceId, String? reason}) {
     _diagnostics.add(
       SurfaceDiagnostic(event, surfaceId: surfaceId, reason: reason),

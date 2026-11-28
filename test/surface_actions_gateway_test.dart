@@ -1,0 +1,278 @@
+// Follow-up actions against a fake gateway over a real loopback socket:
+// what ui.surface.action carries, that a retry reuses its request id, and
+// that a stale revision refreshes the surface. No widget binding: real WS
+// traffic cannot share a suite with it.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/services/desktop_gateway_client.dart';
+import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
+import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_thread_gateway.dart';
+
+const _mobileId = 'mobile-1';
+const _surfaceId = 's_9f2c41a07b3e';
+
+Map<String, dynamic> _envelope({int revision = 3, String status = 'ready'}) => {
+  'schema': 1,
+  'surface_id': _surfaceId,
+  'name': 'option_compare',
+  'renderer': 'a2ui',
+  'renderer_version': '1.0',
+  'catalog_id': hermesCatalogId,
+  'revision': revision,
+  'title': 'Option comparison',
+  'fallback_text': 'Three options; B is cheapest.',
+  'status': status,
+  'actions': ['pick_option'],
+  'payload': {'messages': <Object>[]},
+};
+
+FakeRpcReply _refusal(String reason, [Map<String, dynamic> extra = const {}]) =>
+    {
+      'error': {
+        'code': 4030,
+        'message': 'refused',
+        'data': {'reason': reason, ...extra},
+      },
+    };
+
+class _Chat {
+  _Chat(this.gateway, this.client, this.binding);
+  final FakeThreadGateway gateway;
+  final DesktopGatewayClient client;
+  final ChatSurfacesBinding binding;
+
+  List<Map<String, dynamic>> get actionCalls => [
+    for (final request in gateway.requestsFor(SurfaceRpc.action))
+      Map<String, dynamic>.from(request['params'] as Map),
+  ];
+
+  SurfaceActionOutcome? get outcome => binding.actionState(_surfaceId)?.outcome;
+
+  Future<void> pick() =>
+      binding.sendAction(_surfaceId, 'pick_option', {'option': 'B'});
+}
+
+Future<_Chat> _chat() async {
+  SharedPreferences.setMockInitialValues({});
+  surfacesEnabled.value = true;
+  final gateway = await FakeThreadGateway.start();
+  addTearDown(gateway.stop);
+  gateway.sessionInfo = {
+    'capabilities': [SurfaceCapabilityKey.surfaces, SurfaceCapabilityKey.a2ui],
+  };
+  gateway.handlers[SurfaceRpc.get] = (_) => rpcResult({'surface': _envelope()});
+  final client = DesktopGatewayClient.fromConnection(gateway.connection());
+  addTearDown(client.close);
+  var ids = 0;
+  final binding = ChatSurfacesBinding(
+    gateway: DesktopSurfacesGateway(client, sessionId: _mobileId),
+    localState: SurfaceLocalStateStore(
+      scope: 'actions-test',
+      preferences: SharedPreferences.getInstance(),
+    ),
+    newRequestId: () => 'req-${++ids}',
+  );
+  addTearDown(binding.dispose);
+  client.setAsyncEventListener(
+    (_, event) => binding.applyEvent(event.type, event.data),
+  );
+  await client.ensureSession(_mobileId);
+  await waitFor(() => binding.active);
+  gateway.sendEvent(SurfaceEventType.snapshot, {'surface': _envelope()});
+  await waitFor(() => binding.store.envelope(_surfaceId) != null);
+  return _Chat(gateway, client, binding);
+}
+
+void main() {
+  tearDown(() => surfacesEnabled.value = false);
+
+  test(
+    'an action is sent with the surface, revision and a request id',
+    () async {
+      final chat = await _chat();
+      chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+          rpcResult({'kind': 'follow_up', 'revision': 3});
+
+      await chat.pick();
+
+      expect(chat.actionCalls, [
+        {
+          'session_id': chat.gateway.lastRuntimeSessionId,
+          'surface_id': _surfaceId,
+          'revision': 3,
+          'action': 'pick_option',
+          'request_id': 'req-1',
+          'context': {'option': 'B'},
+        },
+      ]);
+      expect(chat.outcome, SurfaceActionOutcome.sent);
+      expect(chat.binding.actionState(_surfaceId)!.busy, isFalse);
+      // The revision in the result is the one held: nothing to refresh.
+      expect(chat.gateway.requestsFor(SurfaceRpc.get), isEmpty);
+    },
+  );
+
+  test('each new action gets a fresh request id', () async {
+    final chat = await _chat();
+    chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+        rpcResult({'kind': 'follow_up', 'revision': 3});
+
+    await chat.pick();
+    await chat.pick();
+
+    expect(chat.actionCalls.map((call) => call['request_id']), [
+      'req-1',
+      'req-2',
+    ]);
+  });
+
+  test('a retry after no answer reuses the request id', () async {
+    final chat = await _chat();
+    var calls = 0;
+    chat.gateway.handlers[SurfaceRpc.action] = (_) {
+      calls++;
+      if (calls == 1) {
+        // The gateway goes away before answering.
+        chat.gateway.dropSockets();
+      }
+      return rpcResult({'kind': 'follow_up', 'revision': 3});
+    };
+
+    await chat.pick();
+    expect(chat.outcome, SurfaceActionOutcome.failed);
+
+    // The owner taps the same button again; the client reconnects for it.
+    await chat.pick();
+    await waitFor(() => chat.actionCalls.length == 2);
+
+    expect(chat.actionCalls.map((call) => call['request_id']), [
+      'req-1',
+      'req-1',
+    ]);
+    expect(chat.outcome, SurfaceActionOutcome.sent);
+
+    // The answered request is done: the next tap is a new request.
+    await chat.pick();
+    expect(chat.actionCalls.last['request_id'], 'req-2');
+  });
+
+  test('a different action after no answer is a new request', () async {
+    final chat = await _chat();
+    var calls = 0;
+    chat.gateway.handlers[SurfaceRpc.action] = (_) {
+      if (++calls == 1) chat.gateway.dropSockets();
+      return rpcResult({'kind': 'follow_up', 'revision': 3});
+    };
+
+    await chat.pick();
+    await chat.binding.sendAction(_surfaceId, 'pick_option', {'option': 'C'});
+
+    expect(chat.actionCalls.map((call) => call['request_id']), [
+      'req-1',
+      'req-2',
+    ]);
+  });
+
+  test('a stale revision refreshes the surface', () async {
+    final chat = await _chat();
+    chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+        _refusal('stale_revision', {'revision': 5});
+    chat.gateway.handlers[SurfaceRpc.get] = (_) =>
+        rpcResult({'surface': _envelope(revision: 5)});
+
+    await chat.pick();
+    await waitFor(() => chat.binding.store.envelope(_surfaceId)?.revision == 5);
+
+    expect(chat.outcome, SurfaceActionOutcome.stale);
+    expect(chat.gateway.requestsFor(SurfaceRpc.get), hasLength(1));
+    // Nothing was sent again on the owner's behalf.
+    expect(chat.actionCalls, hasLength(1));
+
+    // The next tap names the new revision, as a new request.
+    chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+        rpcResult({'kind': 'follow_up', 'revision': 5});
+    await chat.pick();
+    expect(chat.actionCalls.last['revision'], 5);
+    expect(chat.actionCalls.last['request_id'], 'req-2');
+    expect(chat.outcome, SurfaceActionOutcome.sent);
+  });
+
+  test(
+    'a busy session leaves a message and a new id for the next try',
+    () async {
+      final chat = await _chat();
+      chat.gateway.handlers[SurfaceRpc.action] = (_) => _refusal('busy');
+
+      await chat.pick();
+      expect(chat.outcome, SurfaceActionOutcome.busy);
+
+      // The gateway answered: repeating the id would only repeat its answer.
+      await chat.pick();
+      expect(chat.actionCalls.map((call) => call['request_id']), [
+        'req-1',
+        'req-2',
+      ]);
+    },
+  );
+
+  test('a closed surface is refreshed and says it takes no actions', () async {
+    final chat = await _chat();
+    chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+        _refusal('not_actionable', {'status': 'removed'});
+    chat.gateway.handlers[SurfaceRpc.get] = (_) =>
+        rpcResult({'surface': _envelope(revision: 4, status: 'removed')});
+
+    await chat.pick();
+    await waitFor(
+      () =>
+          chat.binding.store.envelope(_surfaceId)?.status ==
+          SurfaceStatus.removed,
+    );
+    expect(chat.outcome, SurfaceActionOutcome.closed);
+  });
+
+  test('other refusals leave a brief message', () async {
+    for (final reason in ['unknown_action', 'too_large', 'something_new']) {
+      final chat = await _chat();
+      chat.gateway.handlers[SurfaceRpc.action] = (_) => _refusal(reason);
+      await chat.pick();
+      expect(chat.outcome, SurfaceActionOutcome.failed, reason: reason);
+      expect(chat.gateway.requestsFor(SurfaceRpc.get), isEmpty);
+    }
+  });
+
+  test('a context over the limit is not sent', () async {
+    final chat = await _chat();
+    await chat.binding.sendAction(_surfaceId, 'pick_option', {
+      'blob': 'x' * (SurfaceActionWire.maxContextBytes + 1),
+    });
+    expect(chat.actionCalls, isEmpty);
+    expect(chat.outcome, SurfaceActionOutcome.failed);
+  });
+
+  test('the log names the action and outcome, never the context', () async {
+    final chat = await _chat();
+    chat.gateway.handlers[SurfaceRpc.action] = (_) =>
+        _refusal('stale_revision', {'revision': 5});
+    await chat.binding.sendAction(_surfaceId, 'pick_option', {
+      'secret': 'hunter2',
+    });
+
+    final lines = chat.binding.store.diagnostics
+        .map((line) => line.toString())
+        .join('\n');
+    expect(lines, contains('action_refused $_surfaceId (stale_revision)'));
+    expect(lines.contains('hunter2'), isFalse);
+  });
+
+  test('with the setting off nothing is sent', () async {
+    final chat = await _chat();
+    surfacesEnabled.value = false;
+    await chat.pick();
+    expect(chat.actionCalls, isEmpty);
+  });
+}

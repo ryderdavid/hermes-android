@@ -147,6 +147,8 @@ class FakeThreadGateway {
       } else {
         reply = rpcError(-32601, 'unknown method: $method');
       }
+      // A handler may have dropped the socket: then there is no answer.
+      if (!_sockets.contains(socket)) return;
       socket.add(jsonEncode({'jsonrpc': '2.0', 'id': id, ...reply}));
     });
   }

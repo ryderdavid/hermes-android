@@ -1,0 +1,250 @@
+// The surface card as the chat draws it: ChatSurfacesBinding, its store and
+// the real A2UI renderer over a scripted gateway.
+import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
+import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+import 'package:hermes_android/core/utils/chat_display_items.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/a2ui_payloads.dart';
+import 'support/fake_surfaces.dart';
+import 'support/l10n_test_utils.dart';
+
+List<Map<String, dynamic>> _pickCard({String label = 'Pick B'}) => a2uiMessages(
+  [
+    a2uiCard('root', 'col'),
+    a2uiColumn('col', ['field', 'pick']),
+    {
+      'id': 'field',
+      'component': 'TextField',
+      'label': 'Note',
+      'value': a2uiPath('/note'),
+    },
+    a2uiButton('pick', 'label', {
+      'event': {
+        'name': 'pick_option',
+        'context': {'option': 'B', 'note': a2uiPath('/note')},
+      },
+    }),
+    a2uiText('label', label),
+  ],
+  data: {'note': ''},
+);
+
+SurfaceEnvelope _surface({int revision = 1, String label = 'Pick B'}) =>
+    a2uiEnvelope(
+      _pickCard(label: label),
+      revision: revision,
+      actions: ['pick_option'],
+    );
+
+Future<ChatSurfacesBinding> _pump(
+  WidgetTester tester,
+  FakeSurfacesGateway gateway, {
+  ChatSurfaceItem item = const ChatSurfaceItem(surfaceId: a2uiSurfaceId),
+  String scope = 'binding-test',
+}) async {
+  final binding = ChatSurfacesBinding(
+    gateway: gateway,
+    localState: SurfaceLocalStateStore(
+      scope: scope,
+      preferences: SharedPreferences.getInstance(),
+      debounce: const Duration(milliseconds: 10),
+    ),
+    newRequestId: () => 'req-${gateway.actions.length + 1}',
+  );
+  addTearDown(binding.dispose);
+  await tester.pumpWidget(
+    testAppWithL10n(
+      Scaffold(
+        body: ListenableBuilder(
+          listenable: binding,
+          builder: (context, _) =>
+              ListView(children: [?binding.buildItem(context, item)]),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return binding;
+}
+
+String? _notice(WidgetTester tester) {
+  final finder = find.descendant(
+    of: find.byKey(const Key('surface-card-notice')),
+    matching: find.byType(Text),
+  );
+  return finder.evaluate().isEmpty ? null : tester.widget<Text>(finder).data;
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    surfacesEnabled.value = true;
+  });
+  tearDown(() => surfacesEnabled.value = false);
+
+  testWidgets('a button sends its action and says so', (tester) async {
+    final gateway = FakeSurfacesGateway();
+    final binding = await _pump(tester, gateway);
+    binding.applyEvent(SurfaceEventType.snapshot, {
+      'surface': _wire(_surface()),
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(A2uiSurface), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'cheapest');
+    await tester.pump();
+    await tester.tap(find.text('Pick B'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.actions.single, {
+      'session_id': 'live',
+      'surface_id': a2uiSurfaceId,
+      'revision': 1,
+      'action': 'pick_option',
+      'request_id': 'req-1',
+      'context': {'option': 'B', 'note': 'cheapest'},
+    });
+    expect(_notice(tester), 'Sent to Hermes');
+    // What the owner typed is still there after the send.
+    expect(find.text('cheapest'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('a stale revision refreshes the card and says it changed', (
+    tester,
+  ) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = _surface(revision: 2, label: 'Pick B now')
+      ..onAction = (_) => throw surfaceRefusalError(
+        SurfaceRpc.action,
+        'stale_revision',
+        {'revision': 2},
+      );
+    final binding = await _pump(tester, gateway);
+    binding.applyEvent(SurfaceEventType.snapshot, {
+      'surface': _wire(_surface()),
+    });
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pick B'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.reads, [a2uiSurfaceId]);
+    expect(find.text('Pick B now'), findsOneWidget);
+    expect(_notice(tester), 'This card changed. Showing the latest version.');
+    expect(gateway.actions, hasLength(1));
+  });
+
+  testWidgets('a refusal leaves a brief inline error', (tester) async {
+    final gateway = FakeSurfacesGateway()
+      ..onAction = (_) => throw surfaceRefusalError(SurfaceRpc.action, 'busy');
+    final binding = await _pump(tester, gateway);
+    binding.applyEvent(SurfaceEventType.snapshot, {
+      'surface': _wire(_surface()),
+    });
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pick B'));
+    await tester.pumpAndSettle();
+    expect(_notice(tester), 'Hermes is busy. Try again in a moment.');
+    // The card is still drawn and can be tried again.
+    expect(find.byType(A2uiSurface), findsOneWidget);
+
+    gateway.onAction = (_) =>
+        throw surfaceRefusalError(SurfaceRpc.action, 'unknown_action');
+    await tester.tap(find.text('Pick B'));
+    await tester.pumpAndSettle();
+    expect(_notice(tester), "That didn't go through. Try again.");
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a history row is drawn once its payload has been read', (
+    tester,
+  ) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = _surface(revision: 3);
+    await _pump(
+      tester,
+      gateway,
+      item: const ChatSurfaceItem(
+        surfaceId: a2uiSurfaceId,
+        row: SurfaceRowAnnotation(
+          surfaceId: a2uiSurfaceId,
+          name: 'test_surface',
+          renderer: 'a2ui',
+          revision: 3,
+          title: 'Option comparison',
+          status: SurfaceStatus.ready,
+          fallbackText: 'Three options; B is cheapest.',
+        ),
+      ),
+    );
+
+    expect(gateway.reads, [a2uiSurfaceId]);
+    expect(find.text('Option comparison'), findsOneWidget);
+    expect(find.byType(A2uiSurface), findsOneWidget);
+    expect(find.text('Pick B'), findsOneWidget);
+  });
+
+  testWidgets('after the app is recreated the card has what was typed', (
+    tester,
+  ) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = _surface(revision: 3);
+    const item = ChatSurfaceItem(
+      surfaceId: a2uiSurfaceId,
+      row: SurfaceRowAnnotation(
+        surfaceId: a2uiSurfaceId,
+        name: 'test_surface',
+        renderer: 'a2ui',
+        revision: 3,
+        title: 'Option comparison',
+        status: SurfaceStatus.ready,
+        fallbackText: 'Three options; B is cheapest.',
+      ),
+    );
+    final first = await _pump(tester, gateway, item: item);
+    await tester.enterText(find.byType(TextField), 'keep this');
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(first.localState.flush);
+
+    // A new chat screen in a new process: new binding, new store, the
+    // payload read again from the gateway.
+    await _pump(tester, gateway, item: item);
+
+    expect(find.text('keep this'), findsOneWidget);
+    expect(gateway.reads, hasLength(2));
+  });
+
+  testWidgets('an unknown item kind is not the binding\'s to draw', (
+    tester,
+  ) async {
+    final binding = await _pump(tester, FakeSurfacesGateway());
+    final context = tester.element(find.byType(ListView));
+    expect(binding.buildItem(context, 'something else'), isNull);
+    expect(binding.buildItem(context, const {'role': 'user'}), isNull);
+    expect(binding.buildItem(context, null), isNull);
+  });
+}
+
+Map<String, dynamic> _wire(SurfaceEnvelope surface) => {
+  'schema': 1,
+  'surface_id': surface.surfaceId,
+  'name': surface.name,
+  'renderer': surface.renderer,
+  'renderer_version': surface.rendererVersion,
+  'catalog_id': surface.catalogId,
+  'revision': surface.revision,
+  'title': surface.title,
+  'fallback_text': surface.fallbackText,
+  'status': surface.status.wire,
+  'actions': surface.actions,
+  'payload': surface.payload,
+};

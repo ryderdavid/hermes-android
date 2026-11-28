@@ -683,6 +683,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   desktopGateway,
                   sessionId: widget.session.id,
                 )),
+      connectionIdentity: _connectionIdentity,
     );
     _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);

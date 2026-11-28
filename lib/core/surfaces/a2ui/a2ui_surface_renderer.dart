@@ -65,6 +65,12 @@ void guardA2uiMessages(
     }
     for (final entry in message.entries) {
       if (entry.key == 'version') continue;
+      // A stored surface is built from these three. Anything else an agent
+      // may send (a function call to run on the device, a delete) has no
+      // place in a payload and is not run.
+      if (!_payloadMessageTypes.contains(entry.key)) {
+        throw const A2uiPayloadProblem('unsupported_message');
+      }
       final body = entry.value;
       if (body is! Map) throw const A2uiPayloadProblem('incomplete_message');
       // Every message in a surface's list is about that surface.
@@ -98,6 +104,12 @@ void guardA2uiMessages(
     throw const A2uiPayloadProblem('incomplete_messages');
   }
 }
+
+const _payloadMessageTypes = {
+  'createSurface',
+  'updateComponents',
+  'updateDataModel',
+};
 
 /// Renderer error codes that mean the surface as drawn is wrong or partly
 /// missing. Anything else (an expression that failed on a tap, a binding to
