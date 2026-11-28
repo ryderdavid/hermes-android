@@ -64,6 +64,9 @@ void main() {
             'versions': ['1.0'],
             'catalogs': [hermesCatalogId],
           },
+          'canvas': {
+            'versions': ['1'],
+          },
         },
         'max_payload_bytes': 262144,
       },

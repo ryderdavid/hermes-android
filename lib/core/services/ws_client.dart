@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:web_socket_channel/io.dart';
 
+import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
 import '../surfaces/surfaces_preference.dart';
 import 'thread_wire.dart';
@@ -1709,6 +1710,98 @@ class WsClient {
         ),
       ),
     );
+  }
+
+  // ── Canvas (ui.canvas.*) ─────────────────────────────────────────────
+  //
+  // A refusal is a [JsonRpcError] whose `data` carries the contract's
+  // `reason`; read it with [CanvasRefusal.fromErrorData].
+
+  /// Applies one batch of operations (`ui.canvas.apply`) and returns the
+  /// new revision. [requestId] makes it idempotent: a retry must reuse it.
+  Future<int> applyCanvasOps({
+    required String sessionId,
+    required String surfaceId,
+    required int baseRevision,
+    required String requestId,
+    required List<Map<String, dynamic>> ops,
+  }) async {
+    final result = await _threadCall(
+      CanvasRpc.apply,
+      CanvasApplyWire.params(
+        sessionId: sessionId,
+        surfaceId: surfaceId,
+        baseRevision: baseRevision,
+        requestId: requestId,
+        ops: ops,
+      ),
+    );
+    final revision = CanvasApplyWire.revision(result);
+    if (revision == null) {
+      throw JsonRpcError(CanvasRpc.apply, 'Gateway returned no revision');
+    }
+    return revision;
+  }
+
+  /// Says this connection has the canvas open (`ui.canvas.watch`): facts
+  /// are pushed from now on. Must be sent again after every reconnect.
+  Future<CanvasWatchResult> watchCanvas({
+    required String sessionId,
+    required String surfaceId,
+  }) async => CanvasWatchResult.parse(
+    await _threadCall(CanvasRpc.watch, {
+      'session_id': sessionId,
+      'surface_id': surfaceId,
+    }),
+  );
+
+  /// `ui.canvas.unwatch`.
+  Future<void> unwatchCanvas({
+    required String sessionId,
+    required String surfaceId,
+  }) async {
+    await _threadCall(CanvasRpc.unwatch, {
+      'session_id': sessionId,
+      'surface_id': surfaceId,
+    });
+  }
+
+  /// Stores an image for a canvas (`ui.canvas.image.put`).
+  Future<CanvasImageResult> putCanvasImage({
+    required String sessionId,
+    required String surfaceId,
+    required String dataBase64,
+  }) async {
+    final image = CanvasImageResult.parse(
+      await _threadCall(CanvasRpc.imagePut, {
+        'session_id': sessionId,
+        'surface_id': surfaceId,
+        'data_base64': dataBase64,
+      }),
+    );
+    if (image == null) {
+      throw JsonRpcError(CanvasRpc.imagePut, 'Gateway returned no image id');
+    }
+    return image;
+  }
+
+  /// Reads a stored image (`ui.canvas.image.get`).
+  Future<CanvasImageResult> getCanvasImage({
+    required String sessionId,
+    required String surfaceId,
+    required String imageId,
+  }) async {
+    final image = CanvasImageResult.parse(
+      await _threadCall(CanvasRpc.imageGet, {
+        'session_id': sessionId,
+        'surface_id': surfaceId,
+        'image_id': imageId,
+      }),
+    );
+    if (image == null || image.dataBase64 == null) {
+      throw JsonRpcError(CanvasRpc.imageGet, 'Gateway returned no image');
+    }
+    return image;
   }
 
   void close() {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../services/ws_client.dart' show JsonRpcError;
+import 'canvas/canvas_store_ops.dart';
 import 'surface_wire.dart';
 
 /// Reads one surface with its payload (`ui.surface.get`).
@@ -183,6 +184,21 @@ class SurfaceStore extends ChangeNotifier {
       _log('duplicate', surfaceId: patch.surfaceId, reason: 'patch');
       return;
     }
+    // canvas: begin — a canvas patch applies operations to the document.
+    if (patch.ops != null) {
+      final next = patch.baseRevision == held.revision
+          ? canvasEnvelopeAfterPatch(held, patch)
+          : null;
+      if (next == null) {
+        _log('gap', surfaceId: patch.surfaceId, reason: 'canvas_patch');
+        repair(patch.surfaceId);
+        return;
+      }
+      entry._envelope = next;
+      _notify();
+      return;
+    }
+    // canvas: end
     final messages = held.a2uiMessages;
     if (patch.baseRevision != held.revision ||
         patch.revision <= patch.baseRevision ||
@@ -350,6 +366,25 @@ class SurfaceStore extends ChangeNotifier {
     _replayEpoch = value;
     if (previous != null && previous != value) reseed(reason: 'replay_epoch');
   }
+
+  // canvas: begin
+  /// Replaces the facts of the cards [facts] names on a canvas surface
+  /// (`ui.canvas.facts`, or all of them after `ui.canvas.watch`). Facts are
+  /// not part of the document: the revision does not change.
+  void applyCanvasFacts(
+    String surfaceId,
+    Map<String, dynamic> facts, {
+    bool replaceAll = false,
+  }) {
+    final entry = _entries[surfaceId];
+    final held = entry?._envelope;
+    if (entry == null || held == null || !held.hasPayload) return;
+    final next = canvasEnvelopeWithFacts(held, facts, replaceAll: replaceAll);
+    if (next == null) return;
+    entry._envelope = next;
+    _notify();
+  }
+  // canvas: end
 
   @override
   void dispose() {

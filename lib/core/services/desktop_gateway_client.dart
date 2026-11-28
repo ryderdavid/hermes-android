@@ -8,6 +8,7 @@ import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
 import 'projects_gateway_client.dart';
+import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
@@ -99,6 +100,8 @@ class DesktopGatewayClient {
     'request.cancel',
     // UI surface updates. Async only: never part of a turn.reconcile page.
     ...SurfaceEventType.all,
+    // Canvas facts and hints. Async only, like the surface updates.
+    ...CanvasEventType.all,
   };
 
   DesktopGatewayClient._({
@@ -1278,6 +1281,75 @@ class DesktopGatewayClient {
       action: action,
       requestId: requestId,
       context: context,
+    ),
+  );
+
+  // ── Canvas ────────────────────────────────────────────────────────────
+
+  /// Applies one batch of canvas operations. Reuse [requestId] on a retry.
+  Future<int> applyCanvasOps({
+    required String sessionId,
+    required String surfaceId,
+    required int baseRevision,
+    required String requestId,
+    required List<Map<String, dynamic>> ops,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.applyCanvasOps(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+      baseRevision: baseRevision,
+      requestId: requestId,
+      ops: ops,
+    ),
+  );
+
+  /// Watches a canvas for facts. Send again after every reconnect.
+  Future<CanvasWatchResult> watchCanvas({
+    required String sessionId,
+    required String surfaceId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.watchCanvas(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+    ),
+  );
+
+  Future<void> unwatchCanvas({
+    required String sessionId,
+    required String surfaceId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.unwatchCanvas(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+    ),
+  );
+
+  Future<CanvasImageResult> putCanvasImage({
+    required String sessionId,
+    required String surfaceId,
+    required String dataBase64,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.putCanvasImage(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+      dataBase64: dataBase64,
+    ),
+  );
+
+  Future<CanvasImageResult> getCanvasImage({
+    required String sessionId,
+    required String surfaceId,
+    required String imageId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.getCanvasImage(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+      imageId: imageId,
     ),
   );
 

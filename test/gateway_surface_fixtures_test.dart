@@ -83,9 +83,16 @@ void main() {
   test('capabilities: the app sends what the fixture shows', () {
     final fixture = _read('capabilities/client_capabilities.json');
     final params = _map(_map(fixture['request'])['params']);
+    // The fixture shows a client that draws A2UI only. The app also
+    // advertises the canvas renderer, as section 1 of the contract shows.
+    final advertised = SurfaceClientCapabilities.advertisement();
+    final renderers = Map<String, dynamic>.from(advertised['renderers'] as Map);
+    expect(renderers.remove('canvas'), {
+      'versions': ['1'],
+    });
     expect(params, {
       'server_requests': true,
-      'surfaces': SurfaceClientCapabilities.advertisement(),
+      'surfaces': {...advertised, 'renderers': renderers},
     });
     expect(fixture['session_info_capabilities_subset'], [
       SurfaceCapabilityKey.surfaces,

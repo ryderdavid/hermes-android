@@ -7,6 +7,8 @@
 /// socket.
 library;
 
+import 'canvas/canvas_wire.dart' show CanvasRenderer;
+
 /// RPC method names (contract sections 4 and 5).
 abstract final class SurfaceRpc {
   static const get = 'ui.surface.get';
@@ -53,6 +55,8 @@ abstract final class SurfaceClientCapabilities {
         'versions': a2uiVersions,
         'catalogs': [hermesCatalogId],
       },
+      // canvas: the canvas renderer (contract part "Canvas").
+      CanvasRenderer.id: CanvasRenderer.advertisement(),
     },
     'max_payload_bytes': maxPayloadBytes,
   };
@@ -355,7 +359,11 @@ sealed class SurfaceEvent {
         );
       case SurfaceEventType.patch:
         final base = data['base_revision'];
-        final messages = _messageList(data['messages']);
+        // canvas: a canvas patch carries `ops` and no `messages`.
+        final ops = data.containsKey('ops') ? _messageList(data['ops']) : null;
+        final messages = ops != null && !data.containsKey('messages')
+            ? const <Map<String, dynamic>>[]
+            : _messageList(data['messages']);
         final actions = data.containsKey('actions')
             ? _stringList(data['actions'])
             : null;
@@ -371,6 +379,7 @@ sealed class SurfaceEvent {
           baseRevision: base,
           revision: revision,
           messages: messages,
+          ops: ops,
           status: data.containsKey('status')
               ? SurfaceStatus.parse(data['status'])
               : null,
@@ -405,11 +414,16 @@ class SurfacePatchEvent extends SurfaceEvent {
     required this.baseRevision,
     required this.revision,
     required this.messages,
+    this.ops,
     this.status,
     this.actions,
   });
   @override
   final String surfaceId;
+
+  /// canvas: the document operations of a canvas patch, as applied by the
+  /// gateway. `null` for an A2UI patch.
+  final List<Map<String, dynamic>>? ops;
   final int baseRevision;
   final int revision;
 
