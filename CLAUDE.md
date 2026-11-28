@@ -72,6 +72,9 @@ checks pass, agents may do the following without asking:
 - tag and publish a release on the fork, following the release steps in
   this repository.
 
+Tag every build that goes onto a device or into production, so there is
+always a last working release to roll back to.
+
 Still ask first: force-pushing or otherwise rewriting pushed history, and
 deleting branches, tags or releases.
 
