@@ -1,76 +1,93 @@
 # chat-composer Specification
 
 ## Purpose
-The message composer at the bottom of a chat: one rounded input with dictation, attach outside the field, and a Send/Stop button, behaving the same as before the redesign.
+The message composer at the bottom of a chat: a floating card detached from the screen edges, with the text field on top and one row of controls (attach, model pill, dictation, Send/Stop) below, behaving the same as before the redesign.
 ## Requirements
-### Requirement: Single rounded input container
-The composer SHALL present the text input as one fully rounded container filled with a surface-container role, with no outline in its resting state, a minimum height of 48 dp, and growth to a bounded maximum as text wraps.
+### Requirement: Floating composer card
+The composer SHALL render as a card detached from the screen: 12 dp from both side edges and 12 dp above the keyboard or bottom system inset, with a 28 dp corner radius, the surface-container-low role and a soft shadow.
 
-#### Scenario: Empty composer
+#### Scenario: Idle composer
 - **WHEN** a chat opens with an empty draft
-- **THEN** the input renders as a single rounded 48 dp pill with placeholder text and no border
+- **THEN** the composer is a rounded card inset 12 dp from the sides and bottom, not a full-bleed bar
+
+#### Scenario: Keyboard open
+- **WHEN** the keyboard opens
+- **THEN** the card rides 12 dp above it, and the region keyed `chat-input-bar` ends at the keyboard top
+
+### Requirement: Transcript scrolls under the card
+The transcript SHALL extend underneath the composer, fading into the surface color above the card, and SHALL pad its end by the measured composer region (card plus margins) so the last message clears the card at the end of the list. When the composer changes height while the transcript is at its end, the transcript SHALL stay at its end.
+
+#### Scenario: Reading the last message
+- **WHEN** the transcript is scrolled to its end
+- **THEN** the last message ends above the card's top edge
+
+#### Scenario: Draft grows
+- **WHEN** a multi-line draft makes the card taller while the transcript is at its end
+- **THEN** the list end padding grows by the same amount and the transcript stays at its end
+
+### Requirement: Text field
+The text field SHALL span the card with about 12 dp inner padding and a 52 dp minimum height, centre a single line vertically, and grow to a bounded maximum as text wraps, then scroll internally.
 
 #### Scenario: Long draft
 - **WHEN** the draft wraps past one line
-- **THEN** the container grows up to its maximum height and then scrolls internally, keeping its corner radius
+- **THEN** the field grows up to its maximum height and the controls row stays below it
 
-### Requirement: Inline secondary actions
-Attach SHALL sit inside the container at its leading edge and dictation (mic) SHALL sit inside at its trailing edge, both as standard icon buttons using on-surface-variant color.
+### Requirement: One controls row
+Below the field, one row SHALL hold, left to right: attach, the model pill, then (right-aligned) the steer-send button when applicable, dictation, and Send/Stop. Attach, dictation and Send/Stop SHALL be 44 dp circles inside padded 48 dp touch targets, about 6 dp apart.
 
-#### Scenario: Action placement
+#### Scenario: Control placement
 - **WHEN** the composer is idle
-- **THEN** attach and mic icons appear inside the rounded field, not as separate filled circles beside it
+- **THEN** attach, the model pill, mic and Send appear on one row under the field
+
+### Requirement: Model pill
+The composer SHALL show the chat's model and, when known, its thinking effort in a tonal stadium pill (key `composer-model-pill`, semantics label "Model and effort"); tapping it SHALL open the per-chat model sheet. The pill SHALL be disabled while a turn runs or the model is changing. The chat app bar subtitle SHALL keep opening the same sheet.
+
+#### Scenario: Changing model from the composer
+- **WHEN** the user taps the model pill
+- **THEN** the per-chat model and thinking-effort sheet opens
+
+### Requirement: Compact single row on short viewports
+When the space for the composer is below the regular card's minimum (for example landscape with the keyboard up), the composer SHALL fall back to one bottom-aligned row (attach, field, dictation, Send/Stop) with tighter margins, keeping the same TextField instance so focus, selection and draft survive the switch.
+
+#### Scenario: Landscape keyboard
+- **WHEN** the keyboard leaves less height than the regular card needs
+- **THEN** the controls remain visible above the keyboard without overflow, and the field keeps focus
 
 ### Requirement: Send button sizing and state
-A single primary action SHALL sit outside the container at the trailing edge, at most 48 dp and never taller than the container. It SHALL show Send when the draft is non-empty, Stop while a turn is running, and SHALL be disabled-styled when nothing can be sent.
+Send/Stop SHALL show Send when the draft is non-empty, Stop while a turn is running, and SHALL be disabled-styled when nothing can be sent. Send is round; Stop springs to a rounded square.
 
 #### Scenario: Typing enables send
 - **WHEN** the user types the first character
-- **THEN** the trailing button becomes an enabled primary-colored Send button aligned to the bottom of the field
+- **THEN** the trailing button becomes an enabled primary-colored Send button
 
 #### Scenario: Turn in progress
 - **WHEN** the agent is streaming a response
 - **THEN** the trailing button shows Stop and stopping the turn works as before
 
 ### Requirement: Steer-send while a turn runs
-While a turn is running and the draft has text or attachments, an additional compact send button (key `composer-steer-send`) SHALL appear just left of Stop; tapping it sends the draft to the gateway mid-turn, where `busy_input_mode` decides whether it interrupts, queues, or steers. With an empty draft, only Stop SHALL appear.
+While a turn is running and the draft has text or attachments, an additional compact send button (key `composer-steer-send`) SHALL appear just left of dictation and Stop; tapping it sends the draft to the gateway mid-turn, where `busy_input_mode` decides whether it interrupts, queues, or steers. With an empty draft, only Stop SHALL appear.
 
 #### Scenario: Steering a running turn
 - **WHEN** the agent is streaming and the draft is non-empty
 - **THEN** a steer send button appears next to Stop, and tapping it submits the draft without stopping the turn
 
 ### Requirement: No turn-status bar above the composer
-While sending or streaming, work-in-progress SHALL be represented by the timeline activity rows and the animated session mark in the chat app bar (which carries the gateway's live turn-status text, ellipsized, in its semantics label); the composer SHALL NOT grow a status bar above the input row.
+While sending or streaming, work-in-progress SHALL be represented by the timeline activity rows and the animated session mark in the chat app bar (which carries the gateway's live turn-status text, ellipsized, in its semantics label); the composer SHALL NOT grow a status bar above the field.
 
 #### Scenario: Status lives in the app bar
 - **WHEN** a turn is running
 - **THEN** the composer height is unchanged and the app bar shows only the animated session mark (live status text rides its semantics label)
 
-### Requirement: Secondary controls stay compact
-Model selection and the spoken-reply toggle SHALL be presented as compact chips or an overflow above or within the composer, not as additional 48 dp circular buttons in the input row.
-
-#### Scenario: Model chip
-- **WHEN** the user taps the model chip above the field
-- **THEN** the existing per-chat model and thinking-effort picker opens
-
 ### Requirement: Composer behaviour parity
-The redesign SHALL preserve existing composer behaviour: Enter-to-send setting, multi-attachment drafts with reorder/remove/retry, voice dictation, durable per-chat drafts, and keyboard inset handling.
+The redesign SHALL preserve existing composer behaviour: Enter-to-send setting, multi-attachment drafts with reorder/remove/retry, voice dictation, durable per-chat drafts, and keyboard inset handling (including the stuck-inset guard).
 
 #### Scenario: Attachments still work
 - **WHEN** the user attaches three images
-- **THEN** the attachment tray appears above the field with reorder, remove and retry, and sending uploads them in order as before
+- **THEN** the attachment tray appears inside the card above the field with reorder, remove and retry, and sending uploads them in order as before
 
-### Requirement: Secondary controls outside the input row
-The model choice SHALL be reachable from the chat app bar subtitle and spoken replies from the chat overflow menu; the composer SHALL contain only attach, the text field with dictation, and Send/Stop — plus the steer-send button while a turn runs with a non-empty draft.
+### Requirement: Spoken replies outside the composer
+Spoken replies SHALL stay in the chat overflow menu, not in the composer.
 
-#### Scenario: Changing model
-- **WHEN** the user taps the model subtitle under the chat title
-- **THEN** the existing per-chat model picker opens
-
-### Requirement: Attach outside the field
-Attach SHALL be a 48dp tonal circular button at the leading edge outside the rounded field.
-
-#### Scenario: Idle composer
-- **WHEN** a chat opens
-- **THEN** the row shows the attach circle, the rounded field with the dictation icon inside, and the Send button
-
+#### Scenario: Toggling spoken replies
+- **WHEN** the user opens the chat overflow menu
+- **THEN** the spoken replies toggle is there and the composer has no spoken-replies control

@@ -454,6 +454,18 @@ void main() {
         variant: variant,
         settle: false,
       );
+      // The taller floating composer leaves less list: bring the trigger at
+      // the end of the turn into the built range first.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('open')),
+        200,
+        scrollable: find
+            .ancestor(
+              of: find.byType(ThreadsStartedCard),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.tap(find.byKey(const Key('open')), warnIfMissed: false);
       await _frames(tester);
       await _frames(tester);

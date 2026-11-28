@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/voice_composer_controller.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 class VoiceComposerIndicator extends StatelessWidget {
   static const indicatorKey = Key('voice-listening-indicator');
   static const stopKey = Key('voice-stop');
@@ -114,24 +115,48 @@ class VoiceComposerStartButton extends StatelessWidget {
   const VoiceComposerStartButton({
     required this.enabled,
     required this.onPressed,
+    this.size = 48,
+    this.tonal = false,
     super.key,
   });
 
+  /// Visual size; a smaller button keeps a padded 48dp touch target.
+  final double size;
+
+  /// A tonal circle (the floating composer's control row) instead of a
+  /// bare icon button.
+  final bool tonal;
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label: context.l10n.start_voice_input,
       button: true,
       enabled: enabled,
       excludeSemantics: true,
-      // A standard icon button: it sits inside the composer field.
-      child: IconButton(
-        icon: const Icon(Icons.mic_none),
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        onPressed: enabled ? onPressed : null,
-        tooltip: context.l10n.speak_to_hermes,
-        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-      ),
+      child: tonal
+          ? IconButton.filledTonal(
+              icon: const Icon(Icons.mic_none),
+              onPressed: enabled ? onPressed : null,
+              tooltip: context.l10n.speak_to_hermes,
+              style: IconButton.styleFrom(
+                backgroundColor: scheme.surfaceContainerHigh,
+                foregroundColor: scheme.onSurface,
+                fixedSize: Size.square(size),
+                minimumSize: Size.square(size),
+                maximumSize: Size.square(size),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+            )
+          : IconButton(
+              icon: const Icon(Icons.mic_none),
+              color: scheme.onSurfaceVariant,
+              onPressed: enabled ? onPressed : null,
+              tooltip: context.l10n.speak_to_hermes,
+              constraints: BoxConstraints.tightFor(width: size, height: size),
+            ),
     );
   }
 }

@@ -154,6 +154,9 @@ void main() {
     expect(stop, findsOneWidget, reason: 'the session is mid-turn');
 
     await tester.ensureVisible(find.text('Not now'));
+    // The floating composer re-pads the transcript end after it measures;
+    // render that frame before tapping so the button is where it is drawn.
+    await tester.pump();
     await tester.tap(find.text('Not now'));
     await settle(() => gateway.requestsFor(SurfaceRpc.action).isNotEmpty);
     expect(gateway.requestsFor(SurfaceRpc.action), hasLength(1));

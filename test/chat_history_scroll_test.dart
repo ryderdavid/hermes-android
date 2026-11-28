@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/utils/chat_history_scroll.dart';
@@ -150,13 +151,26 @@ void main() {
           ]) {
             expect(find.bySemanticsLabel(label), findsOneWidget);
           }
+          // 44dp tonal controls in the floating composer, each inside a
+          // padded 48dp touch target.
           for (final tooltip in const [
             'Attach image or file',
             'Speak to Hermes',
             'Send',
           ]) {
-            expect(tester.getSize(find.byTooltip(tooltip)), const Size(48, 48));
+            expect(tester.getSize(find.byTooltip(tooltip)), const Size(44, 44));
           }
+          final semantics = tester.ensureSemantics();
+          for (final label in const [
+            'Add attachment',
+            'Start voice input',
+            'Send message',
+          ]) {
+            final rect = tester.getSemantics(find.bySemanticsLabel(label)).rect;
+            expect(rect.width, greaterThanOrEqualTo(48), reason: label);
+            expect(rect.height, greaterThanOrEqualTo(48), reason: label);
+          }
+          semantics.dispose();
           final messageField = tester.widget<TextField>(
             find.descendant(
               of: find.bySemanticsLabel('Message'),
@@ -786,6 +800,75 @@ void main() {
           lessThanOrEqualTo(tester.getRect(inputBar).top),
         );
         expect(tester.getRect(button).bottom, lessThanOrEqualTo(500));
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      'transcript scrolls under the floating composer; the end clears it',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(412, 892);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'floating-composer',
+          sessionId: 'floating-composer',
+        );
+        final controller = _chatListController(tester);
+        expect(controller.position.pixels, controller.position.maxScrollExtent);
+
+        final overlay = tester.getRect(
+          find.byKey(const Key('chat-composer-overlay')),
+        );
+        final card = tester.getRect(find.byKey(ChatComposer.cardKey));
+        final list = tester.getRect(find.byType(ListView).first);
+
+        // A detached card: 12dp side gutters, 12dp above the bottom edge.
+        expect(card.left, ChatComposer.sideMargin);
+        expect(412 - card.right, ChatComposer.sideMargin);
+        expect(892 - card.bottom, ChatComposer.bottomMargin);
+
+        // The transcript runs underneath the card...
+        expect(list.bottom, greaterThan(card.top));
+        // ...and pads its end by the whole composer region.
+        final padding =
+            tester.widget<ListView>(find.byType(ListView).first).padding!
+                as EdgeInsets;
+        expect(padding.bottom, greaterThanOrEqualTo(overlay.height));
+
+        // At the end, the last message sits above the card.
+        final last = find.ancestor(
+          of: find.textContaining('message 23', findRichText: true),
+          matching: find.byType(MessageBubble),
+        );
+        expect(last, findsWidgets);
+        expect(tester.getRect(last.first).bottom, lessThanOrEqualTo(card.top));
+
+        // A taller draft grows the card; the list padding follows and the
+        // transcript stays at its end.
+        await tester.enterText(
+          find.byType(TextField),
+          List.generate(4, (i) => 'draft line $i').join('\n'),
+        );
+        await tester.pumpAndSettle();
+        final grownOverlay = tester.getRect(
+          find.byKey(const Key('chat-composer-overlay')),
+        );
+        expect(grownOverlay.height, greaterThan(overlay.height));
+        final grownPadding =
+            tester.widget<ListView>(find.byType(ListView).first).padding!
+                as EdgeInsets;
+        expect(grownPadding.bottom, greaterThanOrEqualTo(grownOverlay.height));
+        expect(controller.position.pixels, controller.position.maxScrollExtent);
+        expect(
+          tester.getRect(last.first).bottom,
+          lessThanOrEqualTo(
+            tester.getRect(find.byKey(ChatComposer.cardKey)).top,
+          ),
+        );
         expect(tester.takeException(), isNull);
       },
     );

@@ -1281,5 +1281,12 @@
   "folder_picker_empty_title": "No folders here",
   "folder_picker_empty_message": "This folder has no subfolders. You can still use it.",
   "folder_picker_error_title": "Could not load folders",
-  "project_created_folder_not_attached": "Project created, but the folder could not be attached: {error}"
+  "project_created_folder_not_attached": "Project created, but the folder could not be attached: {error}",
+  "model_and_effort": "Model and effort",
+  "search_models_count": "Search {count} models",
+  "model_default_badge": "Default",
+  "no_models_match_query": "No models match “{query}”",
+  "no_models_match_filters": "No models match these filters",
+  "clear_filters": "Clear filters",
+  "recent_and_default": "Recent & default"
 }

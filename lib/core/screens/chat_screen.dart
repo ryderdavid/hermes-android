@@ -62,6 +62,9 @@ import '../widgets/activity_row.dart';
 import '../widgets/chat_context_header.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
+import '../widgets/chat_model_sheet.dart';
+import '../widgets/measure_size.dart';
+import '../utils/model_picker_filter.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/canvas/canvas_binding.dart';
 import '../surfaces/canvas/canvas_chrome.dart';
@@ -120,20 +123,6 @@ bool shouldEstablishLegacyDesktopSession(
   Session session, {
   required bool legacyTransportFallback,
 }) => !session.isLocalDraft || legacyTransportFallback;
-
-class _ModelChoice {
-  final String provider;
-  final String model;
-
-  const _ModelChoice({required this.provider, required this.model});
-}
-
-class _ModelSelection {
-  final _ModelChoice choice;
-  final String reasoningEffort;
-
-  const _ModelSelection({required this.choice, required this.reasoningEffort});
-}
 
 const _reasoningEffortOptions = <String>[
   'none',
@@ -549,6 +538,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// card is laid out. Scrolling away by hand clears it; content that grows
   /// below the viewport does not.
   bool _stickToEnd = true;
+
+  /// Height of the floating composer region (card plus its margins and any
+  /// canvas selection chip), measured after layout. The transcript pads its
+  /// end by this much. Starts at a one-line estimate so the first frame is
+  /// close.
+  double _composerOverlayHeight = 132;
+
+  /// How far above the composer region the transcript fades into the
+  /// surface.
+  static const double _composerFadeExtent = 24;
   double? _lastViewportDimension;
 
   /// The identity of each drawn transcript item, by list index, for
@@ -1686,6 +1685,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         position.maxScrollExtent - position.pixels <=
         _endAffordanceController.endTolerance;
     _syncEndAffordance(position);
+  }
+
+  /// The floating composer changed height (a longer draft, attachments, the
+  /// voice indicator, the keyboard toggling the safe-area inset). The list
+  /// end padding follows it; a transcript at its end stays at its end.
+  void _onComposerOverlaySize(Size size) {
+    if (!mounted) return;
+    if ((size.height - _composerOverlayHeight).abs() < 0.5) return;
+    final followEnd = _stickToEnd;
+    setState(() => _composerOverlayHeight = size.height);
+    if (followEnd) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients) _startEndAlignment();
+      });
+    }
   }
 
   /// The viewport or its content changed size. A viewport that got shorter
@@ -3124,122 +3138,38 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               : desktopGateway != null
               ? modelInfo['provider']?.toString().trim()
               : null);
-      var selectedChoice = _initialModelChoice(
+      final selectedChoice = _initialModelChoice(
         choices,
         selectedModel: selectedModel,
         provider: providerHint,
       );
       final providerChoiceRequired = selectedChoice == null;
-      var selectedEffort = currentEffort;
-      final selection = await showModalBottomSheet<_ModelSelection>(
+      final defaultModel = modelInfo['model']?.toString().trim() ?? '';
+      final defaultProvider = modelInfo['provider']?.toString().trim() ?? '';
+      ModelChoice? defaultChoice;
+      if (defaultModel.isNotEmpty) {
+        for (final choice in choices) {
+          if (choice.model != defaultModel) continue;
+          if (defaultProvider.isEmpty || choice.provider == defaultProvider) {
+            defaultChoice = choice;
+            break;
+          }
+        }
+      }
+      final selection = await showModalBottomSheet<ChatModelSelection>(
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
-        builder: (sheetContext) => StatefulBuilder(
-          builder: (context, setSheetState) => SafeArea(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 640),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.tune),
-                    title: Text(context.l10n.model_and_thinking_for_this_chat),
-                    subtitle: Text(
-                      'Profile default: ${modelInfo['model'] ?? 'unknown'}'
-                      '${modelInfo['provider'] == null ? '' : ' • ${modelInfo['provider']}'}',
-                    ),
-                  ),
-                  if (providerChoiceRequired)
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Text(
-                        'This model is available from multiple providers. Choose a provider to continue.',
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: context.l10n.thinking_effort,
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: selectedEffort,
-                          items: _reasoningEffortOptions
-                              .map(
-                                (effort) => DropdownMenuItem(
-                                  value: effort,
-                                  child: Text(
-                                    _reasoningEffortLabel(context, effort),
-                                  ),
-                                ),
-                              )
-                              .toList(growable: false),
-                          onChanged: (value) {
-                            if (value == null) return;
-                            setSheetState(() => selectedEffort = value);
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: choices.length,
-                      itemBuilder: (context, index) {
-                        final choice = choices[index];
-                        final selected =
-                            choice.model == selectedChoice?.model &&
-                            choice.provider == selectedChoice?.provider;
-                        return ListTile(
-                          leading: Icon(
-                            selected
-                                ? Icons.check_circle
-                                : Icons.smart_toy_outlined,
-                            color: selected
-                                ? Theme.of(context).colorScheme.primary
-                                : null,
-                          ),
-                          title: Text(choice.model),
-                          subtitle: Text(choice.provider),
-                          onTap: () =>
-                              setSheetState(() => selectedChoice = choice),
-                        );
-                      },
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(sheetContext),
-                          child: Text(context.l10n.cancel),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          onPressed: selectedChoice == null
-                              ? null
-                              : () => Navigator.pop(
-                                  sheetContext,
-                                  _ModelSelection(
-                                    choice: selectedChoice!,
-                                    reasoningEffort: selectedEffort,
-                                  ),
-                                ),
-                          child: Text(context.l10n.apply_to_this_chat),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        builder: (sheetContext) => ChatModelSheet(
+          choices: choices,
+          initialChoice: selectedChoice,
+          initialEffort: currentEffort,
+          effortOptions: _reasoningEffortOptions,
+          defaultChoice: defaultChoice,
+          providerChoiceRequired: providerChoiceRequired,
+          profileDefaultText:
+              'Profile default: ${modelInfo['model'] ?? 'unknown'}'
+              '${modelInfo['provider'] == null ? '' : ' • ${modelInfo['provider']}'}',
         ),
       );
       if (selection != null && mounted && !_pendingReattachResync) {
@@ -3259,16 +3189,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  List<_ModelChoice> _parseModelChoices(Map<String, dynamic> options) {
+  List<ModelChoice> _parseModelChoices(Map<String, dynamic> options) {
     final providers = options['providers'];
     if (providers is! List) return const [];
-    final choices = <_ModelChoice>[];
+    final choices = <ModelChoice>[];
     for (final rawProvider in providers) {
       if (rawProvider is! Map) continue;
       final provider =
           (rawProvider['slug'] ?? rawProvider['id'])?.toString().trim() ?? '';
       final models = rawProvider['models'];
       if (provider.isEmpty || models is! List) continue;
+      final providerLabel = rawProvider['name']?.toString().trim();
       for (final rawModel in models) {
         final model = rawModel is String
             ? rawModel.trim()
@@ -3278,16 +3209,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       .trim() ??
                   ''
             : '';
+        final displayName = rawModel is Map
+            ? (rawModel['display_name'] ?? rawModel['label'])?.toString().trim()
+            : null;
         if (model.isNotEmpty) {
-          choices.add(_ModelChoice(provider: provider, model: model));
+          choices.add(
+            ModelChoice(
+              provider: provider,
+              model: model,
+              displayName: displayName == model ? null : displayName,
+              providerLabel: providerLabel == provider ? null : providerLabel,
+            ),
+          );
         }
       }
     }
     return choices;
   }
 
-  _ModelChoice? _initialModelChoice(
-    List<_ModelChoice> choices, {
+  ModelChoice? _initialModelChoice(
+    List<ModelChoice> choices, {
     required String selectedModel,
     String? provider,
   }) {
@@ -3311,7 +3252,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return choices.isEmpty ? null : choices.first;
   }
 
-  Future<void> _setSessionModel(_ModelSelection selection) async {
+  Future<void> _setSessionModel(ChatModelSelection selection) async {
     final desktopGateway = _desktopGateway;
     if (_changingModel || _pendingReattachResync) return;
     final choice = selection.choice;
@@ -5840,28 +5781,57 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, viewport) => Column(
+                  // The composer floats over the transcript (design:
+                  // floating composer): the list scrolls under the card
+                  // behind a surface fade, and pads its end by the measured
+                  // composer height so the last message clears the card.
+                  builder: (context, viewport) => Stack(
                     children: [
-                      Expanded(
-                        child: Stack(
-                          children: [
-                            Positioned.fill(child: _buildBody()),
-                            if (_endAffordanceController.isVisible)
-                              Positioned(
-                                right: 12,
-                                bottom: 12,
-                                child: ChatEndAffordance(
-                                  newMessageCount:
-                                      _endAffordanceController.newMessageCount,
-                                  onPressed: _goToEnd,
-                                ),
-                              ),
-                          ],
+                      Positioned.fill(child: _buildBody()),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: _composerOverlayHeight + _composerFadeExtent,
+                        child: IgnorePointer(
+                          child: _ComposerFade(
+                            color: Theme.of(context).colorScheme.surface,
+                            rampFraction:
+                                _composerFadeExtent /
+                                (_composerOverlayHeight + _composerFadeExtent),
+                          ),
                         ),
                       ),
-                      // canvas: what is selected in the open canvas.
-                      CanvasSelectionChip(binding: _surfaces.canvas),
-                      _buildInputBar(availableHeight: viewport.maxHeight),
+                      if (_endAffordanceController.isVisible)
+                        Positioned(
+                          right: 12,
+                          bottom: _composerOverlayHeight + 4,
+                          child: ChatEndAffordance(
+                            newMessageCount:
+                                _endAffordanceController.newMessageCount,
+                            onPressed: _goToEnd,
+                          ),
+                        ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: MeasureSize(
+                          onChange: _onComposerOverlaySize,
+                          child: Column(
+                            key: const Key('chat-composer-overlay'),
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // canvas: what is selected in the open canvas.
+                              CanvasSelectionChip(binding: _surfaces.canvas),
+                              _buildInputBar(
+                                availableHeight: viewport.maxHeight,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -5898,6 +5868,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildInputBar({required double availableHeight}) {
+    final modelBlocked =
+        _sending ||
+        _streaming ||
+        _pendingReattachResync ||
+        _loadingModelOptions ||
+        _changingModel;
     final controlsBlocked =
         _transcriptLoadBlocksComposer ||
         _streaming ||
@@ -5925,6 +5901,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       streaming: _streaming || _attachedTurnRunning,
       onSend: sendBlocked ? null : _sendMessage,
       onStop: _stopResponse,
+      modelLabel: _sessionModel ?? widget.session.model,
+      effortLabel: _sessionReasoningEffort == null
+          ? null
+          : reasoningEffortShortLabel(context, _sessionReasoningEffort!),
+      onModelTap: modelBlocked ? null : _showModelSelector,
     );
   }
 
@@ -5986,7 +5967,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         onNotification: _handleScrollNotification,
         child: ListView.builder(
           controller: _scrollController,
-          padding: EdgeInsets.only(bottom: _chatDensity.listEndPadding),
+          padding: EdgeInsets.only(
+            bottom: _composerOverlayHeight + _chatDensity.listEndPadding,
+          ),
           itemCount: displayMessages.length + (_historyWindow.hasOlder ? 1 : 0),
           itemBuilder: (context, index) {
             if (_historyWindow.hasOlder && index == 0) {
@@ -6657,6 +6640,30 @@ class MessageBubble extends StatelessWidget {
               label: isUser ? 'You' : 'Hermes',
               child: bubble,
             ),
+    );
+  }
+}
+
+/// The surface-colored fade the transcript scrolls into behind the floating
+/// composer: transparent at the top, solid surface from [rampFraction] down
+/// (the card's gutters and bottom margin).
+class _ComposerFade extends StatelessWidget {
+  const _ComposerFade({required this.color, required this.rampFraction});
+
+  final Color color;
+  final double rampFraction;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0), color],
+          stops: [0, rampFraction.clamp(0.0, 1.0)],
+        ),
+      ),
     );
   }
 }

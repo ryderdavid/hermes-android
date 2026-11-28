@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/composer_harness.dart';
@@ -24,6 +25,7 @@ Future<ComposerScaffoldState> _pump(
 }
 
 Finder get _field => find.byKey(const Key('chat-composer-field'));
+Finder get _card => find.byKey(ChatComposer.cardKey);
 Finder get _send => find.byTooltip('Send');
 
 IconButton _sendButton(WidgetTester tester) =>
@@ -43,39 +45,118 @@ Color? _sendBackground(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('attach sits outside the field; the field owns the mic', (
+  testWidgets('the composer is a floating card detached from the edges', (
     tester,
   ) async {
     await _pump(tester, ComposerHost());
-    final field = tester.getRect(_field);
+    final screen = tester.getRect(find.byType(Scaffold));
+    final bar = tester.getRect(find.byKey(const Key('chat-input-bar')));
+    final card = tester.getRect(_card);
     final decoration =
-        tester.widget<Container>(_field).decoration! as BoxDecoration;
-    final scheme = Theme.of(tester.element(_field)).colorScheme;
+        tester.widget<DecoratedBox>(_card).decoration as BoxDecoration;
+    final scheme = Theme.of(tester.element(_card)).colorScheme;
 
-    expect(field.height, 48);
-    expect(decoration.color, scheme.surfaceContainerHigh);
-    expect(decoration.border, isNull);
-    expect(decoration.borderRadius, BorderRadius.circular(24));
+    // 12dp from both side edges and 12dp above the bottom inset.
+    expect(card.left - screen.left, ChatComposer.sideMargin);
+    expect(screen.right - card.right, ChatComposer.sideMargin);
+    expect(bar.bottom - card.bottom, ChatComposer.bottomMargin);
+    expect(ChatComposer.sideMargin, 12);
+    expect(ChatComposer.bottomMargin, 12);
 
-    final mic = tester.getRect(find.byTooltip('Speak to Hermes'));
-    expect(field.contains(mic.center), isTrue);
+    // 28dp corners, surfaceContainerLow, a soft shadow.
+    expect(decoration.borderRadius, BorderRadius.circular(28));
+    expect(decoration.color, scheme.surfaceContainerLow);
+    expect(decoration.boxShadow, isNotEmpty);
+  });
+
+  testWidgets('field spans the card; controls share one row below it', (
+    tester,
+  ) async {
+    await _pump(tester, ComposerHost());
+    final card = tester.getRect(_card);
+    final field = tester.getRect(_field);
+
+    expect(field.height, greaterThanOrEqualTo(ChatComposer.fieldMinHeight));
+    expect(ChatComposer.fieldMinHeight, 52);
+    expect(field.left, greaterThanOrEqualTo(card.left));
+    expect(field.right, lessThanOrEqualTo(card.right));
+    // ~12dp inner padding before the text.
+    final text = tester.getRect(find.byType(EditableText));
+    expect(text.left - card.left, inInclusiveRange(12, 24));
 
     final attach = tester.getRect(find.byTooltip('Attach image or file'));
-    expect(field.contains(attach.center), isFalse);
-    expect(attach.right, lessThan(field.left));
-    expect(attach.size, const Size(48, 48));
-    expect(attach.bottom, field.bottom);
-
+    final mic = tester.getRect(find.byTooltip('Speak to Hermes'));
     final send = tester.getRect(_send);
-    expect(field.contains(send.center), isFalse);
-    expect(send.left, greaterThan(field.right));
-    expect(send.height, lessThanOrEqualTo(48));
-    expect(send.height, lessThanOrEqualTo(field.height));
-    expect(send.bottom, field.bottom);
+    for (final control in [attach, mic, send]) {
+      // 44dp visual controls, all below the field, on one row.
+      expect(control.size, const Size.square(ChatComposer.controlSize));
+      expect(control.top, greaterThanOrEqualTo(field.bottom));
+      expect(control.center.dy, moreOrLessEquals(send.center.dy));
+      expect(card.contains(control.center), isTrue);
+    }
+    expect(attach.left, lessThan(mic.left));
+    expect(mic.right, lessThan(send.left));
+    // Two 48dp targets 2dp apart: a 6dp visual gap.
+    expect(send.left - mic.right, moreOrLessEquals(6));
+  });
+
+  testWidgets('controls keep 48dp touch targets', (tester) async {
+    await _pump(tester, ComposerHost(text: 'hi'));
+    final semantics = tester.ensureSemantics();
+    for (final label in const [
+      'Add attachment',
+      'Start voice input',
+      'Send message',
+    ]) {
+      final node = tester.getSemantics(find.bySemanticsLabel(label));
+      expect(node.rect.width, greaterThanOrEqualTo(48), reason: label);
+      expect(node.rect.height, greaterThanOrEqualTo(48), reason: label);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('the model pill shows model and effort and opens the sheet', (
+    tester,
+  ) async {
+    final host = ComposerHost()
+      ..modelLabel = 'fable-5.2'
+      ..effortLabel = 'Medium';
+    final state = await _pump(tester, host);
+    final pill = find.byKey(ChatComposer.modelPillKey);
+
+    expect(pill, findsOneWidget);
+    expect(
+      find
+          .descendant(of: pill, matching: find.byType(RichText))
+          .evaluate()
+          .any(
+            (e) =>
+                (e.widget as RichText).text.toPlainText() ==
+                'fable-5.2 · Medium',
+          ),
+      isTrue,
+    );
+    final attach = tester.getRect(find.byTooltip('Attach image or file'));
+    final mic = tester.getRect(find.byTooltip('Speak to Hermes'));
+    final pillRect = tester.getRect(pill);
+    expect(pillRect.left, greaterThan(attach.right));
+    // Sits right after attach (6dp visual gap), not centred in the row.
+    expect(pillRect.left - attach.right, moreOrLessEquals(6));
+    expect(pillRect.right, lessThan(mic.left));
+    expect(pillRect.center.dy, moreOrLessEquals(mic.center.dy));
+
+    await tester.tap(pill);
+    expect(host.modelTaps, 1);
+
+    // A running turn disables the pill.
+    state.update(() => host.streaming = true);
+    await tester.pump();
+    await tester.tap(pill, warnIfMissed: false);
+    expect(host.modelTaps, 1);
   });
 
   testWidgets(
-    'the field grows with a long draft and send stays at the bottom',
+    'the field grows with a long draft and the controls stay below it',
     (tester) async {
       final host = ComposerHost(
         text: List.generate(4, (i) => 'Line ${i + 1}').join('\n'),
@@ -83,11 +164,51 @@ void main() {
       await _pump(tester, host);
 
       final field = tester.getRect(_field);
-      expect(field.height, greaterThan(48));
-      expect(tester.getRect(_send).bottom, field.bottom);
-      expect(tester.getRect(_send).height, 48);
+      expect(field.height, greaterThan(ChatComposer.fieldMinHeight));
+      expect(tester.getRect(_send).top, greaterThanOrEqualTo(field.bottom));
+      expect(tester.getRect(_send).height, ChatComposer.controlSize);
     },
   );
+
+  testWidgets('a short viewport folds to one row without losing the field', (
+    tester,
+  ) async {
+    final host = ComposerHost(text: 'keep me');
+    final state = await _pump(tester, host);
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
+    final editable = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(
+      tester.getRect(_send).top,
+      greaterThanOrEqualTo(tester.getRect(_field).bottom),
+    );
+
+    // Landscape with the keyboard up: below the regular card's minimum.
+    state.update(() => host.availableHeight = 90);
+    await tester.pumpAndSettle();
+    final field = tester.getRect(_field);
+    final attach = tester.getRect(find.byTooltip('Attach image or file'));
+    final send = tester.getRect(_send);
+    expect(attach.right, lessThanOrEqualTo(field.left));
+    expect(send.left, greaterThanOrEqualTo(field.right));
+    expect(send.bottom, moreOrLessEquals(field.bottom, epsilon: 2));
+    expect(tester.takeException(), isNull);
+    // Same editable, still focused, draft intact.
+    expect(
+      tester.state<EditableTextState>(find.byType(EditableText)),
+      same(editable),
+    );
+    expect(editable.widget.focusNode.hasFocus, isTrue);
+    expect(host.textController.text, 'keep me');
+
+    state.update(() => host.availableHeight = 600);
+    await tester.pumpAndSettle();
+    expect(
+      tester.state<EditableTextState>(find.byType(EditableText)),
+      same(editable),
+    );
+    expect(editable.widget.focusNode.hasFocus, isTrue);
+  });
 
   testWidgets('send goes empty → typing → streaming → stopped', (tester) async {
     final host = ComposerHost();
@@ -130,13 +251,15 @@ void main() {
     expect(find.bySemanticsLabel('Attachment drafts'), findsOneWidget);
   });
 
-  testWidgets('the composer holds only attach, the field and send', (
+  testWidgets('without a model the composer holds attach, field, mic, send', (
     tester,
   ) async {
     await _pump(tester, ComposerHost());
 
-    // Model and spoken replies moved to the chat app bar and overflow menu.
+    // Spoken replies live in the overflow menu; the app-bar model chip is
+    // not part of the composer, and no pill shows without a model.
     expect(find.byKey(const Key('chat-model-chip')), findsNothing);
+    expect(find.byKey(ChatComposer.modelPillKey), findsNothing);
     expect(find.byKey(const Key('chat-spoken-replies-chip')), findsNothing);
     expect(find.byType(IconButton), findsNWidgets(3));
   });
@@ -156,7 +279,7 @@ void main() {
       return (shape.borderRadius as BorderRadius).topLeft.x;
     }
 
-    expect(radius(Icons.send), 24);
+    expect(radius(Icons.send), ChatComposer.controlSize / 2);
     state.update(() => host.streaming = true);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

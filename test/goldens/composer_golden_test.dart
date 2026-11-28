@@ -26,7 +26,12 @@ void main() {
       testWidgets('composer ${entry.key} ${variant.name}', (tester) async {
         await pumpGolden(
           tester,
-          ComposerScaffold(host: entry.value()),
+          // ChatScreen always passes the chat's model and effort.
+          ComposerScaffold(
+            host: entry.value()
+              ..modelLabel = 'fable-5.2'
+              ..effortLabel = 'Medium',
+          ),
           variant: variant,
           size: const Size(412, 420),
           settle: entry.key != 'streaming',

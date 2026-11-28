@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/utils/model_picker_filter.dart';
+import 'package:hermes_android/core/widgets/chat_model_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -290,6 +292,10 @@ void main() {
   testWidgets('duplicate model ids require an explicit provider choice', (
     tester,
   ) async {
+    // A phone-sized window: the sheet lists both provider groups on screen.
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     Map<String, dynamic>? lockBody;
     final apiClient = ApiClient(
       baseUrl: 'http://api.fixture:8642',
@@ -363,7 +369,15 @@ void main() {
     final applyFinder = find.widgetWithText(FilledButton, 'Apply to this chat');
     expect(tester.widget<FilledButton>(applyFinder).onPressed, isNull);
 
-    await tester.tap(find.text('beta'));
+    // Rows sit under provider headers and the provider chips also read
+    // 'beta', so pick the row by key.
+    await tester.tap(
+      find.byKey(
+        ChatModelSheet.rowKey(
+          const ModelChoice(provider: 'beta', model: 'shared-model'),
+        ),
+      ),
+    );
     await tester.pump();
     expect(tester.widget<FilledButton>(applyFinder).onPressed, isNotNull);
     await tester.tap(applyFinder);

@@ -23,9 +23,17 @@ class ComposerHost {
   bool streaming = false;
   int sends = 0;
   int stops = 0;
+  int modelTaps = 0;
 
-  ChatComposer build({double availableHeight = 600}) => ChatComposer(
-    availableHeight: availableHeight,
+  /// What ChatScreen would pass as the transcript + composer height.
+  double availableHeight = 600;
+
+  /// Model pill text; null hides the pill (as in most fixtures).
+  String? modelLabel;
+  String? effortLabel;
+
+  ChatComposer build({double? availableHeight}) => ChatComposer(
+    availableHeight: availableHeight ?? this.availableHeight,
     textController: textController,
     textEnabled: true,
     attachments: attachments,
@@ -39,6 +47,9 @@ class ComposerHost {
     streaming: streaming,
     onSend: () => sends++,
     onStop: () => stops++,
+    modelLabel: modelLabel,
+    effortLabel: effortLabel,
+    onModelTap: streaming ? null : () => modelTaps++,
   );
 
   /// An image draft that has finished uploading.

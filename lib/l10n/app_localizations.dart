@@ -6141,6 +6141,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Project created, but the folder could not be attached: {error}'**
   String project_created_folder_not_attached(Object error);
+
+  /// No description provided for @model_and_effort.
+  ///
+  /// In en, this message translates to:
+  /// **'Model and effort'**
+  String get model_and_effort;
+
+  /// No description provided for @search_models_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {count} models'**
+  String search_models_count(Object count);
+
+  /// No description provided for @model_default_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get model_default_badge;
+
+  /// No description provided for @no_models_match_query.
+  ///
+  /// In en, this message translates to:
+  /// **'No models match “{query}”'**
+  String no_models_match_query(Object query);
+
+  /// No description provided for @no_models_match_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'No models match these filters'**
+  String get no_models_match_filters;
+
+  /// No description provided for @clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clear_filters;
+
+  /// No description provided for @recent_and_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent & default'**
+  String get recent_and_default;
 }
 
 class _AppLocalizationsDelegate

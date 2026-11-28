@@ -3572,6 +3572,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String project_created_folder_not_attached(Object error) {
     return '项目已创建,但无法关联文件夹:$error';
   }
+
+  @override
+  String get model_and_effort => 'Model and effort';
+
+  @override
+  String search_models_count(Object count) {
+    return 'Search $count models';
+  }
+
+  @override
+  String get model_default_badge => 'Default';
+
+  @override
+  String no_models_match_query(Object query) {
+    return 'No models match “$query”';
+  }
+
+  @override
+  String get no_models_match_filters => 'No models match these filters';
+
+  @override
+  String get clear_filters => 'Clear filters';
+
+  @override
+  String get recent_and_default => 'Recent & default';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).

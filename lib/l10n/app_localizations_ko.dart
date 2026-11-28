@@ -3606,4 +3606,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String project_created_folder_not_attached(Object error) {
     return '프로젝트는 만들어졌지만 폴더를 연결하지 못했습니다: $error';
   }
+
+  @override
+  String get model_and_effort => 'Model and effort';
+
+  @override
+  String search_models_count(Object count) {
+    return 'Search $count models';
+  }
+
+  @override
+  String get model_default_badge => 'Default';
+
+  @override
+  String no_models_match_query(Object query) {
+    return 'No models match “$query”';
+  }
+
+  @override
+  String get no_models_match_filters => 'No models match these filters';
+
+  @override
+  String get clear_filters => 'Clear filters';
+
+  @override
+  String get recent_and_default => 'Recent & default';
 }
