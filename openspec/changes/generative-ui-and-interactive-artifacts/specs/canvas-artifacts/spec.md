@@ -169,6 +169,22 @@ released when the workspace closes.
 - **WHEN** content in the view tries to navigate elsewhere
 - **THEN** the navigation is blocked
 
+### Requirement: Canvas documents do not depend on one engine
+A canvas document SHALL be stored in an engine-neutral form. Changing the
+canvas engine SHALL NOT lose elements, ids, labels, connections or live
+references. An element the current engine cannot draw SHALL be kept and
+shown as a placeholder.
+
+#### Scenario: Different engine
+- **WHEN** a canvas saved under one engine is opened under another
+- **THEN** every element, connection and live card is present with the
+  same ids
+
+#### Scenario: Unsupported element
+- **WHEN** a canvas contains an element kind the engine cannot draw
+- **THEN** a placeholder is shown in its place and the element is still
+  in the document after the next save
+
 ### Requirement: Canvas engine licensing is respected
 The app SHALL ship only canvas engines whose licence terms are met for
 the build being produced. An engine that needs a key SHALL stay disabled

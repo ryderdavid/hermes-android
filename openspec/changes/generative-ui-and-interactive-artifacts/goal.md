@@ -4,7 +4,7 @@ Updated 2026-11-28 with the owner's decisions. Ready to run once the owner
 says start.
 
 This is the working goal for an autonomous build loop. It builds native
-cards and the tldraw canvas in one run, so the owner can examine the whole
+cards and the canvas in one run, so the owner can examine the whole
 feature at once. MCP Apps is a separate change (`mcp-apps-host`) and is
 not part of this goal.
 
@@ -17,10 +17,11 @@ scope stated exactly.
 
 ## Decisions
 
-- **Canvas engine: tldraw** (owner, 2026-11-28). Build and evaluate in
-  debug builds, in tldraw's development mode or with tldraw's own free
-  trial key. No Hobby key is needed for that. Do not work around the key
-  check in any build. A key is never committed. See design.md D14.
+- **Canvas engine: React Flow** (`@xyflow/react`, MIT), behind the engine
+  adapter (owner, 2026-11-28). Keep its attribution link. tldraw is **not**
+  built or bundled under this goal. The adapter interface and the stored
+  document must not assume React Flow, so a tldraw adapter can be added
+  later if the owner obtains a Hobby licence. See design.md D14.
 - **Scope: everything except MCP Apps, in one run** (owner, 2026-11-28).
 - **Flutter: stay on 3.44.0** (recommended default; the owner has not
   ruled). Pin `a2ui_flutter` 0.4.0 and the matching `a2ui_core` 0.8.x
@@ -36,7 +37,8 @@ or start a coordinator thread. A form can hold the turn until answered.
 The card is still there, in the same state, after the chat is closed and
 reopened.
 
-The agent can also answer with a tldraw canvas: a shared workspace of
+The agent can also answer with a canvas: a shared workspace of live
+cards,
 nodes, edges, notes and images that opens full screen on the folded phone
 and beside the conversation when unfolded. The owner edits it by touch,
 the agent edits it with structured operations, and it is the same
@@ -94,7 +96,9 @@ Read all three specs in full before starting.
       envelopes, update order, fallback, action refusal, persistence.
 5. **Milestone C, in this order:**
    1. Bridge spike (design.md D15): choose between custom Kotlin on the
-      native WebView and `flutter_inappwebview`. It passes only if a
+      native WebView and `flutter_inappwebview`. Load a React Flow page in
+      it on the Fold and confirm drag, connect, pinch zoom and pan work by
+      touch. It passes only if a
       hostile test page cannot reach files, other documents, the network
       or an untyped channel. Write the result into design.md. If neither
       option passes, stop and ask.
@@ -105,13 +109,13 @@ Read all three specs in full before starting.
    4. Gateway: resolve live-card refs (coordinator thread, bead, session,
       file artifact) to current facts with a timestamp, and push changes
       to an open canvas.
-   5. App: the canvas page built into app assets with the tldraw SDK
-      behind the engine adapter, custom shapes for the live cards, human
-      edits as debounced operations, preview image, export, and the
-      selection as follow-up context.
-   6. Record in design.md which origin the canvas page uses in debug and
-      in release builds, and what the owner must ask for in the Hobby
-      licence application (hostnames, WebView use).
+   5. App: the canvas page built into app assets with React Flow behind
+      the engine adapter; custom node types for live cards, notes and
+      images; human edits as debounced operations; preview image; export;
+      and the selection as follow-up context.
+   6. Prove the adapter boundary: a second, minimal test engine (a plain
+      list renderer is enough) loads the same stored document through
+      the same adapter interface and bridge messages, in a test.
 6. **Milestone B:** the Hermes catalog (design.md D11) with arithmetic
    functions, charts, table, diagram, option comparison and decision
    card; `ui_ask`; the answered-form record; the inspector; the system
@@ -194,9 +198,11 @@ screenshot from the device. Leave a line open if the evidence is missing.
       object is gone shows as stale.
 - [ ] The owner starts a thread from a selected node, and the new thread
       appears as a live card.
-- [ ] tldraw runs in the debug build in development mode or under a
-      tldraw trial key, with no change to its key check. The report says
-      which, and lists what the Hobby application must cover.
+- [ ] The stored canvas document contains no React Flow-specific fields
+      outside the engine-tagged side field, and the minimal test engine
+      renders the same document. Both shown by tests.
+- [ ] An element kind the engine cannot draw is kept in the document
+      across a load, an edit and a save.
 
 **Milestone B (card catalog)**
 
@@ -235,7 +241,7 @@ screenshot from the device. Leave a line open if the evidence is missing.
 - The row-annotation test (step 4.1) fails both designs.
 - The pinned A2UI packages cannot do something the specs require.
 - The bridge spike fails both options.
-- tldraw will not run in the WebView without changing its key check.
+- React Flow cannot be made usable by touch in the WebView on the Fold.
 - A licence question comes up.
 - The same task has failed three attempts.
 
