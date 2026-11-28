@@ -87,6 +87,12 @@ recognise `engine` keeps the field untouched. Nothing outside
 | image bytes | 5242880 |
 | image types | `image/png`, `image/jpeg`, `image/webp` |
 
+**Images over the bridge are display copies.** The gateway stores the
+original (up to the 5 MiB limit). The app sends the page a downscaled
+copy that fits one bridge message: at most 393216 bytes as a data URL,
+one `image` message per image, never inside `init`. The page never sees
+or returns the original.
+
 ## 2. Operations
 
 The only way a document changes. The agent, the app and the page all use
@@ -164,7 +170,7 @@ App to page:
 
 | `type` | Fields |
 |---|---|
-| `init` | `document`, `facts`, `revision`, `mode` (`edit` \| `read`), `theme`, `images` (`{"<image_id>": "<data URL>"}`) |
+| `init` | `document`, `facts`, `revision`, `mode` (`edit` \| `read`), `theme`. Images follow as separate `image` messages. |
 | `apply` | `ops`, `revision` — operations accepted by the gateway that the page has not applied itself |
 | `ack` | `local_seq`, `revision` — the page's batch was accepted |
 | `reject` | `local_seq`, `reason`, `document`, `revision` — the page's batch was refused; replace state with `document` |
