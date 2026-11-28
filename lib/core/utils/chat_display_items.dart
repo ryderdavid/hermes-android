@@ -2,6 +2,7 @@ import '../models/agent_thread.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_insight.dart';
 import '../services/thread_wire.dart';
+import '../surfaces/surface_wire.dart';
 import 'message_content.dart';
 
 /// One activity row in the chat: a tool call or a block of reasoning.
@@ -133,6 +134,33 @@ class ChatThreadMessageItem {
   /// False for a message delivered live that the stored history does not
   /// show yet.
   final bool stored;
+}
+
+/// A UI surface in its place in the transcript: the stored row it is
+/// anchored to (`display_kind: "ui_surface"`), or a surface that arrived live
+/// and has no stored row yet.
+class ChatSurfaceItem {
+  const ChatSurfaceItem({required this.surfaceId, this.row});
+
+  final String surfaceId;
+
+  /// The history row's annotation: title, status and fallback text to show
+  /// before the payload has been read. `null` for a live surface.
+  final SurfaceRowAnnotation? row;
+
+  /// Stable across the handoff from live to stored.
+  String get id => 'surface:$surfaceId';
+}
+
+/// A surface that arrived live, and the message it arrived after.
+class ChatLiveSurface {
+  const ChatLiveSurface({required this.surfaceId, this.anchorMessageIndex});
+
+  final String surfaceId;
+
+  /// Index of the newest message when the surface first arrived, or `null`
+  /// to place it at the end.
+  final int? anchorMessageIndex;
 }
 
 /// The thread card a stored user row stands for, or `null` for a message a
@@ -336,6 +364,14 @@ String? messageRowId(Map<String, dynamic> message) => _rowId(message);
 /// running when the thread started. [liveThreadMessages] not yet in the
 /// stored history are appended as cards.
 ///
+/// With [surfaces] on, a stored row annotated `display_kind: "ui_surface"`
+/// becomes a [ChatSurfaceItem] in that row's place instead of a tool step,
+/// and stays visible when its turn is folded. A row with the kind but no
+/// usable metadata is an ordinary row. Each of [liveSurfaces] that no stored
+/// row names yet is placed after the message it is anchored to. With
+/// [surfaces] off (the default) the result is what it was before surfaces
+/// existed.
+///
 /// Stored tool-result messages consume [toolActivities] in order. An activity
 /// left over (streamed, not yet stored) is placed after the message it is
 /// anchored to (D2), or at the end when it has no anchor. The caller's list
@@ -351,6 +387,8 @@ List<dynamic> buildChatDisplayItems({
   List<GatewayNotice> notices = const [],
   List<AgentThread> threads = const [],
   List<ThreadMessageAnnotation> liveThreadMessages = const [],
+  bool surfaces = false,
+  List<ChatLiveSurface> liveSurfaces = const [],
   bool turnActive = false,
   bool? Function(String turnId)? foldChoice,
 }) {
@@ -387,14 +425,60 @@ List<dynamic> buildChatDisplayItems({
     }
   }
 
+  // Surfaces: each is drawn once, at its first stored row; a live one only
+  // until a stored row names it.
+  final storedSurfaceIds = <String>{};
+  final placedSurfaceIds = <String>{};
+  if (surfaces) {
+    for (final msg in messages) {
+      final annotation = SurfaceRowAnnotation.ofRow(msg);
+      if (annotation != null) storedSurfaceIds.add(annotation.surfaceId);
+    }
+  }
+  final pendingLiveSurfaces = [
+    if (surfaces)
+      for (final surface in liveSurfaces)
+        if (!storedSurfaceIds.contains(surface.surfaceId)) surface,
+  ];
+  void placeLiveSurfacesUpTo(int index) {
+    pendingLiveSurfaces.removeWhere((surface) {
+      final anchor = surface.anchorMessageIndex;
+      if (anchor == null || anchor > index) return false;
+      if (placedSurfaceIds.add(surface.surfaceId)) {
+        current.entries.add(ChatSurfaceItem(surfaceId: surface.surfaceId));
+      }
+      return true;
+    });
+  }
+
   for (final (index, msg) in messages.indexed) {
     final rawRole = (msg['role'] as String?) ?? 'assistant';
     final role = rawRole == 'agent' ? 'assistant' : rawRole;
+    final surfaceRow = surfaces ? SurfaceRowAnnotation.ofRow(msg) : null;
+    final liftsSurface =
+        surfaceRow != null && placedSurfaceIds.add(surfaceRow.surfaceId);
     if (isToolResultMessage(msg)) {
-      if (storedIndex < storedCount) {
+      if (liftsSurface) {
+        // The row still uses up its tool activity; the surface takes the
+        // step's place.
+        if (storedIndex < storedCount) storedIndex++;
+        current.entries.add(
+          ChatSurfaceItem(surfaceId: surfaceRow.surfaceId, row: surfaceRow),
+        );
+      } else if (storedIndex < storedCount) {
         current.entries.add(toolStep(toolActivities[storedIndex++], msg));
       }
       placeLiveUpTo(index);
+      placeLiveSurfacesUpTo(index);
+      continue;
+    }
+    if (liftsSurface) {
+      // A display-only row: the surface stands in for its text.
+      current.entries.add(
+        ChatSurfaceItem(surfaceId: surfaceRow.surfaceId, row: surfaceRow),
+      );
+      placeLiveUpTo(index);
+      placeLiveSurfacesUpTo(index);
       continue;
     }
     if (role == 'user' || role == 'assistant') {
@@ -440,10 +524,16 @@ List<dynamic> buildChatDisplayItems({
       }
     }
     placeLiveUpTo(index);
+    placeLiveSurfacesUpTo(index);
   }
   // Activities with no anchor (or one past the end) trail the last turn.
   while (liveIndex < live.length) {
     current.entries.add(toolStep(live[liveIndex++]));
+  }
+  for (final surface in pendingLiveSurfaces) {
+    if (placedSurfaceIds.add(surface.surfaceId)) {
+      current.entries.add(ChatSurfaceItem(surfaceId: surface.surfaceId));
+    }
   }
   if (!current.isEmpty) turns.add(current);
 
@@ -480,7 +570,13 @@ List<dynamic> buildChatDisplayItems({
     if (turn.user != null) displayItems.add(turn.user);
     final started = startedByTurn[turnIndex];
 
-    final last = turn.entries.isEmpty ? null : turn.entries.last;
+    // Surfaces created after the last text do not hide the final answer.
+    var bodyEnd = turn.entries.length;
+    while (bodyEnd > 0 && turn.entries[bodyEnd - 1] is ChatSurfaceItem) {
+      bodyEnd--;
+    }
+    final trailingSurfaces = turn.entries.sublist(bodyEnd);
+    final last = bodyEnd == 0 ? null : turn.entries[bodyEnd - 1];
     final finalAnswer =
         !running &&
             last is Map<String, dynamic> &&
@@ -489,7 +585,7 @@ List<dynamic> buildChatDisplayItems({
         : null;
     final steps = finalAnswer == null
         ? turn.entries
-        : turn.entries.sublist(0, turn.entries.length - 1);
+        : turn.entries.sublist(0, bodyEnd - 1);
     final activitySteps = steps.whereType<ChatActivityStep>().toList();
 
     if (finalAnswer == null || activitySteps.isEmpty) {
@@ -533,8 +629,14 @@ List<dynamic> buildChatDisplayItems({
         failureCount: activitySteps.where((step) => step.isFailed).length,
       ),
     );
-    if (unfolded) displayItems.addAll(groupActivitySteps(steps));
+    if (unfolded) {
+      displayItems.addAll(groupActivitySteps(steps));
+    } else {
+      // A folded turn keeps its surfaces visible, in their order.
+      displayItems.addAll(steps.whereType<ChatSurfaceItem>());
+    }
     displayItems.add(finalAnswer);
+    displayItems.addAll(trailingSurfaces);
     if (started != null) displayItems.add(startedCard(started));
   }
   // Threads with no turn to belong to (an empty chat) still get their card.
@@ -598,3 +700,9 @@ List<dynamic> buildChatDisplayItems({
 
   return displayItems;
 }
+
+/// The message a chat list item draws as a bubble, or `null` when the item is
+/// not a message. The list builder draws nothing for `null`, so an item kind
+/// it does not know can never throw.
+Map<String, dynamic>? chatBubbleMessage(Object? item) =>
+    item is Map<String, dynamic> ? item : null;

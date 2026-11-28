@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/models/gateway_insight.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 
 GatewayToolActivity _tool(String name) =>
@@ -952,6 +953,344 @@ void main() {
       );
       expect(items.whereType<ChatActivityGroupItem>(), isEmpty);
       expect(items.whereType<ChatActivityStep>(), hasLength(3));
+    });
+  });
+
+  group('UI surfaces', () {
+    Map<String, dynamic> user(String text, {int? id}) => {
+      'role': 'user',
+      'content': text,
+      'id': ?id,
+    };
+    Map<String, dynamic> assistant(String text, {bool interim = false}) => {
+      'role': 'assistant',
+      'content': text,
+      if (interim) '_gateway_interim': true,
+    };
+    Map<String, dynamic> toolRow([String content = 'ok']) => {
+      'role': 'tool',
+      'content': content,
+    };
+    Map<String, dynamic> surfaceRow(
+      String surfaceId, {
+      Object? metadata = #standard,
+    }) => {
+      'role': 'tool',
+      'content': 'Surface shown ($surfaceId).',
+      'tool_name': 'ui_render',
+      'display_kind': SurfaceDisplayKind.uiSurface,
+      'display_metadata': metadata == #standard
+          ? {
+              'surface_id': surfaceId,
+              'name': 'compare',
+              'renderer': 'a2ui',
+              'revision': 3,
+              'title': 'Option comparison',
+              'status': 'ready',
+              'fallback_text': 'Three options; B is cheapest.',
+            }
+          : metadata,
+    };
+
+    /// A compact description of the list, for order assertions.
+    List<String> shape(List<dynamic> items) => [
+      for (final item in items)
+        if (item is ChatSurfaceItem)
+          'surface:${item.surfaceId}'
+        else if (item is ChatTurnFold)
+          item.unfolded ? 'fold:open' : 'fold'
+        else if (item is ChatActivityStep)
+          'tool:${item.activity?.name}'
+        else if (item is ChatActivityGroupItem)
+          'group:${item.toolName}'
+        else if (item is Map<String, dynamic>)
+          '${item['role']}:${item['_display_content']}'
+        else
+          item.runtimeType.toString(),
+    ];
+
+    test('live: text, surface, text keep that order during the turn', () {
+      // The tool start sealed the first text; the surface arrived while the
+      // sealed message was the newest one; the model then wrote more.
+      final messages = [
+        user('compare them'),
+        assistant('Looking at the three options.', interim: true),
+        {
+          'role': 'assistant',
+          'content': 'B is the one to pick.',
+          '_gateway_pending_response': true,
+        },
+      ];
+      final items = buildChatDisplayItems(
+        messages: messages,
+        toolActivities: [_tool('ui_render').anchoredAt(1)],
+        surfaces: true,
+        liveSurfaces: const [
+          ChatLiveSurface(surfaceId: 's_live', anchorMessageIndex: 1),
+        ],
+        turnActive: true,
+      );
+
+      expect(shape(items), [
+        'user:compare them',
+        'assistant:Looking at the three options.',
+        'tool:ui_render',
+        'surface:s_live',
+        'assistant:B is the one to pick.',
+      ]);
+      final surface = items.whereType<ChatSurfaceItem>().single;
+      expect(surface.row, isNull);
+      expect(surface.id, 'surface:s_live');
+    });
+
+    test('live: a surface with no anchor is placed at the end', () {
+      final items = buildChatDisplayItems(
+        messages: [user('go'), assistant('working')],
+        surfaces: true,
+        liveSurfaces: const [ChatLiveSurface(surfaceId: 's_live')],
+        turnActive: true,
+      );
+      expect(shape(items).last, 'surface:s_live');
+    });
+
+    test('history: the row is drawn as a surface in its place', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          user('compare them', id: 1),
+          assistant('Looking at the three options.', interim: true),
+          surfaceRow('s_one'),
+          assistant('B is the one to pick.'),
+        ],
+        toolActivities: [_tool('ui_render')],
+        surfaces: true,
+      );
+
+      // The surface was the turn's only tool row, so nothing folds.
+      expect(shape(items), [
+        'user:compare them',
+        'assistant:Looking at the three options.',
+        'surface:s_one',
+        'assistant:B is the one to pick.',
+      ]);
+      final surface = items.whereType<ChatSurfaceItem>().single;
+      expect(surface.row!.title, 'Option comparison');
+      expect(surface.row!.fallbackText, 'Three options; B is cheapest.');
+      expect(surface.row!.revision, 3);
+      expect(surface.row!.status, SurfaceStatus.ready);
+    });
+
+    test('live then history: the same surface is drawn once, same id', () {
+      final live = buildChatDisplayItems(
+        messages: [user('go'), assistant('one', interim: true)],
+        surfaces: true,
+        liveSurfaces: const [
+          ChatLiveSurface(surfaceId: 's_one', anchorMessageIndex: 1),
+        ],
+        turnActive: true,
+      );
+      final stored = buildChatDisplayItems(
+        messages: [
+          user('go'),
+          assistant('one', interim: true),
+          surfaceRow('s_one'),
+          assistant('two'),
+        ],
+        toolActivities: [_tool('ui_render')],
+        surfaces: true,
+        // The chat still remembers the live arrival.
+        liveSurfaces: const [
+          ChatLiveSurface(surfaceId: 's_one', anchorMessageIndex: 1),
+        ],
+      );
+
+      expect(stored.whereType<ChatSurfaceItem>(), hasLength(1));
+      expect(
+        stored.whereType<ChatSurfaceItem>().single.id,
+        live.whereType<ChatSurfaceItem>().single.id,
+      );
+      expect(shape(stored), [
+        'user:go',
+        'assistant:one',
+        'surface:s_one',
+        'assistant:two',
+      ]);
+    });
+
+    test('a folded finished turn keeps the surface visible in place', () {
+      final messages = [
+        user('compare them', id: 1),
+        toolRow(),
+        assistant('Looking at the three options.', interim: true),
+        surfaceRow('s_one'),
+        toolRow(),
+        assistant('B is the one to pick.'),
+      ];
+      final activities = [
+        _tool('terminal'),
+        _tool('ui_render'),
+        _tool('read_file'),
+      ];
+
+      final folded = buildChatDisplayItems(
+        messages: messages,
+        toolActivities: activities,
+        surfaces: true,
+      );
+      expect(shape(folded), [
+        'user:compare them',
+        'fold',
+        'surface:s_one',
+        'assistant:B is the one to pick.',
+      ]);
+      // The surface is not counted as a step, and used up its activity.
+      expect(folded.whereType<ChatTurnFold>().single.stepCount, 2);
+
+      final unfolded = buildChatDisplayItems(
+        messages: messages,
+        toolActivities: activities,
+        surfaces: true,
+        foldChoice: (_) => true,
+      );
+      expect(shape(unfolded), [
+        'user:compare them',
+        'fold:open',
+        'tool:terminal',
+        'assistant:Looking at the three options.',
+        'surface:s_one',
+        'tool:read_file',
+        'assistant:B is the one to pick.',
+      ]);
+    });
+
+    test('a surface created after the last text follows the answer', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          user('go', id: 1),
+          toolRow(),
+          assistant('Here it is.'),
+          surfaceRow('s_one'),
+        ],
+        toolActivities: [_tool('terminal'), _tool('ui_render')],
+        surfaces: true,
+      );
+      expect(shape(items), [
+        'user:go',
+        'fold',
+        'assistant:Here it is.',
+        'surface:s_one',
+      ]);
+    });
+
+    test('a row with the kind but no metadata is an ordinary row', () {
+      for (final metadata in <Object?>[
+        null,
+        'surface',
+        <String, dynamic>{},
+        {'surface_id': ''},
+        {'title': 'No id'},
+      ]) {
+        final items = buildChatDisplayItems(
+          messages: [
+            user('go', id: 1),
+            surfaceRow('s_one', metadata: metadata),
+            assistant('done'),
+          ],
+          toolActivities: [_tool('ui_render')],
+          surfaces: true,
+          foldChoice: (_) => true,
+        );
+        expect(items.whereType<ChatSurfaceItem>(), isEmpty);
+        expect(shape(items), [
+          'user:go',
+          'fold:open',
+          'tool:ui_render',
+          'assistant:done',
+        ], reason: 'metadata: $metadata');
+      }
+    });
+
+    test('with surfaces off the row is an ordinary tool row', () {
+      final messages = [
+        user('go', id: 1),
+        surfaceRow('s_one'),
+        assistant('done'),
+      ];
+      final withSurfacesOff = buildChatDisplayItems(
+        messages: messages,
+        toolActivities: [_tool('ui_render')],
+        liveSurfaces: const [ChatLiveSurface(surfaceId: 's_live')],
+        foldChoice: (_) => true,
+      );
+      expect(shape(withSurfacesOff), [
+        'user:go',
+        'fold:open',
+        'tool:ui_render',
+        'assistant:done',
+      ]);
+    });
+
+    test('a second row naming the same surface is an ordinary row', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          user('go', id: 1),
+          surfaceRow('s_one'),
+          surfaceRow('s_one'),
+          assistant('done'),
+        ],
+        toolActivities: [_tool('ui_render'), _tool('ui_render')],
+        surfaces: true,
+        foldChoice: (_) => true,
+      );
+      expect(shape(items), [
+        'user:go',
+        'fold:open',
+        'surface:s_one',
+        'tool:ui_render',
+        'assistant:done',
+      ]);
+    });
+
+    test('two surfaces in one turn keep their order', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          user('go', id: 1),
+          surfaceRow('s_one'),
+          assistant('between', interim: true),
+          surfaceRow('s_two'),
+          assistant('done'),
+        ],
+        toolActivities: [_tool('ui_render'), _tool('ui_render')],
+        surfaces: true,
+      );
+      expect(shape(items), [
+        'user:go',
+        'surface:s_one',
+        'assistant:between',
+        'surface:s_two',
+        'assistant:done',
+      ]);
+    });
+  });
+
+  group('chatBubbleMessage', () {
+    test('only a message map is a bubble', () {
+      final message = <String, dynamic>{'role': 'user', 'content': 'hi'};
+      expect(chatBubbleMessage(message), same(message));
+    });
+
+    test('any other item kind draws nothing instead of throwing', () {
+      for (final item in <Object?>[
+        null,
+        'text',
+        42,
+        const ['a', 'b'],
+        const ChatSurfaceItem(surfaceId: 's_one'),
+        const ChatLiveSurface(surfaceId: 's_one'),
+        <int, String>{1: 'not a message'},
+        Object(),
+      ]) {
+        expect(chatBubbleMessage(item), isNull, reason: '$item');
+      }
     });
   });
 }

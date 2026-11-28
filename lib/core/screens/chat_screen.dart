@@ -5471,7 +5471,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               );
             }
 
-            final msg = item as Map<String, dynamic>;
+            final msg = chatBubbleMessage(item);
+            // An item kind this build does not draw is skipped, never thrown.
+            if (msg == null) return const SizedBox.shrink();
             final role = (msg['role'] as String?) ?? 'assistant';
             final content =
                 (msg['_display_content'] as String?) ??
