@@ -115,6 +115,24 @@ extension type const CanvasElement(Map<String, dynamic> json) {
   }
 }
 
+/// A fact's text as plain text. The gateway copies a thread's goal or a
+/// bead's description, which may be written with Markdown emphasis; a card
+/// shows text only, so the markers are dropped and the words kept.
+String canvasPlainText(String text) => text
+    .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s+', multiLine: true), '')
+    .replaceAllMapped(RegExp(r'\*\*([^\n]+?)\*\*'), (m) => m[1]!)
+    .replaceAllMapped(RegExp(r'(?<!\w)__([^\n]+?)__(?!\w)'), (m) => m[1]!)
+    .replaceAllMapped(RegExp(r'`([^`\n]+)`'), (m) => m[1]!)
+    .replaceAllMapped(
+      RegExp(r'(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])'),
+      (m) => m[1]!,
+    )
+    .replaceAllMapped(
+      RegExp(r'(?<!\w)_(?!\s)([^_\n]+?)(?<!\s)_(?!\w)'),
+      (m) => m[1]!,
+    )
+    .replaceAll('**', '');
+
 /// What a `card` shows: the current state of the thing it refers to, as the
 /// gateway read it. Never part of the document.
 class CanvasFact {
@@ -155,11 +173,15 @@ class CanvasFact {
     final progress = raw['progress'];
     final readAt = raw['read_at'];
     return CanvasFact(
-      title: raw['title'] is String ? raw['title'] as String : null,
+      title: raw['title'] is String
+          ? canvasPlainText(raw['title'] as String)
+          : null,
       status: status is String && statuses.contains(status)
           ? status
           : 'unknown',
-      detail: raw['detail'] is String ? raw['detail'] as String : null,
+      detail: raw['detail'] is String
+          ? canvasPlainText(raw['detail'] as String)
+          : null,
       progress: progress is num && progress.isFinite
           ? progress.toDouble().clamp(0.0, 1.0)
           : null,

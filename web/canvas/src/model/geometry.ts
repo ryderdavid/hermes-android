@@ -129,6 +129,22 @@ export interface CardView {
 
 const STATUSES = ['running', 'waiting', 'done', 'failed', 'open', 'closed', 'unknown'];
 
+/**
+ * A fact's text as plain text. The gateway copies a thread's goal or a
+ * bead's description, which may be written with Markdown emphasis; a card
+ * shows text only, so the markers are dropped and the words kept.
+ */
+export function plainText(text: string): string {
+  return text
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/\*\*([^\n]+?)\*\*/g, '$1')
+    .replace(/(?<!\w)__([^\n]+?)__(?!\w)/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])/g, '$1')
+    .replace(/(?<!\w)_(?!\s)([^_\n]+?)(?<!\s)_(?!\w)/g, '$1')
+    .replace(/\*\*/g, '');
+}
+
 export function cardView(el: CanvasElement, facts: Facts): CardView {
   const fact: Fact | undefined = own(facts, el.id);
   const label = typeof el.label === 'string' ? el.label : '';
@@ -141,9 +157,9 @@ export function cardView(el: CanvasElement, facts: Facts): CardView {
       ? Math.min(1, Math.max(0, fact.progress))
       : null;
   return {
-    title: typeof fact.title === 'string' && fact.title !== '' ? fact.title : label,
+    title: typeof fact.title === 'string' && fact.title !== '' ? plainText(fact.title) : label,
     status,
-    detail: typeof fact.detail === 'string' ? fact.detail : '',
+    detail: typeof fact.detail === 'string' ? plainText(fact.detail) : '',
     progress,
     readAt: typeof fact.read_at === 'string' ? fact.read_at : null,
     stale: fact.stale === true,

@@ -77,6 +77,22 @@ void main() {
       expect(gone.readAt, isNull);
       expect(CanvasFact.parse(null).stale, isTrue);
     });
+
+    test('a fact written with Markdown emphasis is read as plain text', () {
+      final fact = CanvasFact.parse({
+        'title': '**Ship** the `release`',
+        'detail':
+            '## Goal\n**Check** the *build* and __tag__ it; keep '
+            'snake_case_names and 2 * 3 * 4',
+        'status': 'running',
+      });
+      expect(fact.title, 'Ship the release');
+      expect(
+        fact.detail,
+        'Goal\nCheck the build and tag it; keep snake_case_names and 2 * 3 * 4',
+      );
+      expect(canvasPlainText('an unclosed **marker'), 'an unclosed marker');
+    });
   });
 
   group('ops_sequence.json', () {

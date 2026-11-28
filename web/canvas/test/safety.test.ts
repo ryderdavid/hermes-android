@@ -123,3 +123,15 @@ describe('theme fallbacks', () => {
     expect(resolveColors(lightTheme()).ok).toBe('#2e6b3a');
   });
 });
+
+describe('fact text', () => {
+  it('shows Markdown emphasis as plain words', () => {
+    const el = { id: 'c', kind: 'card', ref: { kind: 'thread', id: 't1' } } as never;
+    const view = cardView(el, {
+      c: { title: '**Ship** the `release`', detail: '## Goal\n**Check** the *build* and __tag__ it; keep snake_case_names and 2 * 3 * 4', status: 'running' },
+    });
+    expect(view.title).toBe('Ship the release');
+    expect(view.detail).toBe('Goal\nCheck the build and tag it; keep snake_case_names and 2 * 3 * 4');
+    expect(cardView(el, { c: { detail: 'an unclosed **marker' } }).detail).toBe('an unclosed marker');
+  });
+});
