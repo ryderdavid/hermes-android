@@ -171,18 +171,24 @@ class ChatLiveSurface {
 
   final String surfaceId;
 
-  /// Index of the newest message when the surface first arrived, or `null`
-  /// to place it at the end.
+  /// Index of the newest message when the surface first arrived, `-1` when
+  /// there was no message yet (it goes before the first one), or `null` to
+  /// place it at the end.
   final int? anchorMessageIndex;
 
   /// When the surface was created, for one placed [byTime].
   final DateTime? createdAt;
 
-  /// The surface was not seen arriving: it is placed after the newest
-  /// stored message that is not later than [createdAt]. When it was created
-  /// before the oldest message loaded it is not placed at all (it belongs
-  /// to history that is not loaded yet). With no time known, or no message
-  /// that has one, it goes at the end.
+  /// The surface has no stored row to stand in (a canvas the owner
+  /// created): it is placed after the newest stored message that is not
+  /// later than [createdAt], so it is in the same place whenever the
+  /// history is read. While the message it arrived after
+  /// ([anchorMessageIndex]) is not stored yet, it stays after that one.
+  /// When it was created before the oldest message loaded and older
+  /// history is still to be loaded, it is not placed at all (it belongs to
+  /// that history); with none to load it goes before the first message.
+  /// With no time known, or no message that has one, it goes where
+  /// [anchorMessageIndex] says.
   final bool byTime;
 }
 
@@ -418,6 +424,7 @@ List<dynamic> buildChatDisplayItems({
   List<ChatLiveSurface> liveSurfaces = const [],
   Map<String, String> surfaceToolCalls = const {},
   bool turnActive = false,
+  bool olderHistoryPending = false,
   bool? Function(String turnId)? foldChoice,
 }) {
   // One activity per stored tool-result row, in order; the rest are live.
@@ -518,9 +525,29 @@ List<dynamic> buildChatDisplayItems({
         pendingLiveSurfaces.add(surface);
         continue;
       }
-      final index = indexAtTime(at);
-      // Older than what is loaded: it is not part of this window.
-      if (index == -2) continue;
+      // Seen arriving after a message that is not stored yet: it stays
+      // there until that message has a time to compare with.
+      final anchor = surface.anchorMessageIndex;
+      if (anchor != null &&
+          anchor >= 0 &&
+          anchor < messages.length &&
+          GatewayToolActivity.storedResultTime(messages[anchor]['timestamp']) ==
+              null) {
+        pendingLiveSurfaces.add(
+          ChatLiveSurface(
+            surfaceId: surface.surfaceId,
+            anchorMessageIndex: anchor,
+          ),
+        );
+        continue;
+      }
+      var index = indexAtTime(at) ?? anchor;
+      if (index == -2) {
+        // Older than what is loaded: part of history still to be read, or,
+        // with none, older than every message.
+        if (olderHistoryPending) continue;
+        index = -1;
+      }
       pendingLiveSurfaces.add(
         ChatLiveSurface(
           surfaceId: surface.surfaceId,
@@ -540,6 +567,8 @@ List<dynamic> buildChatDisplayItems({
     });
   }
 
+  // A surface that is older than every message comes before the first.
+  placeLiveSurfacesUpTo(-1);
   for (final (index, msg) in messages.indexed) {
     final rawRole = (msg['role'] as String?) ?? 'assistant';
     final role = rawRole == 'agent' ? 'assistant' : rawRole;

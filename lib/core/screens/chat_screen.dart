@@ -5923,6 +5923,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       surfaceToolCalls: _surfaces.surfaceToolCalls,
       notices: _gatewayNotices,
       turnActive: _streaming,
+      olderHistoryPending: _historyWindow.hasOlder,
       foldChoice: (turnId) => _turnFoldPins[turnId],
     );
 

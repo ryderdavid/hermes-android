@@ -1022,13 +1022,20 @@ void main() {
         at('user', 'two', t0 + 100),
         at('assistant', 'answer two', t0 + 110),
       ];
-      List<String> order(DateTime? createdAt) => shape(
+      List<String> order(
+        DateTime? createdAt, {
+        bool olderHistoryPending = false,
+        int? anchor,
+        List<Map<String, dynamic>>? rows,
+      }) => shape(
         buildChatDisplayItems(
-          messages: messages,
+          messages: rows ?? messages,
           surfaces: true,
+          olderHistoryPending: olderHistoryPending,
           liveSurfaces: [
             ChatLiveSurface(
               surfaceId: 's_listed',
+              anchorMessageIndex: anchor,
               createdAt: createdAt,
               byTime: true,
             ),
@@ -1049,10 +1056,58 @@ void main() {
         order(start.add(const Duration(hours: 1))).last,
         'surface:s_listed',
       );
-      // Created before the oldest message loaded: not part of this window.
+      // Created before the oldest message loaded, with older history still
+      // to be read: not part of this window.
       expect(
-        order(start.subtract(const Duration(hours: 1))),
+        order(
+          start.subtract(const Duration(hours: 1)),
+          olderHistoryPending: true,
+        ),
         isNot(contains('surface:s_listed')),
+      );
+      // With no older history it was made before the first message (in an
+      // empty chat): it comes first, not after every later message.
+      expect(
+        order(start.subtract(const Duration(hours: 1))).first,
+        'surface:s_listed',
+      );
+      // Seen arriving (anchored after the last message then), and the
+      // history read since: its time decides, so it does not move below
+      // messages that came later.
+      expect(order(start.add(const Duration(seconds: 50)), anchor: 3), [
+        'user:one',
+        'assistant:answer one',
+        'surface:s_listed',
+        'user:two',
+        'assistant:answer two',
+      ]);
+      // Seen arriving after a message that is not stored yet: it stays
+      // after that message until the history has it.
+      final live = [
+        ...messages,
+        {'role': 'user', 'content': 'three'},
+        {'role': 'assistant', 'content': 'answer three'},
+      ];
+      expect(
+        order(
+          start.add(const Duration(seconds: 300)),
+          anchor: 5,
+          rows: live,
+        ).last,
+        'surface:s_listed',
+      );
+      // Made in an empty chat (anchor -1), then messages that are not
+      // stored yet: still first.
+      expect(
+        order(
+          start,
+          anchor: -1,
+          rows: [
+            {'role': 'user', 'content': 'three'},
+            {'role': 'assistant', 'content': 'answer three'},
+          ],
+        ),
+        ['surface:s_listed', 'user:three', 'assistant:answer three'],
       );
       // No time known: at the end.
       expect(order(null).last, 'surface:s_listed');

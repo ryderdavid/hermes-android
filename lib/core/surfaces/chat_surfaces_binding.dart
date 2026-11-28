@@ -241,7 +241,17 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// `buildChatDisplayItems`.
   List<ChatLiveSurface> get liveSurfaces => [
     for (final entry in _liveAnchors.entries)
-      ChatLiveSurface(surfaceId: entry.key, anchorMessageIndex: entry.value),
+      // canvas: one the owner created has no stored row, so it is placed
+      // by its time, the same after every read of the history.
+      if (_canvasCreatedAt(entry.key) case final DateTime createdAt)
+        ChatLiveSurface(
+          surfaceId: entry.key,
+          anchorMessageIndex: entry.value,
+          createdAt: createdAt,
+          byTime: true,
+        )
+      else
+        ChatLiveSurface(surfaceId: entry.key, anchorMessageIndex: entry.value),
     // canvas: listed canvases this screen did not see arrive.
     for (final entry in _listedCanvases.entries)
       if (!_liveAnchors.containsKey(entry.key))
@@ -251,6 +261,18 @@ class ChatSurfacesBinding extends ChangeNotifier {
           byTime: true,
         ),
   ];
+
+  // canvas: begin
+  /// When the canvas [surfaceId] was created, as the gateway's list or its
+  /// envelope says. `null` for any other surface, and when no time is known.
+  DateTime? _canvasCreatedAt(String surfaceId) {
+    final listed = _listedCanvases[surfaceId];
+    if (listed != null) return listed;
+    final envelope = store.entry(surfaceId)?.envelope;
+    if (envelope == null || envelope.renderer != CanvasRenderer.id) return null;
+    return DateTime.tryParse(envelope.createdAt ?? '')?.toUtc();
+  }
+  // canvas: end
 
   /// The tool call that created each live surface: tool call id to surface
   /// id. The chat draws the surface in that call's place, as history does.
@@ -427,7 +449,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
     final surface = await canvas.create(title);
     if (surface == null || _disposed) return false;
     if (!_liveAnchors.containsKey(surface.surfaceId)) {
-      _liveAnchors[surface.surfaceId] = placedAt;
+      // With no message yet it comes before the first one, not after
+      // every later one.
+      _liveAnchors[surface.surfaceId] = placedAt ?? -1;
     }
     _notify();
     openWorkspace(surface.surfaceId);
