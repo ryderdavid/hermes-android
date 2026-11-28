@@ -8,6 +8,7 @@ import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
 import 'projects_gateway_client.dart';
+import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
 
@@ -96,6 +97,8 @@ class DesktopGatewayClient {
     'turn.error',
     'error',
     'request.cancel',
+    // UI surface updates. Async only: never part of a turn.reconcile page.
+    ...SurfaceEventType.all,
   };
 
   DesktopGatewayClient._({
@@ -710,7 +713,12 @@ class DesktopGatewayClient {
         _capabilities.ingestSessionInfo(event.data);
         return;
       }
-      if (!_asyncEventTypes.contains(event.type)) return;
+      // A ui.surface.* type this build does not know still reaches the chat,
+      // which repairs the surface with a read.
+      if (!_asyncEventTypes.contains(event.type) &&
+          !SurfaceEventType.isSurfaceEvent(event.type)) {
+        return;
+      }
       var deliveredEvent = event;
       if (event.type == 'request.cancel') {
         final wireRequestId = event.data['id']?.toString() ?? '';
@@ -1231,6 +1239,47 @@ class DesktopGatewayClient {
       (gateway) => gateway.client.branchSession(gateway.sessionId, name: name),
     );
   }
+
+  // ── UI surfaces ───────────────────────────────────────────────────────
+
+  /// One surface of the chat bound to [sessionId], with its payload.
+  Future<SurfaceEnvelope> getSurface({
+    required String sessionId,
+    required String surfaceId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.getSurface(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+    ),
+  );
+
+  /// The surfaces of the chat bound to [sessionId], without payloads.
+  Future<SurfaceListResult> listSurfaces(String sessionId) =>
+      _callSessionScoped(
+        sessionId,
+        (gateway) => gateway.client.listSurfaces(gateway.sessionId),
+      );
+
+  /// Sends one surface action. Reuse [requestId] when retrying.
+  Future<SurfaceActionResult> sendSurfaceAction({
+    required String sessionId,
+    required String surfaceId,
+    required int revision,
+    required String action,
+    required String requestId,
+    required Map<String, dynamic> context,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.sendSurfaceAction(
+      sessionId: gateway.sessionId,
+      surfaceId: surfaceId,
+      revision: revision,
+      action: action,
+      requestId: requestId,
+      context: context,
+    ),
+  );
 
   // ── Threads (background subagents) and coordinator mode ───────────────
 

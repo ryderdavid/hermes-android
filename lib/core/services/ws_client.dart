@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:web_socket_channel/io.dart';
 
+import '../surfaces/surface_wire.dart';
 import '../surfaces/surfaces_preference.dart';
 import 'thread_wire.dart';
 
@@ -1651,6 +1652,60 @@ class WsClient {
           sessionId: sessionId,
           subagentId: subagentId,
           text: text,
+        ),
+      ),
+    );
+  }
+
+  // ── UI surfaces ──────────────────────────────────────────────────────
+  //
+  // A refusal is a [JsonRpcError] whose `data` carries the contract's
+  // `reason`; read it with [SurfaceRefusal.fromErrorData].
+
+  /// One surface with its payload (`ui.surface.get`).
+  Future<SurfaceEnvelope> getSurface({
+    required String sessionId,
+    required String surfaceId,
+  }) async {
+    final result = await _threadCall(SurfaceRpc.get, {
+      'session_id': sessionId,
+      'surface_id': surfaceId,
+    });
+    final surface = SurfaceEnvelope.parse(result['surface']);
+    if (surface == null) {
+      throw JsonRpcError(SurfaceRpc.get, 'Gateway returned no surface');
+    }
+    return surface;
+  }
+
+  /// The session's surfaces without payloads, and its open asks
+  /// (`ui.surface.list`).
+  Future<SurfaceListResult> listSurfaces(String sessionId) async {
+    return SurfaceListResult.parse(
+      await _threadCall(SurfaceRpc.list, {'session_id': sessionId}),
+    );
+  }
+
+  /// Sends one action on a surface (`ui.surface.action`). [requestId] makes
+  /// it idempotent: a retry must reuse it.
+  Future<SurfaceActionResult> sendSurfaceAction({
+    required String sessionId,
+    required String surfaceId,
+    required int revision,
+    required String action,
+    required String requestId,
+    required Map<String, dynamic> context,
+  }) async {
+    return SurfaceActionResult.parse(
+      await _threadCall(
+        SurfaceRpc.action,
+        SurfaceActionWire.params(
+          sessionId: sessionId,
+          surfaceId: surfaceId,
+          revision: revision,
+          action: action,
+          requestId: requestId,
+          context: context,
         ),
       ),
     );
