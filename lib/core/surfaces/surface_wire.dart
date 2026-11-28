@@ -144,7 +144,9 @@ List<Map<String, dynamic>>? _messageList(Object? value) {
   if (value is! List) return null;
   final result = <Map<String, dynamic>>[];
   for (final item in value) {
-    final message = _jsonObject(item);
+    // An object that is already typed is kept as it is, so a list a patch
+    // was appended to still holds the same earlier messages.
+    final message = item is Map<String, dynamic> ? item : _jsonObject(item);
     if (message == null) return null;
     result.add(message);
   }

@@ -1,0 +1,878 @@
+{
+  "description": "Envelopes the client must refuse to read.",
+  "cases": [
+    {
+      "reason": "schema is not 1",
+      "envelope": {
+        "schema": 2,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "surface_id missing",
+      "envelope": {
+        "schema": 1,
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "surface_id empty",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "renderer missing",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "renderer_version missing",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "revision is zero",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 0,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "revision is a string",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": "3",
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "fallback_text empty",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "fallback_text missing",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "title is not a string",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": 7,
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "actions is not a list of strings",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "ok",
+          3
+        ],
+        "payload": {
+          "messages": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+              }
+            },
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Card",
+                    "child": "col"
+                  },
+                  {
+                    "id": "col",
+                    "component": "Column",
+                    "children": [
+                      "title",
+                      "count"
+                    ]
+                  },
+                  {
+                    "id": "title",
+                    "component": "Text",
+                    "text": "### Option comparison"
+                  },
+                  {
+                    "id": "count",
+                    "component": "Text",
+                    "text": {
+                      "path": "/summary"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "version": "1.0",
+              "updateDataModel": {
+                "surfaceId": "s_9f2c41a07b3e",
+                "path": "/",
+                "value": {
+                  "summary": "Three options; B is cheapest.",
+                  "total": 3
+                }
+              }
+            }
+          ]
+        },
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "payload is not an object",
+      "envelope": {
+        "schema": 1,
+        "surface_id": "s_9f2c41a07b3e",
+        "name": "option_compare",
+        "renderer": "a2ui",
+        "renderer_version": "1.0",
+        "catalog_id": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json",
+        "revision": 1,
+        "title": "Option comparison",
+        "fallback_text": "Three options; B is cheapest. (as of 14:02)",
+        "status": "ready",
+        "actions": [
+          "pick_option",
+          "start_thread"
+        ],
+        "payload": [
+          1,
+          2
+        ],
+        "message_id": "412",
+        "created_at": "2026-11-28T08:00:00Z",
+        "updated_at": "2026-11-28T08:00:04Z"
+      }
+    },
+    {
+      "reason": "not an object",
+      "envelope": "s_9f2c41a07b3e"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "sha256 of each fixture file. App-authored: the gateway's canonical fixtures did not exist when these were written.",
+  "files": {
+    "envelope_valid.json": "423feb00eb2aa7042e1645625c56bc982a111860ac6b8dce287c27fca175aa41",
+    "envelopes_invalid.json": "6a7b6c1c343d4a22764da2312792b6f056539651c0561609948cf37204fad4b4",
+    "sequence_in_order.json": "aaa4bd17ca5d3b18963fddff7097ab7b503ad33b9b5bd6790b2258c36226d5bb",
+    "sequence_duplicate.json": "2a46810163f6465bfc81f1a22917cfb20a065df6e92e01597a336c89ff3d7710",
+    "sequence_gap.json": "a74d3d6bcb2647ee5723562e59c8700cc88659755031231b2d4ea76d945a0f7f",
+    "sequence_out_of_order.json": "fa38d789bdea278125e7101339026f2f65c2656d037de572bff4aa8c780d5dc4",
+    "sequence_unknown_type.json": "285d2b1b55d273005b475738ff840db097ccf01c2f2cf0221ba3b7ba707950bc",
+    "sequence_removed.json": "489667f96c832f4f5cc18d07f582adb643620808ae99f1fcf39a50f41933e4f6",
+    "fallback_unsupported_renderer.json": "7a7323c3dc41684a8978e4b3370e8c79b04b1ddbb1fa6b976e4c539ec947c1db",
+    "action_refusal_stale.json": "cc32fbf51fe7666ce6b8fc046410dda39a880e5894d67ab03f81555efaec92e8",
+    "persisted_snapshot.json": "c693863c42242e7705eb14348f151bc7c483cc9c387cd1efe819e55eac6d73c9"
+  }
+}
