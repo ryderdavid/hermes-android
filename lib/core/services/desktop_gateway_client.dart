@@ -77,7 +77,9 @@ class DesktopGatewayClient {
   DesktopRunningTurnCallback? _runningTurnListener;
   GatewayTurnCoordinatorRegistry? _turnCoordinatorRegistry;
   ProjectsGatewayClient? _projects;
-  final CapabilityRegistry _capabilities = CapabilityRegistry();
+  late final CapabilityRegistry _capabilities = CapabilityRegistry(
+    memoryKey: '$_baseUrl|${_gatewayProfile ?? ''}',
+  );
 
   static const _asyncEventTypes = {
     'background.complete',

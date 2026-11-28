@@ -19,6 +19,7 @@ class ThreadSupport {
     this.continueThreads = false,
     this.approvals = false,
     this.coordinatorMode = false,
+    this.known = true,
   });
 
   /// Nothing: an old gateway, or no gateway. The read-only task list stays.
@@ -44,7 +45,13 @@ class ThreadSupport {
     continueThreads: registry.threadsContinue,
     approvals: registry.threadsApprovals,
     coordinatorMode: registry.coordinatorMode,
+    known: registry.sessionCapabilitiesKnown,
   );
+
+  /// The gateway has said what it offers. False before a chat's first
+  /// session bind on a gateway not heard from in this app run: a missing
+  /// feature is then not yet known to be missing.
+  final bool known;
 
   /// Roster, strip, sheet and thread view.
   final bool roster;

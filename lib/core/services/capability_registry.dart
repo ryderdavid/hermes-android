@@ -43,7 +43,30 @@ enum CapabilitySupport {
 /// verdict, and only notifies when a verdict actually changed to avoid UI
 /// churn on repeated identical observations.
 class CapabilityRegistry extends ChangeNotifier {
+  /// [memoryKey] names the gateway (its address and profile). The session
+  /// capability keys last learned from that gateway in this app run answer
+  /// for a new connection to it until that connection's own `session.info`
+  /// arrives: a chat that has not bound a session yet (a new chat before
+  /// its first message) still knows what the gateway offers.
+  CapabilityRegistry({String? memoryKey}) : _memoryKey = memoryKey;
+
   static const _unknownMethodCode = -32601;
+
+  final String? _memoryKey;
+  static final Map<String, Set<String>> _remembered = {};
+
+  /// A `session.info` was read on this connection.
+  bool _sessionInfoSeen = false;
+
+  /// Forgets what every gateway advertised earlier in this run.
+  @visibleForTesting
+  static void debugForgetRemembered() => _remembered.clear();
+
+  /// Whether anything is known about the session capabilities: this
+  /// connection read a `session.info`, or an earlier one to the same
+  /// gateway did. While false, an absent capability is not a "no".
+  bool get sessionCapabilitiesKnown =>
+      _sessionInfoSeen || _remembered.containsKey(_memoryKey);
 
   /// Method prefixes that a differently named capability family covers.
   static const _familyAliases = <String, String>{'turn': 'turn_recovery'};
@@ -172,6 +195,7 @@ class CapabilityRegistry extends ChangeNotifier {
     _advertised.clear();
     _probed.clear();
     _sessionCapabilities.clear();
+    _sessionInfoSeen = false;
     _threadRosterProbeStarted = false;
     _connectionEpoch += 1;
     notifyListeners();
@@ -191,15 +215,33 @@ class CapabilityRegistry extends ChangeNotifier {
   /// what is known untouched; only [reset] (a new connection) forgets keys.
   void ingestSessionInfo(Object? info) {
     final parsed = ThreadSessionInfo.parse(info);
-    if (parsed == null || parsed.capabilities.isEmpty) return;
+    final memoryKey = _memoryKey;
+    if (parsed == null || parsed.capabilities.isEmpty) {
+      // The first session.info of a connection without the list: a stock
+      // gateway. What an earlier gateway at this address said is void.
+      if (info is Map && !_sessionInfoSeen) {
+        final answeredFromMemory =
+            memoryKey != null && _remembered.remove(memoryKey) != null;
+        _sessionInfoSeen = true;
+        if (answeredFromMemory) notifyListeners();
+      }
+      return;
+    }
     final before = _sessionCapabilities.length;
+    final wasSeen = _sessionInfoSeen;
+    _sessionInfoSeen = true;
     _sessionCapabilities.addAll(parsed.capabilities);
-    if (_sessionCapabilities.length != before) notifyListeners();
+    if (memoryKey != null) {
+      _remembered[memoryKey] = Set.of(_sessionCapabilities);
+    }
+    if (_sessionCapabilities.length != before || !wasSeen) notifyListeners();
   }
 
-  /// Whether `session.info` advertised [key] on this connection.
+  /// Whether `session.info` advertised [key] on this connection, or, before
+  /// this connection has read one, on the last connection to this gateway.
   bool advertisesSessionCapability(String key) =>
-      _sessionCapabilities.contains(key);
+      _sessionCapabilities.contains(key) ||
+      (!_sessionInfoSeen && (_remembered[_memoryKey]?.contains(key) ?? false));
 
   bool get _threadRosterProbed => isSupported(ThreadRpc.list);
 

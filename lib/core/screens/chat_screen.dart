@@ -863,6 +863,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _newCanvas() async {
     final title = await askCanvasTitle(context);
     if (title == null || !mounted) return;
+    // A chat with no message yet has no session on the gateway: it is made
+    // now, the way the first send makes it (a project chat with its cwd).
+    final gateway = _desktopGateway;
+    if (gateway != null &&
+        widget.session.isLocalDraft &&
+        _storedSessionId == null) {
+      try {
+        await gateway.ensureSession(
+          widget.session.id,
+          workingDirectory: widget.projectWorkingDirectory,
+        );
+      } catch (_) {
+        // createCanvas below reports the failure.
+      }
+      if (!mounted) return;
+    }
     final created = await _surfaces.createCanvas(
       title,
       anchor: () => _anchorForToolActivity(seal: false),
@@ -876,6 +892,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     _scheduleStreamingFollow();
   }
+
+  /// "New canvas" is in the menu. A new chat that will open its session
+  /// through the recovery transport has none the canvas could belong to
+  /// until its first message; the entry waits for that.
+  bool get _offersNewCanvas =>
+      _surfaces.canCreateCanvas &&
+      (!widget.session.isLocalDraft ||
+          _storedSessionId != null ||
+          _turnApplicationSession == null ||
+          _legacyTransportFallback);
 
   /// Gives the chat's canvases their gateway and the native screens a live
   /// card opens.
@@ -5426,7 +5452,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               _threads.buildMenuItem(context),
               // canvas: only when the setting is on and the gateway serves
               // `ui.canvas.create`.
-              if (_surfaces.canCreateCanvas)
+              if (_offersNewCanvas)
                 PopupMenuItem(
                   key: const Key('chat-menu-new-canvas'),
                   value: 'new_canvas',

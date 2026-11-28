@@ -276,4 +276,60 @@ void main() {
       }
     });
   });
+
+  group('CapabilityRegistry remembers a gateway between connections', () {
+    setUp(CapabilityRegistry.debugForgetRemembered);
+
+    test('a new connection answers from the last one until its own '
+        'session.info', () {
+      final first = CapabilityRegistry(memoryKey: 'gw');
+      expect(first.sessionCapabilitiesKnown, isFalse);
+      first.ingestSessionInfo({
+        'capabilities': ['ui.surfaces', 'ui.canvas.create', 'coordinator_mode'],
+      });
+      expect(first.sessionCapabilitiesKnown, isTrue);
+
+      // A second chat's own client, before it has bound a session.
+      final second = CapabilityRegistry(memoryKey: 'gw');
+      expect(second.sessionCapabilitiesKnown, isTrue);
+      expect(second.uiSurfaces, isTrue);
+      expect(second.uiCanvasCreate, isTrue);
+      expect(second.coordinatorMode, isTrue);
+      expect(second.uiA2ui, isFalse);
+
+      // Its own session.info is then the only word.
+      second.ingestSessionInfo({
+        'capabilities': ['ui.surfaces'],
+      });
+      expect(second.uiSurfaces, isTrue);
+      expect(second.uiCanvasCreate, isFalse);
+
+      // Another gateway knows nothing of it.
+      final other = CapabilityRegistry(memoryKey: 'elsewhere');
+      expect(other.sessionCapabilitiesKnown, isFalse);
+      expect(other.uiSurfaces, isFalse);
+    });
+
+    test('a stock session.info voids what was remembered', () {
+      CapabilityRegistry(memoryKey: 'gw').ingestSessionInfo({
+        'capabilities': ['ui.surfaces'],
+      });
+      final next = CapabilityRegistry(memoryKey: 'gw');
+      var notified = 0;
+      next.addListener(() => notified++);
+      expect(next.uiSurfaces, isTrue);
+      next.ingestSessionInfo({'model': 'm'});
+      expect(next.uiSurfaces, isFalse);
+      expect(next.sessionCapabilitiesKnown, isTrue);
+      expect(notified, 1);
+      expect(CapabilityRegistry(memoryKey: 'gw').uiSurfaces, isFalse);
+    });
+
+    test('a registry without a key remembers nothing', () {
+      CapabilityRegistry().ingestSessionInfo({
+        'capabilities': ['ui.surfaces'],
+      });
+      expect(CapabilityRegistry().uiSurfaces, isFalse);
+    });
+  });
 }

@@ -297,11 +297,15 @@ class ChatThreadsBinding extends ChangeNotifier {
         contentPadding: EdgeInsets.zero,
         enabled: available,
         title: Text(l10n.coordinator_mode),
-        subtitle: Text(
-          available
-              ? l10n.coordinator_mode_subtitle
-              : l10n.coordinator_mode_unavailable,
-        ),
+        // Before the gateway has said what it offers, nothing is claimed
+        // about it: "must be updated" would be a guess.
+        subtitle: available || support.known
+            ? Text(
+                available
+                    ? l10n.coordinator_mode_subtitle
+                    : l10n.coordinator_mode_unavailable,
+              )
+            : null,
       ),
     );
   }
