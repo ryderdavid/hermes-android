@@ -461,6 +461,26 @@ A candidate fix, not tried: host the WebView in a separate process that is
 denied `INTERNET` and embed it with `SurfaceControlViewHost` (API 30+).
 That is a larger design and needs its own decision.
 
+#### Open finding for the owner (2026-11-28)
+
+The spike met every isolation requirement except one. Two network
+channels stay open to a page **whose own bundled script has been
+compromised or which inserts document-supplied HTML**:
+
+1. WebRTC created inside a fresh `about:blank` frame sends UDP. Android
+   WebView has no switch to turn WebRTC off, and the content policy
+   directive for it is not recognised by this WebView version.
+2. `<link rel="preconnect">` opens a bare TCP connection (no payload).
+
+Neither is reachable today: the page loads only its own bundled script
+under a host-sent content policy, and it renders every document string as
+text (tested). So this is a defence-in-depth gap, not a known hole. It
+means the spec line "no access to the network beyond its own bundled
+content" is not fully met. The candidate fix, not yet tried, is to host
+the WebView in a separate process that lacks the INTERNET permission.
+The canvas ships for examination with this gap recorded; closing it or
+accepting it is the owner's decision before any release.
+
 ### D16. MCP Apps host (moved to change `mcp-apps-host`)
 
 Kept here as the recorded approach. It is not built under this change.

@@ -147,7 +147,7 @@ have a bead on the gateway board.
 
 ## 6. Canvas: bridge spike and workspace host (D12, D15)
 
-- [ ] 6.1 Bridge spike: build a hostile test page and try both options
+- [x] 6.1 Bridge spike: build a hostile test page and try both options
   (custom Kotlin on the native WebView; `flutter_inappwebview`). Choose
   one, record why in design.md D15 with versions and licences. Verify
   with checked-in tests that the page cannot read files or content URIs,
@@ -156,11 +156,11 @@ have a bead on the gateway board.
 - [ ] 6.2 Load a minimal React Flow page through the chosen bridge on
   the Fold 8 and confirm drag, connect, pinch zoom and pan by touch.
   Verify with a screen recording saved under `docs/mockups/genui/`.
-- [ ] 6.3 Add `TrustedHostView`: asset origin, typed message set with
+- [x] 6.3 Add `TrustedHostView`: asset origin, typed message set with
   schema validation and size limits, per-document channel id, lifecycle
   teardown. Verify with unit tests for message validation and a widget
   test for teardown, using an injected controller.
-- [ ] 6.4 Add the workspace host: full-screen route below 840dp, split
+- [x] 6.4 Add the workspace host: full-screen route below 840dp, split
   pane with a draggable divider at 840dp and above, controller held
   above the layout switch. Verify with widget tests at both widths, a
   width change that keeps controller state, and goldens
@@ -168,44 +168,44 @@ have a bead on the gateway board.
 
 ## 7. Gateway: canvas documents and live cards (GW, D13, D14)
 
-- [ ] 7.1 Add the canvas document model (engine-neutral element list,
+- [x] 7.1 Add the canvas document model (engine-neutral element list,
   optional engine-tagged side field), limits, and storage on the surface
   store. Verify with unit tests for limits, unknown element kinds kept,
   and a round trip.
-- [ ] 7.2 Add operations (`create`, `update`, `delete`, `connect`,
+- [x] 7.2 Add operations (`create`, `update`, `delete`, `connect`,
   `select`, `set_viewport`) applied atomically with `base_revision`,
   refusing a stale base with a change summary. Verify with tests for each
   operation, an unknown id, a stale base, and atomic rollback.
-- [ ] 7.3 Add `canvas_edit` for the agent and `ui.canvas.apply` for the
+- [x] 7.3 Add `canvas_edit` for the agent and `ui.canvas.apply` for the
   app, both through the same operation path; add `ui.canvas` to the
   capability keys. Verify with tests for agent and app edits interleaved
   and the conflict path.
-- [ ] 7.4 Add image storage for placed images: type and size limits,
+- [x] 7.4 Add image storage for placed images: type and size limits,
   stored by id under the session, served through an authenticated,
   session-scoped read. Verify with tests for an oversize image, a wrong
   type and a cross-session read.
-- [ ] 7.5 Add live-card ref resolution for coordinator thread, bead,
+- [x] 7.5 Add live-card ref resolution for coordinator thread, bead,
   session and file artifact: current facts with a timestamp, stale when
   unresolvable, pushed to an open canvas on change. Verify with tests for
   each kind, a vanished object and a status change event.
-- [ ] 7.6 Extend `docs/ui-surfaces.md` with the canvas contract. Verify
+- [x] 7.6 Extend `docs/ui-surfaces.md` with the canvas contract. Verify
   every canvas method and event in code appears in the doc.
 
 ## 8. App: canvas page and adapter (D13, D14)
 
-- [ ] 8.1 Add the canvas page sources (React, React Flow pinned,
+- [x] 8.1 Add the canvas page sources (React, React Flow pinned,
   bundled with no network access) and a reproducible build into app
   assets, with licences recorded. Verify the build script runs clean and
   the bundle loads offline in a test page.
-- [ ] 8.2 Add the engine adapter interface and the React Flow adapter:
+- [x] 8.2 Add the engine adapter interface and the React Flow adapter:
   custom node types for live card, note, image and group; edges; the
   attribution link kept. Verify with page-level unit tests that the
   adapter maps the element list to nodes and back without loss.
-- [ ] 8.3 Prove the boundary with a minimal second engine (a list
+- [x] 8.3 Prove the boundary with a minimal second engine (a list
   renderer) loading the same document through the same adapter and
   bridge messages. Verify with a test; assert no React Flow field
   appears outside the engine side field.
-- [ ] 8.4 Human edits: add, move, resize, connect, label, delete, place
+- [x] 8.4 Human edits: add, move, resize, connect, label, delete, place
   an image, attach a note to an image; sent as debounced operations with
   optimistic apply and conflict handling; explicit edit and read-only
   modes. Verify with page tests for each gesture's operation and an app
