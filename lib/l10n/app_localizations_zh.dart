@@ -3487,6 +3487,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String surface_list_more(Object count) {
     return '再显示 $count 项';
   }
+
+  @override
+  String get surface_form_closed => '此表单已在未回答的情况下关闭。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6863,4 +6866,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String surface_list_more(Object count) {
     return '再显示 $count 项';
   }
+
+  @override
+  String get surface_form_closed => '此表单已在未回答的情况下关闭。';
 }

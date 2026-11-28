@@ -3626,4 +3626,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String surface_list_more(Object count) {
     return 'Mostrar $count más';
   }
+
+  @override
+  String get surface_form_closed => 'Este formulario se cerró sin respuesta.';
 }

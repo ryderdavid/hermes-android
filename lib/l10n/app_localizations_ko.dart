@@ -3519,4 +3519,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String surface_list_more(Object count) {
     return '$count개 더 보기';
   }
+
+  @override
+  String get surface_form_closed => '이 양식은 답변 없이 닫혔습니다.';
 }

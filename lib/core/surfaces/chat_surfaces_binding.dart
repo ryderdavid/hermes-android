@@ -122,7 +122,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
            localState ?? SurfaceLocalStateStore(scope: connectionIdentity),
        _openLink = openLink ?? _launchExternally,
        _newRequestId = newRequestId ?? const Uuid().v4 {
-    store = SurfaceStore(fetch: gateway?.getSurface)..addListener(_notify);
+    store = SurfaceStore(fetch: gateway?.getSurface)
+      ..addListener(_notify)
+      ..addListener(_forgetClosedState);
     // canvas: begin
     canvas =
         ChatCanvasBinding(
@@ -180,7 +182,31 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// what the owner entered before the app was recreated.
   bool get localStateReady => localState.isLoaded;
 
+  /// Surfaces whose local state was dropped because they closed.
+  final Set<String> _stateDropped = {};
+
+  /// A surface that was answered, closed or removed takes no more input:
+  /// what was typed into it is not kept in storage any longer.
+  void _forgetClosedState() {
+    for (final surfaceId in store.surfaceIds) {
+      final status = store.entry(surfaceId)?.status;
+      final closed =
+          status == SurfaceStatus.answered ||
+          status == SurfaceStatus.removed ||
+          status == SurfaceStatus.error;
+      if (closed) {
+        if (_stateDropped.add(surfaceId)) localState.remove(surfaceId);
+      } else {
+        _stateDropped.remove(surfaceId);
+      }
+    }
+  }
+
   void _onSupportChanged() {
+    // Turned off: nothing typed into a card is kept, here or in storage.
+    if (!surfacesEnabled.value && (localState.isLoaded || _stateLoading)) {
+      unawaited(localState.clear().then<void>((_) {}, onError: (_) {}));
+    }
     if (_gateway?.supported ?? false) _seenSupport = true;
     // A new replay epoch means the gateway lost its event ring: whatever
     // was sent while the socket was down will not be replayed.
@@ -677,6 +703,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
     _gateway?.supportChanges?.removeListener(_onSupportChanged);
     store
       ..removeListener(_notify)
+      ..removeListener(_forgetClosedState)
       ..dispose();
     super.dispose();
   }

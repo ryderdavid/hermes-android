@@ -1247,5 +1247,6 @@
   "surface_inspector_hide_fallback": "Hide fallback",
   "surface_inspector_copy": "Copy JSON",
   "surface_inspector_copied": "JSON copied",
-  "surface_list_more": "Show {count} more"
+  "surface_list_more": "Show {count} more",
+  "surface_form_closed": "This form was closed without an answer."
 }

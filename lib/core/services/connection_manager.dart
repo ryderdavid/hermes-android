@@ -9,6 +9,7 @@ import 'package:http/io_client.dart' show IOClient;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/connection.dart';
+import '../surfaces/surface_local_state_store.dart';
 import '../models/session.dart';
 
 // Re-export for convenience
@@ -451,6 +452,7 @@ class ConnectionManager {
     final previousCredentials = _ConnectionCredentials.fromConnection(
       current[index],
     );
+    final removed = current[index];
     current.removeWhere((c) => c.id == id);
     await _commitCredentialAndMetadata(
       connectionId: id,
@@ -460,6 +462,15 @@ class ConnectionManager {
         dashboardPassword: null,
       ),
       connections: current,
+    );
+    // What was typed into this connection's cards and forms goes with it.
+    await SurfaceLocalStateStore.clearScope(
+      prefs,
+      SurfaceLocalStateStore.scopeOf(
+        baseUrl: removed.baseUrl,
+        gatewayPrefix: removed.gatewayPrefix,
+        desktopGatewayUrl: removed.desktopGatewayUrl,
+      ),
     );
   }
 

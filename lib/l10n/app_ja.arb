@@ -940,5 +940,6 @@
   "surface_inspector_hide_fallback": "フォールバックを非表示",
   "surface_inspector_copy": "JSON をコピー",
   "surface_inspector_copied": "JSON をコピーしました",
-  "surface_list_more": "さらに{count}件を表示"
+  "surface_list_more": "さらに{count}件を表示",
+  "surface_form_closed": "このフォームは回答なしで閉じられました。"
 }

@@ -940,5 +940,6 @@
   "surface_inspector_hide_fallback": "Скрыть запасной текст",
   "surface_inspector_copy": "Копировать JSON",
   "surface_inspector_copied": "JSON скопирован",
-  "surface_list_more": "Показать ещё {count}"
+  "surface_list_more": "Показать ещё {count}",
+  "surface_form_closed": "Эта форма была закрыта без ответа."
 }

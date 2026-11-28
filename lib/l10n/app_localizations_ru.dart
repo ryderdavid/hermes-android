@@ -3651,4 +3651,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String surface_list_more(Object count) {
     return 'Показать ещё $count';
   }
+
+  @override
+  String get surface_form_closed => 'Эта форма была закрыта без ответа.';
 }

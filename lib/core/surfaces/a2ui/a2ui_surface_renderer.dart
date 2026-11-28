@@ -276,6 +276,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       }
       _applied = messages;
       final surface = _surface!;
+      _showAnswer(surface, rebuilt: !grows);
       if (settle) {
         final problems = surface.componentsModel.validateReferences();
         if (problems.isNotEmpty) {
@@ -319,6 +320,28 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     );
     if (errors.isNotEmpty) {
       throw A2uiPayloadProblem('invalid_payload:${errors.first.error.code}');
+    }
+  }
+
+  /// An answered form shows what it was answered with in its fields, where
+  /// the submit action bound a context key to a data-model path. When the
+  /// form is still mounted from before the answer the fields already hold
+  /// what the owner typed, and are left alone; a form drawn anew (after a
+  /// scroll, a restart, or on another device) is filled from the answer.
+  void _showAnswer(
+    SurfaceModel<ComponentImplementation> surface, {
+    required bool rebuilt,
+  }) {
+    final envelope = _envelope;
+    if (!rebuilt || envelope.status != SurfaceStatus.answered) return;
+    final answer = SurfaceAnswer.ofPayload(envelope.payload);
+    if (answer == null) return;
+    for (final entry in surfaceAnswerDataPaths(envelope, answer).entries) {
+      try {
+        surface.dataModel.set(entry.key, entry.value);
+      } catch (_) {
+        // A path the model cannot take: the receipt still shows the value.
+      }
     }
   }
 

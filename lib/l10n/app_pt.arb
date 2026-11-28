@@ -940,5 +940,6 @@
   "surface_inspector_hide_fallback": "Ocultar texto alternativo",
   "surface_inspector_copy": "Copiar JSON",
   "surface_inspector_copied": "JSON copiado",
-  "surface_list_more": "Mostrar mais {count}"
+  "surface_list_more": "Mostrar mais {count}",
+  "surface_form_closed": "Este formulário foi fechado sem resposta."
 }

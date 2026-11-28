@@ -940,5 +940,6 @@
   "surface_inspector_hide_fallback": "隐藏备用文本",
   "surface_inspector_copy": "复制 JSON",
   "surface_inspector_copied": "已复制 JSON",
-  "surface_list_more": "再显示 {count} 项"
+  "surface_list_more": "再显示 {count} 项",
+  "surface_form_closed": "此表单已在未回答的情况下关闭。"
 }

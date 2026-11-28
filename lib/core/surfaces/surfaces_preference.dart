@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'surface_local_state_store.dart';
 import 'surface_wire.dart';
 
 /// "Let Hermes show interactive cards": whether the app tells the gateway it
@@ -29,6 +30,8 @@ class SurfacesPreferenceStore {
   Future<void> save(bool enabled) async {
     await _preferences.setBool(preferenceKey, enabled);
     surfacesEnabled.value = enabled;
+    // Turned off: what was typed into cards and forms is not kept.
+    if (!enabled) await SurfaceLocalStateStore.clearAll(_preferences);
   }
 }
 

@@ -22,8 +22,7 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
     required String scope,
     Future<SharedPreferences>? preferences,
     this.debounce = const Duration(milliseconds: 400),
-  }) : _prefix =
-           '$keyPrefix${base64Url.encode(utf8.encode(scope)).replaceAll('=', '')}.',
+  }) : _prefix = _prefixOf(scope),
        _injected = preferences;
 
   /// Every key this store writes starts with this.
@@ -34,6 +33,43 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
 
   /// The most surfaces kept per connection; the oldest go first.
   static const maxEntries = 40;
+
+  /// The most bytes kept per connection, over all its surfaces.
+  static const maxScopeBytes = 262144;
+
+  /// The most entries kept over every connection. A connection whose
+  /// address was edited leaves its old entries behind; this bounds them.
+  static const maxEntriesOverall = 120;
+
+  static String _prefixOf(String scope) =>
+      '$keyPrefix${base64Url.encode(utf8.encode(scope)).replaceAll('=', '')}.';
+
+  /// The scope of a connection's entries: the identity a chat gives its
+  /// surfaces binding.
+  static String scopeOf({
+    required String baseUrl,
+    String? gatewayPrefix,
+    String? desktopGatewayUrl,
+  }) => '$baseUrl|${gatewayPrefix ?? ''}|${desktopGatewayUrl ?? ''}';
+
+  /// Removes every entry of every connection: the owner turned interactive
+  /// cards off.
+  static Future<void> clearAll(SharedPreferences preferences) async {
+    for (final key in preferences.getKeys().toList()) {
+      if (key.startsWith(keyPrefix)) await preferences.remove(key);
+    }
+  }
+
+  /// Removes the entries of one connection: it was deleted.
+  static Future<void> clearScope(
+    SharedPreferences preferences,
+    String scope,
+  ) async {
+    final prefix = _prefixOf(scope);
+    for (final key in preferences.getKeys().toList()) {
+      if (key.startsWith(prefix)) await preferences.remove(key);
+    }
+  }
 
   final String _prefix;
   final Future<SharedPreferences>? _injected;
@@ -103,6 +139,29 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
     _timer = Timer(debounce, () => unawaited(flush()));
   }
 
+  /// Forgets what was entered on [surfaceId]: the surface was answered,
+  /// closed or removed, so there is nothing left to restore it into.
+  void remove(String surfaceId) {
+    // Marked dirty even when nothing is in memory: a copy stored by an
+    // earlier run has to go too.
+    _memory.remove(surfaceId);
+    _dirty.add(surfaceId);
+    _timer?.cancel();
+    _timer = Timer(debounce, () => unawaited(flush()));
+  }
+
+  /// Forgets everything of this connection, in memory and in storage.
+  Future<void> clear() async {
+    _timer?.cancel();
+    _timer = null;
+    _memory.clear();
+    _dirty.clear();
+    final preferences = await _preferences;
+    for (final key in preferences.getKeys().toList()) {
+      if (key.startsWith(_prefix)) await preferences.remove(key);
+    }
+  }
+
   /// Writes pending changes now.
   Future<void> flush() async {
     _timer?.cancel();
@@ -123,12 +182,48 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
   }
 
   Future<void> _prune(SharedPreferences preferences) async {
-    if (_memory.length <= maxEntries) return;
     final oldestFirst = _memory.entries.toList()
       ..sort((a, b) => a.value.savedAt.compareTo(b.value.savedAt));
-    for (final entry in oldestFirst.take(_memory.length - maxEntries)) {
+    var count = oldestFirst.length;
+    var bytes = oldestFirst.fold<int>(
+      0,
+      (sum, entry) => sum + entry.value.json.length,
+    );
+    for (final entry in oldestFirst) {
+      if (count <= maxEntries && bytes <= maxScopeBytes) break;
       _memory.remove(entry.key);
       await preferences.remove('$_prefix${entry.key}');
+      count--;
+      bytes -= entry.value.json.length;
+    }
+    await _pruneOverall(preferences);
+  }
+
+  /// Bounds what every connection together keeps: the oldest entries of
+  /// other connections go first.
+  Future<void> _pruneOverall(SharedPreferences preferences) async {
+    final keys = [
+      for (final key in preferences.getKeys())
+        if (key.startsWith(keyPrefix)) key,
+    ];
+    if (keys.length <= maxEntriesOverall) return;
+    final dated = <(String, int)>[];
+    for (final key in keys) {
+      final saved = _Saved.decode(preferences.getString(key));
+      if (saved == null) {
+        await preferences.remove(key);
+      } else {
+        dated.add((key, saved.savedAt.millisecondsSinceEpoch));
+      }
+    }
+    dated.sort((a, b) => a.$2.compareTo(b.$2));
+    for (final (key, _) in dated.take(
+      dated.length > maxEntriesOverall ? dated.length - maxEntriesOverall : 0,
+    )) {
+      await preferences.remove(key);
+      if (key.startsWith(_prefix)) {
+        _memory.remove(key.substring(_prefix.length));
+      }
     }
   }
 

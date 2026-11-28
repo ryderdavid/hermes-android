@@ -200,15 +200,53 @@ void main() {
     expect(renderer.requests, isEmpty);
   });
 
-  testWidgets('a surface in the error status shows its text and says so', (
-    tester,
-  ) async {
+  testWidgets('a surface in the error status with no payload shows its text '
+      'and says so', (tester) async {
+    await _pump(
+      tester,
+      envelope: fakeEnvelope(status: SurfaceStatus.error, payload: null),
+      renderer: FakeSurfaceRenderer(),
+    );
+    _expectFallback(tester, "Hermes couldn't finish this card.");
+  });
+
+  testWidgets('a surface that ended in error while the app was not listening '
+      'is drawn from its stored payload, closed', (tester) async {
+    // No status event was seen, so no reason is known.
     await _pump(
       tester,
       envelope: fakeEnvelope(status: SurfaceStatus.error),
       renderer: FakeSurfaceRenderer(),
     );
-    _expectFallback(tester, "Hermes couldn't finish this card.");
+    expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+    expect(find.text('drawn'), findsOneWidget);
+    expect(find.text('This form was closed without an answer.'), findsOne);
+    expect(find.text("Hermes couldn't finish this card."), findsNothing);
+  });
+
+  testWidgets('the reason is shown when the envelope carries one', (
+    tester,
+  ) async {
+    final envelope = SurfaceEnvelope.parse({
+      'schema': 1,
+      'surface_id': fakeSurfaceId,
+      'name': 'signup',
+      'renderer': 'fake',
+      'renderer_version': '1',
+      'revision': 2,
+      'title': 'Sign up',
+      'fallback_text': 'A form.',
+      'status': 'error',
+      'reason': 'timeout',
+      'actions': <String>[],
+      'payload': {'body': 'drawn'},
+    })!;
+    expect(envelope.statusReason, 'timeout');
+    await _pump(tester, envelope: envelope, renderer: FakeSurfaceRenderer());
+    expect(
+      find.text("This form was closed: it wasn't answered in time."),
+      findsOne,
+    );
   });
 
   testWidgets('while the payload is read the text stands in', (tester) async {

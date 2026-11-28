@@ -3627,6 +3627,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String surface_list_more(Object count) {
     return 'Mostrar mais $count';
   }
+
+  @override
+  String get surface_form_closed => 'Este formulário foi fechado sem resposta.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7144,4 +7147,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String surface_list_more(Object count) {
     return 'Mostrar mais $count';
   }
+
+  @override
+  String get surface_form_closed => 'Este formulário foi fechado sem resposta.';
 }

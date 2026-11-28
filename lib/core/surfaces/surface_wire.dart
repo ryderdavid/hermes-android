@@ -199,10 +199,17 @@ class SurfaceEnvelope {
     this.messageId,
     this.createdAt,
     this.updatedAt,
+    this.statusReason,
   });
 
   final int schema;
   final String surfaceId;
+
+  /// Why the surface is in its status, when the envelope says (`reason`, or
+  /// `status_reason`): `timeout` or `interrupted` for a form that ended
+  /// with no answer. The contract gives a reason on the status event only;
+  /// this is read so that a gateway that also stores it is understood.
+  final String? statusReason;
 
   /// The short name the model gave. Not unique across conversations.
   final String name;
@@ -288,6 +295,11 @@ class SurfaceEnvelope {
           : null,
       createdAt: _nonEmptyString(map['created_at']),
       updatedAt: _nonEmptyString(map['updated_at']),
+      statusReason: switch (map['status_reason'] ?? map['reason']) {
+        final String reason when reason.isNotEmpty && reason.length <= 64 =>
+          reason,
+        _ => null,
+      },
     );
   }
 
@@ -308,6 +320,7 @@ class SurfaceEnvelope {
     messageId: messageId,
     createdAt: createdAt,
     updatedAt: updatedAt,
+    statusReason: statusReason,
   );
 
   SurfaceEnvelope copyWith({
@@ -331,6 +344,8 @@ class SurfaceEnvelope {
     messageId: messageId,
     createdAt: createdAt,
     updatedAt: updatedAt,
+    // A reason belongs to the status it came with.
+    statusReason: status == null || status == this.status ? statusReason : null,
   );
 }
 
@@ -541,6 +556,65 @@ abstract final class SurfaceCloseReason {
 
   static bool isFormClose(String? reason) =>
       reason == timeout || reason == interrupted;
+}
+
+/// Where the values an answered form was submitted with belong in its data
+/// model.
+///
+/// The context of an A2UI event is written by the model: its keys are its
+/// own, not data-model paths. But a form's submit action usually binds each
+/// key to the path of the field it reads (`{"name": {"@path": "/name"}}`).
+/// For those keys the submitted value can be shown in its field again; any
+/// other key appears in the receipt only.
+Map<String, Object?> surfaceAnswerDataPaths(
+  SurfaceEnvelope surface,
+  SurfaceAnswer answer,
+) {
+  final messages = surface.a2uiMessages;
+  if (messages == null || answer.context.isEmpty) return const {};
+  final result = <String, Object?>{};
+  final conflicting = <String>{};
+  var budget = 20000;
+  void walk(Object? node, int depth) {
+    if (depth > 24 || budget-- <= 0) return;
+    if (node is List) {
+      for (final item in node) {
+        walk(item, depth + 1);
+      }
+      return;
+    }
+    if (node is! Map) return;
+    final event = node['event'];
+    if (event is Map && event['name'] == answer.action) {
+      final context = event['context'];
+      if (context is Map) {
+        for (final entry in context.entries) {
+          final key = entry.key;
+          final binding = entry.value;
+          if (key is! String || !answer.context.containsKey(key)) continue;
+          final path = binding is Map
+              ? (binding['@path'] ?? binding['path'])
+              : null;
+          // Only an absolute path names one place in the data model.
+          if (path is! String || !path.startsWith('/') || path.length < 2) {
+            continue;
+          }
+          final value = answer.context[key];
+          if (result.containsKey(path) && result[path] != value) {
+            conflicting.add(path);
+          }
+          result[path] = value;
+        }
+      }
+    }
+    for (final value in node.values) {
+      if (value is Map || value is List) walk(value, depth + 1);
+    }
+  }
+
+  walk(messages, 0);
+  conflicting.forEach(result.remove);
+  return result;
 }
 
 /// Result of `ui.surface.list` (section 4).

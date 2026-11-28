@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
+import 'package:hermes_android/core/widgets/surface_card.dart';
 import 'support/fake_surfaces.dart';
 import 'support/l10n_test_utils.dart';
 
@@ -453,6 +454,218 @@ void main() {
       expect(listed.openAsks, [fixture['surface_id']]);
       expect(listed.surfaces.single.status, SurfaceStatus.waiting);
       expect(listed.surfaces.single.hasPayload, isFalse);
+    });
+  });
+
+  // Part 2: a form answered or closed elsewhere, or while the app was away.
+  group('a form this device did not answer', () {
+    const answer = {
+      'action': 'submit_backup',
+      'context': {'name': 'Weekly', 'time': '04:15', 'quiet': false},
+      'answered_at': '2026-11-28T08:00:09Z',
+    };
+
+    test('the submitted values map to the paths the submit action binds', () {
+      final form = _form(status: SurfaceStatus.answered, answer: answer);
+      expect(
+        surfaceAnswerDataPaths(form, SurfaceAnswer.ofPayload(form.payload)!),
+        {'/name': 'Weekly', '/time': '04:15', '/quiet': false},
+      );
+      // A key the action does not bind to a path maps nowhere.
+      final other = _form(
+        status: SurfaceStatus.answered,
+        answer: {
+          'action': 'not_now',
+          'context': {'why': 'later'},
+        },
+      );
+      expect(
+        surfaceAnswerDataPaths(other, SurfaceAnswer.ofPayload(other.payload)!),
+        isEmpty,
+      );
+    });
+
+    testWidgets('an answered form shows the submitted values in its fields '
+        'and in a receipt, read-only', (tester) async {
+      // The payload still holds the form as it was drawn: empty name, 02:30.
+      await pumpA2ui(
+        tester,
+        _form(status: SurfaceStatus.answered, revision: 2, answer: answer),
+      );
+      expect(_status(tester), 'Answered');
+      final fields = tester
+          .widgetList<TextField>(find.byType(TextField))
+          .map((field) => field.controller!.text)
+          .toList();
+      expect(fields, ['Weekly', '04:15']);
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+      expect(find.byKey(const Key('surface-card-receipt')), findsOneWidget);
+      expect(find.textContaining('Create job · Weekly · 04:15'), findsOne);
+      expect(_ignoresTouch(tester, find.byType(TextField).first), isTrue);
+      expect(_enabled(tester, 'Create job'), isFalse);
+    });
+
+    testWidgets('an answer whose keys bind no path shows in the receipt only', (
+      tester,
+    ) async {
+      await pumpA2ui(
+        tester,
+        _form(
+          status: SurfaceStatus.answered,
+          revision: 2,
+          name: 'Drawn',
+          answer: {
+            'action': 'not_now',
+            'context': {'why': 'Too busy'},
+          },
+        ),
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        'Drawn',
+      );
+      expect(find.textContaining('Not now · Too busy'), findsOne);
+    });
+
+    testWidgets('a form that closed while the app was away is drawn from its '
+        'stored payload, closed, with no reason invented', (tester) async {
+      final gateway = FakeSurfacesGateway()
+        ..surfaces[a2uiSurfaceId] = _form(
+          status: SurfaceStatus.error,
+          revision: 2,
+          name: 'Nightly',
+        );
+      final binding = await _pumpBinding(tester, gateway, scope: 'away');
+      // Only a history row told the chat about it; the read brings the rest.
+      binding.store.seedFromRow(
+        const SurfaceRowAnnotation(
+          surfaceId: a2uiSurfaceId,
+          name: 'backup',
+          renderer: 'a2ui',
+          revision: 2,
+          title: 'Nightly vault backup',
+          status: SurfaceStatus.error,
+          fallbackText: 'A form.',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        testAppWithL10n(
+          Scaffold(
+            body: ListView(
+              children: [
+                SurfaceCard.entry(
+                  entry: binding.store.entry(a2uiSurfaceId)!,
+                  registry: binding.registry,
+                  localState: binding.localState,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+      expect(_status(tester), 'This form was closed without an answer.');
+      expect(find.text('Nightly'), findsOneWidget);
+      expect(_ignoresTouch(tester, find.byType(TextField).first), isTrue);
+      expect(_enabled(tester, 'Create job'), isFalse);
+    });
+  });
+
+  // Review finding L7.
+  group('what was typed is not kept once a form is over', () {
+    Future<Set<String>> stored() async => {
+      for (final key in (await SharedPreferences.getInstance()).getKeys())
+        if (key.startsWith(SurfaceLocalStateStore.keyPrefix)) key,
+    };
+
+    for (final (status, extra) in [
+      ('answered', <String, dynamic>{}),
+      ('error', {'reason': 'timeout'}),
+    ]) {
+      testWidgets(status, (tester) async {
+        final gateway = FakeSurfacesGateway()
+          ..surfaces[a2uiSurfaceId] = _form();
+        final binding = await _pumpBinding(
+          tester,
+          gateway,
+          scope: 'l7-$status',
+        );
+        binding.applyEvent(SurfaceEventType.snapshot, {
+          'surface': _wire(_form()),
+        });
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Secret plan');
+        await tester.pump(const Duration(milliseconds: 50));
+        await binding.localState.flush();
+        expect(await stored(), hasLength(1));
+
+        binding.applyEvent(SurfaceEventType.status, {
+          'surface_id': a2uiSurfaceId,
+          'revision': 2,
+          'status': status,
+          ...extra,
+        });
+        await tester.pump(const Duration(milliseconds: 50));
+        await binding.localState.flush();
+        expect(await stored(), isEmpty);
+        expect(binding.localState.read(a2uiSurfaceId, 1), isNull);
+        expect(binding.localState.read(a2uiSurfaceId, 2), isNull);
+        // The form on screen still shows what was typed.
+        expect(find.text('Secret plan'), findsOneWidget);
+        // And typing-like changes after it closed are not saved again.
+        await tester.pump(const Duration(milliseconds: 50));
+        await binding.localState.flush();
+        expect(await stored(), isEmpty);
+      });
+    }
+
+    testWidgets('removed', (tester) async {
+      final gateway = FakeSurfacesGateway()..surfaces[a2uiSurfaceId] = _form();
+      final binding = await _pumpBinding(tester, gateway, scope: 'l7-removed');
+      binding.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _wire(_form()),
+      });
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Secret plan');
+      await tester.pump(const Duration(milliseconds: 50));
+      await binding.localState.flush();
+      expect(await stored(), hasLength(1));
+      binding.applyEvent(SurfaceEventType.removed, {
+        'surface_id': a2uiSurfaceId,
+        'revision': 2,
+      });
+      await tester.pump(const Duration(milliseconds: 50));
+      await binding.localState.flush();
+      expect(await stored(), isEmpty);
+    });
+
+    testWidgets('the setting turned off', (tester) async {
+      final preferences = await SharedPreferences.getInstance();
+      // Another connection's entry, written by an earlier run.
+      final other = SurfaceLocalStateStore(
+        scope: 'another-connection',
+        preferences: SharedPreferences.getInstance(),
+      )..write('s_other', 1, {'a': 'b'});
+      await other.flush();
+
+      final gateway = FakeSurfacesGateway()..surfaces[a2uiSurfaceId] = _form();
+      final binding = await _pumpBinding(tester, gateway, scope: 'l7-off');
+      binding.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _wire(_form()),
+      });
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Secret plan');
+      await tester.pump(const Duration(milliseconds: 50));
+      await binding.localState.flush();
+      expect(await stored(), hasLength(2));
+
+      await SurfacesPreferenceStore(preferences).save(false);
+      await tester.pump(const Duration(milliseconds: 50));
+      await binding.localState.flush();
+      expect(await stored(), isEmpty);
+      expect(binding.localState.read(a2uiSurfaceId, 1), isNull);
     });
   });
 }

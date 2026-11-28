@@ -5979,6 +5979,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show {count} more'**
   String surface_list_more(Object count);
+
+  /// No description provided for @surface_form_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This form was closed without an answer.'**
+  String get surface_form_closed;
 }
 
 class _AppLocalizationsDelegate

@@ -24,6 +24,106 @@ String _field(WidgetTester tester, int index) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  group('SurfaceLocalStateStore bounds (L7)', () {
+    Future<Set<String>> keys() async => {
+      for (final key in (await SharedPreferences.getInstance()).getKeys())
+        if (key.startsWith(SurfaceLocalStateStore.keyPrefix)) key,
+    };
+
+    test('remove forgets one surface, in memory and in storage', () async {
+      final store = await _store();
+      store
+        ..write('s_one', 1, {'a': 1})
+        ..write('s_two', 1, {'b': 2});
+      await store.flush();
+      expect(await keys(), hasLength(2));
+      store.remove('s_one');
+      expect(store.read('s_one', 1), isNull);
+      await store.flush();
+      expect(await keys(), hasLength(1));
+      expect(store.read('s_two', 1), {'b': 2});
+      // A copy stored by an earlier run goes even when it was never read.
+      final later = SurfaceLocalStateStore(
+        scope: 'conn-a',
+        preferences: SharedPreferences.getInstance(),
+        debounce: const Duration(milliseconds: 10),
+      )..remove('s_two');
+      await later.flush();
+      expect(await keys(), isEmpty);
+    });
+
+    test(
+      'clear and clearScope forget one connection; clearAll every one',
+      () async {
+        final a = await _store(scope: 'conn-a');
+        final b = await _store(scope: 'conn-b');
+        a.write('s_one', 1, {'a': 1});
+        b.write('s_one', 1, {'b': 1});
+        await a.flush();
+        await b.flush();
+        expect(await keys(), hasLength(2));
+        await a.clear();
+        expect(a.read('s_one', 1), isNull);
+        expect(await keys(), hasLength(1));
+        a.write('s_one', 1, {'a': 2});
+        await a.flush();
+        final preferences = await SharedPreferences.getInstance();
+        await SurfaceLocalStateStore.clearScope(preferences, 'conn-b');
+        expect((await keys()).single, contains('.s_one'));
+        expect(a.read('s_one', 1), {'a': 2});
+        await SurfaceLocalStateStore.clearAll(preferences);
+        expect(await keys(), isEmpty);
+      },
+    );
+
+    test('the scope of a connection is the identity a chat uses', () {
+      expect(
+        SurfaceLocalStateStore.scopeOf(
+          baseUrl: 'http://h:9119',
+          gatewayPrefix: null,
+          desktopGatewayUrl: 'ws://h:8642',
+        ),
+        'http://h:9119||ws://h:8642',
+      );
+    });
+
+    test('a connection keeps a bounded number of bytes', () async {
+      final store = await _store();
+      final big = 'x' * 30000;
+      for (var n = 0; n < 12; n++) {
+        store.write('s_$n', 1, {'v': big});
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+      await store.flush();
+      final preferences = await SharedPreferences.getInstance();
+      final total = (await keys()).fold<int>(
+        0,
+        (sum, key) => sum + preferences.getString(key)!.length,
+      );
+      expect(total, lessThan(SurfaceLocalStateStore.maxScopeBytes + 40000));
+      // The newest stay.
+      expect(store.read('s_11', 1), isNotNull);
+      expect(store.read('s_0', 1), isNull);
+    });
+
+    test(
+      'every connection together keeps a bounded number of entries',
+      () async {
+        for (var scope = 0; scope < 4; scope++) {
+          final store = await _store(scope: 'conn-$scope');
+          for (var n = 0; n < 35; n++) {
+            store.write('s_$n', 1, {'v': n});
+          }
+          await store.flush();
+        }
+        expect(
+          (await keys()).length,
+          lessThanOrEqualTo(SurfaceLocalStateStore.maxEntriesOverall),
+        );
+      },
+    );
+  });
+
   group('SurfaceLocalStateStore', () {
     test('returns what was written, for the same revision only', () async {
       final store = await _store();

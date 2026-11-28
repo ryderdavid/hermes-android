@@ -940,5 +940,6 @@
   "surface_inspector_hide_fallback": "대체 텍스트 숨기기",
   "surface_inspector_copy": "JSON 복사",
   "surface_inspector_copied": "JSON을 복사했습니다",
-  "surface_list_more": "{count}개 더 보기"
+  "surface_list_more": "{count}개 더 보기",
+  "surface_form_closed": "이 양식은 답변 없이 닫혔습니다."
 }

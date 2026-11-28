@@ -179,10 +179,19 @@ class _SurfaceCardState extends State<SurfaceCard> {
 
   /// A form that ended with no answer (the turn was stopped, or it timed
   /// out). It stays drawn, read-only, with a note: it did not fail.
+  ///
+  /// Only a form ends in `error` (`ui_ask`, contract section 2), so an
+  /// `error` surface whose payload is held is drawn as that closed form
+  /// whether or not the app saw the event that closed it. The reason is
+  /// shown when it is known: from that event, or from the envelope if the
+  /// gateway stores it.
   bool get _closedForm =>
       widget.status == SurfaceStatus.error &&
-      SurfaceCloseReason.isFormClose(widget.statusReason) &&
-      (widget.envelope?.hasPayload ?? false);
+      (widget.envelope?.hasPayload ?? false) &&
+      _renderer != null;
+
+  String? get _closeReason =>
+      widget.statusReason ?? widget.envelope?.statusReason;
 
   /// What a form was answered with, once it has been.
   SurfaceAnswer? get _answer => widget.status == SurfaceStatus.answered
@@ -294,7 +303,9 @@ class _SurfaceCardState extends State<SurfaceCard> {
             onAction: closed || widget.busy || widget.awaitingReply
                 ? null
                 : widget.onAction,
-            localState: widget.localState,
+            // A closed surface is a record: nothing typed into it is saved
+            // or restored.
+            localState: closed ? null : widget.localState,
             onOpenLink: widget.onOpenLink,
             fileRefBuilder: widget.fileRefBuilder,
             trustedImageOrigins: widget.trustedImageOrigins,
@@ -359,9 +370,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
       null when _closedForm => (
         Icons.block,
         theme.colorScheme.onSurfaceVariant,
-        widget.statusReason == SurfaceCloseReason.timeout
-            ? l10n.surface_form_closed_timeout
-            : l10n.surface_form_closed_interrupted,
+        switch (_closeReason) {
+          SurfaceCloseReason.timeout => l10n.surface_form_closed_timeout,
+          SurfaceCloseReason.interrupted =>
+            l10n.surface_form_closed_interrupted,
+          _ => l10n.surface_form_closed,
+        },
       ),
       null => switch (widget.status) {
         SurfaceStatus.streaming => (
