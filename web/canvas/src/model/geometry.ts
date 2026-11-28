@@ -1,0 +1,125 @@
+import type { CanvasDocument, CanvasElement, Fact, Facts } from './types';
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
+  node: { w: 160, h: 64 },
+  note: { w: 180, h: 120 },
+  image: { w: 240, h: 180 },
+  group: { w: 360, h: 260 },
+  card: { w: 260, h: 176 },
+};
+const FALLBACK_SIZE = { w: 160, h: 64 };
+
+export function defaultSize(kind: string): { w: number; h: number } {
+  return DEFAULT_SIZE[kind] ?? FALLBACK_SIZE;
+}
+
+function num(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+/** Where an element is drawn. Missing geometry falls back; nothing is written back. */
+export function boxOf(el: CanvasElement): Box {
+  const size = defaultSize(el.kind);
+  return {
+    x: num(el.x, 0),
+    y: num(el.y, 0),
+    w: Math.max(1, num(el.w, size.w)),
+    h: Math.max(1, num(el.h, size.h)),
+  };
+}
+
+export function positioned(doc: CanvasDocument): CanvasElement[] {
+  return doc.elements.filter((el) => el.kind !== 'edge');
+}
+
+export function edgesOf(doc: CanvasDocument): CanvasElement[] {
+  return doc.elements.filter((el) => el.kind === 'edge');
+}
+
+export function boundsOf(doc: CanvasDocument): Box | null {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const el of positioned(doc)) {
+    const b = boxOf(el);
+    minX = Math.min(minX, b.x);
+    minY = Math.min(minY, b.y);
+    maxX = Math.max(maxX, b.x + b.w);
+    maxY = Math.max(maxY, b.y + b.h);
+  }
+  if (!Number.isFinite(minX)) return null;
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+export function centerOf(b: Box): { x: number; y: number } {
+  return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+}
+
+/** The point where the line from the centre of `b` towards `to` leaves `b`. */
+export function borderPoint(b: Box, to: { x: number; y: number }): { x: number; y: number } {
+  const c = centerOf(b);
+  const dx = to.x - c.x;
+  const dy = to.y - c.y;
+  if (dx === 0 && dy === 0) return c;
+  const sx = dx === 0 ? Infinity : b.w / 2 / Math.abs(dx);
+  const sy = dy === 0 ? Infinity : b.h / 2 / Math.abs(dy);
+  const s = Math.min(sx, sy);
+  return { x: c.x + dx * s, y: c.y + dy * s };
+}
+
+/** What a live card shows. A card is stale when told so or when it has no facts. */
+export interface CardView {
+  title: string;
+  status: string;
+  detail: string;
+  progress: number | null;
+  readAt: string | null;
+  stale: boolean;
+  hasFacts: boolean;
+}
+
+const STATUSES = ['running', 'waiting', 'done', 'failed', 'open', 'closed', 'unknown'];
+
+export function cardView(el: CanvasElement, facts: Facts): CardView {
+  const fact: Fact | undefined = Object.prototype.hasOwnProperty.call(facts, el.id) ? facts[el.id] : undefined;
+  const label = typeof el.label === 'string' ? el.label : '';
+  if (!fact) {
+    return { title: label, status: 'unknown', detail: '', progress: null, readAt: null, stale: true, hasFacts: false };
+  }
+  const status = typeof fact.status === 'string' && STATUSES.includes(fact.status) ? fact.status : 'unknown';
+  const progress =
+    typeof fact.progress === 'number' && Number.isFinite(fact.progress)
+      ? Math.min(1, Math.max(0, fact.progress))
+      : null;
+  return {
+    title: typeof fact.title === 'string' && fact.title !== '' ? fact.title : label,
+    status,
+    detail: typeof fact.detail === 'string' ? fact.detail : '',
+    progress,
+    readAt: typeof fact.read_at === 'string' ? fact.read_at : null,
+    stale: fact.stale === true,
+    hasFacts: true,
+  };
+}
+
+/** "09:14, 28 Nov" in UTC-independent local time; the raw text if it is not a date. */
+export function formatReadAt(readAt: string | null): string {
+  if (!readAt) return '';
+  const date = new Date(readAt);
+  if (Number.isNaN(date.getTime())) return readAt;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}, ${date.getDate()} ${months[date.getMonth()]}`;
+}
+
+export function labelOf(el: CanvasElement): string {
+  return typeof el.label === 'string' ? el.label : '';
+}
