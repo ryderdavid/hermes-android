@@ -785,6 +785,14 @@
       }
     }
   },
+  "activity_stopped_label": "Stopped: {summary}",
+  "@activity_stopped_label": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
   "activity_state_running": "Running",
   "activity_state_completed": "Completed",
   "activity_state_failed": "Failed",

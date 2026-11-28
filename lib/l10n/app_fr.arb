@@ -714,6 +714,7 @@
   "chat_icons_privacy": "Seuls les titres sont envoyés, par lots, à un chat masqué sur {connection}. Le modèle par défaut de ce profil est utilisé.",
   "activity_thinking": "Réflexion",
   "activity_failed_label": "Échec : {summary}",
+  "activity_stopped_label": "Arrêté : {summary}",
   "activity_state_running": "En cours",
   "activity_state_completed": "Terminé",
   "activity_state_failed": "Échec",

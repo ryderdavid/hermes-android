@@ -2716,6 +2716,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String activity_stopped_label(String summary) {
+    return 'Detenido: $summary';
+  }
+
+  @override
   String get activity_state_running => 'En curso';
 
   @override

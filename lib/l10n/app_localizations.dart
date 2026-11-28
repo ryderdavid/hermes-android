@@ -4618,6 +4618,12 @@ abstract class AppLocalizations {
   /// **'Failed: {summary}'**
   String activity_failed_label(String summary);
 
+  /// No description provided for @activity_stopped_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: {summary}'**
+  String activity_stopped_label(String summary);
+
   /// No description provided for @activity_state_running.
   ///
   /// In en, this message translates to:

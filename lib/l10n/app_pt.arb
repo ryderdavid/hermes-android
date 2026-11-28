@@ -714,6 +714,7 @@
   "chat_icons_privacy": "Apenas os títulos são enviados, em lotes, para um chat oculto em {connection}. Usa o modelo padrão deste perfil.",
   "activity_thinking": "Pensando",
   "activity_failed_label": "Falhou: {summary}",
+  "activity_stopped_label": "Interrompido: {summary}",
   "activity_state_running": "Em execução",
   "activity_state_completed": "Concluído",
   "activity_state_failed": "Falhou",

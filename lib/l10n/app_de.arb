@@ -714,6 +714,7 @@
   "chat_icons_privacy": "Nur Chat-Titel werden gebündelt an einen verborgenen Chat auf {connection} gesendet. Dabei wird das Standardmodell dieses Profils verwendet.",
   "activity_thinking": "Denkt nach",
   "activity_failed_label": "Fehlgeschlagen: {summary}",
+  "activity_stopped_label": "Gestoppt: {summary}",
   "activity_state_running": "Läuft",
   "activity_state_completed": "Abgeschlossen",
   "activity_state_failed": "Fehlgeschlagen",

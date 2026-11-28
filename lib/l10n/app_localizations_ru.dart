@@ -2719,6 +2719,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String activity_stopped_label(String summary) {
+    return 'Остановлено: $summary';
+  }
+
+  @override
   String get activity_state_running => 'Выполняется';
 
   @override

@@ -202,6 +202,7 @@ String _statusText(BuildContext context, GatewayToolActivity activity) {
         ? l10n.activity_state_failed
         : l10n.activity_failed_after(duration);
   }
+  if (activity.stopped) return l10n.thread_state_stopped;
   if (activity.isTerminal) {
     return duration == null
         ? l10n.activity_state_completed
@@ -392,6 +393,9 @@ class _StatusIcon extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
       );
+    }
+    if (activity.stopped) {
+      return Icon(Icons.stop_circle_outlined, size: size, color: tokens.muted);
     }
     return Icon(
       activity.isFailed ? Icons.error_outline : Icons.check_circle_outline,

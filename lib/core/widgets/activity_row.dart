@@ -151,19 +151,16 @@ class ActivityRow extends StatelessWidget {
 
   /// A gateway notice (Hermes review / background completion) as one line:
   /// title plus the notice text, ellipsized. Tapping opens the detail sheet.
-  ActivityRow.notice({
-    required GatewayNotice notice,
-    this.onTap,
-    super.key,
-  }) : activity = null,
-       _groupCount = null,
-       _reasoning = false,
-       icon = notice.kind == GatewayNoticeKind.review
-           ? Icons.fact_check_outlined
-           : Icons.task_alt_outlined,
-       label = '${notice.title} — ${notice.text.replaceAll('\n', ' ')}',
-       kindLabel = null,
-       state = ActivityRowState.completed;
+  ActivityRow.notice({required GatewayNotice notice, this.onTap, super.key})
+    : activity = null,
+      _groupCount = null,
+      _reasoning = false,
+      icon = notice.kind == GatewayNoticeKind.review
+          ? Icons.fact_check_outlined
+          : Icons.task_alt_outlined,
+      label = '${notice.title} — ${notice.text.replaceAll('\n', ' ')}',
+      kindLabel = null,
+      state = ActivityRowState.completed;
 
   static const double minHeight = 48;
 
@@ -216,17 +213,25 @@ class ActivityRow extends StatelessWidget {
 
     final failed = rowState == ActivityRowState.failed;
     final running = rowState == ActivityRowState.running;
-    final text = failed ? l10n.activity_failed_label(summary) : summary;
+    // Stopped by the owner: said so, without the colour of a failure.
+    final stopped = !failed && !running && (activity?.stopped ?? false);
+    final text = failed
+        ? l10n.activity_failed_label(summary)
+        : stopped
+        ? l10n.activity_stopped_label(summary)
+        : summary;
     final color = failed
         ? tokens.danger
         : running
         ? theme.colorScheme.onSurface
         : tokens.muted;
-    final stateLabel = switch (rowState) {
-      ActivityRowState.running => l10n.activity_state_running,
-      ActivityRowState.completed => l10n.activity_state_completed,
-      ActivityRowState.failed => l10n.activity_state_failed,
-    };
+    final stateLabel = stopped
+        ? l10n.thread_state_stopped
+        : switch (rowState) {
+            ActivityRowState.running => l10n.activity_state_running,
+            ActivityRowState.completed => l10n.activity_state_completed,
+            ActivityRowState.failed => l10n.activity_state_failed,
+          };
 
     return Semantics(
       container: true,

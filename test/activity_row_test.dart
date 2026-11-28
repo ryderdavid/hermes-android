@@ -84,6 +84,34 @@ void main() {
     expect(_label(tester).style!.color, HermesTokens.of(context).muted);
   });
 
+  testWidgets('a call the owner stopped says it was stopped, not that it '
+      'failed', (tester) async {
+    final running = _tool(
+      'ui_ask',
+      GatewayToolActivityPhase.running,
+      summary: 'asking for a date',
+    );
+    // Stop ends the call without an answer; that is not a failure.
+    final stopped = running.settled(failed: true, stopped: true);
+    expect(stopped.isTerminal, isTrue);
+    expect(stopped.isFailed, isFalse);
+    expect(stopped.anchoredAt(3).stopped, isTrue);
+    await _pump(tester, [ActivityRow.tool(activity: stopped)]);
+
+    expect(find.textContaining('Failed'), findsNothing);
+    expect(find.textContaining('Stopped: '), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    final context = tester.element(find.byType(ActivityRow));
+    expect(_label(tester).style!.color, HermesTokens.of(context).muted);
+    expect(
+      tester.getSemantics(find.byType(ActivityRow)).label,
+      endsWith(', Stopped'),
+    );
+    // A call that ended on its own with no answer still reads as failed.
+    expect(running.settled(failed: true).isFailed, isTrue);
+  });
+
   testWidgets('a failed call uses the error colour and says it failed', (
     tester,
   ) async {

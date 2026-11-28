@@ -714,6 +714,7 @@
   "chat_icons_privacy": "只会把聊天标题分批发送到 {connection} 上的一个隐藏聊天，并使用此配置文件的默认模型。",
   "activity_thinking": "思考中",
   "activity_failed_label": "失败：{summary}",
+  "activity_stopped_label": "已停止：{summary}",
   "activity_state_running": "运行中",
   "activity_state_completed": "已完成",
   "activity_state_failed": "失败",

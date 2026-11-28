@@ -714,6 +714,7 @@
   "chat_icons_privacy": "채팅 제목만 {connection}의 숨겨진 채팅으로 묶어서 보냅니다. 이 프로필의 기본 모델을 사용합니다.",
   "activity_thinking": "생각 중",
   "activity_failed_label": "실패: {summary}",
+  "activity_stopped_label": "중지됨: {summary}",
   "activity_state_running": "실행 중",
   "activity_state_completed": "완료",
   "activity_state_failed": "실패",

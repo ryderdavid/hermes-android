@@ -2624,6 +2624,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String activity_stopped_label(String summary) {
+    return '已停止：$summary';
+  }
+
+  @override
   String get activity_state_running => '运行中';
 
   @override
@@ -6042,6 +6047,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String activity_failed_label(String summary) {
     return '失败：$summary';
+  }
+
+  @override
+  String activity_stopped_label(String summary) {
+    return '已停止：$summary';
   }
 
   @override

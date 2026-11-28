@@ -714,6 +714,7 @@
   "chat_icons_privacy": "チャットのタイトルだけが、まとめて {connection} の非表示のチャットに送られます。このプロファイルの既定のモデルを使います。",
   "activity_thinking": "思考中",
   "activity_failed_label": "失敗: {summary}",
+  "activity_stopped_label": "停止済み: {summary}",
   "activity_state_running": "実行中",
   "activity_state_completed": "完了",
   "activity_state_failed": "失敗",

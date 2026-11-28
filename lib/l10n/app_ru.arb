@@ -714,6 +714,7 @@
   "chat_icons_privacy": "Отправляются только названия чатов, пакетами, в скрытый чат на {connection}. Используется модель профиля по умолчанию.",
   "activity_thinking": "Размышление",
   "activity_failed_label": "Ошибка: {summary}",
+  "activity_stopped_label": "Остановлено: {summary}",
   "activity_state_running": "Выполняется",
   "activity_state_completed": "Завершено",
   "activity_state_failed": "Ошибка",

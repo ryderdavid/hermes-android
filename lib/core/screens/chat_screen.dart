@@ -69,7 +69,7 @@ import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/surface_file_ref.dart';
 import '../surfaces/surface_follow_up.dart';
 import '../surfaces/surface_wire.dart'
-    show SurfaceEvent, SurfaceStatus, SurfaceStatusEvent;
+    show SurfaceCloseReason, SurfaceEvent, SurfaceStatus, SurfaceStatusEvent;
 import '../surfaces/workspace/surface_workspace.dart';
 import '../widgets/chat_threads_binding.dart';
 import '../widgets/gateway_approval_dialog.dart';
@@ -855,13 +855,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// more will be heard of them. After Stop the turn's later events are not
   /// read, and a form that closed has no call waiting on it any more.
   /// Call inside `setState`.
-  void _settleRunningTools({required bool failed, String? named}) {
+  void _settleRunningTools({
+    required bool failed,
+    bool stopped = false,
+    String? named,
+  }) {
     for (var i = 0; i < _toolActivities.length; i++) {
       final activity = _toolActivities[i];
       if (activity.isTerminal || (named != null && activity.name != named)) {
         continue;
       }
-      _toolActivities[i] = activity.settled(failed: failed);
+      _toolActivities[i] = activity.settled(failed: failed, stopped: stopped);
     }
   }
 
@@ -884,7 +888,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       _surfaces.detachRunningTurn(_messages);
-      _settleRunningTools(failed: true);
+      _settleRunningTools(failed: true, stopped: true);
     });
     _scheduleThreadHistoryRefresh();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -4386,7 +4390,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         // A form that was answered or ended has no ui_ask call waiting on
         // it. The call's own completion may never be read here (the turn
         // was stopped, or was not submitted by this screen).
-        final closed = switch (SurfaceEvent.parse(event.type, event.data)) {
+        final parsed = SurfaceEvent.parse(event.type, event.data);
+        // A form closed because the turn was stopped did not fail.
+        final interrupted =
+            parsed is SurfaceStatusEvent &&
+            parsed.reason == SurfaceCloseReason.interrupted;
+        final closed = switch (parsed) {
           SurfaceStatusEvent(:final status) =>
             status == SurfaceStatus.error
                 ? true
@@ -4397,7 +4406,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         };
         if (closed != null &&
             _toolActivities.any((a) => !a.isTerminal && a.name == 'ui_ask')) {
-          setState(() => _settleRunningTools(failed: closed, named: 'ui_ask'));
+          setState(
+            () => _settleRunningTools(
+              failed: closed,
+              stopped: closed && interrupted,
+              named: 'ui_ask',
+            ),
+          );
         }
         _scheduleStreamingFollow();
       }
@@ -5254,7 +5269,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _awaitingVoiceReply = false;
       _activeResponseTransport = _ResponseTransport.none;
       _activeClientTurnId = null;
-      _settleRunningTools(failed: true);
+      _settleRunningTools(failed: true, stopped: true);
       if (_messages.isNotEmpty &&
           _messages.last['role'] == 'assistant' &&
           (_messages.last['content']?.toString().isEmpty ?? true)) {

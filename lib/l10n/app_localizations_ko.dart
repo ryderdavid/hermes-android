@@ -2646,6 +2646,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String activity_stopped_label(String summary) {
+    return '중지됨: $summary';
+  }
+
+  @override
   String get activity_state_running => '실행 중';
 
   @override

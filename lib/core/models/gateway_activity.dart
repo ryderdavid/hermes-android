@@ -64,6 +64,10 @@ class GatewayToolActivity {
   /// stored calls and for calls with no known position.
   final int? anchorMessageIndex;
 
+  /// The call did not fail and did not finish: the owner stopped the turn
+  /// (or the form it waited on was closed by a stop) before it answered.
+  final bool stopped;
+
   GatewayToolActivity({
     required this.name,
     required this.phase,
@@ -77,6 +81,7 @@ class GatewayToolActivity {
     this.lastActivityAt,
     this.lastActivityTimeSource,
     this.anchorMessageIndex,
+    this.stopped = false,
   }) : identity =
            identity ??
            (toolId != null && toolId.trim().isNotEmpty
@@ -267,16 +272,19 @@ class GatewayToolActivity {
 
   /// This activity ended without a `tool.complete` reaching the chat: the
   /// turn was stopped, or what it waited for is over. [failed] says it did
-  /// not finish its work.
-  GatewayToolActivity settled({required bool failed}) => isTerminal
+  /// not finish its work; [stopped] says it was cut short on purpose, which
+  /// is not a failure.
+  GatewayToolActivity settled({required bool failed, bool stopped = false}) =>
+      isTerminal
       ? this
       : GatewayToolActivity(
           toolId: toolId,
           identity: identity,
           name: name,
-          phase: failed
+          phase: failed && !stopped
               ? GatewayToolActivityPhase.failed
               : GatewayToolActivityPhase.completed,
+          stopped: stopped,
           detail: detail,
           summary: summary,
           durationSeconds: durationSeconds,
@@ -301,6 +309,7 @@ class GatewayToolActivity {
     lastActivityAt: lastActivityAt,
     lastActivityTimeSource: lastActivityTimeSource,
     anchorMessageIndex: index,
+    stopped: stopped,
   );
 
   static GatewayToolActivityPhase _phaseFor(

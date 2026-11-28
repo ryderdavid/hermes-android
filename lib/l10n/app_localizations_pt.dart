@@ -2716,6 +2716,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String activity_stopped_label(String summary) {
+    return 'Interrompido: $summary';
+  }
+
+  @override
   String get activity_state_running => 'Em execução';
 
   @override
@@ -6279,6 +6284,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String activity_failed_label(String summary) {
     return 'Falhou: $summary';
+  }
+
+  @override
+  String activity_stopped_label(String summary) {
+    return 'Interrompido: $summary';
   }
 
   @override
