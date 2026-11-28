@@ -323,6 +323,33 @@ void main() {
         await tester.drag(scroll, const Offset(-200, 0));
         await tester.pump();
         expect(tester.getTopLeft(find.text('Suite')).dx, lessThan(before));
+        // It says that there is more: a bar under it shows the part in
+        // view, and the thumb moves with the table.
+        final bar = find.byKey(const Key('surface-table-scrollbar'));
+        final thumb = find.byKey(const Key('surface-table-scrollbar-thumb'));
+        expect(bar, findsOneWidget);
+        expect(
+          tester.getSize(thumb).width,
+          lessThan(tester.getSize(bar).width),
+        );
+        final thumbAt = tester.getTopLeft(thumb).dx;
+        // Scrolled to the end, the last column is whole and clear of the
+        // card's edge.
+        final position = tester
+            .state<ScrollableState>(
+              find.descendant(of: scroll, matching: find.byType(Scrollable)),
+            )
+            .position;
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+        final tableRect = tester.getRect(find.byType(Table));
+        final view = tester.getRect(scroll);
+        expect(tableRect.right, lessThanOrEqualTo(view.right - 8));
+        expect(tester.getTopLeft(thumb).dx, greaterThan(thumbAt));
+        expect(
+          tester.getRect(thumb).right,
+          closeTo(tester.getRect(bar).right, 0.5),
+        );
         expect(tester.takeException(), isNull);
       },
     );
@@ -413,6 +440,70 @@ void main() {
       double left(String label) => tester.getTopLeft(find.text(label)).dx;
       expect(left('Merge'), lessThan(left('Build')));
       expect(left('Build'), lessThan(left('Tests pass?')));
+    });
+
+    // Three steps in a row: small enough to fit a card either way.
+    SurfaceEnvelope chain({String? direction}) =>
+        catalogSurface('s_chain', 'Steps', [
+          {
+            'id': 'root',
+            'component': 'Diagram',
+            'direction': ?direction,
+            'nodes': [
+              {'id': 'a', 'label': 'Plan'},
+              {'id': 'b', 'label': 'Build'},
+              {'id': 'c', 'label': 'Ship'},
+            ],
+            'edges': [
+              {'from': 'a', 'to': 'b'},
+              {'from': 'b', 'to': 'c'},
+            ],
+            'summary': 'Plan, build, ship.',
+          },
+        ]);
+
+    testWidgets('direction right uses the width of the card', (tester) async {
+      final probe = await _pump(
+        tester,
+        chain(direction: 'right'),
+        size: const Size(900, 700),
+      );
+      _expectDrawn(tester, probe);
+      final frame = tester.getRect(find.byKey(const Key('surface-card-frame')));
+      final canvas = tester.getRect(
+        find.byKey(const Key('surface-diagram-canvas')),
+      );
+      // Spread over most of the card, and in the middle of what is left.
+      expect(canvas.width, greaterThan(frame.width * 0.6));
+      expect(canvas.width, lessThanOrEqualTo(frame.width));
+      expect(canvas.left - frame.left, closeTo(frame.right - canvas.right, 2));
+      expect(find.byKey(const Key('surface-diagram-pan')), findsNothing);
+    });
+
+    testWidgets('with no direction a wide card runs left to right and a '
+        'narrow one top to bottom', (tester) async {
+      double left(String label) => tester.getTopLeft(find.text(label)).dx;
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+
+      var probe = await _pump(tester, chain(), size: const Size(900, 700));
+      _expectDrawn(tester, probe);
+      expect(left('Plan'), lessThan(left('Build')));
+      expect(left('Build'), lessThan(left('Ship')));
+      expect(top('Plan'), closeTo(top('Build'), 4));
+
+      probe = await _pump(tester, chain(), size: const Size(360, 900));
+      _expectDrawn(tester, probe);
+      expect(top('Plan'), lessThan(top('Build')));
+      expect(top('Build'), lessThan(top('Ship')));
+
+      // Said explicitly, down stays down on a wide card.
+      probe = await _pump(
+        tester,
+        chain(direction: 'down'),
+        size: const Size(900, 700),
+      );
+      _expectDrawn(tester, probe);
+      expect(top('Plan'), lessThan(top('Build')));
     });
 
     testWidgets('a diagram larger than the card pans inside its own box', (

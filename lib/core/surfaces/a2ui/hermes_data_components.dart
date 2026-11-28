@@ -139,20 +139,7 @@ Widget buildHermesTable(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            key: const Key('surface-table-scroll'),
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: constraints.hasBoundedWidth
-                    ? constraints.maxWidth
-                    : 0,
-              ),
-              child: table,
-            ),
-          ),
-        ),
+        _TableScroller(table: table),
         if (caption != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -171,6 +158,105 @@ Widget buildHermesTable(
 }
 
 // ── BarList ─────────────────────────────────────────────────────────────
+
+/// A table in its card: as wide as the card when it fits, and scrolling
+/// sideways when it does not. A table that scrolls says so at rest: a thin
+/// bar under it shows which part is in view (drawn still, with no fade, so
+/// it is there under reduced motion too), and there is room after the last
+/// column so that it is never flush against the card's edge.
+class _TableScroller extends StatefulWidget {
+  const _TableScroller({required this.table});
+
+  final Widget table;
+
+  @override
+  State<_TableScroller> createState() => _TableScrollerState();
+}
+
+class _TableScrollerState extends State<_TableScroller> {
+  /// How much of the table is before, in and after the view.
+  (double, double, double)? _extents;
+
+  bool _note(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.horizontal) return false;
+    final next = metrics.maxScrollExtent <= 0.5
+        ? null
+        : (metrics.extentBefore, metrics.extentInside, metrics.extentAfter);
+    if (next != _extents && mounted) setState(() => _extents = next);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final extents = _extents;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (notification) => _note(notification.metrics),
+          child: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (notification) => _note(notification.metrics),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                key: const Key('surface-table-scroll'),
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: constraints.hasBoundedWidth
+                        ? constraints.maxWidth
+                        : 0,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      end: extents == null ? 0 : HermesSpacing.sm,
+                    ),
+                    child: widget.table,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (extents != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                key: const Key('surface-table-scrollbar'),
+                decoration: BoxDecoration(
+                  color: scheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional(
+                    extents.$1 + extents.$3 <= 0
+                        ? -1
+                        : -1 + 2 * extents.$1 / (extents.$1 + extents.$3),
+                    0,
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor:
+                        (extents.$2 / (extents.$1 + extents.$2 + extents.$3))
+                            .clamp(0.1, 1.0),
+                    child: DecoratedBox(
+                      key: const Key('surface-table-scrollbar-thumb'),
+                      decoration: BoxDecoration(
+                        color: scheme.onSurfaceVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: const SizedBox(height: 4),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 /// A ranked list of labelled horizontal bars.
 Widget buildHermesBarList(

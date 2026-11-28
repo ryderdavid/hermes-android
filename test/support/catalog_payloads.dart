@@ -180,13 +180,15 @@ SurfaceEnvelope sparklineSurface() => catalogSurface('s_spark', 'WAN', [
   },
 ]);
 
-SurfaceEnvelope diagramSurface({String direction = 'down'}) =>
+/// A release flow. With [direction] `null` the surface does not say which
+/// way it runs.
+SurfaceEnvelope diagramSurface({String? direction = 'down'}) =>
     catalogSurface('s_diagram', 'Release flow', [
       a2uiCard('root', 'diagram'),
       {
         'id': 'diagram',
         'component': 'Diagram',
-        'direction': direction,
+        'direction': ?direction,
         'nodes': [
           {'id': 'start', 'label': 'Merge', 'shape': 'pill'},
           {'id': 'build', 'label': 'Build', 'tone': 'ok'},

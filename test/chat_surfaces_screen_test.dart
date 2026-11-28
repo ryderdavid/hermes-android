@@ -203,6 +203,65 @@ void main() {
     expect(find.byKey(_cardKey), findsOneWidget);
   });
 
+  testWidgets('a card that arrives while the transcript is at its end is '
+      'scrolled into view; one that arrives while scrolled up is not', (
+    tester,
+  ) async {
+    final gateway = FakeSurfacesGateway();
+    final hook = TestDesktopAsyncEventHook();
+    await _pumpChat(
+      tester,
+      gateway: gateway,
+      asyncHook: hook,
+      rows: [
+        for (var i = 0; i < 12; i++)
+          {
+            'id': i + 1,
+            'role': i.isEven ? 'user' : 'assistant',
+            'content': 'message $i\n${List.filled(6, 'filler').join('\n')}',
+          },
+      ],
+    );
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    expect(position.maxScrollExtent, greaterThan(400));
+    expect(position.pixels, position.maxScrollExtent);
+
+    void arrive(String id) => hook.handler!(
+      StreamEvent(
+        type: SurfaceEventType.snapshot,
+        data: {
+          'surface': {..._wire(fakeEnvelope()), 'surface_id': id},
+        },
+      ),
+    );
+
+    final before = position.maxScrollExtent;
+    arrive(fakeSurfaceId);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(position.maxScrollExtent, greaterThan(before));
+    expect(position.pixels, position.maxScrollExtent);
+    final card = tester.getRect(find.byKey(_cardKey));
+    final viewport = tester.getRect(find.byType(Scrollable).first);
+    expect(card.bottom, lessThanOrEqualTo(viewport.bottom));
+
+    // Scrolled up by hand: the next card moves nothing.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 500));
+    await tester.pump();
+    final held = position.pixels;
+    expect(held, lessThan(position.maxScrollExtent - 300));
+    arrive('s_00000000beef');
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(position.pixels, held);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('a live surface is shown and follows its updates', (
     tester,
   ) async {

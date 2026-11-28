@@ -814,7 +814,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   void _onThreadsChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    // A card that was just placed is read and laid out after this.
+    _followSurfaceContent();
   }
 
   /// The session was resumed while a turn is running in it. When that turn
@@ -1679,8 +1682,47 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _scrollCoordinator.updateFromUserScroll(
         isNearEnd: _isNearEnd(notification.metrics),
       );
+      // The owner took the scroll position: a card that grows is not
+      // followed any more.
+      _surfaceFollowUntil = null;
     }
     return false;
+  }
+
+  /// Until when a card, a form or the reply to an action that arrived
+  /// while the transcript was at its end is kept in view. A surface is
+  /// drawn in steps (placed, then read, then laid out), and a reply to an
+  /// action streams in a turn this screen did not submit, so the streaming
+  /// follow does not cover either.
+  DateTime? _surfaceFollowUntil;
+  bool _surfaceFollowScheduled = false;
+  static const _surfaceFollowWindow = Duration(seconds: 4);
+
+  /// Something a surface shows arrived. When the transcript is at (or
+  /// near) its end, it stays at its end while that is drawn, like a new
+  /// message; when the owner has scrolled up, nothing moves.
+  void _noteSurfaceContentArrived() {
+    if (!_scrollController.hasClients) return;
+    final following = _surfaceFollowUntil?.isAfter(DateTime.now()) ?? false;
+    if (following || _isNearEnd(_scrollController.position)) {
+      _surfaceFollowUntil = DateTime.now().add(_surfaceFollowWindow);
+      _followSurfaceContent();
+    }
+  }
+
+  void _followSurfaceContent() {
+    final until = _surfaceFollowUntil;
+    if (until == null || _surfaceFollowScheduled) return;
+    if (until.isBefore(DateTime.now())) {
+      _surfaceFollowUntil = null;
+      return;
+    }
+    _surfaceFollowScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _surfaceFollowScheduled = false;
+      if (!mounted || _surfaceFollowUntil == null) return;
+      _applyScrollTarget(const ChatScrollTarget.end());
+    });
   }
 
   void _applyScrollTarget(ChatScrollTarget target) {
@@ -4162,6 +4204,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ownTurn: _ownTurnRunning,
     );
     if (followUp != SurfaceFollowUpChange.none) {
+      _noteSurfaceContentArrived();
       setState(() {});
       _scheduleStreamingFollow();
       if (followUp == SurfaceFollowUpChange.finished ||
@@ -4177,6 +4220,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       anchor: () => _anchorForToolActivity(seal: false),
     )) {
       if (_surfaces.active) {
+        _noteSurfaceContentArrived();
         // A form that was answered or ended has no ui_ask call waiting on
         // it. The call's own completion may never be read here (the turn
         // was stopped, or was not submitted by this screen).

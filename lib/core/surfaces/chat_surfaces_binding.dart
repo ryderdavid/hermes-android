@@ -729,7 +729,16 @@ class ChatSurfacesBinding extends ChangeNotifier {
     }
     if (!active) return SurfaceFollowUpChange.none;
     final failed = type == 'turn.error' || type == 'error';
+    final before = messages.length;
     final change = _followUp.apply(type, data, messages);
+    if (messages.length > before && before > 0) {
+      // The reply was just put at the end of the transcript. A surface that
+      // was placed "at the end" (a waiting form found on reopening) keeps
+      // its place above it: it came before the reply.
+      for (final surfaceId in _liveAnchors.keys.toList()) {
+        _liveAnchors[surfaceId] ??= before - 1;
+      }
+    }
     if (change == SurfaceFollowUpChange.finished) {
       _replySettled();
       _notify();

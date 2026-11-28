@@ -271,7 +271,12 @@ Widget buildHermesDiagram(
         nodes: nodes,
         edges: edges,
         groups: groups,
-        down: props.string('direction') != 'right',
+        // `null` when the surface does not say: the card's shape decides.
+        down: switch (props.string('direction')) {
+          'right' => false,
+          'down' => true,
+          _ => null,
+        },
       ),
     ),
   );
@@ -288,7 +293,16 @@ class _DiagramView extends StatelessWidget {
   final List<HermesDiagramNode> nodes;
   final List<HermesDiagramEdge> edges;
   final List<HermesDiagramGroup> groups;
-  final bool down;
+
+  /// The flow's direction, or `null` to choose by the card's shape.
+  final bool? down;
+
+  /// From this width a card counts as wide: an undirected diagram then
+  /// flows to the right when that fits.
+  static const wideCard = 480.0;
+
+  /// The widest the gap between two layers is stretched to fill the card.
+  static const maxLayerGap = 120.0;
 
   /// The tallest a diagram's own box gets before it pans.
   static const maxBoxHeight = 420.0;
@@ -326,13 +340,67 @@ class _DiagramView extends StatelessWidget {
       );
       painter.dispose();
     }
-    final layout = layoutHermesDiagram(
-      nodes: nodes,
-      edges: edges,
-      groups: groups,
-      sizes: sizes,
-      down: down,
+    HermesDiagramLayout layoutFor(bool down, {double layerGap = 40}) =>
+        layoutHermesDiagram(
+          nodes: nodes,
+          edges: edges,
+          groups: groups,
+          sizes: sizes,
+          down: down,
+          layerGap: layerGap,
+        );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.hasBoundedWidth ? constraints.maxWidth : null;
+        var down = this.down ?? true;
+        var layout = layoutFor(down);
+        if (this.down == null && width != null) {
+          // The surface left the direction open. A wide card takes the
+          // flow sideways when that fits; so does any card whose top-down
+          // flow would have to pan while the sideways one would not.
+          final sideways = layoutFor(false);
+          final sidewaysFits =
+              sideways.size.width <= width &&
+              sideways.size.height <= maxBoxHeight;
+          final downFits =
+              layout.size.width <= width && layout.size.height <= maxBoxHeight;
+          if (sidewaysFits && (width >= wideCard || !downFits)) {
+            down = false;
+            layout = sideways;
+          }
+        }
+        if (!down && width != null && layout.size.width < width) {
+          // A sideways flow uses the card's width: the layers are spread
+          // out, up to a limit, instead of huddling at the start edge.
+          final layers = {
+            for (final rect in layout.nodes.values) rect.left.round(),
+          }.length;
+          if (layers > 1) {
+            final spread = (40 + (width - layout.size.width) / (layers - 1))
+                .clamp(40.0, maxLayerGap);
+            final wider = layoutFor(false, layerGap: spread);
+            if (wider.size.width <= width) layout = wider;
+          }
+        }
+        return _box(context, constraints, layout, down);
+      },
     );
+  }
+
+  Widget _box(
+    BuildContext context,
+    BoxConstraints constraints,
+    HermesDiagramLayout layout,
+    bool down,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final textStyle = theme.textTheme.labelLarge!.copyWith(
+      color: scheme.onSurface,
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
 
     final canvas = SizedBox.fromSize(
       key: const Key('surface-diagram-canvas'),
@@ -371,34 +439,33 @@ class _DiagramView extends StatelessWidget {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final fits =
-            (!constraints.hasBoundedWidth ||
-                layout.size.width <= constraints.maxWidth) &&
-            layout.size.height <= maxBoxHeight;
-        if (fits) {
-          return Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: canvas,
-          );
-        }
-        // Larger than the card: pan inside a box of its own.
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(HermesRadius.md),
-          child: SizedBox(
-            key: const Key('surface-diagram-pan'),
-            width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
-            height: math.min(layout.size.height, maxBoxHeight),
-            child: InteractiveViewer(
-              constrained: false,
-              scaleEnabled: false,
-              boundaryMargin: const EdgeInsets.all(8),
-              child: canvas,
-            ),
-          ),
-        );
-      },
+    final fits =
+        (!constraints.hasBoundedWidth ||
+            layout.size.width <= constraints.maxWidth) &&
+        layout.size.height <= maxBoxHeight;
+    if (fits) {
+      return Align(
+        // A sideways flow sits in the middle of what is left of the width.
+        alignment: down
+            ? AlignmentDirectional.centerStart
+            : AlignmentDirectional.center,
+        child: canvas,
+      );
+    }
+    // Larger than the card: pan inside a box of its own.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(HermesRadius.md),
+      child: SizedBox(
+        key: const Key('surface-diagram-pan'),
+        width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
+        height: math.min(layout.size.height, maxBoxHeight),
+        child: InteractiveViewer(
+          constrained: false,
+          scaleEnabled: false,
+          boundaryMargin: const EdgeInsets.all(8),
+          child: canvas,
+        ),
+      ),
     );
   }
 }

@@ -178,6 +178,11 @@ void main() {
       }),
     );
     await settle(() => shown(find.textContaining('Thanks, noted.')));
+    // The reply is below the form it answers, and in view.
+    expect(
+      tester.getTopLeft(find.textContaining('Thanks, noted.')).dy,
+      greaterThan(tester.getBottomLeft(find.byKey(_cardKey)).dy - 1),
+    );
     expect(find.textContaining('Thanks, noted.'), findsOneWidget);
     await settle(() => !shown(stop));
     expect(stop, findsNothing, reason: 'the turn ended');
