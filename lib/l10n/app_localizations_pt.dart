@@ -3681,6 +3681,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'Não foi possível criar a tela.';
+
+  @override
+  String get project_folder_label => 'Pasta';
+
+  @override
+  String get project_folder_new_default => 'Nova pasta (criada para si)';
+
+  @override
+  String get project_folder_use_existing => 'Usar uma pasta existente';
+
+  @override
+  String get project_folder_clear => 'Usar antes uma pasta nova';
+
+  @override
+  String get folder_picker_title => 'Escolher uma pasta';
+
+  @override
+  String get folder_picker_use_this => 'Usar esta pasta';
+
+  @override
+  String get folder_picker_up => 'Subir um nível';
+
+  @override
+  String get folder_picker_empty_title => 'Não há pastas aqui';
+
+  @override
+  String get folder_picker_empty_message =>
+      'Esta pasta não tem subpastas. Pode usá-la na mesma.';
+
+  @override
+  String get folder_picker_error_title => 'Não foi possível carregar as pastas';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Projeto criado, mas não foi possível associar a pasta: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7252,4 +7288,40 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get canvas_new_failed => 'Não foi possível criar a tela.';
+
+  @override
+  String get project_folder_label => 'Pasta';
+
+  @override
+  String get project_folder_new_default => 'Nova pasta (criada para você)';
+
+  @override
+  String get project_folder_use_existing => 'Usar uma pasta existente';
+
+  @override
+  String get project_folder_clear => 'Usar uma pasta nova';
+
+  @override
+  String get folder_picker_title => 'Escolher uma pasta';
+
+  @override
+  String get folder_picker_use_this => 'Usar esta pasta';
+
+  @override
+  String get folder_picker_up => 'Subir um nível';
+
+  @override
+  String get folder_picker_empty_title => 'Nenhuma pasta aqui';
+
+  @override
+  String get folder_picker_empty_message =>
+      'Esta pasta não tem subpastas. Você ainda pode usá-la.';
+
+  @override
+  String get folder_picker_error_title => 'Não foi possível carregar as pastas';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Projeto criado, mas não foi possível vincular a pasta: $error';
+  }
 }

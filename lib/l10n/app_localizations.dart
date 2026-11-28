@@ -6075,6 +6075,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t create the canvas.'**
   String get canvas_new_failed;
+
+  /// No description provided for @project_folder_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get project_folder_label;
+
+  /// No description provided for @project_folder_new_default.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder (created for you)'**
+  String get project_folder_new_default;
+
+  /// No description provided for @project_folder_use_existing.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an existing folder'**
+  String get project_folder_use_existing;
+
+  /// No description provided for @project_folder_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a new folder instead'**
+  String get project_folder_clear;
+
+  /// No description provided for @folder_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get folder_picker_title;
+
+  /// No description provided for @folder_picker_use_this.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder'**
+  String get folder_picker_use_this;
+
+  /// No description provided for @folder_picker_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Up one level'**
+  String get folder_picker_up;
+
+  /// No description provided for @folder_picker_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders here'**
+  String get folder_picker_empty_title;
+
+  /// No description provided for @folder_picker_empty_message.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no subfolders. You can still use it.'**
+  String get folder_picker_empty_message;
+
+  /// No description provided for @folder_picker_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load folders'**
+  String get folder_picker_error_title;
+
+  /// No description provided for @project_created_folder_not_attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Project created, but the folder could not be attached: {error}'**
+  String project_created_folder_not_attached(Object error);
 }
 
 class _AppLocalizationsDelegate

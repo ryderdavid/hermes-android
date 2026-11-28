@@ -3652,4 +3652,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'Couldn\'t create the canvas.';
+
+  @override
+  String get project_folder_label => 'Folder';
+
+  @override
+  String get project_folder_new_default => 'New folder (created for you)';
+
+  @override
+  String get project_folder_use_existing => 'Use an existing folder';
+
+  @override
+  String get project_folder_clear => 'Use a new folder instead';
+
+  @override
+  String get folder_picker_title => 'Choose a folder';
+
+  @override
+  String get folder_picker_use_this => 'Use this folder';
+
+  @override
+  String get folder_picker_up => 'Up one level';
+
+  @override
+  String get folder_picker_empty_title => 'No folders here';
+
+  @override
+  String get folder_picker_empty_message =>
+      'This folder has no subfolders. You can still use it.';
+
+  @override
+  String get folder_picker_error_title => 'Could not load folders';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Project created, but the folder could not be attached: $error';
+  }
 }

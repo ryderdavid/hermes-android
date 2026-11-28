@@ -956,5 +956,16 @@
   "canvas_new": "Nuevo lienzo",
   "canvas_new_title_label": "Título del lienzo",
   "canvas_new_create": "Crear",
-  "canvas_new_failed": "No se pudo crear el lienzo."
+  "canvas_new_failed": "No se pudo crear el lienzo.",
+  "project_folder_label": "Carpeta",
+  "project_folder_new_default": "Carpeta nueva (se crea por ti)",
+  "project_folder_use_existing": "Usar una carpeta existente",
+  "project_folder_clear": "Usar una carpeta nueva",
+  "folder_picker_title": "Elegir una carpeta",
+  "folder_picker_use_this": "Usar esta carpeta",
+  "folder_picker_up": "Subir un nivel",
+  "folder_picker_empty_title": "No hay carpetas aquí",
+  "folder_picker_empty_message": "Esta carpeta no tiene subcarpetas. Puedes usarla igualmente.",
+  "folder_picker_error_title": "No se pudieron cargar las carpetas",
+  "project_created_folder_not_attached": "Proyecto creado, pero no se pudo vincular la carpeta: {error}"
 }

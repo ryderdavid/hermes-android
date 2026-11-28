@@ -3680,4 +3680,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'No se pudo crear el lienzo.';
+
+  @override
+  String get project_folder_label => 'Carpeta';
+
+  @override
+  String get project_folder_new_default => 'Carpeta nueva (se crea por ti)';
+
+  @override
+  String get project_folder_use_existing => 'Usar una carpeta existente';
+
+  @override
+  String get project_folder_clear => 'Usar una carpeta nueva';
+
+  @override
+  String get folder_picker_title => 'Elegir una carpeta';
+
+  @override
+  String get folder_picker_use_this => 'Usar esta carpeta';
+
+  @override
+  String get folder_picker_up => 'Subir un nivel';
+
+  @override
+  String get folder_picker_empty_title => 'No hay carpetas aquí';
+
+  @override
+  String get folder_picker_empty_message =>
+      'Esta carpeta no tiene subcarpetas. Puedes usarla igualmente.';
+
+  @override
+  String get folder_picker_error_title => 'No se pudieron cargar las carpetas';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Proyecto creado, pero no se pudo vincular la carpeta: $error';
+  }
 }

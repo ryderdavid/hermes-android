@@ -29,6 +29,7 @@ import '../services/gateway_turn_journal.dart';
 import '../services/local_chat_pin_store.dart';
 import '../services/project_folder_provisioner.dart';
 import '../services/projects_repository.dart';
+import '../services/server_folder_source.dart';
 import '../services/quick_chat_store.dart';
 import '../services/remote_files_client.dart';
 import '../services/shared_attachment_preparer.dart';
@@ -244,6 +245,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   ApiClient? _sessionsApi;
   DashboardClient? _archivedSessionsClient;
   bool _ownsRepository = false;
+
+  /// Browses server folders for "New project"; null when this connection
+  /// has no dashboard client to ask.
+  ServerFolderSource? _folderSource;
   bool _initialized = false;
   late final Future<void> _initialization;
 
@@ -974,6 +979,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           folderProvisioner: DashboardFolderProvisioner(gateway.dashboard),
         );
         _spaceStore = spaceStore;
+        _folderSource = DashboardFolderSource(gateway.dashboard);
         _ownsRepository = true;
         _initialized = true;
       });
@@ -1038,6 +1044,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           repository: repository,
           onProjectSelected: (projectId) => _openProject(repository, projectId),
           spaceStore: _spaceStore,
+          folderSource: _folderSource,
         );
       case HermesDestination.home:
         return HomePane(

@@ -956,5 +956,16 @@
   "canvas_new": "Новый холст",
   "canvas_new_title_label": "Название холста",
   "canvas_new_create": "Создать",
-  "canvas_new_failed": "Не удалось создать холст."
+  "canvas_new_failed": "Не удалось создать холст.",
+  "project_folder_label": "Папка",
+  "project_folder_new_default": "Новая папка (будет создана автоматически)",
+  "project_folder_use_existing": "Использовать существующую папку",
+  "project_folder_clear": "Использовать новую папку",
+  "folder_picker_title": "Выберите папку",
+  "folder_picker_use_this": "Использовать эту папку",
+  "folder_picker_up": "На уровень выше",
+  "folder_picker_empty_title": "Здесь нет папок",
+  "folder_picker_empty_message": "В этой папке нет вложенных папок. Её всё равно можно использовать.",
+  "folder_picker_error_title": "Не удалось загрузить папки",
+  "project_created_folder_not_attached": "Проект создан, но папку не удалось привязать: {error}"
 }

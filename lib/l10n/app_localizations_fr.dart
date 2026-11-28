@@ -3690,4 +3690,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'Impossible de créer le canevas.';
+
+  @override
+  String get project_folder_label => 'Dossier';
+
+  @override
+  String get project_folder_new_default => 'Nouveau dossier (créé pour vous)';
+
+  @override
+  String get project_folder_use_existing => 'Utiliser un dossier existant';
+
+  @override
+  String get project_folder_clear => 'Utiliser plutôt un nouveau dossier';
+
+  @override
+  String get folder_picker_title => 'Choisir un dossier';
+
+  @override
+  String get folder_picker_use_this => 'Utiliser ce dossier';
+
+  @override
+  String get folder_picker_up => 'Remonter d\'un niveau';
+
+  @override
+  String get folder_picker_empty_title => 'Aucun dossier ici';
+
+  @override
+  String get folder_picker_empty_message =>
+      'Ce dossier n\'a pas de sous-dossiers. Vous pouvez quand même l\'utiliser.';
+
+  @override
+  String get folder_picker_error_title => 'Impossible de charger les dossiers';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Projet créé, mais le dossier n\'a pas pu être associé : $error';
+  }
 }

@@ -3697,4 +3697,41 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'Das Canvas konnte nicht erstellt werden.';
+
+  @override
+  String get project_folder_label => 'Ordner';
+
+  @override
+  String get project_folder_new_default =>
+      'Neuer Ordner (wird für dich erstellt)';
+
+  @override
+  String get project_folder_use_existing => 'Vorhandenen Ordner verwenden';
+
+  @override
+  String get project_folder_clear => 'Stattdessen neuen Ordner verwenden';
+
+  @override
+  String get folder_picker_title => 'Ordner auswählen';
+
+  @override
+  String get folder_picker_use_this => 'Diesen Ordner verwenden';
+
+  @override
+  String get folder_picker_up => 'Eine Ebene nach oben';
+
+  @override
+  String get folder_picker_empty_title => 'Keine Ordner hier';
+
+  @override
+  String get folder_picker_empty_message =>
+      'Dieser Ordner hat keine Unterordner. Du kannst ihn trotzdem verwenden.';
+
+  @override
+  String get folder_picker_error_title => 'Ordner konnten nicht geladen werden';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: $error';
+  }
 }

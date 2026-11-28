@@ -3537,6 +3537,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get canvas_new_failed => '无法创建画布。';
+
+  @override
+  String get project_folder_label => '文件夹';
+
+  @override
+  String get project_folder_new_default => '新文件夹(自动创建)';
+
+  @override
+  String get project_folder_use_existing => '使用现有文件夹';
+
+  @override
+  String get project_folder_clear => '改用新文件夹';
+
+  @override
+  String get folder_picker_title => '选择文件夹';
+
+  @override
+  String get folder_picker_use_this => '使用此文件夹';
+
+  @override
+  String get folder_picker_up => '上一级';
+
+  @override
+  String get folder_picker_empty_title => '这里没有文件夹';
+
+  @override
+  String get folder_picker_empty_message => '此文件夹没有子文件夹,仍可直接使用。';
+
+  @override
+  String get folder_picker_error_title => '无法加载文件夹';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return '项目已创建,但无法关联文件夹:$error';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6963,4 +6998,39 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get canvas_new_failed => '无法创建画布。';
+
+  @override
+  String get project_folder_label => '文件夹';
+
+  @override
+  String get project_folder_new_default => '新文件夹(自动创建)';
+
+  @override
+  String get project_folder_use_existing => '使用现有文件夹';
+
+  @override
+  String get project_folder_clear => '改用新文件夹';
+
+  @override
+  String get folder_picker_title => '选择文件夹';
+
+  @override
+  String get folder_picker_use_this => '使用此文件夹';
+
+  @override
+  String get folder_picker_up => '上一级';
+
+  @override
+  String get folder_picker_empty_title => '这里没有文件夹';
+
+  @override
+  String get folder_picker_empty_message => '此文件夹没有子文件夹,仍可直接使用。';
+
+  @override
+  String get folder_picker_error_title => '无法加载文件夹';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return '项目已创建,但无法关联文件夹:$error';
+  }
 }

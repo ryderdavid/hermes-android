@@ -3569,4 +3569,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'キャンバスを作成できませんでした。';
+
+  @override
+  String get project_folder_label => 'フォルダ';
+
+  @override
+  String get project_folder_new_default => '新しいフォルダ(自動で作成)';
+
+  @override
+  String get project_folder_use_existing => '既存のフォルダを使う';
+
+  @override
+  String get project_folder_clear => '新しいフォルダに戻す';
+
+  @override
+  String get folder_picker_title => 'フォルダを選択';
+
+  @override
+  String get folder_picker_use_this => 'このフォルダを使う';
+
+  @override
+  String get folder_picker_up => '1つ上の階層へ';
+
+  @override
+  String get folder_picker_empty_title => 'フォルダがありません';
+
+  @override
+  String get folder_picker_empty_message =>
+      'このフォルダにはサブフォルダがありません。このまま使うこともできます。';
+
+  @override
+  String get folder_picker_error_title => 'フォルダを読み込めませんでした';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'プロジェクトは作成されましたが、フォルダを関連付けられませんでした: $error';
+  }
 }

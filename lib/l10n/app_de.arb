@@ -956,5 +956,16 @@
   "canvas_new": "Neues Canvas",
   "canvas_new_title_label": "Canvas-Titel",
   "canvas_new_create": "Erstellen",
-  "canvas_new_failed": "Das Canvas konnte nicht erstellt werden."
+  "canvas_new_failed": "Das Canvas konnte nicht erstellt werden.",
+  "project_folder_label": "Ordner",
+  "project_folder_new_default": "Neuer Ordner (wird für dich erstellt)",
+  "project_folder_use_existing": "Vorhandenen Ordner verwenden",
+  "project_folder_clear": "Stattdessen neuen Ordner verwenden",
+  "folder_picker_title": "Ordner auswählen",
+  "folder_picker_use_this": "Diesen Ordner verwenden",
+  "folder_picker_up": "Eine Ebene nach oben",
+  "folder_picker_empty_title": "Keine Ordner hier",
+  "folder_picker_empty_message": "Dieser Ordner hat keine Unterordner. Du kannst ihn trotzdem verwenden.",
+  "folder_picker_error_title": "Ordner konnten nicht geladen werden",
+  "project_created_folder_not_attached": "Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: {error}"
 }

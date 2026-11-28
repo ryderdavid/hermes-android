@@ -3705,4 +3705,41 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get canvas_new_failed => 'Не удалось создать холст.';
+
+  @override
+  String get project_folder_label => 'Папка';
+
+  @override
+  String get project_folder_new_default =>
+      'Новая папка (будет создана автоматически)';
+
+  @override
+  String get project_folder_use_existing => 'Использовать существующую папку';
+
+  @override
+  String get project_folder_clear => 'Использовать новую папку';
+
+  @override
+  String get folder_picker_title => 'Выберите папку';
+
+  @override
+  String get folder_picker_use_this => 'Использовать эту папку';
+
+  @override
+  String get folder_picker_up => 'На уровень выше';
+
+  @override
+  String get folder_picker_empty_title => 'Здесь нет папок';
+
+  @override
+  String get folder_picker_empty_message =>
+      'В этой папке нет вложенных папок. Её всё равно можно использовать.';
+
+  @override
+  String get folder_picker_error_title => 'Не удалось загрузить папки';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Проект создан, но папку не удалось привязать: $error';
+  }
 }

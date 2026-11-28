@@ -3570,4 +3570,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get canvas_new_failed => '캔버스를 만들지 못했습니다.';
+
+  @override
+  String get project_folder_label => '폴더';
+
+  @override
+  String get project_folder_new_default => '새 폴더(자동 생성)';
+
+  @override
+  String get project_folder_use_existing => '기존 폴더 사용';
+
+  @override
+  String get project_folder_clear => '새 폴더로 되돌리기';
+
+  @override
+  String get folder_picker_title => '폴더 선택';
+
+  @override
+  String get folder_picker_use_this => '이 폴더 사용';
+
+  @override
+  String get folder_picker_up => '한 단계 위로';
+
+  @override
+  String get folder_picker_empty_title => '폴더가 없습니다';
+
+  @override
+  String get folder_picker_empty_message =>
+      '이 폴더에는 하위 폴더가 없습니다. 그래도 사용할 수 있습니다.';
+
+  @override
+  String get folder_picker_error_title => '폴더를 불러올 수 없습니다';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return '프로젝트는 만들어졌지만 폴더를 연결하지 못했습니다: $error';
+  }
 }

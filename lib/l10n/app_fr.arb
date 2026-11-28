@@ -956,5 +956,16 @@
   "canvas_new": "Nouveau canevas",
   "canvas_new_title_label": "Titre du canevas",
   "canvas_new_create": "Créer",
-  "canvas_new_failed": "Impossible de créer le canevas."
+  "canvas_new_failed": "Impossible de créer le canevas.",
+  "project_folder_label": "Dossier",
+  "project_folder_new_default": "Nouveau dossier (créé pour vous)",
+  "project_folder_use_existing": "Utiliser un dossier existant",
+  "project_folder_clear": "Utiliser plutôt un nouveau dossier",
+  "folder_picker_title": "Choisir un dossier",
+  "folder_picker_use_this": "Utiliser ce dossier",
+  "folder_picker_up": "Remonter d'un niveau",
+  "folder_picker_empty_title": "Aucun dossier ici",
+  "folder_picker_empty_message": "Ce dossier n'a pas de sous-dossiers. Vous pouvez quand même l'utiliser.",
+  "folder_picker_error_title": "Impossible de charger les dossiers",
+  "project_created_folder_not_attached": "Projet créé, mais le dossier n'a pas pu être associé : {error}"
 }

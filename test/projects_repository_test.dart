@@ -1077,6 +1077,154 @@ void main() {
       },
     );
 
+    test('an existing folder is sent as primary_path and folders', () async {
+      final gateway = _FakeGateway();
+      final provisioned = <String>[];
+      Map<String, dynamic>? createParams;
+      final repo = ProjectsRepository(
+        client: ProjectsGatewayClient((method, params) async {
+          if (method == 'projects.create') {
+            createParams = Map<String, dynamic>.from(params);
+            // A current gateway binds the folder during the create.
+            return {
+              'jsonrpc': '2.0',
+              'id': 1,
+              'result': {
+                'project': _projectJson(
+                  id: 'srv-1',
+                  name: params['name'] as String,
+                  folders: [
+                    {
+                      'path': params['primary_path'],
+                      'label': null,
+                      'is_primary': true,
+                      'added_at': 1,
+                    },
+                  ],
+                ),
+              },
+            };
+          }
+          return gateway.call(method, params);
+        }),
+        preferences: await SharedPreferences.getInstance(),
+        connectionId: 'gateway-a',
+        folderProvisioner: _RecordingProvisioner(provisioned),
+      );
+      await repo.refresh();
+
+      final created = await repo.create(
+        'ScriptHive',
+        folderPath: ' /srv/code/scripthive ',
+      );
+
+      expect(createParams, {
+        'name': 'ScriptHive',
+        'primary_path': '/srv/code/scripthive',
+        'folders': ['/srv/code/scripthive'],
+      });
+      expect(created.workingDirectory, '/srv/code/scripthive');
+      expect(provisioned, isEmpty);
+      expect(gateway.calls, isNot(contains('projects.add_folder')));
+      expect(
+        repo.current.projects.single.workingDirectory,
+        '/srv/code/scripthive',
+      );
+    });
+
+    test(
+      'a gateway that ignores the folder gets an explicit primary bind',
+      () async {
+        // The shared fake answers projects.create with no folders at all,
+        // like an older gateway that drops primary_path/folders.
+        final gateway = _FakeGateway();
+        final provisioned = <String>[];
+        Map<String, dynamic>? bindParams;
+        final repo = ProjectsRepository(
+          client: ProjectsGatewayClient((method, params) async {
+            if (method == 'projects.add_folder') {
+              bindParams = Map<String, dynamic>.from(params);
+            }
+            return gateway.call(method, params);
+          }),
+          preferences: await SharedPreferences.getInstance(),
+          connectionId: 'gateway-a',
+          folderProvisioner: _RecordingProvisioner(provisioned),
+        );
+        await repo.refresh();
+
+        final created = await repo.create(
+          'ScriptHive',
+          folderPath: '/srv/code/scripthive',
+        );
+
+        expect(bindParams, {
+          'id': 'srv-1',
+          'path': '/srv/code/scripthive',
+          'label': 'ScriptHive',
+          'is_primary': true,
+        });
+        expect(created.workingDirectory, '/srv/code/scripthive');
+        expect(provisioned, isEmpty);
+      },
+    );
+
+    test(
+      'a failed bind of the chosen folder surfaces, but the project stays',
+      () async {
+        final gateway = _FakeGateway()..failMethod = 'projects.add_folder';
+        final provisioned = <String>[];
+        final repo = ProjectsRepository(
+          client: ProjectsGatewayClient(gateway.call),
+          preferences: await SharedPreferences.getInstance(),
+          connectionId: 'gateway-a',
+          folderProvisioner: _RecordingProvisioner(provisioned),
+        );
+        await repo.refresh();
+
+        Object? thrown;
+        try {
+          await repo.create('ScriptHive', folderPath: '/srv/code/scripthive');
+        } catch (error) {
+          thrown = error;
+        }
+
+        expect(thrown, isA<ProjectFolderBindException>());
+        final failure = thrown! as ProjectFolderBindException;
+        expect(failure.path, '/srv/code/scripthive');
+        expect(failure.project.id, 'srv-1');
+        expect(failure.cause, isA<JsonRpcError>());
+        // The project exists, under its server id rather than a placeholder,
+        // and no fresh folder was provisioned in the chosen one's place.
+        expect(repo.current.projects.single.id, 'srv-1');
+        expect(repo.current.projects.single.folders, isEmpty);
+        expect(provisioned, isEmpty);
+      },
+    );
+
+    test(
+      'a failed create with a chosen folder leaves nothing behind',
+      () async {
+        final gateway = _FakeGateway();
+        final repo = _repository(
+          gateway,
+          await SharedPreferences.getInstance(),
+        );
+        await repo.refresh();
+        gateway.failNext = JsonRpcError(
+          'projects.create',
+          'folder already used',
+        );
+
+        await expectLater(
+          repo.create('Doomed', folderPath: '/srv/taken'),
+          throwsA(isA<JsonRpcError>()),
+        );
+        expect(repo.current.projects, isEmpty);
+        expect(gateway.calls, isNot(contains('projects.add_folder')));
+      },
+    );
+
     test(
       'rename applies immediately and survives the server round trip',
       () async {

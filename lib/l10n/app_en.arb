@@ -1270,5 +1270,16 @@
   "canvas_new": "New canvas",
   "canvas_new_title_label": "Canvas title",
   "canvas_new_create": "Create",
-  "canvas_new_failed": "Couldn't create the canvas."
+  "canvas_new_failed": "Couldn't create the canvas.",
+  "project_folder_label": "Folder",
+  "project_folder_new_default": "New folder (created for you)",
+  "project_folder_use_existing": "Use an existing folder",
+  "project_folder_clear": "Use a new folder instead",
+  "folder_picker_title": "Choose a folder",
+  "folder_picker_use_this": "Use this folder",
+  "folder_picker_up": "Up one level",
+  "folder_picker_empty_title": "No folders here",
+  "folder_picker_empty_message": "This folder has no subfolders. You can still use it.",
+  "folder_picker_error_title": "Could not load folders",
+  "project_created_folder_not_attached": "Project created, but the folder could not be attached: {error}"
 }

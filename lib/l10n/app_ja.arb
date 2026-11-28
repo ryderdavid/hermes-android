@@ -956,5 +956,16 @@
   "canvas_new": "新しいキャンバス",
   "canvas_new_title_label": "キャンバスのタイトル",
   "canvas_new_create": "作成",
-  "canvas_new_failed": "キャンバスを作成できませんでした。"
+  "canvas_new_failed": "キャンバスを作成できませんでした。",
+  "project_folder_label": "フォルダ",
+  "project_folder_new_default": "新しいフォルダ(自動で作成)",
+  "project_folder_use_existing": "既存のフォルダを使う",
+  "project_folder_clear": "新しいフォルダに戻す",
+  "folder_picker_title": "フォルダを選択",
+  "folder_picker_use_this": "このフォルダを使う",
+  "folder_picker_up": "1つ上の階層へ",
+  "folder_picker_empty_title": "フォルダがありません",
+  "folder_picker_empty_message": "このフォルダにはサブフォルダがありません。このまま使うこともできます。",
+  "folder_picker_error_title": "フォルダを読み込めませんでした",
+  "project_created_folder_not_attached": "プロジェクトは作成されましたが、フォルダを関連付けられませんでした: {error}"
 }
