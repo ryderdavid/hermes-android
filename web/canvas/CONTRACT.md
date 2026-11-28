@@ -213,3 +213,101 @@ The page maps these to CSS variables.
    the bridge.
 4. **The gateway is the authority** for the document and its revision.
    The page applies its own edits optimistically and accepts `reject`.
+
+## 6. Deviations and notes from the canvas page
+
+Added by the page's author. Nothing above was changed. These are the
+places where the page had to choose, and one conflict inside the contract.
+
+### Problems in the contract
+
+1. **Images cannot reach the size the limits allow.** Section 1 allows an
+   image of 5242880 bytes; section 4 drops any bridge message over 524288
+   bytes, and images only arrive inside bridge messages (`init.images`,
+   `image`). A base64 data URL is about 4/3 of the file, so one `image`
+   message carries at most about 390 KB of image, and `init` must fit the
+   document, the facts and every image together. The page follows section
+   4 and drops the oversize message. The app should send each image in its
+   own `image` message after `init`, scaled down to fit, or the contract
+   needs a larger limit or chunking for images.
+2. **`export_result` has the same ceiling.** The page exports at up to
+   2048 px on the long side and halves that (1024, 512, 256) until the
+   data URL fits one message. If even 256 px does not fit it sends `error`.
+
+### Choices the contract leaves open
+
+3. **Viewport units.** In `viewport`, `hint.viewport` and `set_viewport`,
+   `x` and `y` are the canvas point shown at the top-left corner of the
+   view and `zoom` is screen pixels per canvas unit. A viewport set by a
+   hint is not reported back as a `viewport` message.
+4. **One batch in flight.** The page sends the next `ops` only after the
+   `ack` or `reject` of the previous one, so `base_revision` is always the
+   last revision it was told. If the app never answers, edits stay
+   applied on screen and queued ("Saving" badge).
+5. **`reject` and `init` discard queued edits.** Edits made after the
+   rejected batch was sent are dropped with it: the supplied document
+   replaces everything. A `reject` is applied whatever its `local_seq`.
+6. **Remote operations that do not apply.** An operation in `apply` that
+   cannot be applied to the page's document (for example it names an id
+   the page does not have) is skipped, the rest still apply, the revision
+   still advances, and the page sends `error`. The page cannot ask for a
+   resync; the app can send `init` again at any time.
+7. **Hints inside `apply.ops`.** `select` and `set_viewport` found there
+   are treated as hints. The page never puts them in its own `ops`.
+8. **Facts are replaced per card**, not merged field by field: a `facts`
+   message replaces the whole entry of each id it names.
+9. **Validation is all or nothing.** A message with one malformed part is
+   dropped whole, and for a message with the right `v` and `channel` the
+   page sends `error` with the reason. Element ids must match the id
+   pattern; `label`, `data`, `x`, `y`, `w`, `h`, `parent` must have the
+   right type when present. Theme colours must be `#rgb`, `#rgba`,
+   `#rrggbb` or `#rrggbbaa`. Image data URLs must be base64 `image/png`,
+   `image/jpeg` or `image/webp`. `text_scale` is clamped to 0.5 to 3.
+10. **Extra local limits.** The page also refuses, before sending, a label
+    over 500 characters and `data` over 2048 bytes (section 1), counts the
+    document limit in UTF-8 bytes of its JSON, and counts "images per
+    canvas" as distinct `image_id` values in use.
+11. **Geometry is rounded to 0.1** canvas units when the owner moves or
+    resizes. Elements the owner did not touch are never rewritten.
+12. **`parent` on drag.** Dropping an element inside a group sets its
+    `parent` to that group, dropping a note on an image attaches it, and
+    dragging it out sends `parent: null`. Moving a group or an image moves
+    its children by the same amount (their coordinates are absolute), as
+    `update` operations in the same batch.
+13. **New cards.** A card added by the owner carries the `ref` kind and id
+    they typed. It is drawn stale until facts arrive.
+14. **`engine_data`.** The React Flow engine stores nothing there and
+    never writes the field.
+15. **The list engine (`?engine=list`) is read-only**: it shows "Read
+    only" whatever `mode` says, and sends no `ops`.
+16. **Messages are JSON strings**, on both transports and in both
+    directions, so the size limit is counted on the exact bytes sent.
+
+### Loading the page (for the app)
+
+- Files: `assets/canvas/index.html`, `canvas.js`, `canvas.css`,
+  `THIRD_PARTY_LICENSES.md`, all in one flat folder, relative links only.
+  Serve them from an `https` app-asset origin (the policy's `'self'` does
+  not work on `file:`).
+- URL: `index.html?channel=<id>` (or `#channel=<id>`), where `<id>` is 1
+  to 128 characters of `A-Z a-z 0-9 . _ ~ -`. Optional `&engine=list`.
+  Without a valid channel the page sends nothing and accepts nothing.
+- Injected object: `window.hermesCanvasHost`, present before the page's
+  script runs, with `postMessage(string)` and a settable `onmessage`
+  property. The page calls `hermesCanvasHost.postMessage(json)` and sets
+  `hermesCanvasHost.onmessage = (event) => ...`, reading `event.data` as a
+  string. This is the shape `WebViewCompat.addWebMessageListener` injects.
+  Without that object the page uses `window.parent.postMessage` (same
+  origin) for tests and the dev harness.
+- `ready` is `{"v":1,"channel":"<id>","type":"ready","engine":"reactflow","engine_version":"12.12.1"}`
+  (or `"list"`, `"1"`). It is sent once. Send `init` after it; before
+  `init` only `init` and `theme` are honoured.
+- Images: the page never asks for one. An `image` message whose id no
+  element uses yet appears under the toolbar's "Image" button, and the
+  owner places it from there.
+- React Flow's attribution link (`https://reactflow.dev`, `target=_blank`)
+  is kept visible. The WebView should block that navigation or open it in
+  the browser.
+- Content security policy: `default-src 'none'; script-src 'self';
+  style-src 'self'; img-src data: blob:; connect-src 'none'; base-uri
+  'none'; form-action 'none'`. No `unsafe-inline` was needed.
