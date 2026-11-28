@@ -642,7 +642,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _desktopGateway!.setAsyncEventListener(_handleDesktopAsyncEvent);
         _desktopGateway!.setConnectionListener(_onDesktopConnectionChanged);
         _desktopGateway!.setSessionBoundListener(_onDesktopSessionBound);
-        unawaited(_ensureDesktopSession());
       } on ArgumentError {
         // The regular mobile chat remains usable; selection surfaces the
         // actionable configuration error when Desktop attachments are needed.
@@ -704,6 +703,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     )..workspace = _workspace;
     _attachCanvas(desktopGateway); // canvas
+    // Only now: opening the socket reports "connecting" to the listeners
+    // above before this call returns, and they use the bindings just made.
+    if (desktopGateway != null) unawaited(_ensureDesktopSession());
     _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);
     if (widget.testThreadsGateway != null) _threads.onSessionBound();
