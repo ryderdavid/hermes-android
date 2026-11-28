@@ -492,6 +492,22 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
+    // Material 3 Expressive search: a flat 56dp stadium. The Material
+    // SearchBar default elevation is 6, which is the heavy drop shadow the
+    // Home bar already opts out of. Every SearchBar inherits this so a
+    // bare field cannot grow that shadow back.
+    searchBarTheme: SearchBarThemeData(
+      elevation: const WidgetStatePropertyAll(0),
+      backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),
+      shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      side: const WidgetStatePropertyAll(BorderSide.none),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsetsDirectional.only(start: 16, end: 4),
+      ),
+      constraints: const BoxConstraints(minHeight: 56, maxHeight: 56),
+    ),
     cardTheme: CardThemeData(
       color: scheme.surfaceContainerLow,
       elevation: 0,

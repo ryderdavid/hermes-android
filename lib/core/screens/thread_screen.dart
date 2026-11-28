@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
+import '../services/remote_files_client.dart';
 import '../services/thread_view_controller.dart';
 import '../services/turn_fold_pins.dart';
 import '../theme/hermes_theme.dart';
@@ -27,6 +28,7 @@ class ThreadScreen extends StatefulWidget {
     required this.threadId,
     required this.chatTitle,
     required this.loadHistory,
+    this.mediaFilesClient,
     this.pollInterval = const Duration(seconds: 2),
     super.key,
   });
@@ -37,6 +39,7 @@ class ThreadScreen extends StatefulWidget {
   /// The parent chat's title, for "Thread of …".
   final String chatTitle;
   final ThreadHistoryPageLoader? loadHistory;
+  final RemoteFilesDataSource Function()? mediaFilesClient;
   final Duration pollInterval;
 
   /// Opens [threadId] over the current route.
@@ -46,6 +49,7 @@ class ThreadScreen extends StatefulWidget {
     required String threadId,
     required String chatTitle,
     required ThreadHistoryPageLoader? loadHistory,
+    RemoteFilesDataSource Function()? mediaFilesClient,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -54,6 +58,7 @@ class ThreadScreen extends StatefulWidget {
           threadId: threadId,
           chatTitle: chatTitle,
           loadHistory: loadHistory,
+          mediaFilesClient: mediaFilesClient,
         ),
       ),
     );
@@ -304,6 +309,7 @@ class _ThreadScreenState extends State<ThreadScreen>
         content: (item['_display_content'] as String?) ?? '',
         isUser: item['role'] == 'user',
         metadata: item,
+        mediaFilesClient: widget.mediaFilesClient,
       );
     }
     return const SizedBox.shrink();

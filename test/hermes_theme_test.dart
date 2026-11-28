@@ -184,6 +184,20 @@ void main() {
       expect(tokens.brightness, Brightness.dark);
     });
 
+    test('search bars are a flat expressive pill, not an elevated field', () {
+      final theme = hermesTheme(Brightness.light);
+      final search = theme.searchBarTheme;
+
+      expect(search.elevation?.resolve({}), 0);
+      expect(search.shadowColor?.resolve({}), Colors.transparent);
+      expect(search.constraints?.minHeight, 56);
+      expect(search.constraints?.maxHeight, 56);
+      expect(
+        search.backgroundColor?.resolve({}),
+        theme.colorScheme.surfaceContainerHigh,
+      );
+    });
+
     testWidgets('attaches tokens to the light theme', (tester) async {
       final theme = hermesTheme(Brightness.light);
       expect(_tokensFrom(theme), isNotNull);

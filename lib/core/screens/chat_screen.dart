@@ -39,6 +39,7 @@ import '../services/notification_prefs.dart';
 import '../services/thread_wire.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
+import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
 import '../models/attachment_draft.dart';
 import '../models/gateway_activity.dart';
@@ -76,6 +77,7 @@ import '../widgets/gateway_approval_dialog.dart';
 import '../widgets/gateway_clarify_dialog.dart';
 import '../widgets/gateway_insight_card.dart';
 import '../widgets/gateway_sensitive_prompt_dialog.dart';
+import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
 import '../widgets/turn_fold.dart';
 
@@ -699,6 +701,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
       sendCoordinatorPrompt: _sendThreadCoordinatorPrompt,
       onThreadActivity: _scheduleThreadHistoryRefresh,
+      mediaFilesClient: () =>
+          widget.testMediaFilesClient?.call(_storedSessionKey) ??
+          RemoteFilesClient.fromConnection(
+            widget.connection,
+            sessionId: _storedSessionKey,
+          ),
     );
     _surfaces = ChatSurfacesBinding(
       gateway:
@@ -6048,14 +6056,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               density: _chatDensity,
               metadata: msg,
               mediaReferencesFinal: msg['_gateway_pending_response'] != true,
-              mediaFilesClient: isUser
-                  ? null
-                  : () =>
-                        widget.testMediaFilesClient?.call(_storedSessionKey) ??
-                        RemoteFilesClient.fromConnection(
-                          widget.connection,
-                          sessionId: _storedSessionKey,
-                        ),
+              // User prose still does not parse MEDIA: tags. The client is
+              // also how a structured image_url gateway path downloads.
+              mediaFilesClient: () =>
+                  widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                  RemoteFilesClient.fromConnection(
+                    widget.connection,
+                    sessionId: _storedSessionKey,
+                  ),
               onReadAloud: isUser
                   ? null
                   : () => _readAssistantText(content, announce: true),
@@ -6271,6 +6279,8 @@ class MessageBubble extends StatelessWidget {
   /// out FIRST and stay verbatim — a `MEDIA:` example inside a code block is
   /// documentation, not a delivery. Mid-line refs stay in the prose as
   /// markdown links so they never fragment a list item or table row.
+  /// Structured `image_url` parts are drawn as pixels instead of the `[Image]`
+  /// text extraction; user prose still does not parse `MEDIA:` tags.
   List<Widget> _renderContent(
     ThemeData theme,
     bool isUser,
@@ -6281,6 +6291,8 @@ class MessageBubble extends StatelessWidget {
       isUser: isUser,
       assistantTextColor: assistantTextColor,
     );
+    // MEDIA: parsing stays assistant-only even when a user bubble has a
+    // files client for a structured gateway image path.
     final filesClient = !isUser ? mediaFilesClient : null;
     Widget prose(String text) => MarkdownBody(
       data: text,
@@ -6305,7 +6317,6 @@ class MessageBubble extends StatelessWidget {
     );
 
     final parseMedia = filesClient != null;
-    final blocks = splitMarkdownCodeBlocks(content);
     final mediaOccurrences = <String, int>{};
 
     List<Widget> renderProse(String text) {
@@ -6351,13 +6362,33 @@ class MessageBubble extends StatelessWidget {
       return widgets;
     }
 
-    return [
-      for (final block in blocks)
-        if (block is MarkdownCodeBlock)
-          block
-        else
-          ...renderProse(block as String),
-    ];
+    List<Widget> renderText(String text) {
+      final blocks = splitMarkdownCodeBlocks(text);
+      return [
+        for (final block in blocks)
+          if (block is MarkdownCodeBlock)
+            block
+          else
+            ...renderProse(block as String),
+      ];
+    }
+
+    final pieces = chatDisplayPieces(metadata['content']);
+    if (pieces.any((piece) => piece is ChatImagePiece)) {
+      return [
+        for (final piece in pieces)
+          if (piece is ChatTextPiece && piece.text.trim().isNotEmpty)
+            ...renderText(piece.text)
+          else if (piece is ChatImagePiece)
+            ChatInlineImageView(
+              image: piece.image,
+              filesClient: mediaFilesClient,
+              allowPreview: mediaReferencesFinal,
+            ),
+      ];
+    }
+
+    return renderText(content);
   }
 
   Future<void> _showActions(BuildContext context) async {
@@ -6574,10 +6605,8 @@ class MessageBubble extends StatelessWidget {
                 ),
               ),
             ],
-            // Message content: assistant `MEDIA:` refs become file cards;
-            // prose renders as markdown and fenced code blocks render with
-            // language, copy, and wrap controls. User bubbles never parse
-            // MEDIA: — the contract is assistant-side delivery, and quoted
+            // Assistant `MEDIA:` refs become file cards. Structured image
+            // parts render as pixels. User prose never parses MEDIA: — quoted
             // tags in a prompt must stay verbatim.
             ..._renderContent(theme, isUser, assistantTextColor),
             SizedBox(height: density.bodyBottomGap),

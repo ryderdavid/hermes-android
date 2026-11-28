@@ -7,6 +7,7 @@ import '../models/agent_thread.dart';
 import '../screens/thread_screen.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/coordinator_mode_store.dart';
+import '../services/remote_files_client.dart';
 import '../services/thread_view_controller.dart';
 import '../services/thread_wire.dart';
 import '../services/turn_notification_service.dart';
@@ -36,6 +37,7 @@ class ChatThreadsBinding extends ChangeNotifier {
     required this.loadHistory,
     required this.sendCoordinatorPrompt,
     required this.onThreadActivity,
+    this.mediaFilesClient,
     Future<CoordinatorModeStore>? store,
     DateTime Function()? clock,
   }) : threads = AgentThreadsController(gateway: gateway, clock: clock),
@@ -61,6 +63,7 @@ class ChatThreadsBinding extends ChangeNotifier {
   final TurnNotificationService notifications;
   final ThreadNotificationText Function() notificationText;
   final ThreadHistoryPageLoader? loadHistory;
+  final RemoteFilesDataSource Function()? mediaFilesClient;
 
   /// Sends one prompt to the coordinator as the user. Returns false when the
   /// chat cannot send right now.
@@ -280,6 +283,7 @@ class ChatThreadsBinding extends ChangeNotifier {
       threadId: threadId,
       chatTitle: chatTitle(),
       loadHistory: loadHistory,
+      mediaFilesClient: mediaFilesClient,
     );
   }
 

@@ -110,6 +110,8 @@ String _contentPartToText(dynamic part) {
   if (text is String && text.isNotEmpty) return normaliseDisplayText(text);
 
   final type = part['type']?.toString() ?? 'unknown';
+  // Text extraction only. A resolvable raster is drawn from the original
+  // parts in the bubble; this placeholder is the copy/select fallback.
   if (type.contains('image') || part.containsKey('image_url')) {
     return '[Image]';
   }
