@@ -28,7 +28,7 @@ have a bead on the gateway board.
   and ports, and a start script under the gateway worktree's `scripts/`.
   Verify the test gateway answers `/health` on its own port while
   production's PIDs and `/health` are unchanged.
-- [ ] 1.4 Document in `docs/generative-ui-dev.md` (this repo) how to start
+- [x] 1.4 Document in `docs/generative-ui-dev.md` (this repo) how to start
   the test gateway and point the debug app at it. Verify the documented
   commands run as written.
 
