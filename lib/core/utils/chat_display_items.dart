@@ -378,7 +378,9 @@ String? messageRowId(Map<String, dynamic> message) => _rowId(message);
 /// usable metadata is an ordinary row. Each of [liveSurfaces] that no stored
 /// row names yet is placed after the message it is anchored to. With
 /// [surfaces] off (the default) the result is what it was before surfaces
-/// existed. [surfaceToolCalls] maps the id of a live tool call to the
+/// existed, with one exception: a user row the gateway marked
+/// `display_kind: "hidden"` never draws and is never retry text, whatever
+/// [surfaces] says. [surfaceToolCalls] maps the id of a live tool call to the
 /// surface it created: that call's row is drawn as the surface, so the live
 /// transcript matches the stored one.
 ///
@@ -537,10 +539,12 @@ List<dynamic> buildChatDisplayItems({
 
       if (role == 'user' && content.isNotEmpty) {
         if (!current.isEmpty) turns.add(current);
-        // The hidden turn of a surface action starts a turn and draws
-        // nothing: its reply follows with no bubble of the user's.
-        final hidden =
-            surfaces && SurfaceFollowUpText.isHiddenRow(msg, content);
+        // A row the gateway marked `hidden` (the labelled block of a surface
+        // action, its own scaffolding) starts a turn and draws nothing: the
+        // reply follows with no bubble of the user's, and its text is never
+        // offered for retry. This holds whether or not surfaces are on: the
+        // row was not written by the user either way.
+        final hidden = SurfaceFollowUpText.isHiddenRow(msg, content);
         final card = hidden ? null : threadCardForUserRow(msg, content, index);
         // A gateway-written turn has no prompt of the user's to retry.
         lastUserPrompt = card == null && !hidden ? content : null;

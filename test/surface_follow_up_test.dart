@@ -305,12 +305,63 @@ void main() {
       );
     });
 
-    test('with surfaces off the transcript is what it was', () {
-      final items = buildChatDisplayItems(messages: _after);
-      expect(
-        items.whereType<Map>().map((item) => item['_display_content']),
-        contains(_hiddenText),
+    // Review finding M2: a hidden row is hidden whatever the setting or the
+    // gateway's capabilities say.
+    test('a hidden row draws nothing with surfaces off, and is never the '
+        'retry text', () {
+      for (final surfaces in [false, true]) {
+        for (final rows in [
+          _after,
+          // The annotation dropped by a history endpoint.
+          [
+            for (final row in _after) {...row}..remove('display_kind'),
+          ],
+        ]) {
+          final items = buildChatDisplayItems(
+            messages: rows,
+            surfaces: surfaces,
+          );
+          final maps = items.whereType<Map>().toList();
+          expect(
+            maps.map((item) => '${item['_display_content']}'),
+            isNot(contains(contains('[surface action]'))),
+            reason: 'surfaces: $surfaces',
+          );
+          expect(
+            maps.map((item) => item['_retry_prompt']),
+            isNot(contains(contains('[surface action]'))),
+          );
+          // The reply to the hidden turn has no prompt to retry.
+          final reply = maps.firstWhere(
+            (item) => item['_display_content'] == 'Tea it is. Good choice.',
+          );
+          expect(reply['_retry_prompt'], isNull);
+          // What the user did type is still shown and still retried.
+          expect(
+            maps.map((item) => item['_display_content']),
+            contains('Offer me a drink'),
+          );
+        }
+      }
+    });
+
+    test('any row annotated hidden is hidden, not only a surface action', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          {
+            'id': 1,
+            'role': 'user',
+            'content': 'scaffolding the gateway wrote',
+            'display_kind': 'hidden',
+          },
+          {'id': 2, 'role': 'assistant', 'content': 'Welcome.'},
+          {'id': 3, 'role': 'user', 'content': 'thanks'},
+        ],
       );
+      expect(items.whereType<Map>().map((item) => item['_display_content']), [
+        'Welcome.',
+        'thanks',
+      ]);
     });
   });
 
