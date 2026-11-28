@@ -29,6 +29,7 @@ class SurfaceRenderRequest {
     this.actionsEnabled = true,
     this.readOnly = false,
     this.onOpenFile,
+    this.framed = false,
   });
 
   /// The surface to draw. Its payload is present.
@@ -49,6 +50,10 @@ class SurfaceRenderRequest {
   /// Controls that send an action look and act enabled. False while an
   /// action is being sent or its reply is awaited, and on a closed surface.
   final bool actionsEnabled;
+
+  /// The surface is drawn inside a card that already has a container, a
+  /// title and padding, so its own outermost card adds none.
+  final bool framed;
 
   /// Inputs are shown but cannot be changed (an answered or closed form).
   final bool readOnly;

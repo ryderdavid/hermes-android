@@ -141,16 +141,48 @@ final _pages = <String, (bool, Widget Function())>{
     true,
     () => _page([
       a2uiSurfaceCard(
-        a2uiEnvelope(
-          a2uiCalculator(a: 12, b: 3.5),
-          title: 'Calculator',
-        ),
+        a2uiEnvelope(a2uiCalculator(a: 12, b: 3.5), title: 'Calculator'),
       ),
     ]),
   ),
 };
 
+/// Unfolded: the pane is wider than a card's cap.
+const _wideSize = Size(900, 620);
+
+final _widePages = <String, Widget Function()>{
+  'wide_metrics': () => _page([
+    a2uiSurfaceCard(a2uiEnvelope(a2uiMetricsCard(), title: 'Homelab · now')),
+  ]),
+  'wide_form': () => _page([
+    a2uiSurfaceCard(
+      a2uiEnvelope(
+        a2uiForm(name: 'Nightly vault backup'),
+        title: 'Nightly vault backup',
+        actions: ['not_now', 'submit_backup'],
+      ),
+    ),
+  ]),
+};
+
 void main() {
+  for (final variant in goldenMatrix) {
+    for (final entry in _widePages.entries) {
+      testWidgets('a2ui ${entry.key} ${variant.name}', (tester) async {
+        await pumpGolden(
+          tester,
+          entry.value(),
+          variant: variant,
+          size: _wideSize,
+        );
+        expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+        await matchGolden(
+          tester,
+          'surfaces/a2ui_${entry.key}_${variant.name}.png',
+        );
+      });
+    }
+  }
   for (final variant in goldenMatrix) {
     for (final entry in _pages.entries) {
       testWidgets('a2ui ${entry.key} ${variant.name}', (tester) async {

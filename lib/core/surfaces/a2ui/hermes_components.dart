@@ -1,4 +1,4 @@
-import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
+import 'package:a2ui_core/a2ui_core.dart' show ComponentNode, ResolvedBinding;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_flutter/basic_catalog.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +21,8 @@ final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
           component.name: component.builder,
       'Card': _buildCard,
       'Button': _buildButton,
+      'Row': _buildRow,
+      'TextField': _buildTextField,
       'Text': _buildText,
       'List': _buildList,
       'Metric': _buildMetric,
@@ -28,8 +30,9 @@ final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
       'Progress': _buildProgress,
     });
 
-/// Basic `Card` with the theme's card and 16dp padding instead of the stock
-/// 8dp.
+/// Basic `Card`. The outermost card of a surface drawn in the chat adds
+/// nothing: the chat card around it is the container and has the padding. A
+/// card further in is a tonal panel with 12dp padding.
 Widget _buildCard(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -37,11 +40,140 @@ Widget _buildCard(
   ChildWidgetBuilder buildChild,
 ) {
   final child = props.child('child');
+  final built = child == null ? const SizedBox.shrink() : buildChild(child);
+  final scope = HermesSurfaceScope.maybeOf(context);
+  if ((scope?.framed ?? false) && !_InnerCard.isWithin(context)) {
+    return _InnerCard(child: built);
+  }
+  if (scope?.framed ?? false) {
+    final theme = Theme.of(context);
+    return _InnerCard(
+      child: Container(
+        padding: const EdgeInsets.all(HermesSpacing.md),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(HermesRadius.md),
+        ),
+        child: built,
+      ),
+    );
+  }
   return Card(
     margin: EdgeInsets.zero,
     child: Padding(
       padding: const EdgeInsets.all(HermesSpacing.lg),
-      child: child == null ? null : buildChild(child),
+      child: built,
+    ),
+  );
+}
+
+/// Marks the subtree of a surface's outermost `Card`.
+class _InnerCard extends InheritedWidget {
+  const _InnerCard({required super.child});
+
+  static bool isWithin(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InnerCard>() != null;
+
+  @override
+  bool updateShouldNotify(_InnerCard oldWidget) => false;
+}
+
+/// Basic `Row`, except a row made only of `Metric`s: those sit side by side
+/// at equal widths and wrap onto further lines when the card is narrow.
+Widget _buildRow(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final children = props
+      .children('children')
+      .where((child) => !child.isPlaceholder)
+      .toList();
+  if (children.length < 2 || children.any((child) => child.type != 'Metric')) {
+    return BasicComponents.row.builder(context, node, props, buildChild);
+  }
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = HermesSpacing.sm;
+      const minTile = 132.0;
+      if (!constraints.hasBoundedWidth) {
+        return BasicComponents.row.builder(context, node, props, buildChild);
+      }
+      final width = constraints.maxWidth;
+      final fit = ((width + gap) / (minTile + gap)).floor().clamp(
+        1,
+        children.length,
+      );
+      // Fill whole lines: four tiles in a three-wide card read better 2 + 2.
+      final lines = (children.length / fit).ceil();
+      final perLine = (children.length / lines).ceil();
+      final tile = (width - gap * (perLine - 1)) / perLine;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final child in children)
+            KeyedSubtree(
+              key: NodeKey(child.instanceId),
+              child: SizedBox(
+                width: tile.floorToDouble(),
+                child: buildChild(child),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Basic `TextField` with its label above the field instead of floating on
+/// the field's top edge, and room above and below so neighbouring fields do
+/// not touch. The field itself takes the app's input decoration theme. On a
+/// read-only surface it shows its value and takes no input.
+Widget _buildTextField(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final theme = Theme.of(context);
+  final label = _nonEmpty(props.string('label'));
+  final readOnly = HermesSurfaceScope.readOnlyOf(context);
+  final field = BasicComponents.textField.builder(
+    context,
+    node,
+    label == null
+        ? props
+        : ComponentProps({
+            ...props,
+            'label': const ResolvedBinding<Object?>(null),
+          }),
+    buildChild,
+  );
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: HermesSpacing.xs),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (label != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 2, bottom: 6),
+            child: ExcludeSemantics(
+              child: Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        Semantics(
+          label: label,
+          child: readOnly ? IgnorePointer(child: field) : field,
+        ),
+      ],
     ),
   );
 }

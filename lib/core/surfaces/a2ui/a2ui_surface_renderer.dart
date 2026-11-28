@@ -321,6 +321,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     return HermesSurfaceScope(
       actionsEnabled: request.actionsEnabled,
       readOnly: request.readOnly,
+      framed: request.framed,
       onOpenFile: request.onOpenFile,
       child: A2uiSurface(surface: surface),
     );

@@ -220,6 +220,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
             localState: widget.localState,
             onOpenLink: widget.onOpenLink,
             actionsEnabled: !closed && !widget.busy && !widget.awaitingReply,
+            framed: true,
           ),
         ),
       );
@@ -285,15 +286,20 @@ class _SurfaceCardState extends State<SurfaceCard> {
           l10n.surface_status_waiting,
         ),
         SurfaceStatus.answered => (
-          Icons.check,
-          tokens.muted,
+          Icons.check_circle_outline,
+          tokens.success,
           l10n.surface_status_answered,
         ),
-        _ => (Icons.bolt_outlined, tokens.muted, l10n.surface_status_ready),
+        _ => (
+          Icons.bolt_outlined,
+          theme.colorScheme.onSurfaceVariant,
+          l10n.surface_status_ready,
+        ),
       },
     };
 
     final notice = widget.notice;
+    final frameText = theme.textTheme.bodyLarge;
     return Semantics(
       container: true,
       label: title,
@@ -305,76 +311,136 @@ class _SurfaceCardState extends State<SurfaceCard> {
           HermesSpacing.lg,
           HermesSpacing.sm,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Text(
-                        title,
-                        key: const Key('surface-card-title'),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall,
+        // On a wide pane a card keeps a readable measure and sits at the
+        // start, like an assistant bubble.
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: surfaceCardMaxWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // One container: the title is its header, the surface (or
+                // its fallback text) its body.
+                Card(
+                  key: const Key('surface-card-frame'),
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (reason == null &&
+                          widget.status == SurfaceStatus.streaming)
+                        LinearProgressIndicator(
+                          key: const Key('surface-card-progress'),
+                          minHeight: 2,
+                          // Reduced motion: a still, empty line.
+                          value:
+                              (MediaQuery.maybeDisableAnimationsOf(context) ??
+                                  false)
+                              ? 0
+                              : null,
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.all(HermesSpacing.lg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                      title,
+                                      key: const Key('surface-card-title'),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                                if (reason == null &&
+                                    widget.onExpand != null &&
+                                    _renderer is SurfaceWorkspaceRenderer)
+                                  TextButton.icon(
+                                    key: const Key('surface-card-expand'),
+                                    onPressed: widget.onExpand,
+                                    icon: const Icon(
+                                      Icons.open_in_full,
+                                      size: 18,
+                                    ),
+                                    label: Text(l10n.surface_expand),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: HermesSpacing.md),
+                            DefaultTextStyle.merge(
+                              style: frameText,
+                              child:
+                                  body ??
+                                  _FallbackBody(
+                                    text: widget.fallbackText,
+                                    struck:
+                                        reason == SurfaceFallbackReason.removed,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: HermesSpacing.xs,
+                  ),
+                  child: _StatusLine(
+                    key: const Key('surface-card-status'),
+                    icon: icon,
+                    color: color,
+                    label: label,
+                  ),
+                ),
+                if (notice != null && notice.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      HermesSpacing.xs,
+                      4,
+                      HermesSpacing.xs,
+                      0,
+                    ),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: _StatusLine(
+                        key: const Key('surface-card-notice'),
+                        icon: widget.noticeIsError
+                            ? Icons.error_outline
+                            : Icons.check_circle_outline,
+                        color: widget.noticeIsError
+                            ? tokens.danger
+                            : theme.colorScheme.primary,
+                        label: notice,
+                        strong: true,
                       ),
                     ),
                   ),
-                  if (reason == null &&
-                      widget.onExpand != null &&
-                      _renderer is SurfaceWorkspaceRenderer)
-                    TextButton.icon(
-                      key: const Key('surface-card-expand'),
-                      onPressed: widget.onExpand,
-                      icon: const Icon(Icons.open_in_full, size: 18),
-                      label: Text(l10n.surface_expand),
-                    ),
-                ],
-              ),
+              ],
             ),
-            if (reason == null && widget.status == SurfaceStatus.streaming)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 4),
-                child: LinearProgressIndicator(minHeight: 2),
-              ),
-            if (body != null)
-              body
-            else
-              _FallbackBody(
-                text: widget.fallbackText,
-                struck: reason == SurfaceFallbackReason.removed,
-              ),
-            const SizedBox(height: 6),
-            _StatusLine(
-              key: const Key('surface-card-status'),
-              icon: icon,
-              color: color,
-              label: label,
-            ),
-            if (notice != null && notice.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Semantics(
-                  liveRegion: true,
-                  child: _StatusLine(
-                    key: const Key('surface-card-notice'),
-                    icon: widget.noticeIsError
-                        ? Icons.error_outline
-                        : Icons.check_circle_outline,
-                    color: widget.noticeIsError ? tokens.danger : tokens.muted,
-                    label: notice,
-                  ),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// The widest a surface card is drawn, in logical pixels.
+const double surfaceCardMaxWidth = 560;
 
 /// The surface's plain-text fallback. Shown as text: markup in it is never
 /// interpreted.
@@ -388,36 +454,35 @@ class _FallbackBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = HermesTokens.of(context);
-    return Card(
+    return SizedBox(
       key: const Key('surface-card-fallback'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(HermesSpacing.lg),
-        child: SizedBox(
-          width: double.infinity,
-          child: SelectableText(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: struck ? tokens.muted : null,
-            ),
-          ),
+      width: double.infinity,
+      child: SelectableText(
+        text,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: struck ? tokens.muted : null,
         ),
       ),
     );
   }
 }
 
+/// The small line under a card that says what state it is in.
 class _StatusLine extends StatelessWidget {
   const _StatusLine({
     required this.icon,
     required this.color,
     required this.label,
+    this.strong = false,
     super.key,
   });
 
   final IconData icon;
   final Color color;
   final String label;
+
+  /// Drawn a weight heavier: what the owner just did.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -427,13 +492,16 @@ class _StatusLine extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: 14, color: color),
+          child: Icon(icon, size: 16, color: color),
         ),
-        const SizedBox(width: HermesSpacing.xs),
+        const SizedBox(width: 6),
         Expanded(
           child: Text(
             label,
-            style: theme.textTheme.labelSmall?.copyWith(color: color),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: strong ? FontWeight.w600 : null,
+            ),
           ),
         ),
       ],

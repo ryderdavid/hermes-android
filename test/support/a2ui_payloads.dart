@@ -133,3 +133,95 @@ List<Map<String, dynamic>> a2uiCalculator({num a = 2, num b = 3}) =>
       ],
       data: {'a': a, 'b': b},
     );
+
+/// One `Metric`.
+Map<String, dynamic> a2uiMetric(
+  String id,
+  String label,
+  String value, {
+  String? delta,
+  String? trend,
+  String? caption,
+}) => {
+  'id': id,
+  'component': 'Metric',
+  'label': label,
+  'value': value,
+  'delta': ?delta,
+  'trend': ?trend,
+  'caption': ?caption,
+};
+
+/// A card of three metrics in one `Row`, with a line of text under them.
+List<Map<String, dynamic>> a2uiMetricsCard() => a2uiMessages([
+  a2uiCard('root', 'col'),
+  a2uiColumn('col', ['row', 'note']),
+  a2uiRow('row', ['m1', 'm2', 'm3']),
+  a2uiMetric('m1', 'CPU', '23%', delta: '+4.2%', trend: 'up'),
+  a2uiMetric('m2', 'Memory', '61%', caption: '78 of 128 GB'),
+  a2uiMetric('m3', 'NAS', '87%', delta: '~3 wks left', trend: 'down'),
+  a2uiText('note', 'One thing needs attention: the NAS fills in three weeks.'),
+]);
+
+/// A form: two labelled fields (the first required), a check box, and a
+/// submit button that is disabled while the name is empty. Its submit event
+/// is `submit_backup`.
+List<Map<String, dynamic>> a2uiForm({
+  String name = '',
+  String time = '02:30',
+}) => a2uiMessages(
+  [
+    a2uiCard('root', 'col'),
+    a2uiColumn('col', ['intro', 'name', 'time', 'quiet', 'buttons']),
+    a2uiText('intro', 'I filled in what I could infer.'),
+    {
+      'id': 'name',
+      'component': 'TextField',
+      'label': 'Job name',
+      'value': a2uiPath('/name'),
+      '@checks': [
+        {
+          'condition': a2uiCall('required', {'value': a2uiPath('/name')}),
+          'message': 'Give the job a name',
+        },
+      ],
+    },
+    {
+      'id': 'time',
+      'component': 'TextField',
+      'label': 'Time',
+      'value': a2uiPath('/time'),
+    },
+    {
+      'id': 'quiet',
+      'component': 'CheckBox',
+      'label': 'Message me only if it fails',
+      'value': a2uiPath('/quiet'),
+    },
+    a2uiRow('buttons', ['later', 'submit']),
+    a2uiButton('later', 'later_label', {
+      'event': {'name': 'not_now', 'context': <String, dynamic>{}},
+    }, variant: 'borderless'),
+    a2uiText('later_label', 'Not now'),
+    {
+      ...a2uiButton('submit', 'submit_label', {
+        'event': {
+          'name': 'submit_backup',
+          'context': {
+            'name': a2uiPath('/name'),
+            'time': a2uiPath('/time'),
+            'quiet': a2uiPath('/quiet'),
+          },
+        },
+      }),
+      '@checks': [
+        {
+          'condition': a2uiCall('required', {'value': a2uiPath('/name')}),
+          'message': 'Give the job a name',
+        },
+      ],
+    },
+    a2uiText('submit_label', 'Create job'),
+  ],
+  data: {'name': name, 'time': time, 'quiet': true},
+);

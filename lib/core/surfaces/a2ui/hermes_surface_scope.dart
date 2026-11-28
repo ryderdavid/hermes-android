@@ -8,6 +8,7 @@ class HermesSurfaceScope extends InheritedWidget {
     required super.child,
     this.actionsEnabled = true,
     this.readOnly = false,
+    this.framed = false,
     this.onOpenFile,
     super.key,
   });
@@ -20,6 +21,10 @@ class HermesSurfaceScope extends InheritedWidget {
   /// Inputs show their values but cannot be changed: the surface is a record
   /// of what was submitted, or its form was closed.
   final bool readOnly;
+
+  /// The surface sits inside the chat card's own container: the root
+  /// `Card` of the payload draws no second one.
+  final bool framed;
 
   /// Opens a file a `FileRef` names. `null` when the chat offers no way to.
   final void Function(String path, String kind)? onOpenFile;
@@ -38,5 +43,6 @@ class HermesSurfaceScope extends InheritedWidget {
   bool updateShouldNotify(HermesSurfaceScope oldWidget) =>
       actionsEnabled != oldWidget.actionsEnabled ||
       readOnly != oldWidget.readOnly ||
+      framed != oldWidget.framed ||
       onOpenFile != oldWidget.onOpenFile;
 }
