@@ -23,11 +23,11 @@ are listed under "Decisions for you".
 | Branch | `feat/generative-ui-and-interactive-artifacts` | same name |
 | Base | `03af35b` (release `2.1.31-you.24`) | `beb4659993` (release `v0.23.0-you.1` plus docs) |
 | Commits on the branch | about 90 | about 50 |
-| Preview tags | `genui-preview-1`, `genui-preview-2` | same |
+| Preview tags | `genui-preview-1`, `-2`, `-3` (the last is the final build) | `genui-preview-1`, `-2` (the last is the final code) |
 | Checkout | `~/Code/hermes-android` | `~/Code/hermes-agent-genui` (a worktree) |
 
 Both branches are pushed to your forks. The branch tips at the time of
-writing are in `git log`; preview 2 is the build that was re-checked.
+writing are in `git log`; preview 3 is the build that was re-checked last.
 
 Other pieces: the canvas page source is in `web/canvas/` and its built
 bundle in `assets/canvas/`. MCP Apps was split into its own change,
@@ -65,10 +65,10 @@ A suggested order to try things:
 
 ## What was checked, and how
 
-- **Unit and widget tests.** App: `flutter analyze` clean, 2,987 tests
+- **Unit and widget tests.** App: `flutter analyze` clean, 2,995 tests
   pass (2,163 before this work). Gateway: 740 feature tests pass, and the
-  repo's own 15-point `scripts/check` passes. Canvas page: 244 unit tests
-  and 15 browser tests pass.
+  repo's own 15-point `scripts/check` passes. Canvas page: 245 unit tests
+  and 16 browser tests pass.
 - **Live gateway test.** `tools/genui/ui_surfaces_live_smoke.py` runs ten
   checks against the test gateway with a real model. 10 of 10 pass on the
   final gateway code, including a local model through LM Studio.
@@ -175,12 +175,20 @@ without tldraw for now.
 
 ## Known limits
 
-- **Scroll bugs in chats with cards**, found in the re-check and being
-  fixed as this is written: the transcript jumps to the top after a
-  card action's reply; opening the keyboard knocks it off the bottom;
-  chats with cards open at the top. Check `git log` for
-  "transcript" fixes; if they are there, they have unit tests but have
-  not been re-checked on a device.
+- **A card sent again under the same name updates in place.** If you ask
+  for the same card or form twice in one chat, the model tends to reuse
+  the surface's name, so the earlier card is updated where it sits and
+  nothing new appears at the bottom. For a form this can leave the live
+  form scrolled off-screen. Bead `hmy-lt7.19`.
+- **Scroll fixes: confirmed on the emulator, with one loose end.** After
+  the last fix round, chats with cards open at the end, the transcript
+  stays at the bottom after a card action's reply (three of three), and
+  the keyboard no longer knocks it off the bottom (four of four). Once
+  in two tries the view drifted about 190 px roughly 14 s after a turn
+  ended. Evidence `S_*`. Bead `hmy-lt7.20`.
+- **A stopped form reads "Completed" after an app restart.** Live it
+  reads "Stopped". History does not record that a tool call was
+  interrupted; this is the same gap as bead `hmy-h2j.7`.
 - **Turning the cards setting off clears typed card state.** This is
   deliberate: a reviewer asked that form contents not linger on disk.
 - **Selection is stored with the message** and replayed to the model on
@@ -252,15 +260,14 @@ React Flow's attribution link is kept. One transitive Dart package,
 - TalkBack reading a chart aloud.
 - Fold and unfold with the canvas open.
 - Placing and annotating an image on the canvas.
-- The scroll behaviour in a chat with cards, after the last fixes.
+- The scroll behaviour in a chat with cards. It passed on the emulator.
 
 ## What remains before merging and releasing
 
 1. Your decisions above.
-2. Device re-check of the last scroll fixes.
-3. The two real pairings not yet tried: the released app against the new
+2. The two real pairings not yet tried: the released app against the new
    gateway, and the new app against the released gateway.
-4. Then, in order: merge both branches to `main` with merge commits;
+3. Then, in order: merge both branches to `main` with merge commits;
    release the gateway and deploy it by moving production's `release`
    branch to the new tag; release the app; archive the OpenSpec change
    and sync specs.
