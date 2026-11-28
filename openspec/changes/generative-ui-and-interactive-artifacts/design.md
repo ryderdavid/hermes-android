@@ -84,7 +84,8 @@ Production runs from a third clone, `~/.hermes/hermes-agent`, at the same
   without change.
 - The gateway-side change stays small and separable, so upstream syncs
   stay cheap.
-- Neither the alpha A2UI packages nor tldraw becomes a dependency that is
+- Neither the alpha A2UI packages nor any one canvas engine becomes a
+  dependency that is
   hard to remove.
 
 **Non-Goals:**
@@ -298,10 +299,11 @@ navigation that upstream churns.
 
 ### D13. Canvas documents and operations
 
-- **Document.** Stored per surface as `{engine, engine_version, records}`
-  with the engine's own record schema, plus a Hermes index of elements:
-  stable id, kind (node, edge, note, image, group), label, optional `ref`
-  to a real object (a bead, a session, a file), and bounds.
+- **Document.** Stored per surface as a Hermes element list: stable id,
+  kind (node, edge, note, image, group), label, optional `ref` to a real
+  object (a bead, a session, a file), and bounds. This is the source of
+  truth for every engine. An optional side field, tagged with the engine
+  and its version, holds anything engine-specific (D14).
 - **Operations.** `create`, `update`, `delete`, `connect`, `select`,
   `set_viewport`, against stable ids. A batch carries `base_revision`.
   The gateway applies a batch atomically and bumps the revision. A stale
@@ -326,40 +328,47 @@ navigation that upstream churns.
 - **Follow-up by selection.** The current selection's ids and labels can
   be attached to the next message as context.
 
-### D14. The canvas engine is tldraw, behind an adapter
+### D14. The canvas engine is React Flow, with tldraw as a second adapter
 
-Decided by the owner on 2026-11-28 (O1). tldraw is chosen because the
-vision needs **custom shapes**: live cards for a thread, a bead, a service
-or an artifact, drawn as real components on the canvas. tldraw supports
-custom React shapes; a plain whiteboard engine does not.
+Decided by the owner on 2026-11-28 (O1), in two steps: tldraw first, then
+React Flow as the engine to build on, so that the work does not depend on
+a licence that has not been granted.
 
-Licence position, as read on 2026-11-27:
+**React Flow (`@xyflow/react`, MIT) is the engine that ships.** It fits
+the part of the vision that matters most: nodes are ordinary components,
+so live cards for a thread, a bead, a session or an artifact are natural,
+and edges, selection, pan and zoom are built in. Notes and placed images
+are custom node types. An image is annotated by attaching notes or pins to
+it.
 
-- Development and evaluation need no key. tldraw's SDK treats a page as
-  development when it is served from localhost or without HTTPS.
-- A free 100-day trial key exists, with no watermark.
-- Use beyond that needs a key. For a personal project the route is the
-  Hobby licence: an application tldraw reviews, a "made with tldraw"
-  watermark, and a key bound to hostnames.
+What React Flow does not give: free drawing. There is no pen, no
+hand-drawn shapes, no drawing over an image. That is the known gap.
+
+React Flow shows a small attribution link by default. Keep it. Removing
+it is tied to a paid subscription, and it costs nothing to leave in.
+
+**tldraw is a second adapter, built later and only if wanted.** It adds
+free drawing and a full whiteboard. Its position, as read on 2026-11-27:
+
+- Development and evaluation need no key, and tldraw offers a free
+  100-day trial key.
+- Daily use needs a key. For a personal project that is the Hobby
+  licence: an application tldraw reviews, a "made with tldraw" watermark,
+  and a key bound to hostnames.
 - On an HTTPS origin with no key the editor stops drawing after five
   seconds. The licence forbids working around the key check.
 
-So:
+So the owner can evaluate tldraw separately, apply for the Hobby licence
+if it is what they want, and the adapter is added then. If the licence is
+refused, nothing is lost: the canvas already works on React Flow.
 
-1. **Build and evaluate now** in debug builds, in tldraw's development
-   mode or with tldraw's own trial key. This is the use the licence
-   allows without a Hobby key.
-2. **Before the canvas ships in a release build** that the owner uses
-   daily, the owner applies for and holds a Hobby key. The key is supplied
-   at build time from outside the repository, never committed.
-3. **To confirm in the bridge spike:** which origin the canvas page is
-   served from in release builds, and that a hostname-bound key works for
-   that origin inside an Android WebView. If it cannot, that is a question
-   for tldraw in the licence application, not something to work around.
-
-The adapter stays, so the engine can be replaced if the licence is
-refused or the terms change. Excalidraw (MIT) is the fallback engine, with
-the known loss of custom live shapes.
+**What keeps the engines swappable.** The stored document is the Hermes
+element index of D13 (ids, kinds, labels, refs, bounds, edges), not an
+engine's private format. Engine-specific data sits in an optional,
+engine-tagged side field. The operation vocabulary, the live-card refs
+and the bridge messages are all engine-neutral. An element kind an engine
+cannot draw (a free-drawn stroke on React Flow) is kept in the document
+and shown as a placeholder, never dropped.
 
 Hosting tldraw's own MCP App is not an alternative: it carries the same
 SDK licence, and its current tools are `search` and `exec` (arbitrary
@@ -427,7 +436,7 @@ will not act on the second instance.
 | | Scope | Replaces |
 |---|---|---|
 | A | Negotiation, `ui_render`, one native card, fallback, storage and reload, one follow-up action, local calculator | `hmy-lt7.1`, `.2` |
-| C | Workspace host, bridge spike, tldraw canvas, live cards, `canvas_edit`, persistence | part of `hmy-lt7.5` |
+| C | Workspace host, bridge spike, React Flow canvas, live cards, `canvas_edit`, persistence | part of `hmy-lt7.5` |
 | B | Full Hermes catalog, charts, diagram, brainstorm components, `ui_ask`, inspector, settings | `hmy-lt7.3`, part of `.5` |
 | E | Integrated acceptance on the Fold 8 against the staging gateway, two provider paths, measurements | new |
 
@@ -458,8 +467,10 @@ outside this change.
   `ui.surface.get`. A waiting `ui_ask` ends with an error status.
 - [Custom WebView bridge is security-sensitive] → spike with explicit
   pass criteria and hostile-page tests before any feature is built on it.
-- [tldraw Hobby licence refused, or the key does not work for the
-  WebView origin] → the adapter and the Excalidraw fallback (D14).
+- [React Flow has no free drawing] → accepted for now; the tldraw
+  adapter is the route to it, if the owner gets a licence (D14).
+- [tldraw Hobby licence refused] → no effect on this change; the canvas
+  ships on React Flow.
 - [Fork divergence in `tui_gateway`] → one new module and a short, listed
   set of touch points (D2).
 - [Scope] → five milestones is a lot for one change. A and B alone
@@ -481,8 +492,9 @@ outside this change.
 
 O1 and O3 are answered. O2 still uses the recommended default.
 
-- **O1. Canvas engine.** Answered 2026-11-28: tldraw. Build and evaluate
-  first, then the owner applies for a Hobby licence. See D14.
+- **O1. Canvas engine.** Answered 2026-11-28: React Flow now, behind the
+  engine adapter; tldraw as a later second adapter if the owner obtains a
+  Hobby licence. See D14.
 - **O2. Flutter version.** Stay on 3.44 with `a2ui_flutter` 0.4.0
   (recommended to start: no fork-wide upgrade), or move the fork to a
   current Flutter for 0.5.x.

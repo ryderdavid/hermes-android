@@ -120,8 +120,8 @@ as specified. The canvas host is a separate, stricter WebView class.
 - **Deployment.** A second, isolated gateway home and ports for testing.
   The production clone at `~/.hermes/hermes-agent`, its launchd jobs and
   its config are not touched.
-- **Licences.** The canvas uses the tldraw SDK. Development and
-  evaluation need no key; daily use needs the owner's Hobby licence key.
-  See design.md D14.
+- **Licences.** The canvas uses React Flow (MIT), with its attribution
+  link left in place. tldraw is an optional later engine that needs the
+  owner's Hobby licence. See design.md D14.
 - **Beads.** Supersedes the phase plan under epic `hmy-lt7`. Its children
   are re-pointed at this change's task groups when tasks.md is written.
