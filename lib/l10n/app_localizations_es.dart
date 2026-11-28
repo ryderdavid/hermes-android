@@ -3308,6 +3308,164 @@ class AppLocalizationsEs extends AppLocalizations {
   String get surface_expand => 'Ampliar';
 
   @override
+  String get canvas_empty =>
+      'Este lienzo está vacío. Ábrelo para empezar a dibujar.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Elementos: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Enlaces: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Editado $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'No se muestran en esta vista previa: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Vista previa del lienzo. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Desactualizado';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Desactualizado · última lectura $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Desactualizado · nunca leído';
+
+  @override
+  String get canvas_status_running => 'En curso';
+
+  @override
+  String get canvas_status_waiting => 'En espera';
+
+  @override
+  String get canvas_status_done => 'Hecho';
+
+  @override
+  String get canvas_status_failed => 'Fallido';
+
+  @override
+  String get canvas_status_open => 'Abierto';
+
+  @override
+  String get canvas_status_closed => 'Cerrado';
+
+  @override
+  String get canvas_status_unknown => 'Desconocido';
+
+  @override
+  String get canvas_mode_edit => 'Editando';
+
+  @override
+  String get canvas_mode_read => 'Solo lectura';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Este gateway no puede guardar cambios del lienzo.';
+
+  @override
+  String get canvas_read_closed => 'Este lienzo está cerrado.';
+
+  @override
+  String get canvas_read_offline =>
+      'Sin conexión. Vuelve a conectar para seguir editando.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Sin conexión. Tus cambios se guardarán al reconectar.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Algunos cambios no se pudieron guardar. Se muestra el lienzo guardado.';
+
+  @override
+  String get canvas_note_refused =>
+      'Ese cambio fue rechazado. Se muestra el lienzo guardado.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Ese cambio supera un límite del lienzo: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Este gateway aún no admite eso desde un lienzo.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'No se pudo abrir.';
+
+  @override
+  String get canvas_note_export_failed => 'No se pudo exportar el lienzo.';
+
+  @override
+  String get canvas_note_image_failed => 'No se pudo añadir la imagen.';
+
+  @override
+  String get canvas_note_dismiss => 'Descartar';
+
+  @override
+  String get canvas_share => 'Compartir como imagen';
+
+  @override
+  String get canvas_add_image => 'Añadir imagen';
+
+  @override
+  String get canvas_unavailable =>
+      'El lienzo no se puede mostrar en este dispositivo.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'Sobre: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'Sobre: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Quitar selección del lienzo';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Este gateway aún no puede recibir una selección del lienzo. Tu mensaje se envía sin ella.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Última lectura $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Hilo';
+
+  @override
+  String get canvas_ref_bead => 'Tarea';
+
+  @override
+  String get canvas_ref_session => 'Chat';
+
+  @override
+  String get canvas_ref_artifact => 'Archivo';
+
+  @override
+  String get canvas_ref_close => 'Cerrar';
+
+  @override
   String get workspace_close => 'Cerrar el espacio de trabajo';
 
   @override

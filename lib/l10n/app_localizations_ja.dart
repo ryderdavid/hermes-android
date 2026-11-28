@@ -3210,6 +3210,157 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_expand => '拡大';
 
   @override
+  String get canvas_empty => 'このキャンバスは空です。開いて描き始めましょう。';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '要素: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'リンク: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '$time に編集';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'このプレビューに表示されていない要素: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'キャンバスのプレビュー。$summary';
+  }
+
+  @override
+  String get canvas_card_stale => '古い情報';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '古い情報 · 最終読み取り $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '古い情報 · 未読み取り';
+
+  @override
+  String get canvas_status_running => '実行中';
+
+  @override
+  String get canvas_status_waiting => '待機中';
+
+  @override
+  String get canvas_status_done => '完了';
+
+  @override
+  String get canvas_status_failed => '失敗';
+
+  @override
+  String get canvas_status_open => 'オープン';
+
+  @override
+  String get canvas_status_closed => 'クローズ';
+
+  @override
+  String get canvas_status_unknown => '不明';
+
+  @override
+  String get canvas_mode_edit => '編集中';
+
+  @override
+  String get canvas_mode_read => '読み取り専用';
+
+  @override
+  String get canvas_read_unsupported => 'このゲートウェイはキャンバスの編集を保存できません。';
+
+  @override
+  String get canvas_read_closed => 'このキャンバスは閉じられています。';
+
+  @override
+  String get canvas_read_offline => 'オフラインです。再接続すると編集を続けられます。';
+
+  @override
+  String get canvas_offline_queued => 'オフラインです。再接続時に編集が保存されます。';
+
+  @override
+  String get canvas_note_edits_lost => '一部の編集を保存できませんでした。保存済みのキャンバスを表示しています。';
+
+  @override
+  String get canvas_note_refused => 'その編集は拒否されました。保存済みのキャンバスを表示しています。';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'その編集はキャンバスの上限を超えます: $limit。';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'このゲートウェイはキャンバスからの操作にまだ対応していません。';
+
+  @override
+  String get canvas_note_ref_unavailable => '開けませんでした。';
+
+  @override
+  String get canvas_note_export_failed => 'キャンバスを書き出せませんでした。';
+
+  @override
+  String get canvas_note_image_failed => '画像を追加できませんでした。';
+
+  @override
+  String get canvas_note_dismiss => '閉じる';
+
+  @override
+  String get canvas_share => '画像として共有';
+
+  @override
+  String get canvas_add_image => '画像を追加';
+
+  @override
+  String get canvas_unavailable => 'このデバイスではキャンバスを表示できません。';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '対象: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '対象: $label、+$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'キャンバスの選択を解除';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'このゲートウェイはまだキャンバスの選択を受け取れません。メッセージは選択なしで送信されます。';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '最終読み取り $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'スレッド';
+
+  @override
+  String get canvas_ref_bead => 'タスク';
+
+  @override
+  String get canvas_ref_session => 'チャット';
+
+  @override
+  String get canvas_ref_artifact => 'ファイル';
+
+  @override
+  String get canvas_ref_close => '閉じる';
+
+  @override
   String get workspace_close => 'ワークスペースを閉じる';
 
   @override

@@ -32,15 +32,16 @@ List<Map<String, dynamic>> _simple({String text = 'Hello from Hermes'}) =>
     ]);
 
 void main() {
-  test('the default registry draws a2ui 1.0 and nothing else', () {
+  test('the default registry draws a2ui 1.0 and canvas 1', () {
     final registry = defaultSurfaceRenderers();
     expect(registry.lookup('a2ui', '1.0'), isA<A2uiSurfaceRenderer>());
     expect(registry.lookup('a2ui', '0.9'), isNull);
-    expect(registry.lookup('canvas', '1'), isNull);
+    expect(registry.lookup('canvas', '1'), isNotNull);
+    expect(registry.lookup('canvas', '2'), isNull);
     // What is registered is what the app advertises.
     final advertised =
         SurfaceClientCapabilities.advertisement()['renderers'] as Map;
-    expect(advertised.keys, ['a2ui']);
+    expect(advertised.keys, ['a2ui', 'canvas']);
     expect((advertised['a2ui'] as Map)['catalogs'], [hermesCatalog.id]);
   });
 

@@ -3319,6 +3319,164 @@ class AppLocalizationsFr extends AppLocalizations {
   String get surface_expand => 'Agrandir';
 
   @override
+  String get canvas_empty =>
+      'Ce canevas est vide. Ouvrez-le pour commencer à dessiner.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Éléments : $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Liens : $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Modifié $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'Non affichés dans cet aperçu : $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Aperçu du canevas. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Obsolète';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Obsolète · dernière lecture $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Obsolète · jamais lu';
+
+  @override
+  String get canvas_status_running => 'En cours';
+
+  @override
+  String get canvas_status_waiting => 'En attente';
+
+  @override
+  String get canvas_status_done => 'Terminé';
+
+  @override
+  String get canvas_status_failed => 'Échec';
+
+  @override
+  String get canvas_status_open => 'Ouvert';
+
+  @override
+  String get canvas_status_closed => 'Fermé';
+
+  @override
+  String get canvas_status_unknown => 'Inconnu';
+
+  @override
+  String get canvas_mode_edit => 'Modification';
+
+  @override
+  String get canvas_mode_read => 'Lecture seule';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Cette passerelle ne peut pas enregistrer les modifications du canevas.';
+
+  @override
+  String get canvas_read_closed => 'Ce canevas est fermé.';
+
+  @override
+  String get canvas_read_offline =>
+      'Hors ligne. Reconnectez-vous pour continuer.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Hors ligne. Vos modifications seront enregistrées à la reconnexion.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Certaines modifications n\'ont pas pu être enregistrées. Le canevas enregistré est affiché.';
+
+  @override
+  String get canvas_note_refused =>
+      'Cette modification a été refusée. Le canevas enregistré est affiché.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Cette modification dépasse une limite du canevas : $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Cette passerelle ne prend pas encore cela en charge depuis un canevas.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Impossible d\'ouvrir cet élément.';
+
+  @override
+  String get canvas_note_export_failed => 'Impossible d\'exporter le canevas.';
+
+  @override
+  String get canvas_note_image_failed => 'Impossible d\'ajouter cette image.';
+
+  @override
+  String get canvas_note_dismiss => 'Ignorer';
+
+  @override
+  String get canvas_share => 'Partager comme image';
+
+  @override
+  String get canvas_add_image => 'Ajouter une image';
+
+  @override
+  String get canvas_unavailable =>
+      'Le canevas ne peut pas être affiché sur cet appareil.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'À propos de : $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'À propos de : $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Retirer la sélection du canevas';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Cette passerelle ne peut pas encore recevoir une sélection du canevas. Votre message est envoyé sans elle.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Dernière lecture $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Fil';
+
+  @override
+  String get canvas_ref_bead => 'Tâche';
+
+  @override
+  String get canvas_ref_session => 'Discussion';
+
+  @override
+  String get canvas_ref_artifact => 'Fichier';
+
+  @override
+  String get canvas_ref_close => 'Fermer';
+
+  @override
   String get workspace_close => 'Fermer l’espace de travail';
 
   @override

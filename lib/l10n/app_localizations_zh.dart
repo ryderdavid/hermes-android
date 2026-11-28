@@ -3181,6 +3181,155 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_expand => '展开';
 
   @override
+  String get canvas_empty => '此画布为空。打开它开始绘制。';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '元素：$count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return '连线：$count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '编辑于 $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return '此预览中未显示：$count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return '画布预览。$summary';
+  }
+
+  @override
+  String get canvas_card_stale => '已过期';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '已过期 · 上次读取 $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '已过期 · 从未读取';
+
+  @override
+  String get canvas_status_running => '运行中';
+
+  @override
+  String get canvas_status_waiting => '等待中';
+
+  @override
+  String get canvas_status_done => '已完成';
+
+  @override
+  String get canvas_status_failed => '失败';
+
+  @override
+  String get canvas_status_open => '打开';
+
+  @override
+  String get canvas_status_closed => '已关闭';
+
+  @override
+  String get canvas_status_unknown => '未知';
+
+  @override
+  String get canvas_mode_edit => '编辑中';
+
+  @override
+  String get canvas_mode_read => '只读';
+
+  @override
+  String get canvas_read_unsupported => '此网关无法保存画布编辑。';
+
+  @override
+  String get canvas_read_closed => '此画布已关闭。';
+
+  @override
+  String get canvas_read_offline => '已离线。重新连接后可继续编辑。';
+
+  @override
+  String get canvas_offline_queued => '已离线。重新连接后将保存你的编辑。';
+
+  @override
+  String get canvas_note_edits_lost => '部分编辑未能保存。正在显示已保存的画布。';
+
+  @override
+  String get canvas_note_refused => '该编辑被拒绝。正在显示已保存的画布。';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return '该编辑超出画布限制：$limit。';
+  }
+
+  @override
+  String get canvas_note_action_unavailable => '此网关尚不支持从画布执行该操作。';
+
+  @override
+  String get canvas_note_ref_unavailable => '无法打开。';
+
+  @override
+  String get canvas_note_export_failed => '无法导出画布。';
+
+  @override
+  String get canvas_note_image_failed => '无法添加该图片。';
+
+  @override
+  String get canvas_note_dismiss => '关闭';
+
+  @override
+  String get canvas_share => '以图片分享';
+
+  @override
+  String get canvas_add_image => '添加图片';
+
+  @override
+  String get canvas_unavailable => '此设备无法显示画布。';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '关于：$label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '关于：$label，+$count';
+  }
+
+  @override
+  String get canvas_selection_clear => '清除画布选择';
+
+  @override
+  String get canvas_selection_not_sent => '此网关尚不能接收画布选择。你的消息将不带选择发送。';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '上次读取 $time';
+  }
+
+  @override
+  String get canvas_ref_thread => '线程';
+
+  @override
+  String get canvas_ref_bead => '任务';
+
+  @override
+  String get canvas_ref_session => '聊天';
+
+  @override
+  String get canvas_ref_artifact => '文件';
+
+  @override
+  String get canvas_ref_close => '关闭';
+
+  @override
   String get workspace_close => '关闭工作区';
 
   @override
@@ -6253,6 +6402,155 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_expand => '展开';
+
+  @override
+  String get canvas_empty => '此画布为空。打开它开始绘制。';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '元素：$count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return '连线：$count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '编辑于 $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return '此预览中未显示：$count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return '画布预览。$summary';
+  }
+
+  @override
+  String get canvas_card_stale => '已过期';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '已过期 · 上次读取 $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '已过期 · 从未读取';
+
+  @override
+  String get canvas_status_running => '运行中';
+
+  @override
+  String get canvas_status_waiting => '等待中';
+
+  @override
+  String get canvas_status_done => '已完成';
+
+  @override
+  String get canvas_status_failed => '失败';
+
+  @override
+  String get canvas_status_open => '打开';
+
+  @override
+  String get canvas_status_closed => '已关闭';
+
+  @override
+  String get canvas_status_unknown => '未知';
+
+  @override
+  String get canvas_mode_edit => '编辑中';
+
+  @override
+  String get canvas_mode_read => '只读';
+
+  @override
+  String get canvas_read_unsupported => '此网关无法保存画布编辑。';
+
+  @override
+  String get canvas_read_closed => '此画布已关闭。';
+
+  @override
+  String get canvas_read_offline => '已离线。重新连接后可继续编辑。';
+
+  @override
+  String get canvas_offline_queued => '已离线。重新连接后将保存你的编辑。';
+
+  @override
+  String get canvas_note_edits_lost => '部分编辑未能保存。正在显示已保存的画布。';
+
+  @override
+  String get canvas_note_refused => '该编辑被拒绝。正在显示已保存的画布。';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return '该编辑超出画布限制：$limit。';
+  }
+
+  @override
+  String get canvas_note_action_unavailable => '此网关尚不支持从画布执行该操作。';
+
+  @override
+  String get canvas_note_ref_unavailable => '无法打开。';
+
+  @override
+  String get canvas_note_export_failed => '无法导出画布。';
+
+  @override
+  String get canvas_note_image_failed => '无法添加该图片。';
+
+  @override
+  String get canvas_note_dismiss => '关闭';
+
+  @override
+  String get canvas_share => '以图片分享';
+
+  @override
+  String get canvas_add_image => '添加图片';
+
+  @override
+  String get canvas_unavailable => '此设备无法显示画布。';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '关于：$label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '关于：$label，+$count';
+  }
+
+  @override
+  String get canvas_selection_clear => '清除画布选择';
+
+  @override
+  String get canvas_selection_not_sent => '此网关尚不能接收画布选择。你的消息将不带选择发送。';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '上次读取 $time';
+  }
+
+  @override
+  String get canvas_ref_thread => '线程';
+
+  @override
+  String get canvas_ref_bead => '任务';
+
+  @override
+  String get canvas_ref_session => '聊天';
+
+  @override
+  String get canvas_ref_artifact => '文件';
+
+  @override
+  String get canvas_ref_close => '关闭';
 
   @override
   String get workspace_close => '关闭工作区';
