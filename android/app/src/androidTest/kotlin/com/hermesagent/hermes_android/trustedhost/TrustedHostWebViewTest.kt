@@ -371,7 +371,17 @@ class TrustedHostWebViewTest {
     private companion object {
         const val TAG = "TrustedHostTest"
         const val CHANNEL = "dGVzdC1jaGFubmVsLWlkLTAxMjM0NTY3ODk"
+        // Keep in step with TrustedHostMessageValidator.pageTypes (Dart).
         val PAGE_TYPES =
-            setOf("ready", "ops", "selection", "action", "viewport", "export_result", "error")
+            setOf(
+                "ready",
+                "ops",
+                "selection",
+                "action",
+                "viewport",
+                "export_result",
+                "ref_options_request",
+                "error",
+            )
     }
 }
