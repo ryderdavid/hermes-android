@@ -3305,6 +3305,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get surface_a11y_progress_unknown => 'Em andamento';
+
+  @override
+  String get surface_expand => 'Expandir';
+
+  @override
+  String get workspace_close => 'Fechar a área de trabalho';
+
+  @override
+  String get workspace_divider_label => 'Redimensionar os painéis';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6500,4 +6509,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_a11y_progress_unknown => 'Em andamento';
+
+  @override
+  String get surface_expand => 'Expandir';
+
+  @override
+  String get workspace_close => 'Fechar área de trabalho';
+
+  @override
+  String get workspace_divider_label => 'Redimensionar painéis';
 }

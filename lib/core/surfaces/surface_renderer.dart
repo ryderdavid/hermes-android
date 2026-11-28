@@ -60,6 +60,16 @@ abstract class SurfaceRenderer {
   Widget build(BuildContext context, SurfaceRenderRequest request);
 }
 
+/// An optional capability of a [SurfaceRenderer]: its surfaces can also be
+/// shown large, in a workspace beside or over the chat. A card whose
+/// renderer has it offers Expand.
+abstract interface class SurfaceWorkspaceRenderer {
+  /// Builds the workspace body for the surface in [request]. Unlike
+  /// [SurfaceRenderer.build] it fills the space it is given and may scroll,
+  /// pan and zoom.
+  Widget buildWorkspace(BuildContext context, SurfaceRenderRequest request);
+}
+
 /// The renderers this build has, by id.
 class SurfaceRendererRegistry {
   SurfaceRendererRegistry([Iterable<SurfaceRenderer> renderers = const []]) {

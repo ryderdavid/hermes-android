@@ -5451,6 +5451,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In progress'**
   String get surface_a11y_progress_unknown;
+
+  /// No description provided for @surface_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get surface_expand;
+
+  /// No description provided for @workspace_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close workspace'**
+  String get workspace_close;
+
+  /// No description provided for @workspace_divider_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize panes'**
+  String get workspace_divider_label;
 }
 
 class _AppLocalizationsDelegate

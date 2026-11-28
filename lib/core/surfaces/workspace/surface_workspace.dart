@@ -1,0 +1,303 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/l10n.dart';
+import '../../theme/hermes_theme.dart';
+
+/// One open workspace: a surface shown large, beside or over the chat.
+class SurfaceWorkspace {
+  const SurfaceWorkspace({
+    required this.id,
+    required this.title,
+    required this.builder,
+  });
+
+  /// The surface id. Opening another id replaces this workspace.
+  final String id;
+  final String title;
+
+  /// Builds the workspace body. Whatever state it creates lives until the
+  /// workspace is closed, across every layout change.
+  final WidgetBuilder builder;
+}
+
+/// Holds what the workspace host shows. Create it above the widget that
+/// switches layout (in the chat screen's state), so folding, unfolding,
+/// rotating and resizing never recreate the open workspace.
+class SurfaceWorkspaceController extends ChangeNotifier {
+  SurfaceWorkspace? _current;
+  GlobalKey _contentKey = GlobalKey(debugLabel: 'surface-workspace');
+  double _chatFraction = defaultChatFraction;
+
+  /// The share of the width the chat takes when first split.
+  static const double defaultChatFraction = 0.45;
+
+  SurfaceWorkspace? get current => _current;
+  bool get isOpen => _current != null;
+
+  /// Keeps the workspace body's element, and with it any platform view,
+  /// when the host moves it between the full-screen and the split layout.
+  GlobalKey get contentKey => _contentKey;
+
+  /// Where the owner left the divider, as the chat's share of the width.
+  /// Kept in memory for as long as this controller lives.
+  double get chatFraction => _chatFraction;
+  set chatFraction(double value) {
+    final next = value.clamp(0.0, 1.0);
+    if (next == _chatFraction) return;
+    _chatFraction = next;
+    notifyListeners();
+  }
+
+  void open(SurfaceWorkspace workspace) {
+    // Another surface gets a fresh body; the same one keeps its state.
+    if (_current?.id != workspace.id) {
+      _contentKey = GlobalKey(debugLabel: 'surface-workspace');
+    }
+    _current = workspace;
+    notifyListeners();
+  }
+
+  void close() {
+    if (_current == null) return;
+    _current = null;
+    notifyListeners();
+  }
+}
+
+/// Shows [child] (the chat) and, when [controller] has one, a workspace.
+///
+/// Below [splitBreakpoint] of window width the workspace covers the whole
+/// host with a close button, and system Back closes it. At or above it the
+/// host is two panes with a draggable divider. Both layouts place the same
+/// keyed subtrees, so crossing the breakpoint moves the chat and the
+/// workspace instead of rebuilding them.
+class SurfaceWorkspaceHost extends StatefulWidget {
+  const SurfaceWorkspaceHost({
+    required this.controller,
+    required this.child,
+    super.key,
+  });
+
+  final SurfaceWorkspaceController controller;
+  final Widget child;
+
+  /// Window width from which the chat and the workspace sit side by side.
+  static const double splitBreakpoint = 840;
+  static const double minChatWidth = 320;
+  static const double minWorkspaceWidth = 360;
+
+  /// The divider's touch target.
+  static const double handleExtent = 48;
+
+  /// The gap between the panes that the divider line is drawn in.
+  static const double gutter = 16;
+
+  @override
+  State<SurfaceWorkspaceHost> createState() => _SurfaceWorkspaceHostState();
+}
+
+class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
+  final GlobalKey _chatKey = GlobalKey(debugLabel: 'workspace-host-chat');
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) => LayoutBuilder(builder: _layout),
+    );
+  }
+
+  Widget _layout(BuildContext context, BoxConstraints constraints) {
+    final controller = widget.controller;
+    final workspace = controller.current;
+    final chat = KeyedSubtree(key: _chatKey, child: widget.child);
+    if (workspace == null) return chat;
+
+    final content = KeyedSubtree(
+      key: controller.contentKey,
+      child: Builder(builder: workspace.builder),
+    );
+    final width = constraints.maxWidth;
+    final split =
+        MediaQuery.sizeOf(context).width >=
+            SurfaceWorkspaceHost.splitBreakpoint &&
+        width >=
+            SurfaceWorkspaceHost.minChatWidth +
+                SurfaceWorkspaceHost.minWorkspaceWidth +
+                SurfaceWorkspaceHost.gutter;
+
+    if (!split) {
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) controller.close();
+        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Kept alive underneath, not drawn and not reachable.
+            Offstage(child: chat),
+            _WorkspacePane(
+              key: const Key('workspace-fullscreen'),
+              title: workspace.title,
+              fullScreen: true,
+              onClose: controller.close,
+              child: content,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final maxChat =
+        width -
+        SurfaceWorkspaceHost.minWorkspaceWidth -
+        SurfaceWorkspaceHost.gutter;
+    final chatWidth = (width * controller.chatFraction).clamp(
+      SurfaceWorkspaceHost.minChatWidth,
+      maxChat,
+    );
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    void moveTo(double nextChatWidth) {
+      controller.chatFraction =
+          nextChatWidth.clamp(SurfaceWorkspaceHost.minChatWidth, maxChat) /
+          width;
+    }
+
+    return Stack(
+      key: const Key('workspace-split'),
+      fit: StackFit.expand,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              key: const Key('workspace-chat-pane'),
+              width: chatWidth,
+              child: chat,
+            ),
+            const SizedBox(
+              width: SurfaceWorkspaceHost.gutter,
+              child: Center(child: VerticalDivider(width: 1)),
+            ),
+            Expanded(
+              child: _WorkspacePane(
+                key: const Key('workspace-pane'),
+                title: workspace.title,
+                fullScreen: false,
+                onClose: controller.close,
+                child: content,
+              ),
+            ),
+          ],
+        ),
+        PositionedDirectional(
+          start:
+              chatWidth +
+              SurfaceWorkspaceHost.gutter / 2 -
+              SurfaceWorkspaceHost.handleExtent / 2,
+          top: 0,
+          bottom: 0,
+          width: SurfaceWorkspaceHost.handleExtent,
+          child: _DividerHandle(
+            percent: (chatWidth / width * 100).round(),
+            stepPercent: (48 / width * 100).round(),
+            onDrag: (dx) => moveTo(chatWidth + (rtl ? -dx : dx)),
+            onStep: (steps) => moveTo(chatWidth + steps * 48),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WorkspacePane extends StatelessWidget {
+  const _WorkspacePane({
+    required this.title,
+    required this.fullScreen,
+    required this.onClose,
+    required this.child,
+    super.key,
+  });
+
+  final String title;
+  final bool fullScreen;
+  final VoidCallback onClose;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final label = title.trim().isEmpty ? l10n.surface_untitled : title.trim();
+    final close = IconButton(
+      key: const Key('workspace-close'),
+      icon: const Icon(Icons.close),
+      tooltip: l10n.workspace_close,
+      onPressed: onClose,
+    );
+    final heading = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return Scaffold(
+      // The chat pane owns the keyboard inset in the split layout.
+      resizeToAvoidBottomInset: fullScreen,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        leading: fullScreen ? close : null,
+        titleSpacing: fullScreen ? 0 : HermesSpacing.lg,
+        title: heading,
+        actions: fullScreen ? null : [close],
+      ),
+      body: child,
+    );
+  }
+}
+
+/// The grab handle between the panes: 48dp wide, draggable, and adjustable
+/// by a screen reader.
+class _DividerHandle extends StatelessWidget {
+  const _DividerHandle({
+    required this.percent,
+    required this.stepPercent,
+    required this.onDrag,
+    required this.onStep,
+  });
+
+  final int percent;
+  final int stepPercent;
+  final ValueChanged<double> onDrag;
+  final ValueChanged<int> onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      key: const Key('workspace-divider'),
+      container: true,
+      slider: true,
+      label: context.l10n.workspace_divider_label,
+      value: '$percent%',
+      increasedValue: '${(percent + stepPercent).clamp(0, 100)}%',
+      decreasedValue: '${(percent - stepPercent).clamp(0, 100)}%',
+      onIncrease: () => onStep(1),
+      onDecrease: () => onStep(-1),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.resizeColumn,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
+          child: Center(
+            child: Container(
+              width: 4,
+              height: 48,
+              decoration: BoxDecoration(
+                color: scheme.outline,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

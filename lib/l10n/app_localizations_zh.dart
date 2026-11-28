@@ -3176,6 +3176,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get surface_a11y_progress_unknown => '进行中';
+
+  @override
+  String get surface_expand => '展开';
+
+  @override
+  String get workspace_close => '关闭工作区';
+
+  @override
+  String get workspace_divider_label => '调整窗格大小';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6241,4 +6250,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_a11y_progress_unknown => '进行中';
+
+  @override
+  String get surface_expand => '展开';
+
+  @override
+  String get workspace_close => '关闭工作区';
+
+  @override
+  String get workspace_divider_label => '调整窗格大小';
 }

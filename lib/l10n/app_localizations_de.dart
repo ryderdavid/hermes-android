@@ -3316,4 +3316,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get surface_a11y_progress_unknown => 'In Arbeit';
+
+  @override
+  String get surface_expand => 'Erweitern';
+
+  @override
+  String get workspace_close => 'Arbeitsbereich schließen';
+
+  @override
+  String get workspace_divider_label => 'Bereichsgröße ändern';
 }

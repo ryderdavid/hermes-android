@@ -852,5 +852,8 @@
   "surface_a11y_trend_up": "рост",
   "surface_a11y_trend_down": "снижение",
   "surface_a11y_trend_flat": "без изменений",
-  "surface_a11y_progress_unknown": "Выполняется"
+  "surface_a11y_progress_unknown": "Выполняется",
+  "surface_expand": "Развернуть",
+  "workspace_close": "Закрыть рабочую область",
+  "workspace_divider_label": "Изменить размер панелей"
 }

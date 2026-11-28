@@ -1159,5 +1159,8 @@
   "surface_a11y_trend_up": "up",
   "surface_a11y_trend_down": "down",
   "surface_a11y_trend_flat": "no change",
-  "surface_a11y_progress_unknown": "In progress"
+  "surface_a11y_progress_unknown": "In progress",
+  "surface_expand": "Expand",
+  "workspace_close": "Close workspace",
+  "workspace_divider_label": "Resize panes"
 }

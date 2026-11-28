@@ -61,6 +61,7 @@ import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/chat_surfaces_binding.dart';
+import '../surfaces/workspace/surface_workspace.dart';
 import '../widgets/chat_threads_binding.dart';
 import '../widgets/gateway_approval_dialog.dart';
 import '../widgets/gateway_clarify_dialog.dart';
@@ -400,6 +401,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// The chat's threads and coordinator-mode setting.
   late final ChatThreadsBinding _threads;
   late final ChatSurfacesBinding _surfaces;
+
+  /// Held here, above the layout switch in [SurfaceWorkspaceHost], so an
+  /// open workspace survives folding, unfolding and rotation.
+  final SurfaceWorkspaceController _workspace = SurfaceWorkspaceController();
   late final Listenable _threadsChanges;
   Timer? _threadHistoryRefreshTimer;
   final Map<String, GatewayNotification> _gatewayNotifications = {};
@@ -684,7 +689,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   sessionId: widget.session.id,
                 )),
       connectionIdentity: _connectionIdentity,
-    );
+    )..workspace = _workspace;
     _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);
     if (widget.testThreadsGateway != null) _threads.onSessionBound();
@@ -910,6 +915,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _threadsChanges.removeListener(_onThreadsChanged);
     _threads.dispose();
     _surfaces.dispose();
+    _workspace.dispose();
     _desktopGateway?.setAsyncEventListener(null);
     _desktopGateway?.setSessionBoundListener(null);
     _desktopGateway?.close();
@@ -5181,7 +5187,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SurfaceWorkspaceHost(
+    controller: _workspace,
+    child: _buildChat(context),
+  );
+
+  Widget _buildChat(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,

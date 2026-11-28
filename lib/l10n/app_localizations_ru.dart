@@ -3330,4 +3330,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get surface_a11y_progress_unknown => 'Выполняется';
+
+  @override
+  String get surface_expand => 'Развернуть';
+
+  @override
+  String get workspace_close => 'Закрыть рабочую область';
+
+  @override
+  String get workspace_divider_label => 'Изменить размер панелей';
 }

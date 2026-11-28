@@ -3205,4 +3205,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get surface_a11y_progress_unknown => '進行中';
+
+  @override
+  String get surface_expand => '拡大';
+
+  @override
+  String get workspace_close => 'ワークスペースを閉じる';
+
+  @override
+  String get workspace_divider_label => 'ペインのサイズを変更';
 }

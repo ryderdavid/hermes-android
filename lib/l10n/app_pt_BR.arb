@@ -852,5 +852,8 @@
   "surface_a11y_trend_up": "em alta",
   "surface_a11y_trend_down": "em baixa",
   "surface_a11y_trend_flat": "sem alteração",
-  "surface_a11y_progress_unknown": "Em andamento"
+  "surface_a11y_progress_unknown": "Em andamento",
+  "surface_expand": "Expandir",
+  "workspace_close": "Fechar área de trabalho",
+  "workspace_divider_label": "Redimensionar painéis"
 }

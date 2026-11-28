@@ -17,6 +17,7 @@ import 'surface_renderers.dart';
 import 'surface_store.dart';
 import 'surface_wire.dart';
 import 'surfaces_preference.dart';
+import 'workspace/surface_workspace.dart';
 
 /// The gateway calls the surface UI makes for one chat.
 ///
@@ -107,6 +108,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
   /// What the owner typed or picked on each surface.
   final SurfaceLocalStateStore localState;
+
+  /// Where a surface opens when the owner expands it. Set by the screen
+  /// that hosts the workspace; `null` means Expand is not offered.
+  SurfaceWorkspaceController? workspace;
   final Future<bool> Function(Uri url) _openLink;
   final String Function() _newRequestId;
   final Map<String, int?> _liveAnchors = {};
@@ -225,6 +230,52 @@ class ChatSurfacesBinding extends ChangeNotifier {
       key: ValueKey<String>(item.id),
       binding: this,
       item: item,
+    );
+  }
+
+  /// Opens [surfaceId] in the workspace, when its renderer can show one.
+  void openWorkspace(String surfaceId) {
+    final host = workspace;
+    final entry = store.entry(surfaceId);
+    if (host == null || entry == null) return;
+    host.open(
+      SurfaceWorkspace(
+        id: surfaceId,
+        title: entry.title,
+        builder: (context) => ListenableBuilder(
+          listenable: store,
+          builder: (context, _) {
+            final current = store.entry(surfaceId);
+            final envelope = current?.envelope;
+            final renderer = envelope == null
+                ? null
+                : registry.lookup(envelope.renderer, envelope.rendererVersion);
+            if (envelope == null ||
+                !envelope.hasPayload ||
+                renderer is! SurfaceWorkspaceRenderer) {
+              return const SizedBox.shrink();
+            }
+            final closed = current!.status.isClosed;
+            return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
+              context,
+              SurfaceRenderRequest(
+                envelope: envelope,
+                onFailure: (reason) => store.log(
+                  'render_failed',
+                  surfaceId: surfaceId,
+                  reason: reason,
+                ),
+                onAction: closed
+                    ? null
+                    : (name, actionContext) =>
+                          unawaited(sendAction(surfaceId, name, actionContext)),
+                localState: localState,
+                onOpenLink: openLink,
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -472,6 +523,9 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
           noticeIsError:
               outcome == SurfaceActionOutcome.busy ||
               outcome == SurfaceActionOutcome.failed,
+          onExpand: binding.workspace == null
+              ? null
+              : () => binding.openWorkspace(entry.surfaceId),
           onRenderFailure: (reason) => binding.store.log(
             'render_failed',
             surfaceId: entry.surfaceId,

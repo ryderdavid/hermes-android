@@ -57,6 +57,7 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.onRenderFailure,
+    this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
     super.key,
   });
@@ -72,6 +73,7 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.onRenderFailure,
+    this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
     super.key,
   }) : surfaceId = entry.surfaceId,
@@ -105,6 +107,10 @@ class SurfaceCard extends StatefulWidget {
 
   /// Told the reason code when the renderer fails, for the log.
   final void Function(String reason)? onRenderFailure;
+
+  /// Opens the surface in a workspace. Offered only while the surface is
+  /// drawn and its renderer is a [SurfaceWorkspaceRenderer].
+  final VoidCallback? onExpand;
 
   /// The largest payload this card draws, in bytes of compact JSON: the
   /// limit the app advertised. A larger one shows the fallback.
@@ -295,14 +301,29 @@ class _SurfaceCardState extends State<SurfaceCard> {
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: ExcludeSemantics(
-                child: Text(
-                  title,
-                  key: const Key('surface-card-title'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        title,
+                        key: const Key('surface-card-title'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                  ),
+                  if (reason == null &&
+                      widget.onExpand != null &&
+                      _renderer is SurfaceWorkspaceRenderer)
+                    TextButton.icon(
+                      key: const Key('surface-card-expand'),
+                      onPressed: widget.onExpand,
+                      icon: const Icon(Icons.open_in_full, size: 18),
+                      label: Text(l10n.surface_expand),
+                    ),
+                ],
               ),
             ),
             if (reason == null && widget.status == SurfaceStatus.streaming)

@@ -3206,4 +3206,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get surface_a11y_progress_unknown => '진행 중';
+
+  @override
+  String get surface_expand => '확대';
+
+  @override
+  String get workspace_close => '작업 공간 닫기';
+
+  @override
+  String get workspace_divider_label => '창 크기 조절';
 }

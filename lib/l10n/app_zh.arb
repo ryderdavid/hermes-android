@@ -852,5 +852,8 @@
   "surface_a11y_trend_up": "上升",
   "surface_a11y_trend_down": "下降",
   "surface_a11y_trend_flat": "无变化",
-  "surface_a11y_progress_unknown": "进行中"
+  "surface_a11y_progress_unknown": "进行中",
+  "surface_expand": "展开",
+  "workspace_close": "关闭工作区",
+  "workspace_divider_label": "调整窗格大小"
 }
