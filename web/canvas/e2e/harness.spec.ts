@@ -363,3 +363,49 @@ test('real touch input: a finger drags a node, two fingers zoom, and only the dr
   expect(await received(page, 'ops')).toHaveLength(1);
   expect((await received(page, 'viewport')).length).toBeGreaterThanOrEqual(1);
 });
+
+test('at 360 CSS pixels every toolbar and selection button is whole and can be tapped', async ({ page, request }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => {
+    const out: Record<string, unknown>[] = [];
+    const w = window as unknown as Record<string, unknown>;
+    w.__out = out;
+    w.hermesCanvasHost = { postMessage: (text: string) => out.push(JSON.parse(text) as Record<string, unknown>), onmessage: null };
+  });
+  await page.goto('/canvas/index.html?channel=chan-A1');
+  const out = () => page.evaluate(() => (window as unknown as { __out: Record<string, unknown>[] }).__out);
+  await expect.poll(async () => (await out()).map((m) => m.type)).toEqual(['ready']);
+  const fixture = async (name: string) => (await request.get(`/fixtures/${name}.json`)).json() as Promise<Record<string, unknown>>;
+  const [document_, facts, theme] = await Promise.all([fixture('sample-document'), fixture('sample-facts'), fixture('sample-theme')]);
+  const send = (body: Record<string, unknown>) =>
+    page.evaluate(
+      (text) => (window as unknown as { hermesCanvasHost: { onmessage: (e: { data: string }) => void } }).hermesCanvasHost.onmessage({ data: text }),
+      JSON.stringify({ v: 1, channel: 'chan-A1', ...body }),
+    );
+  await send({ type: 'init', document: document_, facts, revision: 4, mode: 'edit', theme: theme.dark, images: {} });
+  await expect(page.getByTestId('mode-badge')).toHaveText('Editing');
+  // A live card selected: the selection bar is at its longest.
+  await send({ type: 'hint', select: ['c_thread'] });
+  await expect(page.getByRole('button', { name: 'Clear selection' })).toBeVisible();
+  const report = await page.evaluate(() => {
+    const width = window.innerWidth;
+    return [...document.querySelectorAll('.hc-bar button')].map((el) => {
+      const r = el.getBoundingClientRect();
+      const at = (x: number, y: number) => document.elementFromPoint(x, y);
+      return {
+        name: el.getAttribute('aria-label') ?? el.textContent ?? '',
+        inside: r.left >= 0 && r.right <= width && r.top >= 0 && r.bottom <= window.innerHeight,
+        uncovered: [at(r.left + r.width / 2, r.top + r.height / 2), at(r.left + 8, r.top + 8), at(r.right - 8, r.bottom - 8)].every((c) => c === el),
+      };
+    });
+  });
+  expect(report.length).toBeGreaterThanOrEqual(10);
+  expect(report.map((b) => b.name)).toEqual(expect.arrayContaining(['Clear selection', 'Select more than one', 'Show the whole canvas']));
+  for (const button of report) {
+    expect(button.inside, `${button.name} is inside the page`).toBe(true);
+    expect(button.uncovered, `${button.name} is not covered`).toBe(true);
+  }
+  // The canvas keeps most of the page.
+  const canvas = await page.locator('.react-flow').boundingBox();
+  expect(canvas?.height ?? 0).toBeGreaterThan(400);
+});

@@ -115,18 +115,25 @@ body {
 .hc-bar {
   display: flex;
   flex: 0 0 auto;
+  /* A bar wider than the page wraps onto another row: every button stays
+     in reach on a narrow phone, with nothing cut off at the edge. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  max-height: 45vh;
   padding: 6px 8px;
-  overflow-x: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   border-top: 1px solid var(--c-outline);
   background: var(--c-surface-container);
 }
 
 .hc-toolbar {
   padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-  /* The tools scroll; what is pinned after them (Fit) is always in view. */
-  overflow-x: visible;
+  /* The tools wrap beside what is pinned after them (Fit), which is always
+     in view. */
+  flex-wrap: nowrap;
+  align-items: flex-end;
 }
 
 .hc-tools {
@@ -134,14 +141,8 @@ body {
   flex: 1 1 auto;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
   min-width: 0;
-  overflow-x: auto;
-  /* A cut-off button at the edge says there is more to scroll to. */
-  scrollbar-width: none;
-}
-
-.hc-tools::-webkit-scrollbar {
-  display: none;
 }
 
 .hc-tool-pinned {
@@ -150,7 +151,8 @@ body {
 }
 
 .hc-bar-text {
-  flex: 1 1 auto;
+  /* Shares its row with the buttons, however long the label is. */
+  flex: 1 1 4rem;
   min-width: 4rem;
   overflow: hidden;
   color: var(--c-on-surface);
