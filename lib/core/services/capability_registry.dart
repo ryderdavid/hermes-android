@@ -55,6 +55,14 @@ class CapabilityRegistry extends ChangeNotifier {
   bool _threadRosterProbeStarted = false;
   int _connectionEpoch = 0;
 
+  String? _replayEpoch;
+
+  /// The `replay_epoch` of the newest `gateway.ready` frame, or `null` when
+  /// no gateway has sent one. It is kept across [reset], so a consumer can
+  /// tell a reconnect to the same gateway process from one to a restarted
+  /// gateway.
+  String? get replayEpoch => _replayEpoch;
+
   /// The protocol name from the last accepted `gateway.ready` frame.
   String? get protocolName => _protocolName;
 
@@ -80,6 +88,12 @@ class CapabilityRegistry extends ChangeNotifier {
     _protocolMajor = protocol?['major'] is int
         ? protocol!['major'] as int
         : null;
+
+    // Not a capability: the id of the gateway's event replay ring. It
+    // changes when the gateway restarted and lost what it had sent.
+    final epoch = payload?['replay_epoch'];
+    if (epoch is String && epoch.isNotEmpty) _replayEpoch = epoch;
+    if (epoch is num) _replayEpoch = epoch.toString();
 
     _advertised.clear();
     if (capabilities != null) {

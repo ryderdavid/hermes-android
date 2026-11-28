@@ -3220,4 +3220,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return '선택: $choice';
   }
+
+  @override
+  String get surface_image_load => '이미지 불러오기';
+
+  @override
+  String get surface_image_placeholder => '이미지';
 }

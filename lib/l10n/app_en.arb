@@ -1163,5 +1163,7 @@
   "surface_expand": "Expand",
   "workspace_close": "Close workspace",
   "workspace_divider_label": "Resize panes",
-  "surface_action_chose": "You chose: {choice}"
+  "surface_action_chose": "You chose: {choice}",
+  "surface_image_load": "Load image",
+  "surface_image_placeholder": "Image"
 }

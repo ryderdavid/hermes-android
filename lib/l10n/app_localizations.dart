@@ -5475,6 +5475,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You chose: {choice}'**
   String surface_action_chose(Object choice);
+
+  /// No description provided for @surface_image_load.
+  ///
+  /// In en, this message translates to:
+  /// **'Load image'**
+  String get surface_image_load;
+
+  /// No description provided for @surface_image_placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get surface_image_placeholder;
 }
 
 class _AppLocalizationsDelegate

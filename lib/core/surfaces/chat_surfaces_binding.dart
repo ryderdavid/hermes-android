@@ -42,8 +42,20 @@ abstract class SurfacesGateway {
   });
 }
 
+/// More a gateway can tell the surface UI. Optional, so a [SurfacesGateway]
+/// that predates it still works: the binding asks for it with `is`.
+abstract interface class SurfacesGatewayReads {
+  /// The gateway's event replay epoch (`gateway.ready`), or `null` before
+  /// one was seen. A new value means the gateway restarted.
+  String? get replayEpoch;
+
+  /// The chat's surfaces without payloads, and its open asks
+  /// (`ui.surface.list`).
+  Future<SurfaceListResult> listSurfaces();
+}
+
 /// [SurfacesGateway] over a chat's [DesktopGatewayClient].
-class DesktopSurfacesGateway implements SurfacesGateway {
+class DesktopSurfacesGateway implements SurfacesGateway, SurfacesGatewayReads {
   DesktopSurfacesGateway(this._client, {required this.sessionId});
 
   final DesktopGatewayClient _client;
@@ -56,6 +68,12 @@ class DesktopSurfacesGateway implements SurfacesGateway {
 
   @override
   Listenable get supportChanges => _client.capabilities;
+
+  @override
+  String? get replayEpoch => _client.capabilities.replayEpoch;
+
+  @override
+  Future<SurfaceListResult> listSurfaces() => _client.listSurfaces(sessionId);
 
   @override
   Future<SurfaceEnvelope> getSurface(String surfaceId) =>
@@ -89,10 +107,12 @@ class ChatSurfacesBinding extends ChangeNotifier {
     required SurfacesGateway? gateway,
     SurfaceRendererRegistry? registry,
     String connectionIdentity = '',
+    this.onOpenFile,
     SurfaceLocalStateStore? localState,
     Future<bool> Function(Uri url)? openLink,
     String Function()? newRequestId,
   }) : _gateway = gateway,
+       _connectionIdentity = connectionIdentity,
        registry = registry ?? defaultSurfaceRenderers(),
        localState =
            localState ?? SurfaceLocalStateStore(scope: connectionIdentity),
@@ -105,6 +125,11 @@ class ChatSurfacesBinding extends ChangeNotifier {
   }
 
   final SurfacesGateway? _gateway;
+  final String _connectionIdentity;
+
+  /// Opens a file a surface refers to (`FileRef`): its path and kind. Set by
+  /// the screen that can show files; `null` means a reference only displays.
+  void Function(String path, String kind)? onOpenFile;
   final SurfaceRendererRegistry registry;
   late final SurfaceStore store;
 
@@ -138,6 +163,12 @@ class ChatSurfacesBinding extends ChangeNotifier {
 
   void _onSupportChanged() {
     if (_gateway?.supported ?? false) _seenSupport = true;
+    // A new replay epoch means the gateway lost its event ring: whatever
+    // was sent while the socket was down will not be replayed.
+    final Object? gateway = _gateway;
+    if (gateway is SurfacesGatewayReads && active) {
+      store.noteReplayEpoch(gateway.replayEpoch);
+    }
     // Nothing is read from storage until surfaces are in use.
     if (active && !localState.isLoaded && !_stateLoading) {
       _stateLoading = true;
@@ -248,7 +279,47 @@ class ChatSurfacesBinding extends ChangeNotifier {
     // A reply that was streaming over the old socket is read from history.
     _replySettled();
     store.reseed();
+    unawaited(_reseedOpenAsks());
   }
+
+  /// Asks the gateway which forms are still waiting for an answer and shows
+  /// each again: one this chat does not hold yet is read and placed at the
+  /// end of the transcript until its stored row is seen.
+  Future<void> _reseedOpenAsks() async {
+    final Object? gateway = _gateway;
+    if (gateway is! SurfacesGatewayReads) return;
+    final SurfaceListResult listed;
+    try {
+      listed = await gateway.listSurfaces();
+    } catch (_) {
+      store.log('list_failed');
+      return;
+    }
+    if (_disposed || !active) return;
+    var placed = false;
+    for (final surfaceId in listed.openAsks) {
+      if (store.entry(surfaceId) == null) {
+        if (!_liveAnchors.containsKey(surfaceId)) {
+          _liveAnchors[surfaceId] = null;
+          placed = true;
+        }
+        store.log('open_ask', surfaceId: surfaceId);
+        unawaited(store.repair(surfaceId));
+      }
+    }
+    if (placed) _notify();
+  }
+
+  /// Origins an `Image` on a surface may load from without being asked:
+  /// the gateway this chat is connected to.
+  late final Set<String> trustedImageOrigins = _originsOf(_connectionIdentity);
+
+  static Set<String> _originsOf(String identity) => {
+    for (final part in identity.split('|'))
+      if (Uri.tryParse(part.trim()) case final Uri uri
+          when uri.hasScheme && uri.host.isNotEmpty)
+        uri.origin,
+  };
 
   /// The card for a [ChatSurfaceItem], or `null` for any other item.
   Widget? buildItem(BuildContext context, Object? item) {
@@ -298,6 +369,9 @@ class ChatSurfacesBinding extends ChangeNotifier {
                           unawaited(sendAction(surfaceId, name, actionContext)),
                 localState: localState,
                 onOpenLink: openLink,
+                onOpenFile: onOpenFile,
+                trustedImageOrigins: trustedImageOrigins,
+                actionsEnabled: !closed,
               ),
             );
           },
@@ -609,6 +683,8 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
             binding.sendAction(entry.surfaceId, name, actionContext),
           ),
           onOpenLink: binding.openLink,
+          onOpenFile: binding.onOpenFile,
+          trustedImageOrigins: binding.trustedImageOrigins,
           busy: action?.busy ?? false,
           awaitingReply: action?.awaitingReply ?? false,
           notice: switch (outcome) {

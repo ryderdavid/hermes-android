@@ -3328,4 +3328,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return 'Votre choix : $choice';
   }
+
+  @override
+  String get surface_image_load => 'Charger l’image';
+
+  @override
+  String get surface_image_placeholder => 'Image';
 }

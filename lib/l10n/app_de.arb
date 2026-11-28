@@ -856,5 +856,7 @@
   "surface_expand": "Erweitern",
   "workspace_close": "Arbeitsbereich schließen",
   "workspace_divider_label": "Bereichsgröße ändern",
-  "surface_action_chose": "Deine Wahl: {choice}"
+  "surface_action_chose": "Deine Wahl: {choice}",
+  "surface_image_load": "Bild laden",
+  "surface_image_placeholder": "Bild"
 }

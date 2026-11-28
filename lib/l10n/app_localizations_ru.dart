@@ -3344,4 +3344,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return 'Вы выбрали: $choice';
   }
+
+  @override
+  String get surface_image_load => 'Загрузить изображение';
+
+  @override
+  String get surface_image_placeholder => 'Изображение';
 }

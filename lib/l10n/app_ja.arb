@@ -856,5 +856,7 @@
   "surface_expand": "拡大",
   "workspace_close": "ワークスペースを閉じる",
   "workspace_divider_label": "ペインのサイズを変更",
-  "surface_action_chose": "選択: {choice}"
+  "surface_action_chose": "選択: {choice}",
+  "surface_image_load": "画像を読み込む",
+  "surface_image_placeholder": "画像"
 }

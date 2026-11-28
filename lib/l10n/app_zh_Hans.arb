@@ -856,5 +856,7 @@
   "surface_expand": "展开",
   "workspace_close": "关闭工作区",
   "workspace_divider_label": "调整窗格大小",
-  "surface_action_chose": "你选择了：{choice}"
+  "surface_action_chose": "你选择了：{choice}",
+  "surface_image_load": "加载图片",
+  "surface_image_placeholder": "图片"
 }

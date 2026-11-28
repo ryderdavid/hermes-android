@@ -856,5 +856,7 @@
   "surface_expand": "Ampliar",
   "workspace_close": "Cerrar el espacio de trabajo",
   "workspace_divider_label": "Cambiar el tamaño de los paneles",
-  "surface_action_chose": "Elegiste: {choice}"
+  "surface_action_chose": "Elegiste: {choice}",
+  "surface_image_load": "Cargar imagen",
+  "surface_image_placeholder": "Imagen"
 }

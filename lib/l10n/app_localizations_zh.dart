@@ -3190,6 +3190,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return '你选择了：$choice';
   }
+
+  @override
+  String get surface_image_load => '加载图片';
+
+  @override
+  String get surface_image_placeholder => '图片';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6269,4 +6275,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String surface_action_chose(Object choice) {
     return '你选择了：$choice';
   }
+
+  @override
+  String get surface_image_load => '加载图片';
+
+  @override
+  String get surface_image_placeholder => '图片';
 }

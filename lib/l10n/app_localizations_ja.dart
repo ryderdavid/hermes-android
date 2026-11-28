@@ -3219,4 +3219,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return '選択: $choice';
   }
+
+  @override
+  String get surface_image_load => '画像を読み込む';
+
+  @override
+  String get surface_image_placeholder => '画像';
 }

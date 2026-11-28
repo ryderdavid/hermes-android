@@ -92,7 +92,8 @@ class _ThrowingChild extends StatelessWidget {
 }
 
 /// A scripted [SurfacesGateway].
-class FakeSurfacesGateway extends ChangeNotifier implements SurfacesGateway {
+class FakeSurfacesGateway extends ChangeNotifier
+    implements SurfacesGateway, SurfacesGatewayReads {
   // ignore: prefer_initializing_formals
   FakeSurfacesGateway({bool supported = true}) : _supported = supported;
 
@@ -113,6 +114,31 @@ class FakeSurfacesGateway extends ChangeNotifier implements SurfacesGateway {
 
   @override
   Listenable get supportChanges => this;
+
+  String? _replayEpoch;
+
+  @override
+  String? get replayEpoch => _replayEpoch;
+  set replayEpoch(String? value) {
+    _replayEpoch = value;
+    notifyListeners();
+  }
+
+  /// The ids `ui.surface.list` reports as waiting for an answer.
+  final List<String> openAsks = [];
+  int lists = 0;
+
+  @override
+  Future<SurfaceListResult> listSurfaces() async {
+    lists++;
+    return SurfaceListResult(
+      surfaces: [
+        for (final surface in surfaces.values)
+          surface.copyWith(payload: const {}),
+      ],
+      openAsks: List.of(openAsks),
+    );
+  }
 
   @override
   Future<SurfaceEnvelope> getSurface(String surfaceId) async {

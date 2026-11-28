@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// What the card around an A2UI surface tells the Hermes components inside
@@ -9,6 +10,7 @@ class HermesSurfaceScope extends InheritedWidget {
     this.actionsEnabled = true,
     this.readOnly = false,
     this.framed = false,
+    this.trustedImageOrigins = const {},
     this.onOpenFile,
     super.key,
   });
@@ -25,6 +27,9 @@ class HermesSurfaceScope extends InheritedWidget {
   /// The surface sits inside the chat card's own container: the root
   /// `Card` of the payload draws no second one.
   final bool framed;
+
+  /// Origins a basic `Image` may load from when the surface is drawn.
+  final Set<String> trustedImageOrigins;
 
   /// Opens a file a `FileRef` names. `null` when the chat offers no way to.
   final void Function(String path, String kind)? onOpenFile;
@@ -44,5 +49,6 @@ class HermesSurfaceScope extends InheritedWidget {
       actionsEnabled != oldWidget.actionsEnabled ||
       readOnly != oldWidget.readOnly ||
       framed != oldWidget.framed ||
+      !setEquals(trustedImageOrigins, oldWidget.trustedImageOrigins) ||
       onOpenFile != oldWidget.onOpenFile;
 }

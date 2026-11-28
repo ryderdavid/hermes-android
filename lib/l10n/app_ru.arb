@@ -856,5 +856,7 @@
   "surface_expand": "Развернуть",
   "workspace_close": "Закрыть рабочую область",
   "workspace_divider_label": "Изменить размер панелей",
-  "surface_action_chose": "Вы выбрали: {choice}"
+  "surface_action_chose": "Вы выбрали: {choice}",
+  "surface_image_load": "Загрузить изображение",
+  "surface_image_placeholder": "Изображение"
 }

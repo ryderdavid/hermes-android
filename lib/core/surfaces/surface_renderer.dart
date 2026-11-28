@@ -30,6 +30,7 @@ class SurfaceRenderRequest {
     this.readOnly = false,
     this.onOpenFile,
     this.framed = false,
+    this.trustedImageOrigins = const {},
   });
 
   /// The surface to draw. Its payload is present.
@@ -54,6 +55,11 @@ class SurfaceRenderRequest {
   /// The surface is drawn inside a card that already has a container, a
   /// title and padding, so its own outermost card adds none.
   final bool framed;
+
+  /// Origins (`scheme://host:port`) an image may be loaded from when the
+  /// surface is drawn: the gateway of this connection. Any other remote
+  /// image waits for the owner's tap.
+  final Set<String> trustedImageOrigins;
 
   /// Inputs are shown but cannot be changed (an answered or closed form).
   final bool readOnly;

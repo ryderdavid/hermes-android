@@ -856,5 +856,7 @@
   "surface_expand": "Expandir",
   "workspace_close": "Fechar a área de trabalho",
   "workspace_divider_label": "Redimensionar os painéis",
-  "surface_action_chose": "Você escolheu: {choice}"
+  "surface_action_chose": "Você escolheu: {choice}",
+  "surface_image_load": "Carregar imagem",
+  "surface_image_placeholder": "Imagem"
 }

@@ -3319,6 +3319,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return 'Você escolheu: $choice';
   }
+
+  @override
+  String get surface_image_load => 'Carregar imagem';
+
+  @override
+  String get surface_image_placeholder => 'Imagem';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6528,4 +6534,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String surface_action_chose(Object choice) {
     return 'Você escolheu: $choice';
   }
+
+  @override
+  String get surface_image_load => 'Carregar imagem';
+
+  @override
+  String get surface_image_placeholder => 'Imagem';
 }

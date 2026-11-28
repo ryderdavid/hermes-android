@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import 'hermes_image.dart';
 import 'hermes_surface_scope.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
@@ -22,6 +23,7 @@ final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
       'Card': _buildCard,
       'Button': _buildButton,
       'Row': _buildRow,
+      'Image': buildHermesImage,
       'TextField': _buildTextField,
       'Text': _buildText,
       'List': _buildList,

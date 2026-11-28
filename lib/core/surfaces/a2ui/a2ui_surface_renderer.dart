@@ -322,6 +322,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       actionsEnabled: request.actionsEnabled,
       readOnly: request.readOnly,
       framed: request.framed,
+      trustedImageOrigins: request.trustedImageOrigins,
       onOpenFile: request.onOpenFile,
       child: A2uiSurface(surface: surface),
     );

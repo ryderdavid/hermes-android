@@ -3317,4 +3317,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String surface_action_chose(Object choice) {
     return 'Elegiste: $choice';
   }
+
+  @override
+  String get surface_image_load => 'Cargar imagen';
+
+  @override
+  String get surface_image_placeholder => 'Imagen';
 }

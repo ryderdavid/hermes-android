@@ -57,6 +57,8 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.awaitingReply = false,
+    this.onOpenFile,
+    this.trustedImageOrigins = const {},
     this.onRenderFailure,
     this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
@@ -74,6 +76,8 @@ class SurfaceCard extends StatefulWidget {
     this.noticeIsError = false,
     this.busy = false,
     this.awaitingReply = false,
+    this.onOpenFile,
+    this.trustedImageOrigins = const {},
     this.onRenderFailure,
     this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
@@ -99,6 +103,12 @@ class SurfaceCard extends StatefulWidget {
   final SurfaceActionCallback? onAction;
   final SurfaceLocalState? localState;
   final void Function(Uri url)? onOpenLink;
+
+  /// Opens a file a surface refers to. `null`: a reference only displays.
+  final void Function(String path, String kind)? onOpenFile;
+
+  /// Origins an image may load from without the owner's tap.
+  final Set<String> trustedImageOrigins;
 
   /// A brief inline message under the card, such as a refused action.
   final String? notice;
@@ -219,6 +229,8 @@ class _SurfaceCardState extends State<SurfaceCard> {
                 : widget.onAction,
             localState: widget.localState,
             onOpenLink: widget.onOpenLink,
+            onOpenFile: widget.onOpenFile,
+            trustedImageOrigins: widget.trustedImageOrigins,
             actionsEnabled: !closed && !widget.busy && !widget.awaitingReply,
             framed: true,
           ),
