@@ -279,6 +279,24 @@ export function App({ controller }: { controller: Controller }) {
           <span className="hc-bar-text">
             {selected.length === 1 ? controller.store.labelOf(selected[0]?.id ?? '') || selected[0]?.id : `${selected.length} selected`}
           </span>
+          {single?.kind === 'card' ? (
+            <>
+              <button type="button" className="hc-btn" aria-label="Open what this card shows" onClick={() => controller.store.action('open_ref', single.id)}>
+                Open
+              </button>
+              <button type="button" className="hc-btn" aria-label="Ask about this card" onClick={() => controller.store.action('ask_about', single.id)}>
+                Ask
+              </button>
+              <button
+                type="button"
+                className="hc-btn"
+                aria-label="Start a thread from this card"
+                onClick={() => controller.store.action('start_thread', single.id)}
+              >
+                Thread
+              </button>
+            </>
+          ) : null}
           {canEdit && single ? (
             <button type="button" className="hc-btn" onClick={() => setDialog({ kind: 'edit', id: single.id })}>
               Edit

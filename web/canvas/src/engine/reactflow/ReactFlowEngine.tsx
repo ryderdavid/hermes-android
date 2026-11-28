@@ -15,6 +15,7 @@ import {
   ReactFlowProvider,
   applyNodeChanges,
   getViewportForBounds,
+  useViewport,
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
@@ -96,6 +97,15 @@ class ViewModel {
   }
 }
 
+/** Publishes 1/zoom as a CSS variable so touch areas keep their size on screen. */
+function ZoomVariable({ target }: { target: { current: HTMLDivElement | null } }) {
+  const { zoom } = useViewport();
+  useEffect(() => {
+    target.current?.style.setProperty('--hc-inv-zoom', String(Math.round((1 / (zoom || 1)) * 1000) / 1000));
+  }, [target, zoom]);
+  return null;
+}
+
 interface FlowViewProps {
   model: ViewModel;
   host: EngineHost;
@@ -112,6 +122,7 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
   const nodesRef = useRef<FlowNode[]>([]);
   const [connecting, setConnecting] = useState(false);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   const flow = useMemo(
     () =>
@@ -234,7 +245,7 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
   const menuName = menuElement ? input.facts[menuElement.id]?.title || labelOf(menuElement) || menuElement.id : '';
 
   return (
-    <div className={`hc-flow${connecting ? ' is-connecting' : ''}${editable ? '' : ' is-read'}`}>
+    <div ref={wrapperRef} className={`hc-flow${connecting ? ' is-connecting' : ''}${editable ? '' : ' is-read'}`}>
       <NodeActionsContext.Provider value={actions}>
         <ReactFlow<FlowNode, FlowEdge>
           nodes={nodes}
@@ -282,6 +293,7 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
           aria-label="Canvas"
         >
           <Background gap={24} />
+          <ZoomVariable target={wrapperRef} />
         </ReactFlow>
       </NodeActionsContext.Provider>
       {connecting ? (

@@ -640,20 +640,20 @@ body {
 
 .hc-flow .hc-handle {
   top: 50%;
-  right: -9px;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--c-surface);
+  width: calc(18px * var(--hc-inv-zoom, 1));
+  height: calc(18px * var(--hc-inv-zoom, 1));
+  border: calc(2px * var(--hc-inv-zoom, 1)) solid var(--c-surface);
   border-radius: 50%;
   background: var(--c-primary);
 }
 
+/* The touch area stays a finger wide on screen at any zoom. */
 .hc-flow .hc-handle::after {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--touch);
-  height: var(--touch);
+  width: calc(var(--touch) * var(--hc-inv-zoom, 1));
+  height: calc(var(--touch) * var(--hc-inv-zoom, 1));
   transform: translate(-50%, -50%);
   content: '';
 }
@@ -680,7 +680,6 @@ body {
   height: var(--touch);
   border: 0;
   background: none;
-  transform: translate(-50%, -50%);
 }
 
 .hc-resize-grip {
