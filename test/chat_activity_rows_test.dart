@@ -510,7 +510,11 @@ void main() {
       await _frames(tester);
 
       expect(row().activity!.isTerminal, isTrue);
-      expect(row().activity!.isFailed, isTrue);
+      // Stopped on purpose: the row says so, and does not read "Failed".
+      expect(row().activity!.isFailed, isFalse);
+      expect(row().activity!.stopped, isTrue);
+      expect(find.textContaining('Stopped: '), findsOneWidget);
+      expect(find.textContaining('Failed'), findsNothing);
       expect(tester.takeException(), isNull);
       remote.finish();
       await tester.pumpAndSettle();
