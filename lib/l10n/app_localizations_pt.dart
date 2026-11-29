@@ -287,9 +287,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha um projeto ativo em seguida';
 
   @override
-  String get choose_chat_model => 'Escolher modelo do chat';
-
-  @override
   String get choose_files => 'Escolher arquivos';
 
   @override
@@ -3210,9 +3207,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get coordinator_mode_unavailable => 'O gateway precisa ser atualizado';
 
   @override
-  String get coordinator_label => 'Coordenador';
-
-  @override
   String get coordinator_default_new_chats =>
       'Novas conversas usam o modo coordenador';
 
@@ -4057,9 +4051,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get choose_an_active_project_next =>
       'Escolha um projeto ativo em seguida';
-
-  @override
-  String get choose_chat_model => 'Escolher modelo do chat';
 
   @override
   String get choose_files => 'Escolher arquivos';
@@ -6832,9 +6823,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get coordinator_mode_unavailable => 'O gateway precisa ser atualizado';
-
-  @override
-  String get coordinator_label => 'Coordenador';
 
   @override
   String get coordinator_default_new_chats =>

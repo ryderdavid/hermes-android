@@ -582,12 +582,6 @@ abstract class AppLocalizations {
   /// **'Choose an active Project next'**
   String get choose_an_active_project_next;
 
-  /// No description provided for @choose_chat_model.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose chat model'**
-  String get choose_chat_model;
-
   /// No description provided for @choose_files.
   ///
   /// In en, this message translates to:
@@ -5259,12 +5253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The gateway must be updated'**
   String get coordinator_mode_unavailable;
-
-  /// No description provided for @coordinator_label.
-  ///
-  /// In en, this message translates to:
-  /// **'Coordinator'**
-  String get coordinator_label;
 
   /// No description provided for @coordinator_default_new_chats.
   ///

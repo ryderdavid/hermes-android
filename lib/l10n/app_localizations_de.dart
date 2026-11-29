@@ -287,9 +287,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle als Nächstes ein aktives Projekt';
 
   @override
-  String get choose_chat_model => 'Chat-Modell wählen';
-
-  @override
   String get choose_files => 'Dateien wählen';
 
   @override
@@ -3218,9 +3215,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get coordinator_mode_unavailable =>
       'Das Gateway muss aktualisiert werden';
-
-  @override
-  String get coordinator_label => 'Koordinator';
 
   @override
   String get coordinator_default_new_chats =>

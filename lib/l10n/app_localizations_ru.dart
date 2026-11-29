@@ -284,9 +284,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get choose_an_active_project_next => 'Затем выберите активный проект';
 
   @override
-  String get choose_chat_model => 'Выбрать модель чата';
-
-  @override
   String get choose_files => 'Выбрать файлы';
 
   @override
@@ -3234,9 +3231,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coordinator_mode_unavailable => 'Нужно обновить шлюз';
-
-  @override
-  String get coordinator_label => 'Координатор';
 
   @override
   String get coordinator_default_new_chats =>

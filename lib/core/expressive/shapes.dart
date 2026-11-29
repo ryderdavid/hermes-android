@@ -321,7 +321,8 @@ class _PulsingShapeMarkState extends State<_PulsingShapeMark>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1600),
+    // 1.0 -> 0.55 -> 1.0 over 1.6s total: one way is 800ms.
+    duration: const Duration(milliseconds: 800),
   )..repeat(reverse: true);
   late final Animation<double> _opacity = Tween<double>(
     begin: 1,

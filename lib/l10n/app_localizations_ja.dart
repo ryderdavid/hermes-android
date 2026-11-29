@@ -277,9 +277,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get choose_an_active_project_next => '次にアクティブなプロジェクトを選択';
 
   @override
-  String get choose_chat_model => 'チャットモデルを選択';
-
-  @override
   String get choose_files => 'ファイルを選択';
 
   @override
@@ -3118,9 +3115,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get coordinator_mode_unavailable => 'ゲートウェイの更新が必要です';
-
-  @override
-  String get coordinator_label => 'コーディネーター';
 
   @override
   String get coordinator_default_new_chats => '新しいチャットでコーディネーターモードを使う';

@@ -274,9 +274,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get choose_an_active_project_next => '接下来选择一个活动项目';
 
   @override
-  String get choose_chat_model => '选择聊天模型';
-
-  @override
   String get choose_files => '选择文件';
 
   @override
@@ -3094,9 +3091,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coordinator_mode_unavailable => '需要更新网关';
 
   @override
-  String get coordinator_label => '协调者';
-
-  @override
   String get coordinator_default_new_chats => '新对话使用协调者模式';
 
   @override
@@ -3899,9 +3893,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get choose_an_active_project_next => '接下来选择一个活动项目';
-
-  @override
-  String get choose_chat_model => '选择聊天模型';
 
   @override
   String get choose_files => '选择文件';
@@ -6570,9 +6561,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get coordinator_mode_unavailable => '需要更新网关';
-
-  @override
-  String get coordinator_label => '协调者';
 
   @override
   String get coordinator_default_new_chats => '新对话使用协调者模式';

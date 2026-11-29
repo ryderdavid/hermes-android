@@ -275,9 +275,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get choose_an_active_project_next => '다음으로 활성 프로젝트 선택';
 
   @override
-  String get choose_chat_model => '채팅 모델 선택';
-
-  @override
   String get choose_files => '파일 선택';
 
   @override
@@ -3119,9 +3116,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coordinator_mode_unavailable => '게이트웨이를 업데이트해야 합니다';
-
-  @override
-  String get coordinator_label => '코디네이터';
 
   @override
   String get coordinator_default_new_chats => '새 채팅에서 코디네이터 모드 사용';

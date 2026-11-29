@@ -67,11 +67,11 @@ class _ThreadPickerRoute extends PopupRoute<void> {
 
   @override
   Duration get transitionDuration =>
-      Duration(milliseconds: reducedMotion ? 80 : 280);
+      Duration(milliseconds: reducedMotion ? 0 : 280);
 
   @override
   Duration get reverseTransitionDuration =>
-      Duration(milliseconds: reducedMotion ? 80 : 180);
+      Duration(milliseconds: reducedMotion ? 0 : 180);
 
   @override
   Widget buildPage(
