@@ -2899,6 +2899,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get threads_paused_chip => 'En pausa';
 
   @override
+  String chat_threads_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hilos',
+      one: '$count hilo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count en curso';
+  }
+
+  @override
+  String get chat_threads_title => 'Hilos de este chat';
+
+  @override
+  String get chat_threads_working_status => 'En curso';
+
+  @override
+  String get chat_threads_manage => 'Gestionar hilos';
+
+  @override
+  String get chat_threads_previous => 'Hilo anterior';
+
+  @override
+  String get chat_threads_next => 'Hilo siguiente';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page de $total';
+  }
+
+  @override
   String get threads_title => 'Hilos';
 
   @override

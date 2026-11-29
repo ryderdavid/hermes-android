@@ -9,7 +9,7 @@ import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/gateway_insight_card.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
-import 'package:hermes_android/core/widgets/threads_strip.dart';
+import 'package:hermes_android/core/widgets/chat_thread_roster.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_threads_gateway.dart';
@@ -34,33 +34,53 @@ void main() {
     testWidgets('a chat without threads looks as it did', (tester) async {
       await pumpThreadChat(tester);
 
-      expect(find.byType(ThreadsStrip), findsNothing);
-      expect(find.byKey(const Key('threads-strip')), findsNothing);
+      expect(find.byType(ChatThreadsPill), findsNothing);
+      expect(find.byKey(const Key('chat-threads-pill')), findsNothing);
       expect(find.byType(GatewaySubagentCard), findsNothing);
     });
 
-    testWidgets('the strip appears when the gateway reports a thread', (
-      tester,
-    ) async {
-      final chat = await pumpThreadChat(tester);
+    testWidgets(
+      'a live thread adds a collapsed pill; expand and collapse inline',
+      (tester) async {
+        final chat = await pumpThreadChat(tester);
+        final pill = find.byKey(const Key('chat-threads-pill'));
+        final roster = find.byKey(const Key('chat-thread-roster'));
+        final row = find.byKey(const Key('thread-row-a'));
+        chat.emit(
+          ThreadEventType.start,
+          _thread('a', 'Audit dependency licences'),
+        );
+        await threadFrames(tester);
+        expect(find.text('1 thread'), findsOneWidget);
+        expect(roster, findsNothing);
+        expect(find.byType(GatewaySubagentCard), findsNothing);
 
-      chat.emit(
-        ThreadEventType.start,
-        _thread('a', 'Audit dependency licences'),
-      );
-      await threadFrames(tester);
+        await tester.tap(pill);
+        await threadFrames(tester);
+        expect(tester.getTopLeft(roster).dy, tester.getBottomLeft(pill).dy);
+        expect(
+          find.descendant(of: row, matching: find.text('Working')),
+          findsOneWidget,
+        );
 
-      expect(find.byKey(const Key('threads-strip')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(ThreadsStrip),
-          matching: find.text('Audit dependency licences'),
-        ),
-        findsOneWidget,
-      );
-      // No read-only list next to the roster.
-      expect(find.byType(GatewaySubagentCard), findsNothing);
-    });
+        chat.emit(
+          ThreadEventType.complete,
+          _thread('a', 'Audit dependency licences', {'status': 'completed'}),
+        );
+        await threadFrames(tester);
+        expect(find.text('1 thread'), findsOneWidget);
+        expect(find.text('0 working'), findsOneWidget);
+        expect(
+          find.descendant(of: row, matching: find.text('Done')),
+          findsOneWidget,
+        );
+
+        await tester.tap(pill);
+        await threadFrames(tester);
+        expect(roster, findsNothing);
+        expect(find.text('1 thread'), findsOneWidget);
+      },
+    );
 
     testWidgets('the roster is read when the session binds', (tester) async {
       final gateway = FakeThreadsGateway()
@@ -77,23 +97,29 @@ void main() {
       await pumpThreadChat(tester, gateway: gateway);
 
       expect(gateway.calls, containsAllInOrder(['probe', 'list', 'status']));
-      final strip = tester.widget<ThreadsStrip>(find.byType(ThreadsStrip));
+      final strip = tester.widget<ChatThreadsPill>(
+        find.byType(ChatThreadsPill),
+      );
       // The thread that needs the user comes first.
       expect(strip.threads.map((thread) => thread.id), ['b', 'a']);
     });
 
-    testWidgets('All opens the sheet; a chip opens the thread', (tester) async {
+    testWidgets('Manage opens the sheet; a roster row opens the thread', (
+      tester,
+    ) async {
       final chat = await pumpThreadChat(tester);
       chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
       await threadFrames(tester);
 
-      await tester.tap(find.byKey(const Key('threads-strip-all')));
+      await tester.tap(find.byKey(const Key('chat-threads-pill')));
+      await threadFrames(tester);
+      await tester.tap(find.byKey(const Key('chat-threads-manage')));
       await threadFrames(tester);
       expect(find.byType(ThreadsSheet), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await threadFrames(tester);
 
-      await tester.tap(find.byKey(const ValueKey<String>('thread-chip-a')));
+      await tester.tap(find.byKey(const ValueKey<String>('thread-row-a')));
       await threadFrames(tester);
       expect(find.byType(ThreadScreen), findsOneWidget);
     });
@@ -122,7 +148,7 @@ void main() {
       );
       expect(card.activities.single.goal, 'Audit dependency licences');
       expect(card.activities.single.detail, 'terminal');
-      expect(find.byKey(const Key('threads-strip')), findsNothing);
+      expect(find.byKey(const Key('chat-threads-pill')), findsNothing);
       expect(find.byType(ThreadsStartedCard), findsNothing);
       // Only the probe: nothing else is asked of a gateway that cannot answer.
       expect(gateway.calls, ['probe']);
@@ -137,7 +163,7 @@ void main() {
       await threadFrames(tester);
 
       expect(find.byType(GatewaySubagentCard), findsOneWidget);
-      expect(find.byKey(const Key('threads-strip')), findsNothing);
+      expect(find.byKey(const Key('chat-threads-pill')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
@@ -316,7 +342,9 @@ void main() {
       );
       expect(find.text('The thread is running again.'), findsOneWidget);
       // The same thread, running: the roster shows it.
-      final strip = tester.widget<ThreadsStrip>(find.byType(ThreadsStrip));
+      final strip = tester.widget<ChatThreadsPill>(
+        find.byType(ChatThreadsPill),
+      );
       expect(strip.threads.single.id, 'notes');
       expect(strip.threads.single.state, AgentThreadState.running);
     });
@@ -349,7 +377,9 @@ void main() {
         find.text('Follow-up queued. It starts when a slot frees.'),
         findsOneWidget,
       );
-      final strip = tester.widget<ThreadsStrip>(find.byType(ThreadsStrip));
+      final strip = tester.widget<ChatThreadsPill>(
+        find.byType(ChatThreadsPill),
+      );
       expect(strip.threads.single.state, AgentThreadState.queued);
     });
 
@@ -497,7 +527,9 @@ void main() {
       expect(find.text('Reply'), findsOneWidget);
       expect(find.text('Let coordinator decide'), findsOneWidget);
       expect(find.text('Open thread'), findsOneWidget);
-      final strip = tester.widget<ThreadsStrip>(find.byType(ThreadsStrip));
+      final strip = tester.widget<ChatThreadsPill>(
+        find.byType(ChatThreadsPill),
+      );
       expect(strip.threads.single.state, AgentThreadState.needsYou);
     });
 
@@ -524,7 +556,9 @@ void main() {
       expect(find.text('Reply'), findsNothing);
       expect(find.text('Let coordinator decide'), findsNothing);
       expect(card(tester).color, isNull);
-      final strip = tester.widget<ThreadsStrip>(find.byType(ThreadsStrip));
+      final strip = tester.widget<ChatThreadsPill>(
+        find.byType(ChatThreadsPill),
+      );
       expect(strip.threads.single.state, AgentThreadState.running);
     });
 
@@ -611,7 +645,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Reply'), findsNothing);
-      final strip = tester.widget<ThreadsStrip>(find.byType(ThreadsStrip));
+      final strip = tester.widget<ChatThreadsPill>(
+        find.byType(ChatThreadsPill),
+      );
       expect(strip.threads.single.state, AgentThreadState.running);
     });
 

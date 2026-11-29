@@ -2880,6 +2880,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get threads_paused_chip => 'Paused';
 
   @override
+  String chat_threads_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads',
+      one: '$count thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count working';
+  }
+
+  @override
+  String get chat_threads_title => 'Threads in this chat';
+
+  @override
+  String get chat_threads_working_status => 'Working';
+
+  @override
+  String get chat_threads_manage => 'Manage threads';
+
+  @override
+  String get chat_threads_previous => 'Previous thread';
+
+  @override
+  String get chat_threads_next => 'Next thread';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page of $total';
+  }
+
+  @override
   String get threads_title => 'Threads';
 
   @override

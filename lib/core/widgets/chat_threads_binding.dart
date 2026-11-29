@@ -14,13 +14,12 @@ import '../services/turn_notification_service.dart';
 import '../utils/chat_display_items.dart';
 import 'thread_cards.dart';
 import 'threads_sheet.dart';
-import 'threads_strip.dart';
 
 /// Everything a chat needs for threads and coordinator mode, kept out of
 /// `ChatScreen` so that file only gains hook points.
 ///
 /// It owns the chat's [AgentThreadsController] and its coordinator-mode
-/// setting, builds the roster strip, the thread cards and the menu item, and
+/// setting, builds the thread cards and the menu item, and
 /// carries out their actions. It notifies when the coordinator setting
 /// changes; listen to [threads] for roster changes.
 class ChatThreadsBinding extends ChangeNotifier {
@@ -254,27 +253,11 @@ class ChatThreadsBinding extends ChangeNotifier {
 
   // ── Widgets ────────────────────────────────────────────────────────────
 
-  /// The roster strip. Takes no space without thread support or threads.
-  Widget buildStrip(BuildContext context) {
-    return ListenableBuilder(
-      listenable: threads,
-      builder: (context, _) {
-        if (!showsThreads || !threads.hasThreads) {
-          return const SizedBox.shrink();
-        }
-        return ThreadsStrip(
-          threads: threads.threads,
-          paused: threads.paused,
-          onOpenThread: (thread) => openThread(context, thread.id),
-          onShowAll: () => showThreadsSheet(
-            context,
-            controller: threads,
-            onOpenThread: (thread) => openThread(context, thread.id),
-          ),
-        );
-      },
-    );
-  }
+  Future<void> manageThreads(BuildContext context) => showThreadsSheet(
+    context,
+    controller: threads,
+    onOpenThread: (thread) => openThread(context, thread.id),
+  );
 
   Future<void> openThread(BuildContext context, String threadId) {
     return ThreadScreen.open(

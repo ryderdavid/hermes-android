@@ -28,7 +28,7 @@ set on the board (`bd show hmy-6qr`).
   pass, and add one test asserting that roster-relevant events reach the
   listener after a reconnect.
 
-## 2. Threads controller, roster strip and sheet (app)
+## 2. Threads controller, roster disclosure and sheet (app)
 
 - [x] 2.1 Add `AgentThread` and `AgentThreadsController` (one per chat).
   The controller seeds from `subagent.list` on open and reconnect,
@@ -36,11 +36,10 @@ set on the board (`bd show hmy-6qr`).
   sorts waiting threads first. Replace `_subagentActivities` in
   `ChatScreen` with it. Verify with controller unit tests: seed, event
   merge, a missed event repaired by re-seed, sort order.
-- [x] 2.2 Build `ThreadsStrip` (mockup 02) under `ChatContextHeader`. It is
-  hidden with zero threads, uses `tertiaryContainer` for waiting threads,
-  and opens the thread on tap and the sheet from "All". Verify with widget
-  tests for hidden/visible/sorted states, plus new goldens
-  `threads_strip_*` across the matrix.
+- [x] 2.2 Pin the Threads count in `ChatContextHeader` and put the live roster
+  behind a default-collapsed inline disclosure. Preserve thread navigation and
+  management. Verify with widget tests and `threads_pill_*` / `threads_roster_*`
+  goldens across the matrix.
 - [x] 2.3 Build `ThreadsSheet` (mockup 03): slot usage from
   `delegation.status`, stop one, Stop all with confirmation, earlier
   threads, and Pause new threads labelled as gateway-wide. Verify with

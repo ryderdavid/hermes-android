@@ -16,10 +16,10 @@ it.
 
 ## What Changes
 
-- **Threads roster in the chat.** A strip under the context header lists
-  the chat's threads with their state (running, needs you, done, failed).
-  An "All" sheet adds the slot count, earlier threads, Pause and Stop all.
-  It replaces the `GatewaySubagentCard` spinner list. Mockups 02 and 03.
+- **Threads roster in the chat.** A pinned count pill in the context header
+  toggles a live inline roster, collapsed by default. A Manage threads sheet
+  keeps the slot count, earlier threads, Pause and Stop all. Supported chats
+  use this instead of the read-only `GatewaySubagentCard` spinner list.
 - **Thread view.** A full screen for one thread: the task the coordinator
   gave it, a live tail of its tool activity and text (`subagent.tail` while
   running, the stored transcript once finished), and a steer bar that sends

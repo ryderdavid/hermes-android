@@ -2821,6 +2821,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get threads_paused_chip => '一時停止中';
 
   @override
+  String chat_threads_count(int count) {
+    return '$count 件のスレッド';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count 件が作業中';
+  }
+
+  @override
+  String get chat_threads_title => 'このチャットのスレッド';
+
+  @override
+  String get chat_threads_working_status => '作業中';
+
+  @override
+  String get chat_threads_manage => 'スレッドを管理';
+
+  @override
+  String get chat_threads_previous => '前のスレッド';
+
+  @override
+  String get chat_threads_next => '次のスレッド';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page / $total';
+  }
+
+  @override
   String get threads_title => 'スレッド';
 
   @override

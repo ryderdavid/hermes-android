@@ -9,14 +9,34 @@ approvals appear in the parent chat.
 ## ADDED Requirements
 
 ### Requirement: Threads roster in the chat
-A chat with at least one thread SHALL show a roster under the context
-header. Each entry shows the thread's goal and state: running, needs you,
-done or failed. Entries that need the user SHALL come first and SHALL be
-visually emphasised. A chat with no threads SHALL NOT show the roster.
+A chat that supports the live roster and has at least one thread SHALL show
+a pinned count pill for every thread in that chat. The pill SHALL start
+collapsed and toggle an inline roster under the header. The roster SHALL
+show each goal and state, with attention needed first and emphasised.
 
 #### Scenario: Roster appears when a thread starts
 - **WHEN** the gateway reports a new thread for the open chat's session
-- **THEN** the roster appears with an entry for that thread in the running state, without reloading the chat
+- **THEN** the pill count updates without reloading, and the open roster shows the thread as Working
+
+#### Scenario: Inline disclosure
+- **WHEN** the user taps the pinned pill in a chat with threads
+- **THEN** the live roster appears directly beneath the context header without opening a new route, and a second tap collapses it without reserving height
+
+#### Scenario: Narrow header or assistive technology
+- **WHEN** the context badges scroll or assistive technology reads the pill
+- **THEN** the pill remains reachable and exposes its expanded state, total and working count
+
+#### Scenario: Working status
+- **WHEN** a roster row represents a working thread
+- **THEN** it shows a spinner alongside a written status; other states do not spin
+
+#### Scenario: Short viewport
+- **WHEN** the available chat body is short, for example because the keyboard is open
+- **THEN** the roster pages one row at a time and the user can reach every thread
+
+#### Scenario: Working thread completes
+- **WHEN** a working thread completes
+- **THEN** the pill still counts it in the total, the working count decreases, and the open row shows its final status without a spinner
 
 #### Scenario: Waiting thread is emphasised
 - **WHEN** a thread has an unanswered question for the user
@@ -24,10 +44,10 @@ visually emphasised. A chat with no threads SHALL NOT show the roster.
 
 #### Scenario: Chat without threads
 - **WHEN** a chat's session has never started a thread
-- **THEN** no roster is shown and the chat layout is unchanged from today
+- **THEN** neither pill nor roster is shown and no space is reserved
 
 ### Requirement: Threads sheet
-From the roster, the user SHALL be able to open a sheet that lists every
+From the roster's Manage threads action, the user SHALL be able to open a sheet that lists every
 thread in the chat. The sheet shows active threads, the number of
 background slots in use out of the gateway's limit, and earlier finished
 threads. Its actions are: stop one thread, stop all threads, and pause new
@@ -113,7 +133,7 @@ The report card replaces the raw task-source text in the transcript.
 
 #### Scenario: Old gateway
 - **WHEN** the gateway does not advertise thread support
-- **THEN** delegated work is still shown as a read-only list of tasks with their state, as before
+- **THEN** delegated work stays in a read-only list with task states, without the count pill or live roster
 
 ### Requirement: Approvals raised by threads
 An approval, secret or sudo request raised by a thread SHALL be presented in

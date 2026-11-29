@@ -2799,6 +2799,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get threads_paused_chip => '已暂停';
 
   @override
+  String chat_threads_count(int count) {
+    return '$count 个线程';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count 个正在运行';
+  }
+
+  @override
+  String get chat_threads_title => '此聊天中的线程';
+
+  @override
+  String get chat_threads_working_status => '正在运行';
+
+  @override
+  String get chat_threads_manage => '管理线程';
+
+  @override
+  String get chat_threads_previous => '上一个线程';
+
+  @override
+  String get chat_threads_next => '下一个线程';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '第 $page 个，共 $total 个';
+  }
+
+  @override
   String get threads_title => '线程';
 
   @override
@@ -6283,6 +6313,36 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get threads_paused_chip => '已暂停';
+
+  @override
+  String chat_threads_count(int count) {
+    return '$count 个线程';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count 个正在运行';
+  }
+
+  @override
+  String get chat_threads_title => '此聊天中的线程';
+
+  @override
+  String get chat_threads_working_status => '正在运行';
+
+  @override
+  String get chat_threads_manage => '管理线程';
+
+  @override
+  String get chat_threads_previous => '上一个线程';
+
+  @override
+  String get chat_threads_next => '下一个线程';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '第 $page 个，共 $total 个';
+  }
 
   @override
   String get threads_title => '线程';

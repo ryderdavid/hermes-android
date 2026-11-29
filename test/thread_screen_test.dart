@@ -496,7 +496,9 @@ void main() {
       await tester.enterText(find.byType(TextField), 'half-written thought');
       final list = find.byWidgetPredicate(
         (widget) =>
-            widget is ListView && widget.scrollDirection == Axis.vertical,
+            widget is ListView &&
+            widget.controller != null &&
+            widget.scrollDirection == Axis.vertical,
       );
       ScrollPosition position() =>
           tester.widget<ListView>(list).controller!.position;
@@ -506,7 +508,9 @@ void main() {
       expect(position().maxScrollExtent, greaterThan(900));
       expect(offsetBefore, lessThan(position().maxScrollExtent));
 
-      await tester.tap(find.byKey(const ValueKey<String>('thread-chip-a')));
+      await tester.tap(find.byKey(const Key('chat-threads-pill')));
+      await threadFrames(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('thread-row-a')));
       await threadFrames(tester);
       expect(find.byType(ThreadScreen), findsOneWidget);
 

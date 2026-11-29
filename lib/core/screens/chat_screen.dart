@@ -41,6 +41,7 @@ import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
+import '../models/agent_thread.dart';
 import '../models/attachment_draft.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
@@ -60,6 +61,7 @@ import 'files_screen.dart';
 import '../widgets/activity_detail_sheet.dart';
 import '../widgets/activity_row.dart';
 import '../widgets/chat_context_header.dart';
+import '../widgets/chat_thread_roster.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_model_sheet.dart';
@@ -400,6 +402,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// The chat's threads and coordinator-mode setting.
   late final ChatThreadsBinding _threads;
+  final _threadsPillFocus = FocusNode(debugLabel: 'Threads pill');
+  bool _threadRosterExpanded = false;
   late final ChatSurfacesBinding _surfaces;
 
   /// Held here, above the layout switch in [SurfaceWorkspaceHost], so an
@@ -832,7 +836,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _onThreadsChanged() {
     if (!mounted) return;
-    setState(() {});
+    setState(() {
+      if (!_threads.showsThreads || !_threads.threads.hasThreads) {
+        _threadRosterExpanded = false;
+      }
+    });
     // A card that was just placed is read and laid out after this.
     _followSurfaceContent();
     // A card at the end of the transcript that was just read grows over
@@ -1161,6 +1169,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
     _threadHistoryRefreshTimer?.cancel();
     _threadsChanges.removeListener(_onThreadsChanged);
+    _threadsPillFocus.dispose();
     _threads.dispose();
     _surfaces.dispose();
     _workspace.dispose();
@@ -5662,7 +5671,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) =>
       SurfaceWorkspaceHost(controller: _workspace, child: _buildChat(context));
 
+  void _toggleThreadRoster() {
+    if (_threadRosterExpanded) _threadsPillFocus.requestFocus();
+    setState(() => _threadRosterExpanded = !_threadRosterExpanded);
+  }
+
   Widget _buildChat(BuildContext context) {
+    final threads = _threads.showsThreads
+        ? _threads.threads.threads
+        : const <AgentThread>[];
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
@@ -5676,6 +5693,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             reasoningEffort: _sessionReasoningEffort ?? 'default',
             connectionLabel: widget.connection.label,
             connectionStatus: _chatConnectionStatus,
+            threadsPill: threads.isEmpty
+                ? null
+                : ChatThreadsPill(
+                    threads: threads,
+                    expanded: _threadRosterExpanded,
+                    paused: _threads.threads.paused,
+                    focusNode: _threadsPillFocus,
+                    onToggle: _toggleThreadRoster,
+                  ),
           ),
         ),
         actions: [
@@ -5744,82 +5770,100 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           constraints: BoxConstraints(
             maxWidth: Responsive.isTablet(context) ? 800 : double.infinity,
           ),
-          child: Column(
-            children: [
-              _threads.buildStrip(context),
-              for (final notification in _gatewayNotifications.values)
-                _buildGatewayNotification(notification),
-              if (_legacyTransportFallback)
-                Container(
-                  key: const ValueKey('legacy-transport-notice'),
-                  width: double.infinity,
-                  color: Theme.of(context).colorScheme.tertiaryContainer,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Text(
-                    _stockGatewayFallback
-                        ? context
-                              .l10n
-                              .this_server_doesn_t_offer_background_recovery_chats_run_live
-                        : context
-                              .l10n
-                              .background_recovery_unavailable_legacy_transport,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onTertiaryContainer,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: LayoutBuilder(
-                  // The composer floats over the transcript (design:
-                  // floating composer): the card's tonal surface and shadow
-                  // separate it from the list, which pads its end by the
-                  // measured composer height so the last message clears it.
-                  builder: (context, viewport) => Stack(
-                    children: [
-                      Positioned.fill(child: _buildBody()),
-                      if (_endAffordanceController.isVisible)
-                        Positioned(
-                          right: 12,
-                          bottom: _composerOverlayHeight + 4,
-                          child: ChatEndAffordance(
-                            newMessageCount:
-                                _endAffordanceController.newMessageCount,
-                            onPressed: _goToEnd,
-                          ),
-                        ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: MeasureSize(
-                          onChange: _onComposerOverlaySize,
-                          child: Column(
-                            key: const Key('chat-composer-overlay'),
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // canvas: what is selected in the open canvas.
-                              CanvasSelectionChip(binding: _surfaces.canvas),
-                              _buildInputBar(
-                                availableHeight: viewport.maxHeight,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, viewport) =>
+                _buildChatBody(threads, viewport.maxHeight),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildChatBody(List<AgentThread> threads, double height) {
+    return Column(
+      children: [
+        if (_threadRosterExpanded && threads.isNotEmpty)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: (height * 0.48).clamp(0, 272)),
+            child: ChatThreadRoster(
+              threads: threads,
+              paused: _threads.threads.paused,
+              compact: height <= 296,
+              onOpenThread: (thread) => _threads.openThread(context, thread.id),
+              onManage: () => _threads.manageThreads(context),
+              onCollapse: _toggleThreadRoster,
+            ),
+          ),
+        for (final notification in _gatewayNotifications.values)
+          _buildGatewayNotification(notification),
+        if (_legacyTransportFallback)
+          Container(
+            key: const ValueKey('legacy-transport-notice'),
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.tertiaryContainer,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+            child: Text(
+              _stockGatewayFallback
+                  ? context
+                        .l10n
+                        .this_server_doesn_t_offer_background_recovery_chats_run_live
+                  : context
+                        .l10n
+                        .background_recovery_unavailable_legacy_transport,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onTertiaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        Expanded(
+          child: LayoutBuilder(
+            // The composer floats over the transcript (design:
+            // floating composer): the card's tonal surface and shadow
+            // separate it from the list, which pads its end by the
+            // measured composer height so the last message clears it.
+            builder: (context, viewport) => Stack(
+              children: [
+                Positioned.fill(child: _buildBody()),
+                if (_endAffordanceController.isVisible)
+                  Positioned(
+                    right: 12,
+                    bottom: _composerOverlayHeight + 4,
+                    child: ChatEndAffordance(
+                      newMessageCount:
+                          _endAffordanceController.newMessageCount,
+                      onPressed: _goToEnd,
+                    ),
+                  ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: MeasureSize(
+                    onChange: _onComposerOverlaySize,
+                    child: Column(
+                      key: const Key('chat-composer-overlay'),
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // canvas: what is selected in the open canvas.
+                        CanvasSelectionChip(binding: _surfaces.canvas),
+                        _buildInputBar(
+                          availableHeight: viewport.maxHeight,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -2899,6 +2899,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get threads_paused_chip => 'Pausadas';
 
   @override
+  String chat_threads_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tópicos',
+      one: '$count tópico',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count em curso';
+  }
+
+  @override
+  String get chat_threads_title => 'Tópicos desta conversa';
+
+  @override
+  String get chat_threads_working_status => 'Em curso';
+
+  @override
+  String get chat_threads_manage => 'Gerir tópicos';
+
+  @override
+  String get chat_threads_previous => 'Tópico anterior';
+
+  @override
+  String get chat_threads_next => 'Tópico seguinte';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page de $total';
+  }
+
+  @override
   String get threads_title => 'Threads';
 
   @override
@@ -6529,6 +6565,42 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get threads_paused_chip => 'Pausadas';
+
+  @override
+  String chat_threads_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tópicos',
+      one: '$count tópico',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count em andamento';
+  }
+
+  @override
+  String get chat_threads_title => 'Tópicos desta conversa';
+
+  @override
+  String get chat_threads_working_status => 'Em andamento';
+
+  @override
+  String get chat_threads_manage => 'Gerenciar tópicos';
+
+  @override
+  String get chat_threads_previous => 'Tópico anterior';
+
+  @override
+  String get chat_threads_next => 'Próximo tópico';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page de $total';
+  }
 
   @override
   String get threads_title => 'Threads';

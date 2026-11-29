@@ -2918,6 +2918,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get threads_paused_chip => 'Пауза';
 
   @override
+  String chat_threads_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ветки',
+      many: '$count веток',
+      few: '$count ветки',
+      one: '$count ветка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count в работе';
+  }
+
+  @override
+  String get chat_threads_title => 'Ветки в этом чате';
+
+  @override
+  String get chat_threads_working_status => 'В работе';
+
+  @override
+  String get chat_threads_manage => 'Управлять ветками';
+
+  @override
+  String get chat_threads_previous => 'Предыдущая ветка';
+
+  @override
+  String get chat_threads_next => 'Следующая ветка';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page из $total';
+  }
+
+  @override
   String get threads_title => 'Потоки';
 
   @override

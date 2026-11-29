@@ -892,6 +892,38 @@
   "thread_untitled": "Thread",
   "threads_all": "All",
   "threads_paused_chip": "Paused",
+  "chat_threads_count": "{count, plural, one{{count} thread} other{{count} threads}}",
+  "@chat_threads_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_threads_working": "{count} working",
+  "@chat_threads_working": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_threads_title": "Threads in this chat",
+  "chat_threads_working_status": "Working",
+  "chat_threads_manage": "Manage threads",
+  "chat_threads_previous": "Previous thread",
+  "chat_threads_next": "Next thread",
+  "chat_threads_page": "{page} of {total}",
+  "@chat_threads_page": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "threads_title": "Threads",
   "threads_slots_in_use": "{used} of {limit} slots in use",
   "@threads_slots_in_use": {

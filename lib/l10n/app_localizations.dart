@@ -4828,6 +4828,54 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get threads_paused_chip;
 
+  /// No description provided for @chat_threads_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread} other{{count} threads}}'**
+  String chat_threads_count(int count);
+
+  /// No description provided for @chat_threads_working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} working'**
+  String chat_threads_working(int count);
+
+  /// No description provided for @chat_threads_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads in this chat'**
+  String get chat_threads_title;
+
+  /// No description provided for @chat_threads_working_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get chat_threads_working_status;
+
+  /// No description provided for @chat_threads_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage threads'**
+  String get chat_threads_manage;
+
+  /// No description provided for @chat_threads_previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous thread'**
+  String get chat_threads_previous;
+
+  /// No description provided for @chat_threads_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next thread'**
+  String get chat_threads_next;
+
+  /// No description provided for @chat_threads_page.
+  ///
+  /// In en, this message translates to:
+  /// **'{page} of {total}'**
+  String chat_threads_page(int page, int total);
+
   /// No description provided for @threads_title.
   ///
   /// In en, this message translates to:

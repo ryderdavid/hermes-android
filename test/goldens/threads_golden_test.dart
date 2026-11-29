@@ -11,7 +11,7 @@ import 'package:hermes_android/core/widgets/chat_context_header.dart';
 import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
-import 'package:hermes_android/core/widgets/threads_strip.dart';
+import 'package:hermes_android/core/widgets/chat_thread_roster.dart';
 
 import '../support/composer_harness.dart';
 import '../support/fake_threads_gateway.dart';
@@ -86,7 +86,11 @@ Future<AgentThreadsController> _seeded({FakeThreadsGateway? gateway}) async {
   return controller;
 }
 
-PreferredSizeWidget _chatBar(BuildContext context, {bool coordinator = true}) {
+PreferredSizeWidget _chatBar(
+  BuildContext context, {
+  bool coordinator = true,
+  Widget? threadsPill,
+}) {
   final theme = Theme.of(context);
   const title = 'Release 3.2 planning';
   return AppBar(
@@ -136,14 +140,15 @@ PreferredSizeWidget _chatBar(BuildContext context, {bool coordinator = true}) {
         ),
       ],
     ),
-    bottom: const PreferredSize(
-      preferredSize: Size.fromHeight(48),
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(48),
       child: ChatContextHeader(
         projectName: 'hermes-android',
         model: 'claude-opus-5-5',
         reasoningEffort: 'high',
         connectionLabel: 'Mac Studio',
         connectionStatus: ChatConnectionStatus.connected,
+        threadsPill: threadsPill,
       ),
     ),
     actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert))],
@@ -153,32 +158,52 @@ PreferredSizeWidget _chatBar(BuildContext context, {bool coordinator = true}) {
 Widget _user(String text) => MessageBubble(content: text, isUser: true);
 Widget _bot(String text) => MessageBubble(content: text, isUser: false);
 
-class _Chat extends StatelessWidget {
+class _Chat extends StatefulWidget {
   const _Chat({required this.controller, required this.body});
 
   final AgentThreadsController controller;
   final List<Widget> Function(BuildContext context) body;
 
   @override
+  State<_Chat> createState() => _ChatState();
+}
+
+class _ChatState extends State<_Chat> {
+  bool expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    void toggle() => setState(() => expanded = !expanded);
     return Scaffold(
-      appBar: _chatBar(context),
+      appBar: _chatBar(
+        context,
+        threadsPill: ChatThreadsPill(
+          threads: controller.threads,
+          expanded: expanded,
+          paused: controller.paused,
+          onToggle: toggle,
+        ),
+      ),
       body: Column(
         children: [
-          ThreadsStrip(
-            threads: controller.threads,
-            paused: controller.paused,
-            onOpenThread: (_) {},
-            onShowAll: () => showThreadsSheet(
-              context,
-              controller: controller,
+          if (expanded)
+            ChatThreadRoster(
+              threads: controller.threads,
+              paused: controller.paused,
+              compact: false,
+              onCollapse: toggle,
               onOpenThread: (_) {},
+              onManage: () => showThreadsSheet(
+                context,
+                controller: controller,
+                onOpenThread: (_) {},
+              ),
             ),
-          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              children: body(context),
+              children: widget.body(context),
             ),
           ),
           ComposerHost().build(),
@@ -218,7 +243,7 @@ Future<void> _frames(WidgetTester tester) async {
 
 void main() {
   for (final variant in goldenMatrix) {
-    testWidgets('threads strip ${variant.name}', (tester) async {
+    testWidgets('threads pill and roster ${variant.name}', (tester) async {
       final controller = await _seeded();
       await pumpGolden(
         tester,
@@ -229,7 +254,10 @@ void main() {
         variant: variant,
         settle: false,
       );
-      await matchGolden(tester, 'threads/threads_strip_${variant.name}.png');
+      await matchGolden(tester, 'threads/threads_pill_${variant.name}.png');
+      await tester.tap(find.byKey(const Key('chat-threads-pill')));
+      await _frames(tester);
+      await matchGolden(tester, 'threads/threads_roster_${variant.name}.png');
     });
 
     testWidgets('threads sheet ${variant.name}', (tester) async {
@@ -243,7 +271,9 @@ void main() {
         variant: variant,
         settle: false,
       );
-      await tester.tap(find.byKey(const Key('threads-strip-all')));
+      await tester.tap(find.byKey(const Key('chat-threads-pill')));
+      await _frames(tester);
+      await tester.tap(find.byKey(const Key('chat-threads-manage')));
       await _frames(tester);
       await tester.tap(find.byKey(const Key('threads-earlier')));
       await _frames(tester);

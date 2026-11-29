@@ -128,10 +128,12 @@ time, pending question). It replaces `_subagentActivities` in
 while disconnected would leave stale spinners, which is the bug the roster
 RPC exists to fix.
 
-**D3. The roster strip sits under `ChatContextHeader`, not in the app
-bar.** Chip widths need horizontal room. The strip hides when there are no
-threads, so chats that don't use threads look exactly as they do today.
-Waiting threads sort first and use `tertiaryContainer` (mockup 02).
+**D3. The pill stays pinned in `ChatContextHeader` while the other badges
+scroll.** It counts all threads; the inline roster and the pill's accessible
+value report only running threads as working. The roster starts collapsed,
+scrolls within a height cap when opened, and pages one row in short chat
+bodies. Waiting threads sort first and use `tertiaryContainer`. The existing
+management sheet stays reachable from the roster.
 *Alternative:* only the inline "Started N threads" card. Rejected because
 it scrolls away, and a long conversation then hides which threads still
 need you.

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/hermes_theme.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 /// Transport state shown in the sticky chat context header.
 enum ChatConnectionStatus {
   connecting('connecting'),
@@ -26,6 +27,7 @@ class ChatContextHeader extends StatelessWidget {
   final String reasoningEffort;
   final String connectionLabel;
   final ChatConnectionStatus connectionStatus;
+  final Widget? threadsPill;
 
   const ChatContextHeader({
     required this.model,
@@ -33,6 +35,7 @@ class ChatContextHeader extends StatelessWidget {
     required this.connectionLabel,
     required this.connectionStatus,
     this.projectName,
+    this.threadsPill,
     super.key,
   });
 
@@ -47,48 +50,69 @@ class ChatContextHeader extends StatelessWidget {
       child: SizedBox(
         height: 48,
         width: double.infinity,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: HermesSpacing.md,
-            vertical: HermesSpacing.xs,
-          ),
-          child: Row(
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
             children: [
-              _ContextChip(
-                icon: Icons.folder_outlined,
-                label: project == null || project.isEmpty
-                    ? context.l10n.unassigned
-                    : project,
-              ),
-              const SizedBox(width: HermesSpacing.sm),
-              _ContextChip(icon: Icons.smart_toy_outlined, label: model),
-              const SizedBox(width: HermesSpacing.sm),
-              _ContextChip(
-                icon: Icons.psychology_outlined,
-                label: _reasoningLabel(context, reasoningEffort),
-              ),
-              const SizedBox(width: HermesSpacing.sm),
-              Semantics(
-                label: context.l10n.connection_status_label(
-                  connectionLabel,
-                  connectionStatus.label,
-                ),
-                container: true,
-                child: ExcludeSemantics(
-                  child: _ContextChip(
-                    icon: Icons.circle,
-                    iconColor: _connectionColor(context),
-                    label: connectionLabel,
+              Expanded(child: _buildFacts(context, project)),
+              if (threadsPill case final pill?)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 2,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: HermesSpacing.md,
+                    ),
+                    child: pill,
                   ),
                 ),
-              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _buildFacts(BuildContext context, String? project) =>
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: HermesSpacing.md,
+          vertical: HermesSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            _ContextChip(
+              icon: Icons.folder_outlined,
+              label: project == null || project.isEmpty
+                  ? context.l10n.unassigned
+                  : project,
+            ),
+            const SizedBox(width: HermesSpacing.sm),
+            _ContextChip(icon: Icons.smart_toy_outlined, label: model),
+            const SizedBox(width: HermesSpacing.sm),
+            _ContextChip(
+              icon: Icons.psychology_outlined,
+              label: _reasoningLabel(context, reasoningEffort),
+            ),
+            const SizedBox(width: HermesSpacing.sm),
+            Semantics(
+              label: context.l10n.connection_status_label(
+                connectionLabel,
+                connectionStatus.label,
+              ),
+              container: true,
+              child: ExcludeSemantics(
+                child: _ContextChip(
+                  icon: Icons.circle,
+                  iconColor: _connectionColor(context),
+                  label: connectionLabel,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 
   Color _connectionColor(BuildContext context) {
     final tokens = HermesTokens.of(context);

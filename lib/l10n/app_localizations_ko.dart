@@ -2821,6 +2821,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get threads_paused_chip => '일시 중지됨';
 
   @override
+  String chat_threads_count(int count) {
+    return '스레드 $count개';
+  }
+
+  @override
+  String chat_threads_working(int count) {
+    return '$count개 작업 중';
+  }
+
+  @override
+  String get chat_threads_title => '이 채팅의 스레드';
+
+  @override
+  String get chat_threads_working_status => '작업 중';
+
+  @override
+  String get chat_threads_manage => '스레드 관리';
+
+  @override
+  String get chat_threads_previous => '이전 스레드';
+
+  @override
+  String get chat_threads_next => '다음 스레드';
+
+  @override
+  String chat_threads_page(int page, int total) {
+    return '$page / $total';
+  }
+
+  @override
   String get threads_title => '스레드';
 
   @override
