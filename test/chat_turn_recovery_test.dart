@@ -136,14 +136,14 @@ void main() {
         },
       );
 
-      expect(find.text('Unassigned'), findsOneWidget);
+      // Unassigned: the title line names no project.
+      expect(find.byKey(const Key('chat-title-project')), findsNothing);
 
       session.bind('recovery-session', 'stored-session');
       await tester.pumpAndSettle();
 
       expect(loads, greaterThanOrEqualTo(2));
       expect(find.text('Hermes Android'), findsOneWidget);
-      expect(find.text('Unassigned'), findsNothing);
     },
   );
 
@@ -213,14 +213,14 @@ void main() {
             },
       );
 
-      expect(find.text('Unassigned'), findsOneWidget);
+      // Unassigned: the title line names no project.
+      expect(find.byKey(const Key('chat-title-project')), findsNothing);
       await tester.enterText(find.byType(TextField), 'Persist this draft');
       await tester.tap(find.byTooltip('Send'));
       await tester.pumpAndSettle();
 
       expect(loads, greaterThanOrEqualTo(2));
       expect(find.text('Hermes Android'), findsOneWidget);
-      expect(find.text('Unassigned'), findsNothing);
     },
   );
 
@@ -242,7 +242,8 @@ void main() {
     );
 
     expect(loads, 1);
-    expect(find.text('Unassigned'), findsOneWidget);
+    // Unassigned: the title line names no project.
+    expect(find.byKey(const Key('chat-title-project')), findsNothing);
 
     connectionHook.handler?.call(DesktopConnectionState.connected);
     await tester.pumpAndSettle();

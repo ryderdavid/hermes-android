@@ -278,6 +278,40 @@ void main() {
     expect(editable.widget.focusNode.hasFocus, isTrue);
   });
 
+  testWidgets('attachment drafts keep a usable tray: a height that fits the '
+      'regular card but not the tray goes compact', (tester) async {
+    // 168dp: landscape with the keyboard up under the 64dp app bar. The
+    // regular card fits (0.85 × 168 ≥ regularMinHeight) but would leave the
+    // tray a sliver.
+    const height = 168.0;
+    expect(height * 0.85, greaterThanOrEqualTo(ChatComposer.regularMinHeight));
+    final host = ComposerHost(
+      attachments: [ComposerHost.photo(0), ComposerHost.photo(1)],
+    )..availableHeight = height;
+    await _pump(tester, host);
+
+    final field = tester.getRect(_field);
+    final attach = tester.getRect(find.byTooltip('Attach image or file'));
+    // Compact: attach sits beside the field, not on a row below it.
+    expect(attach.right, lessThanOrEqualTo(field.left));
+    final tray = tester.getRect(
+      find.descendant(
+        of: find.byKey(ChatComposer.cardKey),
+        matching: find.byType(ListView),
+      ),
+    );
+    // The tray gets its full share (0.32 × height), not a sliver.
+    expect(tray.height, moreOrLessEquals(height * 0.32, epsilon: 1));
+
+    // Without drafts the same height keeps the regular card.
+    final plain = ComposerHost()..availableHeight = height;
+    await _pump(tester, plain);
+    expect(
+      tester.getRect(find.byTooltip('Attach image or file')).top,
+      greaterThanOrEqualTo(tester.getRect(_field).bottom),
+    );
+  });
+
   testWidgets('send goes empty → typing → streaming → stopped', (tester) async {
     final host = ComposerHost();
     final state = await _pump(tester, host);

@@ -3,6 +3,8 @@
 // their labels clear of the field and of each other, and readable text.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/surface_card.dart';
 
 import 'support/a2ui_harness.dart';
@@ -113,8 +115,23 @@ void main() {
     expect(size, greaterThanOrEqualTo(16));
   });
 
-  testWidgets('the state line under the card is legible', (tester) async {
+  testWidgets('a ready card has no state line under it', (tester) async {
     await _pumpAt(tester, const Size(412, 892), a2uiMetricsCard());
+    expect(find.byKey(const Key('surface-card-status')), findsNothing);
+  });
+
+  testWidgets('the state line under a waiting card is legible', (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(412, 892);
+    addTearDown(tester.view.reset);
+    await pumpA2ui(
+      tester,
+      a2uiEnvelope(
+        a2uiMetricsCard(),
+        title: 'Homelab',
+        status: SurfaceStatus.waiting,
+      ),
+    );
     final label = tester.widget<Text>(
       find.descendant(
         of: find.byKey(const Key('surface-card-status')),
@@ -126,6 +143,6 @@ void main() {
     );
     final theme = Theme.of(context);
     expect(label.style!.fontSize, theme.textTheme.labelMedium!.fontSize);
-    expect(label.style!.color, theme.colorScheme.onSurfaceVariant);
+    expect(label.style!.color, HermesTokens.of(context).blocked);
   });
 }

@@ -101,6 +101,10 @@ class ChatComposer extends StatelessWidget {
 
   static const double _cardPadding = 6;
 
+  /// The least height the attachment tray keeps before the card goes
+  /// compact: one draft row with its controls.
+  static const double minTrayHeight = 56;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -113,7 +117,11 @@ class ChatComposer extends StatelessWidget {
     // A very short viewport (landscape with the keyboard up) cannot fit the
     // field above a controls row: fall back to one row (attach, field, mic,
     // send) with tighter margins so the fixed controls stay usable.
-    final compact = composerMaxHeight < regularMinHeight;
+    // Attachment drafts need room of their own: without it the regular card
+    // squeezes the tray to a sliver and its controls become unreachable.
+    final compact =
+        composerMaxHeight <
+        regularMinHeight + (attachments.isEmpty ? 0 : minTrayHeight);
     final cardPadding = compact ? 2.0 : _cardPadding;
     return Container(
       key: const Key('chat-input-bar'),

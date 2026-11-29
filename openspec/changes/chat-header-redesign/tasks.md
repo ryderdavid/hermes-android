@@ -177,11 +177,11 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 7. Goldens and integration
 
-- [ ] 7.1 Replace the `threads/threads_strip_*` golden test in `test/goldens/threads_golden_test.dart` with two groups across the existing variant matrix:
+- [x] 7.1 Replace the `threads/threads_strip_*` golden test in `test/goldens/threads_golden_test.dart` with two groups across the existing variant matrix:
   - `threads/chat_title_block_*`: connected with need+failed, reconnecting, disconnected, and no threads;
   - `threads/thread_picker_*`.
   Remove the `ChatContextHeader` and `ThreadsStrip` usages there, and delete the orphaned `threads_strip_*.png` files. Verify with `flutter test test/goldens/threads_golden_test.dart` after 7.2.
-- [ ] 7.2 Regenerate goldens with `flutter test --update-goldens test/goldens` (exit code preserved), then review each changed PNG against the mock before keeping it. Verify with `git status test/goldens` listing only the expected groups and a second plain `flutter test test/goldens` passing. Affected groups:
+- [x] 7.2 Regenerate goldens with `flutter test --update-goldens test/goldens` (exit code preserved), then review each changed PNG against the mock before keeping it. Verify with `git status test/goldens` listing only the expected groups and a second plain `flutter test test/goldens` passing. Affected groups:
   - `screens/chat_*` (header, text roles);
   - `screens/approval_sheet_*` and `screens/approval_sheet_thread_*` (chat behind the sheet);
   - `threads/threads_sheet_*`, `threads/thread_view_*` (bubble text), `threads/thread_report_card_*` and `threads/thread_message_card_*` (if bubble or row text appears), plus the new `threads/chat_title_block_*` and `threads/thread_picker_*`;
@@ -191,10 +191,10 @@ Tests that render a busy or reconnecting mark use `settle()` from
   - `canvas/*` and `states/*` only if their diff is explained by this change.
 
   No existing golden renders `MediaArtifactCard` (`grep -rln "MediaArtifactCard\|MEDIA:" test/goldens` is empty today), so 7.3 adds one.
-- [ ] 7.3 Add `test/goldens/media_card_golden_test.dart` using the existing golden harness and variant matrix, with an `artifacts/media_card_*` group: chromeless image (PNG fixture), chromeless HTML (stub `previewBuilder`), streaming image (bordered card) and a PDF download card. Verify with `flutter test --update-goldens test/goldens/media_card_golden_test.dart`, a review of the PNGs (rounded 24dp corners, single expand button, no frame on the chromeless ones), then a plain `flutter test test/goldens/media_card_golden_test.dart` passing.
-- [ ] 7.4 Run `flutter analyze` and confirm it reports no issues.
-- [ ] 7.5 Run the full `flutter test` (exit code preserved, not piped through `tail`) and confirm it is green.
-- [ ] 7.6 Check that the retired keys and strings are gone. Verify that `grep -rn "chat-model-chip\|chat-coordinator-label\|threads-strip\|ChatContextHeader\|model_scope_label\|Interactive card" lib test` returns nothing, except any l10n entries deliberately kept for other callers, which must be listed in the commit message.
+- [x] 7.3 Add `test/goldens/media_card_golden_test.dart` using the existing golden harness and variant matrix, with an `artifacts/media_card_*` group: chromeless image (PNG fixture), chromeless HTML (stub `previewBuilder`), streaming image (bordered card) and a PDF download card. Verify with `flutter test --update-goldens test/goldens/media_card_golden_test.dart`, a review of the PNGs (rounded 24dp corners, single expand button, no frame on the chromeless ones), then a plain `flutter test test/goldens/media_card_golden_test.dart` passing.
+- [x] 7.4 Run `flutter analyze` and confirm it reports no issues.
+- [x] 7.5 Run the full `flutter test` (exit code preserved, not piped through `tail`) and confirm it is green.
+- [x] 7.6 Check that the retired keys and strings are gone. Verify that `grep -rn "chat-model-chip\|chat-coordinator-label\|threads-strip\|ChatContextHeader\|model_scope_label\|Interactive card" lib test` returns nothing, except any l10n entries deliberately kept for other callers, which must be listed in the commit message.
 
 ## 8. Spec sync
 

@@ -66,8 +66,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: MessageBubble(content: message, isUser: false)),
       ),
     );
@@ -116,44 +116,47 @@ void main() {
     expect(find.byType(SelectableText), findsNothing);
   });
 
-  testWidgets('the select-text dialog keeps user messages readable in dark mode', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: hermesTheme(Brightness.dark),
-        home: Scaffold(
-          body: MessageBubble(content: 'Dark mode message.', isUser: true),
+  testWidgets(
+    'the select-text dialog keeps user messages readable in dark mode',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: hermesTheme(Brightness.dark),
+          home: Scaffold(
+            body: MessageBubble(content: 'Dark mode message.', isUser: true),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Select text'));
-    await tester.pumpAndSettle();
+      await tester.longPress(find.byKey(const Key('message-bubble')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Select text'));
+      await tester.pumpAndSettle();
 
-    final selectable = tester.widget<SelectableText>(
-      find.byType(SelectableText),
-    );
-    Color? leafColor;
-    selectable.textSpan?.visitChildren((span) {
-      if (leafColor == null && span is TextSpan && span.style?.color != null) {
-        leafColor = span.style!.color;
-      }
-      return true;
-    });
+      final selectable = tester.widget<SelectableText>(
+        find.byType(SelectableText),
+      );
+      Color? leafColor;
+      selectable.textSpan?.visitChildren((span) {
+        if (leafColor == null &&
+            span is TextSpan &&
+            span.style?.color != null) {
+          leafColor = span.style!.color;
+        }
+        return true;
+      });
 
-    // The prose must not reuse the user-bubble foreground, which is tuned
-    // for the bubble and can vanish on the dialog surface.
-    expect(leafColor, isNotNull);
-    final scheme = Theme.of(
-      tester.element(find.byType(SelectableText)),
-    ).colorScheme;
-    expect(leafColor, isNot(hermesUserMessageForeground(scheme)));
-  });
+      // The prose must not reuse the user-bubble foreground, which is tuned
+      // for the bubble and can vanish on the dialog surface.
+      expect(leafColor, isNotNull);
+      final scheme = Theme.of(
+        tester.element(find.byType(SelectableText)),
+      ).colorScheme;
+      expect(leafColor, isNot(hermesUserMessageForeground(scheme)));
+    },
+  );
 
   testWidgets('assistant message exposes a read aloud action', (
     WidgetTester tester,
@@ -162,8 +165,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MessageBubble(
             content: 'Răspuns Hermes.',
@@ -190,8 +193,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MessageBubble(content: 'Mesaj utilizator.', isUser: true),
         ),
@@ -218,8 +221,8 @@ void main() {
       tester.view.physicalSize = Size(width, 640);
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,
@@ -265,8 +268,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Column(
             children: [
@@ -293,16 +296,18 @@ void main() {
     for (final isUser in [false, true]) {
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: ConstrainedBox(
                 key: const Key('chat-column'),
                 constraints: const BoxConstraints(maxWidth: 800),
                 child: MessageBubble(
+                  // Enough to wrap many lines, short enough to fit the
+                  // screen height at the bodyLarge message size.
                   content: List.filled(
-                    30,
+                    20,
                     'Long tablet message content must wrap inside the chat column.',
                   ).join(' '),
                   isUser: isUser,
@@ -343,8 +348,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MessageBubble(
             content: '```dart\nvoid main() => print("Hermes");\n```',

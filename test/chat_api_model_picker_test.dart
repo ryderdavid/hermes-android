@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/utils/model_picker_filter.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/chat_model_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
@@ -119,7 +120,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel('Choose chat model'));
+      await tester.tap(find.byKey(ChatComposer.modelPillKey));
       // The picker button intentionally keeps a progress spinner active while
       // its modal is open, so pumpAndSettle cannot become idle here.
       await tester.pump();
@@ -243,7 +244,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.bySemanticsLabel('Choose chat model'));
+    await tester.tap(find.byKey(ChatComposer.modelPillKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('new-model'));
@@ -356,7 +357,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.bySemanticsLabel('Choose chat model'));
+    await tester.tap(find.byKey(ChatComposer.modelPillKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
