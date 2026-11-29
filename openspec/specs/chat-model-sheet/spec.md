@@ -51,3 +51,14 @@ When the chat's model id exists under several providers and no provider is known
 #### Scenario: Duplicate model id
 - **WHEN** the sheet opens for a model offered by two providers
 - **THEN** Apply is disabled until a provider's row is tapped
+
+### Requirement: Safe-area bounds and pinned actions
+The painted sheet and its drag handle SHALL stay at least 16 dp below the live top safe-area inset and within any horizontal safe-area insets. The scrim SHALL cover the full window. Cancel and Apply SHALL remain pinned above the active bottom navigation or keyboard obstruction. On regular viewports, the model list SHALL scroll independently of the controls; on short viewports the controls SHALL scroll with the list without displacing the actions.
+
+#### Scenario: Status bar or cutout inset changes
+- **WHEN** the picker is open and the top safe-area inset changes
+- **THEN** the rounded surface and handle move below the new inset plus 16 dp, leaving the scrim behind the status bar
+
+#### Scenario: Searching on a short viewport
+- **WHEN** the keyboard opens and leaves too little space for fixed search controls and results
+- **THEN** the search keeps its focus and query, the controls and results remain scrollable, and Cancel and Apply stay above the keyboard
