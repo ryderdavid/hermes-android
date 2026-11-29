@@ -198,8 +198,8 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 8. Spec sync
 
-- [ ] 8.1 Re-run `openspec validate chat-header-redesign` and `openspec validate --specs`. Confirm the delta still matches shipped behaviour, and update any scenario the implementation had to adjust. Verify that both commands pass.
-- [ ] 8.2 Record the archive order from design D11 (inline-html-artifact-preview → fullscreen-artifact-canvas → coordinator-threads → this change) in the change's final review note. Edit the `chat-model-sheet` Purpose line in `openspec/specs/chat-model-sheet/spec.md` so it no longer says the sheet opens "from … the chat app bar". Verify with `openspec validate --specs` passing and `grep -n "app bar" openspec/specs/chat-model-sheet/spec.md` returning nothing.
+- [x] 8.1 Re-run `openspec validate chat-header-redesign` and `openspec validate --specs`. Confirm the delta still matches shipped behaviour, and update any scenario the implementation had to adjust. Verify that both commands pass.
+- [x] 8.2 Record the archive order from design D11 (inline-html-artifact-preview → fullscreen-artifact-canvas → coordinator-threads → this change) in the change's final review note. Edit the `chat-model-sheet` Purpose line in `openspec/specs/chat-model-sheet/spec.md` so it no longer says the sheet opens "from … the chat app bar". Verify with `openspec validate --specs` passing and `grep -n "app bar" openspec/specs/chat-model-sheet/spec.md` returning nothing.
 
 ## Workflow follow-up
 

@@ -59,7 +59,7 @@ The chromeless preview's floating expand button SHALL open the same artifact in 
 - **THEN** the attempt is blocked exactly as in the in-bubble preview (file access off, NavigationDelegate, injected CSP)
 
 ### Requirement: Preview controls are labeled for accessibility
-The floating expand button on a chromeless HTML preview or inline image SHALL carry the `media_card_maximize` tooltip. The fullscreen top bar's close, download and share actions, in both the HTML and the image viewer, SHALL carry tooltips from the l10n catalog (`media_card_close_preview`, `media_card_download`, `media_card_open_externally` or its share successor). The long-press menu SHALL be reachable through accessibility actions on the surface.
+The floating expand button on a chromeless HTML preview or inline image SHALL carry the `media_card_maximize` tooltip. The fullscreen top bar's close, download and share actions, in both the HTML and the image viewer, SHALL carry tooltips from the l10n catalog (`media_card_close_preview`, `media_card_download`, `media_card_share`). The long-press menu SHALL be reachable through accessibility actions on the surface.
 
 #### Scenario: TalkBack user explores the preview
 - **WHEN** an assistive service reads a chromeless HTML preview

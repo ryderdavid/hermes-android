@@ -1,7 +1,7 @@
 # chat-model-sheet Specification
 
 ## Purpose
-The per-chat model and thinking-effort sheet opened from the composer's model pill or the chat app bar: an effort control, a searchable model list with provider filters, and Apply.
+The per-chat model and thinking-effort sheet opened from the composer's model pill: an effort control, a searchable model list with provider filters, and Apply.
 ## Requirements
 ### Requirement: Thinking effort as a connected button group
 The sheet SHALL show a "Thinking effort" section title above an M3 Expressive connected button group listing the effort levels the app supports (no floating label on a filled field). The selected segment SHALL fill, round fully and show a check; the group SHALL scroll horizontally when the levels do not fit and reveal the selected level.
