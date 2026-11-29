@@ -22,8 +22,8 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 1. Pure header helpers, colour mapping and l10n
 
-- [ ] 1.1 Move `ChatConnectionStatus` from `lib/core/widgets/chat_context_header.dart` to `lib/core/models/chat_connection_status.dart` and update its imports in `chat_screen.dart` and tests. Verify with `flutter analyze` (no new issues).
-- [ ] 1.2 Create `lib/core/utils/chat_header.dart` with `HeaderConnection`, `headerConnectionOf`, `ThreadCounts`/`threadCountsOf`, `composeTitleLine`, `fitTitleLine` (`minProjectWidth` 56), `threadSummarySegments`, `fitThreadLine` (caret first, then wrap, no edge separators) and `titleBlockSemanticsLabel` (strings injected), per design D1. Verify with the new `test/chat_header_test.dart`, which must cover all of the following, then run `flutter test test/chat_header_test.dart`:
+- [x] 1.1 Move `ChatConnectionStatus` from `lib/core/widgets/chat_context_header.dart` to `lib/core/models/chat_connection_status.dart` and update its imports in `chat_screen.dart` and tests. Verify with `flutter analyze` (no new issues).
+- [x] 1.2 Create `lib/core/utils/chat_header.dart` with `HeaderConnection`, `headerConnectionOf`, `ThreadCounts`/`threadCountsOf`, `composeTitleLine`, `fitTitleLine` (`minProjectWidth` 56), `threadSummarySegments`, `fitThreadLine` (caret first, then wrap, no edge separators) and `titleBlockSemanticsLabel` (strings injected), per design D1. Verify with the new `test/chat_header_test.dart`, which must cover all of the following, then run `flutter test test/chat_header_test.dart`:
   - the `connecting`→normal mapping;
   - stopped and queued threads counting toward total only;
   - an unassigned chat having no separator;
@@ -33,12 +33,12 @@ Tests that render a busy or reconnecting mark use `settle()` from
   - wrap rows with no leading or trailing separator;
   - counts that are never dropped;
   - singular and plural labels, using `AppLocalizationsEn()`.
-- [ ] 1.3 Add `connectionMarkColors(HeaderConnection, ColorScheme, HermesTokens)` to `lib/core/utils/chat_header.dart` (design D5): `disconnected` → (`tokens.danger`, `scheme.onError`), `reconnecting` → (`tokens.warning`, `scheme.surface`), `normal` → null. Add no `HermesTokens` fields and no dependency. Verify with unit tests in `test/chat_header_test.dart`, for `hermesColorScheme(Brightness.light)` and `(Brightness.dark)` with `HermesTokens.fromScheme`:
+- [x] 1.3 Add `connectionMarkColors(HeaderConnection, ColorScheme, HermesTokens)` to `lib/core/utils/chat_header.dart` (design D5): `disconnected` → (`tokens.danger`, `scheme.onError`), `reconnecting` → (`tokens.warning`, `scheme.surface`), `normal` → null. Add no `HermesTokens` fields and no dependency. Verify with unit tests in `test/chat_header_test.dart`, for `hermesColorScheme(Brightness.light)` and `(Brightness.dark)` with `HermesTokens.fromScheme`:
   - each returned colour is identical to the named existing theme role;
   - `normal` returns null;
   - fill vs glyph contrast is at least 4.5:1 for both pairs in both brightnesses (if the warning/surface pair misses 4.5:1 on a seed, stop and report it rather than adding a token).
   Also verify `git diff --stat lib/core/theme pubspec.yaml pubspec.lock` shows no changes, and that the no-hardcoded-colors check stays green (`flutter test test/hardcoded_colors_lint_test.dart`).
-- [ ] 1.4 Add the l10n keys to `lib/l10n/app_en.arb` and run `flutter gen-l10n`. Verify `flutter analyze` is clean and the keys appear in `app_localizations_en.dart`. The keys:
+- [x] 1.4 Add the l10n keys to `lib/l10n/app_en.arb` and run `flutter gen-l10n`. Verify `flutter analyze` is clean and the keys appear in `app_localizations_en.dart`. The keys:
   - `chat_header_threads_count` (plural: "1 thread" / "{count} threads");
   - `chat_header_need_you` ("{count} need you");
   - `chat_header_failed` ("{count} failed");

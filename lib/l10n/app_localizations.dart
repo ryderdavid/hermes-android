@@ -2924,6 +2924,66 @@ abstract class AppLocalizations {
   /// **'Starting Hermes…'**
   String get starting_hermes;
 
+  /// No description provided for @chat_header_threads_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread} other{{count} threads}}'**
+  String chat_header_threads_count(int count);
+
+  /// No description provided for @chat_header_need_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need you'**
+  String chat_header_need_you(int count);
+
+  /// No description provided for @chat_header_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String chat_header_failed(int count);
+
+  /// No description provided for @chat_connection_reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get chat_connection_reconnecting;
+
+  /// No description provided for @chat_connection_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get chat_connection_disconnected;
+
+  /// No description provided for @chat_title_project.
+  ///
+  /// In en, this message translates to:
+  /// **'Project {name}'**
+  String chat_title_project(String name);
+
+  /// No description provided for @chat_title_show_threads.
+  ///
+  /// In en, this message translates to:
+  /// **'Show threads'**
+  String get chat_title_show_threads;
+
+  /// No description provided for @thread_picker_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get thread_picker_manage;
+
+  /// No description provided for @thread_picker_slots.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} slots'**
+  String thread_picker_slots(int used, int limit);
+
+  /// No description provided for @media_card_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get media_card_share;
+
   /// No description provided for @media_card_download.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
 import 'package:hermes_android/core/expressive/shapes.dart';
+import 'package:hermes_android/core/models/chat_connection_status.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/thread_screen.dart';

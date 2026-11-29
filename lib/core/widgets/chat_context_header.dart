@@ -1,18 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../models/chat_connection_status.dart';
 import '../theme/hermes_theme.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
-/// Transport state shown in the sticky chat context header.
-enum ChatConnectionStatus {
-  connecting('connecting'),
-  connected('connected'),
-  reconnecting('reconnecting'),
-  offline('offline');
-
-  final String label;
-  const ChatConnectionStatus(this.label);
-}
 
 /// Sticky context row under the chat title.
 ///
@@ -72,7 +63,7 @@ class ChatContextHeader extends StatelessWidget {
               Semantics(
                 label: context.l10n.connection_status_label(
                   connectionLabel,
-                  connectionStatus.label,
+                  connectionStatus.name,
                 ),
                 container: true,
                 child: ExcludeSemantics(

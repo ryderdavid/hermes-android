@@ -1657,6 +1657,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get starting_hermes => 'Starting Hermes…';
 
   @override
+  String chat_header_threads_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads',
+      one: '$count thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_header_need_you(int count) {
+    return '$count need you';
+  }
+
+  @override
+  String chat_header_failed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String get chat_connection_reconnecting => 'Reconnecting';
+
+  @override
+  String get chat_connection_disconnected => 'Disconnected';
+
+  @override
+  String chat_title_project(String name) {
+    return 'Project $name';
+  }
+
+  @override
+  String get chat_title_show_threads => 'Show threads';
+
+  @override
+  String get thread_picker_manage => 'Manage';
+
+  @override
+  String thread_picker_slots(int used, int limit) {
+    return '$used of $limit slots';
+  }
+
+  @override
+  String get media_card_share => 'Share';
+
+  @override
   String get media_card_download => 'Download file';
 
   @override

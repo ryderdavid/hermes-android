@@ -466,6 +466,54 @@
   "start_something_new": "Start something new",
   "start_voice_input": "Start voice input",
   "starting_hermes": "Starting Hermes…",
+  "chat_header_threads_count": "{count, plural, one{{count} thread} other{{count} threads}}",
+  "@chat_header_threads_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_header_need_you": "{count} need you",
+  "@chat_header_need_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_header_failed": "{count} failed",
+  "@chat_header_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_connection_reconnecting": "Reconnecting",
+  "chat_connection_disconnected": "Disconnected",
+  "chat_title_project": "Project {name}",
+  "@chat_title_project": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_title_show_threads": "Show threads",
+  "thread_picker_manage": "Manage",
+  "thread_picker_slots": "{used} of {limit} slots",
+  "@thread_picker_slots": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "media_card_share": "Share",
   "media_card_download": "Download file",
   "media_card_tap_to_download": "Tap to download",
   "media_card_preview": "Live preview",

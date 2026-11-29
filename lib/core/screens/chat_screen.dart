@@ -42,6 +42,7 @@ import '../services/ws_client.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
 import '../models/attachment_draft.dart';
+import '../models/chat_connection_status.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
 import '../models/gateway_clarify.dart';
