@@ -18,6 +18,14 @@ import '../utils/html_artifact_preview.dart';
 /// do not resolve under an opaque base URL (same limitation as the desktop
 /// srcdoc preview).
 ///
+/// Appearance: a document that opts in with
+/// `<meta name="hermes-color-scheme" content="adaptive">` in its `<head>`
+/// gets the active theme's `light`/`dark` on its root
+/// `data-hermes-color-scheme` attribute — in the markup at load when a safe
+/// root position exists (otherwise when the page finishes loading), again
+/// when the page finishes loading, and in place (no reload) when the app
+/// theme changes. This is one-way host-to-page state; no bridge is added.
+///
 /// [controllerFactory] / [webViewBuilder] are injectable so widget tests can
 /// pump the surrounding card without a platform WebView.
 class HtmlArtifactPreview extends StatefulWidget {
@@ -50,13 +58,57 @@ class HtmlArtifactPreview extends StatefulWidget {
 
 class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   late final WebViewController _controller;
+  late final String _html;
+
+  /// Where the host scheme is stamped; null unless the document opted in
+  /// with `<meta name="hermes-color-scheme" content="adaptive">` in its
+  /// head. Pages without it never receive appearance state.
+  late final ArtifactColorSchemeTarget? _target;
+
+  bool get _adaptive => _target != null;
+
+  /// The app appearance the document should show; null until the first
+  /// [didChangeDependencies] reads the theme.
+  ArtifactColorScheme? _colorScheme;
   bool _loadFailed = false;
 
   @override
   void initState() {
     super.initState();
     _controller = (widget.controllerFactory ?? WebViewController.new)();
-    unawaited(_configureAndLoad());
+    _html = decodeArtifactHtml(widget.bytes);
+    _target = findArtifactColorSchemeTarget(_html);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The active theme, not the OS: the app's Appearance setting can force
+    // light or dark, while the WebView's prefers-color-scheme follows the OS.
+    final scheme = ArtifactColorScheme.fromBrightness(
+      Theme.of(context).brightness,
+    );
+    final previous = _colorScheme;
+    _colorScheme = scheme;
+    if (previous == null) {
+      unawaited(_configureAndLoad());
+    } else if (previous != scheme) {
+      // Update in place: no reload, so in-page state survives.
+      _syncColorScheme();
+    }
+  }
+
+  /// Re-applies the current scheme to the live document. Runs on every
+  /// change and again when a page finishes loading, so a change that lands
+  /// while the document is still loading is not lost.
+  void _syncColorScheme() {
+    final scheme = _colorScheme;
+    if (!_adaptive || scheme == null || _loadFailed) return;
+    unawaited(
+      _controller
+          .runJavaScript(artifactColorSchemeScript(scheme))
+          .catchError((Object _) {}),
+    );
   }
 
   Future<void> _configureAndLoad() async {
@@ -66,6 +118,9 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
       await _controller.setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) => NavigationDecision.prevent,
+          onPageFinished: (_) {
+            if (mounted) _syncColorScheme();
+          },
         ),
       );
       await _controller.setBackgroundColor(widget.backgroundColor);
@@ -80,9 +135,14 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
       if (widget.enableZoom) {
         await _controller.enableZoom(true);
       }
-      await _controller.loadHtmlString(
-        injectArtifactCsp(decodeArtifactHtml(widget.bytes)),
-      );
+      // An adaptive document gets the scheme in its markup so the first
+      // paint already matches the app.
+      final scheme = _colorScheme;
+      final target = _target;
+      final html = target != null && scheme != null
+          ? applyArtifactColorScheme(_html, target, scheme)
+          : _html;
+      await _controller.loadHtmlString(injectArtifactCsp(html));
     } catch (e) {
       if (mounted) setState(() => _loadFailed = true);
     }

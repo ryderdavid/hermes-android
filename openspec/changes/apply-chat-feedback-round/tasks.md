@@ -32,7 +32,7 @@
 
 ## 7. HTML preview sizing, fullscreen and appearance
 
-- [ ] 7.1 Bring in the verified adaptive preview checkpoint and test opt-ins and sandbox behavior in both viewers. Verify with `test/html_artifact_preview_test.dart` and `test/html_artifact_preview_appearance_test.dart`.
+- [x] 7.1 Bring in the verified adaptive preview checkpoint and test opt-ins and sandbox behavior in both viewers. Verify with `test/html_artifact_preview_test.dart` and `test/html_artifact_preview_appearance_test.dart`.
 - [ ] 7.2 Apply the bounded height and create a separate tonal toolbar in fullscreen HTML. Verify against the mock in narrow/short/landscape layouts, inset and text-scale tests, no-overlap rects and file actions in media-card tests; update the necessary media goldens. Leave raster viewer unchanged.
 
 ## 8. Integrated verification
