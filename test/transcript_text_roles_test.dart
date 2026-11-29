@@ -119,7 +119,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('an activity row label is bodyMedium in a 48dp row', (
+  testWidgets('a tool activity row label is bodyMedium in a 40dp row', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -151,6 +151,6 @@ void main() {
     final style = theme.textTheme.bodyMedium!.merge(label.style);
     expect(style.fontSize, 14);
     expect(style.height, closeTo(20 / 14, 0.01));
-    expect(tester.getSize(find.byType(ActivityRow)).height, 48);
+    expect(tester.getSize(find.byType(ActivityRow)).height, 40);
   });
 }

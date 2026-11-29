@@ -101,9 +101,14 @@ enum ActivityRowState { running, completed, failed }
 /// One line of agent activity in the chat: a tool call, a block of reasoning,
 /// or a run of calls to the same tool.
 ///
-/// The row is a fixed 48dp at the default text size and never expands in
-/// place, so adding or updating one does not move the rows above it. Tapping
-/// it calls [onTap], which the chat uses to open the detail sheet.
+/// The row has a fixed height at the default text size and never expands in
+/// place, so adding or updating one does not move the rows above it: 40dp
+/// ([toolMinHeight]) for tool calls and groups of calls, which sit edge to
+/// edge in a turn, and 48dp ([minHeight]) for reasoning, notices and other
+/// rows. Each row stays its own full-width tap target, so compact rows
+/// abut without overlapping hit regions; a compact row is a deliberate
+/// 40dp target, not a 48dp one. Rows grow with larger text. Tapping it
+/// calls [onTap], which the chat uses to open the detail sheet.
 class ActivityRow extends StatelessWidget {
   /// A row built from explicit parts. Prefer the named constructors.
   const ActivityRow({
@@ -170,7 +175,14 @@ class ActivityRow extends StatelessWidget {
       kindLabel = null,
       state = ActivityRowState.completed;
 
+  /// The minimum height of reasoning, notice and other non-tool rows.
   static const double minHeight = 48;
+
+  /// The minimum height of a tool-call or tool-group row.
+  static const double toolMinHeight = 40;
+
+  /// Whether this is a tool-call or tool-group row, which is compact.
+  bool get isToolRow => activity != null;
 
   final IconData? icon;
   final String? label;
@@ -255,7 +267,9 @@ class ActivityRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: minHeight),
+          constraints: BoxConstraints(
+            minHeight: isToolRow ? toolMinHeight : minHeight,
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 0, 24, 0),
             child: Row(

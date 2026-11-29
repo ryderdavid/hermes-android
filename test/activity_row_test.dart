@@ -162,27 +162,116 @@ void main() {
     expect(label.overflow, TextOverflow.ellipsis);
     expect(
       tester.getSize(find.byType(ActivityRow)).height,
-      ActivityRow.minHeight,
+      ActivityRow.toolMinHeight,
     );
   });
 
-  testWidgets('every state is the same 48dp row, so a state change moves '
-      'nothing', (tester) async {
+  testWidgets('every tool state is the same 40dp row, so a state change '
+      'moves nothing; reasoning and notices keep 48dp', (tester) async {
     await _pump(tester, [
       for (final phase in GatewayToolActivityPhase.values)
         ActivityRow.tool(activity: _tool('terminal', phase)),
-      const ActivityRow.reasoning(headline: 'Checking the service binding'),
       ActivityRow.group(
         first: _tool('terminal', GatewayToolActivityPhase.completed),
         count: 3,
       ),
+      const ActivityRow.reasoning(headline: 'Checking the service binding'),
+      const ActivityRow(
+        icon: Icons.fact_check_rounded,
+        label: 'Hermes review — saved a note',
+        kindLabel: 'Notice',
+      ),
     ]);
-    for (final element in find.byType(ActivityRow).evaluate()) {
-      expect(element.size!.height, 48);
+    final rows = find.byType(ActivityRow).evaluate().toList();
+    final toolRows = GatewayToolActivityPhase.values.length + 1;
+    for (final (index, element) in rows.indexed) {
+      expect(element.size!.height, index < toolRows ? 40 : 48);
       expect(element.size!.width, 800);
     }
     // No card around a row.
     expect(find.byType(Card), findsNothing);
+  });
+
+  testWidgets('consecutive compact rows are separate full-width targets '
+      'that open their own details', (tester) async {
+    final opened = <String>[];
+    await _pump(tester, [
+      for (final name in ['read_file', 'terminal', 'patch'])
+        ActivityRow.tool(
+          activity: _tool(name, GatewayToolActivityPhase.completed),
+          onTap: () => opened.add(name),
+        ),
+      ActivityRow.group(
+        first: _tool('search_files', GatewayToolActivityPhase.completed),
+        count: 2,
+        onTap: () => opened.add('group'),
+      ),
+    ]);
+    final rects = [
+      for (final element in find.byType(InkWell).evaluate())
+        tester.getRect(find.byWidget(element.widget)),
+    ];
+    expect(rects, hasLength(4));
+    for (var i = 0; i < rects.length; i++) {
+      expect(rects[i].height, 40);
+      expect(rects[i].width, 800);
+      if (i > 0) {
+        // They abut exactly: no gap, no overlap.
+        expect(rects[i].top, rects[i - 1].bottom);
+        expect(rects[i].intersect(rects[i - 1]).height, lessThanOrEqualTo(0));
+      }
+    }
+    // A tap just inside each edge lands on that row only.
+    for (final (index, rect) in rects.indexed) {
+      await tester.tapAt(Offset(rect.center.dx, rect.top + 1));
+      await tester.tapAt(Offset(rect.center.dx, rect.bottom - 1));
+      expect(opened.length, (index + 1) * 2);
+    }
+    expect(opened, [
+      'read_file',
+      'read_file',
+      'terminal',
+      'terminal',
+      'patch',
+      'patch',
+      'group',
+      'group',
+    ]);
+  });
+
+  testWidgets('compact rows grow with large text instead of clipping', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testAppWithL10n(
+        Scaffold(
+          body: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(3)),
+              child: ListView(
+                children: [
+                  ActivityRow.tool(
+                    activity: _tool(
+                      'read_file',
+                      GatewayToolActivityPhase.completed,
+                      summary: 'lib/main.dart',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final row = tester.getSize(find.byType(ActivityRow)).height;
+    final text = tester.getSize(find.byType(Text)).height;
+    expect(row, greaterThan(40));
+    expect(row, greaterThanOrEqualTo(text));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('reasoning shows its headline, or Thinking without one', (

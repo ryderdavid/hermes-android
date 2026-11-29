@@ -12,7 +12,7 @@
 
 ## 3. Tool density and user photo previews
 
-- [ ] 3.1 Apply the 40dp tool-only density in the individual and grouped variants. Verify with activity-row widget tests for actual non-overlapping hit bounds, text scale, semantics and opening details; update affected goldens.
+- [x] 3.1 Apply the 40dp tool-only density in the individual and grouped variants. Verify with activity-row widget tests for actual non-overlapping hit bounds, text scale, semantics and opening details; update affected goldens.
 - [ ] 3.2 Add scoped squircle cropping and uncropped image viewing to user-authored chat attachments. Verify with portrait/landscape/square, live/reopened, mixed-caption selection, tap/long-press and unchanged assistant-media tests; update representative goldens.
 
 ## 4. Session title wire and header
