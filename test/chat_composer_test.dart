@@ -155,6 +155,74 @@ void main() {
     expect(host.modelTaps, 1);
   });
 
+  group('the pill is the only model entry point', () {
+    InlineSpan pillSpan(WidgetTester tester) => tester
+        .widgetList<RichText>(
+          find.descendant(
+            of: find.byKey(ChatComposer.modelPillKey),
+            matching: find.byType(RichText),
+          ),
+        )
+        .map((text) => text.text)
+        .firstWhere((span) => span.toPlainText().startsWith('claude-opus-5-5'));
+
+    testWidgets('model · effort, with the effort muted', (tester) async {
+      final host = ComposerHost()
+        ..modelLabel = 'claude-opus-5-5'
+        ..effortLabel = 'High';
+      await _pump(tester, host);
+
+      final span = pillSpan(tester);
+      expect(span.toPlainText(), 'claude-opus-5-5 · High');
+      final scheme = Theme.of(
+        tester.element(find.byKey(ChatComposer.modelPillKey)),
+      ).colorScheme;
+      TextSpan? effort;
+      span.visitChildren((child) {
+        if (child is TextSpan && child.text == ' · High') effort = child;
+        return effort == null;
+      });
+      expect(effort?.style?.color, scheme.onSurfaceVariant);
+    });
+
+    testWidgets('a null effort shows the model only', (tester) async {
+      final host = ComposerHost()..modelLabel = 'claude-opus-5-5';
+      await _pump(tester, host);
+
+      expect(pillSpan(tester).toPlainText(), 'claude-opus-5-5');
+    });
+
+    testWidgets('a tap opens the sheet; streaming disables it', (tester) async {
+      final host = ComposerHost()
+        ..modelLabel = 'claude-opus-5-5'
+        ..effortLabel = 'High';
+      final state = await _pump(tester, host);
+      final pill = find.byKey(ChatComposer.modelPillKey);
+
+      await tester.tap(pill);
+      expect(host.modelTaps, 1);
+
+      state.update(() => host.streaming = true);
+      await tester.pump();
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Model and effort')),
+        isSemantics(isButton: true, isEnabled: false),
+      );
+      semantics.dispose();
+      await tester.tap(pill, warnIfMissed: false);
+      expect(host.modelTaps, 1);
+      expect(
+        tester
+            .widget<InkWell>(
+              find.descendant(of: pill, matching: find.byType(InkWell)),
+            )
+            .onTap,
+        isNull,
+      );
+    });
+  });
+
   testWidgets(
     'the field grows with a long draft and the controls stay below it',
     (tester) async {

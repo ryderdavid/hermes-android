@@ -129,7 +129,7 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 5. Composer pill as the only model entry point
 
-- [ ] 5.1 Confirm the composer pill renders `<model> · <effort>`, with the effort in `onSurfaceVariant`, opens `ChatModelSheet`, and is disabled under `modelBlocked`. No code change is expected beyond 3.3. Add a widget test in `test/chat_composer_test.dart`, asserting:
+- [x] 5.1 Confirm the composer pill renders `<model> · <effort>`, with the effort in `onSurfaceVariant`, opens `ChatModelSheet`, and is disabled under `modelBlocked`. No code change is expected beyond 3.3. Add a widget test in `test/chat_composer_test.dart`, asserting:
   - with effort `high` the pill text is "claude-opus-5-5 · High" and the effort `TextSpan` colour equals `colorScheme.onSurfaceVariant`;
   - with a null effort it shows the model only;
   - a tap opens the sheet;
