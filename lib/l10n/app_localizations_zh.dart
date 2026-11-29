@@ -3657,6 +3657,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get process_complete_report_empty => '未保存报告文本';
+
+  @override
+  String get user_image_open => '打开图片';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7138,4 +7141,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get process_complete_report_empty => '未保存报告文本';
+
+  @override
+  String get user_image_open => '打开图片';
 }

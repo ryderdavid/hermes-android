@@ -6273,6 +6273,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No report text was stored'**
   String get process_complete_report_empty;
+
+  /// Accessible label of a photo thumbnail the user attached; tapping opens the uncropped image.
+  ///
+  /// In en, this message translates to:
+  /// **'Open image'**
+  String get user_image_open;
 }
 
 class _AppLocalizationsDelegate

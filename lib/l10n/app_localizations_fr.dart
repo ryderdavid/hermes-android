@@ -3812,4 +3812,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get process_complete_report_empty =>
       'Aucun texte de rapport n\'a été enregistré';
+
+  @override
+  String get user_image_open => 'Ouvrir l\'image';
 }

@@ -3690,4 +3690,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get process_complete_report_empty => 'レポートのテキストは保存されていません';
+
+  @override
+  String get user_image_open => '画像を開く';
 }

@@ -3820,4 +3820,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get process_complete_report_empty =>
       'Es wurde kein Berichtstext gespeichert';
+
+  @override
+  String get user_image_open => 'Bild öffnen';
 }

@@ -3803,6 +3803,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get process_complete_report_empty =>
       'Nenhum texto de relatório foi armazenado';
+
+  @override
+  String get user_image_open => 'Abrir imagem';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7431,4 +7434,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get process_complete_report_empty =>
       'Nenhum texto de relatório foi armazenado';
+
+  @override
+  String get user_image_open => 'Abrir imagem';
 }

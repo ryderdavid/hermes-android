@@ -974,5 +974,6 @@
   "process_complete_kind": "Processus en arrière-plan",
   "process_complete_fallback": "Processus en arrière-plan terminé",
   "process_complete_report": "Rapport envoyé à Hermes",
-  "process_complete_report_empty": "Aucun texte de rapport n'a été enregistré"
+  "process_complete_report_empty": "Aucun texte de rapport n'a été enregistré",
+  "user_image_open": "Ouvrir l'image"
 }

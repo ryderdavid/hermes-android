@@ -974,5 +974,6 @@
   "process_complete_kind": "Hintergrundprozess",
   "process_complete_fallback": "Hintergrundprozess beendet",
   "process_complete_report": "An Hermes gesendeter Bericht",
-  "process_complete_report_empty": "Es wurde kein Berichtstext gespeichert"
+  "process_complete_report_empty": "Es wurde kein Berichtstext gespeichert",
+  "user_image_open": "Bild öffnen"
 }

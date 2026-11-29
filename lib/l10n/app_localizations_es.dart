@@ -3802,4 +3802,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get process_complete_report_empty =>
       'No se guardó ningún texto del informe';
+
+  @override
+  String get user_image_open => 'Abrir imagen';
 }

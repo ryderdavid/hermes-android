@@ -3691,4 +3691,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get process_complete_report_empty => '저장된 보고서 텍스트가 없습니다';
+
+  @override
+  String get user_image_open => '이미지 열기';
 }

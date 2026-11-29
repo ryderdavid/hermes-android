@@ -974,5 +974,6 @@
   "process_complete_kind": "后台进程",
   "process_complete_fallback": "后台进程已结束",
   "process_complete_report": "发送给 Hermes 的报告",
-  "process_complete_report_empty": "未保存报告文本"
+  "process_complete_report_empty": "未保存报告文本",
+  "user_image_open": "打开图片"
 }

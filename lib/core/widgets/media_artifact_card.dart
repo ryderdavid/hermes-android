@@ -13,6 +13,7 @@ import '../theme/hermes_theme.dart';
 import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import 'html_artifact_preview.dart';
+import 'user_image_thumbnail.dart';
 
 /// Download a gateway path and hand it to the system share sheet. Shared by
 /// [MediaArtifactCard] and inline `media-artifact://` markdown links.
@@ -64,6 +65,11 @@ class MediaArtifactCard extends StatefulWidget {
   @visibleForTesting
   final MediaShareHandler? shareHandler;
 
+  /// Draws a downloaded image as the squircle thumbnail of a photo the user
+  /// attached ([UserImageThumbnail]) instead of the full-width surface. Tap
+  /// still opens the uncropped viewer; long press keeps the file sheet.
+  final bool userThumbnail;
+
   const MediaArtifactCard({
     super.key,
     required this.ref,
@@ -71,6 +77,7 @@ class MediaArtifactCard extends StatefulWidget {
     this.allowPreview = false,
     this.previewBuilder,
     this.shareHandler,
+    this.userThumbnail = false,
   });
 
   @override
@@ -217,29 +224,12 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   Future<void> _showImagePreview() async {
     final bytes = await _ensureBytes();
     if (bytes == null || !mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog.fullscreen(
-        // A media viewer stays black in every theme, like Photos.
-        backgroundColor: Colors.black, // allow-hardcoded-color
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: InteractiveViewer(
-                maxScale: 8,
-                child: Center(child: Image.memory(bytes)),
-              ),
-            ),
-            _FullscreenTopBar(
-              filename: widget.ref.filename,
-              closeTooltip: dialogContext.l10n.media_card_close_preview,
-              onClose: () => Navigator.of(dialogContext).pop(),
-              onDownload: () => unawaited(_saveAndShare()),
-              onShare: () => unawaited(_saveAndShare()),
-            ),
-          ],
-        ),
-      ),
+    await showRasterImageViewer(
+      context,
+      bytes: bytes,
+      filename: widget.ref.filename,
+      onDownload: () => unawaited(_saveAndShare()),
+      onShare: () => unawaited(_saveAndShare()),
     );
   }
 
@@ -456,6 +446,26 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
         onExpand: () => unawaited(_showFullscreenPreview()),
       );
     }
+    if (bytes != null && _isImage && widget.userThumbnail) {
+      final l10n = context.l10n;
+      return Semantics(
+        key: Key('media-card-${widget.ref.path}'),
+        container: true,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.media_card_download): () =>
+              unawaited(_saveAndShare()),
+          CustomSemanticsAction(label: l10n.media_card_share): () =>
+              unawaited(_saveAndShare()),
+        },
+        child: UserImageThumbnail(
+          key: Key('media-card-image-${widget.ref.path}'),
+          image: ResizeImage(MemoryImage(bytes), width: 1080),
+          semanticLabel: l10n.user_image_open,
+          onTap: () => unawaited(_showImagePreview()),
+          onLongPress: () => unawaited(_showActionsSheet()),
+        ),
+      );
+    }
     if (bytes != null && _isImage) {
       return _buildChromeless(
         context,
@@ -590,15 +600,15 @@ class _FullscreenTopBar extends StatelessWidget {
     required this.filename,
     required this.closeTooltip,
     required this.onClose,
-    required this.onDownload,
-    required this.onShare,
+    this.onDownload,
+    this.onShare,
   });
 
   final String filename;
   final String closeTooltip;
   final VoidCallback onClose;
-  final VoidCallback onDownload;
-  final VoidCallback onShare;
+  final VoidCallback? onDownload;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -637,18 +647,20 @@ class _FullscreenTopBar extends StatelessWidget {
                     ).textTheme.titleMedium?.copyWith(color: ink),
                   ),
                 ),
-                IconButton(
-                  key: const Key('media-card-fullscreen-download'),
-                  tooltip: l10n.media_card_download,
-                  icon: const Icon(Icons.download_outlined, color: ink),
-                  onPressed: onDownload,
-                ),
-                IconButton(
-                  key: const Key('media-card-open-external'),
-                  tooltip: l10n.media_card_share,
-                  icon: const Icon(Icons.share_outlined, color: ink),
-                  onPressed: onShare,
-                ),
+                if (onDownload != null)
+                  IconButton(
+                    key: const Key('media-card-fullscreen-download'),
+                    tooltip: l10n.media_card_download,
+                    icon: const Icon(Icons.download_outlined, color: ink),
+                    onPressed: onDownload,
+                  ),
+                if (onShare != null)
+                  IconButton(
+                    key: const Key('media-card-open-external'),
+                    tooltip: l10n.media_card_share,
+                    icon: const Icon(Icons.share_outlined, color: ink),
+                    onPressed: onShare,
+                  ),
               ],
             ),
           ),
@@ -656,4 +668,45 @@ class _FullscreenTopBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The black fullscreen raster viewer: the whole, uncropped image with
+/// pinch zoom, under the shared top bar. [onDownload] and [onShare] add
+/// those actions when the image is a file the user can save.
+Future<void> showRasterImageViewer(
+  BuildContext context, {
+  required Uint8List bytes,
+  String filename = '',
+  VoidCallback? onDownload,
+  VoidCallback? onShare,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog.fullscreen(
+      // A media viewer stays black in every theme, like Photos.
+      backgroundColor: Colors.black, // allow-hardcoded-color
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(
+              maxScale: 8,
+              child: Center(
+                child: Image.memory(
+                  bytes,
+                  key: const Key('media-image-viewer-image'),
+                ),
+              ),
+            ),
+          ),
+          _FullscreenTopBar(
+            filename: filename,
+            closeTooltip: dialogContext.l10n.media_card_close_preview,
+            onClose: () => Navigator.of(dialogContext).pop(),
+            onDownload: onDownload,
+            onShare: onShare,
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -974,5 +974,6 @@
   "process_complete_kind": "Proceso en segundo plano",
   "process_complete_fallback": "Proceso en segundo plano finalizado",
   "process_complete_report": "Informe enviado a Hermes",
-  "process_complete_report_empty": "No se guardó ningún texto del informe"
+  "process_complete_report_empty": "No se guardó ningún texto del informe",
+  "user_image_open": "Abrir imagen"
 }

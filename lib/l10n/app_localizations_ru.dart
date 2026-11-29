@@ -3827,4 +3827,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get process_complete_report_empty => 'Текст отчёта не сохранён';
+
+  @override
+  String get user_image_open => 'Открыть изображение';
 }

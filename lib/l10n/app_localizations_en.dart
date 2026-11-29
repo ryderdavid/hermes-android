@@ -3773,4 +3773,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get process_complete_report_empty => 'No report text was stored';
+
+  @override
+  String get user_image_open => 'Open image';
 }

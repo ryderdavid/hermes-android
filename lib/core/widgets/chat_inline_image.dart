@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
 
 import '../services/remote_files_client.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
 import 'media_artifact_card.dart';
+import 'user_image_thumbnail.dart';
 
 /// Pixels for one structured image part. Data URLs use [Image.memory].
 /// Gateway paths reuse [MediaArtifactCard]. Anything else is the short
@@ -12,6 +17,10 @@ import 'media_artifact_card.dart';
 /// [onLongPress] applies to the drawn raster (or its text fallback) only. A
 /// gateway path renders a [MediaArtifactCard], which keeps its own long-press
 /// Download/Share sheet.
+///
+/// With [userAuthored] (an image the user attached to their own message)
+/// the raster is a squircle thumbnail ([UserImageThumbnail]) whose tap opens
+/// the uncropped original. Assistant images keep the full-width rendering.
 class ChatInlineImageView extends StatefulWidget {
   const ChatInlineImageView({
     super.key,
@@ -19,12 +28,14 @@ class ChatInlineImageView extends StatefulWidget {
     this.filesClient,
     this.allowPreview = true,
     this.onLongPress,
+    this.userAuthored = false,
   });
 
   final ChatInlineImage image;
   final RemoteFilesDataSource Function()? filesClient;
   final bool allowPreview;
   final VoidCallback? onLongPress;
+  final bool userAuthored;
 
   @override
   State<ChatInlineImageView> createState() => _ChatInlineImageViewState();
@@ -66,10 +77,22 @@ class _ChatInlineImageViewState extends State<ChatInlineImageView> {
         ref: MediaTagRef(path: image.gatewayPath!),
         filesClient: widget.filesClient!,
         allowPreview: widget.allowPreview,
+        userThumbnail: widget.userAuthored,
       );
     }
     final memory = _memory;
     if (memory == null) return _pressable(const ChatInlineImageFallback());
+    if (widget.userAuthored) {
+      return UserImageThumbnail(
+        image: ResizeImage(memory, width: 1080),
+        imageKey: const Key('chat-inline-image'),
+        pressKey: const Key('chat-inline-image-press'),
+        semanticLabel: context.l10n.user_image_open,
+        onTap: () =>
+            unawaited(showRasterImageViewer(context, bytes: memory.bytes)),
+        onLongPress: widget.onLongPress,
+      );
+    }
     return _pressable(
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

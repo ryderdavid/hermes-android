@@ -1341,5 +1341,9 @@
   "process_complete_kind": "Background process",
   "process_complete_fallback": "Background process finished",
   "process_complete_report": "Report sent to Hermes",
-  "process_complete_report_empty": "No report text was stored"
+  "process_complete_report_empty": "No report text was stored",
+  "user_image_open": "Open image",
+  "@user_image_open": {
+    "description": "Accessible label of a photo thumbnail the user attached; tapping opens the uncropped image."
+  }
 }

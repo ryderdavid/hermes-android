@@ -974,5 +974,6 @@
   "process_complete_kind": "バックグラウンドプロセス",
   "process_complete_fallback": "バックグラウンドプロセスが終了しました",
   "process_complete_report": "Hermes に送信されたレポート",
-  "process_complete_report_empty": "レポートのテキストは保存されていません"
+  "process_complete_report_empty": "レポートのテキストは保存されていません",
+  "user_image_open": "画像を開く"
 }
