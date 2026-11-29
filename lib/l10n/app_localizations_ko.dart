@@ -3657,4 +3657,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => '채팅 필터';
+
+  @override
+  String get project_show_all => '모두 보기';
+
+  @override
+  String get project_close_search => '검색 닫기';
+
+  @override
+  String get project_no_filtered_chats => '이 필터에 해당하는 채팅이 없습니다';
+
+  @override
+  String get project_no_filtered_chats_message => '다른 필터를 선택하세요.';
+
+  @override
+  String get project_no_reported_subfolders => '보고된 하위 폴더가 없습니다';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      '파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다.';
 }

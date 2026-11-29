@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "这里没有文件夹",
   "folder_picker_empty_message": "此文件夹没有子文件夹,仍可直接使用。",
   "folder_picker_error_title": "无法加载文件夹",
-  "project_created_folder_not_attached": "项目已创建,但无法关联文件夹:{error}"
+  "project_created_folder_not_attached": "项目已创建,但无法关联文件夹:{error}",
+  "project_filter_chats": "筛选聊天",
+  "project_show_all": "全部显示",
+  "project_close_search": "关闭搜索",
+  "project_no_filtered_chats": "此筛选条件下没有聊天",
+  "project_no_filtered_chats_message": "选择其他筛选条件。",
+  "project_no_reported_subfolders": "没有已报告的子文件夹",
+  "project_no_reported_subfolders_message": "“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。"
 }

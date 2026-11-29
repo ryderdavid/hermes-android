@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
     show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/hermes_components.dart';
@@ -65,7 +66,7 @@ import '../widgets/chat_title_block.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_model_sheet.dart';
-import '../widgets/measure_size.dart';
+import '../widgets/floating_composer.dart';
 import '../utils/model_picker_filter.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/canvas/canvas_binding.dart';
@@ -84,6 +85,7 @@ import '../widgets/gateway_insight_card.dart';
 import '../widgets/gateway_sensitive_prompt_dialog.dart';
 import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
+import '../widgets/message_selection_area.dart';
 import '../widgets/turn_fold.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -5766,25 +5768,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             onPressed: _goToEnd,
                           ),
                         ),
-                      Positioned(
+                      FloatingComposerLayer(
                         key: const ValueKey<String>('chat-composer-layer'),
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: MeasureSize(
-                          onChange: _onComposerOverlaySize,
-                          child: Column(
-                            key: const Key('chat-composer-overlay'),
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // canvas: what is selected in the open canvas.
-                              CanvasSelectionChip(binding: _surfaces.canvas),
-                              _buildInputBar(
-                                availableHeight: viewport.maxHeight,
-                              ),
-                            ],
-                          ),
+                        onSizeChanged: _onComposerOverlaySize,
+                        child: Column(
+                          key: const Key('chat-composer-overlay'),
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // canvas: what is selected in the open canvas.
+                            CanvasSelectionChip(binding: _surfaces.canvas),
+                            _buildInputBar(availableHeight: viewport.maxHeight),
+                          ],
                         ),
                       ),
                     ],
@@ -6132,43 +6127,6 @@ class MessageBubble extends StatelessWidget {
       );
   }
 
-  /// Opens the message in a selection-enabled dialog so a single sentence can
-  /// be copied without taking the whole message. The rendering matches the
-  /// bubble; the text is selectable with the platform handles, which keeps the
-  /// long-press actions on the bubble itself untouched.
-  Future<void> _showSelectTextDialog(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        // The dialog renders on the dialog surface, not on a bubble: use the
-        // prose colours with the dialog's own onSurface. The user-bubble
-        // foreground is hardcoded for the gold bubble and would be unreadable
-        // on the dark dialog surface in dark mode.
-        final dialogTheme = Theme.of(dialogContext);
-        return AlertDialog(
-          title: Text(context.l10n.select_text),
-          content: SingleChildScrollView(
-            child: MarkdownBody(
-              data: content,
-              selectable: true,
-              styleSheet: _messageStyleSheet(
-                dialogTheme,
-                isUser: false,
-                assistantTextColor: dialogTheme.colorScheme.onSurface,
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(context.l10n.close),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   MarkdownStyleSheet _messageStyleSheet(
     ThemeData theme, {
     required bool isUser,
@@ -6252,7 +6210,12 @@ class MessageBubble extends StatelessWidget {
   /// markdown links so they never fragment a list item or table row.
   /// Structured `image_url` parts are drawn as pixels instead of the `[Image]`
   /// text extraction; user prose still does not parse `MEDIA:` tags.
+  ///
+  /// Each prose run is directly selectable in place (a long press selects
+  /// the word under the finger); code blocks and media cards stay outside
+  /// the selection region and keep their own gestures.
   List<Widget> _renderContent(
+    BuildContext context,
     ThemeData theme,
     bool isUser,
     Color assistantTextColor,
@@ -6265,27 +6228,34 @@ class MessageBubble extends StatelessWidget {
     // MEDIA: parsing stays assistant-only even when a user bubble has a
     // files client for a structured gateway image path.
     final filesClient = !isUser ? mediaFilesClient : null;
-    Widget prose(String text) => MarkdownBody(
-      data: text,
-      selectable: false,
-      styleSheet: styleSheet,
-      onTapLink: filesClient == null
-          ? null
-          : (linkText, href, title) {
-              final path = href == null
+    final messageActionsLabel = context.l10n.message_actions;
+    Widget prose(String text) => text.trim().isEmpty
+        ? const SizedBox.shrink()
+        : MessageSelectionArea(
+            onMessageActions: () => unawaited(_showActions(context)),
+            messageActionsLabel: messageActionsLabel,
+            child: MarkdownBody(
+              data: text,
+              selectable: false,
+              styleSheet: styleSheet,
+              onTapLink: filesClient == null
                   ? null
-                  : mediaPathFromArtifactHref(href);
-              if (path == null) return;
-              unawaited(
-                downloadAndShareMediaFile(
-                  filesClient: filesClient,
-                  ref: MediaTagRef(path: path),
-                ).catchError((Object e) {
-                  debugPrint('media link download failed: $e');
-                }),
-              );
-            },
-    );
+                  : (linkText, href, title) {
+                      final path = href == null
+                          ? null
+                          : mediaPathFromArtifactHref(href);
+                      if (path == null) return;
+                      unawaited(
+                        downloadAndShareMediaFile(
+                          filesClient: filesClient,
+                          ref: MediaTagRef(path: path),
+                        ).catchError((Object e) {
+                          debugPrint('media link download failed: $e');
+                        }),
+                      );
+                    },
+            ),
+          );
 
     final parseMedia = filesClient != null;
     final mediaOccurrences = <String, int>{};
@@ -6355,6 +6325,9 @@ class MessageBubble extends StatelessWidget {
               image: piece.image,
               filesClient: mediaFilesClient,
               allowPreview: mediaReferencesFinal,
+              // Caption prose owns the bubble's long press for selection, so
+              // the drawn image carries the message actions itself.
+              onLongPress: () => unawaited(_showActions(context)),
             ),
       ];
     }
@@ -6390,16 +6363,6 @@ class MessageBubble extends StatelessWidget {
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_copyMessage(context));
-                },
-              ),
-              _actionTile(
-                sheetContext,
-                label: context.l10n.select_text,
-                tooltip: context.l10n.select_text,
-                icon: Icons.select_all,
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  unawaited(_showSelectTextDialog(context));
                 },
               ),
               if (onReadAloud != null)
@@ -6493,9 +6456,16 @@ class MessageBubble extends StatelessWidget {
       }
     }
 
+    final body = _renderContent(context, theme, isUser, assistantTextColor);
+    final hasProse = body.any((widget) => widget is MessageSelectionArea);
+
     final bubble = GestureDetector(
       key: const Key('message-bubble'),
-      onLongPress: () => _showActions(context),
+      // Prose owns the long press: it selects text in place, and its toolbar
+      // carries the message actions. Only a bubble with no prose (an image
+      // alone) opens the actions from a long press on the bubble, so two
+      // long-press recognizers never compete for the same text.
+      onLongPress: hasProse ? null : () => _showActions(context),
       behavior: HitTestBehavior.opaque,
       child: Container(
         margin: density.bubbleMargin,
@@ -6579,24 +6549,36 @@ class MessageBubble extends StatelessWidget {
             // Assistant `MEDIA:` refs become file cards. Structured image
             // parts render as pixels. User prose never parses MEDIA: — quoted
             // tags in a prompt must stay verbatim.
-            ..._renderContent(theme, isUser, assistantTextColor),
+            ...body,
             SizedBox(height: density.bodyBottomGap),
           ],
         ),
       ),
     );
 
+    // Screen readers reach every message action straight from the message
+    // (TalkBack's actions menu), without selecting text first.
+    final l10n = context.l10n;
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      // Compact drops the visible label, but the speaker is still information:
-      // keep it for screen readers instead of removing it from the tree.
-      child: density.showsSenderLabel
-          ? bubble
-          : Semantics(
-              container: true,
-              label: isUser ? 'You' : 'Hermes',
-              child: bubble,
-            ),
+      child: Semantics(
+        container: true,
+        // Compact drops the visible label, but the speaker is still
+        // information: keep it for screen readers instead of removing it.
+        label: density.showsSenderLabel ? null : (isUser ? 'You' : 'Hermes'),
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.copy_message): () =>
+              unawaited(_copyMessage(context)),
+          if (onReadAloud != null)
+            CustomSemanticsAction(label: l10n.read_aloud): () =>
+                unawaited(onReadAloud!()),
+          CustomSemanticsAction(label: l10n.edit_and_resend): ?onEdit,
+          if (onRetry != null)
+            CustomSemanticsAction(label: l10n.regenerate_response): () =>
+                unawaited(onRetry!()),
+        },
+        child: bubble,
+      ),
     );
   }
 }

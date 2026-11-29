@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
@@ -160,6 +161,37 @@ void main() {
             .where((b) => b.isUser),
         isEmpty,
       );
+    });
+
+    testWidgets('a long press selects worker reply text in place', (
+      tester,
+    ) async {
+      String? clipboard;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard =
+              (call.arguments as Map<Object?, Object?>)['text'] as String?;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      await _pump(tester);
+
+      final reply = find.text('41 of 48 runtime packages are MIT/BSD/Apache.');
+      await tester.longPressAt(
+        tester.getRect(reply).topLeft + const Offset(6, 8),
+      );
+      await threadFrames(tester);
+
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Message actions'), findsOneWidget);
+      await tester.tap(find.text('Copy'));
+      await threadFrames(tester);
+      expect(clipboard, '41');
     });
 
     testWidgets('new activity appears as the thread works', (tester) async {

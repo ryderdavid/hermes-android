@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "Здесь нет папок",
   "folder_picker_empty_message": "В этой папке нет вложенных папок. Её всё равно можно использовать.",
   "folder_picker_error_title": "Не удалось загрузить папки",
-  "project_created_folder_not_attached": "Проект создан, но папку не удалось привязать: {error}"
+  "project_created_folder_not_attached": "Проект создан, но папку не удалось привязать: {error}",
+  "project_filter_chats": "Фильтр чатов",
+  "project_show_all": "Показать все",
+  "project_close_search": "Закрыть поиск",
+  "project_no_filtered_chats": "В этом фильтре нет чатов",
+  "project_no_filtered_chats_message": "Выберите другой фильтр.",
+  "project_no_reported_subfolders": "Нет сообщённых вложенных папок",
+  "project_no_reported_subfolders_message": "В «Файлах» показаны пути папок, сообщённые шлюзом, а не содержимое файловой системы хоста."
 }

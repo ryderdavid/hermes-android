@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "Aucun dossier ici",
   "folder_picker_empty_message": "Ce dossier n'a pas de sous-dossiers. Vous pouvez quand même l'utiliser.",
   "folder_picker_error_title": "Impossible de charger les dossiers",
-  "project_created_folder_not_attached": "Projet créé, mais le dossier n'a pas pu être associé : {error}"
+  "project_created_folder_not_attached": "Projet créé, mais le dossier n'a pas pu être associé : {error}",
+  "project_filter_chats": "Filtrer les discussions",
+  "project_show_all": "Tout afficher",
+  "project_close_search": "Fermer la recherche",
+  "project_no_filtered_chats": "Aucune discussion dans ce filtre",
+  "project_no_filtered_chats_message": "Choisissez un autre filtre.",
+  "project_no_reported_subfolders": "Aucun sous-dossier signalé",
+  "project_no_reported_subfolders_message": "Fichiers affiche les chemins de dossiers signalés par la passerelle, pas le contenu du système de fichiers de l'hôte."
 }

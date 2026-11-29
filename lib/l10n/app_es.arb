@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "No hay carpetas aquí",
   "folder_picker_empty_message": "Esta carpeta no tiene subcarpetas. Puedes usarla igualmente.",
   "folder_picker_error_title": "No se pudieron cargar las carpetas",
-  "project_created_folder_not_attached": "Proyecto creado, pero no se pudo vincular la carpeta: {error}"
+  "project_created_folder_not_attached": "Proyecto creado, pero no se pudo vincular la carpeta: {error}",
+  "project_filter_chats": "Filtrar chats",
+  "project_show_all": "Mostrar todos",
+  "project_close_search": "Cerrar búsqueda",
+  "project_no_filtered_chats": "No hay chats en este filtro",
+  "project_no_filtered_chats_message": "Elige otro filtro.",
+  "project_no_reported_subfolders": "No hay subcarpetas informadas",
+  "project_no_reported_subfolders_message": "Archivos muestra las rutas de carpetas que informa el gateway, no el contenido del sistema de archivos del host."
 }

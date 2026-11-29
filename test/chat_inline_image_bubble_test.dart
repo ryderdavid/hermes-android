@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +70,112 @@ Future<void> _pump(
   );
 }
 
+/// A real PNG large enough to press, encoded off the fake-async zone.
+Future<String> _pngDataUrl(WidgetTester tester) async {
+  final bytes = await tester.runAsync(() async {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(
+      const Rect.fromLTWH(0, 0, 160, 96),
+      Paint()..color = const Color(0xFF2E7D6F),
+    );
+    final image = await recorder.endRecording().toImage(160, 96);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return data!.buffer.asUint8List();
+  });
+  return 'data:image/png;base64,${base64Encode(bytes!)}';
+}
+
+/// Decodes [finder]'s image for real; an undecoded image has no size, so a
+/// press on it would miss.
+Future<void> _decode(WidgetTester tester, Finder finder) async {
+  final image = tester.widget<Image>(finder);
+  await tester.runAsync(
+    () => precacheImage(image.image, tester.element(finder)),
+  );
+  await tester.pumpAndSettle();
+  expect(tester.getSize(finder).height, greaterThan(0));
+}
+
 void main() {
+  group('a captioned image bubble keeps both gestures', () {
+    testWidgets('long press on the drawn image opens the message actions', (
+      tester,
+    ) async {
+      final png = await _pngDataUrl(tester);
+      await _pump(
+        tester,
+        isUser: true,
+        content: 'look at this\n\n[Image]',
+        metadata: {
+          'role': 'user',
+          'content': [
+            {'type': 'text', 'text': 'look at this'},
+            {
+              'type': 'image_url',
+              'image_url': {'url': png},
+            },
+          ],
+        },
+      );
+      const image = Key('chat-inline-image');
+      await _decode(tester, find.byKey(image));
+
+      await tester.longPress(find.byKey(image));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byTooltip('Copy message'), findsOneWidget);
+      expect(find.byTooltip('Edit and resend'), findsNothing);
+
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+
+      // The caption still selects in place instead of opening the sheet.
+      await tester.longPressAt(
+        tester.getRect(find.text('look at this')).topLeft + const Offset(6, 8),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Message actions'), findsOneWidget);
+    });
+
+    testWidgets('a gateway image keeps its own Download/Share sheet', (
+      tester,
+    ) async {
+      final files = _FakeFiles({'/out/chart.png': _pngBytes});
+      await _pump(
+        tester,
+        isUser: true,
+        content: 'chart\n\n[Image]',
+        filesClient: () => files,
+        metadata: {
+          'role': 'user',
+          'content': [
+            {'type': 'text', 'text': 'chart'},
+            {
+              'type': 'image_url',
+              'image_url': {'url': 'file:///out/chart.png'},
+            },
+          ],
+        },
+      );
+      await tester.pumpAndSettle();
+      final pixels = find.descendant(
+        of: find.byKey(const Key('media-card-image-/out/chart.png')),
+        matching: find.byType(Image),
+      );
+      await _decode(tester, pixels);
+      expect(find.byKey(const Key('chat-inline-image-press')), findsNothing);
+
+      await tester.longPress(pixels);
+      await tester.pumpAndSettle();
+      expect(find.text('Download file'), findsOneWidget);
+      expect(find.byTooltip('Copy message'), findsNothing);
+    });
+  });
+
   testWidgets('user data-url image part renders pixels, not [Image]', (
     tester,
   ) async {

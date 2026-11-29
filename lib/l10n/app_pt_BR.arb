@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "Nenhuma pasta aqui",
   "folder_picker_empty_message": "Esta pasta não tem subpastas. Você ainda pode usá-la.",
   "folder_picker_error_title": "Não foi possível carregar as pastas",
-  "project_created_folder_not_attached": "Projeto criado, mas não foi possível vincular a pasta: {error}"
+  "project_created_folder_not_attached": "Projeto criado, mas não foi possível vincular a pasta: {error}",
+  "project_filter_chats": "Filtrar chats",
+  "project_show_all": "Mostrar tudo",
+  "project_close_search": "Fechar busca",
+  "project_no_filtered_chats": "Nenhum chat neste filtro",
+  "project_no_filtered_chats_message": "Escolha outro filtro.",
+  "project_no_reported_subfolders": "Nenhuma subpasta informada",
+  "project_no_reported_subfolders_message": "Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host."
 }

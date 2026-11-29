@@ -8,17 +8,23 @@ import 'media_artifact_card.dart';
 /// Pixels for one structured image part. Data URLs use [Image.memory].
 /// Gateway paths reuse [MediaArtifactCard]. Anything else is the short
 /// text fallback — never a new network image loader.
+///
+/// [onLongPress] applies to the drawn raster (or its text fallback) only. A
+/// gateway path renders a [MediaArtifactCard], which keeps its own long-press
+/// Download/Share sheet.
 class ChatInlineImageView extends StatefulWidget {
   const ChatInlineImageView({
     super.key,
     required this.image,
     this.filesClient,
     this.allowPreview = true,
+    this.onLongPress,
   });
 
   final ChatInlineImage image;
   final RemoteFilesDataSource Function()? filesClient;
   final bool allowPreview;
+  final VoidCallback? onLongPress;
 
   @override
   State<ChatInlineImageView> createState() => _ChatInlineImageViewState();
@@ -63,20 +69,32 @@ class _ChatInlineImageViewState extends State<ChatInlineImageView> {
       );
     }
     final memory = _memory;
-    if (memory == null) return const ChatInlineImageFallback();
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 320),
-        child: Image(
-          key: const Key('chat-inline-image'),
-          image: ResizeImage(memory, width: 1080),
-          fit: BoxFit.contain,
-          gaplessPlayback: true,
-          semanticLabel: 'Image',
-          errorBuilder: (_, _, _) => const ChatInlineImageFallback(),
+    if (memory == null) return _pressable(const ChatInlineImageFallback());
+    return _pressable(
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 320),
+          child: Image(
+            key: const Key('chat-inline-image'),
+            image: ResizeImage(memory, width: 1080),
+            fit: BoxFit.contain,
+            gaplessPlayback: true,
+            semanticLabel: 'Image',
+            errorBuilder: (_, _, _) => const ChatInlineImageFallback(),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _pressable(Widget child) {
+    final onLongPress = widget.onLongPress;
+    if (onLongPress == null) return child;
+    return GestureDetector(
+      key: const Key('chat-inline-image-press'),
+      onLongPress: onLongPress,
+      child: child,
     );
   }
 }

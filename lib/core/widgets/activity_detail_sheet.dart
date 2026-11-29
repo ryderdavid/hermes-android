@@ -349,6 +349,7 @@ class ActivityDetailSheet extends StatelessWidget {
       if (call.command != null) ...[
         heading(l10n.command),
         MarkdownCodeBlock(
+          wrapToggle: true,
           code: call.command!,
           language: activityKindOf(activity.name) == ActivityKind.command
               ? 'bash'
@@ -357,15 +358,27 @@ class ActivityDetailSheet extends StatelessWidget {
       ],
       if (call.arguments != null) ...[
         heading(l10n.activity_sheet_arguments),
-        MarkdownCodeBlock(code: call.arguments!, language: 'json'),
+        MarkdownCodeBlock(
+          code: call.arguments!,
+          language: 'json',
+          wrapToggle: true,
+        ),
       ],
       if (call.detail != null) ...[
         heading(l10n.activity_sheet_details),
-        MarkdownCodeBlock(code: call.detail!, language: 'text'),
+        MarkdownCodeBlock(
+          code: call.detail!,
+          language: 'text',
+          wrapToggle: true,
+        ),
       ],
       if (call.output != null) ...[
         heading(l10n.activity_sheet_output),
-        MarkdownCodeBlock(code: call.output!, language: 'text'),
+        MarkdownCodeBlock(
+          code: call.output!,
+          language: 'text',
+          wrapToggle: true,
+        ),
         if (call.outputTruncated)
           Text(
             l10n.activity_sheet_output_truncated,
@@ -443,6 +456,7 @@ class _GroupEntry extends StatelessWidget {
           ),
           if (code != null)
             MarkdownCodeBlock(
+              wrapToggle: true,
               code: code,
               language: call.command == null
                   ? (call.arguments == null ? 'text' : 'json')

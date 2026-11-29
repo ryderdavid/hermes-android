@@ -22,6 +22,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/hermes_project.dart';
 import 'package:hermes_android/core/models/project_sessions_tree.dart';
@@ -38,12 +39,19 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/animation_settle.dart';
 
+/// Every test reads time from this pinned clock, so fixtures written as
+/// "5 minutes ago" can never cross midnight and land in Yesterday.
+final _now = DateTime(2026, 11, 29, 12);
+
+double _ago(Duration age) => _now.subtract(age).millisecondsSinceEpoch / 1000;
+
 Session _session({
   String id = 's1',
   String title = 'Ship the Files browser',
   double startedAt = 1750000000,
   bool isActive = true,
   double? lastActive,
+  bool archived = false,
 }) => Session(
   id: id,
   title: title,
@@ -54,6 +62,7 @@ Session _session({
   messageCount: 3,
   isActive: isActive,
   lastActive: lastActive ?? startedAt,
+  archived: archived,
 );
 
 ProjectSessionsTree _tree({
@@ -98,25 +107,124 @@ Future<void> _pump(
   Future<void> Function(String name)? onRenameProject,
   Future<void> Function()? onArchiveProject,
   Future<void> Function()? onDeleteProject,
+  bool pushed = false,
 }) async {
+  final screen = ProjectDetailScreen(
+    projectId: projectId,
+    projectName: projectName,
+    loadSessions: load,
+    onOpenSession: onOpenSession,
+    onNewChat: onNewChat,
+    projects: projects,
+    onMoveSession: onMoveSession,
+    onRenameProject: onRenameProject,
+    onArchiveProject: onArchiveProject,
+    onDeleteProject: onDeleteProject,
+    clock: () => _now,
+  );
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: hermesTheme(Brightness.dark),
-      home: ProjectDetailScreen(
-        projectId: projectId,
-        projectName: projectName,
-        loadSessions: load,
-        onOpenSession: onOpenSession,
-        onNewChat: onNewChat,
-        projects: projects,
-        onMoveSession: onMoveSession,
-        onRenameProject: onRenameProject,
-        onArchiveProject: onArchiveProject,
-        onDeleteProject: onDeleteProject,
-      ),
+      // `pushed` mounts the detail as a route above a stand-in Projects
+      // screen, the way the app opens it, so Back has somewhere to go.
+      home: pushed
+          ? Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute<void>(builder: (_) => screen)),
+                    child: const Text('Open project'),
+                  ),
+                ),
+              ),
+            )
+          : screen,
     ),
+  );
+  if (pushed) {
+    await tester.tap(find.text('Open project'));
+    await settle(tester);
+  }
+}
+
+Future<void> _go(WidgetTester tester, ProjectDestination destination) async {
+  await tester.tap(find.byKey(destination.navKey));
+  await settle(tester);
+}
+
+Future<void> _openSearch(WidgetTester tester) async {
+  await tester.tap(find.byKey(kProjectSearchToggleKey));
+  await settle(tester);
+}
+
+Future<void> _chooseFilter(WidgetTester tester, String label) async {
+  await tester.tap(find.byKey(kProjectFilterButtonKey));
+  await settle(tester);
+  await tester.tap(
+    find.descendant(of: find.byType(BottomSheet), matching: find.text(label)),
+  );
+  await settle(tester);
+}
+
+String _destinationTitle(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(kProjectDestinationTitleKey)).data!;
+
+ProjectSessionsView _threeChats() {
+  final sessions = [
+    _session(id: 's1', title: 'Ship the Files browser'),
+    _session(id: 's2', title: 'Review the draft'),
+    _session(id: 's3', title: 'Pushed the release tag'),
+  ];
+  return ProjectSessionsView(
+    projectId: 'p1',
+    tree: _tree(sessions: sessions),
+    sessions: sessions,
+    support: ProjectsSupport.native,
+  );
+}
+
+/// A project whose gateway reports a repository with two work lanes, the
+/// deepest hierarchy the Files breadcrumb can walk.
+ProjectSessionsView _laneView() {
+  final sessions = [_session()];
+  return ProjectSessionsView(
+    projectId: 'p1',
+    tree: ProjectSessionsTree(
+      id: 'p1',
+      label: 'Hermes Android',
+      path: '/home/carlos/dev',
+      sessionCount: 1,
+      repos: [
+        ProjectRepo(
+          id: 'repo-app',
+          label: 'hermes-android',
+          path: '/home/carlos/dev/hermes-android',
+          sessionCount: 1,
+          lanes: [
+            ProjectLane(
+              id: 'main',
+              label: 'main',
+              isMain: true,
+              path: '/home/carlos/dev/hermes-android',
+              sessions: sessions,
+            ),
+            const ProjectLane(
+              id: 'nav',
+              label: 'feat/project-nav',
+              path: '/home/carlos/dev/worktrees/project-nav',
+            ),
+            // No path: not a folder, so Files must not list it.
+            const ProjectLane(id: 'kanban', label: 'kanban', isKanban: true),
+          ],
+        ),
+      ],
+    ),
+    sessions: sessions,
+    support: ProjectsSupport.native,
   );
 }
 
@@ -293,29 +401,11 @@ void main() {
     );
     await settle(tester);
 
-    await tester.tap(find.text('Overview'));
-    await settle(tester);
+    await _go(tester, ProjectDestination.overview);
 
     // Deriving the count from the rows on screen would report 1.
     expect(find.text('12'), findsOneWidget);
     expect(find.textContaining('hermes-android'), findsWidgets);
-  });
-
-  testWidgets('declares the five project tabs', (tester) async {
-    await _pump(
-      tester,
-      load: ({required refresh}) async => ProjectSessionsView(
-        projectId: 'p1',
-        tree: _tree(sessions: [_session()]),
-        sessions: [_session()],
-        support: ProjectsSupport.native,
-      ),
-    );
-    await settle(tester);
-
-    for (final tab in ['Chats', 'Overview', 'Files', 'Assets', 'Activity']) {
-      expect(find.text(tab), findsWidgets, reason: '$tab tab must exist');
-    }
   });
 
   testWidgets('Files tab lists the server folder paths', (tester) async {
@@ -330,8 +420,7 @@ void main() {
     );
     await settle(tester);
 
-    await tester.tap(find.text('Files'));
-    await settle(tester);
+    await _go(tester, ProjectDestination.files);
 
     expect(find.text('/home/carlos/dev/hermes-android'), findsWidgets);
     expect(find.textContaining('hermes-android'), findsWidgets);
@@ -349,8 +438,7 @@ void main() {
     );
     await settle(tester);
 
-    await tester.tap(find.text('Assets'));
-    await settle(tester);
+    await _go(tester, ProjectDestination.assets);
 
     expect(
       find.textContaining('server-authoritative Assets index'),
@@ -388,8 +476,7 @@ void main() {
     );
     await settle(tester);
 
-    await tester.tap(find.text('Activity'));
-    await settle(tester);
+    await _go(tester, ProjectDestination.activity);
 
     expect(find.text('Running'), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
@@ -602,32 +689,22 @@ void main() {
       matching: find.byType(TextField),
     );
 
-    Future<void> pumpThree(tester, {ValueChanged<Session>? onOpenSession}) =>
-        _pump(
-          tester,
-          load: ({required refresh}) async => ProjectSessionsView(
-            projectId: 'p1',
-            tree: _tree(
-              sessions: [
-                _session(id: 's1', title: 'Ship the Files browser'),
-                _session(id: 's2', title: 'Review the draft'),
-                _session(id: 's3', title: 'Pushed the release tag'),
-              ],
-            ),
-            sessions: [
-              _session(id: 's1', title: 'Ship the Files browser'),
-              _session(id: 's2', title: 'Review the draft'),
-              _session(id: 's3', title: 'Pushed the release tag'),
-            ],
-            support: ProjectsSupport.native,
-          ),
-          onOpenSession: onOpenSession,
-        );
+    Future<void> pumpThree(
+      WidgetTester tester, {
+      ValueChanged<Session>? onOpenSession,
+    }) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        onOpenSession: onOpenSession,
+      );
+      await settle(tester);
+      await _openSearch(tester);
+    }
 
     testWidgets(
       'chats render in the M3E workspace style: marks, status chips, date groups',
       (tester) async {
-        final now = DateTime.now();
         await _pump(
           tester,
           load: ({required refresh}) async => ProjectSessionsView(
@@ -638,21 +715,13 @@ void main() {
                 id: 's1',
                 title: 'Ship the Files browser',
                 isActive: true,
-                lastActive:
-                    now
-                        .subtract(const Duration(minutes: 5))
-                        .millisecondsSinceEpoch /
-                    1000,
+                lastActive: _ago(const Duration(minutes: 5)),
               ),
               _session(
                 id: 's2',
                 title: 'Review the draft',
                 isActive: false,
-                lastActive:
-                    now
-                        .subtract(const Duration(days: 30))
-                        .millisecondsSinceEpoch /
-                    1000,
+                lastActive: _ago(const Duration(days: 30)),
               ),
             ],
             support: ProjectsSupport.native,
@@ -682,14 +751,7 @@ void main() {
         expect(find.text('Today'), findsOneWidget);
         expect(find.text('Earlier'), findsOneWidget);
 
-        // The connected filter segment and the project mark in the app bar.
-        expect(
-          find.byType(ConnectedButtonGroup<WorkspaceChatsFilter>),
-          findsOneWidget,
-        );
-        expect(find.text('All'), findsOneWidget);
-        expect(find.text('Recent'), findsOneWidget);
-        expect(find.text('Archived'), findsOneWidget);
+        // The project mark in the app bar.
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -697,13 +759,29 @@ void main() {
           ),
           findsOneWidget,
         );
+
+        // The connected filter segment, now behind the on-demand filter.
+        expect(
+          find.byType(ConnectedButtonGroup<WorkspaceChatsFilter>),
+          findsNothing,
+        );
+        await tester.tap(find.byKey(kProjectFilterButtonKey));
+        await settle(tester);
+        expect(
+          find.byType(ConnectedButtonGroup<WorkspaceChatsFilter>),
+          findsOneWidget,
+        );
+        expect(find.text('All'), findsOneWidget);
+        expect(find.text('Recent'), findsOneWidget);
+        expect(find.text('Archived'), findsOneWidget);
+        // Unassigned cannot occur inside a project, so it is not offered.
+        expect(find.text('Unassigned'), findsNothing);
       },
     );
 
-    testWidgets('the Recent chip narrows the list to the recent window', (
+    testWidgets('the Recent filter narrows the list to the recent window', (
       tester,
     ) async {
-      final now = DateTime.now();
       await _pump(
         tester,
         load: ({required refresh}) async => ProjectSessionsView(
@@ -713,20 +791,12 @@ void main() {
             _session(
               id: 's1',
               title: 'Ship the Files browser',
-              lastActive:
-                  now
-                      .subtract(const Duration(minutes: 5))
-                      .millisecondsSinceEpoch /
-                  1000,
+              lastActive: _ago(const Duration(minutes: 5)),
             ),
             _session(
               id: 's2',
               title: 'Review the draft',
-              lastActive:
-                  now
-                      .subtract(const Duration(days: 30))
-                      .millisecondsSinceEpoch /
-                  1000,
+              lastActive: _ago(const Duration(days: 30)),
             ),
           ],
           support: ProjectsSupport.native,
@@ -734,8 +804,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.text('Recent'));
-      await settle(tester);
+      await _chooseFilter(tester, 'Recent');
 
       expect(find.text('Ship the Files browser'), findsOneWidget);
       expect(find.text('Review the draft'), findsNothing);
@@ -743,7 +812,6 @@ void main() {
 
     testWidgets('typing narrows the chats to the matches', (tester) async {
       await pumpThree(tester);
-      await settle(tester);
 
       expect(find.byKey(kProjectSearchFieldKey), findsOneWidget);
       expect(find.text('Ship the Files browser'), findsOneWidget);
@@ -761,7 +829,6 @@ void main() {
 
     testWidgets('clearing the search restores every chat', (tester) async {
       await pumpThree(tester);
-      await settle(tester);
 
       await tester.enterText(searchField(), 'draft');
       await settle(tester);
@@ -790,6 +857,8 @@ void main() {
       await settle(tester);
 
       expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+      expect(find.byKey(kProjectSearchToggleKey), findsNothing);
+      expect(find.byKey(kProjectFilterButtonKey), findsNothing);
       expect(find.byType(EmptyState), findsOneWidget);
       expect(find.textContaining('No chats'), findsOneWidget);
     });
@@ -798,7 +867,6 @@ void main() {
       tester,
     ) async {
       await pumpThree(tester);
-      await settle(tester);
 
       await tester.enterText(searchField(), 'zzz-no-such-chat');
       await settle(tester);
@@ -812,7 +880,6 @@ void main() {
     testWidgets('a filtered row still opens its chat', (tester) async {
       Session? opened;
       await pumpThree(tester, onOpenSession: (session) => opened = session);
-      await settle(tester);
 
       await tester.enterText(searchField(), 'release');
       await settle(tester);
@@ -822,6 +889,801 @@ void main() {
 
       expect(opened, isNotNull);
       expect(opened!.id, 's3');
+    });
+  });
+
+  group('bottom destinations', () {
+    testWidgets('no top tabs: five labelled bottom destinations, Chats first', (
+      tester,
+    ) async {
+      await _pump(tester, load: ({required refresh}) async => _threeChats());
+      await settle(tester);
+
+      // The legacy TabBar is gone; the bottom bar is the only navigation.
+      expect(find.byType(TabBar), findsNothing);
+      expect(find.byType(TabBarView), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      final bar = tester.widget<NavigationBar>(
+        find.byKey(kProjectNavigationBarKey),
+      );
+      expect(bar.selectedIndex, ProjectDestination.chats.index);
+      expect(
+        bar.destinations
+            .cast<NavigationDestination>()
+            .map((destination) => destination.label)
+            .toList(),
+        ['Chats', 'Overview', 'Files', 'Assets', 'Activity'],
+      );
+      // Labels always show, so the icons are never the only cue.
+      expect(
+        Theme.of(
+          tester.element(find.byType(NavigationBar)),
+        ).navigationBarTheme.labelBehavior,
+        NavigationDestinationLabelBehavior.alwaysShow,
+      );
+      for (final destination in ProjectDestination.values) {
+        expect(find.byKey(destination.navKey), findsOneWidget);
+      }
+      // The bar sits at the bottom of the screen, below the content.
+      expect(
+        tester.getBottomLeft(find.byType(NavigationBar)).dy,
+        tester.getSize(find.byType(MaterialApp)).height,
+      );
+    });
+
+    testWidgets('each destination has its own title and selected item', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        onNewChat: () async {},
+      );
+      await settle(tester);
+
+      expect(_destinationTitle(tester), 'Chats');
+      for (final destination in ProjectDestination.values.skip(1)) {
+        await _go(tester, destination);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byKey(kProjectNavigationBarKey))
+              .selectedIndex,
+          destination.index,
+        );
+        expect(
+          find.byKey(kProjectDestinationTitleKey),
+          findsOneWidget,
+          reason: 'only the visible destination is on stage',
+        );
+        expect(
+          _destinationTitle(tester),
+          destination.label(lookupAppLocalizations(const Locale('en'))),
+        );
+        // New chat belongs to Chats only.
+        expect(find.byKey(kProjectNewChatButtonKey), findsNothing);
+      }
+
+      await _go(tester, ProjectDestination.chats);
+      expect(find.byKey(kProjectNewChatButtonKey), findsOneWidget);
+      // The New chat button floats above the bar, never over it.
+      expect(
+        tester.getRect(find.byKey(kProjectNewChatButtonKey)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+      );
+    });
+
+    testWidgets('each destination keeps its own state across switches', (
+      tester,
+    ) async {
+      await _pump(tester, load: ({required refresh}) async => _laneView());
+      await settle(tester);
+
+      // Chats: a query.
+      await _openSearch(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(kProjectSearchFieldKey),
+          matching: find.byType(TextField),
+        ),
+        'zzz',
+      );
+      await settle(tester);
+      expect(find.text('No matches'), findsOneWidget);
+
+      // Files: a folder two levels down.
+      await _go(tester, ProjectDestination.files);
+      await tester.tap(find.byKey(const Key('project-folder-repo-app')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('project-folder-nav')));
+      await settle(tester);
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev/worktrees/project-nav',
+      );
+
+      await _go(tester, ProjectDestination.chats);
+      expect(find.byKey(kProjectSearchFieldKey), findsOneWidget);
+      expect(find.text('No matches'), findsOneWidget);
+
+      await _go(tester, ProjectDestination.files);
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev/worktrees/project-nav',
+      );
+    });
+
+    testWidgets('Files walks only the hierarchy the gateway reported', (
+      tester,
+    ) async {
+      await _pump(tester, load: ({required refresh}) async => _laneView());
+      await settle(tester);
+      await _go(tester, ProjectDestination.files);
+
+      // Project folder: its path, and the repository below it.
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev',
+      );
+      expect(find.text('Hermes Android'), findsWidgets);
+      expect(find.byKey(const Key('project-folder-repo-app')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('project-folder-repo-app')));
+      await settle(tester);
+
+      // Repository: a breadcrumb back to the project and its work lanes.
+      expect(find.byKey(const Key('project-crumb-0')), findsOneWidget);
+      expect(find.byKey(const Key('project-folder-main')), findsOneWidget);
+      expect(find.byKey(const Key('project-folder-nav')), findsOneWidget);
+      // A lane without a path is not a folder.
+      expect(find.byKey(const Key('project-folder-kanban')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('project-crumb-0')));
+      await settle(tester);
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev',
+      );
+    });
+
+    testWidgets('a Files folder with no reported subfolders says what Files '
+        'lists', (tester) async {
+      var reads = 0;
+      await _pump(
+        tester,
+        load: ({required refresh}) async {
+          reads++;
+          return _laneView();
+        },
+      );
+      await settle(tester);
+      await _go(tester, ProjectDestination.files);
+
+      // Folders with reported children carry no leaf explanation.
+      expect(find.text('No reported subfolders'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('project-folder-repo-app')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('project-folder-nav')));
+      await settle(tester);
+
+      // The leaf: its path, its breadcrumb, and an honest explanation that
+      // these are gateway-reported paths, not a filesystem listing.
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev/worktrees/project-nav',
+      );
+      expect(find.text('No reported subfolders'), findsOneWidget);
+      expect(
+        find.text(
+          'Files shows the folder paths the gateway reports, not the '
+          'contents of the host filesystem.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No folders yet'), findsNothing);
+      expect(find.byKey(const Key('project-crumb-1')), findsOneWidget);
+
+      // Refreshing keeps the leaf and its explanation.
+      await tester.fling(find.byType(ListView), const Offset(0, 400), 800);
+      await settle(tester);
+      expect(reads, 2);
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev/worktrees/project-nav',
+      );
+      expect(find.text('No reported subfolders'), findsOneWidget);
+
+      // The breadcrumb still goes back to the real folder above.
+      await tester.tap(find.byKey(const Key('project-crumb-1')));
+      await settle(tester);
+      expect(find.byKey(const Key('project-folder-nav')), findsOneWidget);
+      expect(find.text('No reported subfolders'), findsNothing);
+    });
+
+    testWidgets('a repository on Overview opens in Files', (tester) async {
+      await _pump(tester, load: ({required refresh}) async => _laneView());
+      await settle(tester);
+      await _go(tester, ProjectDestination.overview);
+
+      await tester.tap(find.text('hermes-android'));
+      await settle(tester);
+
+      expect(
+        tester
+            .widget<NavigationBar>(find.byKey(kProjectNavigationBarKey))
+            .selectedIndex,
+        ProjectDestination.files.index,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev/hermes-android',
+      );
+    });
+
+    testWidgets('Activity is a newest-first timeline that opens chats', (
+      tester,
+    ) async {
+      Session? opened;
+      final sessions = [
+        _session(
+          id: 'old',
+          title: 'Older chat',
+          isActive: false,
+          lastActive: _ago(const Duration(days: 3)),
+        ),
+        _session(
+          id: 'new',
+          title: 'Newer chat',
+          lastActive: _ago(const Duration(minutes: 2)),
+        ),
+      ];
+      await _pump(
+        tester,
+        load: ({required refresh}) async => ProjectSessionsView(
+          projectId: 'p1',
+          tree: _tree(sessions: sessions),
+          sessions: sessions,
+          support: ProjectsSupport.native,
+        ),
+        onOpenSession: (session) => opened = session,
+      );
+      await settle(tester);
+      await _go(tester, ProjectDestination.activity);
+
+      expect(
+        tester.getTopLeft(find.text('Newer chat')).dy,
+        lessThan(tester.getTopLeft(find.text('Older chat')).dy),
+      );
+      expect(find.text('2m'), findsOneWidget);
+      expect(find.text('3d'), findsOneWidget);
+
+      await tester.tap(find.text('Older chat'));
+      await settle(tester);
+      expect(opened?.id, 'old');
+    });
+
+    testWidgets('destinations keep their honest empty and offline states', (
+      tester,
+    ) async {
+      var attempts = 0;
+      await _pump(
+        tester,
+        load: ({required refresh}) async {
+          attempts++;
+          // No folders and no chats reported; the second read is offline.
+          return ProjectSessionsView(
+            projectId: 'p1',
+            tree: const ProjectSessionsTree(id: 'p1', label: 'Hermes Android'),
+            support: ProjectsSupport.native,
+            isStale: attempts > 1,
+            error: attempts > 1 ? Exception('offline') : null,
+          );
+        },
+      );
+      await settle(tester);
+
+      await _go(tester, ProjectDestination.files);
+      expect(find.text('No folders yet'), findsOneWidget);
+      expect(find.byKey(kProjectFolderPathKey), findsNothing);
+
+      await _go(tester, ProjectDestination.activity);
+      expect(find.text('No activity yet'), findsOneWidget);
+
+      // Pull to refresh works on every destination, and a failed re-read
+      // keeps the destination behind the offline notice.
+      await tester.fling(find.byType(ListView), const Offset(0, 400), 800);
+      await settle(tester);
+      expect(attempts, 2);
+      expect(find.textContaining('Offline'), findsOneWidget);
+      expect(find.text('No activity yet'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('whole-screen states replace the bar instead of sitting '
+        'under it', (tester) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => const ProjectSessionsView(
+          projectId: 'p1',
+          support: ProjectsSupport.unsupported,
+        ),
+      );
+      await settle(tester);
+
+      expect(find.byType(ErrorState), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('Back, project actions and destinations are accessible', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        onRenameProject: (_) async {},
+        pushed: true,
+      );
+      await settle(tester);
+
+      expect(find.byTooltip('Back'), findsOneWidget);
+      expect(find.byTooltip('Project actions'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(ProjectDestination.chats.navKey)),
+        isSemantics(label: 'Chats\nTab 1 of 5', isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.byKey(ProjectDestination.files.navKey)),
+        isSemantics(label: 'Files\nTab 3 of 5', isSelected: false),
+      );
+      // The destination title is announced as a heading.
+      expect(
+        tester.getSemantics(find.byKey(kProjectDestinationTitleKey)),
+        isSemantics(label: 'Chats', isHeader: true),
+      );
+
+      // Back leaves the project for the screen that opened it.
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+      expect(find.text('Open project'), findsOneWidget);
+      semantics.dispose();
+    });
+  });
+
+  group('on-demand search and filter', () {
+    Finder searchField() => find.descendant(
+      of: find.byKey(kProjectSearchFieldKey),
+      matching: find.byType(TextField),
+    );
+
+    EditableTextState editable(WidgetTester tester) =>
+        tester.state<EditableTextState>(
+          find.descendant(
+            of: find.byKey(kProjectSearchFieldKey),
+            matching: find.byType(EditableText),
+          ),
+        );
+
+    testWidgets('search opens focused on request and closes cleared', (
+      tester,
+    ) async {
+      await _pump(tester, load: ({required refresh}) async => _threeChats());
+      await settle(tester);
+
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+      expect(find.byTooltip('Search chats'), findsOneWidget);
+
+      await _openSearch(tester);
+      expect(find.byKey(kProjectSearchFieldKey), findsOneWidget);
+      expect(editable(tester).widget.focusNode.hasFocus, isTrue);
+      expect(find.byTooltip('Close search'), findsOneWidget);
+
+      await tester.enterText(searchField(), 'draft');
+      await settle(tester);
+      expect(find.text('Ship the Files browser'), findsNothing);
+
+      await tester.tap(find.byTooltip('Close search'));
+      await settle(tester);
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+      // A hidden query never keeps narrowing the list.
+      expect(find.text('Ship the Files browser'), findsOneWidget);
+      expect(find.text('Review the draft'), findsOneWidget);
+
+      // Reopening starts empty.
+      await _openSearch(tester);
+      expect(editable(tester).textEditingValue.text, isEmpty);
+    });
+
+    testWidgets('system Back closes the search before leaving the project', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        pushed: true,
+      );
+      await _openSearch(tester);
+      await tester.enterText(searchField(), 'draft');
+      await settle(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await settle(tester);
+      expect(find.byType(ProjectDetailScreen), findsOneWidget);
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+      expect(find.text('Ship the Files browser'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await settle(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+    });
+
+    Future<void> systemBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await settle(tester);
+    }
+
+    testWidgets('system Back never waits on a search hidden behind another '
+        'destination', (tester) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        pushed: true,
+      );
+      await _openSearch(tester);
+      await tester.enterText(searchField(), 'draft');
+      await settle(tester);
+
+      await _go(tester, ProjectDestination.files);
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+
+      // The first real Back leaves: nothing visible is there to dismiss.
+      await systemBack(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+      expect(find.text('Open project'), findsOneWidget);
+    });
+
+    testWidgets('a search kept across destinations still closes first on '
+        'Chats', (tester) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        pushed: true,
+      );
+      await _openSearch(tester);
+      await tester.enterText(searchField(), 'draft');
+      await settle(tester);
+
+      await _go(tester, ProjectDestination.files);
+      await _go(tester, ProjectDestination.chats);
+      expect(editable(tester).textEditingValue.text, 'draft');
+
+      await systemBack(tester);
+      expect(find.byType(ProjectDetailScreen), findsOneWidget);
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+
+      await systemBack(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+    });
+
+    testWidgets('a refresh that drops the last chat releases system Back', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => refresh
+            ? ProjectSessionsView(
+                projectId: 'p1',
+                tree: _tree(),
+                support: ProjectsSupport.native,
+              )
+            : _threeChats(),
+        pushed: true,
+      );
+      await _openSearch(tester);
+      await tester.enterText(searchField(), 'draft');
+      await settle(tester);
+
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 400),
+        800,
+      );
+      await settle(tester);
+      expect(find.text('No chats yet'), findsOneWidget);
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+
+      await systemBack(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+    });
+
+    testWidgets('app-bar Back leaves the project from any destination, '
+        'search or not', (tester) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        pushed: true,
+      );
+      await _openSearch(tester);
+      await _go(tester, ProjectDestination.files);
+
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+
+      // Reopened with the search visible on Chats: the app-bar Back is the
+      // explicit way out (as in the approved prototype); system Back and the
+      // search's own Close are what dismiss the search.
+      await tester.tap(find.text('Open project'));
+      await settle(tester);
+      await _openSearch(tester);
+      expect(find.byKey(kProjectSearchFieldKey), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      expect(find.byType(ProjectDetailScreen), findsNothing);
+      expect(find.text('Open project'), findsOneWidget);
+    });
+
+    testWidgets('a filter that matches nothing says so and offers a way out', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => ProjectSessionsView(
+          projectId: 'p1',
+          tree: _tree(),
+          sessions: [
+            _session(
+              id: 's1',
+              title: 'Review the draft',
+              lastActive: _ago(const Duration(days: 30)),
+            ),
+          ],
+          support: ProjectsSupport.native,
+        ),
+      );
+      await settle(tester);
+
+      await _chooseFilter(tester, 'Archived');
+
+      expect(find.byType(EmptyState), findsOneWidget);
+      expect(find.text('No chats in this filter'), findsOneWidget);
+      expect(find.text('Choose another filter.'), findsOneWidget);
+      // Never the query state: there is no query to quote.
+      expect(find.text('No matches'), findsNothing);
+      expect(find.textContaining('“”'), findsNothing);
+
+      // The suggested action opens the filter choice.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EmptyState),
+          matching: find.widgetWithText(FilledButton, 'Filter chats'),
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('All'),
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(EmptyState), findsNothing);
+      expect(find.text('Review the draft'), findsOneWidget);
+    });
+
+    testWidgets('a project with only archived chats is empty on All without '
+        'promising a Show all that is not there', (tester) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => ProjectSessionsView(
+          projectId: 'p1',
+          tree: _tree(),
+          sessions: [
+            _session(
+              id: 's1',
+              title: 'Old archived plan',
+              lastActive: _ago(const Duration(days: 30)),
+              archived: true,
+            ),
+          ],
+          support: ProjectsSupport.native,
+        ),
+      );
+      await settle(tester);
+
+      // All hides archived chats, so the default view is already filtered
+      // empty — but All is the filter in use, so there is no Show all note
+      // and the copy must not point at one.
+      expect(find.byType(EmptyState), findsOneWidget);
+      expect(find.text('No chats in this filter'), findsOneWidget);
+      expect(find.text('Choose another filter.'), findsOneWidget);
+      expect(find.textContaining('show all', findRichText: true), findsNothing);
+      expect(find.text('Show all'), findsNothing);
+      expect(find.text('No chats yet'), findsNothing);
+
+      // The filter sheet is the way to the archived chat.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EmptyState),
+          matching: find.widgetWithText(FilledButton, 'Filter chats'),
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Archived'),
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(EmptyState), findsNothing);
+      expect(find.text('Old archived plan'), findsOneWidget);
+    });
+
+    testWidgets('a query with no match keeps its own state under a filter', (
+      tester,
+    ) async {
+      await _pump(tester, load: ({required refresh}) async => _threeChats());
+      await settle(tester);
+      await _chooseFilter(tester, 'Recent');
+      await _openSearch(tester);
+      await tester.enterText(searchField(), 'zzz');
+      await settle(tester);
+
+      expect(find.text('No matches'), findsOneWidget);
+      expect(
+        find.text('No chats in this project match “zzz”.'),
+        findsOneWidget,
+      );
+      expect(find.text('No chats in this filter'), findsNothing);
+    });
+
+    testWidgets('Escape closes the search from the keyboard', (tester) async {
+      await _pump(tester, load: ({required refresh}) async => _threeChats());
+      await settle(tester);
+      await _openSearch(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      expect(find.byKey(kProjectSearchFieldKey), findsNothing);
+    });
+
+    testWidgets('a non-default filter shows itself with Show all', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => ProjectSessionsView(
+          projectId: 'p1',
+          tree: _tree(),
+          sessions: [
+            _session(
+              id: 's1',
+              title: 'Ship the Files browser',
+              lastActive: _ago(const Duration(minutes: 5)),
+            ),
+            _session(
+              id: 's2',
+              title: 'Review the draft',
+              lastActive: _ago(const Duration(days: 30)),
+            ),
+          ],
+          support: ProjectsSupport.native,
+        ),
+      );
+      await settle(tester);
+
+      // Default: no filter indication at all.
+      expect(find.byKey(kProjectShowAllKey), findsNothing);
+
+      await _chooseFilter(tester, 'Recent');
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byKey(kProjectShowAllKey), findsOneWidget);
+      expect(find.text('Recent'), findsOneWidget);
+      expect(find.text('Review the draft'), findsNothing);
+
+      await tester.tap(find.byKey(kProjectShowAllKey));
+      await settle(tester);
+      expect(find.byKey(kProjectShowAllKey), findsNothing);
+      expect(find.text('Review the draft'), findsOneWidget);
+    });
+
+    testWidgets('the keyboard hides New chat and the bar, keeping focus', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        onNewChat: () async {},
+      );
+      await settle(tester);
+      await _openSearch(tester);
+      final field = editable(tester);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+
+      expect(find.byKey(kProjectNewChatButtonKey), findsNothing);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(editable(tester), same(field));
+      expect(field.widget.focusNode.hasFocus, isTrue);
+      expect(tester.takeException(), isNull);
+
+      tester.view.resetViewInsets();
+      await settle(tester);
+      expect(find.byKey(kProjectNewChatButtonKey), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+  });
+
+  group('adaptive layout', () {
+    Future<void> visitAll(WidgetTester tester) async {
+      for (final destination in ProjectDestination.values) {
+        await _go(tester, destination);
+        expect(tester.takeException(), isNull, reason: destination.name);
+        expect(_destinationTitle(tester), isNotEmpty);
+      }
+    }
+
+    testWidgets('a folded cover screen at 2x text lays out every destination', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _laneView(),
+        onNewChat: () async {},
+        onRenameProject: (_) async {},
+      );
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+
+      // Side padding shrinks to 16dp on the narrow cover screen.
+      expect(tester.getTopLeft(find.byKey(kProjectDestinationTitleKey)).dx, 16);
+      await visitAll(tester);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('a short landscape window keeps every destination usable', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(840, 380);
+      tester.view.padding = const FakeViewPadding(left: 48, bottom: 24);
+      addTearDown(tester.view.reset);
+
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _laneView(),
+        onNewChat: () async {},
+      );
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+
+      // Content clears a landscape cutout on the leading edge.
+      expect(
+        tester.getTopLeft(find.byKey(kProjectDestinationTitleKey)).dx,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester.getRect(find.byKey(kProjectNewChatButtonKey)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+      );
+      await visitAll(tester);
     });
   });
 }

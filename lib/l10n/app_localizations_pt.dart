@@ -3768,6 +3768,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'Filtrar chats';
+
+  @override
+  String get project_show_all => 'Mostrar tudo';
+
+  @override
+  String get project_close_search => 'Fechar busca';
+
+  @override
+  String get project_no_filtered_chats => 'Nenhum chat neste filtro';
+
+  @override
+  String get project_no_filtered_chats_message => 'Escolha outro filtro.';
+
+  @override
+  String get project_no_reported_subfolders => 'Nenhuma subpasta informada';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7361,4 +7383,26 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String project_created_folder_not_attached(Object error) {
     return 'Projeto criado, mas não foi possível vincular a pasta: $error';
   }
+
+  @override
+  String get project_filter_chats => 'Filtrar chats';
+
+  @override
+  String get project_show_all => 'Mostrar tudo';
+
+  @override
+  String get project_close_search => 'Fechar busca';
+
+  @override
+  String get project_no_filtered_chats => 'Nenhum chat neste filtro';
+
+  @override
+  String get project_no_filtered_chats_message => 'Escolha outro filtro.';
+
+  @override
+  String get project_no_reported_subfolders => 'Nenhuma subpasta informada';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host.';
 }

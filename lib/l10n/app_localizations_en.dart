@@ -3739,4 +3739,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'Filter chats';
+
+  @override
+  String get project_show_all => 'Show all';
+
+  @override
+  String get project_close_search => 'Close search';
+
+  @override
+  String get project_no_filtered_chats => 'No chats in this filter';
+
+  @override
+  String get project_no_filtered_chats_message => 'Choose another filter.';
+
+  @override
+  String get project_no_reported_subfolders => 'No reported subfolders';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'Files shows the folder paths the gateway reports, not the contents of the host filesystem.';
 }

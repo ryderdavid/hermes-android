@@ -3793,4 +3793,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'Фильтр чатов';
+
+  @override
+  String get project_show_all => 'Показать все';
+
+  @override
+  String get project_close_search => 'Закрыть поиск';
+
+  @override
+  String get project_no_filtered_chats => 'В этом фильтре нет чатов';
+
+  @override
+  String get project_no_filtered_chats_message => 'Выберите другой фильтр.';
+
+  @override
+  String get project_no_reported_subfolders => 'Нет сообщённых вложенных папок';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'В «Файлах» показаны пути папок, сообщённые шлюзом, а не содержимое файловой системы хоста.';
 }

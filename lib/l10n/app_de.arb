@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "Keine Ordner hier",
   "folder_picker_empty_message": "Dieser Ordner hat keine Unterordner. Du kannst ihn trotzdem verwenden.",
   "folder_picker_error_title": "Ordner konnten nicht geladen werden",
-  "project_created_folder_not_attached": "Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: {error}"
+  "project_created_folder_not_attached": "Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: {error}",
+  "project_filter_chats": "Chats filtern",
+  "project_show_all": "Alle anzeigen",
+  "project_close_search": "Suche schließen",
+  "project_no_filtered_chats": "Keine Chats in diesem Filter",
+  "project_no_filtered_chats_message": "Wähle einen anderen Filter.",
+  "project_no_reported_subfolders": "Keine gemeldeten Unterordner",
+  "project_no_reported_subfolders_message": "Dateien zeigt die vom Gateway gemeldeten Ordnerpfade, nicht den Inhalt des Host-Dateisystems."
 }
