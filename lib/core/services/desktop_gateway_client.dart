@@ -1286,6 +1286,34 @@ class DesktopGatewayClient {
     );
   }
 
+  /// Branches [sessionId] into a new stored chat holding the history through
+  /// the stored assistant row [throughMessageId], and nothing later.
+  ///
+  /// Throws [BranchThroughReplyUnsupported] without sending anything unless
+  /// the current connection's `session.info` advertised exact branching: an
+  /// older gateway must never be asked, as one could copy the whole chat.
+  /// The check is repeated before a stale-binding retry, which may land on a
+  /// different gateway. Reuse [idempotencyKey] to retry an attempt whose
+  /// outcome is unknown; the gateway then returns the same child.
+  Future<Map<String, dynamic>> branchSessionThroughReply({
+    required String sessionId,
+    required int throughMessageId,
+    required String idempotencyKey,
+  }) {
+    return _callSessionScoped(sessionId, (gateway) {
+      if (!_capabilities.advertisesSessionCapabilityOnConnection(
+        WsClient.branchThroughMessageCapability,
+      )) {
+        throw const BranchThroughReplyUnsupported();
+      }
+      return gateway.client.branchSession(
+        gateway.sessionId,
+        throughMessageId: throughMessageId,
+        idempotencyKey: idempotencyKey,
+      );
+    });
+  }
+
   // ── UI surfaces ───────────────────────────────────────────────────────
 
   /// One surface of the chat bound to [sessionId], with its payload.
@@ -1554,6 +1582,15 @@ String documentIntakeProfileForConnection(SavedConnection connection) {
     return 'pro';
   }
   return 'organizator';
+}
+
+/// The gateway has not advertised branching at a specific reply; nothing was
+/// sent.
+class BranchThroughReplyUnsupported implements Exception {
+  const BranchThroughReplyUnsupported();
+
+  @override
+  String toString() => 'Gateway cannot branch from a specific reply';
 }
 
 class _DesktopGatewaySession {

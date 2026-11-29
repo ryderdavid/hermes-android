@@ -69,7 +69,15 @@ Future<bool> _offersRegenerate(WidgetTester tester, String content) async {
   await threadFrames(tester);
   await tester.tap(find.text('Message actions'));
   await threadFrames(tester);
-  expect(find.byTooltip('Copy message'), findsOneWidget);
+  // Scoped to the sheet: the reply footer below a finished reply has its
+  // own Copy.
+  expect(
+    find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byTooltip('Copy message'),
+    ),
+    findsOneWidget,
+  );
   final offered = find.text('Regenerate response').evaluate().isNotEmpty;
   await tester.tapAt(const Offset(10, 10));
   await threadFrames(tester);
@@ -250,6 +258,7 @@ void main() {
     testWidgets('an empty report after a real prompt: one row, the reply '
         'keeps no retry of the earlier prompt, and the sheet says nothing '
         'was reported', (tester) async {
+      _useTallView(tester);
       await pumpThreadChat(
         tester,
         messages: [
@@ -290,6 +299,7 @@ void main() {
 
     testWidgets('the reply to a completion offers no Regenerate; a reply to '
         "the user's quote of a report keeps it", (tester) async {
+      _useTallView(tester);
       await pumpThreadChat(
         tester,
         messages: [
@@ -400,6 +410,7 @@ void main() {
         "disturb that turn; its wake turn is read once afterwards", (
       tester,
     ) async {
+      _useTallView(tester);
       final chat = await pumpThreadChat(
         tester,
         messages: [
@@ -533,6 +544,7 @@ void main() {
       testWidgets('the wake is read once, named by its turn id', (
         tester,
       ) async {
+        _useTallView(tester);
         final (chat, before) = await ownTurnEnded(tester, ownTurnId: 'own-1');
         emitWake(chat, turnId: 'wake-1');
         chat.remote.finish('Still running.');
@@ -553,6 +565,7 @@ void main() {
 
       testWidgets('an older gateway without turn ids: the start after the '
           "own turn's terminal frame is the wake", (tester) async {
+        _useTallView(tester);
         final (chat, before) = await ownTurnEnded(tester, ownTurnId: null);
         emitWake(chat, turnId: null);
         chat.remote.finish('Still running.');
@@ -566,6 +579,7 @@ void main() {
 
       testWidgets('a wake that ends before the own turn settles is read '
           'once it has', (tester) async {
+        _useTallView(tester);
         final (chat, before) = await ownTurnEnded(tester, ownTurnId: 'own-1');
         emitWake(chat, turnId: 'wake-1');
         // Longer than the refresh debounce: the chat is still busy when it
@@ -585,6 +599,7 @@ void main() {
       testWidgets("a replayed start of the own turn is not the wake", (
         tester,
       ) async {
+        _useTallView(tester);
         final (chat, before) = await ownTurnEnded(tester, ownTurnId: 'own-1');
         // A copy of the own turn's start and terminal frames, after its
         // terminal frame.
@@ -670,4 +685,12 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
+}
+
+/// A view tall enough for every row of these short chats: each finished
+/// reply carries its footer, and the transcript only builds visible rows.
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }

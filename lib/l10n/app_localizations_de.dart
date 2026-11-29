@@ -3832,6 +3832,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Gateway kann noch nicht ab einer bestimmten Antwort abzweigen';
 
   @override
+  String get reply_branch_not_saved =>
+      'Diese Antwort wird noch gespeichert. Versuche es gleich noch einmal.';
+
+  @override
+  String get reply_branch_refused =>
+      'Von dieser Antwort kann nicht abgezweigt werden';
+
+  @override
   String get reply_search_web => 'Im Web suchen';
 
   @override

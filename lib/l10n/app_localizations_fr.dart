@@ -3824,6 +3824,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette passerelle ne peut pas encore dériver depuis une réponse précise';
 
   @override
+  String get reply_branch_not_saved =>
+      'Cette réponse est encore en cours d\'enregistrement. Réessayez dans un instant.';
+
+  @override
+  String get reply_branch_refused =>
+      'Impossible de dériver depuis cette réponse';
+
+  @override
   String get reply_search_web => 'Rechercher sur le Web';
 
   @override

@@ -1348,6 +1348,10 @@
   },
   "reply_branch_new_chat": "Branch in new chat",
   "reply_branch_unavailable": "This gateway cannot branch from a specific reply yet",
+  "reply_branch_not_saved": "This reply is still being saved. Try again in a moment.",
+  "@reply_branch_not_saved": {"description": "Branch in new chat was pressed on a reply that has no stored message id yet"},
+  "reply_branch_refused": "This reply can't start a branch",
+  "@reply_branch_refused": {"description": "The gateway refused the selected reply as a branch point"},
   "reply_search_web": "Search the web",
   "reply_search_hint": "What to search for",
   "reply_search_submit": "Search"

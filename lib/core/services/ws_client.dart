@@ -1265,13 +1265,21 @@ class WsClient {
     }
   }
 
+  /// `session.branch`. Without [throughMessageId] the child copies the whole
+  /// history. With it, the child keeps the history through that stored
+  /// assistant row; send it only to a gateway that advertises
+  /// [branchThroughMessageCapability], and the reply must echo it.
   Future<Map<String, dynamic>> branchSession(
     String sessionId, {
-    required String name,
+    String? name,
+    int? throughMessageId,
+    String? idempotencyKey,
   }) async {
     final response = await send('session.branch', {
       'session_id': sessionId,
-      'name': name,
+      'name': ?name,
+      'through_message_id': ?throughMessageId,
+      'idempotency_key': ?idempotencyKey,
     });
     final error = response['error'];
     if (error != null) {
@@ -1282,9 +1290,24 @@ class WsClient {
       );
     }
     final result = response['result'];
-    if (result is Map<String, dynamic>) return result;
-    throw JsonRpcError('session.branch', 'Gateway returned no branch');
+    if (result is! Map<String, dynamic>) {
+      throw JsonRpcError('session.branch', 'Gateway returned no branch');
+    }
+    if (throughMessageId != null &&
+        result['through_message_id'] != throughMessageId) {
+      // Never open a child the gateway did not cut at the requested reply.
+      throw JsonRpcError(
+        'session.branch',
+        'Gateway did not confirm the branch boundary',
+      );
+    }
+    return result;
   }
+
+  /// The `session.info.capabilities` key of a gateway whose `session.branch`
+  /// takes `through_message_id`.
+  static const branchThroughMessageCapability =
+      'session.branch.through_message';
 
   /// Submit a message to the active session with streaming.
   /// Returns the final response and streams events via callback.

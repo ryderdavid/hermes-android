@@ -3702,6 +3702,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reply_branch_unavailable => '이 게이트웨이는 아직 특정 답변에서 분기할 수 없습니다';
 
   @override
+  String get reply_branch_not_saved => '이 답변은 아직 저장 중입니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get reply_branch_refused => '이 답변에서는 분기할 수 없습니다';
+
+  @override
   String get reply_search_web => '웹 검색';
 
   @override

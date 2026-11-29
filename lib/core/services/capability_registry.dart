@@ -244,6 +244,13 @@ class CapabilityRegistry extends ChangeNotifier {
       _sessionCapabilities.contains(key) ||
       (!_sessionInfoSeen && (_remembered[memoryKey]?.contains(key) ?? false));
 
+  /// Whether this connection's own `session.info` advertised [key]. Unlike
+  /// [advertisesSessionCapability] it never answers from an earlier
+  /// connection, for a capability that must not be assumed of a gateway that
+  /// may have been replaced by an older one.
+  bool advertisesSessionCapabilityOnConnection(String key) =>
+      _sessionCapabilities.contains(key);
+
   bool get _threadRosterProbed => isSupported(ThreadRpc.list);
 
   /// The roster, tail, slot status and pause are available: advertised, or

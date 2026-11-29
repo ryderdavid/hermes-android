@@ -3668,6 +3668,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reply_branch_unavailable => '此网关暂不支持从特定回复分支';
 
   @override
+  String get reply_branch_not_saved => '此回复仍在保存中，请稍后再试。';
+
+  @override
+  String get reply_branch_refused => '无法从此回复分支';
+
+  @override
   String get reply_search_web => '搜索网页';
 
   @override
@@ -7165,6 +7171,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get reply_branch_unavailable => '此网关暂不支持从特定回复分支';
+
+  @override
+  String get reply_branch_not_saved => '此回复仍在保存中，请稍后再试。';
+
+  @override
+  String get reply_branch_refused => '无法从此回复分支';
 
   @override
   String get reply_search_web => '搜索网页';

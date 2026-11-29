@@ -978,6 +978,8 @@
   "user_image_open": "Abrir imagem",
   "reply_branch_new_chat": "Ramificar em novo chat",
   "reply_branch_unavailable": "Este gateway ainda não consegue ramificar a partir de uma resposta específica",
+  "reply_branch_not_saved": "Esta resposta ainda está sendo salva. Tente novamente em instantes.",
+  "reply_branch_refused": "Não é possível ramificar a partir desta resposta",
   "reply_search_web": "Pesquisar na web",
   "reply_search_hint": "O que pesquisar",
   "reply_search_submit": "Pesquisar"

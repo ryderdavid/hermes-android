@@ -978,6 +978,8 @@
   "user_image_open": "이미지 열기",
   "reply_branch_new_chat": "새 채팅으로 분기",
   "reply_branch_unavailable": "이 게이트웨이는 아직 특정 답변에서 분기할 수 없습니다",
+  "reply_branch_not_saved": "이 답변은 아직 저장 중입니다. 잠시 후 다시 시도하세요.",
+  "reply_branch_refused": "이 답변에서는 분기할 수 없습니다",
   "reply_search_web": "웹 검색",
   "reply_search_hint": "검색할 내용",
   "reply_search_submit": "검색"

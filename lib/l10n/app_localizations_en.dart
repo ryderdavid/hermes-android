@@ -3785,6 +3785,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'This gateway cannot branch from a specific reply yet';
 
   @override
+  String get reply_branch_not_saved =>
+      'This reply is still being saved. Try again in a moment.';
+
+  @override
+  String get reply_branch_refused => 'This reply can\'t start a branch';
+
+  @override
   String get reply_search_web => 'Search the web';
 
   @override

@@ -3814,6 +3814,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este gateway aún no puede bifurcar desde una respuesta concreta';
 
   @override
+  String get reply_branch_not_saved =>
+      'Esta respuesta aún se está guardando. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get reply_branch_refused =>
+      'No se puede bifurcar desde esta respuesta';
+
+  @override
   String get reply_search_web => 'Buscar en la web';
 
   @override

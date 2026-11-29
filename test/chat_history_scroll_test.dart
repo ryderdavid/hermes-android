@@ -433,6 +433,7 @@ void main() {
     testWidgets(
       'Remote previewed or reused completion appears once per turn, not once per chat',
       (tester) async {
+        _useTallView(tester);
         final remote = _ControlledRemotePrompt();
         await _pumpChat(
           tester,
@@ -1143,4 +1144,12 @@ class _ControlledChatHttpClient extends http.BaseClient {
       headers: {'content-type': 'application/json'},
     );
   }
+}
+
+/// A view tall enough for every row of these short chats: each finished
+/// reply carries its footer, and the transcript only builds visible rows.
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }

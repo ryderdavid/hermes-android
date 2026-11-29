@@ -3701,6 +3701,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reply_branch_unavailable => 'このゲートウェイはまだ特定の返信から分岐できません';
 
   @override
+  String get reply_branch_not_saved => 'この返信はまだ保存中です。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get reply_branch_refused => 'この返信からは分岐できません';
+
+  @override
   String get reply_search_web => 'ウェブを検索';
 
   @override

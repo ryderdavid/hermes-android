@@ -6292,6 +6292,18 @@ abstract class AppLocalizations {
   /// **'This gateway cannot branch from a specific reply yet'**
   String get reply_branch_unavailable;
 
+  /// Branch in new chat was pressed on a reply that has no stored message id yet
+  ///
+  /// In en, this message translates to:
+  /// **'This reply is still being saved. Try again in a moment.'**
+  String get reply_branch_not_saved;
+
+  /// The gateway refused the selected reply as a branch point
+  ///
+  /// In en, this message translates to:
+  /// **'This reply can\'t start a branch'**
+  String get reply_branch_refused;
+
   /// No description provided for @reply_search_web.
   ///
   /// In en, this message translates to:

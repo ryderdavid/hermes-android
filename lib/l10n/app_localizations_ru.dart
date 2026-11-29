@@ -3839,6 +3839,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот шлюз пока не умеет ответвлять от конкретного ответа';
 
   @override
+  String get reply_branch_not_saved =>
+      'Этот ответ ещё сохраняется. Повторите попытку через минуту.';
+
+  @override
+  String get reply_branch_refused => 'От этого ответа нельзя ответвиться';
+
+  @override
   String get reply_search_web => 'Искать в интернете';
 
   @override

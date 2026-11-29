@@ -3815,6 +3815,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este gateway ainda não consegue ramificar a partir de uma resposta específica';
 
   @override
+  String get reply_branch_not_saved =>
+      'Esta resposta ainda está sendo salva. Tente novamente em instantes.';
+
+  @override
+  String get reply_branch_refused =>
+      'Não é possível ramificar a partir desta resposta';
+
+  @override
   String get reply_search_web => 'Pesquisar na web';
 
   @override
@@ -7460,6 +7468,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get reply_branch_unavailable =>
       'Este gateway ainda não consegue ramificar a partir de uma resposta específica';
+
+  @override
+  String get reply_branch_not_saved =>
+      'Esta resposta ainda está sendo salva. Tente novamente em instantes.';
+
+  @override
+  String get reply_branch_refused =>
+      'Não é possível ramificar a partir desta resposta';
 
   @override
   String get reply_search_web => 'Pesquisar na web';

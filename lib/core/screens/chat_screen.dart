@@ -2,6 +2,7 @@
 // Uses REST endpoints: POST /api/sessions/{id}/chat and
 // GET /api/sessions/{id}/messages.
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -31,6 +32,7 @@ import '../services/agent_threads_controller.dart';
 import '../services/chat_density_preference.dart';
 import '../services/chat_history_window.dart';
 import '../services/desktop_gateway_client.dart';
+import '../services/reply_branch.dart';
 import '../services/gateway_turn_application_controller.dart';
 import '../services/gateway_turn_coordinator.dart';
 import '../services/gateway_turn_recovery.dart';
@@ -377,6 +379,16 @@ class ChatScreen extends StatefulWidget {
   /// Test seam: stands in for the gateway's UI surface calls.
   final SurfacesGateway? testSurfacesGateway;
 
+  /// Stands in for the gateway's exact branch at a reply.
+  @visibleForTesting
+  final ReplyBranchRequest? testReplyBranchRequest;
+
+  /// Observes opening the chat a reply branch created, instead of pushing
+  /// a real chat screen.
+  @visibleForTesting
+  final void Function(BuildContext context, ReplyBranchResult branch)?
+  testOpenBranchedChat;
+
   const ChatScreen({
     required this.connection,
     required this.session,
@@ -406,6 +418,8 @@ class ChatScreen extends StatefulWidget {
     this.testMediaFilesClient,
     this.testThreadsGateway,
     this.testSurfacesGateway,
+    this.testReplyBranchRequest,
+    this.testOpenBranchedChat,
     super.key,
   });
 
@@ -418,6 +432,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final ChatHistoryWindow _historyWindow = ChatHistoryWindow();
   bool _loadingOlder = false;
   final List<GatewayToolActivity> _toolActivities = [];
+  final ReplyBranchController _replyBranches = ReplyBranchController();
 
   /// Which finished turns the user unfolded or re-folded, keyed by turn id so
   /// the choice survives row eviction and a history refresh.
@@ -6222,11 +6237,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               onRetry: retryPrompt.trim().isEmpty
                   ? null
                   : () => _retryPrompt(retryPrompt),
-              showReplyFooter: !isUser && footerReplies.contains(msg),
+              showReplyFooter: !isUser && footerReplies.shows(msg),
               replyTimestamp: replyTimestampOf(
                 msg['timestamp'] ?? msg['_turn_ended_at'],
               ),
-              onBranch: () => _branchFromReply(msg),
+              onBranch: () => unawaited(_branchFromReply(msg)),
             );
           },
         ),
@@ -6255,8 +6270,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// The completed assistant replies that get the reply footer: the last
   /// assistant message with text in each finished turn. A reply still
   /// streaming, a pending response and tool status get none.
-  Set<Map<String, dynamic>> _replyFooterMessages() {
-    final result = Set<Map<String, dynamic>>.identity();
+  _ReplyFooterRows _replyFooterMessages() {
+    final result = _ReplyFooterRows();
     Map<String, dynamic>? candidate;
     for (final message in _messages) {
       final role = message['role'];
@@ -6275,17 +6290,91 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return result;
   }
 
-  /// Branch in new chat from one reply. An exact boundary needs gateway
-  /// support this client can verify; without it nothing is created and the
-  /// user is told, rather than branching the whole chat (spec: Branch from a
-  /// specific reply).
-  void _branchFromReply(Map<String, dynamic> reply) {
+  /// Branch in new chat from one reply, then open the new stored chat. The
+  /// boundary is the reply's stored row id, and the gateway must advertise
+  /// exact branching; otherwise nothing is created and the user is told,
+  /// rather than branching the whole chat (spec: Branch from a specific
+  /// reply).
+  Future<void> _branchFromReply(Map<String, dynamic> reply) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.l10n.reply_branch_unavailable)),
+    final l10n = context.l10n;
+    final gateway = _desktopGateway;
+    final request =
+        widget.testReplyBranchRequest ??
+        (gateway == null
+            ? null
+            : ({
+                required int throughMessageId,
+                required String idempotencyKey,
+              }) => gateway.branchSessionThroughReply(
+                sessionId: widget.session.id,
+                throughMessageId: throughMessageId,
+                idempotencyKey: idempotencyKey,
+              ));
+    final ReplyBranchResult? branch;
+    try {
+      branch = await _replyBranches.branch(reply, request);
+    } on ReplyBranchException catch (error) {
+      if (!mounted) return;
+      final text = switch (error.failure) {
+        ReplyBranchFailure.unsupported => l10n.reply_branch_unavailable,
+        ReplyBranchFailure.notSaved => l10n.reply_branch_not_saved,
+        ReplyBranchFailure.refused => l10n.reply_branch_refused,
+        ReplyBranchFailure.failed => l10n.could_not_branch_chat(
+          error.cause ?? error,
+        ),
+      };
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(text)));
+      return;
+    }
+    if (branch == null || !mounted) return;
+    await _openBranchedChat(branch);
+  }
+
+  /// Opens the stored child a branch created, above this chat, so Back
+  /// returns here. A failed row read still opens the child by its stored id.
+  Future<void> _openBranchedChat(ReplyBranchResult branch) async {
+    final open = widget.testOpenBranchedChat;
+    if (open != null) {
+      open(context, branch);
+      return;
+    }
+    Session? session;
+    try {
+      final read = Session.fromJson(
+        await _client.getSession(branch.storedSessionId),
       );
+      if (read.id == branch.storedSessionId) session = read;
+    } catch (_) {
+      // Fall back to the identity the gateway returned.
+    }
+    final now = DateTime.now().millisecondsSinceEpoch / 1000;
+    session ??= Session(
+      id: branch.storedSessionId,
+      title: branch.title,
+      model: widget.session.model,
+      source: widget.session.source,
+      messageCount: 0,
+      isActive: false,
+      preview: '',
+      startedAt: now,
+      lastActive: now,
+    );
+    if (!mounted) return;
+    final child = session;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(
+            connection: widget.connection,
+            session: child,
+            turnApplicationController: widget.turnApplicationController,
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _applySessionModelOverride(
@@ -6306,6 +6395,34 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         effort: effort,
       );
     }
+  }
+}
+
+/// The raw transcript rows that get a reply footer. The transcript draws a
+/// copy of each row (`buildChatDisplayItems` adds display keys), so a bubble
+/// is matched to its row by carrying every one of the row's values, never
+/// by text equality alone.
+class _ReplyFooterRows {
+  final Map<Object?, List<Map<String, dynamic>>> _byContent = HashMap(
+    equals: identical,
+    hashCode: identityHashCode,
+  );
+
+  void add(Map<String, dynamic> row) =>
+      (_byContent[row['content']] ??= []).add(row);
+
+  bool shows(Map<String, dynamic> bubble) {
+    final rows = _byContent[bubble['content']];
+    if (rows == null) return false;
+    return rows.any(
+      (row) =>
+          identical(row, bubble) ||
+          row.entries.every(
+            (entry) =>
+                bubble.containsKey(entry.key) &&
+                identical(bubble[entry.key], entry.value),
+          ),
+    );
   }
 }
 
