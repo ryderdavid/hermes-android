@@ -192,6 +192,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final connection in HeaderConnection.values) {
+    testWidgets('${connection.name}: trailing sits right after a short name', (
+      tester,
+    ) async {
+      await _pump(tester, connection: connection, width: 600);
+      final trailingKey = Key(
+        connection == HeaderConnection.normal
+            ? 'chat-title-project'
+            : 'chat-title-status',
+      );
+      final name = tester.getRect(find.byKey(const Key('chat-title-name')));
+      final trailing = tester.getRect(find.byKey(trailingKey));
+      final separator = tester.getRect(find.text(' • '));
+      // The name box hugs the text, so name, separator and trailing are
+      // contiguous rather than the trailing being pushed to the far edge.
+      expect(separator.left, moreOrLessEquals(name.right, epsilon: 0.5));
+      expect(trailing.left, moreOrLessEquals(separator.right, epsilon: 0.5));
+      final block = tester.getRect(find.byKey(const Key('chat-title-block')));
+      expect(block.right - trailing.right, greaterThan(100));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('line two drops caret then wraps without edge separators', (
     tester,
   ) async {

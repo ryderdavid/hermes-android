@@ -190,11 +190,13 @@ class ChatTitleBlock extends StatelessWidget {
           });
         }
 
+        // Caps, not fixed widths: a short name keeps its own width so the
+        // separator and project/status sit right after it.
         final lineOne = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: titleFit.nameMaxWidth,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: titleFit.nameMaxWidth),
               child: Text(
                 line.name,
                 key: const Key('chat-title-name'),
@@ -205,8 +207,10 @@ class ChatTitleBlock extends StatelessWidget {
             ),
             if (trailing != null && titleFit.showTrailing) ...[
               Text(' • ', style: separatorStyle),
-              SizedBox(
-                width: titleFit.trailingMaxWidth,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: titleFit.trailingMaxWidth,
+                ),
                 child: Text(
                   trailing,
                   key: Key(
