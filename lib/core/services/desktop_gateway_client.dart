@@ -218,9 +218,13 @@ class DesktopGatewayClient {
     );
   }
 
+  /// Binds [mobileSessionId] on the shared socket. With [createIfMissing]
+  /// false the chat must already exist on the gateway: a chat the gateway
+  /// does not know throws [_NoLegacyBinding] instead of `session.create`.
   Future<_DesktopGatewaySession> _connect(
     String mobileSessionId, {
     String? workingDirectory,
+    bool createIfMissing = true,
   }) async {
     final requestedWorkingDirectory = workingDirectory?.trim();
     if (requestedWorkingDirectory != null &&
@@ -238,6 +242,7 @@ class DesktopGatewayClient {
         existing,
         mobileSessionId,
         workingDirectory: effectiveWorkingDirectory,
+        createIfMissing: createIfMissing,
       );
       _rememberBinding(mobileSessionId, binding);
       return _DesktopGatewaySession(existing, binding.runtimeSessionId);
@@ -248,6 +253,7 @@ class DesktopGatewayClient {
       client,
       mobileSessionId,
       workingDirectory: effectiveWorkingDirectory,
+      createIfMissing: createIfMissing,
     );
     _rememberBinding(mobileSessionId, binding);
     return _DesktopGatewaySession(client, binding.runtimeSessionId);
@@ -260,9 +266,20 @@ class DesktopGatewayClient {
     WsClient client,
     String mobileSessionId, {
     String? workingDirectory,
+    bool createIfMissing = true,
   }) {
     final inFlight = _bindingInFlight[mobileSessionId];
     if (inFlight != null) return inFlight;
+    if (!createIfMissing) {
+      // Resume only. Not shared: a caller that may create must not inherit
+      // this caller's refusal to.
+      return _resumeOrCreate(
+        client,
+        mobileSessionId,
+        workingDirectory: workingDirectory,
+        createIfMissing: false,
+      );
+    }
     final future = _resumeOrCreate(
       client,
       mobileSessionId,
@@ -432,6 +449,7 @@ class DesktopGatewayClient {
     WsClient client,
     String mobileSessionId, {
     String? workingDirectory,
+    bool createIfMissing = true,
   }) async {
     final storedSessionId =
         _storedSessionIds[mobileSessionId] ?? mobileSessionId;
@@ -448,6 +466,7 @@ class DesktopGatewayClient {
           !error.message.toLowerCase().contains('session not found')) {
         rethrow;
       }
+      if (!createIfMissing) throw const _NoLegacyBinding();
       // New mobile chats do not exist in Hermes yet. Stock Hermes rejects a
       // client-supplied `session_id` on session.create, so retain both gateway-
       // minted identities: runtime for this socket and stored for reconnect.
@@ -563,9 +582,13 @@ class DesktopGatewayClient {
   /// real one (stored row gone too) and propagates.
   Future<T> _callSessionScoped<T>(
     String mobileSessionId,
-    Future<T> Function(_DesktopGatewaySession session) call,
-  ) async {
-    final session = await _connect(mobileSessionId);
+    Future<T> Function(_DesktopGatewaySession session) call, {
+    bool createIfMissing = true,
+  }) async {
+    final session = await _connect(
+      mobileSessionId,
+      createIfMissing: createIfMissing,
+    );
     try {
       return await call(session);
     } on JsonRpcError catch (error) {
@@ -581,6 +604,7 @@ class DesktopGatewayClient {
         client,
         mobileSessionId,
         workingDirectory: _workingDirectories[mobileSessionId],
+        createIfMissing: createIfMissing,
       );
       _rememberBinding(mobileSessionId, binding);
       return call(_DesktopGatewaySession(client, binding.runtimeSessionId));
@@ -1295,23 +1319,33 @@ class DesktopGatewayClient {
   /// The check is repeated before a stale-binding retry, which may land on a
   /// different gateway. Reuse [idempotencyKey] to retry an attempt whose
   /// outcome is unknown; the gateway then returns the same child.
+  ///
+  /// The parent must already exist on the gateway: this never calls
+  /// `session.create`, which would make a new, empty parent and branch that.
+  /// A parent the gateway does not know throws
+  /// [BranchThroughReplyUnsupported] with no branch sent. A chat owned by
+  /// recovery v2 must not call this at all (ChatScreen refuses it first).
   Future<Map<String, dynamic>> branchSessionThroughReply({
     required String sessionId,
     required int throughMessageId,
     required String idempotencyKey,
-  }) {
-    return _callSessionScoped(sessionId, (gateway) {
-      if (!_capabilities.advertisesSessionCapabilityOnConnection(
-        WsClient.branchThroughMessageCapability,
-      )) {
-        throw const BranchThroughReplyUnsupported();
-      }
-      return gateway.client.branchSession(
-        gateway.sessionId,
-        throughMessageId: throughMessageId,
-        idempotencyKey: idempotencyKey,
-      );
-    });
+  }) async {
+    try {
+      return await _callSessionScoped(sessionId, (gateway) {
+        if (!_capabilities.advertisesSessionCapabilityOnConnection(
+          WsClient.branchThroughMessageCapability,
+        )) {
+          throw const BranchThroughReplyUnsupported();
+        }
+        return gateway.client.branchSession(
+          gateway.sessionId,
+          throughMessageId: throughMessageId,
+          idempotencyKey: idempotencyKey,
+        );
+      }, createIfMissing: false);
+    } on _NoLegacyBinding {
+      throw const BranchThroughReplyUnsupported();
+    }
   }
 
   // ── UI surfaces ───────────────────────────────────────────────────────
@@ -1591,6 +1625,12 @@ class BranchThroughReplyUnsupported implements Exception {
 
   @override
   String toString() => 'Gateway cannot branch from a specific reply';
+}
+
+/// The chat has no legacy session to resume, and the caller may not create
+/// one.
+class _NoLegacyBinding implements Exception {
+  const _NoLegacyBinding();
 }
 
 class _DesktopGatewaySession {

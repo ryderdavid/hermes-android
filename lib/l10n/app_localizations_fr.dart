@@ -3832,6 +3832,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de dériver depuis cette réponse';
 
   @override
+  String get reply_branch_uncertain =>
+      'Impossible de confirmer la dérivation. Touchez à nouveau « Dériver dans un nouveau chat » pour l\'ouvrir.';
+
+  @override
   String get reply_search_web => 'Rechercher sur le Web';
 
   @override

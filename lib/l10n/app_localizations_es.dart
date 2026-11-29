@@ -3822,6 +3822,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede bifurcar desde esta respuesta';
 
   @override
+  String get reply_branch_uncertain =>
+      'No se pudo confirmar la bifurcación. Vuelve a tocar «Bifurcar en un chat nuevo» para abrirla.';
+
+  @override
   String get reply_search_web => 'Buscar en la web';
 
   @override

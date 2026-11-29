@@ -980,6 +980,7 @@
   "reply_branch_unavailable": "このゲートウェイはまだ特定の返信から分岐できません",
   "reply_branch_not_saved": "この返信はまだ保存中です。しばらくしてからもう一度お試しください。",
   "reply_branch_refused": "この返信からは分岐できません",
+  "reply_branch_uncertain": "分岐を確認できませんでした。もう一度「新しいチャットに分岐」をタップすると開きます。",
   "reply_search_web": "ウェブを検索",
   "reply_search_hint": "検索する内容",
   "reply_search_submit": "検索"

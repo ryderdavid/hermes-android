@@ -1352,6 +1352,8 @@
   "@reply_branch_not_saved": {"description": "Branch in new chat was pressed on a reply that has no stored message id yet"},
   "reply_branch_refused": "This reply can't start a branch",
   "@reply_branch_refused": {"description": "The gateway refused the selected reply as a branch point"},
+  "reply_branch_uncertain": "Couldn't confirm the branch. Tap Branch in new chat again to open it.",
+  "@reply_branch_uncertain": {"description": "A branch request ended without a confirmed result (timeout, lost connection or still in progress); tapping Branch again reuses the same request"},
   "reply_search_web": "Search the web",
   "reply_search_hint": "What to search for",
   "reply_search_submit": "Search"

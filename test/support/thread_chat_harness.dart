@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/chat_connection_status.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/reply_branch.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -124,6 +125,9 @@ Future<ThreadChat> pumpThreadChat(
   String? projectName,
   ChatConnectionStatus? connectionStatus,
   String connectionLabel = 'Fixture',
+  ReplyBranchRequest? replyBranchRequest,
+  void Function(BuildContext context, ReplyBranchResult branch)?
+  openBranchedChat,
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -163,6 +167,8 @@ Future<ThreadChat> pumpThreadChat(
         testThreadsGateway: threadsGateway,
         testTurnNotifications: notifications,
         testChatConnectionStatus: connectionStatus,
+        testReplyBranchRequest: replyBranchRequest,
+        testOpenBranchedChat: openBranchedChat,
         projectName: projectName,
       ),
     ),

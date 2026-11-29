@@ -6304,6 +6304,12 @@ abstract class AppLocalizations {
   /// **'This reply can\'t start a branch'**
   String get reply_branch_refused;
 
+  /// A branch request ended without a confirmed result (timeout, lost connection or still in progress); tapping Branch again reuses the same request
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.'**
+  String get reply_branch_uncertain;
+
   /// No description provided for @reply_search_web.
   ///
   /// In en, this message translates to:

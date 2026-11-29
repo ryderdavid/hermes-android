@@ -1269,18 +1269,22 @@ class WsClient {
   /// history. With it, the child keeps the history through that stored
   /// assistant row; send it only to a gateway that advertises
   /// [branchThroughMessageCapability], and the reply must echo it.
+  ///
+  /// A [timeout] or a closed connection fails with a [JsonRpcError] that has
+  /// no gateway `code`: the gateway may still have made the child.
   Future<Map<String, dynamic>> branchSession(
     String sessionId, {
     String? name,
     int? throughMessageId,
     String? idempotencyKey,
+    Duration timeout = const Duration(seconds: 30),
   }) async {
     final response = await send('session.branch', {
       'session_id': sessionId,
       'name': ?name,
       'through_message_id': ?throughMessageId,
       'idempotency_key': ?idempotencyKey,
-    });
+    }, timeout: timeout);
     final error = response['error'];
     if (error != null) {
       throw _gatewayResponseError(

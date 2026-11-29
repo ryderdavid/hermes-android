@@ -1,7 +1,9 @@
 // Branch in new chat from a specific reply (assistant-reply-actions: Branch
 // from a specific reply). The boundary sent is the tapped reply's stored row
 // id, never its position or text; an unmapped reply or a gateway without the
-// capability creates nothing; a retry after an unknown outcome reuses its key.
+// capability creates nothing; a retry after an unknown outcome reuses its key;
+// a new chat owned by recovery v2 never reaches the legacy gateway; and the
+// created child opens as a real chat screen.
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,6 +22,7 @@ import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+import 'support/thread_chat_harness.dart';
 
 const _fixtureKey = 'fixture-key';
 
@@ -77,6 +80,24 @@ http.Client _historyClient(List<Map<String, dynamic>> rows) {
         headers: {'content-type': 'application/json'},
       );
     }
+    final child = RegExp(
+      r'/api/sessions/(child-of-\d+)$',
+    ).firstMatch(request.url.path)?.group(1);
+    if (child != null) {
+      return http.Response(
+        jsonEncode({
+          'session': {
+            'id': child,
+            'title': 'Stored $child',
+            'model': 'fixture-model',
+            'source': 'api_server',
+            'message_count': 3,
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
     return http.Response(
       '{}',
       200,
@@ -85,11 +106,23 @@ http.Client _historyClient(List<Map<String, dynamic>> rows) {
   });
 }
 
+const _parent = Session(
+  id: 'parent-session',
+  title: 'Parent chat',
+  model: 'fixture-model',
+  source: 'api_server',
+  messageCount: 9,
+  isActive: false,
+  preview: '',
+  startedAt: 1,
+);
+
 Future<void> _pumpChat(
   WidgetTester tester, {
   required List<Map<String, dynamic>> rows,
   ReplyBranchRequest? request,
   List<ReplyBranchResult>? opened,
+  Session session = _parent,
 }) async {
   SharedPreferences.setMockInitialValues({'verbose_mode': false});
   const picker = MethodChannel('plugins.flutter.io/image_picker');
@@ -112,16 +145,7 @@ Future<void> _pumpChat(
           port: 8642,
           apiKey: _fixtureKey,
         ),
-        session: const Session(
-          id: 'parent-session',
-          title: 'Parent chat',
-          model: 'fixture-model',
-          source: 'api_server',
-          messageCount: 9,
-          isActive: false,
-          preview: '',
-          startedAt: 1,
-        ),
+        session: session,
         testApiClient: ApiClient(
           baseUrl: 'https://branch-fixture.invalid',
           apiKey: _fixtureKey,
@@ -276,15 +300,21 @@ void main() {
       );
     });
 
-    test('a result without a stored child id is a failure', () async {
+    test('a result without a stored child id is uncertain and keeps the '
+        'key', () async {
       final calls = _Calls()..answer = (id) async => {'through_message_id': id};
+      final controller = ReplyBranchController(newIdempotencyKey: () => 'k');
       await expectLater(
-        ReplyBranchController().branch({
-          'role': 'assistant',
-          'id': 5,
-        }, calls.call),
-        throwsA(isA<ReplyBranchException>()),
+        controller.branch({'role': 'assistant', 'id': 5}, calls.call),
+        throwsA(
+          isA<ReplyBranchException>().having(
+            (e) => e.failure,
+            'failure',
+            ReplyBranchFailure.uncertain,
+          ),
+        ),
       );
+      expect(controller.unsettledKey(5), 'k');
     });
   });
 
@@ -374,7 +404,13 @@ void main() {
       );
 
       await _tapBranch(tester, 15, 'same words');
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        find.text(
+          "Couldn't confirm the branch. Tap Branch in new chat again to "
+          'open it.',
+        ),
+        findsOneWidget,
+      );
       expect(opened, isEmpty);
       calls.answer = (id) async => {
         'stored_session_id': 'the-one-child',
@@ -477,6 +513,121 @@ void main() {
 
       expect(calls.ids, [2]);
       expect(opened.single.storedSessionId, 'child-of-2');
+    });
+
+    testWidgets('a new chat owned by recovery v2 never asks the legacy '
+        'gateway', (tester) async {
+      final calls = _Calls();
+      final opened = <ReplyBranchResult>[];
+      await _pumpChat(
+        tester,
+        rows: _midHistory(),
+        request: calls.call,
+        opened: opened,
+        // No legacy session exists for this chat: the legacy client would
+        // have to create one (an empty parent) to branch from it.
+        session: const Session(
+          id: 'local-draft',
+          title: 'New chat',
+          model: 'fixture-model',
+          source: 'api_server',
+          messageCount: 9,
+          isActive: false,
+          preview: '',
+          startedAt: 1,
+          isLocalDraft: true,
+        ),
+      );
+
+      await _tapBranch(tester, 19, 'last answer');
+
+      expect(
+        find.text('This gateway cannot branch from a specific reply yet'),
+        findsOneWidget,
+      );
+      expect(calls.ids, isEmpty);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('the created child opens as a chat screen above this one', (
+      tester,
+    ) async {
+      final calls = _Calls();
+      await _pumpChat(tester, rows: _midHistory(), request: calls.call);
+
+      await _tapBranch(tester, 19, 'last answer');
+
+      final screens = tester
+          .widgetList<ChatScreen>(find.byType(ChatScreen, skipOffstage: false))
+          .toList();
+      expect(screens, hasLength(2));
+      expect(screens.first.session.id, 'parent-session');
+      expect(screens.last.session.id, 'child-of-19');
+      expect(screens.last.session.title, 'Stored child-of-19');
+      // Back returns to the source chat, which is unchanged.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(ChatScreen), findsOneWidget);
+      expect(
+        tester.widget<ChatScreen>(find.byType(ChatScreen)).session.id,
+        'parent-session',
+      );
+    });
+
+    testWidgets('a live reply has no row id until history is read; the '
+        'refused tap reads it, and the next tap branches by it', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({'verbose_mode': false});
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final calls = _Calls();
+      final opened = <ReplyBranchResult>[];
+      final chat = await pumpThreadChat(
+        tester,
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'first question'},
+          {'id': 2, 'role': 'assistant', 'content': 'first answer'},
+        ],
+        replyBranchRequest: calls.call,
+        openBranchedChat: (_, branch) => opened.add(branch),
+      );
+
+      await tester.enterText(find.byType(TextField), 'live question');
+      await tester.tap(find.byTooltip('Send'));
+      await threadFrames(tester);
+      expect(chat.remote.prompts, ['live question']);
+      chat.http.messages = [
+        ...chat.http.messages,
+        {'id': 3, 'role': 'user', 'content': 'live question'},
+        {'id': 4, 'role': 'assistant', 'content': 'live answer'},
+      ];
+      chat.remote.finish('live answer');
+      await threadFrames(tester);
+
+      Finder branchOf(int? id) => find.descendant(
+        of: _bubbleOf(id, 'live answer'),
+        matching: find.byKey(ReplyFooter.branchKey),
+      );
+      // The streamed reply is drawn without a stored row id.
+      expect(branchOf(null), findsOneWidget);
+      final readsBefore = chat.http.reads.length;
+      await tester.tap(branchOf(null));
+      await threadFrames(tester);
+      expect(
+        find.text('This reply is still being saved. Try again in a moment.'),
+        findsOneWidget,
+      );
+      expect(calls.ids, isEmpty);
+      expect(chat.http.reads.length, greaterThan(readsBefore));
+
+      await tester.tap(branchOf(4));
+      await threadFrames(tester);
+
+      expect(calls.ids, [4]);
+      expect(opened.single.storedSessionId, 'child-of-4');
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 }

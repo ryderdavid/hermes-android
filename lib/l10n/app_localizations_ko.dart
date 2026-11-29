@@ -3708,6 +3708,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reply_branch_refused => '이 답변에서는 분기할 수 없습니다';
 
   @override
+  String get reply_branch_uncertain =>
+      '분기를 확인하지 못했습니다. \'새 채팅으로 분기\'를 다시 탭하면 열립니다.';
+
+  @override
   String get reply_search_web => '웹 검색';
 
   @override

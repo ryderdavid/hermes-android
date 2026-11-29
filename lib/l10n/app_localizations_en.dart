@@ -3792,6 +3792,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reply_branch_refused => 'This reply can\'t start a branch';
 
   @override
+  String get reply_branch_uncertain =>
+      'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.';
+
+  @override
   String get reply_search_web => 'Search the web';
 
   @override

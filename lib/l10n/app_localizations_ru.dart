@@ -3846,6 +3846,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reply_branch_refused => 'От этого ответа нельзя ответвиться';
 
   @override
+  String get reply_branch_uncertain =>
+      'Не удалось подтвердить ответвление. Нажмите «Ответвить в новый чат» ещё раз, чтобы открыть его.';
+
+  @override
   String get reply_search_web => 'Искать в интернете';
 
   @override

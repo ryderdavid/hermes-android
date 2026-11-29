@@ -980,6 +980,7 @@
   "reply_branch_unavailable": "Dieses Gateway kann noch nicht ab einer bestimmten Antwort abzweigen",
   "reply_branch_not_saved": "Diese Antwort wird noch gespeichert. Versuche es gleich noch einmal.",
   "reply_branch_refused": "Von dieser Antwort kann nicht abgezweigt werden",
+  "reply_branch_uncertain": "Die Abzweigung konnte nicht bestätigt werden. Tippe erneut auf „In neuem Chat abzweigen“, um sie zu öffnen.",
   "reply_search_web": "Im Web suchen",
   "reply_search_hint": "Wonach suchen",
   "reply_search_submit": "Suchen"

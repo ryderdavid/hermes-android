@@ -8,6 +8,8 @@ library;
 
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'desktop_gateway_client.dart';
 import 'ws_client.dart';
 
@@ -30,9 +32,27 @@ enum ReplyBranchFailure {
   /// The gateway refused this reply as a branch point.
   refused,
 
-  /// Anything else; [ReplyBranchException.cause] has the detail.
+  /// The outcome is unknown: the request timed out, the connection closed,
+  /// the reply was unusable, or the gateway says the same branch is still
+  /// being made. A child may exist, so the retry key is kept and the next
+  /// attempt asks for that same child.
+  uncertain,
+
+  /// The gateway answered with a terminal error; nothing was created.
   failed,
 }
+
+/// `session.branch` error code for an attempt whose key another attempt is
+/// still running: retry with the same key.
+const branchPendingErrorCode = 5014;
+
+/// `error.data.reason` that goes with [branchPendingErrorCode].
+const branchPendingReason = 'branch_pending';
+
+/// Gateway error codes that prove no child exists for the key: unknown
+/// method, rejected params and refused boundaries are all answered before
+/// the gateway writes anything. Every other outcome may have made a child.
+const _settledErrorCodes = {-32601, -32602, 4000, 4008};
 
 class ReplyBranchException implements Exception {
   const ReplyBranchException(this.failure, [this.cause]);
@@ -71,13 +91,19 @@ int? storedReplyRowId(Map<String, dynamic> message) {
 /// Runs branch requests for one chat: one request per reply at a time, and a
 /// retry after an unknown outcome reuses that attempt's idempotency key so
 /// the gateway answers with the child it already made.
+///
+/// A key is kept until an outcome is proven: a confirmed child, or a gateway
+/// refusal sent before anything was written. Timeouts, a closed connection,
+/// a pending answer and an unusable reply all keep it. Keys are held per
+/// [scope] (the connection and parent chat), so a key is never sent for
+/// another chat or gateway.
 class ReplyBranchController {
   ReplyBranchController({String Function()? newIdempotencyKey})
     : _newKey = newIdempotencyKey ?? _randomKey;
 
   final String Function() _newKey;
-  final Map<int, String> _unsettledKeys = {};
-  final Set<int> _inFlight = {};
+  final Map<(String, int), String> _unsettledKeys = {};
+  final Set<(String, int)> _inFlight = {};
 
   static final Random _random = Random.secure();
 
@@ -88,14 +114,21 @@ class ReplyBranchController {
   }
 
   /// Whether a request for the reply with row id [rowId] is running.
-  bool isBranching(int rowId) => _inFlight.contains(rowId);
+  bool isBranching(int rowId, {String scope = ''}) =>
+      _inFlight.contains((scope, rowId));
+
+  /// The key a retry for [rowId] would reuse, or null when none is pending.
+  @visibleForTesting
+  String? unsettledKey(int rowId, {String scope = ''}) =>
+      _unsettledKeys[(scope, rowId)];
 
   /// Branches at [message]. Returns null when a request for the same reply is
   /// already running (a second tap never makes a second branch).
   Future<ReplyBranchResult?> branch(
     Map<String, dynamic> message,
-    ReplyBranchRequest? request,
-  ) async {
+    ReplyBranchRequest? request, {
+    String scope = '',
+  }) async {
     final rowId = storedReplyRowId(message);
     if (request == null) {
       throw const ReplyBranchException(ReplyBranchFailure.unsupported);
@@ -103,43 +136,45 @@ class ReplyBranchController {
     if (rowId == null) {
       throw const ReplyBranchException(ReplyBranchFailure.notSaved);
     }
-    if (!_inFlight.add(rowId)) return null;
-    final key = _unsettledKeys.putIfAbsent(rowId, _newKey);
+    final slot = (scope, rowId);
+    if (!_inFlight.add(slot)) return null;
+    final key = _unsettledKeys.putIfAbsent(slot, _newKey);
     try {
-      final result = await request(
-        throughMessageId: rowId,
-        idempotencyKey: key,
-      );
-      _unsettledKeys.remove(rowId);
+      final Map<String, dynamic> result;
+      try {
+        result = await request(throughMessageId: rowId, idempotencyKey: key);
+      } on BranchThroughReplyUnsupported {
+        // Refused locally: nothing was sent.
+        _unsettledKeys.remove(slot);
+        throw const ReplyBranchException(ReplyBranchFailure.unsupported);
+      } on JsonRpcError catch (error) {
+        final code = error.code;
+        if (code == null || !_settledErrorCodes.contains(code)) {
+          // Transport timeout or close (no gateway code), a pending answer,
+          // an unusable reply, or a failure after the write began.
+          throw ReplyBranchException(ReplyBranchFailure.uncertain, error);
+        }
+        _unsettledKeys.remove(slot);
+        throw ReplyBranchException(switch (code) {
+          -32601 => ReplyBranchFailure.unsupported,
+          4008 => ReplyBranchFailure.refused,
+          _ => ReplyBranchFailure.failed,
+        }, error);
+      } catch (error) {
+        throw ReplyBranchException(ReplyBranchFailure.uncertain, error);
+      }
       final stored = result['stored_session_id'];
       if (stored is! String || stored.trim().isEmpty) {
-        throw const ReplyBranchException(ReplyBranchFailure.failed);
+        // A reply without the child: it may still exist. Keep the key.
+        throw const ReplyBranchException(ReplyBranchFailure.uncertain);
       }
+      _unsettledKeys.remove(slot);
       return ReplyBranchResult(
         storedSessionId: stored,
         title: result['title']?.toString() ?? '',
       );
-    } on BranchThroughReplyUnsupported {
-      _unsettledKeys.remove(rowId);
-      throw const ReplyBranchException(ReplyBranchFailure.unsupported);
-    } on JsonRpcError catch (error) {
-      // A gateway answer is a settled outcome: no child exists for this key.
-      _unsettledKeys.remove(rowId);
-      if (error.code == -32601) {
-        throw ReplyBranchException(ReplyBranchFailure.unsupported, error);
-      }
-      if (error.code == 4008) {
-        throw ReplyBranchException(ReplyBranchFailure.refused, error);
-      }
-      throw ReplyBranchException(ReplyBranchFailure.failed, error);
-    } on ReplyBranchException {
-      rethrow;
-    } catch (error) {
-      // Timeout or dropped socket: the gateway may have made the child. Keep
-      // the key so a retry returns that child instead of a duplicate.
-      throw ReplyBranchException(ReplyBranchFailure.failed, error);
     } finally {
-      _inFlight.remove(rowId);
+      _inFlight.remove(slot);
     }
   }
 }

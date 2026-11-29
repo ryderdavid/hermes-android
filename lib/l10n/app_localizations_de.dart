@@ -3840,6 +3840,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Von dieser Antwort kann nicht abgezweigt werden';
 
   @override
+  String get reply_branch_uncertain =>
+      'Die Abzweigung konnte nicht bestätigt werden. Tippe erneut auf „In neuem Chat abzweigen“, um sie zu öffnen.';
+
+  @override
   String get reply_search_web => 'Im Web suchen';
 
   @override

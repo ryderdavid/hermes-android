@@ -6299,27 +6299,46 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     final gateway = _desktopGateway;
-    final request =
-        widget.testReplyBranchRequest ??
-        (gateway == null
-            ? null
-            : ({
-                required int throughMessageId,
-                required String idempotencyKey,
-              }) => gateway.branchSessionThroughReply(
-                sessionId: widget.session.id,
-                throughMessageId: throughMessageId,
-                idempotencyKey: idempotencyKey,
-              ));
+    // A new chat that recovery v2 owns has no legacy session; the legacy
+    // client would create one (a stray empty parent) to branch from, and
+    // recovery v2 offers no exact branch. Nothing is sent.
+    final legacyOwned = shouldEstablishLegacyDesktopSession(
+      widget.session,
+      legacyTransportFallback: _legacyTransportFallback,
+    );
+    final request = !legacyOwned
+        ? null
+        : widget.testReplyBranchRequest ??
+              (gateway == null
+                  ? null
+                  : ({
+                      required int throughMessageId,
+                      required String idempotencyKey,
+                    }) => gateway.branchSessionThroughReply(
+                      sessionId: widget.session.id,
+                      throughMessageId: throughMessageId,
+                      idempotencyKey: idempotencyKey,
+                    ));
     final ReplyBranchResult? branch;
     try {
-      branch = await _replyBranches.branch(reply, request);
+      branch = await _replyBranches.branch(
+        reply,
+        request,
+        // Retry keys never cross to another gateway or parent chat.
+        scope: '${widget.connection.id}\u0000${widget.session.id}',
+      );
     } on ReplyBranchException catch (error) {
       if (!mounted) return;
+      if (error.failure == ReplyBranchFailure.notSaved) {
+        // A live reply gets its stored row id only from history: read it
+        // once the chat is idle, so the next tap has the id.
+        _deferHistoryRefresh();
+      }
       final text = switch (error.failure) {
         ReplyBranchFailure.unsupported => l10n.reply_branch_unavailable,
         ReplyBranchFailure.notSaved => l10n.reply_branch_not_saved,
         ReplyBranchFailure.refused => l10n.reply_branch_refused,
+        ReplyBranchFailure.uncertain => l10n.reply_branch_uncertain,
         ReplyBranchFailure.failed => l10n.could_not_branch_chat(
           error.cause ?? error,
         ),

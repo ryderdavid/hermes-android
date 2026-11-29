@@ -3674,6 +3674,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reply_branch_refused => '无法从此回复分支';
 
   @override
+  String get reply_branch_uncertain => '无法确认分支。再次点按“在新聊天中分支”即可打开。';
+
+  @override
   String get reply_search_web => '搜索网页';
 
   @override
@@ -7177,6 +7180,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get reply_branch_refused => '无法从此回复分支';
+
+  @override
+  String get reply_branch_uncertain => '无法确认分支。再次点按“在新聊天中分支”即可打开。';
 
   @override
   String get reply_search_web => '搜索网页';

@@ -3707,6 +3707,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reply_branch_refused => 'この返信からは分岐できません';
 
   @override
+  String get reply_branch_uncertain =>
+      '分岐を確認できませんでした。もう一度「新しいチャットに分岐」をタップすると開きます。';
+
+  @override
   String get reply_search_web => 'ウェブを検索';
 
   @override

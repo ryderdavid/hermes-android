@@ -3823,6 +3823,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível ramificar a partir desta resposta';
 
   @override
+  String get reply_branch_uncertain =>
+      'Não foi possível confirmar a ramificação. Toque novamente em “Ramificar num novo chat” para a abrir.';
+
+  @override
   String get reply_search_web => 'Pesquisar na web';
 
   @override
@@ -7476,6 +7480,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get reply_branch_refused =>
       'Não é possível ramificar a partir desta resposta';
+
+  @override
+  String get reply_branch_uncertain =>
+      'Não foi possível confirmar a ramificação. Toque em “Ramificar em novo chat” de novo para abri-la.';
 
   @override
   String get reply_search_web => 'Pesquisar na web';
