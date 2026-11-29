@@ -28,7 +28,7 @@
 
 ## 6. Main composer controls
 
-- [ ] 6.1 Separate Stop from the fixed Send/Steer and Voice slots while preserving the existing turn mode, attachments and draft. Verify with regular/compact composer widgets for idle/busy × draft, exact slot alignment, keyboard/focus and correct callbacks; run `test/chat_composer_keyboard_test.dart` and update composer goldens.
+- [x] 6.1 Separate Stop from the fixed Send/Steer and Voice slots while preserving the existing turn mode, attachments and draft. Verify with regular/compact composer widgets for idle/busy × draft, exact slot alignment, keyboard/focus and correct callbacks; run `test/chat_composer_keyboard_test.dart` and update composer goldens.
 
 ## 7. HTML preview sizing, fullscreen and appearance
 

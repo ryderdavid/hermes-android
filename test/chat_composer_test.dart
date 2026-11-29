@@ -360,13 +360,15 @@ void main() {
     await tester.tap(_send);
     expect(host.sends, 1);
 
-    // Streaming: the same slot shows Stop, and Stop stops.
+    // Streaming: a separate Stop appears; Send stays as Steer in its slot.
     state.update(() => host.streaming = true);
     await tester.pump();
     expect(find.byTooltip('Stop response'), findsOneWidget);
-    expect(_send, findsNothing);
+    expect(find.byKey(ChatComposer.steerKey), findsOneWidget);
     await tester.tap(find.byTooltip('Stop response'));
     expect(host.stops, 1);
+    expect(host.sends, 1, reason: 'Stop never submits');
+    expect(host.textController.text, 'Hi', reason: 'Stop keeps the draft');
 
     // Stopped: back to Send with the draft intact.
     state.update(() => host.streaming = false);
@@ -508,22 +510,62 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('steer-send appears while streaming with text and submits', (
+  testWidgets('Steer holds the Send slot while streaming and submits', (
     tester,
   ) async {
     final host = ComposerHost()..streaming = true;
     await _pump(tester, host);
 
-    // No draft text: only Stop, no steer button.
-    expect(find.byKey(const Key('composer-steer-send')), findsNothing);
+    // No draft: Steer is shown but looks disabled.
+    final scheme = Theme.of(tester.element(_field)).colorScheme;
+    expect(find.byKey(ChatComposer.steerKey), findsOneWidget);
+    expect(_sendBackground(tester), isNot(scheme.primary));
 
     await tester.enterText(find.byType(TextField), 'prefer sqlite');
     await tester.pump();
-    expect(find.byKey(const Key('composer-steer-send')), findsOneWidget);
+    expect(_sendBackground(tester), scheme.primary);
 
-    await tester.tap(find.byKey(const Key('composer-steer-send')));
+    await tester.tap(find.byKey(ChatComposer.steerKey));
     await tester.pump();
     expect(host.sends, 1);
     expect(host.stops, 0);
   });
+
+  for (final height in [800.0, 300.0]) {
+    final layout = height > 400 ? 'regular' : 'compact';
+    testWidgets('$layout: Voice and Send centres do not move when Stop '
+        'appears; Stop sits left of Voice', (tester) async {
+      for (final draft in ['', 'Hi']) {
+        final host = ComposerHost(text: draft)..availableHeight = height;
+        final state = await _pump(tester, host);
+        final field = tester.state<EditableTextState>(
+          find.byType(EditableText),
+        );
+        final mic = find.byTooltip('Speak to Hermes');
+        Offset micAt() => tester.getCenter(mic);
+        Offset sendAt() => tester.getCenter(find.byIcon(Icons.send));
+        final idleMic = micAt();
+        final idleSend = sendAt();
+        expect(find.byKey(ChatComposer.stopKey), findsNothing);
+
+        state.update(() => host.streaming = true);
+        await tester.pump();
+        expect(micAt(), idleMic);
+        expect(sendAt(), idleSend);
+        final stop = tester.getRect(find.byKey(ChatComposer.stopKey));
+        expect(stop.center.dx, lessThan(idleMic.dx));
+        expect(stop.width, greaterThanOrEqualTo(48));
+        expect(stop.height, greaterThanOrEqualTo(48));
+        // The same field instance keeps the draft.
+        expect(tester.state(find.byType(EditableText)), same(field));
+        expect(host.textController.text, draft);
+
+        state.update(() => host.streaming = false);
+        await tester.pump();
+        expect(micAt(), idleMic);
+        expect(sendAt(), idleSend);
+        expect(find.byKey(ChatComposer.stopKey), findsNothing);
+      }
+    });
+  }
 }

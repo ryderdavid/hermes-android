@@ -64,7 +64,7 @@ class ChatComposer extends StatelessWidget {
   final VoidCallback? onStartVoice;
   final VoidCallback? onAttach;
 
-  /// A turn is streaming: the primary action is Stop.
+  /// A turn is streaming: Stop shows beside Voice; Send becomes Steer.
   final bool streaming;
   final VoidCallback? onSend;
   final VoidCallback onStop;
@@ -97,6 +97,8 @@ class ChatComposer extends StatelessWidget {
 
   static const Key cardKey = Key('chat-composer-card');
   static const Key modelPillKey = Key('composer-model-pill');
+  static const Key stopKey = Key('chat-composer-stop');
+  static const Key steerKey = Key('composer-steer-send');
 
   /// Height the regular (two-tier) card needs: margins, card padding, the
   /// field and the controls row. Below this the composer goes compact.
@@ -207,17 +209,12 @@ class ChatComposer extends StatelessWidget {
     );
   }
 
+  /// Right-aligned, left to right: Stop (only while a turn runs), Voice,
+  /// then Send/Steer. Send/Steer always holds the trailing slot and never
+  /// turns into Stop, so neither it nor Voice moves when a turn starts or
+  /// ends.
   List<Widget> _buildTrailingControls(BuildContext context) => [
-    if (streaming)
-      ListenableBuilder(
-        listenable: textController,
-        builder: (context, _) {
-          final hasContent =
-              textController.text.trim().isNotEmpty || attachments.isNotEmpty;
-          if (!hasContent) return const SizedBox.shrink();
-          return _buildSteerButton(context);
-        },
-      ),
+    if (streaming) ...[_buildStopButton(context), const SizedBox(width: 2)],
     if (!voiceComposer.listening) ...[
       VoiceComposerStartButton(
         enabled: onStartVoice != null,
@@ -310,29 +307,26 @@ class ChatComposer extends StatelessWidget {
     );
   }
 
-  /// While a turn runs, an extra send button steers it: the gateway's
-  /// busy_input_mode decides whether the text interrupts, queues, or lands
-  /// mid-turn as guidance.
-  Widget _buildSteerButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 2),
-      child: IconButton.filledTonal(
-        key: const Key('composer-steer-send'),
-        icon: const Icon(Icons.send),
-        onPressed: onSend,
-        tooltip: context.l10n.send_message,
-        style: composerControlStyle(),
-      ),
-    );
-  }
+  /// Stop as its own tonal rounded square in a 48dp target. It stops the
+  /// turn and leaves the draft and attachments alone.
+  Widget _buildStopButton(BuildContext context) => IconButton.filledTonal(
+    key: stopKey,
+    icon: const Icon(Icons.stop_rounded),
+    onPressed: onStop,
+    tooltip: context.l10n.stop_response,
+    style: composerControlStyle(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  );
 
+  /// Send, or Steer while a turn runs: the same busy path, where the
+  /// gateway's busy_input_mode decides whether the text interrupts, queues
+  /// or lands mid-turn. It looks disabled while there is nothing to send.
   Widget _buildSendButton(BuildContext context) => ComposerSendButton(
     textController: textController,
-    // Empty sends are already a no-op in ChatScreen; the button just looks
-    // disabled until there is something to send.
+    // Empty sends are already a no-op in ChatScreen.
     onSend: onSend,
-    streaming: streaming,
-    onStop: onStop,
+    buttonKey: streaming ? steerKey : null,
     hasExtraContent: attachments.isNotEmpty,
   );
 
