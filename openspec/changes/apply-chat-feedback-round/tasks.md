@@ -3,7 +3,7 @@
 ## 1. Baseline, notice rendering, and provenance
 
 - [x] 1.1 Port the rounded review icon checkpoint and keep the raw review identity intact. Verify with `flutter test test/gateway_insight_test.dart` and the 48dp/semantics assertions.
-- [ ] 1.2 Adapt the process-completion patch onto the integration base; verify ownership, live/reopen, exports, ordering, dedupe, and the actual gateway discriminator. Verify with `test/chat_process_complete_test.dart`, `test/chat_display_items_test.dart`, `test/connection_manager_test.dart`, and `test/thread_screen_test.dart`.
+- [x] 1.2 Adapt the process-completion patch onto the integration base; verify ownership, live/reopen, exports, ordering, dedupe, and the actual gateway discriminator. Verify with `test/chat_process_complete_test.dart`, `test/chat_display_items_test.dart`, `test/connection_manager_test.dart`, and `test/thread_screen_test.dart`.
 
 ## 2. Worker cards and status marks
 

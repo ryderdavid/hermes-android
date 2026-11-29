@@ -3761,4 +3761,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       'Files shows the folder paths the gateway reports, not the contents of the host filesystem.';
+
+  @override
+  String get process_complete_kind => 'Background process';
+
+  @override
+  String get process_complete_fallback => 'Background process finished';
+
+  @override
+  String get process_complete_report => 'Report sent to Hermes';
+
+  @override
+  String get process_complete_report_empty => 'No report text was stored';
 }

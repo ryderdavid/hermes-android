@@ -3679,4 +3679,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       '파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다.';
+
+  @override
+  String get process_complete_kind => '백그라운드 프로세스';
+
+  @override
+  String get process_complete_fallback => '백그라운드 프로세스 완료';
+
+  @override
+  String get process_complete_report => 'Hermes에 보낸 보고서';
+
+  @override
+  String get process_complete_report_empty => '저장된 보고서 텍스트가 없습니다';
 }

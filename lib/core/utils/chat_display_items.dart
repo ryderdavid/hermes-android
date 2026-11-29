@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/agent_thread.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_insight.dart';
@@ -226,6 +228,114 @@ Object? threadCardForUserRow(Map<String, dynamic> row, String text, int index) {
   return null;
 }
 
+/// A background process ending: the gateway's report to the agent, stored
+/// as a `user` row the user never wrote (see [isProcessCompleteRow]). The
+/// chat draws it as a one-line status row titled with the gateway's compact
+/// `display_text`; the report itself is what the agent read, shown only in
+/// the row's detail sheet when the user taps the row.
+class ChatProcessCompleteItem {
+  const ChatProcessCompleteItem({
+    required this.id,
+    required this.report,
+    this.title,
+  });
+
+  final String id;
+
+  /// The gateway's one-line title (`display_metadata.display_text`), or
+  /// `null` when the row carries none.
+  final String? title;
+
+  /// The row's text: a string exactly as stored, structured content as its
+  /// plain text. Empty when the row carries none.
+  final String report;
+}
+
+/// The status row a stored user row stands for when the gateway typed it as
+/// a background-process completion, or `null` otherwise.
+///
+/// Only the gateway's annotation counts: a row without
+/// `display_kind: "process_complete"` is a message someone wrote, even if
+/// its text reads like a process report. A typed row with no text is still
+/// a completion.
+ChatProcessCompleteItem? processCompleteItemForUserRow(
+  Map<String, dynamic> row,
+  int index,
+) {
+  if (!isProcessCompleteRow(row)) return null;
+  final rowId = _rowId(row) ?? 'index:$index';
+  final content = row['content'];
+  return ChatProcessCompleteItem(
+    id: 'process-complete:$rowId',
+    title: processCompleteTitle(row),
+    report: content is String ? content : messageContentToText(content),
+  );
+}
+
+/// The gateway's one-line title of a process completion row
+/// (`display_metadata.display_text`), or `null` when it has none. This, not
+/// the report, is what the chat shows and exports.
+String? processCompleteTitle(Map<String, dynamic> row) =>
+    _displayText(row['display_metadata']);
+
+/// The conversation as Markdown for sharing: a `#` [title], then a
+/// [youHeading] or [hermesHeading] section per message with text.
+///
+/// A background process completion is the gateway's report, not the user's
+/// words: it is exported as one quoted line with its title (or
+/// [processFallback]), never as a "You" section and never with the report,
+/// even when the report is empty.
+String conversationExportText({
+  required String title,
+  required List<Map<String, dynamic>> messages,
+  required String youHeading,
+  required String hermesHeading,
+  required String processFallback,
+}) {
+  final buffer = StringBuffer('# $title\n\n');
+  for (final message in messages) {
+    final role = message['role']?.toString();
+    if (role != 'user' && role != 'assistant' && role != 'agent') continue;
+    if (isProcessCompleteRow(message)) {
+      buffer
+        ..writeln('> ${processCompleteTitle(message) ?? processFallback}')
+        ..writeln();
+      continue;
+    }
+    final content = stripToolResultText(
+      messageContentToText(message['content']),
+    ).trim();
+    if (content.isEmpty) continue;
+    buffer
+      ..writeln(role == 'user' ? youHeading : hermesHeading)
+      ..writeln()
+      ..writeln(content)
+      ..writeln();
+  }
+  return buffer.toString().trim();
+}
+
+/// `display_text` of a row's `display_metadata`: a map, or the JSON text an
+/// older gateway serves. One line, or `null` when absent or blank.
+String? _displayText(Object? metadata) {
+  Object? map = metadata;
+  if (metadata is String && metadata.trimLeft().startsWith('{')) {
+    try {
+      map = jsonDecode(metadata);
+    } on FormatException {
+      return null;
+    }
+  }
+  if (map is! Map) return null;
+  final raw = map['display_text'];
+  if (raw is! String) return null;
+  final line = raw
+      .replaceAll('\u0000', '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return line.isEmpty ? null : line;
+}
+
 bool _sameThreadMessage(ThreadMessageAnnotation a, ThreadMessageAnnotation b) {
   if (a.messageId == b.messageId) return true;
   if (a.subagentId != b.subagentId || a.kind != b.kind) return false;
@@ -388,7 +498,9 @@ String? messageRowId(Map<String, dynamic> message) => _rowId(message);
 /// trail at the end.
 ///
 /// A user row the gateway wrote for a thread becomes a [ChatThreadReportItem]
-/// or a [ChatThreadMessageItem] instead of a bubble. Each of [threads] is
+/// or a [ChatThreadMessageItem] instead of a bubble, and one it typed
+/// `process_complete` becomes a [ChatProcessCompleteItem]. Either way the
+/// reply that follows offers no retry of the gateway's text. Each of [threads] is
 /// listed in one [ChatThreadsStartedItem], placed after the turn that was
 /// running when the thread started. [liveThreadMessages] not yet in the
 /// stored history are appended as cards.
@@ -601,6 +713,18 @@ List<dynamic> buildChatDisplayItems({
       placeLiveSurfacesUpTo(index);
       continue;
     }
+    // A background process ending opens a turn of the gateway's, even when
+    // its report is empty or reads like tool output: the reply that follows
+    // answers the gateway and never retries an earlier prompt of the user's.
+    final process = processCompleteItemForUserRow(msg, index);
+    if (process != null) {
+      if (!current.isEmpty) turns.add(current);
+      lastUserPrompt = null;
+      current = _Turn(index, rawUser: msg, user: process);
+      placeLiveUpTo(index);
+      placeLiveSurfacesUpTo(index);
+      continue;
+    }
     if (role == 'user' || role == 'assistant') {
       final content = stripToolResultText(messageContentToText(msg['content']));
       // Stored history ships reasoning under `reasoning`/`reasoning_content`;
@@ -620,6 +744,7 @@ List<dynamic> buildChatDisplayItems({
         // offered for retry. This holds whether or not surfaces are on: the
         // row was not written by the user either way.
         final hidden = SurfaceFollowUpText.isHiddenRow(msg, content);
+        // A thread report or message is its card.
         final card = hidden ? null : threadCardForUserRow(msg, content, index);
         // A gateway-written turn has no prompt of the user's to retry.
         lastUserPrompt = card == null && !hidden ? content : null;

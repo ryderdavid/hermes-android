@@ -970,5 +970,9 @@
   "project_no_filtered_chats": "此筛选条件下没有聊天",
   "project_no_filtered_chats_message": "选择其他筛选条件。",
   "project_no_reported_subfolders": "没有已报告的子文件夹",
-  "project_no_reported_subfolders_message": "“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。"
+  "project_no_reported_subfolders_message": "“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。",
+  "process_complete_kind": "后台进程",
+  "process_complete_fallback": "后台进程已结束",
+  "process_complete_report": "发送给 Hermes 的报告",
+  "process_complete_report_empty": "未保存报告文本"
 }

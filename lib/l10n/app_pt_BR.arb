@@ -970,5 +970,9 @@
   "project_no_filtered_chats": "Nenhum chat neste filtro",
   "project_no_filtered_chats_message": "Escolha outro filtro.",
   "project_no_reported_subfolders": "Nenhuma subpasta informada",
-  "project_no_reported_subfolders_message": "Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host."
+  "project_no_reported_subfolders_message": "Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host.",
+  "process_complete_kind": "Processo em segundo plano",
+  "process_complete_fallback": "Processo em segundo plano concluído",
+  "process_complete_report": "Relatório enviado ao Hermes",
+  "process_complete_report_empty": "Nenhum texto de relatório foi armazenado"
 }

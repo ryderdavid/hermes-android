@@ -3678,4 +3678,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       'ファイルにはゲートウェイが報告したフォルダパスが表示されます。ホストのファイルシステムの内容ではありません。';
+
+  @override
+  String get process_complete_kind => 'バックグラウンドプロセス';
+
+  @override
+  String get process_complete_fallback => 'バックグラウンドプロセスが終了しました';
+
+  @override
+  String get process_complete_report => 'Hermes に送信されたレポート';
+
+  @override
+  String get process_complete_report_empty => 'レポートのテキストは保存されていません';
 }

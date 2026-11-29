@@ -3,6 +3,7 @@ import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
+import 'package:hermes_android/core/utils/message_content.dart';
 
 GatewayToolActivity _tool(String name) =>
     GatewayToolActivity(name: name, phase: GatewayToolActivityPhase.completed);
@@ -953,6 +954,223 @@ void main() {
       );
       expect(items.whereType<ChatActivityGroupItem>(), isEmpty);
       expect(items.whereType<ChatActivityStep>(), hasLength(3));
+    });
+  });
+
+  group('background process completion', () {
+    const report =
+        '[IMPORTANT: Background process proc_1 completed normally (exit code '
+        '0). Command: flutter test Output: All tests passed!]';
+    Map<String, dynamic> processRow(int id, {Object? metadata}) => {
+      'role': 'user',
+      'content': report,
+      'id': id,
+      'display_kind': 'process_complete',
+      'display_metadata': ?metadata,
+    };
+    List<String> processShape(List<dynamic> items) => [
+      for (final item in items)
+        if (item is ChatProcessCompleteItem)
+          'process:${item.title}'
+        else
+          ...shape([item]),
+    ];
+
+    test('a typed row is a status item, never a user bubble; the reply '
+        'keeps its place and offers no retry of the report', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          user('go', id: 1),
+          assistant('started', id: 2),
+          processRow(
+            3,
+            metadata: {'display_text': 'Background Process Finished: x'},
+          ),
+          assistant('tests pass', id: 4),
+        ],
+      );
+      expect(processShape(items), [
+        'user:go',
+        'bot:started',
+        'process:Background Process Finished: x',
+        'bot:tests pass',
+      ]);
+      final process = items[2] as ChatProcessCompleteItem;
+      expect(process.id, 'process-complete:message:3');
+      expect(process.report, report);
+      final reply = items[3] as Map<String, dynamic>;
+      expect(reply.containsKey('_retry_prompt'), isFalse);
+      expect((items[1] as Map)['_retry_prompt'], 'go');
+    });
+
+    test('a completion turn that used tools folds under the status item', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          processRow(1, metadata: {'display_text': 'Failed (exit 1): x'}),
+          toolRow(2),
+          assistant('fixed it', id: 3),
+        ],
+        toolActivities: [_tool('terminal')],
+      );
+      expect(processShape(items), [
+        'process:Failed (exit 1): x',
+        'fold',
+        'bot:fixed it',
+      ]);
+      expect((items[1] as ChatTurnFold).id, 'message:1');
+    });
+
+    test('metadata as JSON text, blank, or missing', () {
+      ChatProcessCompleteItem? item(Object? metadata) =>
+          processCompleteItemForUserRow(processRow(1, metadata: metadata), 0);
+      expect(item('{"display_text": " A\\n  B "}')!.title, 'A B');
+      expect(item({'display_text': '   '})!.title, isNull);
+      expect(item('not json')!.title, isNull);
+      expect(item(null)!.title, isNull);
+      expect(item(null)!.report, report);
+    });
+
+    test('only the annotation counts: an untyped row with the same text, '
+        'and other kinds, stay what they were', () {
+      expect(processCompleteItemForUserRow(user(report, id: 1), 0), isNull);
+      final items = buildChatDisplayItems(
+        messages: [user(report, id: 1), assistant('ok', id: 2)],
+      );
+      expect(processShape(items), ['user:$report', 'bot:ok']);
+      expect((items[1] as Map)['_retry_prompt'], report);
+      expect(
+        processCompleteItemForUserRow({
+          ...user(report, id: 1),
+          'display_kind': 'auto_continue',
+        }, 0),
+        isNull,
+      );
+    });
+
+    test('an empty or tool-result-like report still opens its own turn: '
+        "the reply never inherits the previous prompt's retry", () {
+      for (final body in <Object?>[
+        '',
+        '   ',
+        null,
+        '<untrusted_tool_result id="c1">ok</untrusted_tool_result>',
+        '{"tool_call_id": "c1", "output": "ok"}',
+      ]) {
+        final items = buildChatDisplayItems(
+          messages: [
+            user('run the tests', id: 1),
+            assistant('started', id: 2),
+            {...processRow(3), 'content': body},
+            assistant('they pass', id: 4),
+          ],
+        );
+        expect(processShape(items), [
+          'user:run the tests',
+          'bot:started',
+          'process:null',
+          'bot:they pass',
+        ], reason: 'body: $body');
+        expect(
+          (items[3] as Map).containsKey('_retry_prompt'),
+          isFalse,
+          reason: 'body: $body',
+        );
+        expect((items[1] as Map)['_retry_prompt'], 'run the tests');
+      }
+    });
+
+    test('a tool-result-like report is not a stored tool row: it uses up '
+        'no tool activity', () {
+      final row = {
+        ...processRow(3),
+        'content': '{"tool_call_id": "c1", "output": "ok"}',
+      };
+      expect(isToolResultMessage(row), isFalse);
+      final items = buildChatDisplayItems(
+        messages: [
+          user('go', id: 1),
+          assistant('started', id: 2),
+          row,
+          toolRow(4),
+          assistant('fixed', id: 5),
+        ],
+        toolActivities: [_tool('terminal')],
+        foldChoice: (_) => true,
+      );
+      expect(processShape(items), [
+        'user:go',
+        'bot:started',
+        'process:null',
+        'fold:open',
+        'tool:terminal',
+        'bot:fixed',
+      ]);
+    });
+
+    test('the report is the stored text: a string exactly, structured '
+        'parts as their plain text, and empty when there is none', () {
+      ChatProcessCompleteItem item(Object? content) =>
+          processCompleteItemForUserRow({
+            ...processRow(1),
+            'content': content,
+          }, 0)!;
+      const raw = '  [IMPORTANT: x]\n\nOutput:\n    kept  \n';
+      expect(item(raw).report, raw);
+      expect(
+        item([
+          {'type': 'text', 'text': 'A'},
+          {'type': 'text', 'text': 'B'},
+        ]).report,
+        'A\n\nB',
+      );
+      expect(item('').report, '');
+      expect(item(null).report, '');
+    });
+
+    test('export writes the title as a quoted line, never a You section '
+        'or the report, even when the report is empty', () {
+      final text = conversationExportText(
+        title: 'Release',
+        messages: [
+          user('run the tests', id: 1),
+          assistant('started', id: 2),
+          processRow(3, metadata: {'display_text': 'Finished: flutter test'}),
+          assistant('they pass', id: 4),
+          {...processRow(5), 'content': ''},
+          assistant('again', id: 6),
+          user(report, id: 7),
+        ],
+        youHeading: '## You',
+        hermesHeading: '## Hermes',
+        processFallback: 'Background process finished',
+      );
+      expect(
+        text,
+        '# Release\n\n'
+        '## You\n\nrun the tests\n\n'
+        '## Hermes\n\nstarted\n\n'
+        '> Finished: flutter test\n\n'
+        '## Hermes\n\nthey pass\n\n'
+        '> Background process finished\n\n'
+        '## Hermes\n\nagain\n\n'
+        '## You\n\n$report',
+      );
+    });
+
+    test('one item per stored row', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          processRow(1),
+          assistant('a', id: 2),
+          processRow(3),
+          assistant('b', id: 4),
+        ],
+      );
+      expect(
+        items.whereType<ChatProcessCompleteItem>().map((item) => item.id),
+        ['process-complete:message:1', 'process-complete:message:3'],
+      );
+      expect(items.whereType<Map<String, dynamic>>(), hasLength(2));
     });
   });
 

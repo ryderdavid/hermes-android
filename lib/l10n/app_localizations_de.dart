@@ -3807,4 +3807,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       'Dateien zeigt die vom Gateway gemeldeten Ordnerpfade, nicht den Inhalt des Host-Dateisystems.';
+
+  @override
+  String get process_complete_kind => 'Hintergrundprozess';
+
+  @override
+  String get process_complete_fallback => 'Hintergrundprozess beendet';
+
+  @override
+  String get process_complete_report => 'An Hermes gesendeter Bericht';
+
+  @override
+  String get process_complete_report_empty =>
+      'Es wurde kein Berichtstext gespeichert';
 }

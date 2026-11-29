@@ -3314,6 +3314,52 @@ void main() {
         },
       );
 
+      test('an external turn reaches the bound chat without an optional '
+          'process status notification', () async {
+        final client = buildClient();
+        addTearDown(client.close);
+
+        await client.ensureSession(
+          'mobile-project',
+          workingDirectory: '/srv/projects/hermes-android',
+        );
+        await expectSoon(
+          () => fixture.openSockets.length == 1,
+          reason: 'first WebSocket connection',
+        );
+        final events = <StreamEvent>[];
+        client.setAsyncEventListener((mobileSessionId, event) {
+          expect(mobileSessionId, 'mobile-project');
+          events.add(event);
+        });
+
+        void push(String type, Map<String, dynamic> payload) =>
+            fixture.safeAdd(fixture.openSockets.single, {
+              'jsonrpc': '2.0',
+              'method': 'event',
+              'params': {
+                'type': type,
+                'session_id': 'runtime-project',
+                'payload': payload,
+              },
+            });
+        push('status.update', {'kind': 'thinking', 'text': 'Thinking…'});
+        push('message.start', {'turn_id': 'external-1'});
+        push('message.complete', {'text': 'done'});
+        await expectSoon(
+          () => events.any((event) => event.type == 'message.complete'),
+          reason: 'async delivery',
+        );
+
+        expect(
+          [
+            for (final event in events)
+              '${event.type}:${event.data['turn_id'] ?? ''}',
+          ],
+          ['message.start:external-1', 'message.complete:'],
+        );
+      });
+
       test(
         'a retained resume failure emits one terminal async event',
         () async {

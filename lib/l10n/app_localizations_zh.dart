@@ -3645,6 +3645,18 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
+
+  @override
+  String get process_complete_kind => '后台进程';
+
+  @override
+  String get process_complete_fallback => '后台进程已结束';
+
+  @override
+  String get process_complete_report => '发送给 Hermes 的报告';
+
+  @override
+  String get process_complete_report_empty => '未保存报告文本';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7114,4 +7126,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get project_no_reported_subfolders_message =>
       '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
+
+  @override
+  String get process_complete_kind => '后台进程';
+
+  @override
+  String get process_complete_fallback => '后台进程已结束';
+
+  @override
+  String get process_complete_report => '发送给 Hermes 的报告';
+
+  @override
+  String get process_complete_report_empty => '未保存报告文本';
 }

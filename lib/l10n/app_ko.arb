@@ -970,5 +970,9 @@
   "project_no_filtered_chats": "이 필터에 해당하는 채팅이 없습니다",
   "project_no_filtered_chats_message": "다른 필터를 선택하세요.",
   "project_no_reported_subfolders": "보고된 하위 폴더가 없습니다",
-  "project_no_reported_subfolders_message": "파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다."
+  "project_no_reported_subfolders_message": "파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다.",
+  "process_complete_kind": "백그라운드 프로세스",
+  "process_complete_fallback": "백그라운드 프로세스 완료",
+  "process_complete_report": "Hermes에 보낸 보고서",
+  "process_complete_report_empty": "저장된 보고서 텍스트가 없습니다"
 }

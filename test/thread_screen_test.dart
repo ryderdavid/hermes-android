@@ -244,6 +244,46 @@ void main() {
       expect(find.byKey(const Key('thread-history-unavailable')), findsNothing);
     });
 
+    testWidgets('a finished background process in the transcript is a status '
+        'row, never the task or a user bubble; the reply stays', (
+      tester,
+    ) async {
+      final screen = await _pump(tester);
+      screen.history['child-a'] = [
+        ..._stored(),
+        {
+          'id': 4,
+          'role': 'user',
+          'content': '',
+          'display_kind': 'process_complete',
+          'display_metadata': {'display_text': 'Finished: flutter test'},
+        },
+        {'id': 5, 'role': 'assistant', 'content': 'The suite passes.'},
+      ];
+      screen.event(ThreadEventType.complete, {'status': 'completed'});
+      await threadFrames(tester);
+
+      expect(find.text('List every runtime dependency.'), findsOneWidget);
+      final row = find.byKey(
+        const ValueKey<String>('process-complete:message:4'),
+      );
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.text('Finished: flutter test')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widgetList<MessageBubble>(find.byType(MessageBubble))
+            .map((bubble) => '${bubble.isUser}:${bubble.content}'),
+        ['false:All 48 are permissive.', 'false:The suite passes.'],
+      );
+
+      await tester.tap(row);
+      await threadFrames(tester);
+      expect(find.text('No report text was stored'), findsOneWidget);
+    });
+
     testWidgets('a failed thread is marked failed', (tester) async {
       final screen = await _pump(tester);
       screen.history['child-a'] = _stored();

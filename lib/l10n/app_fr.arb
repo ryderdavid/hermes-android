@@ -970,5 +970,9 @@
   "project_no_filtered_chats": "Aucune discussion dans ce filtre",
   "project_no_filtered_chats_message": "Choisissez un autre filtre.",
   "project_no_reported_subfolders": "Aucun sous-dossier signalé",
-  "project_no_reported_subfolders_message": "Fichiers affiche les chemins de dossiers signalés par la passerelle, pas le contenu du système de fichiers de l'hôte."
+  "project_no_reported_subfolders_message": "Fichiers affiche les chemins de dossiers signalés par la passerelle, pas le contenu du système de fichiers de l'hôte.",
+  "process_complete_kind": "Processus en arrière-plan",
+  "process_complete_fallback": "Processus en arrière-plan terminé",
+  "process_complete_report": "Rapport envoyé à Hermes",
+  "process_complete_report_empty": "Aucun texte de rapport n'a été enregistré"
 }

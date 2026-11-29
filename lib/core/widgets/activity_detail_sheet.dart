@@ -141,20 +141,30 @@ class ActivityCallDetail {
 
 /// Opens the detail sheet for one activity row.
 ///
-/// Pass [step] for a tool call or a reasoning row, or [group] for a grouped
-/// row. [messages] is the chat's current message list, read once here.
+/// Pass [step] for a tool call or a reasoning row, [group] for a grouped
+/// row, [notice] for a gateway notice, or [process] for a background process
+/// that ended. [messages] is the chat's current message list, read once here.
 Future<void> showActivityDetailSheet(
   BuildContext context, {
   ChatActivityStep? step,
   ChatActivityGroupItem? group,
   GatewayNotice? notice,
+  ChatProcessCompleteItem? process,
   required List<Map<String, dynamic>> messages,
 }) {
   assert(
-    [step != null, group != null, notice != null].where((b) => b).length == 1,
+    [
+          step != null,
+          group != null,
+          notice != null,
+          process != null,
+        ].where((b) => b).length ==
+        1,
   );
   final Widget body;
-  if (notice != null) {
+  if (process != null) {
+    body = ActivityDetailSheet.process(process);
+  } else if (notice != null) {
     body = ActivityDetailSheet.notice(notice);
   } else if (group != null) {
     body = ActivityDetailSheet.group([
@@ -218,30 +228,46 @@ class ActivityDetailSheet extends StatelessWidget {
     : _calls = const [],
       _call = detail,
       _reasoning = null,
-      _notice = null;
+      _notice = null,
+      _process = null;
 
   const ActivityDetailSheet.group(List<ActivityCallDetail> details, {super.key})
     : _calls = details,
       _call = null,
       _reasoning = null,
-      _notice = null;
+      _notice = null,
+      _process = null;
 
   const ActivityDetailSheet.reasoning(String text, {super.key})
     : _calls = const [],
       _call = null,
       _reasoning = text,
-      _notice = null;
+      _notice = null,
+      _process = null;
 
   const ActivityDetailSheet.notice(GatewayNotice notice, {super.key})
     : _calls = const [],
       _call = null,
       _reasoning = null,
-      _notice = notice;
+      _notice = notice,
+      _process = null;
+
+  /// A background process that ended: its title, then the report the
+  /// gateway sent the agent, as stored.
+  const ActivityDetailSheet.process(
+    ChatProcessCompleteItem process, {
+    super.key,
+  }) : _calls = const [],
+       _call = null,
+       _reasoning = null,
+       _notice = null,
+       _process = process;
 
   final ActivityCallDetail? _call;
   final List<ActivityCallDetail> _calls;
   final String? _reasoning;
   final GatewayNotice? _notice;
+  final ChatProcessCompleteItem? _process;
 
   @override
   Widget build(BuildContext context) {
@@ -255,6 +281,50 @@ class ActivityDetailSheet extends StatelessWidget {
         SelectionArea(
           child: Text(_reasoning, style: theme.textTheme.bodyLarge),
         ),
+      ];
+    } else if (_process != null) {
+      final process = _process;
+      title = process.title ?? l10n.process_complete_fallback;
+      children = [
+        Row(
+          children: [
+            Icon(
+              Icons.terminal,
+              size: 18,
+              color: HermesTokens.of(context).muted,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.process_complete_kind,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: HermesTokens.of(context).muted,
+                ),
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: HermesSpacing.md),
+          child: Text(
+            l10n.process_complete_report,
+            style: theme.textTheme.labelLarge,
+          ),
+        ),
+        // Shown as stored. An empty report says so rather than drawing an
+        // empty block that looks like output.
+        if (process.report.trim().isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: HermesSpacing.sm),
+            child: Text(
+              l10n.process_complete_report_empty,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: HermesTokens.of(context).muted,
+              ),
+            ),
+          )
+        else
+          MarkdownCodeBlock(code: process.report, language: 'text'),
       ];
     } else if (_notice != null) {
       final notice = _notice;
@@ -461,6 +531,27 @@ class _GroupEntry extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// One background process that ended, as an activity row: the gateway's
+/// title (or a generic one), muted like a finished tool call. Tapping it
+/// opens the report the agent was sent. It is never a message from the user.
+class ProcessCompleteRow extends StatelessWidget {
+  const ProcessCompleteRow({required this.item, super.key});
+
+  final ChatProcessCompleteItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ActivityRow(
+      icon: Icons.terminal,
+      label: item.title ?? l10n.process_complete_fallback,
+      kindLabel: l10n.process_complete_kind,
+      onTap: () =>
+          showActivityDetailSheet(context, process: item, messages: const []),
     );
   }
 }

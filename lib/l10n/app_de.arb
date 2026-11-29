@@ -970,5 +970,9 @@
   "project_no_filtered_chats": "Keine Chats in diesem Filter",
   "project_no_filtered_chats_message": "Wähle einen anderen Filter.",
   "project_no_reported_subfolders": "Keine gemeldeten Unterordner",
-  "project_no_reported_subfolders_message": "Dateien zeigt die vom Gateway gemeldeten Ordnerpfade, nicht den Inhalt des Host-Dateisystems."
+  "project_no_reported_subfolders_message": "Dateien zeigt die vom Gateway gemeldeten Ordnerpfade, nicht den Inhalt des Host-Dateisystems.",
+  "process_complete_kind": "Hintergrundprozess",
+  "process_complete_fallback": "Hintergrundprozess beendet",
+  "process_complete_report": "An Hermes gesendeter Bericht",
+  "process_complete_report_empty": "Es wurde kein Berichtstext gespeichert"
 }

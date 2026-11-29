@@ -970,5 +970,9 @@
   "project_no_filtered_chats": "В этом фильтре нет чатов",
   "project_no_filtered_chats_message": "Выберите другой фильтр.",
   "project_no_reported_subfolders": "Нет сообщённых вложенных папок",
-  "project_no_reported_subfolders_message": "В «Файлах» показаны пути папок, сообщённые шлюзом, а не содержимое файловой системы хоста."
+  "project_no_reported_subfolders_message": "В «Файлах» показаны пути папок, сообщённые шлюзом, а не содержимое файловой системы хоста.",
+  "process_complete_kind": "Фоновый процесс",
+  "process_complete_fallback": "Фоновый процесс завершён",
+  "process_complete_report": "Отчёт, отправленный Hermes",
+  "process_complete_report_empty": "Текст отчёта не сохранён"
 }

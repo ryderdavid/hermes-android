@@ -68,9 +68,25 @@ bool isToolResultMessage(Map<String, dynamic> message) {
       role.contains('tool')) {
     return true;
   }
+  // The gateway's report of a finished background process is a user row
+  // whatever its text looks like.
+  if (isProcessCompleteRow(message)) return false;
 
   return looksLikeToolResultText(messageContentToText(message['content']));
 }
+
+/// `display_kind` of the user row the gateway writes to wake the agent when
+/// a background process it watched has ended
+/// (`tools/process_registry_notifications.py` `PROCESS_COMPLETE_DISPLAY_KIND`).
+abstract final class ProcessDisplayKind {
+  static const complete = 'process_complete';
+}
+
+/// True when the gateway typed [message] as a background-process completion.
+/// Only the annotation counts, never the text.
+bool isProcessCompleteRow(Map<String, dynamic> message) =>
+    message['role'] == 'user' &&
+    message['display_kind'] == ProcessDisplayKind.complete;
 
 /// True when message text contains Hermes' raw tool-result wrapper.
 bool looksLikeToolResultText(String text) {

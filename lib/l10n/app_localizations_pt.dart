@@ -3790,6 +3790,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       'Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host.';
+
+  @override
+  String get process_complete_kind => 'Processo em segundo plano';
+
+  @override
+  String get process_complete_fallback => 'Processo em segundo plano concluído';
+
+  @override
+  String get process_complete_report => 'Relatório enviado ao Hermes';
+
+  @override
+  String get process_complete_report_empty =>
+      'Nenhum texto de relatório foi armazenado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7405,4 +7418,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get project_no_reported_subfolders_message =>
       'Arquivos mostra os caminhos de pasta informados pelo gateway, não o conteúdo do sistema de arquivos do host.';
+
+  @override
+  String get process_complete_kind => 'Processo em segundo plano';
+
+  @override
+  String get process_complete_fallback => 'Processo em segundo plano concluído';
+
+  @override
+  String get process_complete_report => 'Relatório enviado ao Hermes';
+
+  @override
+  String get process_complete_report_empty =>
+      'Nenhum texto de relatório foi armazenado';
 }

@@ -3799,4 +3799,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       'Fichiers affiche les chemins de dossiers signalés par la passerelle, pas le contenu du système de fichiers de l\'hôte.';
+
+  @override
+  String get process_complete_kind => 'Processus en arrière-plan';
+
+  @override
+  String get process_complete_fallback => 'Processus en arrière-plan terminé';
+
+  @override
+  String get process_complete_report => 'Rapport envoyé à Hermes';
+
+  @override
+  String get process_complete_report_empty =>
+      'Aucun texte de rapport n\'a été enregistré';
 }

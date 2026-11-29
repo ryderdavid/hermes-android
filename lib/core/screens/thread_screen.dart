@@ -353,6 +353,9 @@ class _ThreadScreenState extends State<ThreadScreen>
         ),
       );
     }
+    if (item is ChatProcessCompleteItem) {
+      return ProcessCompleteRow(key: ValueKey<String>(item.id), item: item);
+    }
     if (item is Map<String, dynamic>) {
       return MessageBubble(
         content: (item['_display_content'] as String?) ?? '',

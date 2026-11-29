@@ -3815,4 +3815,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get project_no_reported_subfolders_message =>
       'В «Файлах» показаны пути папок, сообщённые шлюзом, а не содержимое файловой системы хоста.';
+
+  @override
+  String get process_complete_kind => 'Фоновый процесс';
+
+  @override
+  String get process_complete_fallback => 'Фоновый процесс завершён';
+
+  @override
+  String get process_complete_report => 'Отчёт, отправленный Hermes';
+
+  @override
+  String get process_complete_report_empty => 'Текст отчёта не сохранён';
 }
