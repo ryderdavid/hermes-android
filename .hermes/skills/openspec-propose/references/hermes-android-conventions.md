@@ -22,10 +22,11 @@
 ## Branching and git
 
 - Feature work on a dedicated branch. `git checkout -b feat/<slug>` carries uncommitted changes over — keep unrelated WIP out of the feature's commits.
-- Do not commit or push unless asked (conservative profile in AGENTS.md).
+- Commit the proposal's own artifacts when it validates: the `openspec/changes/<name>/` dir plus the beads exports (`.beads/*.jsonl`) for the epic and children, on the feature branch, in one commit (e.g. `docs(openspec): propose <name> (<epic-id>)`). If `.beads/*.jsonl` already had changes unrelated to this proposal before you created the beads, commit those first in their own commit so they stay separate. Stage paths explicitly and never sweep in unrelated WIP. Push only when asked.
 
 ## Beads for a change
 
+- Create the beads as part of every proposal in this repo; the user always wants them, so don't wait to be asked. Make them right after `openspec validate` passes. A dirty `.beads/*.jsonl` is not a reason to skip.
 - Epic: `bd create --title=... --description=... --type=feature --priority=2`.
 - Children mirroring tasks.md sections: `bd create ... --parent=<epic-id>`; capture the ids with `--json` (grep `"id"`), then chain execution order with `bd dep add <child> <previous-child>`.
 - Put the change directory and branch name in the epic description so a worker can orient without the transcript.
