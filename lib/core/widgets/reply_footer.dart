@@ -1,0 +1,228 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../l10n/l10n.dart';
+import '../theme/hermes_theme.dart';
+
+/// The time a stored or live message carries: unix seconds or milliseconds,
+/// an ISO 8601 string, or a [DateTime]. Null when absent or unreadable; a
+/// missing time is never made up.
+DateTime? replyTimestampOf(Object? value) {
+  if (value is DateTime) return value.toLocal();
+  if (value is num) {
+    if (value <= 0 || !value.isFinite) return null;
+    final ms = value > 1e12 ? value.toDouble() : value * 1000.0;
+    return DateTime.fromMillisecondsSinceEpoch(ms.round()).toLocal();
+  }
+  if (value is String && value.trim().isNotEmpty) {
+    final parsed = num.tryParse(value.trim());
+    if (parsed != null) return replyTimestampOf(parsed);
+    return DateTime.tryParse(value.trim())?.toLocal();
+  }
+  return null;
+}
+
+/// The footer stamp: the time alone for a reply from the device's current
+/// local day, the date and time for an earlier one. Days are compared as
+/// local calendar dates, not as elapsed hours.
+String formatReplyTimestamp(DateTime time, DateTime now, String locale) {
+  final local = time.toLocal();
+  final today = now.toLocal();
+  final sameDay =
+      local.year == today.year &&
+      local.month == today.month &&
+      local.day == today.day;
+  final clock = DateFormat.jm(locale).format(local);
+  if (sameDay) return clock;
+  final date = local.year == today.year
+      ? DateFormat.MMMd(locale).format(local)
+      : DateFormat.yMMMd(locale).format(local);
+  return '$date, $clock';
+}
+
+/// The approved web search address for an explicit [query]: HTTPS, one
+/// encoded `q` parameter and nothing else.
+Uri webSearchUri(String query) =>
+    Uri.https('www.google.com', '/search', {'q': query.trim()});
+
+/// Opens [uri] outside the app. Tests inject a recorder.
+typedef ExternalUriOpener = Future<bool> Function(Uri uri);
+
+Future<bool> _openExternally(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
+/// Subtle actions below a completed assistant reply: Copy, Branch in new
+/// chat and Search the web, beside the reply's local time. It sits outside
+/// the reply's selectable text, so it never competes with selection.
+class ReplyFooter extends StatelessWidget {
+  const ReplyFooter({
+    required this.onCopy,
+    this.timestamp,
+    this.onBranch,
+    this.now,
+    this.openExternal,
+    super.key,
+  });
+
+  /// The reply's time, or null to show none.
+  final DateTime? timestamp;
+  final VoidCallback onCopy;
+
+  /// Null hides Branch in new chat (no session to branch from).
+  final VoidCallback? onBranch;
+
+  /// The clock; defaults to now. Tests pin it.
+  final DateTime Function()? now;
+  final ExternalUriOpener? openExternal;
+
+  static const copyKey = Key('reply-footer-copy');
+  static const branchKey = Key('reply-footer-branch');
+  static const searchKey = Key('reply-footer-search');
+  static const timeKey = Key('reply-footer-time');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tokens = HermesTokens.of(context);
+    final time = timestamp;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    Widget action(Key key, IconData icon, String label, VoidCallback onTap) =>
+        IconButton(
+          key: key,
+          tooltip: label,
+          onPressed: onTap,
+          iconSize: 18,
+          color: tokens.muted,
+          icon: Icon(icon),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          action(
+            copyKey,
+            Icons.content_copy_rounded,
+            l10n.copy_message,
+            onCopy,
+          ),
+          if (onBranch != null)
+            action(
+              branchKey,
+              Icons.call_split_rounded,
+              l10n.reply_branch_new_chat,
+              onBranch!,
+            ),
+          action(
+            searchKey,
+            Icons.travel_explore_rounded,
+            l10n.reply_search_web,
+            () => unawaited(
+              showWebSearchDialog(
+                context,
+                openExternal: openExternal ?? _openExternally,
+              ),
+            ),
+          ),
+          if (time != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                formatReplyTimestamp(time, (now ?? DateTime.now)(), locale),
+                key: timeKey,
+                style: tokens.typography.label.copyWith(color: tokens.muted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for a query in an initially empty, editable field and opens only
+/// that query, encoded, after an explicit Search. Cancel, Back or an empty
+/// query opens nothing; no reply or transcript text is ever filled in.
+Future<void> showWebSearchDialog(
+  BuildContext context, {
+  required ExternalUriOpener openExternal,
+}) async {
+  final l10n = context.l10n;
+  final query = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) => _WebSearchDialog(
+      title: l10n.reply_search_web,
+      hint: l10n.reply_search_hint,
+      cancel: l10n.cancel,
+      submit: l10n.reply_search_submit,
+    ),
+  );
+  final trimmed = query?.trim() ?? '';
+  if (trimmed.isEmpty) return;
+  await openExternal(webSearchUri(trimmed));
+}
+
+class _WebSearchDialog extends StatefulWidget {
+  const _WebSearchDialog({
+    required this.title,
+    required this.hint,
+    required this.cancel,
+    required this.submit,
+  });
+
+  final String title;
+  final String hint;
+  final String cancel;
+  final String submit;
+
+  @override
+  State<_WebSearchDialog> createState() => _WebSearchDialogState();
+}
+
+class _WebSearchDialogState extends State<_WebSearchDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    Navigator.of(context).pop(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        key: const Key('web-search-field'),
+        controller: _controller,
+        autofocus: true,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(hintText: widget.hint),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('web-search-cancel'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.cancel),
+        ),
+        ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => FilledButton(
+            key: const Key('web-search-submit'),
+            onPressed: _controller.text.trim().isEmpty ? null : _submit,
+            child: Text(widget.submit),
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -6279,6 +6279,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open image'**
   String get user_image_open;
+
+  /// No description provided for @reply_branch_new_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch in new chat'**
+  String get reply_branch_new_chat;
+
+  /// No description provided for @reply_branch_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway cannot branch from a specific reply yet'**
+  String get reply_branch_unavailable;
+
+  /// No description provided for @reply_search_web.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the web'**
+  String get reply_search_web;
+
+  /// No description provided for @reply_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What to search for'**
+  String get reply_search_hint;
+
+  /// No description provided for @reply_search_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get reply_search_submit;
 }
 
 class _AppLocalizationsDelegate

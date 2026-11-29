@@ -975,5 +975,10 @@
   "process_complete_fallback": "Фоновый процесс завершён",
   "process_complete_report": "Отчёт, отправленный Hermes",
   "process_complete_report_empty": "Текст отчёта не сохранён",
-  "user_image_open": "Открыть изображение"
+  "user_image_open": "Открыть изображение",
+  "reply_branch_new_chat": "Ответвить в новый чат",
+  "reply_branch_unavailable": "Этот шлюз пока не умеет ответвлять от конкретного ответа",
+  "reply_search_web": "Искать в интернете",
+  "reply_search_hint": "Что искать",
+  "reply_search_submit": "Искать"
 }

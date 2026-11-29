@@ -3830,4 +3830,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get user_image_open => 'Открыть изображение';
+
+  @override
+  String get reply_branch_new_chat => 'Ответвить в новый чат';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Этот шлюз пока не умеет ответвлять от конкретного ответа';
+
+  @override
+  String get reply_search_web => 'Искать в интернете';
+
+  @override
+  String get reply_search_hint => 'Что искать';
+
+  @override
+  String get reply_search_submit => 'Искать';
 }

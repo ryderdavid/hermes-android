@@ -3693,4 +3693,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get user_image_open => '画像を開く';
+
+  @override
+  String get reply_branch_new_chat => '新しいチャットに分岐';
+
+  @override
+  String get reply_branch_unavailable => 'このゲートウェイはまだ特定の返信から分岐できません';
+
+  @override
+  String get reply_search_web => 'ウェブを検索';
+
+  @override
+  String get reply_search_hint => '検索する内容';
+
+  @override
+  String get reply_search_submit => '検索';
 }

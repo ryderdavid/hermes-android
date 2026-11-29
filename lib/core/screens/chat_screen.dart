@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
+import '../widgets/reply_footer.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/session_name_dialog.dart';
 import 'package:flutter/services.dart';
@@ -6084,6 +6085,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       for (final item in displayMessages) _displayItemId(item),
     ];
 
+    final footerReplies = _replyFooterMessages();
     final list = NotificationListener<ScrollMetricsNotification>(
       onNotification: _handleScrollMetricsNotification,
       child: NotificationListener<ScrollNotification>(
@@ -6220,6 +6222,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               onRetry: retryPrompt.trim().isEmpty
                   ? null
                   : () => _retryPrompt(retryPrompt),
+              showReplyFooter: !isUser && footerReplies.contains(msg),
+              replyTimestamp: replyTimestampOf(
+                msg['timestamp'] ?? msg['_turn_ended_at'],
+              ),
+              onBranch: () => _branchFromReply(msg),
             );
           },
         ),
@@ -6243,6 +6250,42 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         Expanded(key: const ValueKey<String>('chat-transcript'), child: list),
       ],
     );
+  }
+
+  /// The completed assistant replies that get the reply footer: the last
+  /// assistant message with text in each finished turn. A reply still
+  /// streaming, a pending response and tool status get none.
+  Set<Map<String, dynamic>> _replyFooterMessages() {
+    final result = Set<Map<String, dynamic>>.identity();
+    Map<String, dynamic>? candidate;
+    for (final message in _messages) {
+      final role = message['role'];
+      if (role == 'user' && message['display_kind'] == null) {
+        if (candidate != null) result.add(candidate);
+        candidate = null;
+      } else if (role == 'assistant' &&
+          message['_gateway_pending_response'] != true &&
+          stripToolResultText(
+            messageContentToText(message['content']),
+          ).trim().isNotEmpty) {
+        candidate = message;
+      }
+    }
+    if (candidate != null && !_streaming && !_sending) result.add(candidate);
+    return result;
+  }
+
+  /// Branch in new chat from one reply. An exact boundary needs gateway
+  /// support this client can verify; without it nothing is created and the
+  /// user is told, rather than branching the whole chat (spec: Branch from a
+  /// specific reply).
+  void _branchFromReply(Map<String, dynamic> reply) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.reply_branch_unavailable)),
+      );
   }
 
   Future<void> _applySessionModelOverride(
@@ -6277,6 +6320,12 @@ class MessageBubble extends StatelessWidget {
   final Future<void> Function()? onRetry;
   final bool mediaReferencesFinal;
 
+  /// Shows Copy, Branch in new chat, Search the web and [replyTimestamp]
+  /// below a completed assistant reply.
+  final bool showReplyFooter;
+  final DateTime? replyTimestamp;
+  final VoidCallback? onBranch;
+
   /// Gateway files client factory for `MEDIA:` artifact cards. Assistant
   /// bubbles without it render `MEDIA:` tags as prose (e.g. transcript views
   /// with no session to resolve paths against — a same-path local file on
@@ -6295,6 +6344,9 @@ class MessageBubble extends StatelessWidget {
     this.onRetry,
     this.mediaFilesClient,
     this.mediaReferencesFinal = true,
+    this.showReplyFooter = false,
+    this.replyTimestamp,
+    this.onBranch,
   });
 
   Future<void> _copyMessage(BuildContext context) async {
@@ -6764,7 +6816,20 @@ class MessageBubble extends StatelessWidget {
             CustomSemanticsAction(label: l10n.regenerate_response): () =>
                 unawaited(onRetry!()),
         },
-        child: bubble,
+        child: showReplyFooter && !isUser
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  bubble,
+                  ReplyFooter(
+                    timestamp: replyTimestamp,
+                    onCopy: () => unawaited(_copyMessage(context)),
+                    onBranch: onBranch,
+                  ),
+                ],
+              )
+            : bubble,
       ),
     );
   }

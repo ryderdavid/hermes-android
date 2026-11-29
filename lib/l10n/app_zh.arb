@@ -975,5 +975,10 @@
   "process_complete_fallback": "后台进程已结束",
   "process_complete_report": "发送给 Hermes 的报告",
   "process_complete_report_empty": "未保存报告文本",
-  "user_image_open": "打开图片"
+  "user_image_open": "打开图片",
+  "reply_branch_new_chat": "在新聊天中分支",
+  "reply_branch_unavailable": "此网关暂不支持从特定回复分支",
+  "reply_search_web": "搜索网页",
+  "reply_search_hint": "要搜索的内容",
+  "reply_search_submit": "搜索"
 }

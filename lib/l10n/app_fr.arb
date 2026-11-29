@@ -975,5 +975,10 @@
   "process_complete_fallback": "Processus en arrière-plan terminé",
   "process_complete_report": "Rapport envoyé à Hermes",
   "process_complete_report_empty": "Aucun texte de rapport n'a été enregistré",
-  "user_image_open": "Ouvrir l'image"
+  "user_image_open": "Ouvrir l'image",
+  "reply_branch_new_chat": "Dériver dans un nouveau chat",
+  "reply_branch_unavailable": "Cette passerelle ne peut pas encore dériver depuis une réponse précise",
+  "reply_search_web": "Rechercher sur le Web",
+  "reply_search_hint": "Que rechercher",
+  "reply_search_submit": "Rechercher"
 }

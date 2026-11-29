@@ -3660,6 +3660,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get user_image_open => '打开图片';
+
+  @override
+  String get reply_branch_new_chat => '在新聊天中分支';
+
+  @override
+  String get reply_branch_unavailable => '此网关暂不支持从特定回复分支';
+
+  @override
+  String get reply_search_web => '搜索网页';
+
+  @override
+  String get reply_search_hint => '要搜索的内容';
+
+  @override
+  String get reply_search_submit => '搜索';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7144,4 +7159,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get user_image_open => '打开图片';
+
+  @override
+  String get reply_branch_new_chat => '在新聊天中分支';
+
+  @override
+  String get reply_branch_unavailable => '此网关暂不支持从特定回复分支';
+
+  @override
+  String get reply_search_web => '搜索网页';
+
+  @override
+  String get reply_search_hint => '要搜索的内容';
+
+  @override
+  String get reply_search_submit => '搜索';
 }

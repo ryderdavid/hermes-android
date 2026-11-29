@@ -3815,4 +3815,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get user_image_open => 'Ouvrir l\'image';
+
+  @override
+  String get reply_branch_new_chat => 'Dériver dans un nouveau chat';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Cette passerelle ne peut pas encore dériver depuis une réponse précise';
+
+  @override
+  String get reply_search_web => 'Rechercher sur le Web';
+
+  @override
+  String get reply_search_hint => 'Que rechercher';
+
+  @override
+  String get reply_search_submit => 'Rechercher';
 }

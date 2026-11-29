@@ -3823,4 +3823,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get user_image_open => 'Bild öffnen';
+
+  @override
+  String get reply_branch_new_chat => 'In neuem Chat abzweigen';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Dieses Gateway kann noch nicht ab einer bestimmten Antwort abzweigen';
+
+  @override
+  String get reply_search_web => 'Im Web suchen';
+
+  @override
+  String get reply_search_hint => 'Wonach suchen';
+
+  @override
+  String get reply_search_submit => 'Suchen';
 }

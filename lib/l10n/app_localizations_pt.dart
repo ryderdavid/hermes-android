@@ -3806,6 +3806,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get user_image_open => 'Abrir imagem';
+
+  @override
+  String get reply_branch_new_chat => 'Ramificar num novo chat';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Este gateway ainda não consegue ramificar a partir de uma resposta específica';
+
+  @override
+  String get reply_search_web => 'Pesquisar na web';
+
+  @override
+  String get reply_search_hint => 'O que pesquisar';
+
+  @override
+  String get reply_search_submit => 'Pesquisar';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7437,4 +7453,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get user_image_open => 'Abrir imagem';
+
+  @override
+  String get reply_branch_new_chat => 'Ramificar em novo chat';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Este gateway ainda não consegue ramificar a partir de uma resposta específica';
+
+  @override
+  String get reply_search_web => 'Pesquisar na web';
+
+  @override
+  String get reply_search_hint => 'O que pesquisar';
+
+  @override
+  String get reply_search_submit => 'Pesquisar';
 }

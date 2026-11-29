@@ -3694,4 +3694,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get user_image_open => '이미지 열기';
+
+  @override
+  String get reply_branch_new_chat => '새 채팅으로 분기';
+
+  @override
+  String get reply_branch_unavailable => '이 게이트웨이는 아직 특정 답변에서 분기할 수 없습니다';
+
+  @override
+  String get reply_search_web => '웹 검색';
+
+  @override
+  String get reply_search_hint => '검색할 내용';
+
+  @override
+  String get reply_search_submit => '검색';
 }

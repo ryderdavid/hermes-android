@@ -975,5 +975,10 @@
   "process_complete_fallback": "Hintergrundprozess beendet",
   "process_complete_report": "An Hermes gesendeter Bericht",
   "process_complete_report_empty": "Es wurde kein Berichtstext gespeichert",
-  "user_image_open": "Bild öffnen"
+  "user_image_open": "Bild öffnen",
+  "reply_branch_new_chat": "In neuem Chat abzweigen",
+  "reply_branch_unavailable": "Dieses Gateway kann noch nicht ab einer bestimmten Antwort abzweigen",
+  "reply_search_web": "Im Web suchen",
+  "reply_search_hint": "Wonach suchen",
+  "reply_search_submit": "Suchen"
 }

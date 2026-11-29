@@ -3805,4 +3805,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get user_image_open => 'Abrir imagen';
+
+  @override
+  String get reply_branch_new_chat => 'Bifurcar en un chat nuevo';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Este gateway aún no puede bifurcar desde una respuesta concreta';
+
+  @override
+  String get reply_search_web => 'Buscar en la web';
+
+  @override
+  String get reply_search_hint => 'Qué buscar';
+
+  @override
+  String get reply_search_submit => 'Buscar';
 }

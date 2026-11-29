@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/reply_footer.dart';
+import 'package:hermes_android/l10n/app_localizations.dart';
+
+Widget _app(
+  Widget child, {
+  Locale locale = const Locale('en'),
+  double scale = 1,
+}) => MaterialApp(
+  theme: hermesTheme(Brightness.light),
+  locale: locale,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+    child: child!,
+  ),
+  home: Scaffold(body: ListView(children: [child])),
+);
+
+void main() {
+  group('timestamps', () {
+    test('parse seconds, milliseconds, ISO and DateTime; never invent', () {
+      final at = DateTime.utc(2026, 11, 29, 9, 30);
+      final seconds = at.millisecondsSinceEpoch / 1000;
+      expect(replyTimestampOf(seconds), at.toLocal());
+      expect(replyTimestampOf(at.millisecondsSinceEpoch), at.toLocal());
+      expect(replyTimestampOf(at.toIso8601String()), at.toLocal());
+      expect(replyTimestampOf('$seconds'), at.toLocal());
+      expect(replyTimestampOf(null), isNull);
+      expect(replyTimestampOf(''), isNull);
+      expect(replyTimestampOf('soon'), isNull);
+      expect(replyTimestampOf(0), isNull);
+    });
+
+    test('today shows time only; an earlier local day adds the date', () async {
+      await initializeDateFormatting();
+      String f(DateTime t, DateTime now, String locale) => formatReplyTimestamp(
+        t,
+        now,
+        locale,
+      ).replaceAll(RegExp('[\u00a0\u202f]'), ' ');
+      final now = DateTime(2026, 11, 29, 0, 10);
+      // 23:50 yesterday is 20 minutes ago but an earlier calendar day.
+      final lateYesterday = DateTime(2026, 11, 28, 23, 50);
+      final earlyToday = DateTime(2026, 11, 29, 0, 5);
+      expect(f(earlyToday, now, 'en'), '12:05 AM');
+      expect(f(lateYesterday, now, 'en'), 'Nov 28, 11:50 PM');
+      expect(f(DateTime(2025, 3, 4, 14, 0), now, 'en'), 'Mar 4, 2025, 2:00 PM');
+      // Locale-specific formats.
+      expect(f(earlyToday, now, 'de'), '00:05');
+    });
+  });
+
+  testWidgets('footer: actions reachable at large text and narrow width; '
+      'missing time shows none', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(280, 800);
+    addTearDown(tester.view.reset);
+    var copied = 0;
+    var branched = 0;
+    await tester.pumpWidget(
+      _app(
+        ReplyFooter(
+          timestamp: DateTime(2026, 11, 29, 9, 30),
+          now: () => DateTime(2026, 11, 29, 12),
+          onCopy: () => copied++,
+          onBranch: () => branched++,
+        ),
+        scale: 2,
+      ),
+    );
+    for (final key in [
+      ReplyFooter.copyKey,
+      ReplyFooter.branchKey,
+      ReplyFooter.searchKey,
+    ]) {
+      final size = tester.getSize(find.byKey(key));
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
+    expect(find.byKey(ReplyFooter.timeKey), findsOneWidget);
+    expect(find.byTooltip('Copy message'), findsOneWidget);
+    expect(find.byTooltip('Branch in new chat'), findsOneWidget);
+    expect(find.byTooltip('Search the web'), findsOneWidget);
+    await tester.tap(find.byKey(ReplyFooter.copyKey));
+    await tester.tap(find.byKey(ReplyFooter.branchKey));
+    expect((copied, branched), (1, 1));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(_app(ReplyFooter(onCopy: () {})));
+    expect(find.byKey(ReplyFooter.timeKey), findsNothing);
+  });
+
+  group('Search the web', () {
+    Future<List<Uri>> open(WidgetTester tester) async {
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        _app(
+          ReplyFooter(
+            onCopy: () {},
+            openExternal: (uri) async {
+              opened.add(uri);
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(ReplyFooter.searchKey));
+      await tester.pumpAndSettle();
+      return opened;
+    }
+
+    testWidgets('starts empty; cancel and Back send nothing', (tester) async {
+      final opened = await open(tester);
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('web-search-field')),
+      );
+      expect(field.controller!.text, isEmpty);
+      // Submit is disabled until there is a query.
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('web-search-submit')))
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byKey(const Key('web-search-cancel')));
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+
+      await tester.tap(find.byKey(ReplyFooter.searchKey));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('web-search-field')), 'x');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('submit opens only the encoded HTTPS query', (tester) async {
+      final opened = await open(tester);
+      await tester.enterText(
+        find.byKey(const Key('web-search-field')),
+        '  flutter & dart?#x  ',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('web-search-submit')));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(1));
+      final uri = opened.single;
+      expect(uri.scheme, 'https');
+      expect(uri.host, 'www.google.com');
+      expect(uri.path, '/search');
+      expect(uri.queryParameters, {'q': 'flutter & dart?#x'});
+      expect(uri.fragment, isEmpty);
+      expect(uri.toString(), contains('q=flutter+%26+dart%3F%23x'));
+    });
+  });
+
+  group('in the chat bubble', () {
+    Future<void> pump(WidgetTester tester, {required bool footer}) =>
+        tester.pumpWidget(
+          _app(
+            MessageBubble(
+              content: 'The build passed.',
+              isUser: false,
+              showReplyFooter: footer,
+              replyTimestamp: DateTime.now(),
+              onBranch: () {},
+            ),
+          ),
+        );
+
+    testWidgets('Copy copies the reply', (tester) async {
+      String? clip;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clip = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      await pump(tester, footer: true);
+      await tester.tap(find.byKey(ReplyFooter.copyKey));
+      await tester.pump();
+      expect(clip, 'The build passed.');
+    });
+
+    testWidgets('a reply without the footer (streaming, user) shows no '
+        'actions', (tester) async {
+      await pump(tester, footer: false);
+      expect(find.byType(ReplyFooter), findsNothing);
+      await tester.pumpWidget(
+        _app(
+          const MessageBubble(
+            content: 'Hi',
+            isUser: true,
+            showReplyFooter: true,
+          ),
+        ),
+      );
+      expect(find.byType(ReplyFooter), findsNothing);
+    });
+  });
+}

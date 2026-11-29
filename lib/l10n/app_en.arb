@@ -1345,5 +1345,10 @@
   "user_image_open": "Open image",
   "@user_image_open": {
     "description": "Accessible label of a photo thumbnail the user attached; tapping opens the uncropped image."
-  }
+  },
+  "reply_branch_new_chat": "Branch in new chat",
+  "reply_branch_unavailable": "This gateway cannot branch from a specific reply yet",
+  "reply_search_web": "Search the web",
+  "reply_search_hint": "What to search for",
+  "reply_search_submit": "Search"
 }

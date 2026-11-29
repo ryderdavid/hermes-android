@@ -3776,4 +3776,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get user_image_open => 'Open image';
+
+  @override
+  String get reply_branch_new_chat => 'Branch in new chat';
+
+  @override
+  String get reply_branch_unavailable =>
+      'This gateway cannot branch from a specific reply yet';
+
+  @override
+  String get reply_search_web => 'Search the web';
+
+  @override
+  String get reply_search_hint => 'What to search for';
+
+  @override
+  String get reply_search_submit => 'Search';
 }

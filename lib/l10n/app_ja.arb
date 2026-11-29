@@ -975,5 +975,10 @@
   "process_complete_fallback": "バックグラウンドプロセスが終了しました",
   "process_complete_report": "Hermes に送信されたレポート",
   "process_complete_report_empty": "レポートのテキストは保存されていません",
-  "user_image_open": "画像を開く"
+  "user_image_open": "画像を開く",
+  "reply_branch_new_chat": "新しいチャットに分岐",
+  "reply_branch_unavailable": "このゲートウェイはまだ特定の返信から分岐できません",
+  "reply_search_web": "ウェブを検索",
+  "reply_search_hint": "検索する内容",
+  "reply_search_submit": "検索"
 }
