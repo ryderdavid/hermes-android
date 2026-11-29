@@ -63,7 +63,7 @@ class ThreadsStartedCard extends StatelessWidget {
               ListTile(
                 key: ValueKey<String>('started-thread-${thread.id}'),
                 dense: true,
-                leading: ThreadStateIcon(thread.state),
+                leading: ThreadStateIcon(thread.state, expressiveRunning: true),
                 title: Text(
                   threadGoalLabel(context, thread.goal),
                   maxLines: 2,

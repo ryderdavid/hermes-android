@@ -8,7 +8,7 @@
 ## 2. Worker cards and status marks
 
 - [x] 2.1 Port the native report card and bounded Markdown/fade fixes, preserving report access. Verify with `test/thread_cards_markdown_test.dart`, `test/thread_markdown_preview_test.dart`, and `test/chat_threads_test.dart`.
-- [ ] 2.2 Implement the scoped running indicator with unchanged layout and a reduced-motion fallback. Verify against the saved mock, running/done/failed and reduced-motion widget tests, and `test/goldens/threads_golden_test.dart`.
+- [x] 2.2 Implement the scoped running indicator with unchanged layout and a reduced-motion fallback. Verify against the saved mock, running/done/failed and reduced-motion widget tests, and `test/goldens/threads_golden_test.dart`.
 
 ## 3. Tool density and user photo previews
 

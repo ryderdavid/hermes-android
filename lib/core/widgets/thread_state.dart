@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../expressive/loading.dart';
+import '../expressive/shapes.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
 import 'turn_fold.dart';
 
 /// The state mark of a thread: a spinner while it runs, an icon otherwise.
+///
+/// With [expressiveRunning] a running thread shows the Material 3
+/// Expressive loading mark ([ThreadRunningMark]) in the same footprint
+/// instead of the stock ring. Only the started-workers card opts in.
 class ThreadStateIcon extends StatelessWidget {
-  const ThreadStateIcon(this.state, {this.size = 16, super.key});
+  const ThreadStateIcon(
+    this.state, {
+    this.size = 16,
+    this.expressiveRunning = false,
+    super.key,
+  });
 
   final AgentThreadState state;
   final double size;
+  final bool expressiveRunning;
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +39,54 @@ class ThreadStateIcon extends StatelessWidget {
       child: SizedBox.square(
         dimension: size + 2,
         child: icon == null
-            ? Padding(
-                padding: const EdgeInsets.all(1),
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? expressiveRunning
+                  ? ThreadRunningMark(dimension: size + 2)
+                  : Padding(
+                      padding: const EdgeInsets.all(1),
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
             : Icon(icon, size: size + 2, color: color),
+      ),
+    );
+  }
+}
+
+/// The uncontained Material 3 Expressive loading mark of a running worker
+/// row, in primary, centred in a [dimension] box. The shape takes about
+/// 0.63 of the box (11dp in the 18dp row slot), as in the approved mock.
+///
+/// Under reduced motion it is one still, solid shape; the row's Running
+/// text carries the state either way.
+class ThreadRunningMark extends StatelessWidget {
+  const ThreadRunningMark({required this.dimension, super.key});
+
+  final double dimension;
+
+  static const markKey = Key('thread-running-mark');
+  static const staticKey = Key('thread-running-mark-static');
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = dimension * 0.63;
+    final color = Theme.of(context).colorScheme.primary;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return SizedBox.square(
+      key: markKey,
+      dimension: dimension,
+      child: Center(
+        child: reduced
+            ? SizedBox.square(
+                key: staticKey,
+                dimension: shape,
+                child: CustomPaint(
+                  painter: ExpressiveMorphPainter(progress: 0, color: color),
+                ),
+              )
+            : ExpressiveLoadingIndicator(
+                size: shape,
+                contained: false,
+                color: color,
+              ),
       ),
     );
   }
