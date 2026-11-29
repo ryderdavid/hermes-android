@@ -68,7 +68,7 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 3. Title block
 
-- [ ] 3.1 Build `lib/core/widgets/chat_title_block.dart` (design D2):
+- [x] 3.1 Build `lib/core/widgets/chat_title_block.dart` (design D2):
   - `LayoutBuilder` + `TextPainter` measuring with the text scaler;
   - line 1 and line 2 styles and colours as in D2, with the threads icon always `colorScheme.primary`;
   - one `InkWell` (min height 52) and one `Semantics` node;
@@ -85,12 +85,12 @@ Tests that render a busy or reconnecting mark use `settle()` from
   - that a tap with no threads does nothing.
 
   Add a screen-level case (in the 3.3 test file) for the first connect: with `_chatConnectionStatus` = `connecting` and a project set, `chat-title-project` shows the project, `chat-title-status` is absent and no "Reconnecting" text exists.
-- [ ] 3.2 Add narrow-width and 1.3×-text widget cases to `test/chat_title_block_test.dart`. Verify with `flutter test test/chat_title_block_test.dart`, asserting that:
+- [x] 3.2 Add narrow-width and 1.3×-text widget cases to `test/chat_title_block_test.dart`. Verify with `flutter test test/chat_title_block_test.dart`, asserting that:
   - at 280dp a long project ellipsizes and then hides with its separator before the name truncates;
   - "Disconnected" is never ellipsized;
   - line 2 drops the caret first, then wraps, with no `•` at a row edge;
   - the app bar is tall enough that nothing overflows (no `RenderFlex` overflow).
-- [ ] 3.3 Wire `ChatTitleBlock` into `_buildAppBarTitle`, wrapped in `ListenableBuilder(threads)`. Then:
+- [x] 3.3 Wire `ChatTitleBlock` into `_buildAppBarTitle`, wrapped in `ListenableBuilder(threads)`. Then:
   - remove the `model_scope_label` subtitle, its loading indicator and the `chat-model-chip` `TextButton`;
   - set the `AppBar` key and `toolbarHeight` from the fit result;
   - delete the AppBar `bottom` (`ChatContextHeader`);
@@ -101,7 +101,7 @@ Tests that render a busy or reconnecting mark use `settle()` from
   - the transcript top equals the app bar bottom;
   - tapping `chat-title-block` does not open `ChatModelSheet`;
   - `flutter analyze` is clean.
-- [ ] 3.4 Delete `lib/core/widgets/chat_context_header.dart` and `test/chat_context_header_test.dart`. Then:
+- [x] 3.4 Delete `lib/core/widgets/chat_context_header.dart` and `test/chat_context_header_test.dart`. Then:
   - migrate `test/chat_surfaces_reopen_test.dart:176-178` to read `ChatTitleBlock.connection` (or the mapped `HeaderConnection`);
   - migrate `test/chat_reattach_resync_test.dart:810` to assert the composer pill is disabled during resync (Semantics `enabled == false` or the pill `InkWell.onTap == null`).
 

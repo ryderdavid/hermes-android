@@ -8,12 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
-import 'package:hermes_android/core/models/chat_connection_status.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
-import 'package:hermes_android/core/widgets/chat_context_header.dart';
+import 'package:hermes_android/core/utils/chat_header.dart';
+import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -174,9 +174,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
 
-    ChatConnectionStatus status() => tester
-        .widget<ChatContextHeader>(find.byType(ChatContextHeader))
-        .connectionStatus;
+    HeaderConnection status() =>
+        tester.widget<ChatTitleBlock>(find.byType(ChatTitleBlock)).connection;
 
     for (final visit in ['first', 'second']) {
       final resumesBefore = gateway.requestsFor('session.resume').length;
@@ -188,7 +187,7 @@ void main() {
         greaterThan(resumesBefore),
         reason: '$visit open binds the session',
       );
-      expect(status(), ChatConnectionStatus.connected, reason: visit);
+      expect(status(), HeaderConnection.normal, reason: visit);
       expect(find.byKey(_cardKey), findsOneWidget, reason: visit);
       if (visit == 'first') {
         expect(find.text('Sum: 5'), findsOneWidget);

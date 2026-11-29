@@ -61,7 +61,7 @@ import '../utils/turn_recovery_fallback.dart';
 import 'files_screen.dart';
 import '../widgets/activity_detail_sheet.dart';
 import '../widgets/activity_row.dart';
-import '../widgets/chat_context_header.dart';
+import '../widgets/chat_title_block.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_model_sheet.dart';
@@ -407,6 +407,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// The chat's threads and coordinator-mode setting.
   late final ChatThreadsBinding _threads;
   late final ChatSurfacesBinding _surfaces;
+  final GlobalKey _appBarKey = GlobalKey();
+  double _chatTitleToolbarHeight = ChatTitleBlock.baseToolbarHeight;
 
   /// Held here, above the layout switch in [SurfaceWorkspaceHost], so an
   /// open workspace survives folding, unfolding and rotation.
@@ -5532,13 +5534,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget _buildAppBarTitle(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final model = _sessionModel ?? widget.session.model;
-    final modelBlocked =
-        _sending ||
-        _streaming ||
-        _pendingReattachResync ||
-        _loadingModelOptions ||
-        _changingModel;
     final project = _projectName;
     // While a turn runs, the session mark itself animates (morphing
     // background, still inner icon) instead of a spinner in the corner; the
@@ -5587,100 +5582,33 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return Row(
       children: [
         mark,
-        const SizedBox(width: 4),
-        // The whole title block is the model picker's 48dp target (tap the
-        // title to switch model, as on Pixel's assistant apps); the chat
-        // title stays its own TalkBack node above the button.
+        const SizedBox(width: 12),
         Expanded(
-          child: Stack(
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        _sessionTitle.trim().isEmpty
-                            ? l10n.untitled_chat
-                            : _sessionTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      ExcludeSemantics(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _threads.buildAppBarLabel(context),
-                            if (_loadingModelOptions || _changingModel) ...[
-                              const ExpressiveLoadingIndicator(
-                                size: 14,
-                                contained: false,
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                            Flexible(
-                              child: Text(
-                                l10n.model_scope_label(
-                                  model,
-                                  _sessionModelOverride
-                                      ? l10n.this_chat
-                                      : l10n.profile_default,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: modelBlocked
-                                      ? theme.colorScheme.onSurfaceVariant
-                                            .withValues(alpha: 0.6)
-                                      : theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_drop_down,
-                              size: 18,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: Semantics(
-                  container: true,
-                  label: l10n.choose_chat_model,
-                  value: model,
-                  button: true,
-                  enabled: !modelBlocked,
-                  excludeSemantics: true,
-                  onTap: modelBlocked ? null : _showModelSelector,
-                  child: TextButton(
-                    key: const Key('chat-model-chip'),
-                    onPressed: modelBlocked ? null : _showModelSelector,
-                    style: TextButton.styleFrom(
-                      minimumSize: Size.zero,
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(HermesRadius.md),
-                      ),
-                    ),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-              ),
-            ],
+          child: ListenableBuilder(
+            listenable: _threads.threads,
+            builder: (context, _) {
+              final counts =
+                  !_threads.showsThreads || !_threads.threads.hasThreads
+                  ? null
+                  : threadCountsOf(
+                      _threads.threads.threads.map((thread) => thread.state),
+                    );
+              return ChatTitleBlock(
+                chatName: _sessionTitle.trim().isEmpty
+                    ? l10n.untitled_chat
+                    : _sessionTitle,
+                project: project,
+                connection: connection,
+                counts: counts,
+                onToolbarHeightChanged: (height) {
+                  if (!mounted ||
+                      (height - _chatTitleToolbarHeight).abs() < 0.5) {
+                    return;
+                  }
+                  setState(() => _chatTitleToolbarHeight = height);
+                },
+              );
+            },
           ),
         ),
       ],
@@ -5694,19 +5622,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget _buildChat(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        key: _appBarKey,
         centerTitle: false,
         titleSpacing: 0,
+        toolbarHeight: _chatTitleToolbarHeight,
         title: _buildAppBarTitle(context),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: ChatContextHeader(
-            projectName: _projectName,
-            model: _sessionModel ?? widget.session.model,
-            reasoningEffort: _sessionReasoningEffort ?? 'default',
-            connectionLabel: widget.connection.label,
-            connectionStatus: _chatConnectionStatus,
-          ),
-        ),
         actions: [
           PopupMenuButton<String>(
             tooltip: context.l10n.chat_actions,
@@ -5775,7 +5695,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
           child: Column(
             children: [
-              _threads.buildStrip(context),
               for (final notification in _gatewayNotifications.values)
                 _buildGatewayNotification(notification),
               if (_legacyTransportFallback)

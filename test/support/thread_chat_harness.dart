@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/models/chat_connection_status.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
@@ -120,6 +121,8 @@ Future<ThreadChat> pumpThreadChat(
   bool isLocalDraft = false,
   TurnNotificationService? notifications,
   ThemeData? theme,
+  String? projectName,
+  ChatConnectionStatus? connectionStatus,
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -158,6 +161,8 @@ Future<ThreadChat> pumpThreadChat(
         testDesktopAsyncEventHook: events,
         testThreadsGateway: threadsGateway,
         testTurnNotifications: notifications,
+        testChatConnectionStatus: connectionStatus,
+        projectName: projectName,
       ),
     ),
   );

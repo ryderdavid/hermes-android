@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
 import 'package:hermes_android/core/expressive/shapes.dart';
-import 'package:hermes_android/core/models/chat_connection_status.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/thread_screen.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
-import 'package:hermes_android/core/widgets/chat_context_header.dart';
+import 'package:hermes_android/core/utils/chat_header.dart';
+import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
@@ -87,12 +87,12 @@ Future<AgentThreadsController> _seeded({FakeThreadsGateway? gateway}) async {
   return controller;
 }
 
-PreferredSizeWidget _chatBar(BuildContext context, {bool coordinator = true}) {
-  final theme = Theme.of(context);
+PreferredSizeWidget _chatBar(BuildContext context) {
   const title = 'Release 3.2 planning';
   return AppBar(
     centerTitle: false,
     titleSpacing: 0,
+    toolbarHeight: ChatTitleBlock.baseToolbarHeight,
     title: Row(
       children: [
         ChatMark(
@@ -103,49 +103,15 @@ PreferredSizeWidget _chatBar(BuildContext context, {bool coordinator = true}) {
           size: 40,
         ),
         const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (coordinator)
-                Row(
-                  children: [
-                    Icon(
-                      Icons.hub_outlined,
-                      size: 14,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Coordinator',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
-            ],
+        const Expanded(
+          child: ChatTitleBlock(
+            chatName: title,
+            project: 'hermes-android',
+            connection: HeaderConnection.normal,
+            counts: ThreadCounts(total: 3, needYou: 1, failed: 0),
           ),
         ),
       ],
-    ),
-    bottom: const PreferredSize(
-      preferredSize: Size.fromHeight(48),
-      child: ChatContextHeader(
-        projectName: 'hermes-android',
-        model: 'claude-opus-5-5',
-        reasoningEffort: 'high',
-        connectionLabel: 'Mac Studio',
-        connectionStatus: ChatConnectionStatus.connected,
-      ),
     ),
     actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert))],
   );
