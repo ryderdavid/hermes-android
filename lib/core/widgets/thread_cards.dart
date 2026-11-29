@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../expressive/segmented_list.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
+import 'hermes_components.dart';
+import 'thread_markdown.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
 
@@ -79,6 +82,12 @@ class ThreadsStartedCard extends StatelessWidget {
 
 /// A finished thread's report: goal and outcome, tool count and duration,
 /// the summary, and the actions to open or continue the thread.
+///
+/// Drawn with the app's native card ([HermesCard]) and laid out like the
+/// activity cards: the goal with a [StatusChip] for the outcome, the metrics
+/// in a muted line below, then the summary and the actions. A failed thread
+/// tints its card. A report of several threads is a [SegmentedListGroup] of
+/// such cards, one per thread.
 class ThreadReportCard extends StatelessWidget {
   const ThreadReportCard({
     required this.report,
@@ -98,32 +107,32 @@ class ThreadReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entries = report.entries;
-    return Card(
-      margin: _cardMargin,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (index, entry) in entries.indexed) ...[
-              if (index > 0) const Divider(height: 24),
-              _ReportEntry(
-                entry: entry,
-                onOpen: onOpenThread,
-                // An early failure warning is not a finished thread yet.
-                onContinue: report.earlyFailure ? null : onContinue,
-              ),
-            ],
-          ],
+    final cards = [
+      for (final (index, entry) in report.entries.indexed)
+        _ReportEntry(
+          key: ValueKey<String>('thread-report-entry-$index'),
+          entry: entry,
+          onOpen: onOpenThread,
+          // An early failure warning is not a finished thread yet.
+          onContinue: report.earlyFailure ? null : onContinue,
         ),
-      ),
+    ];
+    return Padding(
+      padding: _cardMargin,
+      child: cards.length == 1
+          ? cards.single
+          : SegmentedListGroup(children: cards),
     );
   }
 }
 
 class _ReportEntry extends StatelessWidget {
-  const _ReportEntry({required this.entry, this.onOpen, this.onContinue});
+  const _ReportEntry({
+    required this.entry,
+    this.onOpen,
+    this.onContinue,
+    super.key,
+  });
 
   final ThreadReportEntry entry;
   final ValueChanged<ThreadReportEntry>? onOpen;
@@ -135,83 +144,153 @@ class _ReportEntry extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = HermesTokens.of(context);
     final goal = threadGoalLabel(context, entry.goal);
-    final (icon, color, title) = ThreadOutcome.succeeded(entry.status)
-        ? (Icons.task_alt, tokens.success, l10n.thread_report_finished(goal))
+    final (icon, status, outcome, title) = ThreadOutcome.succeeded(entry.status)
+        ? (
+            Icons.task_alt,
+            HermesStatus.completed,
+            l10n.thread_state_done,
+            l10n.thread_report_finished(goal),
+          )
         : ThreadOutcome.stopped(entry.status)
         ? (
             Icons.stop_circle_outlined,
-            tokens.muted,
+            HermesStatus.idle,
+            l10n.thread_state_stopped,
             l10n.thread_report_stopped(goal),
           )
-        : (Icons.error_outline, tokens.danger, l10n.thread_report_failed(goal));
+        : (
+            Icons.error_outline,
+            HermesStatus.failed,
+            l10n.thread_state_failed,
+            l10n.thread_report_failed(goal),
+          );
     final seconds = entry.durationSeconds;
-    final meta = [
+    final metaParts = [
       if ((entry.toolCount ?? 0) > 0) l10n.thread_tools_count(entry.toolCount!),
       if (seconds != null)
         formatTurnDuration(
           context,
           Duration(milliseconds: (seconds * 1000).round()),
         ),
-    ].join(' · ');
+    ];
+    // No break inside a segment: a wrap splits at the separator only.
+    final meta = metaParts
+        .map((part) => part.replaceAll(' ', '\u00a0'))
+        .join(' · ');
     final summary = entry.summary?.trim() ?? '';
     // Both actions address a thread; an entry whose thread is not known
     // (a legacy turn, nothing in the roster to match) offers neither.
     final known = entry.subagentId != null;
     final open = known ? onOpen : null;
     final continueThread = known ? onContinue : null;
+    final hasActions = open != null || continueThread != null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 8),
-            Expanded(child: Text(title, style: theme.textTheme.labelLarge)),
-            if (meta.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              Text(
-                meta,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: tokens.muted,
-                ),
+    return HermesCard(
+      // Like the activity cards, only a thread that broke is tinted.
+      status: status == HermesStatus.failed ? status : null,
+      padding: EdgeInsets.fromLTRB(
+        HermesSpacing.lg,
+        HermesSpacing.md,
+        HermesSpacing.lg,
+        hasActions ? HermesSpacing.xs : HermesSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // One spoken header: "<goal> · finished, 12 tools · 4m 0s".
+          Semantics(
+            container: true,
+            label: [
+              title,
+              if (metaParts.isNotEmpty) metaParts.join(' · '),
+            ].join(', '),
+            child: ExcludeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(
+                      icon,
+                      size: 18,
+                      color: tokens.colorForStatus(status),
+                    ),
+                  ),
+                  const SizedBox(width: HermesSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          goal,
+                          key: const Key('thread-report-title'),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: tokens.onSurface,
+                          ),
+                        ),
+                        if (meta.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              meta,
+                              key: const Key('thread-report-meta'),
+                              style: tokens.typography.label.copyWith(
+                                color: tokens.muted,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: HermesSpacing.sm),
+                  StatusChip(status: status, label: outcome),
+                ],
               ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 8),
-        SelectionArea(
-          child: Text(
-            summary.isEmpty ? l10n.thread_report_no_summary : summary,
-            maxLines: 16,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: summary.isEmpty ? tokens.muted : null,
             ),
           ),
-        ),
-        if (open != null || continueThread != null) ...[
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 4,
-            children: [
-              if (open != null)
-                TextButton.icon(
-                  onPressed: () => open(entry),
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: Text(l10n.thread_open),
-                ),
-              if (continueThread != null)
-                TextButton.icon(
-                  onPressed: () => continueThread(entry),
-                  icon: const Icon(Icons.reply, size: 18),
-                  label: Text(l10n.continue_label),
-                ),
-            ],
+          const SizedBox(height: HermesSpacing.sm),
+          SelectionArea(
+            child: summary.isEmpty
+                ? Text(
+                    l10n.thread_report_no_summary,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: tokens.muted,
+                    ),
+                  )
+                // Workers report in Markdown. Only a well-formed head is
+                // parsed, then bounded, so the card stays compact and fast
+                // without raw syntax at the cut; Open thread shows
+                // everything, and Select all copies the whole report.
+                : ThreadMarkdown(
+                    key: const Key('thread-report-summary'),
+                    data: summary,
+                    maxLines: 16,
+                  ),
           ),
+          if (hasActions) ...[
+            const SizedBox(height: HermesSpacing.xs),
+            Wrap(
+              spacing: HermesSpacing.xs,
+              children: [
+                if (open != null)
+                  TextButton.icon(
+                    key: const Key('thread-report-open'),
+                    onPressed: () => open(entry),
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: Text(l10n.thread_open),
+                  ),
+                if (continueThread != null)
+                  TextButton.icon(
+                    key: const Key('thread-report-continue'),
+                    onPressed: () => continueThread(entry),
+                    icon: const Icon(Icons.reply, size: 18),
+                    label: Text(l10n.continue_label),
+                  ),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
