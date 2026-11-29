@@ -9,9 +9,12 @@ import 'support/thread_chat_harness.dart';
 
 const _menuItem = Key('chat-menu-coordinator');
 
-/// Retired with the chat header redesign: the app bar never labels the
-/// mode; the checked menu item is the only indicator.
-const _label = Key('chat-coordinator-label');
+/// The app bar never labels the mode (chat header redesign); the checked
+/// menu item is the only indicator.
+final _label = find.descendant(
+  of: find.byType(AppBar),
+  matching: find.text('Coordinator'),
+);
 
 /// The connection identity `ChatScreen` derives for the harness connection.
 const _identity = 'http://fixture.example:8642||';
@@ -36,7 +39,7 @@ void main() {
     final gateway = FakeThreadsGateway(support: ThreadSupport.full);
     await pumpThreadChat(tester, gateway: gateway);
 
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     await _openMenu(tester);
 
     expect(_item(tester).enabled, isTrue);
@@ -58,7 +61,7 @@ void main() {
     expect(gateway.calls.where((call) => call.startsWith('mode')), [
       'mode true',
     ]);
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     expect(
       (await _store()).read(connectionIdentity: _identity, sessionId: 'chat-1'),
       isTrue,
@@ -74,7 +77,7 @@ void main() {
       'mode true',
       'mode false',
     ]);
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     expect(
       (await _store()).read(connectionIdentity: _identity, sessionId: 'chat-1'),
       isFalse,
@@ -92,7 +95,7 @@ void main() {
 
     await pumpThreadChat(tester, gateway: gateway);
 
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     expect(gateway.calls.where((call) => call.startsWith('mode')), [
       'mode true',
     ]);
@@ -112,7 +115,7 @@ void main() {
     final gateway = FakeThreadsGateway(support: ThreadSupport.stock);
     await pumpThreadChat(tester, gateway: gateway);
 
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     await _openMenu(tester);
 
     expect(_item(tester).enabled, isFalse);
@@ -135,7 +138,7 @@ void main() {
     final gateway = FakeThreadsGateway(support: ThreadSupport.full);
     await pumpThreadChat(tester, gateway: gateway, isLocalDraft: true);
 
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     expect(gateway.callCount('mode'), 0);
   });
 
@@ -151,7 +154,7 @@ void main() {
       isLocalDraft: true,
     );
 
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     expect(gateway.calls, contains('mode true'));
     await _openMenu(tester);
     expect(_item(tester).checked, isTrue);
@@ -170,7 +173,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpThreadChat(tester, gateway: existing, id: 'old-chat');
 
-    expect(find.byKey(_label), findsNothing);
+    expect(_label, findsNothing);
     expect(existing.callCount('mode'), 0);
   });
 

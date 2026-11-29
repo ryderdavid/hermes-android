@@ -138,16 +138,16 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 6. Chromeless cards and text roles
 
-- [ ] 6.1 `SurfaceCard`: render no `_StatusLine` in the ready state (design D8), and delete `surface_status_ready` if no caller remains. Update `test/surface_card_test.dart` and `test/surface_streaming_test.dart` to expect no "Interactive card" in the ready state while the waiting, answered and streaming status lines still show. Verify with `flutter test test/surface_card_test.dart test/surface_streaming_test.dart`.
-- [ ] 6.2 `MediaArtifactCard`: build the chromeless paths (design D7) for both the mounted HTML preview and a downloaded raster image. Shared:
+- [x] 6.1 `SurfaceCard`: render no `_StatusLine` in the ready state (design D8), and delete `surface_status_ready` if no caller remains. Update `test/surface_card_test.dart` and `test/surface_streaming_test.dart` to expect no "Interactive card" in the ready state while the waiting, answered and streaming status lines still show. Verify with `flutter test test/surface_card_test.dart test/surface_streaming_test.dart`.
+- [x] 6.2 `MediaArtifactCard`: build the chromeless paths (design D7) for both the mounted HTML preview and a downloaded raster image. Shared:
   - a `ClipRRect(borderRadius: BorderRadius.circular(HermesRadius.xl))` (24dp) with no outer border container, header row or `ListTile`; the HTML preview's literal radius 8 goes away;
   - one floating `media-card-maximize` `IconButton.filledTonal` at top 8 / right 8;
   - a long-press sheet with the filename, `media-card-menu-download` and `media-card-menu-share`;
   - semantics custom actions for download and share.
 
   HTML: keyed `media-card-preview-<path>`, same 240dp floor and 16:11 aspect. Image: keyed `media-card-image-<path>`, the existing `Image.memory(fit: BoxFit.cover, cacheWidth: 1080)`, tap and expand both open `_showImagePreview`. Keep the bordered card for unmounted HTML, images without bytes (streaming, downloading, failed) and every other extension. Leave the sandbox, `html_artifact_preview.dart` gating, `_maybeStartPreviewDownload` (images auto-download only when `allowPreview`), `cacheWidth` and the `didUpdateWidget` re-download logic untouched. Verify with `git diff --stat lib/core/utils/html_artifact_preview.dart lib/core/widgets/html_artifact_preview.dart` (expect no changes) and `git diff lib/core/widgets/media_artifact_card.dart | grep -n "cacheWidth\|_maybeStartPreviewDownload\|allowPreview"` showing no removed or altered lines for them.
-- [ ] 6.3 Fullscreen views: add one shared top bar over the black canvas in both `_showFullscreenPreview` (HTML) and `_showImagePreview` (image) with close (`media-card-close-preview`; the image viewer's close button gains this key), the filename, download (`media-card-fullscreen-download`) and share (`media-card-open-external`, tooltip `media_card_share`). Both actions call `_saveAndShare`; the image viewer keeps `InteractiveViewer(maxScale: 8)`. Verified by the 6.4 tests.
-- [ ] 6.4 Extend `test/media_artifact_card_test.dart` (wrap cards in a ~320dp `SizedBox`; inject `previewBuilder`). Verify with `flutter test test/media_artifact_card_test.dart test/media_tags_test.dart test/html_artifact_preview_test.dart`. The tests cover:
+- [x] 6.3 Fullscreen views: add one shared top bar over the black canvas in both `_showFullscreenPreview` (HTML) and `_showImagePreview` (image) with close (`media-card-close-preview`; the image viewer's close button gains this key), the filename, download (`media-card-fullscreen-download`) and share (`media-card-open-external`, tooltip `media_card_share`). Both actions call `_saveAndShare`; the image viewer keeps `InteractiveViewer(maxScale: 8)`. Verified by the 6.4 tests.
+- [x] 6.4 Extend `test/media_artifact_card_test.dart` (wrap cards in a ~320dp `SizedBox`; inject `previewBuilder`). Verify with `flutter test test/media_artifact_card_test.dart test/media_tags_test.dart test/html_artifact_preview_test.dart`. The tests cover:
   - the unchanged gating matrix: final+small HTML gives the chromeless preview; streaming, oversize, non-HTML and path change give the bordered card or a reset;
   - the chromeless preview has no filename text, no `media-card-download-<path>` and no border decoration, and has exactly one `media-card-maximize`;
   - tapping expand opens the fullscreen dialog with the stub, the filename, download, share and close, and close or back dismisses it;
@@ -161,7 +161,7 @@ Tests that render a busy or reconnecting mark use `settle()` from
   - a long-press shows "chart.png" with `media-card-menu-download` and `media-card-menu-share`, and Share calls the share flow with MIME `image/png`;
   - streaming (`allowPreview: false`): no download is requested and the bordered card with `media-card-download-<path>` shows (existing test stays green);
   - a failed download shows the bordered card with the error.
-- [ ] 6.5 Text roles (design D12), then a widget test in `test/transcript_text_roles_test.dart`. Changes:
+- [x] 6.5 Text roles (design D12), then a widget test in `test/transcript_text_roles_test.dart`. Changes:
   - in `MessageBubble._messageStyleSheet`, switch `p`, `em` and `strong` from `bodyMedium` to `bodyLarge` for user and assistant (bold and italic follow the paragraph, D12), leaving only h1–h3, code, links and blockquote unchanged;
   - in `ActivityRow`, switch the label from `bodyLarge` to `bodyMedium`, keeping the 48dp height;
   - first confirm `bodyLarge` is not overridden in `lib/core/theme/hermes_theme.dart` (only `_m3` sets `bodyMedium`; `applyTo` sets colours only).

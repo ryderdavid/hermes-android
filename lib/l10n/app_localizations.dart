@@ -2996,18 +2996,6 @@ abstract class AppLocalizations {
   /// **'Tap to download'**
   String get media_card_tap_to_download;
 
-  /// No description provided for @media_card_preview.
-  ///
-  /// In en, this message translates to:
-  /// **'Live preview'**
-  String get media_card_preview;
-
-  /// No description provided for @media_card_open_externally.
-  ///
-  /// In en, this message translates to:
-  /// **'Open in browser'**
-  String get media_card_open_externally;
-
   /// No description provided for @media_card_maximize.
   ///
   /// In en, this message translates to:
@@ -3692,12 +3680,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} msgs • {model} • {time}'**
   String session_meta(Object count, Object model, Object time);
-
-  /// No description provided for @model_scope_label.
-  ///
-  /// In en, this message translates to:
-  /// **'{model} • {scope}'**
-  String model_scope_label(Object model, Object scope);
 
   /// No description provided for @this_chat.
   ///
@@ -5373,12 +5355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hermes is drawing this card…'**
   String get surface_status_streaming;
-
-  /// No description provided for @surface_status_ready.
-  ///
-  /// In en, this message translates to:
-  /// **'Interactive card'**
-  String get surface_status_ready;
 
   /// No description provided for @surface_status_waiting.
   ///

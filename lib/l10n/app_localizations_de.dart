@@ -1728,12 +1728,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_card_tap_to_download => 'Tap to download';
 
   @override
-  String get media_card_preview => 'Live preview';
-
-  @override
-  String get media_card_open_externally => 'Open in browser';
-
-  @override
   String get media_card_maximize => 'Maximize preview';
 
   @override
@@ -2179,11 +2173,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String session_meta(Object count, Object model, Object time) {
     return '$count Nachr. • $model • $time';
-  }
-
-  @override
-  String model_scope_label(Object model, Object scope) {
-    return '$model • $scope';
   }
 
   @override
@@ -3287,9 +3276,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get surface_status_streaming => 'Hermes zeichnet diese Karte…';
-
-  @override
-  String get surface_status_ready => 'Interaktive Karte';
 
   @override
   String get surface_status_waiting => 'Hermes wartet auf deine Antwort';

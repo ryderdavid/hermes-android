@@ -6179,12 +6179,14 @@ class MessageBubble extends StatelessWidget {
     required bool isUser,
     required Color assistantTextColor,
   }) {
+    // Message text is bodyLarge, a step above activity rows (bodyMedium);
+    // bold and italic follow the paragraph (chat-header-redesign D12).
     return MarkdownStyleSheet(
       p: (isUser
-          ? theme.textTheme.bodyMedium?.copyWith(
+          ? theme.textTheme.bodyLarge?.copyWith(
               color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyMedium?.copyWith(color: assistantTextColor)),
+          : theme.textTheme.bodyLarge?.copyWith(color: assistantTextColor)),
       code: TextStyle(
         backgroundColor: isUser
             ? hermesUserMessageForeground(
@@ -6233,17 +6235,17 @@ class MessageBubble extends StatelessWidget {
         ),
       ),
       em: isUser
-          ? theme.textTheme.bodyMedium?.copyWith(
+          ? theme.textTheme.bodyLarge?.copyWith(
               fontStyle: FontStyle.italic,
               color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+          : theme.textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
       strong: isUser
-          ? theme.textTheme.bodyMedium?.copyWith(
+          ? theme.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+          : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
     );
   }
 

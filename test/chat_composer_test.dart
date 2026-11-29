@@ -324,9 +324,8 @@ void main() {
   ) async {
     await _pump(tester, ComposerHost());
 
-    // Spoken replies live in the overflow menu; the app-bar model chip is
-    // not part of the composer, and no pill shows without a model.
-    expect(find.byKey(const Key('chat-model-chip')), findsNothing);
+    // Spoken replies live in the overflow menu, and no pill shows without
+    // a model.
     expect(find.byKey(ChatComposer.modelPillKey), findsNothing);
     expect(find.byKey(const Key('chat-spoken-replies-chip')), findsNothing);
     expect(find.byType(IconButton), findsNWidgets(3));

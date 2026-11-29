@@ -506,7 +506,11 @@ void main() {
       expect(position().maxScrollExtent, greaterThan(900));
       expect(offsetBefore, lessThan(position().maxScrollExtent));
 
-      await tester.tap(find.byKey(const ValueKey<String>('thread-chip-a')));
+      await tester.tap(find.byKey(const Key('chat-title-block')));
+      await threadFrames(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('thread-picker-row-a')),
+      );
       await threadFrames(tester);
       expect(find.byType(ThreadScreen), findsOneWidget);
 

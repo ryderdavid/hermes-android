@@ -84,7 +84,8 @@ void main() {
     expect(find.text('drawn'), findsOneWidget);
     expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
     expect(find.text(_fallback), findsNothing);
-    expect(_status(tester), 'Interactive card');
+    // Ready: no caption under the card.
+    expect(find.byKey(const Key('surface-card-status')), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 

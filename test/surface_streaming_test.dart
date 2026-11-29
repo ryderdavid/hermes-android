@@ -101,7 +101,7 @@ void main() {
       }
       expect(tester.takeException(), isNull, reason: reason);
     }
-    // The finished card takes its action.
-    expect(find.text('Interactive card'), findsOneWidget);
+    // The finished card takes its action, with no ready caption.
+    expect(find.byKey(const Key('surface-card-status')), findsNothing);
   });
 }

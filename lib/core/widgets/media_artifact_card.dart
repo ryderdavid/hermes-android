@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../services/remote_files_client.dart';
+import '../theme/hermes_theme.dart';
 import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import 'html_artifact_preview.dart';
@@ -35,6 +37,12 @@ Future<void> downloadAndShareMediaFile({
   );
 }
 
+/// Hands a downloaded artifact to the share flow: [bytes] under [filename]
+/// with [mimeType]. The default writes a temp file and opens the system
+/// share sheet; tests inject a recorder.
+typedef MediaShareHandler =
+    Future<void> Function(Uint8List bytes, String filename, String? mimeType);
+
 /// Renders one `MEDIA:` reference as a file card. The path is a
 /// **gateway-host** path: bytes always come from the session's gateway
 /// `fs/download` (never the local filesystem — a same-path local file on
@@ -52,12 +60,17 @@ class MediaArtifactCard extends StatefulWidget {
   /// platform WebView. Defaults to [HtmlArtifactPreview].
   final Widget Function(Uint8List bytes)? previewBuilder;
 
+  /// Test seam for the share flow; null uses the system share sheet.
+  @visibleForTesting
+  final MediaShareHandler? shareHandler;
+
   const MediaArtifactCard({
     super.key,
     required this.ref,
     required this.filesClient,
     this.allowPreview = false,
     this.previewBuilder,
+    this.shareHandler,
   });
 
   @override
@@ -157,6 +170,11 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   Future<void> _saveAndShare() async {
     final bytes = await _ensureBytes();
     if (bytes == null || !mounted) return;
+    final handler = widget.shareHandler;
+    if (handler != null) {
+      await handler(bytes, widget.ref.filename, _mime);
+      return;
+    }
     try {
       final dir = await getTemporaryDirectory();
       // Stale media shares from earlier taps are pruned here — the share
@@ -212,19 +230,14 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                 child: Center(child: Image.memory(bytes)),
               ),
             ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.close,
-                  color: Colors.white, // allow-hardcoded-color
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                tooltip: MaterialLocalizations.of(
-                  dialogContext,
-                ).closeButtonTooltip,
-              ),
+            _FullscreenTopBar(
+              filename: widget.ref.filename,
+              closeTooltip: MaterialLocalizations.of(
+                dialogContext,
+              ).closeButtonTooltip,
+              onClose: () => Navigator.of(dialogContext).pop(),
+              onDownload: () => unawaited(_saveAndShare()),
+              onShare: () => unawaited(_saveAndShare()),
             ),
           ],
         ),
@@ -288,23 +301,58 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
             Positioned.fill(
               child: _buildPreview(dialogContext, bytes, fullscreen: true),
             ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                key: const Key('media-card-close-preview'),
-                tooltip: l10n.media_card_close_preview,
-                icon: const Icon(
-                  Icons.close,
-                  color: Colors.white, // allow-hardcoded-color
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(),
-              ),
+            _FullscreenTopBar(
+              filename: widget.ref.filename,
+              closeTooltip: l10n.media_card_close_preview,
+              onClose: () => Navigator.of(dialogContext).pop(),
+              onDownload: () => unawaited(_saveAndShare()),
+              onShare: () => unawaited(_saveAndShare()),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Filename, Download and Share for a chromeless surface (design D7).
+  Future<void> _showActionsSheet() async {
+    final l10n = context.l10n;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                widget.ref.filename,
+                key: const Key('media-card-menu-title'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            ListTile(
+              key: const Key('media-card-menu-download'),
+              leading: const Icon(Icons.download_outlined),
+              title: Text(l10n.media_card_download),
+              onTap: () => Navigator.of(sheetContext).pop('download'),
+            ),
+            ListTile(
+              key: const Key('media-card-menu-share'),
+              leading: const Icon(Icons.share_outlined),
+              title: Text(l10n.media_card_share),
+              onTap: () => Navigator.of(sheetContext).pop('share'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (action != null && mounted) await _saveAndShare();
   }
 
   String? get _mime {
@@ -391,6 +439,96 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
 
   @override
   Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes != null && _showPreview) {
+      return _buildChromeless(
+        context,
+        surface: KeyedSubtree(
+          key: Key('media-card-preview-${widget.ref.path}'),
+          child: ConstrainedBox(
+            // Taller floor so narrow bubbles stay readable; wide bubbles
+            // still scale with the aspect ratio.
+            constraints: const BoxConstraints(minHeight: 240),
+            child: AspectRatio(
+              aspectRatio: 16 / 11,
+              child: _buildPreview(context, bytes),
+            ),
+          ),
+        ),
+        onExpand: () => unawaited(_showFullscreenPreview()),
+      );
+    }
+    if (bytes != null && _isImage) {
+      return _buildChromeless(
+        context,
+        surface: GestureDetector(
+          key: Key('media-card-image-${widget.ref.path}'),
+          onTap: _showImagePreview,
+          // Decode near-thumbnail resolution: a full-res photo decoded for
+          // a ~208dp slot is tens of MB of RGBA per card.
+          child: Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 1080),
+        ),
+        onExpand: () => unawaited(_showImagePreview()),
+      );
+    }
+    return _buildFileCard(context);
+  }
+
+  /// A mounted HTML preview or a downloaded image sits in the transcript as
+  /// a rounded surface with one floating expand button and no frame;
+  /// filename, download and share live in the long-press sheet and the
+  /// fullscreen top bar (design D7).
+  Widget _buildChromeless(
+    BuildContext context, {
+    required Widget surface,
+    required VoidCallback onExpand,
+  }) {
+    final l10n = context.l10n;
+    return Material(
+      type: MaterialType.transparency,
+      child: Padding(
+        key: Key('media-card-${widget.ref.path}'),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Semantics(
+          container: true,
+          label: widget.ref.filename,
+          customSemanticsActions: {
+            CustomSemanticsAction(label: l10n.media_card_download): () =>
+                unawaited(_saveAndShare()),
+            CustomSemanticsAction(label: l10n.media_card_share): () =>
+                unawaited(_saveAndShare()),
+          },
+          child: GestureDetector(
+            onLongPress: () => unawaited(_showActionsSheet()),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(HermesRadius.xl),
+              child: Stack(
+                children: [
+                  // Fills the bubble width; images keep their own aspect.
+                  SizedBox(width: double.infinity, child: surface),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: IconButton.filledTonal(
+                      key: const Key('media-card-maximize'),
+                      tooltip: l10n.media_card_maximize,
+                      icon: const Icon(Icons.fullscreen),
+                      onPressed: onExpand,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The bordered file card: every artifact that is neither a mounted HTML
+  /// preview nor a downloaded image, including both while their bytes are
+  /// not shown yet (streaming, downloading, failed, oversize).
+  Widget _buildFileCard(BuildContext context) {
     final theme = Theme.of(context);
     final isImage = _isImage;
     final l10n = context.l10n;
@@ -408,101 +546,114 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
           border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isImage && _bytes != null)
-              InkWell(
-                onTap: _showImagePreview,
-                // Decode near-thumbnail resolution: a full-res photo
-                // decoded for a ~208dp slot is tens of MB of RGBA per card.
-                child: Image.memory(
-                  _bytes!,
-                  fit: BoxFit.cover,
-                  cacheWidth: 1080,
+        child: ListTile(
+          dense: true,
+          leading: loading
+              ? const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(_icon, color: theme.colorScheme.primary),
+          title: Text(
+            widget.ref.filename,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: _error != null
+              ? Text(_error!, maxLines: 2, overflow: TextOverflow.ellipsis)
+              : Text(
+                  _bytes == null ? l10n.media_card_tap_to_download : '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            if (_showPreview && _bytes != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.media_card_preview,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          key: const Key('media-card-maximize'),
-                          tooltip: l10n.media_card_maximize,
-                          icon: const Icon(Icons.fullscreen_outlined),
-                          onPressed: () => unawaited(_showFullscreenPreview()),
-                        ),
-                        IconButton(
-                          key: const Key('media-card-open-external'),
-                          tooltip: l10n.media_card_open_externally,
-                          icon: const Icon(Icons.open_in_browser_outlined),
-                          onPressed: () => unawaited(_saveAndShare()),
-                        ),
-                      ],
-                    ),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: ConstrainedBox(
-                        // Taller floor so narrow bubbles stay readable;
-                        // wide bubbles still scale with the aspect ratio.
-                        constraints: const BoxConstraints(minHeight: 240),
-                        child: AspectRatio(
-                          aspectRatio: 16 / 11,
-                          child: _buildPreview(context, _bytes!),
-                        ),
-                      ),
-                    ),
-                  ],
+          trailing: IconButton(
+            key: Key('media-card-download-${widget.ref.path}'),
+            tooltip: l10n.media_card_download,
+            icon: const Icon(Icons.download_outlined),
+            onPressed: loading ? null : () => unawaited(_saveAndShare()),
+          ),
+          onTap: loading
+              ? null
+              : (isImage
+                    ? _showImagePreview
+                    : () => unawaited(_saveAndShare())),
+        ),
+      ),
+    );
+  }
+}
+
+/// The shared top bar over a black fullscreen viewer: close, the filename,
+/// download and share (design D7). Flutter chrome above the canvas, never
+/// page content.
+class _FullscreenTopBar extends StatelessWidget {
+  const _FullscreenTopBar({
+    required this.filename,
+    required this.closeTooltip,
+    required this.onClose,
+    required this.onDownload,
+    required this.onShare,
+  });
+
+  final String filename;
+  final String closeTooltip;
+  final VoidCallback onClose;
+  final VoidCallback onDownload;
+  final VoidCallback onShare;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // White on the black viewer in every theme, like Photos.
+    const ink = Colors.white; // allow-hardcoded-color
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.45), // allow-hardcoded-color
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Row(
+              children: [
+                IconButton(
+                  key: const Key('media-card-close-preview'),
+                  tooltip: closeTooltip,
+                  icon: const Icon(Icons.close, color: ink),
+                  onPressed: onClose,
                 ),
-              ),
-            ListTile(
-              dense: true,
-              leading: loading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(_icon, color: theme.colorScheme.primary),
-              title: Text(
-                widget.ref.filename,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: _error != null
-                  ? Text(_error!, maxLines: 2, overflow: TextOverflow.ellipsis)
-                  : Text(
-                      _bytes == null ? l10n.media_card_tap_to_download : '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-              trailing: IconButton(
-                key: Key('media-card-download-${widget.ref.path}'),
-                tooltip: l10n.media_card_download,
-                icon: const Icon(Icons.download_outlined),
-                onPressed: loading ? null : () => unawaited(_saveAndShare()),
-              ),
-              onTap: loading
-                  ? null
-                  : (isImage
-                        ? _showImagePreview
-                        : () => unawaited(_saveAndShare())),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    filename,
+                    key: const Key('media-card-fullscreen-title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: ink),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('media-card-fullscreen-download'),
+                  tooltip: l10n.media_card_download,
+                  icon: const Icon(Icons.download_outlined, color: ink),
+                  onPressed: onDownload,
+                ),
+                IconButton(
+                  key: const Key('media-card-open-external'),
+                  tooltip: l10n.media_card_share,
+                  icon: const Icon(Icons.share_outlined, color: ink),
+                  onPressed: onShare,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

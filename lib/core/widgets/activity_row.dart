@@ -271,7 +271,7 @@ class ActivityRow extends StatelessWidget {
                     text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge?.copyWith(color: color),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: color),
                   ),
                 ),
               ],

@@ -34,8 +34,15 @@ void main() {
     await pumpThreadChat(tester);
 
     expect(find.byType(ChatTitleBlock), findsOneWidget);
-    expect(find.byKey(const Key('chat-model-chip')), findsNothing);
-    expect(find.byKey(const Key('threads-strip')), findsNothing);
+    // No model entry in the app bar title: the composer pill is the only
+    // one, and no roster strip sits under the bar.
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(TextButton),
+      ),
+      findsNothing,
+    );
     expect(find.text('fixture-model • profile default'), findsNothing);
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(appBar.bottom, isNull);

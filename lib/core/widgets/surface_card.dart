@@ -333,7 +333,9 @@ class _SurfaceCardState extends State<SurfaceCard> {
     final body = reason == null ? _buildBody(context) : null;
     if (reason == null && body == null) reason = SurfaceFallbackReason.failed;
 
-    final (IconData icon, Color color, String label) = switch (reason) {
+    // The ready state has no caption (chat-header-redesign D8): the card
+    // renders natively, with no ready-state caption under it.
+    final (IconData, Color, String)? status = switch (reason) {
       SurfaceFallbackReason.unsupported => (
         Icons.info_outline,
         tokens.muted,
@@ -390,11 +392,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
           tokens.success,
           l10n.surface_status_answered,
         ),
-        _ => (
-          Icons.bolt_outlined,
-          theme.colorScheme.onSurfaceVariant,
-          l10n.surface_status_ready,
-        ),
+        _ => null,
       },
     };
 
@@ -514,18 +512,20 @@ class _SurfaceCardState extends State<SurfaceCard> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: HermesSpacing.xs,
+                if (status case (final icon, final color, final label)) ...[
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: HermesSpacing.xs,
+                    ),
+                    child: _StatusLine(
+                      key: const Key('surface-card-status'),
+                      icon: icon,
+                      color: color,
+                      label: label,
+                    ),
                   ),
-                  child: _StatusLine(
-                    key: const Key('surface-card-status'),
-                    icon: icon,
-                    color: color,
-                    label: label,
-                  ),
-                ),
+                ],
                 if (notice != null && notice.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(

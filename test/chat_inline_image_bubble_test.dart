@@ -188,7 +188,12 @@ void main() {
         findsOneWidget,
       );
       expect(files.requested, ['/out/chart.png']);
-      expect(find.textContaining('chart.png'), findsWidgets);
+      // The downloaded image renders chromeless: the pixels, no filename row.
+      expect(
+        find.byKey(const Key('media-card-image-/out/chart.png')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('chart.png'), findsNothing);
     },
   );
 
