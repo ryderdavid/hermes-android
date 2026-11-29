@@ -28,6 +28,13 @@ class ChatTitleBlock extends StatelessWidget {
 
   static const double baseToolbarHeight = 64;
 
+  /// Folder icon before the project label on line two.
+  static const double projectIconSize = 16;
+  static const double projectIconGap = 4;
+
+  /// Plain space between the project group and the threads icon (no `•`).
+  static const double projectGroupGap = 12;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -158,6 +165,8 @@ class ChatTitleBlock extends StatelessWidget {
           ],
           sepWidth: lineTwoSepWidth,
           caretWidth: 20,
+          projectIconWidth: projectIconSize + projectIconGap,
+          projectGap: projectGroupGap,
         );
         final firstLineHeight = math.max(
           lineHeight(line.name, nameStyle),
@@ -208,20 +217,32 @@ class ChatTitleBlock extends StatelessWidget {
           ],
         );
 
-        final projectText = ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: summaryFit.projectMaxWidth),
-          child: Text(
-            projectLabel,
-            key: Key(
-              projectName == null
-                  ? 'chat-title-unassigned'
-                  : 'chat-title-project',
+        final projectText = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.folder_outlined,
+              key: const Key('chat-title-project-icon'),
+              size: projectIconSize,
+              color: scheme.onSurfaceVariant,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            softWrap: false,
-            style: threadStyle,
-          ),
+            const SizedBox(width: projectIconGap),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: summaryFit.projectMaxWidth),
+              child: Text(
+                projectLabel,
+                key: Key(
+                  projectName == null
+                      ? 'chat-title-unassigned'
+                      : 'chat-title-project',
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: threadStyle,
+              ),
+            ),
+          ],
         );
 
         Widget summaryRow(List<int> row, {required bool first}) {
@@ -231,7 +252,7 @@ class ChatTitleBlock extends StatelessWidget {
             children: [
               if (leadsWithProject) ...[
                 projectText,
-                Text(' • ', style: lineTwoSeparatorStyle),
+                const SizedBox(width: projectGroupGap),
               ],
               for (var position = 0; position < row.length; position += 1) ...[
                 if (position > 0) Text(' • ', style: lineTwoSeparatorStyle),

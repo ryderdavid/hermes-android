@@ -103,6 +103,16 @@ void main() {
           find.byKey(const Key('chat-title-project')),
         );
         expect(projectRect.top, greaterThanOrEqualTo(name.bottom - 0.5));
+        // A folder icon leads the project label.
+        final folder = find.byKey(const Key('chat-title-project-icon'));
+        expect(folder, findsOneWidget);
+        expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
+        final folderRect = tester.getRect(folder);
+        expect(folderRect.right, lessThanOrEqualTo(projectRect.left));
+        expect(
+          folderRect.center.dy,
+          moreOrLessEquals(projectRect.center.dy, epsilon: 2),
+        );
         if (connection == HeaderConnection.normal) {
           expect(find.byKey(const Key('chat-title-status')), findsNothing);
         } else {
@@ -160,13 +170,32 @@ void main() {
           }
           final icon = tester.widget<Icon>(find.byIcon(Icons.hub_outlined));
           expect(icon.color, scheme.primary);
-          // Project leads line two, then the threads icon and counts.
+          // Project leads line two, then the threads icon and counts, with
+          // a plain gap (no separator) between project and threads icon.
           final hubRect = tester.getRect(find.byIcon(Icons.hub_outlined));
           expect(hubRect.left, greaterThan(projectRect.right));
+          expect(
+            hubRect.left - projectRect.right,
+            moreOrLessEquals(ChatTitleBlock.projectGroupGap, epsilon: 0.5),
+          );
           expect(
             hubRect.center.dy,
             moreOrLessEquals(projectRect.center.dy, epsilon: 2),
           );
+          final separators = find.descendant(
+            of: summary,
+            matching: find.text(' • '),
+          );
+          expect(
+            separators,
+            findsNWidgets(
+              (counts.needYou > 0 ? 1 : 0) + (counts.failed > 0 ? 1 : 0),
+            ),
+          );
+          for (var i = 0; i < separators.evaluate().length; i += 1) {
+            final rect = tester.getRect(separators.at(i));
+            expect(rect.left, greaterThan(hubRect.right));
+          }
           await tester.tap(find.byKey(const Key('chat-title-block')));
           expect(taps, 1);
         }
@@ -196,10 +225,43 @@ void main() {
       find.byKey(const Key('chat-title-unassigned')),
     );
     expect(label.data, 'Unassigned');
+    final folder = find.byKey(const Key('chat-title-project-icon'));
+    expect(folder, findsOneWidget);
+    expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
+    expect(
+      tester.getRect(folder).right,
+      lessThanOrEqualTo(
+        tester.getRect(find.byKey(const Key('chat-title-unassigned'))).left,
+      ),
+    );
     final name = tester.getRect(find.byKey(const Key('chat-title-name')));
     expect(
       tester.getRect(find.byKey(const Key('chat-title-unassigned'))).top,
       greaterThanOrEqualTo(name.bottom - 0.5),
+    );
+    expect(find.textContaining('•'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unassigned chat with threads: folder, no separator', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      project: null,
+      counts: const ThreadCounts(total: 2, needYou: 0, failed: 0),
+    );
+    final folder = tester.getRect(
+      find.byKey(const Key('chat-title-project-icon')),
+    );
+    final label = tester.getRect(
+      find.byKey(const Key('chat-title-unassigned')),
+    );
+    final hub = tester.getRect(find.byIcon(Icons.hub_outlined));
+    expect(folder.right, lessThanOrEqualTo(label.left));
+    expect(
+      hub.left - label.right,
+      moreOrLessEquals(ChatTitleBlock.projectGroupGap, epsilon: 0.5),
     );
     expect(find.textContaining('•'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -310,6 +372,7 @@ void main() {
       if (caret.evaluate().isEmpty) sawCaretDrop = true;
       if (project.evaluate().isEmpty) {
         expect(sawCaretDrop, isTrue);
+        expect(find.byKey(const Key('chat-title-project-icon')), findsNothing);
         sawProjectDrop = true;
       }
       if (height > originalHeight) {

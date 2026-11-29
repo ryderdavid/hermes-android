@@ -610,3 +610,15 @@ mark treatment, colours, picker and tap rules above are unchanged.
 - **Semantics:** chat name, the status word when degraded, then
   `Project <name>` or `Unassigned`, then the thread counts and
   `Show threads`.
+
+### you.34 follow-up: folder icon, no project separator
+
+Requested directly by the user after you.33 shipped:
+
+- A Material `Icons.folder_outlined` (16dp, `onSurfaceVariant`, 4dp gap,
+  key `chat-title-project-icon`) leads the project label on line two, for
+  `Unassigned` too. It hides together with the project in the fit ladder.
+- No `•` between the project and the threads icon: a plain 12dp gap
+  (`ChatTitleBlock.projectGroupGap`) separates the two groups. `•` still
+  joins the thread counts. `fitSummaryLine` takes `projectIconWidth` and
+  `projectGap` so both widths count toward the fit.

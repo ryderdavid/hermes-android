@@ -44,26 +44,26 @@ When line one does not fit, the chat name SHALL ellipsize. The connection status
 - **THEN** "Disconnected" is shown in full and the chat name ellipsizes instead
 
 ### Requirement: Line two names the project
-The title block SHALL always show a second line that starts with the project name, or `Unassigned` when the chat has no project. When the chat has no threads, line two SHALL be the project name alone, with no icon, no caret and no separator.
+The title block SHALL always show a second line that starts with a folder icon followed by the project name, or by `Unassigned` when the chat has no project. When the chat has no threads, line two SHALL be the folder icon and project name alone, with no threads icon, no caret and no separator.
 
 #### Scenario: Unassigned chat
 - **WHEN** a chat with no project is open
-- **THEN** line two starts with "Unassigned" in the spot the project would take
+- **THEN** line two starts with the folder icon and "Unassigned" in the spot the project would take
 
 #### Scenario: Chat without threads
 - **WHEN** the chat has no threads, or the gateway cannot list threads
-- **THEN** line two shows only the project name (or "Unassigned"), with no threads icon, no caret and no separator
+- **THEN** line two shows only the folder icon and the project name (or "Unassigned"), with no threads icon, no caret and no separator
 
 ### Requirement: Line two summarises the chat's threads
-When the chat has at least one thread, the project on line two SHALL be followed by `•`, a threads icon in the primary colour, `N threads`, then `M need you` (theme warning colour) and `O failed` (theme danger/error colour), joined by `•`, then a dropdown caret. `N threads` SHALL always show; the other two SHALL show only when their count is above zero.
+When the chat has at least one thread, the project on line two SHALL be followed, after a plain gap with no `•` separator, by a threads icon in the primary colour, `N threads`, then `M need you` (theme warning colour) and `O failed` (theme danger/error colour), joined by `•`, then a dropdown caret. `N threads` SHALL always show; the other two SHALL show only when their count is above zero.
 
 #### Scenario: Threads needing attention and failed
 - **WHEN** the chat in project "hermes-android" has four threads, one waiting for the user and one failed
-- **THEN** line two reads "hermes-android • 4 threads • 1 need you • 1 failed ▾", with the threads icon before "4 threads", "1 need you" in the warning colour and "1 failed" in the danger colour
+- **THEN** line two reads "[folder] hermes-android [threads icon] 4 threads • 1 need you • 1 failed ▾", with no `•` between the project and the threads icon, "1 need you" in the warning colour and "1 failed" in the danger colour
 
 #### Scenario: All threads fine
 - **WHEN** the chat in project "hermes-android" has two threads, neither waiting nor failed
-- **THEN** line two reads "hermes-android • 2 threads ▾"
+- **THEN** line two reads "[folder] hermes-android [threads icon] 2 threads ▾"
 
 #### Scenario: Singular count
 - **WHEN** the chat has exactly one thread
@@ -77,7 +77,7 @@ The threads icon on line two SHALL use the primary colour in every connection st
 - **THEN** the threads icon keeps the primary colour
 
 ### Requirement: Line two gives way caret first, then project, then wraps
-When line two does not fit on one line, the caret SHALL be dropped first. If it still does not fit, the project name SHALL ellipsize, and SHALL be hidden together with its separator once too little of it would remain readable. If the thread summary still does not fit, the line SHALL wrap between segments. A separator SHALL NOT be left visible at the start or end of a wrapped line. Thread counts SHALL NOT be truncated or dropped. Without threads, the project name SHALL ellipsize and stay visible.
+When line two does not fit on one line, the caret SHALL be dropped first. If it still does not fit, the project name SHALL ellipsize, and SHALL be hidden together with its folder icon once too little of it would remain readable. If the thread summary still does not fit, the line SHALL wrap between segments. A separator SHALL NOT be left visible at the start or end of a wrapped line. Thread counts SHALL NOT be truncated or dropped. Without threads, the project name SHALL ellipsize and stay visible.
 
 #### Scenario: Slightly narrow
 - **WHEN** line two overflows by less than the caret's width
@@ -85,7 +85,7 @@ When line two does not fit on one line, the caret SHALL be dropped first. If it 
 
 #### Scenario: Narrow
 - **WHEN** line two does not fit even without the caret
-- **THEN** the project name ellipsizes or is hidden with its separator, and every thread count stays visible
+- **THEN** the project name ellipsizes or is hidden with its folder icon, and every thread count stays visible
 
 #### Scenario: Very narrow
 - **WHEN** the thread summary does not fit even without the project

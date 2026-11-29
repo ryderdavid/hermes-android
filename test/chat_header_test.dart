@@ -208,6 +208,50 @@ void main() {
     ]);
   });
 
+  test('the folder icon and plain project gap count toward the fit', () {
+    // threads = 190; folder 20; gap 12 (no separator); caret 24.
+    List<double> widths() => const [60, 50, 40];
+    final full = fitSummaryLine(
+      available: 326,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
+      projectIconWidth: 20,
+      projectGap: 12,
+    );
+    expect(full.showProject, isTrue);
+    expect(full.projectMaxWidth, 80);
+    expect(full.showCaret, isTrue);
+
+    final squeezed = fitSummaryLine(
+      available: 320,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
+      projectIconWidth: 20,
+      projectGap: 12,
+    );
+    expect(squeezed.projectMaxWidth, 74);
+    expect(squeezed.showCaret, isTrue);
+
+    final alone = fitSummaryLine(
+      available: 80,
+      projectWidth: 200,
+      iconWidth: 20,
+      segmentWidths: const [],
+      sepWidth: 10,
+      caretWidth: 24,
+      projectIconWidth: 20,
+      projectGap: 12,
+    );
+    expect(alone.showProject, isTrue);
+    expect(alone.projectMaxWidth, 60);
+  });
+
   test('a short project keeps its full width as the floor', () {
     // A 40px project never hides while 40px of room remains.
     final fit = fitSummaryLine(

@@ -205,12 +205,19 @@ class SummaryLineFit {
   final List<List<int>> rows;
 }
 
-/// Fits line two: `project • [icon] N threads • M need you • O failed ▾`.
+/// Fits line two:
+/// `[folder] project  [threads icon] N threads • M need you • O failed ▾`.
+///
+/// The project group (folder icon of [projectIconWidth] plus the label) is
+/// set apart from the threads icon by a plain [projectGap], not a `•`.
+/// [projectWidth] and the returned [SummaryLineFit.projectMaxWidth] cover the
+/// label only.
 ///
 /// Gives way in this order: the caret drops first, then the project (it may
-/// ellipsize down to [minProjectWidth] before it hides), then the thread
-/// segments wrap. Thread counts never truncate. Without threads the line is
-/// the project alone and simply ellipsizes.
+/// ellipsize down to [minProjectWidth] before it hides, together with its
+/// folder icon), then the thread segments wrap. Thread counts never
+/// truncate. Without threads the line is the project alone and simply
+/// ellipsizes.
 SummaryLineFit fitSummaryLine({
   required double available,
   required double projectWidth,
@@ -218,13 +225,19 @@ SummaryLineFit fitSummaryLine({
   required List<double> segmentWidths,
   required double sepWidth,
   required double caretWidth,
+  double projectIconWidth = 0,
+  double? projectGap,
   double minProjectWidth = 72,
 }) {
   final width = math.max(0.0, available);
+  final gap = projectGap ?? sepWidth;
   if (segmentWidths.isEmpty) {
     return SummaryLineFit(
       showProject: true,
-      projectMaxWidth: math.min(projectWidth, width),
+      projectMaxWidth: math.max(
+        0.0,
+        math.min(projectWidth, width - projectIconWidth),
+      ),
       showCaret: false,
       rows: const [],
     );
@@ -236,7 +249,12 @@ SummaryLineFit fitSummaryLine({
   final allSegments = List<int>.generate(segmentWidths.length, (i) => i);
   final projectFloor = math.min(minProjectWidth, projectWidth);
   for (final caret in [true, false]) {
-    final room = width - threadsWidth - sepWidth - (caret ? caretWidth : 0);
+    final room =
+        width -
+        projectIconWidth -
+        threadsWidth -
+        gap -
+        (caret ? caretWidth : 0);
     if (room >= projectFloor) {
       return SummaryLineFit(
         showProject: true,

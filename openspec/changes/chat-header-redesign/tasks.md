@@ -208,6 +208,11 @@ Tests that render a busy or reconnecting mark use `settle()` from
 - [x] 9.3 `ChatTitleBlock`: project or `Unassigned` leads line two, then the threads summary; no threads leaves the project alone. Verify with `test/chat_title_block_test.dart` (rect checks: project below the name, hub icon right of the project on the same line; fit order).
 - [x] 9.4 Regenerate the affected goldens, run `flutter analyze` and the full suite, and validate the specs.
 
+## 10. you.34 follow-up: folder icon before the project, no project separator
+
+- [x] 10.1 `fitSummaryLine(projectIconWidth:, projectGap:)`; `ChatTitleBlock` leads line two with `Icons.folder_outlined` (also for `Unassigned`) and replaces the project `•` with a 12dp gap. Verify with `test/chat_header_test.dart` and `test/chat_title_block_test.dart` (folder left of the label; hub icon 12dp after the project; no `•` before the hub icon).
+- [x] 10.2 Spec delta and design note updated; goldens regenerated; full suite green.
+
 ## Workflow follow-up
 
 - After the in-flight changes archive (design D11): `/openspec-archive-change chat-header-redesign` and `/openspec-sync-specs`.
