@@ -23,7 +23,7 @@
 ## 5. Assistant reply actions
 
 - [x] 5.1 Implement completed-reply footer, Copy and device-local timestamps; verify day/zone and locale boundaries, large text, missing timestamp and streaming exclusions in Flutter tests.
-- [ ] 5.2 Connect exact branch-at-reply to a verified authoritative boundary; add compatible gateway negotiation only if necessary. Verify with tests for mid-history branching including hidden/tool rows, older gateways, error and retry without creating wrong or duplicate branches.
+- [x] 5.2 Connect exact branch-at-reply to a verified authoritative boundary; add compatible gateway negotiation only if necessary. Verify with tests for mid-history branching including hidden/tool rows, older gateways, error and retry without creating wrong or duplicate branches.
 - [x] 5.3 Add an explicit, editable Search the web flow; verify cancel, escape and approved HTTPS query encoding with fake external navigation, and verify no automatic transcript disclosure.
 
 ## 6. Main composer controls
@@ -37,7 +37,7 @@
 
 ## 8. Integrated verification
 
-- [ ] 8.1 Review every requirement against its code and passing tests and address regressions at the integrated head. Verify with strict change validation, main-spec validation, offline pub resolution, `flutter analyze`, full `flutter test`, relevant gateway tests, color guard, and `git diff --check`. Report local checkpoint hashes, device-only checks not performed, and any predecessor-spec sync blocker.
+- [x] 8.1 Review every requirement against its code and passing tests and address regressions at the integrated head. Verify with strict change validation, main-spec validation, offline pub resolution, `flutter analyze`, full `flutter test`, relevant gateway tests, color guard, and `git diff --check`. Report local checkpoint hashes, device-only checks not performed, and any predecessor-spec sync blocker.
 
 ## Workflow follow-up
 
