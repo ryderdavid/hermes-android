@@ -552,10 +552,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// end by this much. Starts at a one-line estimate so the first frame is
   /// close.
   double _composerOverlayHeight = 132;
-
-  /// How far above the composer region the transcript fades into the
-  /// surface.
-  static const double _composerFadeExtent = 24;
   double? _lastViewportDimension;
 
   /// The identity of each drawn transcript item, by list index, for
@@ -5740,26 +5736,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               Expanded(
                 child: LayoutBuilder(
                   // The composer floats over the transcript (design:
-                  // floating composer): the list scrolls under the card
-                  // behind a surface fade, and pads its end by the measured
-                  // composer height so the last message clears the card.
+                  // floating composer): the card's tonal surface and shadow
+                  // separate it from the list, which pads its end by the
+                  // measured composer height so the last message clears it.
                   builder: (context, viewport) => Stack(
                     children: [
                       Positioned.fill(child: _buildBody()),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: _composerOverlayHeight + _composerFadeExtent,
-                        child: IgnorePointer(
-                          child: _ComposerFade(
-                            color: Theme.of(context).colorScheme.surface,
-                            rampFraction:
-                                _composerFadeExtent /
-                                (_composerOverlayHeight + _composerFadeExtent),
-                          ),
-                        ),
-                      ),
                       if (_endAffordanceController.isVisible)
                         Positioned(
                           right: 12,
@@ -6600,30 +6582,6 @@ class MessageBubble extends StatelessWidget {
               label: isUser ? 'You' : 'Hermes',
               child: bubble,
             ),
-    );
-  }
-}
-
-/// The surface-colored fade the transcript scrolls into behind the floating
-/// composer: transparent at the top, solid surface from [rampFraction] down
-/// (the card's gutters and bottom margin).
-class _ComposerFade extends StatelessWidget {
-  const _ComposerFade({required this.color, required this.rampFraction});
-
-  final Color color;
-  final double rampFraction;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: 0), color],
-          stops: [0, rampFraction.clamp(0.0, 1.0)],
-        ),
-      ),
     );
   }
 }
