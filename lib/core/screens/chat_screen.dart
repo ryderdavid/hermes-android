@@ -3164,10 +3164,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           }
         }
       }
-      final selection = await showModalBottomSheet<ChatModelSelection>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
+      final selection = await ChatModelSheet.show(
+        context,
         builder: (sheetContext) => ChatModelSheet(
           choices: choices,
           initialChoice: selectedChoice,
