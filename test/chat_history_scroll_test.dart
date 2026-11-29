@@ -804,6 +804,58 @@ void main() {
       },
     );
     testWidgets(
+      'opening the keyboard short of the end keeps the composer focused '
+      '(hmy-j89)',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(412, 892);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetViewInsets);
+
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'keyboard-short-of-end',
+          sessionId: 'keyboard-short-of-end',
+          viewInsets: null,
+        );
+        final controller = _chatListController(tester);
+        // A little short of the end: the end button is still hidden.
+        controller.jumpTo(controller.position.maxScrollExtent - 100);
+        await tester.pumpAndSettle();
+        final button = find.byKey(ChatEndAffordance.buttonKey);
+        expect(button, findsNothing);
+
+        await tester.tap(find.byKey(const Key('chat-message-composer')));
+        await tester.pump();
+        final field = find.byType(EditableText);
+        final fieldState = tester.state<EditableTextState>(field);
+        expect(fieldState.widget.focusNode.hasFocus, isTrue);
+
+        // The keyboard opens: the list is now far from its end and the end
+        // button appears over it.
+        tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+        await tester.pumpAndSettle();
+        expect(button, findsOneWidget);
+
+        // The field was not rebuilt and still holds the focus, so the
+        // keyboard it asked for stays open.
+        expect(tester.state<EditableTextState>(field), same(fieldState));
+        expect(fieldState.widget.focusNode.hasFocus, isTrue);
+        expect(
+          tester.getRect(find.byKey(const Key('chat-input-bar'))).bottom,
+          892 - 340,
+        );
+
+        // Closing it again (the button goes away) keeps the field as well.
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpAndSettle();
+        expect(tester.state<EditableTextState>(field), same(fieldState));
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
       'transcript scrolls under the floating composer; the end clears it',
       (tester) async {
         tester.view.devicePixelRatio = 1;
@@ -903,7 +955,9 @@ Future<void> _pumpChat(
   required String connectionId,
   required String sessionId,
   double textScale = 1,
-  EdgeInsets viewInsets = EdgeInsets.zero,
+  // Null leaves the test view's own insets in place, so a test can move the
+  // keyboard with `tester.view.viewInsets`.
+  EdgeInsets? viewInsets = EdgeInsets.zero,
   TestRemotePromptSubmit? remoteSubmit,
   Future<String?> Function()? serverFilePicker,
   List<AttachmentDraft> initialDrafts = const [],

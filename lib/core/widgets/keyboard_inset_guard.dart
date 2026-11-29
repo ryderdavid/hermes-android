@@ -16,6 +16,14 @@ import 'package:flutter/widgets.dart';
 /// not handled by a route dismissed the IME, so the editable is unfocused and
 /// the clamp applies.
 ///
+/// The other hole: the app going to the background. Android hides the IME
+/// with the window and does not bring it back when the app returns, but the
+/// field keeps its focus and caret. On those OEM builds the inset is still
+/// reported, so the chat comes back with the composer floating a keyboard's
+/// height above the bottom and no keyboard under it (hmy-dfi). When the app
+/// resumes after being hidden, an editable that still holds focus is
+/// unfocused; tapping the field brings the keyboard back.
+///
 /// The widget listens to [FocusManager] and provides the sanitized
 /// [MediaQuery] to everything below the app root builder.
 class KeyboardInsetGuard extends StatefulWidget {
@@ -57,6 +65,29 @@ class _KeyboardInsetGuardState extends State<KeyboardInsetGuard>
       FocusManager.instance.primaryFocus?.unfocus();
     }
     return false;
+  }
+
+  /// The app was hidden or paused since it was last resumed.
+  bool _wasHidden = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        _wasHidden = true;
+      case AppLifecycleState.resumed:
+        if (!_wasHidden) return;
+        _wasHidden = false;
+        // The IME went away with the window; a focused field would hold a
+        // stale inset open with no keyboard under it.
+        if (_editableHasFocus()) {
+          FocusManager.instance.primaryFocus?.unfocus();
+        }
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
   }
 
   void _onFocusChanged() {

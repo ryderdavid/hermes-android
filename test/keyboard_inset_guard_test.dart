@@ -107,6 +107,82 @@ void main() {
     },
   );
 
+  group('returning from the background (hmy-dfi)', () {
+    Future<void> pumpFocusedField(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: Column(
+              children: [
+                const Expanded(child: SizedBox.shrink()),
+                const TextField(key: Key('field'), autofocus: true),
+                const SizedBox(key: Key('dock'), height: 48),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byKey(const Key('dock'))).bottom, 892 - 300);
+    }
+
+    Future<void> lifecycle(
+      WidgetTester tester,
+      List<AppLifecycleState> states,
+    ) async {
+      for (final state in states) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a field still focused after the app was hidden lets a stale '
+        'inset go', (tester) async {
+      await pumpFocusedField(tester);
+
+      // The app goes to the background and comes back; the platform still
+      // reports the keyboard's inset, but the IME left with the window.
+      await lifecycle(tester, const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      await lifecycle(tester, const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+
+      expect(tester.getRect(find.byKey(const Key('dock'))).bottom, 892);
+      final focus = FocusManager.instance.primaryFocus?.context;
+      expect(focus?.findAncestorWidgetOfExactType<EditableText>(), isNull);
+
+      // Tapping the field asks for the keyboard again: its inset is live.
+      await tester.tap(find.byKey(const Key('field')));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byKey(const Key('dock'))).bottom, 892 - 300);
+    });
+
+    testWidgets('a brief inactive state (shade, dialog) keeps the keyboard', (
+      tester,
+    ) async {
+      await pumpFocusedField(tester);
+
+      await lifecycle(tester, const [AppLifecycleState.inactive]);
+      await lifecycle(tester, const [AppLifecycleState.resumed]);
+
+      expect(tester.getRect(find.byKey(const Key('dock'))).bottom, 892 - 300);
+      final focus = FocusManager.instance.primaryFocus?.context;
+      expect(focus?.findAncestorWidgetOfExactType<EditableText>(), isNotNull);
+    });
+  });
+
   testWidgets('a back press that pops a route leaves focus to the Navigator', (
     tester,
   ) async {

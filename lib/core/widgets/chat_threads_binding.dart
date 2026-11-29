@@ -93,6 +93,12 @@ class ChatThreadsBinding extends ChangeNotifier {
     return threadCountsOf(threads.threads.map((thread) => thread.state));
   }
 
+  /// At least one thread of this chat is running right now: the app-bar
+  /// mark animates for it even when the main chat is idle.
+  bool get anyThreadRunning =>
+      showsThreads &&
+      threads.threads.any((thread) => thread.state == AgentThreadState.running);
+
   /// The user's choice for this chat.
   bool get coordinatorOn => _coordinatorOn;
 

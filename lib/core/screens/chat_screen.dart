@@ -5553,8 +5553,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // While a turn runs, the session mark itself animates (morphing
     // background, still inner icon) instead of a spinner in the corner; the
     // live turn-status text rides a dedicated semantics container on the mark
-    // so screen readers still announce it as its own node.
-    final busy = _streaming || _sending;
+    // so screen readers still announce it as its own node. A thread that is
+    // running in this chat animates the mark too, even while the main chat
+    // is idle (hmy-km0); line two of the title names the threads, so motion
+    // is not the only cue.
+    final turnBusy = _streaming || _sending;
+    final busy = turnBusy || _threads.anyThreadRunning;
     final connection = headerConnectionOf(_chatConnectionStatus);
     final markColors = connectionMarkColors(
       connection,
@@ -5587,7 +5591,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         motion: markMotion,
       ),
     );
-    if (busy) {
+    if (turnBusy) {
       mark = Semantics(
         container: true,
         label: _gatewayTurnStatus?.text ?? l10n.responding,
@@ -5739,11 +5743,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   // floating composer): the card's tonal surface and shadow
                   // separate it from the list, which pads its end by the
                   // measured composer height so the last message clears it.
+                  //
+                  // Every layer is keyed. The end button comes and goes as
+                  // the keyboard changes how far the list is from its end;
+                  // without keys the composer would slide into the button's
+                  // slot and be rebuilt, dropping the field's focus and the
+                  // keyboard it just opened (hmy-j89).
                   builder: (context, viewport) => Stack(
                     children: [
-                      Positioned.fill(child: _buildBody()),
+                      Positioned.fill(
+                        key: const ValueKey<String>('chat-transcript-layer'),
+                        child: _buildBody(),
+                      ),
                       if (_endAffordanceController.isVisible)
                         Positioned(
+                          key: const ValueKey<String>('chat-end-layer'),
                           right: 12,
                           bottom: _composerOverlayHeight + 4,
                           child: ChatEndAffordance(
@@ -5753,6 +5767,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           ),
                         ),
                       Positioned(
+                        key: const ValueKey<String>('chat-composer-layer'),
                         left: 0,
                         right: 0,
                         bottom: 0,

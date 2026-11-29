@@ -93,6 +93,14 @@ The redesign SHALL preserve existing composer behaviour: Enter-to-send setting, 
 - **WHEN** the user attaches three images
 - **THEN** the attachment tray appears inside the card above the field with reorder, remove and retry, and sending uploads them in order as before
 
+#### Scenario: Keyboard opens short of the transcript end
+- **WHEN** the transcript is scrolled a little up from its end and the user taps the message field, so the opening keyboard makes the go-to-end button appear
+- **THEN** the field is not rebuilt, keeps its focus and the keyboard stays open
+
+#### Scenario: Returning to the app with the field focused
+- **WHEN** the app was hidden or paused with the message field focused and comes back while the platform still reports a keyboard inset
+- **THEN** the field gives up its focus, the stale inset is ignored and the composer sits at the bottom; tapping the field opens the keyboard again
+
 ### Requirement: Spoken replies outside the composer
 Spoken replies SHALL stay in the chat overflow menu, not in the composer.
 
