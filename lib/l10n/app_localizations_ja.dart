@@ -3656,4 +3656,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'チャットを絞り込む';
+
+  @override
+  String get project_show_all => 'すべて表示';
+
+  @override
+  String get project_close_search => '検索を閉じる';
+
+  @override
+  String get project_no_filtered_chats => 'このフィルターにチャットはありません';
+
+  @override
+  String get project_no_filtered_chats_message => '別のフィルターを選んでください。';
+
+  @override
+  String get project_no_reported_subfolders => '報告されたサブフォルダはありません';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'ファイルにはゲートウェイが報告したフォルダパスが表示されます。ホストのファイルシステムの内容ではありません。';
 }

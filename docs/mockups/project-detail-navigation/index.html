@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Hermes Android — Project detail prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#141519;--surface:#1d1e24;--bar:#202129;--high:#2b2d36;--divider:#343640;--ink:#e6e5ed;--sub:#c4c5d0;--mute:#a8a9b8;--blue:#bac8ff;--blue-dark:#2e416f;--blue-white:#e2e8ff;--mint:#8dd9bb;--green:#1d3833;--red:#ffb4ab;--pad:clamp(16px,5vw,24px);font-family:Roboto,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101115;color:var(--ink)}body{font-size:14px;-webkit-tap-highlight-color:transparent}button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}button:not(:disabled):hover{background-color:color-mix(in srgb,currentColor 8%,transparent)}button:not(:disabled):active{background-color:color-mix(in srgb,currentColor 15%,transparent)}[hidden]{display:none!important}h1,h2,p,ol{margin:0}svg{display:block;flex:none;width:22px;height:22px}small{font-size:12px}code{font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--sub)}
+.frame{width:min(100%,460px);height:100vh;height:100dvh;margin-inline:auto;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}.prototype{padding:5px 12px;text-align:center;color:var(--mute);background:#101115;font-size:10px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;line-height:12px}.app{min-height:0;display:flex;flex-direction:column;position:relative;isolation:isolate}.scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.appbar{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 6px;min-height:54px;position:sticky;top:0;background:var(--bg);z-index:2}.appbar h2{font-size:14px;font-weight:600;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--sub)}.iconbtn{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;flex:none;color:var(--sub)}.iconbtn[aria-expanded=true]{background:var(--blue-dark);color:var(--blue-white)}.project-mark{width:30px;height:30px;display:grid;place-items:center;flex:none;background:#373d4e;color:#dbe2fb;border-radius:11px;transform:rotate(-10deg)}.project-mark svg{width:17px;height:17px;transform:rotate(10deg)}
+.content{padding:0 var(--pad) 24px;min-width:0}.hero{display:flex;align-items:end;gap:4px;padding-block:22px 23px}.hero h1{font-size:clamp(33px,8.8vw,42px);font-weight:550;line-height:1.1;letter-spacing:-.045em;flex:1;min-width:0;overflow-wrap:anywhere}.hero .iconbtn{background:var(--surface);margin-bottom:-3px}.hero .iconbtn:hover{background:var(--high)}.hero .iconbtn[aria-pressed=true],.hero .iconbtn[aria-expanded=true]{background:var(--blue-dark);color:var(--blue-white)}.appbar .iconbtn:first-child svg{width:21px;height:21px}.icon-act{display:flex;gap:6px}.section{margin:0 0 20px}.section:last-child{margin-bottom:0}.section-title{font-size:13px;font-weight:640;letter-spacing:.01em;color:var(--blue);line-height:20px;margin:0 4px 8px}.seg{border-radius:23px;overflow:hidden;display:flex;flex-direction:column;gap:2px}.row{display:flex;align-items:center;gap:12px;min-height:64px;text-align:left;background:var(--surface);border-radius:5px}.row:first-child{border-radius:23px 23px 5px 5px}.row:last-child{border-radius:5px 5px 23px 23px}.row:only-child{border-radius:23px}.row-copy{min-width:0;flex:1;display:block}.row-title{display:block;color:var(--ink);font-weight:590;font-size:14px;line-height:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row-preview{display:block;color:var(--sub);font-size:13px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row-main{display:flex;align-items:center;flex:1;min-width:0;min-height:78px;gap:12px;padding:10px 0 10px 12px;text-align:left;border-radius:inherit}.row-main:hover,.item:hover{background-color:var(--high)!important}.move{margin-right:3px}.move svg{width:19px;height:19px}.mark{display:grid;place-items:center;width:40px;height:40px;flex:none;background:#363f55;color:#d8e3ff;clip-path:polygon(50% 0%,64% 12%,82% 8%,90% 26%,100% 40%,92% 56%,97% 74%,80% 82%,69% 99%,50% 92%,31% 99%,20% 82%,3% 74%,8% 56%,0% 40%,10% 26%,18% 8%,36% 12%)}.mark svg{width:21px;height:21px}.mark.violet{background:#4a374f;color:#f3d3f7;clip-path:none;border-radius:13px 16px 12px 14px;transform:rotate(-7deg)}.mark.violet svg{transform:rotate(7deg)}.mark.blue{background:#2d416d;color:#dce6ff}.mark.teal{background:#284744;color:#bcebe1;clip-path:none;border-radius:15px 13px 17px 12px}.meta{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:11px;line-height:18px;margin-top:3px}.chip{display:inline-flex;align-items:center;border-radius:30px;font-size:11px;line-height:18px;font-weight:650;padding:0 8px;white-space:nowrap;color:var(--mint);background:var(--green)}.chip.running{background:var(--blue-dark);color:var(--blue-white)}.chip.archive{background:var(--high);color:var(--sub)}
+.search{display:flex;align-items:center;gap:10px;padding:0 4px 0 15px;background:var(--high);border-radius:30px;min-height:52px;margin:0 0 15px;color:var(--sub)}.search input{flex:1;min-width:0;min-height:48px;border:0;background:transparent;border-radius:4px;padding:0 2px;color:var(--ink);outline-offset:0}.search input::placeholder{color:var(--sub)}.filter-note{display:flex;align-items:center;justify-content:space-between;color:var(--sub);margin:-6px 0 8px;padding-left:4px}.filter-note button{color:var(--blue);min-height:48px;padding-inline:12px;border-radius:24px}.empty{padding:22px 16px 25px;background:var(--surface);border-radius:24px;color:var(--sub);line-height:1.55}.empty h2{font-size:18px;color:var(--ink);margin-bottom:5px}.empty p{font-size:13px}
+.fab{display:flex;align-items:center;gap:10px;padding:0 17px 0 14px;border-radius:17px;height:54px;min-width:116px;background:var(--blue-dark);color:var(--blue-white);font-weight:650;box-shadow:0 4px 12px #0005;position:absolute;right:var(--pad);bottom:76px;z-index:3}.fab:hover,.fab:active{background:#3b5084!important}.app.has-fab .content{padding-bottom:82px}.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;background:var(--bar);border-top:1px solid var(--divider);padding:5px 5px max(7px,env(safe-area-inset-bottom));z-index:4}.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:50px;border-radius:14px;color:var(--sub);font-size:11px;font-weight:560;letter-spacing:.012em;line-height:14px}.nav .nav-mark{border-radius:25px;display:grid;place-items:center;width:clamp(39px,12vw,58px);height:27px}.nav svg{width:19px;height:19px}.nav [aria-selected=true]{color:var(--ink);font-weight:700}.nav [aria-selected=true] .nav-mark{background:var(--blue-dark);color:var(--blue-white)}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px;border-radius:24px;background:#27334f;color:var(--blue-white)}.summary .eyeline{display:block;color:#ccd7fd;font-size:13px;margin-bottom:4px}.count{font-size:45px;font-weight:560;line-height:1;letter-spacing:-.07em}.summary svg{width:25px;height:25px}.summary .hint{font-size:12px;color:#d1dbfc;margin-left:7px}.item{width:100%;padding:12px 14px;min-height:60px}.item .trail{margin-left:auto;width:17px;height:17px;color:var(--mute)}.tile{padding:15px;border-radius:22px;background:var(--surface)}.item-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;color:var(--blue);background:#2c3650}.item-icon svg{width:18px;height:18px}.copy-line{display:block;font-size:13px;color:var(--sub);line-height:1.45;overflow-wrap:anywhere}.crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin:-6px 0 14px;color:var(--sub)}.crumbs button{padding-inline:7px;min-height:48px;border-radius:15px;color:var(--blue);text-align:left}.crumbs svg{width:14px;height:14px}.crumbs span{padding-inline:5px;font-size:12px;overflow-wrap:anywhere}.folder-line{margin:0 0 14px;padding:0 4px}.file-label{white-space:normal;overflow-wrap:anywhere}.asset{background:var(--surface);border-radius:24px;padding:20px;color:var(--sub);line-height:1.55}.asset .item-icon{width:46px;height:46px;border-radius:15px;margin-bottom:14px}.asset h2{color:var(--ink);font-size:20px;line-height:1.2;margin:0 0 8px;letter-spacing:-.025em}.asset p{font-size:14px}.activity{list-style:none;padding:0}.activity li{display:flex;align-items:stretch;gap:11px}.activity li .stem{position:relative;margin-inline:7px 2px;width:2px;background:var(--divider);flex:none}.activity li:first-child .stem{background:linear-gradient(transparent 29px,var(--divider) 29px)}.activity li:last-child .stem{background:linear-gradient(var(--divider) 29px,transparent 29px)}.activity .stem::after{position:absolute;top:25px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--blue);content:''}.activity button{margin-bottom:5px;display:flex;background:var(--surface);border-radius:17px;align-items:center;gap:8px}.activity .row-title{white-space:normal}.activity .when{display:block;font-size:12px;margin-top:2px;color:var(--mute)}
+.offline-label{color:var(--mute);font-size:12px;line-height:1.45;margin-top:12px}.toast{display:flex;align-items:center;gap:10px;position:absolute;z-index:5;inset:auto 12px 76px;background:#dde2fa;color:#22283c;box-shadow:0 4px 12px #0006;border-radius:16px;padding:5px 6px 5px 14px;min-height:48px;font-weight:570}.toast span{flex:1}.toast .iconbtn{color:inherit}.has-fab .toast{bottom:137px}.compact-tools{display:none}.project-outside .hero{padding-block:22px 24px}.conversation .hero h1{font-size:30px}.bubble{background:var(--surface);padding:16px;border-radius:22px 22px 22px 7px;line-height:1.55;color:var(--sub);margin-bottom:12px}.bubble.mine{background:#2a3656;color:var(--blue-white);border-radius:22px 22px 7px 22px;margin-left:20px}.bubble .by{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--blue);text-transform:uppercase;margin-bottom:4px}
+.dialog{width:min(calc(100% - 20px),420px);max-height:calc(100% - 18px);border:1px solid #3a3d47;padding:0;background:#24262f;color:var(--ink);border-radius:26px;margin:auto auto 9px;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 40px #0008}.dialog::backdrop{background:#030409a8}.sheet-head{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 6px 0 18px}.sheet-head h2{flex:1;font-size:20px;font-weight:610;letter-spacing:-.025em}.sheet-body{padding:0 14px 14px}.sheet-body p{font-size:14px;line-height:1.45;color:var(--sub);margin:0 4px 10px}.group{display:flex;gap:2px;margin:8px 0 3px}.group button{flex:1;background:#343640;min-height:48px;border-radius:6px;font-weight:620}.group button:first-child{border-radius:24px 6px 6px 24px}.group button:last-child{border-radius:6px 24px 24px 6px}.group button[aria-pressed=true]{background:#c5cbe3;color:#262c40;border-radius:24px}.group button[aria-pressed=true]:not(:disabled):hover{background:#d9dff4}.sheet-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:0 10px;border-radius:12px;text-align:left}.sheet-row.danger{color:var(--red)}.field{display:block;padding:0 2px 7px;color:var(--sub);font-size:12px}.field input,.field textarea{width:100%;display:block;margin-top:4px;border-radius:13px;border:1px solid #555963;background:#1c1f28;color:var(--ink);min-height:48px;padding:11px;font-size:16px}.field textarea{height:62px;resize:vertical}.actions{display:flex;justify-content:flex-end;gap:4px;margin-top:3px}.actions button,.primary{min-height:48px;border-radius:28px;padding:0 15px;color:var(--blue);font-weight:650}.actions .primary,.primary.solid{background:var(--blue);color:#202e58}.primary.solid:hover,.actions .primary:hover{background:#d5ddff}.actions .primary.danger{background:var(--red);color:#580d09}.actions .primary:disabled{opacity:.45}.subtle{color:var(--blue);min-height:48px;border-radius:22px;padding:0 10px}
+@media(max-height:440px){.prototype{padding:3px 12px}.appbar{position:static;min-height:48px;padding-block:0}.content{padding-right:8px}.hero{padding-block:7px 13px}.hero h1{font-size:32px}.hero .iconbtn{margin-bottom:0}.app.compact-overflow .scroll{margin-right:48px}.app:not(.compact-overflow) .content{padding-right:var(--pad)}.app.compact-overflow .compact-tools{display:flex;position:absolute;right:0;top:0;bottom:66px;width:48px;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:#181920;border-left:1px solid #282a32;z-index:3}.compact-tools .iconbtn:disabled{color:#777a8b}.app.no-nav .compact-tools{bottom:0}.fab{position:static;float:right;margin:16px 0 2px;box-shadow:none}.app.has-fab .content{padding-bottom:16px;display:flow-root}.toast,.has-fab .toast{bottom:68px;left:5px;right:53px}.nav{padding-block:4px}.dialog{border-radius:20px}.sheet-head{min-height:49px;padding-top:0}.sheet-body{padding-bottom:8px}.field textarea{height:48px;resize:none}}
+@media(min-width:600px){.frame{border-inline:1px solid #2b2d36}.dialog{margin-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.frame{grid-template-columns:minmax(0,1fr)}.app{min-width:0}.row:has(.row-main){gap:3px}.search input::-webkit-search-cancel-button{display:none}.content .search{scroll-margin-top:54px}
+@media(max-height:440px){.appbar{gap:4px;padding-inline:2px}.app.compact-overflow .compact-tools{bottom:59px}.app.no-nav .compact-tools{bottom:0}}
+@media(hover:none){.nav button:not(:disabled):hover{background-color:transparent}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="prototype">Interactive mockup · sample data</aside>
+  <div class="app" id="app">
+    <main id="scroll" class="scroll" aria-label="Project screen">
+      <header class="appbar" id="bar"></header>
+      <div class="content" id="content"></div>
+    </main>
+    <aside class="compact-tools" aria-label="Prototype scroll controls"><button class="iconbtn" id="up" aria-label="Scroll preview up"></button><button class="iconbtn" id="down" aria-label="Scroll preview down"></button></aside>
+    <nav class="nav" id="nav" role="tablist" aria-label="Project destinations"></nav>
+    <div class="toast" id="toast" role="status" hidden><span></span><button class="iconbtn" aria-label="Dismiss notice"></button></div>
+  </div>
+</div>
+<dialog class="dialog" id="dialog" aria-labelledby="sheet-title"></dialog>
+<script>
+'use strict';
+const $ = (s, p = document) => p.querySelector(s);
+const icons = {
+ back:'<path d="M19 12H5m7 7-7-7 7-7"/>', next:'<path d="m9 6 6 6-6 6"/>', up:'<path d="m6 15 6-6 6 6"/>', down:'<path d="m6 9 6 6 6-6"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>', more:'<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></g>',
+ folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>', folderSolid:'<path fill="currentColor" stroke="none" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+ chats:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 10h7m-7 4h4"/>', overview:'<rect x="4" y="4" width="6" height="7" rx="1.2"/><rect x="14" y="4" width="6" height="4" rx="1.2"/><rect x="4" y="15" width="6" height="5" rx="1.2"/><rect x="14" y="12" width="6" height="8" rx="1.2"/>', assets:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m5 17 5-5 3 3 2-2 5 5"/><circle cx="15.5" cy="8.5" r=".6"/>', activity:'<path d="M3 12h4l3-7 4 14 3-7h4"/>', files:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+ search:'<circle cx="10.7" cy="10.7" r="5.7"/><path d="m15 15 4.8 4.8"/>', filter:'<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', add:'<path d="M12 5v14M5 12h14"/>', move:'<path d="M20 12v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v1M8 13h8m-3-3 3 3-3 3"/>',
+ bot:'<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 4v3M2 11v4m20-4v4m-12 1h4m-5-4h.1m5.9 0h.1"/>', checklist:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 10 1 1 2-2m3 1h4m-10 5 1 1 2-2m3 1h4"/>', chart:'<path d="M6 17v-5m6 5V6m6 11V9" stroke-width="3"/>', repo:'<path d="M6 4h13v16H7a2 2 0 0 1 0-4h12M6 4a2 2 0 0 0-2 2v12m6-10h5"/>', check:'<path d="m5 12 4 4L19 6"/>', edit:'<path d="M5 16 16 5l3 3-11 11H5z"/>', archive:'<rect x="4" y="4" width="16" height="5" rx="1"/><path d="M5 9v10h14V9m-9 4h4"/>', delete:'<path d="M4 6h16M9 6V4h6v2m3 0-1 14H7L6 6m4 4v6m4-6v6"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n]}</svg>`;
+const enc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ib = (name, glyph, action, extra='') => `<button type="button" class="iconbtn" aria-label="${enc(name)}" data-action="${action}" ${extra}>${icon(glyph)}</button>`;
+const tabs = ['Chats','Overview','Files','Assets','Activity'];
+const root = '/workspace/hermes-android';
+const folders = [{id:'root',label:'Hermes Android',path:root,desc:'Project folder',parent:null},{id:'app',label:'app',path:root+'/app',desc:'Repository',parent:'root'},{id:'notes',label:'design',path:root+'/design',desc:'Repository',parent:'root'},{id:'preview',label:'project-preview',path:root+'/design/project-preview',desc:'Work lane',parent:'notes'}];
+const demos = [
+ {id:'model',title:'Confirm which AI model is responding',preview:'Can you confirm what model you are using to reply?',day:'Today',time:'6h',state:'Done',glyph:'bot',color:''},
+ {id:'billing',title:'Verify OpenAI Codex Sol 6.2 billing',preview:'This is just a test to see which plan is active.',day:'Today',time:'7h',state:'Done',glyph:'checklist',color:'violet'},
+ {id:'metrics',title:'Show card with three example metrics',preview:'Show me a card with three example metrics.',day:'Today',time:'10h',state:'Done',glyph:'chart',color:'blue'},
+ {id:'picker',title:'Fix Hermes Android model picker scrolling',preview:'The model selector jumps when I scroll.',day:'Yesterday',time:'1d',state:'Running',glyph:'bot',color:'blue'},
+ {id:'notes',title:'Draft release notes for Projects',preview:'Summarize the navigation changes for review.',day:'Earlier',time:'4d',state:'Done',glyph:'checklist',color:'teal',archived:true}
+];
+const app=$('#app'), scroll=$('#scroll'), content=$('#content'), bar=$('#bar'), nav=$('#nav'), dialog=$('#dialog'), toast=$('#toast');
+const compact=matchMedia('(max-height: 440px)');
+let page='project', tab='Chats', project='Hermes Android', folder='root', chats=[], opened=null, filter='All', query='', search=false, projectState='', counter=0, sheetInvoker=null, toastTimer;
+const resetData=()=>{ chats=demos.map(x=>({...x}));project='Hermes Android';tab='Chats';folder='root';filter='All';query='';search=false;projectState='';opened=null;counter=0; };
+resetData();
+const projectChats=()=>chats.filter(c=>!c.moved);
+const projectMark=()=>`<span class="project-mark" aria-hidden="true">${icon('folderSolid')}</span>`;
+const mark=c=>`<span class="mark ${c.color}" aria-hidden="true">${icon(c.glyph)}</span>`;
+const chip=c=>`<span class="chip ${c.state==='Running'?'running':''}">${c.state}</span>`;
+const hero=(title,actions='')=>`<header class="hero"><h1 tabindex="-1" id="heading">${enc(title)}</h1>${actions?`<div class="icon-act">${actions}</div>`:''}</header>`;
+const group=(title,body)=>`<section class="section"><h2 class="section-title">${enc(title)}</h2>${body}</section>`;
+const empty=(title,body)=>`<div class="empty"><h2>${enc(title)}</h2><p>${enc(body)}</p></div>`;
+const chatRow=c=>`<article class="row"><button class="row-main" data-action="chat" data-id="${c.id}" aria-label="Open chat: ${enc(c.title)}">${mark(c)}<span class="row-copy"><span class="row-title">${enc(c.title)}</span><span class="row-preview">${enc(c.preview)}</span><span class="meta">${chip(c)}<span>${c.time}</span></span></span></button><button class="iconbtn move" data-action="move" data-id="${c.id}" aria-label="Move chat: ${enc(c.title)}">${icon('move')}</button></article>`;
+const fab=()=>`<button class="fab" data-action="new">${icon('add')}New chat</button>`;
+function chatList(){
+ const visible=projectChats().filter(c=>(filter==='Archived'? c.archived : filter==='Recent'? !c.archived&&c.day!=='Earlier' : true) && `${c.title} ${c.preview}`.toLowerCase().includes(query.trim().toLowerCase()));
+ $('#groups').innerHTML=visible.length?['Today','Yesterday','Earlier'].map(day=>{const rows=visible.filter(c=>c.day===day);return rows.length?group(day,`<div class="seg">${rows.map(chatRow).join('')}</div>`):'';}).join(''):empty(query?'No matching chats':'No chats here', query?'Try a different search.':'Choose another filter or start a new chat.');
+ if($('#clear-query')) $('#clear-query').disabled=!query;
+ updateScrollTools();
+}
+function drawChats(){
+ return hero('Chats',ib(search?'Close search':'Search chats',search?'close':'search','search',`id="search-toggle" aria-expanded="${search}"`)+ib('Filter chats','filter','filter',`id="filter-toggle" aria-pressed="${filter!=='All'}" aria-haspopup="dialog"`))+
+ (search?`<div class="search" role="search">${icon('search')}<input id="search-input" type="search" autocomplete="off" aria-label="Search chats" placeholder="Search chats" value="${enc(query)}">${ib('Clear search','close','clear-query','id="clear-query"')}</div>`:'')+
+ (filter!=='All'?`<div class="filter-note"><span>${filter} chats</span><button data-action="reset-filter">Show all</button></div>`:'')+'<div id="groups" aria-live="polite"></div>'+fab();
+}
+function item(glyph,title,sub,action,id=''){const inside=`<span class="item-icon">${icon(glyph)}</span><span class="row-copy"><span class="row-title file-label">${enc(title)}</span><span class="copy-line">${enc(sub)}</span></span>`;return action?`<button class="row item" data-action="${action}" data-id="${id}">${inside}<span class="trail">${icon('next')}</span></button>`:`<div class="row item">${inside}</div>`;}
+function drawOverview(){
+ const n=projectChats().length;
+ return hero('Overview')+group('Chats',`<div class="summary"><div><span class="eyeline">Conversations in this project</span><strong class="count">${n}</strong><span class="hint">${n===1?'chat':'chats'}</span></div>${icon('chats')}</div>`)+group('Repositories','<div class="seg">'+folders.filter(f=>f.desc==='Repository').map(f=>item('repo',f.label,f.path,'visit-folder',f.id)).join('')+'</div>')+group('Location',`<div class="tile"><code>${root}</code></div>`);
+}
+function drawFiles(){
+ const here=folders.find(f=>f.id===folder), chain=[];
+ for(let next=here;next;next=folders.find(f=>f.id===next.parent))chain.unshift(next);
+ const trail=chain.map((f,i)=>`${i?icon('next'):''}${i<chain.length-1?`<button data-action="folder" data-id="${f.id}">${enc(f.id==='root'?project:f.label)}</button>`:`<span aria-current="location">${enc(f.id==='root'?project:f.label)}</span>`}`).join('');
+ const children=folders.filter(f=>f.parent===folder);
+ return hero('Files')+`<nav class="crumbs" aria-label="Folder path">${trail}</nav><div class="folder-line"><code>${enc(here.path)}</code></div>`+group('Reported folders',children.length?`<div class="seg">${children.map(f=>item('folder',f.label,f.desc,'folder',f.id)).join('')}</div>`:empty('No reported subfolders','This view shows folder paths reported by the gateway, not the contents of the host filesystem.'))+'<p class="offline-label">Folder paths reported by the gateway · sample data</p>';
+}
+function drawAssets(){return hero('Assets')+`<section class="asset"><span class="item-icon">${icon('assets')}</span><h2>Assets unavailable</h2><p>Assets need a server-authoritative index in the Hermes Gateway. This project doesn’t have one available.</p></section>`;}
+function drawActivity(){
+ const rows=projectChats();
+ return hero('Activity')+group('Latest chat activity',rows.length?`<ol class="activity">${rows.map(c=>`<li><span class="stem" aria-hidden="true"></span><button class="item" data-action="chat" data-id="${c.id}" aria-label="Open chat: ${enc(c.title)}"><span class="row-copy"><span class="row-title">${enc(c.title)}</span><span class="when">${c.time==='Now'?'Just now':c.time+' ago'}</span></span>${chip(c)}</button></li>`).join('')}</ol>`:empty('No activity yet','Project chats will show their state and last active time here.'));
+}
+function drawOutside(){
+ if(page==='projects') return hero('Projects')+group('Sample workspace',projectState?empty(`Project ${projectState}`,'Reset the sample to try another project action.'):`<div class="seg">${item('folder',project,'Open project','open-project')}</div>`)+`<button class="subtle" data-action="reset-demo">Reset sample</button>`;
+ return hero(opened.title)+`<article class="bubble mine"><span class="by">You</span>${enc(opened.preview)}</article><article class="bubble"><span class="by">Hermes</span>${opened.draft?'This is a sample chat. No message was sent to a gateway.':'This is a sample conversation preview. No live chat history was loaded.'}</article>`;
+}
+function draw({keep=false}={}){
+ const pos=keep?scroll.scrollTop:0;
+ const isProject=page==='project';
+ app.classList.toggle('no-nav',!isProject);
+ app.classList.toggle('has-fab',isProject&&tab==='Chats');
+ content.className='content '+(page==='chat'?'conversation':page==='projects'?'project-outside':'');
+ content.setAttribute('role',isProject?'tabpanel':'region');
+ content.setAttribute('aria-labelledby',isProject?`tab-${tab.toLowerCase()}`:'heading');
+ bar.innerHTML=(page!=='projects'?ib(page==='project'?'Back to projects':'Back to project','back','back'):'')+projectMark()+`<h2>${enc(page==='projects'?'Hermes':project)}</h2>`+(isProject?ib('Project actions','more','menu','aria-haspopup="dialog"'):'');
+ nav.hidden=!isProject;
+ if(isProject){
+  if(!nav.children.length)nav.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" id="tab-${t.toLowerCase()}" aria-controls="content" data-action="tab" data-id="${t}" aria-selected="false" tabindex="-1"><span class="nav-mark">${icon(t.toLowerCase())}</span><span>${t}</span></button>`).join('');
+  for(const b of nav.children){const selected=b.dataset.id===tab;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;}
+  content.innerHTML=({Chats:drawChats,Overview:drawOverview,Files:drawFiles,Assets:drawAssets,Activity:drawActivity})[tab]();
+  if(tab==='Chats')chatList();
+ } else content.innerHTML=drawOutside();
+ scroll.scrollTop=pos;
+ updateScrollTools();
+}
+function updateScrollTools(){
+ if(!compact.matches){app.classList.remove('compact-overflow');return;}
+ if(scroll.scrollHeight>scroll.clientHeight+2)app.classList.add('compact-overflow');
+ else app.classList.remove('compact-overflow');
+ $('#up').disabled=scroll.scrollTop<2;
+ $('#down').disabled=scroll.scrollTop+scroll.clientHeight>=scroll.scrollHeight-2;
+}
+$('#up').innerHTML=icon('up');$('#down').innerHTML=icon('down');
+$('#up').onclick=()=>scroll.scrollBy(0,-Math.max(65,scroll.clientHeight-30));
+$('#down').onclick=()=>scroll.scrollBy(0,Math.max(65,scroll.clientHeight-30));
+scroll.addEventListener('scroll',updateScrollTools,{passive:true});
+window.addEventListener('resize',updateScrollTools);
+function notice(text){$('span',toast).textContent=text;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},3600);}
+$('button',toast).onclick=()=>{toast.hidden=true;};
+function sheet(title,body,invoker){
+ if(!dialog.open)sheetInvoker=invoker||document.activeElement;
+ dialog.innerHTML=`<div class="sheet-head"><h2 id="sheet-title">${enc(title)}</h2>${ib('Close sheet','close','dismiss')}</div><div class="sheet-body">${body}</div>`;
+ if(!dialog.open)dialog.showModal();
+ $('.sheet-head button',dialog).focus({preventScroll:true});
+ dialog.scrollTop=0;
+}
+dialog.addEventListener('close',()=>{if(!dialog.open){if(sheetInvoker?.isConnected)sheetInvoker.focus({preventScroll:true});else if(page==='project'&&tab==='Chats'&&$('#filter-toggle'))$('#filter-toggle').focus({preventScroll:true});else $('#heading')?.focus({preventScroll:true});sheetInvoker=null;}});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+function confirmButtons(label,danger=false){return `<div class="actions"><button type="button" data-action="dismiss">Cancel</button><button type="button" data-action="submit" class="primary ${danger?'danger':''}">${label}</button></div>`;}
+function chooseFilter(x){filter=x;dialog.close();draw();}
+function swap(next){tab=next;toast.hidden=true;draw();}
+nav.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const i=tabs.indexOf(tab);swap(tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]);nav.querySelector('[aria-selected=true]').focus();});
+content.addEventListener('input',e=>{if(e.target.id==='search-input'){query=e.target.value;chatList();}});
+content.addEventListener('keydown',e=>{if(e.key==='Escape'&&tab==='Chats'&&search){search=false;query='';draw();$('#search-toggle')?.focus();}});
+// Do not submit forms: the preview sandbox blocks native submission.
+function applySheet(container){
+ const kind=container.dataset.form, field=$('.field input, .field textarea',container), value=field?.value.trim();
+ if(field&&!value){field.focus();field.setCustomValidity('Enter some text to continue.');field.reportValidity();return;}
+ if(kind==='new'){opened={id:`new-${++counter}`,title:value.length>72?value.slice(0,69)+'…':value,preview:value,day:'Today',time:'Now',state:'Done',glyph:'bot',color:'blue',draft:true};chats.unshift(opened);tab='Chats';filter='All';query='';search=false;page='chat';}
+ if(kind==='rename')project=value;
+ if(kind==='archive'||kind==='delete'){projectState=kind==='archive'?'archived':'deleted';page='projects';}
+ dialog.close();draw();if(kind==='rename')notice('Sample project renamed');
+}
+dialog.addEventListener('input',e=>e.target.setCustomValidity?.(''));
+dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('.field input')){e.preventDefault();applySheet(e.target.closest('[data-form]'));}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const {action,id}=b.dataset;
+ switch(action){
+  case 'tab':swap(id);break;
+  case 'back':toast.hidden=true;page=page==='chat'?'project':'projects';draw();$('#heading').focus({preventScroll:true});break;
+  case 'open-project':page='project';draw();$('#heading').focus({preventScroll:true});break;
+  case 'reset-demo':resetData();page='project';draw();$('#heading').focus({preventScroll:true});break;
+  case 'search':search=!search;query='';draw();if(search){const field=$('#search-input');field.focus({preventScroll:true});if(compact.matches)field.scrollIntoView({block:'center'});}else $('#search-toggle').focus({preventScroll:true});break;
+  case 'clear-query':query='';$('#search-input').value='';chatList();$('#search-input').focus();break;
+  case 'filter':sheet('Filter chats',`<div class="group" aria-label="Chat filters">${['All','Recent','Archived'].map(f=>`<button data-action="choose-filter" data-id="${f}" aria-pressed="${f===filter}">${f===filter?'✓ ':''}${f}</button>`).join('')}</div>`,b);break;
+  case 'choose-filter':chooseFilter(id);break;
+  case 'reset-filter':filter='All';draw();$('#filter-toggle').focus({preventScroll:true});break;
+  case 'chat':opened=chats.find(c=>c.id===id);page='chat';draw();$('#heading').focus({preventScroll:true});break;
+  case 'move':{const c=chats.find(x=>x.id===id);sheet('Move conversation',`<p>${enc(c.title)}</p><button class="sheet-row" data-action="move-to" data-id="${id}">${icon('folder')}Unassigned</button><button class="sheet-row" data-action="move-to" data-id="${id}">${icon('folder')}Design Lab <small>(sample project)</small></button>`,b);break;}
+  case 'move-to':chats.find(c=>c.id===id).moved=true;dialog.close();draw({keep:true});notice(`Sample chat moved to ${b.textContent.trim().startsWith('Unassigned')?'Unassigned':'Design Lab'}`);break;
+  case 'visit-folder':tab='Files';folder=id;draw();break;
+  case 'folder':folder=id;draw();$('#heading').focus({preventScroll:true});break;
+  case 'new':sheet('New chat',`<div data-form="new"><label class="field">First message<textarea required maxlength="240" placeholder="What would you like to work on?"></textarea></label>${confirmButtons('Start sample chat')}</div>`,b);break;
+  case 'menu':sheet('Project actions',`<button class="sheet-row" data-action="rename">${icon('edit')}Rename project</button><button class="sheet-row" data-action="archive">${icon('archive')}Archive project</button><button class="sheet-row danger" data-action="delete">${icon('delete')}Delete project</button>`,b);break;
+  case 'rename':sheet('Rename project',`<div data-form="rename"><label class="field">Project name<input required maxlength="64" value="${enc(project)}"></label>${confirmButtons('Save')}</div>`,b);break;
+  case 'archive':case 'delete':{const label=action==='archive'?'Archive':'Delete';sheet(label+' project?',`<div data-form="${action}"><p>${label} <strong>${enc(project)}</strong> in this mockup? Nothing changes in Hermes.</p>${confirmButtons(label,action==='delete')}</div>`,b);break;}
+  case 'submit':applySheet(b.closest('[data-form]'));break;
+  case 'dismiss':dialog.close();break;
+ }
+});
+draw();
+</script>
+</body>
+</html>

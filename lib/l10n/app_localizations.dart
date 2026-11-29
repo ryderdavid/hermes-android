@@ -6207,6 +6207,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent & default'**
   String get recent_and_default;
+
+  /// No description provided for @project_filter_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter chats'**
+  String get project_filter_chats;
+
+  /// No description provided for @project_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get project_show_all;
+
+  /// No description provided for @project_close_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get project_close_search;
+
+  /// No description provided for @project_no_filtered_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats in this filter'**
+  String get project_no_filtered_chats;
+
+  /// No description provided for @project_no_filtered_chats_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another filter.'**
+  String get project_no_filtered_chats_message;
+
+  /// No description provided for @project_no_reported_subfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No reported subfolders'**
+  String get project_no_reported_subfolders;
+
+  /// No description provided for @project_no_reported_subfolders_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Files shows the folder paths the gateway reports, not the contents of the host filesystem.'**
+  String get project_no_reported_subfolders_message;
 }
 
 class _AppLocalizationsDelegate

@@ -963,5 +963,12 @@
   "folder_picker_empty_title": "フォルダがありません",
   "folder_picker_empty_message": "このフォルダにはサブフォルダがありません。このまま使うこともできます。",
   "folder_picker_error_title": "フォルダを読み込めませんでした",
-  "project_created_folder_not_attached": "プロジェクトは作成されましたが、フォルダを関連付けられませんでした: {error}"
+  "project_created_folder_not_attached": "プロジェクトは作成されましたが、フォルダを関連付けられませんでした: {error}",
+  "project_filter_chats": "チャットを絞り込む",
+  "project_show_all": "すべて表示",
+  "project_close_search": "検索を閉じる",
+  "project_no_filtered_chats": "このフィルターにチャットはありません",
+  "project_no_filtered_chats_message": "別のフィルターを選んでください。",
+  "project_no_reported_subfolders": "報告されたサブフォルダはありません",
+  "project_no_reported_subfolders_message": "ファイルにはゲートウェイが報告したフォルダパスが表示されます。ホストのファイルシステムの内容ではありません。"
 }

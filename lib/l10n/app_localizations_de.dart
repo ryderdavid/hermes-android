@@ -3785,4 +3785,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'Chats filtern';
+
+  @override
+  String get project_show_all => 'Alle anzeigen';
+
+  @override
+  String get project_close_search => 'Suche schließen';
+
+  @override
+  String get project_no_filtered_chats => 'Keine Chats in diesem Filter';
+
+  @override
+  String get project_no_filtered_chats_message => 'Wähle einen anderen Filter.';
+
+  @override
+  String get project_no_reported_subfolders => 'Keine gemeldeten Unterordner';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'Dateien zeigt die vom Gateway gemeldeten Ordnerpfade, nicht den Inhalt des Host-Dateisystems.';
 }

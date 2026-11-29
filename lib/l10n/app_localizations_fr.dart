@@ -3777,4 +3777,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'Filtrer les discussions';
+
+  @override
+  String get project_show_all => 'Tout afficher';
+
+  @override
+  String get project_close_search => 'Fermer la recherche';
+
+  @override
+  String get project_no_filtered_chats => 'Aucune discussion dans ce filtre';
+
+  @override
+  String get project_no_filtered_chats_message => 'Choisissez un autre filtre.';
+
+  @override
+  String get project_no_reported_subfolders => 'Aucun sous-dossier signalé';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'Fichiers affiche les chemins de dossiers signalés par la passerelle, pas le contenu du système de fichiers de l\'hôte.';
 }

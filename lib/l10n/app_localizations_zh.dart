@@ -3623,6 +3623,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => '筛选聊天';
+
+  @override
+  String get project_show_all => '全部显示';
+
+  @override
+  String get project_close_search => '关闭搜索';
+
+  @override
+  String get project_no_filtered_chats => '此筛选条件下没有聊天';
+
+  @override
+  String get project_no_filtered_chats_message => '选择其他筛选条件。';
+
+  @override
+  String get project_no_reported_subfolders => '没有已报告的子文件夹';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7070,4 +7092,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String project_created_folder_not_attached(Object error) {
     return '项目已创建,但无法关联文件夹:$error';
   }
+
+  @override
+  String get project_filter_chats => '筛选聊天';
+
+  @override
+  String get project_show_all => '全部显示';
+
+  @override
+  String get project_close_search => '关闭搜索';
+
+  @override
+  String get project_no_filtered_chats => '此筛选条件下没有聊天';
+
+  @override
+  String get project_no_filtered_chats_message => '选择其他筛选条件。';
+
+  @override
+  String get project_no_reported_subfolders => '没有已报告的子文件夹';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
 }

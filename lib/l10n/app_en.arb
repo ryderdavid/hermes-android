@@ -1330,5 +1330,12 @@
   "no_models_match_query": "No models match “{query}”",
   "no_models_match_filters": "No models match these filters",
   "clear_filters": "Clear filters",
-  "recent_and_default": "Recent & default"
+  "recent_and_default": "Recent & default",
+  "project_filter_chats": "Filter chats",
+  "project_show_all": "Show all",
+  "project_close_search": "Close search",
+  "project_no_filtered_chats": "No chats in this filter",
+  "project_no_filtered_chats_message": "Choose another filter.",
+  "project_no_reported_subfolders": "No reported subfolders",
+  "project_no_reported_subfolders_message": "Files shows the folder paths the gateway reports, not the contents of the host filesystem."
 }
