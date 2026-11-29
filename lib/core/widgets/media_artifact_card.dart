@@ -281,25 +281,44 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     final l10n = context.l10n;
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => Dialog.fullscreen(
-        // A fullscreen preview stays black in every theme, like Photos.
-        backgroundColor: Colors.black, // allow-hardcoded-color
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: _buildPreview(dialogContext, bytes, fullscreen: true),
-            ),
-            _FullscreenTopBar(
-              filename: widget.ref.filename,
-              closeTooltip: l10n.media_card_close_preview,
-              onClose: () => Navigator.of(dialogContext).pop(),
-              onDownload: () => unawaited(_saveAndShare()),
-              onShare: () => unawaited(_saveAndShare()),
-            ),
-          ],
-        ),
-      ),
+      builder: (dialogContext) {
+        final scheme = Theme.of(dialogContext).colorScheme;
+        return Dialog.fullscreen(
+          backgroundColor: scheme.surface,
+          // The toolbar has its own slot above the document: it never
+          // covers the page or takes its taps.
+          child: Column(
+            children: [
+              _HtmlFullscreenToolbar(
+                filename: widget.ref.filename,
+                closeTooltip: l10n.media_card_close_preview,
+                onClose: () => Navigator.of(dialogContext).pop(),
+                onDownload: () => unawaited(_saveAndShare()),
+                onShare: () => unawaited(_saveAndShare()),
+              ),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: KeyedSubtree(
+                    key: const Key('media-card-fullscreen-document'),
+                    child: _buildPreview(
+                      dialogContext,
+                      bytes,
+                      fullscreen: true,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
+  }
+
+  static double _safeWindowHeight(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return media.size.height - media.padding.top - media.padding.bottom;
   }
 
   /// Filename, Download and Share for a chromeless surface (design D7).
@@ -433,12 +452,12 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
         context,
         surface: KeyedSubtree(
           key: Key('media-card-preview-${widget.ref.path}'),
-          child: ConstrainedBox(
-            // Taller floor so narrow bubbles stay readable; wide bubbles
-            // still scale with the aspect ratio.
-            constraints: const BoxConstraints(minHeight: 240),
-            child: AspectRatio(
-              aspectRatio: 16 / 11,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SizedBox(
+              height: htmlPreviewHeight(
+                width: constraints.maxWidth,
+                safeWindowHeight: _safeWindowHeight(context),
+              ),
               child: _buildPreview(context, bytes),
             ),
           ),
@@ -586,6 +605,94 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
               : (isImage
                     ? _showImagePreview
                     : () => unawaited(_saveAndShare())),
+        ),
+      ),
+    );
+  }
+}
+
+/// The height of an inline HTML preview [width] wide: a 9:8 ratio with a
+/// 240dp floor, capped at 40% of the safe window height. The cap wins over
+/// the floor on short or landscape windows.
+double htmlPreviewHeight({
+  required double width,
+  required double safeWindowHeight,
+}) {
+  final natural = width * 8 / 9;
+  final floored = natural < 240 ? 240.0 : natural;
+  final cap = safeWindowHeight * 0.4;
+  return floored < cap ? floored : cap;
+}
+
+/// The fullscreen HTML viewer's own compact toolbar: a tonal Material bar
+/// in the safe area above the document, holding Close, the filename,
+/// Download and Share. Raster images keep [_FullscreenTopBar].
+class _HtmlFullscreenToolbar extends StatelessWidget {
+  const _HtmlFullscreenToolbar({
+    required this.filename,
+    required this.closeTooltip,
+    required this.onClose,
+    required this.onDownload,
+    required this.onShare,
+  });
+
+  final String filename;
+  final String closeTooltip;
+  final VoidCallback onClose;
+  final VoidCallback onDownload;
+  final VoidCallback onShare;
+
+  static const toolbarKey = Key('media-card-html-toolbar');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      key: toolbarKey,
+      color: scheme.surfaceContainer,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                IconButton(
+                  key: const Key('media-card-close-preview'),
+                  tooltip: closeTooltip,
+                  icon: const Icon(Icons.close),
+                  onPressed: onClose,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    filename,
+                    key: const Key('media-card-fullscreen-title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('media-card-fullscreen-download'),
+                  tooltip: l10n.media_card_download,
+                  icon: const Icon(Icons.download_outlined),
+                  onPressed: onDownload,
+                ),
+                IconButton(
+                  key: const Key('media-card-open-external'),
+                  tooltip: l10n.media_card_share,
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: onShare,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
