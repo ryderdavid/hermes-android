@@ -435,6 +435,14 @@ void main() {
           find.byKey(const Key('media-card-open-external')),
           findsOneWidget,
         );
+        expect(
+          tester
+              .widget<IconButton>(
+                find.byKey(const Key('media-card-close-preview')),
+              )
+              .tooltip,
+          'Close preview',
+        );
         await tester.tap(find.byKey(const Key('media-card-close-preview')));
         await tester.pumpAndSettle();
         expect(find.byType(InteractiveViewer), findsNothing);

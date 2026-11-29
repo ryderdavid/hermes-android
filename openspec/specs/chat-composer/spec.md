@@ -47,11 +47,15 @@ The composer SHALL show the chat's model and, when known, its thinking effort in
 - **THEN** the per-chat model and thinking-effort sheet opens
 
 ### Requirement: Compact single row on short viewports
-When the space for the composer is below the regular card's minimum (for example landscape with the keyboard up), the composer SHALL fall back to one bottom-aligned row (attach, field, dictation, Send/Stop) with tighter margins, keeping the same TextField instance so focus, selection and draft survive the switch.
+When the space for the composer is below the regular card's minimum (for example landscape with the keyboard up), the composer SHALL fall back to one bottom-aligned row (attach, field, dictation, Send/Stop) with tighter margins, keeping the same TextField instance so focus, selection and draft survive the switch. While attachment drafts are present, the regular card's minimum SHALL include room for one draft row (56 dp), so the drafts tray never shrinks to a sliver.
 
 #### Scenario: Landscape keyboard
 - **WHEN** the keyboard leaves less height than the regular card needs
 - **THEN** the controls remain visible above the keyboard without overflow, and the field keeps focus
+
+#### Scenario: Landscape keyboard with attachment drafts
+- **WHEN** two photos are attached and the keyboard leaves room for the regular card but not for a draft row as well
+- **THEN** the composer uses the compact row, the drafts tray keeps its full share of the height, and each draft's move and remove controls stay reachable
 
 ### Requirement: Send button sizing and state
 Send/Stop SHALL show Send when the draft is non-empty, Stop while a turn is running, and SHALL be disabled-styled when nothing can be sent. Send is round; Stop springs to a rounded square.

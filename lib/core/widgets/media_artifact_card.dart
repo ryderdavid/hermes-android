@@ -232,9 +232,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
             ),
             _FullscreenTopBar(
               filename: widget.ref.filename,
-              closeTooltip: MaterialLocalizations.of(
-                dialogContext,
-              ).closeButtonTooltip,
+              closeTooltip: dialogContext.l10n.media_card_close_preview,
               onClose: () => Navigator.of(dialogContext).pop(),
               onDownload: () => unawaited(_saveAndShare()),
               onShare: () => unawaited(_saveAndShare()),
