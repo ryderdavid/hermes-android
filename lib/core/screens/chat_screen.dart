@@ -40,6 +40,7 @@ import '../services/notification_prefs.dart';
 import '../services/thread_wire.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
+import '../utils/session_title_sync.dart';
 import '../utils/chat_header.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
@@ -349,6 +350,12 @@ class ChatScreen extends StatefulWidget {
   final Future<void> Function(String sessionId, String cwd)?
   testLegacyProjectSessionEnsure;
 
+  /// Stands in for the REST read of the stored session the title sync
+  /// reconciles against.
+  @visibleForTesting
+  final Future<Map<String, dynamic>> Function(String storedSessionId)?
+  testSessionTitleReader;
+
   /// Test seam mirroring `DesktopGatewayClient.storedSessionKeyFor`: maps
   /// the mobile session id to the gateway's stored DB key so a test can
   /// assert the reattach history refetch targets the stored identity.
@@ -394,6 +401,7 @@ class ChatScreen extends StatefulWidget {
     this.testDesktopSessionEnsured,
     this.testLegacyProjectSessionEnsure,
     this.testStoredSessionKey,
+    this.testSessionTitleReader,
     this.testMediaFilesClient,
     this.testThreadsGateway,
     this.testSurfacesGateway,
@@ -445,6 +453,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   late final List<GatewayNotice> _gatewayNotices;
   bool _loading = true;
   late String _sessionTitle;
+  late final SessionTitleSync _titleSync;
+  Timer? _titleReadDebounce;
   bool _renaming = false;
   String? _error;
   late final ApiClient _client;
@@ -602,6 +612,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _sessionTitle = widget.session.title;
+    _titleSync = SessionTitleSync(_sessionTitle);
     WidgetsBinding.instance.addObserver(this);
     _projectName = _normalisedProjectName(widget.projectName);
     _textController.addListener(_onComposerChanged);
@@ -1132,6 +1143,55 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() => _storedSessionId = storedSessionId);
     unawaited(_refreshProjectName());
+    // Open, reconnect, resume or rebind: adopt the stored title.
+    unawaited(_reconcileStoredTitle());
+  }
+
+  /// The ids this chat's own session goes by: stored id and key, and the
+  /// mobile id a draft starts with.
+  List<String> get _ownSessionKeys => [
+    ?_storedSessionId,
+    _storedSessionKey,
+    widget.session.id,
+  ];
+
+  void _showTitle(String? title) {
+    if (title == null || !mounted) return;
+    setState(() => _sessionTitle = title);
+  }
+
+  /// Reads the authoritative stored title and shows it when it is newer
+  /// than what the header has. A failed read (an older or offline gateway)
+  /// keeps the current title.
+  Future<void> _reconcileStoredTitle() async {
+    // A local draft has no stored row to read until its first bind.
+    if (widget.session.isLocalDraft && _storedSessionId == null) return;
+    final id = _storedSessionId ?? _storedSessionKey;
+    final token = _titleSync.beginRead();
+    try {
+      final session =
+          await (widget.testSessionTitleReader?.call(id) ??
+              _client.getSession(id));
+      if (!mounted) return;
+      _showTitle(
+        _titleSync.applyRead(
+          token,
+          responseSessionId: session['id']?.toString(),
+          ownKeys: _ownSessionKeys,
+          title: session['title'],
+        ),
+      );
+    } catch (_) {
+      // Title sync is additive; the current title stays usable.
+    }
+  }
+
+  void _scheduleStoredTitleRead() {
+    _titleReadDebounce?.cancel();
+    _titleReadDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => unawaited(_reconcileStoredTitle()),
+    );
   }
 
   Future<void> _restoreSessionModelOverride() async {
@@ -1204,6 +1264,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _surfaces.dispose();
     _workspace.dispose();
     _desktopGateway?.setAsyncEventListener(null);
+    _titleReadDebounce?.cancel();
     _desktopGateway?.setSessionBoundListener(null);
     _desktopGateway?.setRunningTurnListener(null);
     _desktopGateway?.close();
@@ -1310,6 +1371,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _initializeChat() async {
     await _fetchMessages();
     if (!mounted) return;
+    // Restoring a chat adopts its stored title on every transport.
+    unawaited(_reconcileStoredTitle());
     await _recoverPendingTurn(allowLegacyFallback: true);
   }
 
@@ -1434,7 +1497,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         sessionId: _storedSessionId ?? _storedSessionKey,
         title: title,
       );
-      if (mounted) setState(() => _sessionTitle = savedTitle);
+      final applied = _titleSync.applyLocalRename(savedTitle);
+      if (mounted && applied != null) setState(() => _sessionTitle = applied);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -4254,6 +4318,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
     if (event.type == 'message.complete') {
+      // Automatic naming runs in the turn; a transport that did not deliver
+      // its session.title event still converges on the stored title.
+      _scheduleStoredTitleRead();
       final completeText =
           event.data['rendered']?.toString() ??
           event.data['text']?.toString() ??
@@ -4422,6 +4489,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
+    if (event.type == 'session.title') {
+      _showTitle(
+        _titleSync.applyEvent(
+          eventSessionKey: event.data['payload_session_id']?.toString(),
+          ownKeys: _ownSessionKeys,
+          title: event.data['title'],
+        ),
+      );
+      return;
+    }
+    if (event.type == 'sessions.changed') {
+      _scheduleStoredTitleRead();
+      return;
+    }
     const interactiveTypes = {
       'approval.request',
       'clarify.request',

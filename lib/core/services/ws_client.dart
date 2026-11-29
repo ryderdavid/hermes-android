@@ -761,6 +761,14 @@ class WsClient {
       }
     }
     if (sessionId != null && sessionId.isNotEmpty) {
+      // The envelope names the runtime session; a payload may name the
+      // stored key it is about (session.title). Keep that identity.
+      final payloadSession = data['session_id'];
+      if (payloadSession is String &&
+          payloadSession.isNotEmpty &&
+          payloadSession != sessionId) {
+        data['payload_session_id'] = payloadSession;
+      }
       data['session_id'] = sessionId;
     }
     final rawTurnId = params['turn_id'];

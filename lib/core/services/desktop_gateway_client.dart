@@ -112,6 +112,11 @@ class DesktopGatewayClient {
     'message.delta',
     // Canvas facts and hints. Async only, like the surface updates.
     ...CanvasEventType.all,
+    // The gateway's automatic title for a bound session (stored key in the
+    // payload), and the session-less store change that follows any title
+    // write, including an external rename.
+    'session.title',
+    'sessions.changed',
   };
 
   DesktopGatewayClient._({
@@ -765,6 +770,13 @@ class DesktopGatewayClient {
             sessionId: event.sessionId,
           );
         }
+      }
+      if (event.type == 'sessions.changed') {
+        // Session-less and global: every bound chat re-reads its own title.
+        for (final mobile in _gatewaySessionIds.keys.toList()) {
+          _asyncEventListener?.call(mobile, deliveredEvent);
+        }
+        return;
       }
       final mobileSessionId = _mobileSessionIdFor(
         event.data['session_id']?.toString(),

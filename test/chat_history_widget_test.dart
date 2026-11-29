@@ -25,10 +25,12 @@ class _HistoryHttpClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    requests.add(request.url);
+    // Only transcript pages are recorded: the title sync's session read is
+    // not a history request.
     if (request.method != 'GET' || !request.url.path.endsWith('/messages')) {
       return http.StreamedResponse(Stream.value(utf8.encode('{}')), 404);
     }
+    requests.add(request.url);
     final gate = responseGate;
     if (gate != null) await gate.future;
     if (failNextRequest) {

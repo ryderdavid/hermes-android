@@ -17,8 +17,8 @@
 
 ## 4. Session title wire and header
 
-- [ ] 4.1 Reconcile auto-title, resume and externally renamed title delivery across supported gateway transports, with owning-session identity and dedupe. Verify with focused gateway watcher/owner/session tests using real DB writes where appropriate.
-- [ ] 4.2 Apply stored-key titles in the Android active chat without disturbing user rename or restore behavior. Verify with Android channel, generated-title, external-rename, reconnect, and wrong-session tests.
+- [x] 4.1 Reconcile auto-title, resume and externally renamed title delivery across supported gateway transports, with owning-session identity and dedupe. Verify with focused gateway watcher/owner/session tests using real DB writes where appropriate.
+- [x] 4.2 Apply stored-key titles in the Android active chat without disturbing user rename or restore behavior. Verify with Android channel, generated-title, external-rename, reconnect, and wrong-session tests.
 
 ## 5. Assistant reply actions
 
