@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="hermes-color-scheme" content="adaptive">
+<title>Thread running mark: Current vs M3 Expressive LoadingIndicator</title>
+<style>
+:root{
+  color-scheme:light;
+  --surface:#f9f9ff;--card:#f3f3fa;--primary:#445e91;--on:#1a1b20;--muted:#44474f;
+  --outline:#74777f;--sel:#dae2f9;--onsel:#131c2b;--high:#e8e7ef;--focus:#445e91;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-hermes-color-scheme="light"]){
+    color-scheme:dark;
+    --surface:#111318;--card:#1a1b20;--primary:#adc6ff;--on:#e2e2e9;--muted:#c4c6d0;
+    --outline:#8e9099;--sel:#3e4759;--onsel:#dae2f9;--high:#282a2f;--focus:#adc6ff;
+  }
+}
+:root[data-hermes-color-scheme="dark"]{
+  color-scheme:dark;
+  --surface:#111318;--card:#1a1b20;--primary:#adc6ff;--on:#e2e2e9;--muted:#c4c6d0;
+  --outline:#8e9099;--sel:#3e4759;--onsel:#dae2f9;--high:#282a2f;--focus:#adc6ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface);color:var(--on)}
+body{font-family:Roboto,"Roboto Flex","Google Sans Text",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:460px;margin:0 auto}
+/* prototype controls — outside the card */
+.controls{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px}
+.seg{display:inline-flex;height:40px;border:1px solid var(--outline);border-radius:20px;overflow:visible;flex:none}
+.seg button,.tog{position:relative;font:inherit;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--on);background:transparent;border:0;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;touch-action:manipulation}
+.seg button::after,.tog::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+.seg button:first-child{border-radius:19px 0 0 19px}
+.seg button:last-child{border-radius:0 19px 19px 0;border-left:1px solid var(--outline)}
+.seg button[aria-checked="true"]{background:var(--sel);color:var(--onsel)}
+.seg button .ck{display:none;width:18px;height:18px;margin-left:-4px}
+.seg button[aria-checked="true"] .ck{display:block}
+.tog{margin-left:auto;height:40px;border:1px solid var(--outline);border-radius:20px;padding:0 14px 0 10px;flex:none}
+.tog[aria-pressed="true"]{background:var(--sel);color:var(--onsel);border-color:transparent}
+.tog svg{width:18px;height:18px}
+.tog .play{display:none}.tog[aria-pressed="true"] .play{display:block}.tog[aria-pressed="true"] .pause{display:none}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* the actual card: ThreadsStartedCard */
+.card{margin:4px 16px;padding:8px 0;border-radius:20px;background:var(--card);flex:none}
+.hdr{display:flex;align-items:center;gap:8px;padding:4px 16px;min-height:28px}
+.hdr svg{width:18px;height:18px;fill:var(--primary);flex:none}
+.hdr span{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;column-gap:16px;align-items:center;min-height:56px;padding:8px 24px 8px 16px}
+.lead{width:18px;height:18px;color:var(--primary)}
+.lead svg{display:block;width:18px;height:18px;overflow:visible}
+.t{font-size:13px;line-height:19.5px;letter-spacing:.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.s{font-size:12px;line-height:17.14px;letter-spacing:.25px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{width:24px;height:24px;fill:var(--muted)}
+.lead .mk-cur,.lead .mk-pro{display:none}
+[data-view="current"] .lead .mk-cur,[data-view="proposed"] .lead .mk-pro{display:block}
+/* below the fold */
+.notes{padding:12px 16px 20px;font-size:12px;line-height:17px;letter-spacing:.25px;color:var(--muted)}
+.notes p{margin:0 0 8px}
+.zoom{display:flex;gap:12px;margin:4px 0 12px}
+.zoom figure{margin:0;flex:1;background:var(--card);border-radius:16px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--primary)}
+.zoom svg{width:72px;height:72px;display:block;overflow:visible}
+.zoom figcaption{color:var(--muted);font-size:12px;line-height:17px;text-align:center;min-height:34px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-view="proposed">
+  <div class="controls">
+    <div class="seg" role="radiogroup" aria-label="Compare running mark">
+      <button type="button" role="radio" data-v="current" aria-checked="false" tabindex="-1"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Current</button>
+      <button type="button" role="radio" data-v="proposed" aria-checked="true" tabindex="0"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Proposed</button>
+    </div>
+    <button type="button" class="tog" id="pause" aria-pressed="false" aria-label="Pause motion (reduced-motion preview)"><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="pauseLbl">Pause</span></button>
+  </div>
+
+  <section class="card" aria-label="Started 2 threads (sample)">
+    <div class="hdr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3z"/></svg><span>Started 2 threads</span></div>
+    <div class="row" data-row="0">
+      <div class="lead" aria-hidden="true">
+        <svg class="mk-cur" viewBox="0 0 18 18"><path class="arc" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        <svg class="mk-pro" viewBox="0 0 18 18"><path class="shape" fill="currentColor"/></svg>
+      </div>
+      <div><div class="t">Implement and verify app-appearance synchronization for adaptive Android live mock HTML artifacts</div><div class="s">Running · 13 tools · <span class="el" data-start="149">2m 29s</span></div></div>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="row" data-row="1">
+      <div class="lead" aria-hidden="true">
+        <svg class="mk-cur" viewBox="0 0 18 18"><path class="arc" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        <svg class="mk-pro" viewBox="0 0 18 18"><path class="shape" fill="currentColor"/></svg>
+      </div>
+      <div><div class="t">Apply the user's card-style correction to worker completion reports in the existing Markdown patch</div><div class="s">Running · 5 tools · <span class="el" data-start="11">11s</span></div></div>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div class="zoom" aria-hidden="true">
+      <figure data-row="0"><svg viewBox="0 0 18 18"><path class="arc" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><figcaption>Current 4×</figcaption></figure>
+      <figure data-row="0"><svg viewBox="0 0 18 18"><path class="shape" fill="currentColor"/></svg><figcaption id="shapeName">Proposed 4×</figcaption></figure>
+    </div>
+    <p><b>Sample threads.</b> Only the 18dp mark changes. Titles, the <i>Running · tools · time</i> line, row heights, colors and chevrons stay as in <code>ThreadsStartedCard</code>.</p>
+    <p><b>Current:</b> Flutter <code>CircularProgressIndicator</code>, 2px stroke, square caps (year2023 defaults), 16dp in an 18dp box.</p>
+    <p><b>Proposed:</b> Material 3 Expressive indeterminate <code>LoadingIndicator</code>, uncontained, primary, same 18dp footprint (shape ≈ <span id="shapeDp">11</span>dp, the native 38/48 active scale). It morphs SoftBurst → Cookie9Sided → Pentagon → Pill → Sunny → Cookie4Sided → Oval every 650ms on a spring, adding 90° each step, over a 4.67s rotation. <b>This is a web approximation</b>: the shapes come from the Compose source, but the radial blend differs slightly from androidx <code>Morph</code> corner matching.</p>
+    <p><b>Reduced motion</b> (Pause, or the system setting): Proposed holds a still, solid SoftBurst and the Running text stays the same. Pause also freezes Current; Flutter’s spinner ignores the system setting.</p>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const app = document.getElementById('app');
+const root = document.documentElement;
+const N = 180; // radial samples
+
+// ---- MaterialShapes (androidx compose material3, a955844) ----
+const P = (x, y, r = 0) => ({x, y, r});
+const rad = d => d / 180 * Math.PI;
+function doRepeat(points, reps, c, mirroring) {
+  const out = [];
+  if (mirroring) {
+    const ang = points.map(p => Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI);
+    const dist = points.map(p => Math.hypot(p.x - c.x, p.y - c.y));
+    const actual = reps * 2, sect = 360 / actual;
+    for (let it = 0; it < actual; it++) {
+      for (let index = 0; index < points.length; index++) {
+        const i = it % 2 === 0 ? index : points.length - 1 - index;
+        if (i > 0 || it % 2 === 0) {
+          const a = rad(sect * it + (it % 2 === 0 ? ang[i] : sect - ang[i] + 2 * ang[0]));
+          out.push(P(Math.cos(a) * dist[i] + c.x, Math.sin(a) * dist[i] + c.y, points[i].r));
+        }
+      }
+    }
+  } else {
+    const np = points.length;
+    for (let k = 0; k < np * reps; k++) {
+      const p = points[k % np], a = rad(Math.floor(k / np) * 360 / reps);
+      const ox = p.x - c.x, oy = p.y - c.y;
+      out.push(P(ox * Math.cos(a) - oy * Math.sin(a) + c.x, ox * Math.sin(a) + oy * Math.cos(a) + c.y, p.r));
+    }
+  }
+  return out;
+}
+const custom = (pts, reps, mirroring = false) => ({v: doRepeat(pts, reps, {x: .5, y: .5}, mirroring), cx: .5, cy: .5});
+function star(n, inner, r) {
+  const v = [];
+  for (let i = 0; i < 2 * n; i++) { const a = i * Math.PI / n, R = i % 2 ? inner : 1; v.push(P(R * Math.cos(a), R * Math.sin(a), r)); }
+  return {v, cx: 0, cy: 0};
+}
+function rotate(poly, deg) {
+  const a = rad(deg), c = Math.cos(a), s = Math.sin(a);
+  const f = p => ({x: c * p.x - s * p.y, y: s * p.x + c * p.y});
+  const cc = f({x: poly.cx, y: poly.cy});
+  return {...poly, v: poly.v.map(p => ({...f(p), r: p.r})), outline: poly.outline && poly.outline.map(f), cx: cc.x, cy: cc.y};
+}
+// Outline of a rounded polygon: straight edges + circular corner arcs.
+function outline(poly) {
+  const v = poly.v, n = v.length, cut = [], info = [];
+  for (let i = 0; i < n; i++) {
+    const p = v[(i + n - 1) % n], q = v[i], s = v[(i + 1) % n];
+    const ax = p.x - q.x, ay = p.y - q.y, bx = s.x - q.x, by = s.y - q.y;
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    const ua = {x: ax / la, y: ay / la}, ub = {x: bx / lb, y: by / lb};
+    const th = Math.acos(Math.max(-1, Math.min(1, ua.x * ub.x + ua.y * ub.y)));
+    info.push({ua, ub, th});
+    cut.push(q.r > 0 ? q.r / Math.tan(th / 2) : 0);
+  }
+  const d = cut.slice();
+  for (let i = 0; i < n; i++) { // clamp cuts that overrun an edge
+    const j = (i + 1) % n, L = Math.hypot(v[j].x - v[i].x, v[j].y - v[i].y), sum = cut[i] + cut[j];
+    if (sum > L) { const k = L / sum; d[i] = Math.min(d[i], cut[i] * k); d[j] = Math.min(d[j], cut[j] * k); }
+  }
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const q = v[i], {ua, ub, th} = info[i];
+    if (d[i] <= 1e-6) { pts.push({x: q.x, y: q.y}); continue; }
+    const r = d[i] * Math.tan(th / 2);
+    const bis = {x: ua.x + ub.x, y: ua.y + ub.y}, bl = Math.hypot(bis.x, bis.y);
+    const h = r / Math.sin(th / 2), C = {x: q.x + bis.x / bl * h, y: q.y + bis.y / bl * h};
+    const S = {x: q.x + ua.x * d[i], y: q.y + ua.y * d[i]}, E = {x: q.x + ub.x * d[i], y: q.y + ub.y * d[i]};
+    let a0 = Math.atan2(S.y - C.y, S.x - C.x), a1 = Math.atan2(E.y - C.y, E.x - C.x), da = a1 - a0;
+    while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const steps = 16;
+    for (let k = 0; k <= steps; k++) { const a = a0 + da * k / steps; pts.push({x: C.x + r * Math.cos(a), y: C.y + r * Math.sin(a)}); }
+  }
+  return {...poly, outline: pts};
+}
+function normalized(poly) {
+  const o = poly.outline;
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  for (const p of o) { l = Math.min(l, p.x); t = Math.min(t, p.y); r = Math.max(r, p.x); b = Math.max(b, p.y); }
+  const w = r - l, h = b - t, side = Math.max(w, h), ox = (side - w) / 2 - l, oy = (side - h) / 2 - t;
+  const f = p => ({x: (p.x + ox) / side, y: (p.y + oy) / side});
+  const c = f({x: poly.cx, y: poly.cy});
+  return {outline: o.map(f), cx: c.x, cy: c.y};
+}
+function oval() {
+  const o = []; for (let k = 0; k < 360; k++) { const a = rad(k); o.push({x: Math.cos(a), y: .64 * Math.sin(a)}); }
+  return rotate({v: [], outline: o, cx: 0, cy: 0}, -45);
+}
+const SHAPES = [
+  ['SoftBurst', outline(custom([P(.193, .277, .053), P(.176, .055, .053)], 10))],
+  ['Cookie9Sided', rotate(outline(star(9, .8, .5)), -90)],
+  ['Pentagon', outline(custom([P(.5, -.009, .172), P(1.03, .365, .164), P(.828, .97, .169)], 1, true))],
+  ['Pill', outline(custom([P(.961, .039, .426), P(1.001, .428), P(1, .609, 1)], 2, true))],
+  ['Sunny', outline(star(8, .8, .15))],
+  ['Cookie4Sided', outline(custom([P(1.237, 1.236, .258), P(.5, .918, .233)], 4))],
+  ['Oval', oval()],
+].map(([name, poly]) => ({name, ...normalized(poly)}));
+// Radial profile r(theta) about each normalized shape's centre.
+for (const s of SHAPES) {
+  const o = s.outline, prof = new Float64Array(N); let maxD = 0;
+  for (const p of o) maxD = Math.max(maxD, Math.hypot(p.x - s.cx, p.y - s.cy));
+  for (let k = 0; k < N; k++) {
+    const a = 2 * Math.PI * k / N, dx = Math.cos(a), dy = Math.sin(a); let best = 0;
+    for (let i = 0; i < o.length; i++) {
+      const A = o[i], B = o[(i + 1) % o.length];
+      const ex = B.x - A.x, ey = B.y - A.y, wx = A.x - s.cx, wy = A.y - s.cy;
+      const den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
+      const tt = (wx * ey - wy * ex) / den, u = (wx * dy - wy * dx) / den;
+      if (tt > 0 && u >= -1e-9 && u <= 1 + 1e-9) best = Math.max(best, tt);
+    }
+    prof[k] = best;
+  }
+  s.prof = prof; s.maxD = maxD;
+}
+// calculateScaleFactor × ActiveIndicatorScale (38/48): for normalized shapes
+// bounds are 1 wide, max bounds are 2·maxDistance.
+const SCALE = Math.min(...SHAPES.map(s => 1 / (2 * s.maxD))) * 38 / 48;
+document.getElementById('shapeDp').textContent = (18 * SCALE).toFixed(1);
+const BOX = 18;
+function shapePath(i, p) {
+  const A = SHAPES[i], B = SHAPES[(i + 1) % SHAPES.length], k = BOX * SCALE;
+  const cx = A.cx + (B.cx - A.cx) * p, cy = A.cy + (B.cy - A.cy) * p;
+  const xs = new Float64Array(N), ys = new Float64Array(N);
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  for (let j = 0; j < N; j++) {
+    const a = 2 * Math.PI * j / N, R = Math.max(0, A.prof[j] + (B.prof[j] - A.prof[j]) * p);
+    const x = (cx + R * Math.cos(a)) * k, y = (cy + R * Math.sin(a)) * k;
+    xs[j] = x; ys[j] = y; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+  }
+  const tx = BOX / 2 - (l + r) / 2, ty = BOX / 2 - (t + b) / 2; // processPath: centre bounds
+  let d = '';
+  for (let j = 0; j < N; j++) d += (j ? 'L' : 'M') + (xs[j] + tx).toFixed(2) + ' ' + (ys[j] + ty).toFixed(2);
+  return d + 'Z';
+}
+// Spring(dampingRatio 0.6, stiffness 200), visibilityThreshold 0.1.
+const Z = .6, W0 = Math.sqrt(200), WD = W0 * Math.sqrt(1 - Z * Z), ZW = Z * W0;
+const T_END = Math.log((1 + ZW / WD) / .1) / ZW * 1000; // ≈337ms
+const spring = ms => { const s = ms / 1000; return 1 - Math.exp(-ZW * s) * (Math.cos(WD * s) + ZW / WD * Math.sin(WD * s)); };
+function indicatorState(ms) {
+  const k = Math.floor(ms / 650), tau = ms - k * 650; let i, p, ang;
+  if (tau < T_END) { i = k % 7; p = spring(tau); ang = p * 90 + 90 * (1 + k); }
+  else { i = (k + 1) % 7; p = 0; ang = 90 * (2 + k); }
+  const rot = (ang + (ms % 4666) / 4666 * 360) % 360;
+  return {i, p, rot};
+}
+// Flutter CircularProgressIndicator (indeterminate, year2023).
+function cubic(x1, y1, x2, y2) {
+  return x => { let lo = 0, hi = 1, t = x;
+    for (let n = 0; n < 30; n++) { const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (cx < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3; };
+}
+const fosi = cubic(.4, 0, .2, 1);
+const interval = (a, b, f) => x => x <= a ? 0 : x >= b ? 1 : f((x - a) / (b - a));
+const head = interval(0, .5, fosi), tail = interval(.5, 1, fosi);
+function arcPath(ms) {
+  const path = (ms % 1333) / 1333, rotv = (ms % 2222) / 2222;
+  const h = head(path), tl = tail(path);
+  const start = -Math.PI / 2 + tl * 1.5 * Math.PI + rotv * 2 * Math.PI + path * .5 * Math.PI;
+  const sweep = Math.max(h * 1.5 * Math.PI - tl * 1.5 * Math.PI, .001);
+  const R = 8, x0 = 9 + R * Math.cos(start), y0 = 9 + R * Math.sin(start), e = start + sweep;
+  const x1 = 9 + R * Math.cos(e), y1 = 9 + R * Math.sin(e);
+  return `M${x0.toFixed(3)} ${y0.toFixed(3)}A${R} ${R} 0 ${sweep > Math.PI ? 1 : 0} 1 ${x1.toFixed(3)} ${y1.toFixed(3)}`;
+}
+
+// ---- state + rendering ----
+const OFFSET = [0, 310]; // the two threads started at different moments
+const mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+let paused = false, frozenAt = 0;
+const t0 = performance.now();
+const still = () => paused || mq.matches;
+const STILL_D = shapePath(0, 0);
+function rowTargets(r) { return document.querySelectorAll(`[data-row="${r}"]`); }
+let lastName = '';
+let lastSys = null;
+function render(now) {
+  if (mq.matches !== lastSys) { lastSys = mq.matches; syncPause(); } // change events can skip embedded frames
+  const ms = (paused ? frozenAt : now) - t0;
+  for (let r = 0; r < 2; r++) {
+    const t = ms + 1e4 + OFFSET[r];
+    const arc = arcPath(t);
+    let d, rot;
+    if (still()) { d = STILL_D; rot = 0; }
+    else { const s = indicatorState(t); d = shapePath(s.i, s.p); rot = s.rot; if (r === 0) { const nm = SHAPES[s.i].name + ' → ' + SHAPES[(s.i + 1) % SHAPES.length].name; if (nm !== lastName) { lastName = nm; document.getElementById('shapeName').textContent = 'Proposed 4× · ' + nm; } } }
+    for (const host of rowTargets(r)) {
+      const a = host.querySelector('.arc'); if (a) a.setAttribute('d', arc);
+      const sp = host.querySelector('.shape'); if (sp) { sp.setAttribute('d', d); sp.setAttribute('transform', `rotate(${rot.toFixed(2)} 9 9)`); }
+    }
+  }
+  if (still() && lastName !== 'still') { lastName = 'still'; document.getElementById('shapeName').textContent = 'Proposed 4× · still'; }
+}
+let raf = 0;
+function loop(now) { render(now); raf = (paused) ? 0 : requestAnimationFrame(loop); }
+function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+
+// Segmented control (radio group; arrows, Enter/Space, click, touch).
+const radios = [...document.querySelectorAll('.seg [role="radio"]')];
+function setView(v, focus) {
+  app.dataset.view = v;
+  for (const b of radios) { const on = b.dataset.v === v; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }
+}
+radios.forEach((b, i) => {
+  b.addEventListener('click', () => setView(b.dataset.v));
+  b.addEventListener('keydown', e => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); const n = radios[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? radios.length - 1 : 1)) % radios.length]; setView(n.dataset.v, true); }
+  });
+});
+const pb = document.getElementById('pause'), pl = document.getElementById('pauseLbl');
+function syncPause() {
+  const sys = mq.matches;
+  pb.setAttribute('aria-pressed', paused || sys);
+  pl.textContent = sys ? 'Reduced' : paused ? 'Play' : 'Pause';
+  pb.setAttribute('aria-label', sys ? 'Reduced motion is on in system settings' : paused ? 'Resume motion' : 'Pause motion (reduced-motion preview)');
+  pb.setAttribute('aria-disabled', sys);
+}
+pb.addEventListener('click', () => {
+  if (mq.matches) return;
+  paused = !paused;
+  if (paused) { frozenAt = performance.now(); cancelAnimationFrame(raf); raf = 0; render(frozenAt); }
+  else kick();
+  syncPause();
+});
+const onMq = () => { syncPause(); render(paused ? frozenAt : performance.now()); kick(); };
+if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+
+// Elapsed time ticks like the app's meta line.
+const els = [...document.querySelectorAll('.el')];
+const fmt = s => s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` : s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+setInterval(() => { const add = Math.floor((performance.now() - t0) / 1000); for (const e of els) e.textContent = fmt(+e.dataset.start + add); }, 1000);
+
+// QA-only hash hook (inert in the opaque-origin preview, whose hash is empty).
+const h = new URLSearchParams(location.hash.slice(1));
+if (h.get('view')) setView(h.get('view'));
+if (h.get('pause') === '1') { paused = true; frozenAt = performance.now(); }
+syncPause(); render(performance.now()); if (!paused) kick();
+window.__mock = {SHAPES: SHAPES.map(s => s.name), SCALE, T_END, indicatorState, shapePath};
+})();
+</script>
+</body>
+</html>

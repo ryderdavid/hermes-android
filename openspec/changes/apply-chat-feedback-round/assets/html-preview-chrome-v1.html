@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="hermes-color-scheme" content="adaptive">
+<title>HTML preview chrome: Current vs Proposed (hmy-f8g)</title>
+<style>
+:root{
+  color-scheme:light;
+  --surface:#f9f9ff;--on:#1a1b20;--onv:#44474f;--low:#f3f3fa;--cont:#ededf4;--high:#e8e7ef;--highest:#e2e2e9;
+  --sc:#dae2f9;--onsc:#3e4759;--ov:#c4c6d0;--outline:#74777f;--primary:#445e91;--inv:#2f3036;--oninv:#f0f0f7;
+}
+@media (prefers-color-scheme:dark){:root:not([data-hermes-color-scheme="light"]){
+  color-scheme:dark;
+  --surface:#111318;--on:#e2e2e9;--onv:#c4c6d0;--low:#1a1b20;--cont:#1e1f25;--high:#282a2f;--highest:#33353a;
+  --sc:#3e4759;--onsc:#dae2f9;--ov:#44474f;--outline:#8e9099;--primary:#adc6ff;--inv:#e2e2e9;--oninv:#2f3036;
+}}
+:root[data-hermes-color-scheme="dark"]{
+  color-scheme:dark;
+  --surface:#111318;--on:#e2e2e9;--onv:#c4c6d0;--low:#1a1b20;--cont:#1e1f25;--high:#282a2f;--highest:#33353a;
+  --sc:#3e4759;--onsc:#dae2f9;--ov:#44474f;--outline:#8e9099;--primary:#adc6ff;--inv:#e2e2e9;--oninv:#2f3036;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--surface);color:var(--on)}
+body{font-family:Roboto,"Google Sans Text",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+svg{display:block}
+.app{--ts:1;--sb:20px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;max-width:480px;margin:0 auto}
+/* Top band: only on tall windows, where today's fullscreen bar would cover it */
+.band{display:none;grid-row:1}.stage{grid-row:2}.ctl{grid-row:3}
+@media (min-height:520px){
+  .app{--sb:32px}
+  .band{display:flex;flex-direction:column;justify-content:flex-end;height:96px;padding:0 20px 8px}
+  .band b{font-size:16px;line-height:24px;font-weight:500}
+  .band span{font-size:12px;line-height:16px;color:var(--onv)}
+}
+.stage{position:relative;min-height:0}
+.scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:12px 0 16px}
+.who{margin:0 40px 2px;font-size:11px;line-height:16px;font-weight:700;letter-spacing:.4px;color:var(--onv);max-width:200px}
+.prose{margin:0 40px 8px;font-size:calc(16px*var(--ts));line-height:1.5;max-width:200px}
+.card{position:relative;margin:0 auto;border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--ov);flex:none}
+.card>.doc{position:absolute;inset:0;overflow:auto}
+.expand{position:absolute;top:8px;right:8px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.expand i{width:40px;height:40px;border-radius:50%;background:var(--sc);color:var(--onsc);display:grid;place-items:center}
+.expand svg{width:24px;height:24px}
+.meta{margin:12px auto 0;padding:0 4px;font-size:12px;line-height:16px;color:var(--onv)}
+.wins{display:flex;gap:6px;margin:0 0 6px;flex-wrap:wrap}
+.chip{min-height:48px;display:inline-flex;align-items:center}
+.chip span{height:32px;padding:0 12px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid var(--outline);font-size:13px;font-weight:500}
+.chip[aria-checked="true"] span{background:var(--sc);color:var(--onsc);border-color:transparent}
+.read{font-variant-numeric:tabular-nums;margin:0 0 6px}
+.read b{color:var(--on);font-weight:500}
+.why{margin:8px 0 0}
+/* Simulated fullscreen dialog (fills the stage) */
+.fs{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--sb) auto minmax(0,1fr);background:var(--surface);z-index:2}
+.fs[hidden]{display:none}
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px;font-weight:500;color:var(--on);background:var(--surface);transition:background-color .2s}
+.sbar i{display:flex;gap:4px}.sbar i::before,.sbar i::after{content:"";width:10px;height:8px;border-radius:2px;background:currentColor;opacity:.7}
+.bar{display:flex;align-items:center;gap:4px;min-height:56px;padding:4px;background:var(--surface);color:var(--on);transition:background-color .2s}
+.bar.lift,.fs.lift .sbar{background:var(--cont)}
+.ib{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%}
+.ib svg{width:24px;height:24px}
+.ib:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+.ib.act{color:var(--onv)}
+.ttl{flex:1;min-width:0;font-size:calc(16px*var(--ts));line-height:1.5;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp{position:relative;overflow:auto;overscroll-behavior:contain;background:var(--surface)}
+/* Current: black viewer, dimmed status area, bar floats OVER the page */
+[data-view="current"] .fs{background:#000}
+[data-view="current"] .sbar{background:#5d5f63;color:#fff}
+[data-view="current"] .bar{position:absolute;left:0;right:0;top:var(--sb);background:rgba(0,0,0,.45);color:#fff;z-index:1}
+[data-view="current"] .bar .act{color:#fff}
+[data-view="current"] .vp{grid-row:2/4}
+.snack{position:absolute;left:12px;right:12px;bottom:12px;min-height:48px;padding:12px 16px;border-radius:4px;background:var(--inv);color:var(--oninv);font-size:14px;line-height:20px;z-index:3;opacity:0;transform:translateY(8px);transition:opacity .15s,transform .15s;pointer-events:none}
+.snack.on{opacity:1;transform:none}
+/* Prototype controls: pinned at the bottom, outside the simulated UI */
+.ctl{display:flex;align-items:center;gap:8px;padding:4px 12px 8px;border-top:1px solid var(--ov);background:var(--surface)}
+.seg{display:inline-flex;height:40px;border:1px solid var(--outline);border-radius:20px;flex:none}
+.seg button,.pill{position:relative;display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;font-size:14px;font-weight:500;letter-spacing:.1px}
+.seg button::after,.pill::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+.seg button:first-child{border-radius:19px 0 0 19px}
+.seg button:last-child{border-radius:0 19px 19px 0;border-left:1px solid var(--outline)}
+.seg button[aria-checked="true"]{background:var(--sc);color:var(--onsc)}
+.seg .ck{display:none;width:18px;height:18px}.seg [aria-checked="true"] .ck{display:block}
+.pill{margin-left:auto;height:40px;border:1px solid var(--outline);border-radius:20px;font-variant-numeric:tabular-nums;flex:none}
+.pill[aria-pressed="true"]{background:var(--sc);color:var(--onsc);border-color:transparent}
+/* ---- Sample document: faithful slice of thread-loading-indicator-v1 ---- */
+.doc{background:var(--surface);color:var(--on);font-size:calc(13px*var(--ts))}
+.s-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:44px;padding:2px 16px}
+.s-seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px}
+.s-seg button,.s-tog{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 12px;font-size:calc(14px*var(--ts));font-weight:500}
+.s-seg button:first-child{border-radius:19px 0 0 19px}
+.s-seg button:last-child{border-radius:0 19px 19px 0;border-left:1px solid var(--outline)}
+.s-seg button[aria-checked="true"],.s-tog[aria-pressed="true"]{background:var(--sc);color:var(--onsc)}
+.s-tog{margin-left:auto;border:1px solid var(--outline);border-radius:20px}
+.s-tog svg{width:18px;height:18px}
+.s-card{margin:4px 16px;padding:8px 0;border-radius:20px;background:var(--low)}
+.s-hdr{padding:4px 16px;font-size:calc(14px*var(--ts));font-weight:500;line-height:1.43}
+.s-row{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:16px;align-items:center;min-height:56px;padding:8px 24px 8px 16px}
+.s-t{line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.s-s{font-size:calc(12px*var(--ts));color:var(--onv)}
+.mk{width:18px;height:18px;color:var(--primary);overflow:visible}
+.s-zoom{display:flex;gap:12px;margin:8px 16px}
+.s-zoom figure{flex:1;margin:0;padding:12px 8px 10px;border-radius:16px;background:var(--low);display:flex;flex-direction:column;align-items:center;gap:6px}
+.s-zoom .mk{width:64px;height:64px}
+.s-zoom figcaption{font-size:calc(12px*var(--ts));color:var(--onv);text-align:center}
+.s-note{margin:4px 16px 20px;font-size:calc(12px*var(--ts));line-height:1.45;color:var(--onv)}
+.cur,.pro{display:none}
+.doc[data-s="current"] .row-mk .cur,.doc[data-s="proposed"] .row-mk .pro,.s-zoom .cur,.s-zoom .pro{display:block}
+.arc{animation:spin 1.4s linear infinite;transform-origin:50% 50%}
+.arc circle{stroke-dasharray:10 60;animation:dash 1.4s ease-in-out infinite}
+.blob{animation:spin 4.67s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dash{0%{stroke-dasharray:4 60;stroke-dashoffset:0}50%{stroke-dasharray:30 60;stroke-dashoffset:-8}100%{stroke-dasharray:4 60;stroke-dashoffset:-44}}
+.paused .arc,.paused .arc circle,.paused .blob{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .arc,.arc circle,.blob{animation:none}
+  .bar,.sbar,.snack{transition:none}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="proposed">
+  <header class="band"><b>Preview chrome · hmy-f8g</b><span>Design mock · sample page · simulated actions</span></header>
+  <main class="stage">
+    <div class="scroll" id="inline">
+      <p class="who">HERMES</p>
+      <p class="prose">Here’s the mock:</p>
+      <div class="card" id="card">
+        <div class="doc" data-doc></div>
+        <button type="button" class="expand" id="expand" aria-label="Expand preview"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></i></button>
+      </div>
+      <div class="meta" id="meta">
+        <div class="wins" role="radiogroup" aria-label="Simulated window">
+          <button type="button" class="chip" role="radio" data-w="phone" aria-checked="true"><span>Phone</span></button>
+          <button type="button" class="chip" role="radio" data-w="short" aria-checked="false"><span>Short</span></button>
+          <button type="button" class="chip" role="radio" data-w="land" aria-checked="false"><span>Landscape</span></button>
+        </div>
+        <p class="read" id="read" aria-live="polite"></p>
+        <p class="why" id="why"></p>
+      </div>
+    </div>
+    <section class="fs" id="fs" role="dialog" aria-label="Fullscreen preview (simulated)" hidden>
+      <div class="sbar" aria-hidden="true"><span>12:42</span><i></i></div>
+      <div class="bar" id="bar">
+        <button type="button" class="ib" id="close" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+        <span class="ttl" id="ttl">thread-loading-indicator-v1.html</span>
+        <button type="button" class="ib act" data-sim="Download" aria-label="Download (simulated)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 15v3H6v-3H4v3c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-3h-2zm-1-4-1.41-1.41L13 12.17V4h-2v8.17L8.41 9.59 7 11l5 5 5-5z"/></svg></button>
+        <button type="button" class="ib act" data-sim="Share" aria-label="Share (simulated)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>
+      </div>
+      <div class="vp" id="vp"><div class="doc" data-doc></div></div>
+      <div class="snack" id="snack" role="status"></div>
+    </section>
+  </main>
+  <nav class="ctl" aria-label="Prototype controls">
+    <div class="seg" role="radiogroup" aria-label="Compare">
+      <button type="button" role="radio" data-v="current" aria-checked="false"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Current</button>
+      <button type="button" role="radio" data-v="proposed" aria-checked="true"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Proposed</button>
+    </div>
+    <button type="button" class="pill" id="text" aria-pressed="false" aria-label="Text size 100%">Aa 100%</button>
+  </nav>
+</div>
+<template id="sample">
+  <div class="s-ctl">
+    <div class="s-seg" role="radiogroup" aria-label="Sample: compare mark">
+      <button type="button" role="radio" data-s="current" aria-checked="false">Current</button>
+      <button type="button" role="radio" data-s="proposed" aria-checked="true">Proposed</button>
+    </div>
+    <button type="button" class="s-tog" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg><span>Pause</span></button>
+  </div>
+  <section class="s-card">
+    <div class="s-hdr">Started 2 threads</div>
+    <div class="s-row"><span class="row-mk">@MK</span><div><div class="s-t">Implement and verify app-appearance synchronization for adaptive Android live mocks</div><div class="s-s">Running · 13 tools · 2m 34s</div></div></div>
+    <div class="s-row"><span class="row-mk">@MK</span><div><div class="s-t">Apply the user’s card-style correction to worker completion reports</div><div class="s-s">Running · 5 tools · 16s</div></div></div>
+  </section>
+  <div class="s-zoom"><figure>@CUR<figcaption>Current 4×</figcaption></figure><figure>@PRO<figcaption>Proposed 4× · Pill → Sunny</figcaption></figure></div>
+  <p class="s-note"><b>Sample page.</b> A local copy of the thread-loading-indicator mock from the screenshot. Its own controls work; it scrolls inside the preview.</p>
+  <p class="s-note"><b>Current:</b> Flutter CircularProgressIndicator, 2px stroke, 16dp in an 18dp box.</p>
+  <p class="s-note"><b>Proposed:</b> Material 3 Expressive indeterminate LoadingIndicator, uncontained, primary, same 18dp footprint. It morphs between rounded shapes while rotating; this sample approximates it with a rotating soft burst.</p>
+  <p class="s-note"><b>Reduced motion</b> (Pause, or the system setting): both marks hold still and the Running text stays the same.</p>
+</template>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const app = $('#app'), card = $('#card'), fs = $('#fs'), vp = $('#vp'), bar = $('#bar'), snack = $('#snack');
+  // Sample marks: Flutter ring (Current) and a soft-burst approximation (Proposed).
+  let d = '';
+  for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 8 * (1 + 0.12 * Math.cos(9 * a)); d += (i ? 'L' : 'M') + (9 + r * Math.cos(a)).toFixed(2) + ' ' + (9 + r * Math.sin(a)).toFixed(2); }
+  const cur = '<svg class="mk cur arc" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const pro = '<svg class="mk pro blob" viewBox="0 0 18 18" aria-hidden="true"><path d="' + d + 'Z" fill="currentColor"/></svg>';
+  const tpl = $('#sample').innerHTML.replaceAll('@MK', cur + pro).replace('@CUR', cur).replace('@PRO', pro);
+  const docs = $$('[data-doc]');
+  docs.forEach(el => { el.innerHTML = tpl; el.dataset.s = 'proposed'; });
+  document.addEventListener('click', e => {
+    const s = e.target.closest('.s-seg [data-s]');
+    if (s) docs.forEach(el => { el.dataset.s = s.dataset.s; $$('.s-seg [data-s]', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.s === s.dataset.s))); });
+    const t = e.target.closest('.s-tog');
+    if (t) { const p = t.getAttribute('aria-pressed') !== 'true'; docs.forEach(el => { el.classList.toggle('paused', p); const b = $('.s-tog', el); b.setAttribute('aria-pressed', String(p)); $('span', b).textContent = p ? 'Play' : 'Pause'; }); }
+  });
+  // Card height. Current: max(240, w × 11/16). Proposed: min(max(240, w × 8/9), 40% of the safe window).
+  const WIN = { phone: { w: 412, h: 892, top: 36, bot: 24 }, short: { w: 360, h: 640, top: 32, bot: 24 }, land: { w: 892, h: 412, top: 36, bot: 0 } };
+  let win = 'phone';
+  const heights = w => { const W = WIN[win], safe = W.h - W.top - W.bot, cap = 0.4 * safe;
+    return { safe, cap, cur: Math.max(240, w * 11 / 16), pro: Math.min(Math.max(240, w * 8 / 9), cap) }; };
+  const layout = () => {
+    const avail = $('#inline').clientWidth, W = WIN[win];
+    const bubble = Math.min(W.w - 80, 800); // assistant replies are full width minus 80dp of chat padding
+    const w = Math.round(Math.min(bubble, 332, avail - 24));
+    const view = app.dataset.view, hRen = heights(w), hReal = heights(bubble);
+    const h = Math.round(view === 'current' ? hRen.cur : hRen.pro);
+    card.style.width = w + 'px'; card.style.height = h + 'px'; $('#meta').style.width = w + 'px';
+    const r = v => Math.round(v);
+    $('#read').innerHTML = `${W.w}×${W.h} window · ${r(bubble)}dp card: Current <b>${r(hReal.cur)}</b> · Proposed <b>${r(hReal.pro)}</b> (cap ${r(hReal.cap)} = 40% of ${hReal.safe} safe)` +
+      (r(bubble) !== w ? `<br>Drawn here at ${w}×${h}.` : '');
+    $('#why').textContent = view === 'current'
+      ? 'Current: a 240dp floor + 16:11. In landscape that floor and ratio can exceed the window.'
+      : 'Proposed: same width, 24dp clip and one Expand; 8:9 is ~55dp taller on a phone, capped at 40% of the safe window. The cap wins over the 240dp floor.';
+  };
+  const setView = v => {
+    app.dataset.view = v;
+    $$('.seg [data-v]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === v)));
+    fs.classList.remove('lift'); bar.classList.remove('lift'); onScroll(); layout();
+  };
+  $$('.seg [data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+  $$('.wins [data-w]').forEach(b => b.addEventListener('click', () => { win = b.dataset.w; $$('.wins [data-w]').forEach(x => x.setAttribute('aria-checked', String(x === b))); layout(); }));
+  const sizes = [1, 1.3, 2];
+  $('#text').addEventListener('click', e => { const b = e.currentTarget, i = (sizes.indexOf(+app.style.getPropertyValue('--ts') || 1) + 1) % 3;
+    app.style.setProperty('--ts', sizes[i]); b.textContent = `Aa ${sizes[i] * 100}%`; b.setAttribute('aria-label', `Text size ${sizes[i] * 100}%`); b.setAttribute('aria-pressed', String(i > 0)); });
+  // Fullscreen open/close; focus goes to Close and returns to Expand.
+  const open = () => { fs.hidden = false; $('#inline').inert = true; vp.scrollTop = 0; onScroll(); $('#close').focus(); };
+  const close = () => { fs.hidden = true; $('#inline').inert = false; $('#expand').focus(); };
+  $('#expand').addEventListener('click', open);
+  $('#close').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !fs.hidden) { e.preventDefault(); close(); } });
+  // Mock-only scrolled tint (the app has no WebView scroll signal today).
+  function onScroll() { const lift = app.dataset.view === 'proposed' && vp.scrollTop > 0; bar.classList.toggle('lift', lift); fs.classList.toggle('lift', lift); }
+  vp.addEventListener('scroll', onScroll, { passive: true });
+  let t;
+  $$('[data-sim]').forEach(b => b.addEventListener('click', () => {
+    snack.textContent = `Simulated ${b.dataset.sim.toLowerCase()} — mock only, nothing saved or shared.`;
+    snack.classList.add('on'); clearTimeout(t); t = setTimeout(() => snack.classList.remove('on'), 2600);
+  }));
+  addEventListener('resize', layout);
+  setView('proposed');
+})();
+</script>
+</body>
+</html>
