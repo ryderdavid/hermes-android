@@ -42,44 +42,37 @@ ThreadCounts threadCountsOf(Iterable<AgentThreadState> states) {
   return ThreadCounts(total: total, needYou: needYou, failed: failed);
 }
 
-enum TitleTrailingKind { project, reconnecting, disconnected }
+enum TitleTrailingKind { reconnecting, disconnected }
 
+/// Line one of the title block: the chat name, plus the connection status
+/// word while the connection is degraded. The project lives on line two.
 @immutable
 class TitleLine {
-  const TitleLine({required this.name, this.trailing, this.trailingKind});
+  const TitleLine({required this.name, this.trailingKind});
 
   final String name;
-  final String? trailing;
   final TitleTrailingKind? trailingKind;
 }
 
 TitleLine composeTitleLine({
   required String chatName,
-  required String? project,
   required HeaderConnection connection,
 }) {
-  if (connection == HeaderConnection.reconnecting) {
-    return TitleLine(
-      name: chatName,
-      trailingKind: TitleTrailingKind.reconnecting,
-    );
-  }
-  if (connection == HeaderConnection.disconnected) {
-    return TitleLine(
-      name: chatName,
-      trailingKind: TitleTrailingKind.disconnected,
-    );
-  }
-  final trimmedProject = project?.trim();
   return TitleLine(
     name: chatName,
-    trailing: trimmedProject == null || trimmedProject.isEmpty
-        ? null
-        : trimmedProject,
-    trailingKind: trimmedProject == null || trimmedProject.isEmpty
-        ? null
-        : TitleTrailingKind.project,
+    trailingKind: switch (connection) {
+      HeaderConnection.normal => null,
+      HeaderConnection.reconnecting => TitleTrailingKind.reconnecting,
+      HeaderConnection.disconnected => TitleTrailingKind.disconnected,
+    },
   );
+}
+
+/// The trimmed project name, or null when the chat has no project (it then
+/// shows the Unassigned label on line two).
+String? headerProjectName(String? project) {
+  final trimmed = project?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
 @immutable
@@ -95,31 +88,15 @@ class TitleLineFit {
   final double nameMaxWidth;
 }
 
+/// Fits line one. The status word (when present) never truncates; the chat
+/// name ellipsizes instead.
 TitleLineFit fitTitleLine({
   required double available,
-  required double nameWidth,
   required double sepWidth,
-  required double trailingWidth,
-  required bool trailingIsStatus,
-  double minProjectWidth = 56,
+  required double statusWidth,
 }) {
   final width = math.max(0.0, available);
-  if (trailingWidth <= 0) {
-    return TitleLineFit(
-      showTrailing: false,
-      trailingMaxWidth: 0,
-      nameMaxWidth: width,
-    );
-  }
-  if (trailingIsStatus) {
-    return TitleLineFit(
-      showTrailing: true,
-      trailingMaxWidth: trailingWidth,
-      nameMaxWidth: math.max(0.0, width - sepWidth - trailingWidth),
-    );
-  }
-  final remaining = width - nameWidth - sepWidth;
-  if (remaining < minProjectWidth) {
+  if (statusWidth <= 0) {
     return TitleLineFit(
       showTrailing: false,
       trailingMaxWidth: 0,
@@ -128,8 +105,8 @@ TitleLineFit fitTitleLine({
   }
   return TitleLineFit(
     showTrailing: true,
-    trailingMaxWidth: math.min(trailingWidth, remaining),
-    nameMaxWidth: math.min(nameWidth, width),
+    trailingMaxWidth: statusWidth,
+    nameMaxWidth: math.max(0.0, width - sepWidth - statusWidth),
   );
 }
 
@@ -210,6 +187,81 @@ ThreadLineFit fitThreadLine({
 }
 
 @immutable
+class SummaryLineFit {
+  const SummaryLineFit({
+    required this.showProject,
+    required this.projectMaxWidth,
+    required this.showCaret,
+    required this.rows,
+  });
+
+  /// Whether the project (or Unassigned) label leads line two.
+  final bool showProject;
+  final double projectMaxWidth;
+  final bool showCaret;
+
+  /// Thread segment indices per visual row; empty when the chat has no
+  /// threads.
+  final List<List<int>> rows;
+}
+
+/// Fits line two: `project • [icon] N threads • M need you • O failed ▾`.
+///
+/// Gives way in this order: the caret drops first, then the project (it may
+/// ellipsize down to [minProjectWidth] before it hides), then the thread
+/// segments wrap. Thread counts never truncate. Without threads the line is
+/// the project alone and simply ellipsizes.
+SummaryLineFit fitSummaryLine({
+  required double available,
+  required double projectWidth,
+  required double iconWidth,
+  required List<double> segmentWidths,
+  required double sepWidth,
+  required double caretWidth,
+  double minProjectWidth = 72,
+}) {
+  final width = math.max(0.0, available);
+  if (segmentWidths.isEmpty) {
+    return SummaryLineFit(
+      showProject: true,
+      projectMaxWidth: math.min(projectWidth, width),
+      showCaret: false,
+      rows: const [],
+    );
+  }
+  final threadsWidth =
+      iconWidth +
+      segmentWidths.fold<double>(0, (sum, value) => sum + value) +
+      sepWidth * (segmentWidths.length - 1);
+  final allSegments = List<int>.generate(segmentWidths.length, (i) => i);
+  final projectFloor = math.min(minProjectWidth, projectWidth);
+  for (final caret in [true, false]) {
+    final room = width - threadsWidth - sepWidth - (caret ? caretWidth : 0);
+    if (room >= projectFloor) {
+      return SummaryLineFit(
+        showProject: true,
+        projectMaxWidth: math.min(projectWidth, room),
+        showCaret: caret,
+        rows: [allSegments],
+      );
+    }
+  }
+  final threads = fitThreadLine(
+    available: width,
+    iconWidth: iconWidth,
+    segmentWidths: segmentWidths,
+    sepWidth: sepWidth,
+    caretWidth: double.infinity,
+  );
+  return SummaryLineFit(
+    showProject: false,
+    projectMaxWidth: 0,
+    showCaret: false,
+    rows: threads.rows,
+  );
+}
+
+@immutable
 class TitleSemanticsStrings {
   const TitleSemanticsStrings({
     required this.threadsCount,
@@ -218,6 +270,7 @@ class TitleSemanticsStrings {
     required this.reconnecting,
     required this.disconnected,
     required this.project,
+    required this.unassigned,
     required this.showThreads,
   });
 
@@ -227,6 +280,7 @@ class TitleSemanticsStrings {
   final String reconnecting;
   final String disconnected;
   final String Function(String name) project;
+  final String unassigned;
   final String showThreads;
 }
 
@@ -240,15 +294,16 @@ String titleBlockSemanticsLabel(
   final parts = <String>[chatName];
   switch (connection) {
     case HeaderConnection.normal:
-      final trimmedProject = project?.trim();
-      if (trimmedProject != null && trimmedProject.isNotEmpty) {
-        parts.add(strings.project(trimmedProject));
-      }
+      break;
     case HeaderConnection.reconnecting:
       parts.add(strings.reconnecting);
     case HeaderConnection.disconnected:
       parts.add(strings.disconnected);
   }
+  final projectName = headerProjectName(project);
+  parts.add(
+    projectName == null ? strings.unassigned : strings.project(projectName),
+  );
   if (counts != null) {
     parts.add(strings.threadsCount(counts.total));
     if (counts.needYou > 0) parts.add(strings.needYou(counts.needYou));

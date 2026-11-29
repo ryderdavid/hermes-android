@@ -16,6 +16,7 @@ TitleSemanticsStrings _strings(AppLocalizationsEn l10n) {
     reconnecting: l10n.chat_connection_reconnecting,
     disconnected: l10n.chat_connection_disconnected,
     project: l10n.chat_title_project,
+    unassigned: l10n.unassigned,
     showThreads: l10n.chat_title_show_threads,
   );
 }
@@ -74,54 +75,152 @@ void main() {
     expect(counts.failed, 1);
   });
 
-  test('an unassigned chat has no trailing project or separator', () {
-    for (final project in <String?>[null, '', '   ']) {
-      final line = composeTitleLine(
+  test('line one is the chat name alone while connected', () {
+    final line = composeTitleLine(
+      chatName: 'Release',
+      connection: HeaderConnection.normal,
+    );
+    expect(line.name, 'Release');
+    expect(line.trailingKind, isNull);
+    expect(
+      composeTitleLine(
         chatName: 'Release',
-        project: project,
-        connection: HeaderConnection.normal,
-      );
-      expect(line.name, 'Release');
-      expect(line.trailing, isNull);
-      expect(line.trailingKind, isNull);
+        connection: HeaderConnection.reconnecting,
+      ).trailingKind,
+      TitleTrailingKind.reconnecting,
+    );
+    expect(
+      composeTitleLine(
+        chatName: 'Release',
+        connection: HeaderConnection.disconnected,
+      ).trailingKind,
+      TitleTrailingKind.disconnected,
+    );
+  });
+
+  test('blank project names count as unassigned', () {
+    for (final project in <String?>[null, '', '   ']) {
+      expect(headerProjectName(project), isNull);
     }
+    expect(headerProjectName('  Hermes '), 'Hermes');
   });
 
   test('connection status always receives its full width', () {
-    final fit = fitTitleLine(
-      available: 140,
-      nameWidth: 180,
-      sepWidth: 12,
-      trailingWidth: 92,
-      trailingIsStatus: true,
-    );
+    final fit = fitTitleLine(available: 140, sepWidth: 12, statusWidth: 92);
     expect(fit.showTrailing, isTrue);
     expect(fit.trailingMaxWidth, 92);
     expect(fit.nameMaxWidth, 36);
+
+    final plain = fitTitleLine(available: 140, sepWidth: 12, statusWidth: 0);
+    expect(plain.showTrailing, isFalse);
+    expect(plain.nameMaxWidth, 140);
   });
 
-  test('project hides below its 56px minimum and name takes the line', () {
-    final shown = fitTitleLine(
-      available: 220,
-      nameWidth: 100,
-      sepWidth: 12,
-      trailingWidth: 200,
-      trailingIsStatus: false,
+  test('line two without threads is the project alone', () {
+    final fit = fitSummaryLine(
+      available: 80,
+      projectWidth: 200,
+      iconWidth: 20,
+      segmentWidths: const [],
+      sepWidth: 10,
+      caretWidth: 24,
     );
-    expect(shown.showTrailing, isTrue);
-    expect(shown.trailingMaxWidth, 108);
-    expect(shown.nameMaxWidth, 100);
+    expect(fit.showProject, isTrue);
+    expect(fit.projectMaxWidth, 80);
+    expect(fit.showCaret, isFalse);
+    expect(fit.rows, isEmpty);
+  });
 
-    final hidden = fitTitleLine(
-      available: 160,
-      nameWidth: 100,
-      sepWidth: 12,
-      trailingWidth: 200,
-      trailingIsStatus: false,
+  test('line two drops the caret, then the project, then wraps', () {
+    // threads = 20 + 60 + 50 + 40 + 2 * 10 = 190; project 80, sep 10.
+    List<double> widths() => const [60, 50, 40];
+    final full = fitSummaryLine(
+      available: 304,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
     );
-    expect(hidden.showTrailing, isFalse);
-    expect(hidden.trailingMaxWidth, 0);
-    expect(hidden.nameMaxWidth, 160);
+    expect(full.showProject, isTrue);
+    expect(full.projectMaxWidth, 80);
+    expect(full.showCaret, isTrue);
+    expect(full.rows, const [
+      [0, 1, 2],
+    ]);
+
+    // Project ellipsizes (down to 72px) while the caret still fits.
+    final squeezed = fitSummaryLine(
+      available: 300,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
+    );
+    expect(squeezed.showProject, isTrue);
+    expect(squeezed.projectMaxWidth, 76);
+    expect(squeezed.showCaret, isTrue);
+
+    final noCaret = fitSummaryLine(
+      available: 276,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
+    );
+    expect(noCaret.showProject, isTrue);
+    expect(noCaret.projectMaxWidth, 76);
+    expect(noCaret.showCaret, isFalse);
+    expect(noCaret.rows, const [
+      [0, 1, 2],
+    ]);
+
+    final noProject = fitSummaryLine(
+      available: 200,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
+    );
+    expect(noProject.showProject, isFalse);
+    expect(noProject.showCaret, isFalse);
+    expect(noProject.rows, const [
+      [0, 1, 2],
+    ]);
+
+    final wrapped = fitSummaryLine(
+      available: 90,
+      projectWidth: 80,
+      iconWidth: 20,
+      segmentWidths: widths(),
+      sepWidth: 10,
+      caretWidth: 24,
+    );
+    expect(wrapped.showProject, isFalse);
+    expect(wrapped.showCaret, isFalse);
+    expect(wrapped.rows, const [
+      [0],
+      [1],
+      [2],
+    ]);
+  });
+
+  test('a short project keeps its full width as the floor', () {
+    // A 40px project never hides while 40px of room remains.
+    final fit = fitSummaryLine(
+      available: 240,
+      projectWidth: 40,
+      iconWidth: 20,
+      segmentWidths: const [60, 50, 40],
+      sepWidth: 10,
+      caretWidth: 24,
+    );
+    expect(fit.showProject, isTrue);
+    expect(fit.projectMaxWidth, 40);
+    expect(fit.showCaret, isFalse);
   });
 
   test('caret drops before the thread line wraps', () {
@@ -198,11 +297,21 @@ void main() {
       titleBlockSemanticsLabel(
         strings,
         chatName: 'Planning',
+        project: 'Hermes',
+        connection: HeaderConnection.reconnecting,
+        counts: null,
+      ),
+      'Planning, Reconnecting, Project Hermes',
+    );
+    expect(
+      titleBlockSemanticsLabel(
+        strings,
+        chatName: 'Planning',
         project: null,
         connection: HeaderConnection.disconnected,
         counts: const ThreadCounts(total: 3, needYou: 0, failed: 2),
       ),
-      'Planning, Disconnected, 3 threads, 2 failed, Show threads',
+      'Planning, Disconnected, Unassigned, 3 threads, 2 failed, Show threads',
     );
   });
 

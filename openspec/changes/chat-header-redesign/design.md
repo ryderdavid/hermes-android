@@ -1,7 +1,9 @@
 # Design
 
-Visual source of truth: [`assets/chat-header-mock-v6.html`](assets/chat-header-mock-v6.html)
-(approved v6; hash hooks `#conn=ok|reconnecting|offline`, `#t=both|need|calm|plain`,
+Visual source of truth: [`assets/chat-header-mock-v7.html`](assets/chat-header-mock-v7.html)
+(approved v7, which moves the project to line two — see "v7 revision" at the
+end; it supersedes the line layout of
+[`assets/chat-header-mock-v6.html`](assets/chat-header-mock-v6.html), approved v6; hash hooks `#conn=ok|reconnecting|offline`, `#t=both|need|calm|plain`,
 `#open=1`, `#w=<px>`). The user settled every decision below in that mock.
 This document records how to build them, not whether to.
 
@@ -583,3 +585,28 @@ a settled decision:
 - Download and Share stay two entries → D14;
 - the "default" effort chip is not replaced → D6;
 - archive order rather than in-place edits → D11.
+
+## v7 revision: project on the second row
+
+Shipped in `2.1.31-you.33` (bead `hmy-0kg`) from
+`assets/chat-header-mock-v7.html`. It changes only the line layout; the
+mark treatment, colours, picker and tap rules above are unchanged.
+
+- **Line 1:** the chat name alone, so long titles get the whole row. While
+  degraded it reads `<chat name> • Reconnecting|Disconnected`; the status
+  word never truncates and the name ellipsizes (`fitTitleLine` with
+  `statusWidth`).
+- **Line 2 (always shown):** the project, or `Unassigned` (existing
+  `unassigned` l10n key) when the chat has none, in the line-2 style. With
+  threads it continues `• [hub icon] N threads • M need you • O failed ▾`.
+  Without threads it is the project alone: no icon, no caret, no tap.
+- **Fit order (`fitSummaryLine`):** drop the caret first, then the project
+  (it ellipsizes down to `min(72, its width)`, as in the mock, before
+  hiding together with its separator), then wrap the thread segments (`fitThreadLine`). Counts
+  never truncate. Without threads the project ellipsizes and stays.
+- **Keys:** `chat-title-project` (real project) or `chat-title-unassigned`
+  on line two; `chat-title-line-two` wraps line two, and
+  `chat-thread-summary` wraps it only when the chat has threads.
+- **Semantics:** chat name, the status word when degraded, then
+  `Project <name>` or `Unassigned`, then the thread counts and
+  `Show threads`.

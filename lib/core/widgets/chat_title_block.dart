@@ -36,17 +36,10 @@ class ChatTitleBlock extends StatelessWidget {
     final l10n = context.l10n;
     final textScaler = MediaQuery.textScalerOf(context);
     final textDirection = Directionality.of(context);
-    final line = composeTitleLine(
-      chatName: chatName,
-      project: project,
-      connection: connection,
-    );
+    final line = composeTitleLine(chatName: chatName, connection: connection);
+    final projectName = headerProjectName(project);
     final nameStyle = theme.textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w600,
-    );
-    final projectStyle = theme.textTheme.labelLarge?.copyWith(
-      fontWeight: FontWeight.w500,
-      color: scheme.onSurfaceVariant,
     );
     final statusStyle = theme.textTheme.labelLarge?.copyWith(
       fontWeight: FontWeight.w600,
@@ -56,19 +49,21 @@ class ChatTitleBlock extends StatelessWidget {
         HeaderConnection.normal => scheme.onSurfaceVariant,
       },
     );
-    final trailing = switch (line.trailingKind) {
+    final status = switch (line.trailingKind) {
       TitleTrailingKind.reconnecting => l10n.chat_connection_reconnecting,
       TitleTrailingKind.disconnected => l10n.chat_connection_disconnected,
-      TitleTrailingKind.project => line.trailing,
       null => null,
     };
-    final trailingStyle = connection == HeaderConnection.normal
-        ? projectStyle
-        : statusStyle;
-    final separatorStyle = projectStyle?.copyWith(color: scheme.outlineVariant);
+    final separatorStyle = statusStyle?.copyWith(
+      fontWeight: FontWeight.w400,
+      color: scheme.outlineVariant,
+    );
     final threadStyle = theme.textTheme.bodySmall?.copyWith(
       fontWeight: FontWeight.w500,
       color: scheme.onSurfaceVariant,
+    );
+    final lineTwoSeparatorStyle = threadStyle?.copyWith(
+      color: scheme.outlineVariant,
     );
     final attentionStyle = threadStyle?.copyWith(
       fontWeight: FontWeight.w600,
@@ -78,6 +73,7 @@ class ChatTitleBlock extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: tokens.danger,
     );
+    final projectLabel = projectName ?? l10n.unassigned;
 
     double measure(String text, TextStyle? style) {
       final painter = TextPainter(
@@ -133,6 +129,7 @@ class ChatTitleBlock extends StatelessWidget {
         reconnecting: l10n.chat_connection_reconnecting,
         disconnected: l10n.chat_connection_disconnected,
         project: l10n.chat_title_project,
+        unassigned: l10n.unassigned,
         showThreads: l10n.chat_title_show_threads,
       ),
       chatName: chatName,
@@ -145,40 +142,32 @@ class ChatTitleBlock extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = math.max(0.0, constraints.maxWidth - 16.0);
-        final separatorWidth = measure(' • ', separatorStyle);
         final titleFit = fitTitleLine(
           available: available,
-          nameWidth: measure(line.name, nameStyle),
-          sepWidth: separatorWidth,
-          trailingWidth: trailing == null
-              ? 0
-              : measure(trailing, trailingStyle),
-          trailingIsStatus: connection != HeaderConnection.normal,
+          sepWidth: measure(' • ', separatorStyle),
+          statusWidth: status == null ? 0 : measure(status, statusStyle),
         );
-        final threadFit = fitThreadLine(
+        final lineTwoSepWidth = measure(' • ', lineTwoSeparatorStyle);
+        final summaryFit = fitSummaryLine(
           available: available,
+          projectWidth: measure(projectLabel, threadStyle),
           iconWidth: 20,
           segmentWidths: [
             for (final segment in segments)
               measure(segmentLabel(segment), segmentStyle(segment)),
           ],
-          sepWidth: measure(' • ', threadStyle),
+          sepWidth: lineTwoSepWidth,
           caretWidth: 20,
         );
         final firstLineHeight = math.max(
           lineHeight(line.name, nameStyle),
-          trailing == null ? 0 : lineHeight(trailing, trailingStyle),
+          status == null ? 0 : lineHeight(status, statusStyle),
         );
-        final summaryLineHeight = counts == null
-            ? 0.0
-            : lineHeight(segmentLabel(segments.first), threadStyle);
+        final summaryLineHeight = lineHeight(projectLabel, threadStyle);
+        final lineTwoRows = math.max(1, summaryFit.rows.length);
         final preferredHeight = math.max(
           52.0,
-          firstLineHeight +
-              (counts == null
-                  ? 0.0
-                  : 2.0 + summaryLineHeight * threadFit.rows.length) +
-              8.0,
+          firstLineHeight + 2.0 + summaryLineHeight * lineTwoRows + 8.0,
         );
         final toolbarHeight = math
             .max(baseToolbarHeight, preferredHeight + 12.0)
@@ -191,7 +180,7 @@ class ChatTitleBlock extends StatelessWidget {
         }
 
         // Caps, not fixed widths: a short name keeps its own width so the
-        // separator and project/status sit right after it.
+        // separator and status word sit right after it.
         final lineOne = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -205,41 +194,51 @@ class ChatTitleBlock extends StatelessWidget {
                 style: nameStyle,
               ),
             ),
-            if (trailing != null && titleFit.showTrailing) ...[
+            if (status != null && titleFit.showTrailing) ...[
               Text(' • ', style: separatorStyle),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: titleFit.trailingMaxWidth,
-                ),
-                child: Text(
-                  trailing,
-                  key: Key(
-                    connection == HeaderConnection.normal
-                        ? 'chat-title-project'
-                        : 'chat-title-status',
-                  ),
-                  maxLines: 1,
-                  overflow: connection == HeaderConnection.normal
-                      ? TextOverflow.ellipsis
-                      : TextOverflow.visible,
-                  softWrap: false,
-                  style: trailingStyle,
-                ),
+              Text(
+                status,
+                key: const Key('chat-title-status'),
+                maxLines: 1,
+                overflow: TextOverflow.visible,
+                softWrap: false,
+                style: statusStyle,
               ),
             ],
           ],
         );
 
+        final projectText = ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: summaryFit.projectMaxWidth),
+          child: Text(
+            projectLabel,
+            key: Key(
+              projectName == null
+                  ? 'chat-title-unassigned'
+                  : 'chat-title-project',
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
+            style: threadStyle,
+          ),
+        );
+
         Widget summaryRow(List<int> row, {required bool first}) {
+          final leadsWithProject = first && summaryFit.showProject;
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (first) ...[
-                Icon(Icons.hub_outlined, size: 16, color: scheme.primary),
-                const SizedBox(width: 4),
+              if (leadsWithProject) ...[
+                projectText,
+                Text(' • ', style: lineTwoSeparatorStyle),
               ],
               for (var position = 0; position < row.length; position += 1) ...[
-                if (position > 0) Text(' • ', style: threadStyle),
+                if (position > 0) Text(' • ', style: lineTwoSeparatorStyle),
+                if (first && position == 0) ...[
+                  Icon(Icons.hub_outlined, size: 16, color: scheme.primary),
+                  const SizedBox(width: 4),
+                ],
                 Text(
                   segmentLabel(segments[row[position]]),
                   maxLines: 1,
@@ -247,7 +246,7 @@ class ChatTitleBlock extends StatelessWidget {
                   style: segmentStyle(segments[row[position]]),
                 ),
               ],
-              if (first && threadFit.showCaret)
+              if (first && summaryFit.showCaret)
                 AnimatedRotation(
                   turns: expanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 200),
@@ -261,6 +260,19 @@ class ChatTitleBlock extends StatelessWidget {
             ],
           );
         }
+
+        final lineTwo = Column(
+          key: const Key('chat-title-line-two'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (summaryFit.rows.isEmpty)
+              projectText
+            else
+              for (var index = 0; index < summaryFit.rows.length; index += 1)
+                summaryRow(summaryFit.rows[index], first: index == 0),
+          ],
+        );
 
         return Semantics(
           container: true,
@@ -284,25 +296,14 @@ class ChatTitleBlock extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     lineOne,
-                    if (counts != null) ...[
-                      const SizedBox(height: 2),
-                      Column(
+                    const SizedBox(height: 2),
+                    if (counts == null)
+                      lineTwo
+                    else
+                      KeyedSubtree(
                         key: const Key('chat-thread-summary'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (
-                            var index = 0;
-                            index < threadFit.rows.length;
-                            index += 1
-                          )
-                            summaryRow(
-                              threadFit.rows[index],
-                              first: index == 0,
-                            ),
-                        ],
+                        child: lineTwo,
                       ),
-                    ],
                   ],
                 ),
               ),

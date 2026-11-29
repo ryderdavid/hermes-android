@@ -52,11 +52,15 @@ String _semanticsLabel(
   String? project = 'Hermes',
 }) {
   final parts = <String>[chatName];
-  parts.add(switch (connection) {
-    HeaderConnection.normal => 'Project $project',
-    HeaderConnection.reconnecting => 'Reconnecting',
-    HeaderConnection.disconnected => 'Disconnected',
-  });
+  switch (connection) {
+    case HeaderConnection.normal:
+      break;
+    case HeaderConnection.reconnecting:
+      parts.add('Reconnecting');
+    case HeaderConnection.disconnected:
+      parts.add('Disconnected');
+  }
+  parts.add(project == null ? 'Unassigned' : 'Project $project');
   if (counts != null) {
     parts.add('${counts.total} ${counts.total == 1 ? 'thread' : 'threads'}');
     if (counts.needYou > 0) parts.add('${counts.needYou} need you');
@@ -91,25 +95,36 @@ void main() {
         final tokens = HermesTokens.of(context);
 
         expect(find.text('Release planning'), findsOneWidget);
+        // v7: the project sits on line two in every connection state.
+        expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
+        expect(find.text('Hermes'), findsOneWidget);
+        final name = tester.getRect(find.byKey(const Key('chat-title-name')));
+        final projectRect = tester.getRect(
+          find.byKey(const Key('chat-title-project')),
+        );
+        expect(projectRect.top, greaterThanOrEqualTo(name.bottom - 0.5));
         if (connection == HeaderConnection.normal) {
-          expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
-          expect(find.text('Hermes'), findsOneWidget);
           expect(find.byKey(const Key('chat-title-status')), findsNothing);
         } else {
           final status = connection == HeaderConnection.reconnecting
               ? 'Reconnecting'
               : 'Disconnected';
-          expect(find.byKey(const Key('chat-title-project')), findsNothing);
           final statusText = tester.widget<Text>(
             find.byKey(const Key('chat-title-status')),
           );
           expect(statusText.data, status);
-          expect(find.text('Hermes'), findsNothing);
           expect(
             statusText.style?.color,
             connection == HeaderConnection.reconnecting
                 ? tokens.warning
                 : tokens.danger,
+          );
+          final statusRect = tester.getRect(
+            find.byKey(const Key('chat-title-status')),
+          );
+          expect(
+            statusRect.center.dy,
+            moreOrLessEquals(name.center.dy, epsilon: 2),
           );
         }
 
@@ -118,6 +133,13 @@ void main() {
         if (counts == null) {
           expect(summary, findsNothing);
           expect(caret, findsNothing);
+          expect(find.byIcon(Icons.hub_outlined), findsNothing);
+          expect(
+            find.textContaining('•'),
+            connection == HeaderConnection.normal
+                ? findsNothing
+                : findsOneWidget,
+          );
         } else {
           expect(summary, findsOneWidget);
           expect(caret, findsOneWidget);
@@ -138,6 +160,13 @@ void main() {
           }
           final icon = tester.widget<Icon>(find.byIcon(Icons.hub_outlined));
           expect(icon.color, scheme.primary);
+          // Project leads line two, then the threads icon and counts.
+          final hubRect = tester.getRect(find.byIcon(Icons.hub_outlined));
+          expect(hubRect.left, greaterThan(projectRect.right));
+          expect(
+            hubRect.center.dy,
+            moreOrLessEquals(projectRect.center.dy, epsilon: 2),
+          );
           await tester.tap(find.byKey(const Key('chat-title-block')));
           expect(taps, 1);
         }
@@ -160,19 +189,48 @@ void main() {
     }
   }
 
-  testWidgets('project ellipsizes then hides before the chat name', (
+  testWidgets('unassigned chat shows Unassigned on line two', (tester) async {
+    await _pump(tester, project: null);
+    expect(find.byKey(const Key('chat-title-project')), findsNothing);
+    final label = tester.widget<Text>(
+      find.byKey(const Key('chat-title-unassigned')),
+    );
+    expect(label.data, 'Unassigned');
+    final name = tester.getRect(find.byKey(const Key('chat-title-name')));
+    expect(
+      tester.getRect(find.byKey(const Key('chat-title-unassigned'))).top,
+      greaterThanOrEqualTo(name.bottom - 0.5),
+    );
+    expect(find.textContaining('•'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a long chat name gets the whole first line', (tester) async {
+    const name = 'A very long release planning chat title that runs on';
+    await _pump(tester, width: 600, chatName: name, project: 'Hermes');
+    final nameText = tester.getRect(find.byKey(const Key('chat-title-name')));
+    final block = tester.getRect(find.byKey(const Key('chat-title-block')));
+    // Nothing shares line one, so the name fills the block's text width.
+    expect(nameText.width, greaterThan(block.width - 24));
+    expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without threads a long project ellipsizes but stays', (
     tester,
   ) async {
-    const name = 'Release';
     const project = 'A very long project name that must give way first';
-    await _pump(tester, width: 280, chatName: name, project: project);
-    expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
-    expect(find.text(name), findsOneWidget);
-
-    await _pump(tester, width: 100, chatName: name, project: project);
-    expect(find.byKey(const Key('chat-title-project')), findsNothing);
-    expect(find.text(name), findsOneWidget);
-    expect(find.textContaining('•'), findsNothing);
+    await _pump(tester, width: 120, chatName: 'Release', project: project);
+    final text = tester.widget<Text>(
+      find.byKey(const Key('chat-title-project')),
+    );
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(
+      tester.getRect(find.byKey(const Key('chat-title-project'))).right,
+      lessThanOrEqualTo(
+        tester.getRect(find.byKey(const Key('chat-title-block'))).right,
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -192,16 +250,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final connection in HeaderConnection.values) {
-    testWidgets('${connection.name}: trailing sits right after a short name', (
+  for (final connection in [
+    HeaderConnection.reconnecting,
+    HeaderConnection.disconnected,
+  ]) {
+    testWidgets('${connection.name}: status sits right after a short name', (
       tester,
     ) async {
       await _pump(tester, connection: connection, width: 600);
-      final trailingKey = Key(
-        connection == HeaderConnection.normal
-            ? 'chat-title-project'
-            : 'chat-title-status',
-      );
+      const trailingKey = Key('chat-title-status');
       final name = tester.getRect(find.byKey(const Key('chat-title-name')));
       final trailing = tester.getRect(find.byKey(trailingKey));
       final separator = tester.getRect(find.text(' • '));
@@ -215,18 +272,25 @@ void main() {
     });
   }
 
-  testWidgets('line two drops caret then wraps without edge separators', (
+  testWidgets('line two drops caret, then project, then wraps cleanly', (
     tester,
   ) async {
     const counts = ThreadCounts(total: 4, needYou: 1, failed: 2);
     await _pump(tester, counts: counts, width: 600);
+    expect(find.byKey(const Key('chat-thread-summary-caret')), findsOneWidget);
+    expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
     final originalHeight = tester
         .getRect(find.byKey(const Key('chat-thread-summary')))
         .height;
     var sawCaretDrop = false;
+    var sawProjectDrop = false;
     var sawWrap = false;
 
     for (final width in [
+      400.0,
+      360.0,
+      320.0,
+      280.0,
       240.0,
       210.0,
       190.0,
@@ -242,10 +306,16 @@ void main() {
       final height = tester
           .getRect(find.byKey(const Key('chat-thread-summary')))
           .height;
+      final project = find.byKey(const Key('chat-title-project'));
       if (caret.evaluate().isEmpty) sawCaretDrop = true;
+      if (project.evaluate().isEmpty) {
+        expect(sawCaretDrop, isTrue);
+        sawProjectDrop = true;
+      }
       if (height > originalHeight) {
         sawWrap = true;
         expect(sawCaretDrop, isTrue);
+        expect(sawProjectDrop, isTrue);
         final rows = tester.widgetList<Row>(
           find.descendant(
             of: find.byKey(const Key('chat-thread-summary')),
@@ -261,6 +331,7 @@ void main() {
       }
     }
     expect(sawCaretDrop, isTrue);
+    expect(sawProjectDrop, isTrue);
     expect(sawWrap, isTrue);
     expect(find.text('4 threads'), findsOneWidget);
     expect(find.text('1 need you'), findsOneWidget);

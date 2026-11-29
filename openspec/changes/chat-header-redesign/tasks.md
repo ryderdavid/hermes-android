@@ -201,6 +201,13 @@ Tests that render a busy or reconnecting mark use `settle()` from
 - [x] 8.1 Re-run `openspec validate chat-header-redesign` and `openspec validate --specs`. Confirm the delta still matches shipped behaviour, and update any scenario the implementation had to adjust. Verify that both commands pass.
 - [x] 8.2 Record the archive order from design D11 (inline-html-artifact-preview → fullscreen-artifact-canvas → coordinator-threads → this change) in the change's final review note. Edit the `chat-model-sheet` Purpose line in `openspec/specs/chat-model-sheet/spec.md` so it no longer says the sheet opens "from … the chat app bar". Verify with `openspec validate --specs` passing and `grep -n "app bar" openspec/specs/chat-model-sheet/spec.md` returning nothing.
 
+## 9. v7 revision: project on line two (hmy-0kg)
+
+- [x] 9.1 Copy the approved mock to `assets/chat-header-mock-v7.html`; record the layout change in design.md ("v7 revision") and the spec delta.
+- [x] 9.2 `chat_header.dart`: line one is the name plus status (`composeTitleLine` without a project, `fitTitleLine(statusWidth:)`), `headerProjectName`, `fitSummaryLine` (caret, then project, then wrap), and semantics that always name the project or `Unassigned`. Verify with `test/chat_header_test.dart`.
+- [x] 9.3 `ChatTitleBlock`: project or `Unassigned` leads line two, then the threads summary; no threads leaves the project alone. Verify with `test/chat_title_block_test.dart` (rect checks: project below the name, hub icon right of the project on the same line; fit order).
+- [x] 9.4 Regenerate the affected goldens, run `flutter analyze` and the full suite, and validate the specs.
+
 ## Workflow follow-up
 
 - After the in-flight changes archive (design D11): `/openspec-archive-change chat-header-redesign` and `/openspec-sync-specs`.
