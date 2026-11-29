@@ -15,7 +15,11 @@ The composer SHALL render as a card detached from the screen: 12 dp from both si
 - **THEN** the card rides 12 dp above it, and the region keyed `chat-input-bar` ends at the keyboard top
 
 ### Requirement: Transcript scrolls under the card
-The transcript SHALL extend underneath the composer, fading into the surface color above the card, and SHALL pad its end by the measured composer region (card plus margins) so the last message clears the card at the end of the list. When the composer changes height while the transcript is at its end, the transcript SHALL stay at its end.
+The transcript SHALL extend underneath the composer and SHALL pad its end by the measured composer region (card plus margins) so the last message clears the card at the end of the list. When the composer changes height while the transcript is at its end, the transcript SHALL stay at its end.
+
+#### Scenario: Scrolling past the floating composer
+- **WHEN** transcript content scrolls beneath the floating composer, with the keyboard open or closed
+- **THEN** no full-width surface fade covers the transcript above the card; the card's tonal surface, border and shadow provide separation
 
 #### Scenario: Reading the last message
 - **WHEN** the transcript is scrolled to its end
