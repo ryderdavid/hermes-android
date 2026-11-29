@@ -219,6 +219,8 @@ class MarkStyle {
   };
 }
 
+enum MarkMotion { none, morph, pulse }
+
 /// An expressive shape filled with a container role, holding an [icon] or
 /// the first letter of [label].
 class ShapeMark extends StatelessWidget {
@@ -229,6 +231,8 @@ class ShapeMark extends StatelessWidget {
     this.size = 44,
     this.iconScale = 0.45,
     this.busy = false,
+    this.colors,
+    this.motion,
     super.key,
   });
 
@@ -245,9 +249,17 @@ class ShapeMark extends StatelessWidget {
   /// on top stays still.
   final bool busy;
 
+  /// Optional fill/glyph override, used by the chat app bar's connection state.
+  final (Color fill, Color ink)? colors;
+
+  /// Explicit motion takes precedence over [busy], including [MarkMotion.none].
+  final MarkMotion? motion;
+
   @override
   Widget build(BuildContext context) {
-    final (fill, ink) = style.colors(Theme.of(context).colorScheme);
+    final (fill, ink) = colors ?? style.colors(Theme.of(context).colorScheme);
+    final resolvedMotion =
+        motion ?? (busy ? MarkMotion.morph : MarkMotion.none);
     final text = (label ?? '').trim();
     final glyph = icon != null
         ? Icon(icon, size: size * iconScale, color: ink)
@@ -261,22 +273,81 @@ class ShapeMark extends StatelessWidget {
             ),
           );
     return ExcludeSemantics(
-      child: busy
-          ? _MorphingShapeMark(
-              fill: fill,
-              size: size,
-              child: Center(child: glyph),
-            )
-          : SizedBox.square(
-              dimension: size,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: fill,
-                  shape: ExpressiveShapeBorder(style.shape),
-                ),
-                child: Center(child: glyph),
-              ),
+      child: switch (resolvedMotion) {
+        MarkMotion.morph => _MorphingShapeMark(
+          fill: fill,
+          size: size,
+          child: Center(child: glyph),
+        ),
+        MarkMotion.pulse => _PulsingShapeMark(
+          fill: fill,
+          size: size,
+          shape: style.shape,
+          child: Center(child: glyph),
+        ),
+        MarkMotion.none => SizedBox.square(
+          dimension: size,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: fill,
+              shape: ExpressiveShapeBorder(style.shape),
             ),
+            child: Center(child: glyph),
+          ),
+        ),
+      },
+    );
+  }
+}
+
+class _PulsingShapeMark extends StatefulWidget {
+  const _PulsingShapeMark({
+    required this.fill,
+    required this.size,
+    required this.shape,
+    required this.child,
+  });
+
+  final Color fill;
+  final double size;
+  final ExpressiveShape shape;
+  final Widget child;
+
+  @override
+  State<_PulsingShapeMark> createState() => _PulsingShapeMarkState();
+}
+
+class _PulsingShapeMarkState extends State<_PulsingShapeMark>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat(reverse: true);
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 1,
+    end: 0.55,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _opacity,
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: widget.fill,
+            shape: ExpressiveShapeBorder(widget.shape),
+          ),
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

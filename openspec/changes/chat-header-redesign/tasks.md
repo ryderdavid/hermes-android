@@ -51,11 +51,11 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 2. Mark connection treatment
 
-- [ ] 2.1 Add `colors` and `motion` (`none | morph | pulse`) to `ShapeMark`, plus a `_PulsingShapeMark` (an opacity loop from 1.0 to 0.55 over 1.6s), and pass both through `ChatMark` (design D3). `busy` maps to `morph`, and the idle path stays pixel-identical. Verify with `test/shape_mark_test.dart`:
+- [x] 2.1 Add `colors` and `motion` (`none | morph | pulse`) to `ShapeMark`, plus a `_PulsingShapeMark` (an opacity loop from 1.0 to 0.55 over 1.6s), and pass both through `ChatMark` (design D3). `busy` maps to `morph`, and the idle path stays pixel-identical. Verify with `test/shape_mark_test.dart`:
   - an override fill is painted;
   - `pulse` builds a `FadeTransition`/opacity animation and no morph painter;
   - idle with no override matches the existing goldens (`flutter test test/goldens/expressive_golden_test.dart`, unchanged).
-- [ ] 2.2 In `_buildAppBarTitle`, choose the mark treatment from `headerConnectionOf(_chatConnectionStatus)`:
+- [x] 2.2 In `_buildAppBarTitle`, choose the mark treatment from `headerConnectionOf(_chatConnectionStatus)`:
   - disconnected: `connectionMarkColors` → `tokens.danger`/`colorScheme.onError`, static, even while streaming;
   - reconnecting: `tokens.warning`/`colorScheme.surface`, morph, or pulse when `MediaQuery.disableAnimationsOf`;
   - normal: today's busy behaviour.

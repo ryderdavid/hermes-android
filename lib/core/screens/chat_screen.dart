@@ -39,6 +39,7 @@ import '../services/notification_prefs.dart';
 import '../services/thread_wire.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
+import '../utils/chat_header.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
 import '../models/attachment_draft.dart';
@@ -319,6 +320,9 @@ class ChatScreen extends StatefulWidget {
   final TestDesktopConnectionHook? testDesktopConnectionHook;
 
   @visibleForTesting
+  final ChatConnectionStatus? testChatConnectionStatus;
+
+  @visibleForTesting
   final TestDesktopAsyncEventHook? testDesktopAsyncEventHook;
 
   /// Supplies an authoritative Projects tree without a real gateway.
@@ -374,6 +378,7 @@ class ChatScreen extends StatefulWidget {
     this.testVoiceComposerAdapter,
     this.testTurnNotifications,
     this.testDesktopConnectionHook,
+    this.testChatConnectionStatus,
     this.testDesktopAsyncEventHook,
     this.testProjectOverviewLoader,
     this.testDesktopSessionEnsured,
@@ -5484,6 +5489,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       widget.testRemotePromptSubmit == null;
 
   ChatConnectionStatus get _chatConnectionStatus {
+    if (widget.testChatConnectionStatus case final status?) return status;
     if (_desktopGateway == null) {
       if (_loading) return ChatConnectionStatus.connecting;
       return _error == null
@@ -5539,6 +5545,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // live turn-status text rides a dedicated semantics container on the mark
     // so screen readers still announce it as its own node.
     final busy = _streaming || _sending;
+    final connection = headerConnectionOf(_chatConnectionStatus);
+    final markColors = connectionMarkColors(
+      connection,
+      theme.colorScheme,
+      HermesTokens.of(context),
+    );
+    final markMotion = switch (connection) {
+      HeaderConnection.disconnected => MarkMotion.none,
+      HeaderConnection.reconnecting =>
+        MediaQuery.disableAnimationsOf(context)
+            ? MarkMotion.pulse
+            : MarkMotion.morph,
+      HeaderConnection.normal => null,
+    };
     Widget mark = _withChatIcons(
       context,
       ChatMark(
@@ -5553,6 +5573,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             : null,
         size: 40,
         busy: busy,
+        colors: markColors,
+        motion: markMotion,
       ),
     );
     if (busy) {

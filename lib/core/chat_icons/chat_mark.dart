@@ -64,6 +64,8 @@ class ChatMark extends StatelessWidget {
     this.badge,
     this.size = 44,
     this.busy = false,
+    this.colors,
+    this.motion,
     super.key,
   });
 
@@ -84,6 +86,9 @@ class ChatMark extends StatelessWidget {
   /// through the M3E shape sequence and the inner icon stays still.
   final bool busy;
 
+  final (Color fill, Color ink)? colors;
+  final MarkMotion? motion;
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ChatIconSettings>(
@@ -96,6 +101,8 @@ class ChatMark extends StatelessWidget {
             icon: letterIcon,
             size: size,
             busy: busy,
+            colors: colors,
+            motion: motion,
           );
         }
         final scope = ChatIconScope.maybeOf(context);
@@ -118,6 +125,8 @@ class ChatMark extends StatelessWidget {
               iconScale: 0.5,
               size: size,
               busy: busy,
+              colors: colors,
+              motion: motion,
             ),
           );
         }
