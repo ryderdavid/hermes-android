@@ -109,15 +109,15 @@ Tests that render a busy or reconnecting mark use `settle()` from
 
 ## 4. Thread picker
 
-- [ ] 4.1 Build `lib/core/widgets/thread_picker.dart` (design D4) with `showThreadPicker`:
+- [x] 4.1 Build `lib/core/widgets/thread_picker.dart` (design D4) with `showThreadPicker`:
   - a `PopupRoute` with a scrim, a 28dp `surfaceContainerHigh` surface inset 8dp and anchored at the app bar bottom;
   - an emphasized enter motion, which is an instant fade under reduced motion;
   - live rows (`ThreadStateIcon`, `threadGoalLabel`, `threadMetaLine`, chevron, key `thread-picker-row-<id>`);
   - the footer `thread-picker-footer` ("<used> of <limit> slots · <connection>", slot part omitted when unknown);
   - the `thread-picker-manage` button;
   - `refreshStatus()` called on open.
-- [ ] 4.2 In `ChatThreadsBinding`, delete `buildStrip` and `buildAppBarLabel`. Add `headerCounts` (null unless `showsThreads && hasThreads`) and `openPicker(context, top:, connectionLabel:)`, wired to `openThread` and `showThreadsSheet`. Delete `lib/core/widgets/threads_strip.dart` and `test/threads_strip_test.dart`. Verify `flutter analyze` is clean and `grep -rn "ThreadsStrip\|buildStrip\|buildAppBarLabel" lib test` returns nothing (goldens are handled in 7.1).
-- [ ] 4.3 Add picker widget tests in `test/thread_picker_test.dart` (use `settle()`, since running rows spin). Verify with `flutter test test/thread_picker_test.dart`. The tests check:
+- [x] 4.2 In `ChatThreadsBinding`, delete `buildStrip` and `buildAppBarLabel`. Add `headerCounts` (null unless `showsThreads && hasThreads`) and `openPicker(context, top:, connectionLabel:)`, wired to `openThread` and `showThreadsSheet`. Delete `lib/core/widgets/threads_strip.dart` and `test/threads_strip_test.dart`. Verify `flutter analyze` is clean and `grep -rn "ThreadsStrip\|buildStrip\|buildAppBarLabel" lib test` returns nothing (goldens are handled in 7.1).
+- [x] 4.3 Add picker widget tests in `test/thread_picker_test.dart` (use `settle()`, since running rows spin). Verify with `flutter test test/thread_picker_test.dart`. The tests check:
   - tapping `chat-title-block` with 4 threads opens `thread-picker`, with the needs-you row first and rows showing "Needs you", "Running", "Failed", "Done" with tool counts;
   - the footer reads "2 of 3 slots · Home";
   - the footer omits slots when they are unknown;
@@ -125,7 +125,7 @@ Tests that render a busy or reconnecting mark use `settle()` from
   - Manage closes the picker and opens the threads sheet, with Pause new threads and Stop all visible;
   - the scrim tap and back each dismiss it;
   - a chat with no threads opens nothing.
-- [ ] 4.4 Migrate `test/chat_threads_test.dart` (≈19 strip refs), `test/chat_thread_notifications_test.dart` and `test/chat_coordinator_mode_test.dart` (assert there is no `chat-coordinator-label` and the menu is still checked) to the title block and picker keys. Verify with `flutter test test/chat_threads_test.dart test/chat_thread_notifications_test.dart test/chat_coordinator_mode_test.dart`.
+- [x] 4.4 Migrate `test/chat_threads_test.dart` (≈19 strip refs), `test/chat_thread_notifications_test.dart` and `test/chat_coordinator_mode_test.dart` (assert there is no `chat-coordinator-label` and the menu is still checked) to the title block and picker keys. Verify with `flutter test test/chat_threads_test.dart test/chat_thread_notifications_test.dart test/chat_coordinator_mode_test.dart`.
 
 ## 5. Composer pill as the only model entry point
 

@@ -8,6 +8,9 @@ import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
 
 const _menuItem = Key('chat-menu-coordinator');
+
+/// Retired with the chat header redesign: the app bar never labels the
+/// mode; the checked menu item is the only indicator.
 const _label = Key('chat-coordinator-label');
 
 /// The connection identity `ChatScreen` derives for the harness connection.
@@ -43,7 +46,7 @@ void main() {
     expect(gateway.callCount('mode'), 0);
   });
 
-  testWidgets('turning it on checks the item, shows the label, tells the '
+  testWidgets('turning it on checks the item, shows no label, tells the '
       'gateway and is stored', (tester) async {
     final gateway = FakeThreadsGateway(support: ThreadSupport.full);
     await pumpThreadChat(tester, gateway: gateway);
@@ -55,14 +58,7 @@ void main() {
     expect(gateway.calls.where((call) => call.startsWith('mode')), [
       'mode true',
     ]);
-    expect(find.byKey(_label), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(_label),
-        matching: find.text('Coordinator'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(_label), findsNothing);
     expect(
       (await _store()).read(connectionIdentity: _identity, sessionId: 'chat-1'),
       isTrue,
@@ -96,7 +92,7 @@ void main() {
 
     await pumpThreadChat(tester, gateway: gateway);
 
-    expect(find.byKey(_label), findsOneWidget);
+    expect(find.byKey(_label), findsNothing);
     expect(gateway.calls.where((call) => call.startsWith('mode')), [
       'mode true',
     ]);
@@ -155,8 +151,12 @@ void main() {
       isLocalDraft: true,
     );
 
-    expect(find.byKey(_label), findsOneWidget);
+    expect(find.byKey(_label), findsNothing);
     expect(gateway.calls, contains('mode true'));
+    await _openMenu(tester);
+    expect(_item(tester).checked, isTrue);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
     // The chat now has its own value.
     expect(
       (await _store()).read(

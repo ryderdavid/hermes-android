@@ -12,9 +12,10 @@ import '../services/thread_view_controller.dart';
 import '../services/thread_wire.dart';
 import '../services/turn_notification_service.dart';
 import '../utils/chat_display_items.dart';
+import '../utils/chat_header.dart';
 import 'thread_cards.dart';
+import 'thread_picker.dart';
 import 'threads_sheet.dart';
-import 'threads_strip.dart';
 
 /// Everything a chat needs for threads and coordinator mode, kept out of
 /// `ChatScreen` so that file only gains hook points.
@@ -86,6 +87,11 @@ class ChatThreadsBinding extends ChangeNotifier {
   /// The gateway can list, open, steer and stop threads. Without it the chat
   /// keeps the read-only task list.
   bool get showsThreads => support.roster;
+
+  ThreadCounts? get headerCounts {
+    if (!showsThreads || !threads.hasThreads) return null;
+    return threadCountsOf(threads.threads.map((thread) => thread.state));
+  }
 
   /// The user's choice for this chat.
   bool get coordinatorOn => _coordinatorOn;
@@ -254,28 +260,6 @@ class ChatThreadsBinding extends ChangeNotifier {
 
   // ── Widgets ────────────────────────────────────────────────────────────
 
-  /// The roster strip. Takes no space without thread support or threads.
-  Widget buildStrip(BuildContext context) {
-    return ListenableBuilder(
-      listenable: threads,
-      builder: (context, _) {
-        if (!showsThreads || !threads.hasThreads) {
-          return const SizedBox.shrink();
-        }
-        return ThreadsStrip(
-          threads: threads.threads,
-          paused: threads.paused,
-          onOpenThread: (thread) => openThread(context, thread.id),
-          onShowAll: () => showThreadsSheet(
-            context,
-            controller: threads,
-            onOpenThread: (thread) => openThread(context, thread.id),
-          ),
-        );
-      },
-    );
-  }
-
   Future<void> openThread(BuildContext context, String threadId) {
     return ThreadScreen.open(
       context,
@@ -284,6 +268,25 @@ class ChatThreadsBinding extends ChangeNotifier {
       chatTitle: chatTitle(),
       loadHistory: loadHistory,
       mediaFilesClient: mediaFilesClient,
+    );
+  }
+
+  Future<void> openPicker(
+    BuildContext context, {
+    required double top,
+    required String connectionLabel,
+  }) {
+    return showThreadPicker(
+      context,
+      controller: threads,
+      top: top,
+      connectionLabel: connectionLabel,
+      onOpenThread: (thread) => openThread(context, thread.id),
+      onManage: () => showThreadsSheet(
+        context,
+        controller: threads,
+        onOpenThread: (thread) => openThread(context, thread.id),
+      ),
     );
   }
 
@@ -327,30 +330,6 @@ class ChatThreadsBinding extends ChangeNotifier {
         SnackBar(content: Text(l10n.coordinator_mode_failed('$error'))),
       );
     }
-  }
-
-  /// The Coordinator label under the chat title, or nothing while the mode
-  /// is off or the gateway does not offer it.
-  Widget buildAppBarLabel(BuildContext context) {
-    if (!coordinatorActive) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    return Padding(
-      key: const Key('chat-coordinator-label'),
-      padding: const EdgeInsets.only(right: 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.hub_outlined, size: 14, color: theme.colorScheme.primary),
-          const SizedBox(width: 4),
-          Text(
-            context.l10n.coordinator_label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   /// The widget for a thread item of the chat list, or `null` when [item]

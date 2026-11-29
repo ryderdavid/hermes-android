@@ -123,6 +123,7 @@ Future<ThreadChat> pumpThreadChat(
   ThemeData? theme,
   String? projectName,
   ChatConnectionStatus? connectionStatus,
+  String connectionLabel = 'Fixture',
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -136,7 +137,7 @@ Future<ThreadChat> pumpThreadChat(
       home: ChatScreen(
         connection: SavedConnection(
           id: 'conn-1',
-          label: 'Fixture',
+          label: connectionLabel,
           host: 'fixture.example',
           port: 8642,
           apiKey: 'synthetic-test-key',
@@ -180,4 +181,28 @@ Future<void> threadFrames(WidgetTester tester, [int frames = 12]) async {
   for (var frame = 0; frame < frames; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+/// The thread ids the picker lists, in its order.
+Finder threadPickerRows() => find.byWidgetPredicate(
+  (widget) =>
+      widget is ListTile &&
+      widget.key is ValueKey<String> &&
+      (widget.key! as ValueKey<String>).value.startsWith('thread-picker-row-'),
+);
+
+/// Opens the thread picker from the title block, reads each row as
+/// `(id, meta line)` in the picker's order, then closes it with back.
+Future<List<(String, String)>> readThreadPicker(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('chat-title-block')));
+  await threadFrames(tester);
+  final rows = tester.widgetList<ListTile>(threadPickerRows()).map((tile) {
+    final id = (tile.key! as ValueKey<String>).value.substring(
+      'thread-picker-row-'.length,
+    );
+    return (id, (tile.subtitle! as Text).data!);
+  }).toList();
+  await tester.binding.handlePopRoute();
+  await threadFrames(tester);
+  return rows;
 }

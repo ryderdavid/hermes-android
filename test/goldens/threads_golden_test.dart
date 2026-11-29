@@ -7,12 +7,13 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/thread_screen.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
+import 'package:hermes_android/core/widgets/thread_picker.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
-import 'package:hermes_android/core/widgets/threads_strip.dart';
 
 import '../support/composer_harness.dart';
 import '../support/fake_threads_gateway.dart';
@@ -74,7 +75,10 @@ AgentThreadsController _controller({FakeThreadsGateway? gateway}) {
   return controller;
 }
 
-Future<AgentThreadsController> _seeded({FakeThreadsGateway? gateway}) async {
+Future<AgentThreadsController> _seeded({
+  FakeThreadsGateway? gateway,
+  bool ciFailed = false,
+}) async {
   final controller = _controller(gateway: gateway);
   await controller.seed();
   controller.applyEvent(ThreadEventType.complete, {
@@ -84,11 +88,39 @@ Future<AgentThreadsController> _seeded({FakeThreadsGateway? gateway}) async {
     'tool_count': 12,
     'duration_seconds': 240.0,
   });
+  if (ciFailed) {
+    controller.applyEvent(ThreadEventType.complete, {
+      'subagent_id': 'ci',
+      'goal': _ci,
+      'status': 'error',
+      'tool_count': 3,
+      'duration_seconds': 61.0,
+    });
+  }
   return controller;
 }
 
-PreferredSizeWidget _chatBar(BuildContext context) {
+/// The chat app bar as `ChatScreen` builds it: the connection-treated mark
+/// and the two-line title block, whose tap drops the thread picker.
+PreferredSizeWidget _chatBar(
+  BuildContext context, {
+  required AgentThreadsController controller,
+  required HeaderConnection connection,
+}) {
   const title = 'Release 3.2 planning';
+  final theme = Theme.of(context);
+  final counts = controller.hasThreads
+      ? threadCountsOf(controller.threads.map((thread) => thread.state))
+      : null;
+  void openPicker() => showThreadPicker(
+    context,
+    controller: controller,
+    top: MediaQuery.paddingOf(context).top + ChatTitleBlock.baseToolbarHeight,
+    connectionLabel: 'Home',
+    onOpenThread: (_) {},
+    onManage: () =>
+        showThreadsSheet(context, controller: controller, onOpenThread: (_) {}),
+  );
   return AppBar(
     centerTitle: false,
     titleSpacing: 0,
@@ -101,14 +133,23 @@ PreferredSizeWidget _chatBar(BuildContext context) {
           letterStyle: MarkStyle.forKey('hermes-android'),
           letterLabel: 'hermes-android',
           size: 40,
+          colors: connectionMarkColors(
+            connection,
+            theme.colorScheme,
+            HermesTokens.of(context),
+          ),
+          motion: connection == HeaderConnection.reconnecting
+              ? MarkMotion.morph
+              : null,
         ),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: ChatTitleBlock(
             chatName: title,
             project: 'hermes-android',
-            connection: HeaderConnection.normal,
-            counts: ThreadCounts(total: 3, needYou: 1, failed: 0),
+            connection: connection,
+            counts: counts,
+            onTap: counts == null ? null : openPicker,
           ),
         ),
       ],
@@ -121,27 +162,22 @@ Widget _user(String text) => MessageBubble(content: text, isUser: true);
 Widget _bot(String text) => MessageBubble(content: text, isUser: false);
 
 class _Chat extends StatelessWidget {
-  const _Chat({required this.controller, required this.body});
+  const _Chat({
+    required this.controller,
+    required this.body,
+    this.connection = HeaderConnection.normal,
+  });
 
   final AgentThreadsController controller;
   final List<Widget> Function(BuildContext context) body;
+  final HeaderConnection connection;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _chatBar(context),
+      appBar: _chatBar(context, controller: controller, connection: connection),
       body: Column(
         children: [
-          ThreadsStrip(
-            threads: controller.threads,
-            paused: controller.paused,
-            onOpenThread: (_) {},
-            onShowAll: () => showThreadsSheet(
-              context,
-              controller: controller,
-              onOpenThread: (_) {},
-            ),
-          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -185,8 +221,54 @@ Future<void> _frames(WidgetTester tester) async {
 
 void main() {
   for (final variant in goldenMatrix) {
-    testWidgets('threads strip ${variant.name}', (tester) async {
-      final controller = await _seeded();
+    for (final (state, connection, ciFailed) in [
+      ('connected', HeaderConnection.normal, true),
+      ('reconnecting', HeaderConnection.reconnecting, false),
+      ('disconnected', HeaderConnection.disconnected, false),
+    ]) {
+      testWidgets('chat title block $state ${variant.name}', (tester) async {
+        final controller = await _seeded(ciFailed: ciFailed);
+        await pumpGolden(
+          tester,
+          _Chat(
+            controller: controller,
+            connection: connection,
+            body: (_) => _coordinatorTurn(controller),
+          ),
+          variant: variant,
+          settle: false,
+        );
+        await _frames(tester);
+        await matchGolden(
+          tester,
+          'threads/chat_title_block_${state}_${variant.name}.png',
+        );
+        await _dispose(tester);
+      });
+    }
+
+    testWidgets('chat title block no threads ${variant.name}', (tester) async {
+      final controller = _controller();
+      await pumpGolden(
+        tester,
+        _Chat(
+          controller: controller,
+          body: (_) => [
+            _user('Friday, and skip the Office preview work.'),
+            _bot("Friday it is. I'll leave the Office previews out."),
+          ],
+        ),
+        variant: variant,
+        settle: false,
+      );
+      await matchGolden(
+        tester,
+        'threads/chat_title_block_no_threads_${variant.name}.png',
+      );
+    });
+
+    testWidgets('thread picker ${variant.name}', (tester) async {
+      final controller = await _seeded(ciFailed: true);
       await pumpGolden(
         tester,
         _Chat(
@@ -196,7 +278,10 @@ void main() {
         variant: variant,
         settle: false,
       );
-      await matchGolden(tester, 'threads/threads_strip_${variant.name}.png');
+      await tester.tap(find.byKey(const Key('chat-title-block')));
+      await _frames(tester);
+      await matchGolden(tester, 'threads/thread_picker_${variant.name}.png');
+      await _dispose(tester);
     });
 
     testWidgets('threads sheet ${variant.name}', (tester) async {
@@ -210,7 +295,9 @@ void main() {
         variant: variant,
         settle: false,
       );
-      await tester.tap(find.byKey(const Key('threads-strip-all')));
+      await tester.tap(find.byKey(const Key('chat-title-block')));
+      await _frames(tester);
+      await tester.tap(find.byKey(const Key('thread-picker-manage')));
       await _frames(tester);
       await tester.tap(find.byKey(const Key('threads-earlier')));
       await _frames(tester);

@@ -5531,6 +5531,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  bool _threadPickerOpen = false;
+
+  /// Drops the thread picker right below the app bar (design D4).
+  Future<void> _openThreadPicker() async {
+    if (_threadPickerOpen) return;
+    final box = _appBarKey.currentContext?.findRenderObject() as RenderBox?;
+    final top = box == null || !box.hasSize
+        ? MediaQuery.paddingOf(context).top + _chatTitleToolbarHeight
+        : box.localToGlobal(Offset(0, box.size.height)).dy;
+    setState(() => _threadPickerOpen = true);
+    try {
+      await _threads.openPicker(
+        context,
+        top: top,
+        connectionLabel: widget.connection.label,
+      );
+    } finally {
+      if (mounted) setState(() => _threadPickerOpen = false);
+    }
+  }
+
   Widget _buildAppBarTitle(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
@@ -5587,12 +5608,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           child: ListenableBuilder(
             listenable: _threads.threads,
             builder: (context, _) {
-              final counts =
-                  !_threads.showsThreads || !_threads.threads.hasThreads
-                  ? null
-                  : threadCountsOf(
-                      _threads.threads.threads.map((thread) => thread.state),
-                    );
+              final counts = _threads.headerCounts;
               return ChatTitleBlock(
                 chatName: _sessionTitle.trim().isEmpty
                     ? l10n.untitled_chat
@@ -5600,6 +5616,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 project: project,
                 connection: connection,
                 counts: counts,
+                expanded: _threadPickerOpen,
+                onTap: counts == null ? null : _openThreadPicker,
                 onToolbarHeightChanged: (height) {
                   if (!mounted ||
                       (height - _chatTitleToolbarHeight).abs() < 0.5) {
