@@ -262,12 +262,7 @@ class ActivityDetailSheet extends StatelessWidget {
       children = [
         Row(
           children: [
-            Icon(
-              notice.kind == GatewayNoticeKind.review
-                  ? Icons.fact_check_outlined
-                  : Icons.task_alt_outlined,
-              size: 18,
-            ),
+            Icon(gatewayNoticeIcon(notice.kind), size: 18),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -281,7 +276,7 @@ class ActivityDetailSheet extends StatelessWidget {
         ),
         const SizedBox(height: HermesSpacing.md),
         SelectionArea(
-          child: Text(notice.text, style: theme.textTheme.bodyLarge),
+          child: Text(notice.displayText, style: theme.textTheme.bodyLarge),
         ),
       ];
     } else if (_call != null) {

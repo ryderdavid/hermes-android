@@ -111,7 +111,26 @@ class GatewayNotice {
     anchorMessageId: anchor,
   );
 
+  /// Keyed on the raw gateway [text], so hiding a prefix for display never
+  /// merges or splits notices.
   String get identity => '${kind.name}|${taskId ?? ''}|$text';
+
+  /// The leading marker the gateway writes on every review summary: the
+  /// agent's `display.review.summary_callback` string is
+  /// `"💾 <localized label>: {summary}"` in every locale. The chat draws its
+  /// own review icon in the row's leading slot, so the emoji is dropped there.
+  /// An optional U+FE0F variation selector is tolerated.
+  static final _reviewMarker = RegExp('^\u{1F4BE}\u{FE0F}?\\s+');
+
+  /// [text] as the chat shows it. Only a review notice loses the generated
+  /// `💾 ` marker, and only at the very start; any other emoji, a 💾 later in
+  /// the text, and every other notice kind are kept verbatim. Falls back to
+  /// [text] when nothing would remain.
+  String get displayText {
+    if (kind != GatewayNoticeKind.review) return text;
+    final stripped = text.replaceFirst(_reviewMarker, '');
+    return stripped.isEmpty ? text : stripped;
+  }
 
   String get title => switch (kind) {
     GatewayNoticeKind.background =>

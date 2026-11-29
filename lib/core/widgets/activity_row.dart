@@ -50,6 +50,15 @@ IconData activityIconFor(String toolName) => switch (activityKindOf(toolName)) {
 
 const IconData activityReasoningIcon = Icons.psychology_outlined;
 
+/// The leading icon of a gateway notice, shared by its chat row and its
+/// detail sheet. A review uses Material's rounded `fact_check` glyph in
+/// place of the 💾 the gateway writes into the text (see
+/// [GatewayNotice.displayText]).
+IconData gatewayNoticeIcon(GatewayNoticeKind kind) => switch (kind) {
+  GatewayNoticeKind.review => Icons.fact_check_rounded,
+  GatewayNoticeKind.background => Icons.task_alt_outlined,
+};
+
 /// Tools whose summary is already a sentence about what the call does
 /// ("running the test suite"). Every other summary is the thing the call acts
 /// on (a path, a query), which only reads as a sentence after the tool name.
@@ -150,15 +159,14 @@ class ActivityRow extends StatelessWidget {
        state = ActivityRowState.completed;
 
   /// A gateway notice (Hermes review / background completion) as one line:
-  /// title plus the notice text, ellipsized. Tapping opens the detail sheet.
+  /// title plus the notice's display text, ellipsized. Tapping opens the
+  /// detail sheet.
   ActivityRow.notice({required GatewayNotice notice, this.onTap, super.key})
     : activity = null,
       _groupCount = null,
       _reasoning = false,
-      icon = notice.kind == GatewayNoticeKind.review
-          ? Icons.fact_check_outlined
-          : Icons.task_alt_outlined,
-      label = '${notice.title} — ${notice.text.replaceAll('\n', ' ')}',
+      icon = gatewayNoticeIcon(notice.kind),
+      label = '${notice.title} — ${notice.displayText.replaceAll('\n', ' ')}',
       kindLabel = null,
       state = ActivityRowState.completed;
 
