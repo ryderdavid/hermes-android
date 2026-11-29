@@ -23,6 +23,7 @@
 
 - Feature work on a dedicated branch. `git checkout -b feat/<slug>` carries uncommitted changes over — keep unrelated WIP out of the feature's commits.
 - Commit the proposal's own artifacts when it validates: the `openspec/changes/<name>/` dir plus the beads exports (`.beads/*.jsonl`) for the epic and children, on the feature branch, in one commit (e.g. `docs(openspec): propose <name> (<epic-id>)`). If `.beads/*.jsonl` already had changes unrelated to this proposal before you created the beads, commit those first in their own commit so they stay separate. Stage paths explicitly and never sweep in unrelated WIP. Push only when asked.
+- Run `bd export -o .beads/issues.jsonl` before staging. bd's auto-export can write only the epic and leave out the `--parent` children and their deps, so the commit would be missing them. Check with `git diff .beads/issues.jsonl | grep -c '^+'`, which should be the epic plus one line per child.
 
 ## Beads for a change
 
