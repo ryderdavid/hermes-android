@@ -5736,8 +5736,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // live turn-status text rides a dedicated semantics container on the mark
     // so screen readers still announce it as its own node. A thread that is
     // running in this chat animates the mark too, even while the main chat
-    // is idle (hmy-km0); line two of the title names the threads, so motion
-    // is not the only cue.
+    // is idle (hmy-km0); line two of the title counts the threads by state,
+    // so motion is not the only cue.
     final turnBusy = _streaming || _sending;
     final busy = turnBusy || _threads.anyThreadRunning;
     final connection = headerConnectionOf(_chatConnectionStatus);

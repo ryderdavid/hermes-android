@@ -1670,24 +1670,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get starting_hermes => 'Iniciando Hermes…';
 
   @override
-  String chat_header_threads_count(int count) {
+  String chat_header_working(int count) {
+    return '$count working';
+  }
+
+  @override
+  String chat_header_needs_you(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count threads',
-      one: '$count thread',
+      other: '$count need you',
+      one: '$count needs you',
     );
     return '$_temp0';
   }
 
   @override
-  String chat_header_need_you(int count) {
-    return '$count need you';
+  String chat_header_failed(int count) {
+    return '$count failed';
   }
 
   @override
-  String chat_header_failed(int count) {
-    return '$count failed';
+  String chat_header_finished(int count) {
+    return '$count finished';
   }
 
   @override

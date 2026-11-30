@@ -197,7 +197,8 @@ A `StatelessWidget` with no state of its own.
   sits in `colorScheme.primary` (the icon the Coordinator label already
   uses). "need you" is in `tokens.warning` w600 and "failed" in
   `tokens.danger` w600. The caret is `Icons.arrow_drop_down` and turns
-  180° when `expanded`.
+  180° when `expanded`. *Superseded for line 2 by "Thread-status counters
+  revision" below (you.40): the hub icon and worded counts are gone.*
 - **Tap target and semantics:** the block is a single `InkWell`
   (`HermesRadius.md` shape, `minHeight: 52`, which is at least 48). It is
   wrapped in one `Semantics(container, button: onTap != null, label:
@@ -622,3 +623,50 @@ Requested directly by the user after you.33 shipped:
   (`ChatTitleBlock.projectGroupGap`) separates the two groups. `•` still
   joins the thread counts. `fitSummaryLine` takes `projectIconWidth` and
   `projectGap` so both widths count toward the fit.
+
+## Thread-status counters revision (you.40, bead `hmy-a5r`)
+
+Approved mock: `assets/thread-status-header-v3.html` (copied verbatim). It
+replaces only the thread part of line 2; line 1, the folder + project
+group, the 12dp project gap, the caret, the single title tap target, the
+thread picker and the chat mark's connection/busy treatment are unchanged.
+
+- **Counters, in order:** Working (`CircularProgressIndicator`, stroke 2,
+  `colorScheme.primary` — the running arc of the thread rows), Needs you
+  (`Icons.help_outline`, `tokens.warning`), Failed (`Icons.error_outline`,
+  `tokens.danger`), Finished (`Icons.check_circle_outline`,
+  `tokens.success`; native `done` only). Glyphs are 16dp, then a 2dp gap and
+  the count in `bodySmall` w600 `colorScheme.onSurface` with tabular
+  figures; counters are 6dp apart. Zero counters are omitted. No words,
+  `•`, slash/denominator, total or paused counter; no new state, colour
+  token, glyph source or dependency; no gateway capability change.
+- **Model:** `ThreadCounts` gains `running` and `done` (all optional but
+  `total`); `threadCountsOf` puts each state in at most one counter, and
+  queued/stopped count only toward `total`. `ThreadSummaryKind` is now
+  `working, needsYou, failed, finished`; `threadSummarySegments` yields
+  only non-zero counters in that order.
+- **Caret-only:** when `total > 0` but no counter is visible (queued or
+  stopped threads only), line 2 is `[folder] project ▾` and the block stays
+  tappable; `fitSummaryLine(caretOnly: true)` keeps the caret and fits the
+  project before it. An empty roster keeps line 2 as the project alone
+  with no tap (unchanged).
+- **Fit:** each segment passed to `fitSummaryLine` is one whole counter
+  (glyph + gap + measured count); the ladder is unchanged (caret, then
+  project, then wrap) but wraps only between whole counters, each built as
+  one `Row`, so a glyph never parts from its count and counts never
+  truncate. Covered at 320dp (3/1/1/5 and finished-only 10) and at 1.3x
+  and 2.0x text.
+- **Motion:** the Working arc spins (indeterminate); under
+  `MediaQuery.disableAnimations` it is a still `value: 0.75` arc. The chat
+  mark's existing busy-while-a-thread-runs morph (`hmy-km0`,
+  `openspec/specs/chat-icons`) is untouched — nothing new moves onto it.
+- **Semantics:** one node; the label lists `N working`, `N needs you`,
+  `N failed`, `N finished` (`need you` above one; new `app_en.arb` keys `chat_header_working`,
+  `chat_header_needs_you`, `chat_header_finished`; `chat_header_failed`
+  kept; the unused `chat_header_threads_count`/`chat_header_need_you`
+  removed) in visual order, then `Show threads`. Counters add no nodes or
+  targets of their own.
+- **Keys:** `chat-thread-counter-<working|needs-you|failed|finished>` with
+  `-icon` and `-count` children; `chat-thread-counter-working-spinner` /
+  `-static` on the arc.
+

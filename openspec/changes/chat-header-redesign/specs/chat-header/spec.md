@@ -44,7 +44,7 @@ When line one does not fit, the chat name SHALL ellipsize. The connection status
 - **THEN** "Disconnected" is shown in full and the chat name ellipsizes instead
 
 ### Requirement: Line two names the project
-The title block SHALL always show a second line that starts with a folder icon followed by the project name, or by `Unassigned` when the chat has no project. When the chat has no threads, line two SHALL be the folder icon and project name alone, with no threads icon, no caret and no separator.
+The title block SHALL always show a second line that starts with a folder icon followed by the project name, or by `Unassigned` when the chat has no project. When the chat has no threads, line two SHALL be the folder icon and project name alone, with no thread counters, no caret and no separator.
 
 #### Scenario: Unassigned chat
 - **WHEN** a chat with no project is open
@@ -52,47 +52,69 @@ The title block SHALL always show a second line that starts with a folder icon f
 
 #### Scenario: Chat without threads
 - **WHEN** the chat has no threads, or the gateway cannot list threads
-- **THEN** line two shows only the folder icon and the project name (or "Unassigned"), with no threads icon, no caret and no separator
+- **THEN** line two shows only the folder icon and the project name (or "Unassigned"), with no thread counters, no caret and no separator
 
-### Requirement: Line two summarises the chat's threads
-When the chat has at least one thread, the project on line two SHALL be followed, after a plain gap with no `•` separator, by a threads icon in the primary colour, `N threads`, then `M need you` (theme warning colour) and `O failed` (theme danger/error colour), joined by `•`, then a dropdown caret. `N threads` SHALL always show; the other two SHALL show only when their count is above zero.
+### Requirement: Line two shows thread-status counters
+With threads, line two SHALL continue after the project, past a plain gap, with thread-status counters and a dropdown caret. Each counter is a state glyph and its count, in this order: Working (primary progress arc, running threads), Needs you (help icon, warning colour), Failed (circled exclamation, danger colour), Finished (circled check, success colour; native `done` only). Only counts above zero SHALL show, as neutral text with no words, separators, denominator, total or paused counter.
 
-#### Scenario: Threads needing attention and failed
-- **WHEN** the chat in project "hermes-android" has four threads, one waiting for the user and one failed
-- **THEN** line two reads "[folder] hermes-android [threads icon] 4 threads • 1 need you • 1 failed ▾", with no `•` between the project and the threads icon, "1 need you" in the warning colour and "1 failed" in the danger colour
+#### Scenario: Mixed thread states (approved mock `assets/thread-status-header-v3.html`)
+- **WHEN** the chat in project "hermes-android" has three running threads, one waiting for the user, one failed and five finished
+- **THEN** line two reads "[folder] hermes-android [arc] 3 [help] 1 [error] 1 [check] 5 ▾", with the glyphs in the primary, warning, danger and success colours and every count in the neutral text colour
 
-#### Scenario: All threads fine
-- **WHEN** the chat in project "hermes-android" has two threads, neither waiting nor failed
-- **THEN** line two reads "[folder] hermes-android [threads icon] 2 threads ▾"
+#### Scenario: Zero counters are omitted
+- **WHEN** the chat has ten threads and all of them finished successfully
+- **THEN** line two shows only the Finished counter "[check] 10" after the project, with no Working, Needs you or Failed counter
 
-#### Scenario: Singular count
-- **WHEN** the chat has exactly one thread
-- **THEN** line two uses the singular form ("1 thread")
+#### Scenario: Live status changes
+- **WHEN** a running thread asks the user a question, and later another running thread finishes
+- **THEN** the Working count drops and the Needs you counter appears, then the Working count drops again and the Finished count rises, without reopening the chat
 
-### Requirement: Threads icon colour is constant
-The threads icon on line two SHALL use the primary colour in every connection state. It SHALL NOT carry the connection state.
+### Requirement: Queued and stopped threads have no counter
+Queued and stopped threads SHALL NOT be counted in any line-two counter; they SHALL stay inspectable in the thread picker. When they are the chat's only threads, line two SHALL keep the caret after the project so the picker stays reachable.
+
+#### Scenario: Only queued or stopped threads
+- **WHEN** every thread of the chat is queued or stopped
+- **THEN** line two shows the folder icon, the project and the caret with no counter, and tapping the title block still opens the thread picker, which lists those threads
+
+### Requirement: Working counter motion
+The Working counter's arc SHALL animate as the running indicator of the thread rows while any thread is running. When the platform asks for reduced motion, it SHALL show a static arc of the same size and colour instead. The counters SHALL add no motion to the chat mark; the mark's existing busy treatment while a thread runs and its connection treatment (chat-icons) are unchanged.
+
+#### Scenario: Running threads
+- **WHEN** the chat has a running thread and animations are enabled
+- **THEN** the Working counter's arc spins
+
+#### Scenario: Reduced motion
+- **WHEN** the chat has a running thread and reduced motion is on
+- **THEN** the Working counter shows a still arc, and its count still names the running threads
+
+### Requirement: Counter glyph colours are constant
+The counter glyphs SHALL keep their state colours in every connection state. They SHALL NOT carry the connection state.
 
 #### Scenario: Reconnecting with threads
 - **WHEN** the chat has threads and the connection is reconnecting
-- **THEN** the threads icon keeps the primary colour
+- **THEN** the Working arc stays primary and the Needs you, Failed and Finished glyphs keep their colours
 
 ### Requirement: Line two gives way caret first, then project, then wraps
-When line two does not fit on one line, the caret SHALL be dropped first. If it still does not fit, the project name SHALL ellipsize, and SHALL be hidden together with its folder icon once too little of it would remain readable. If the thread summary still does not fit, the line SHALL wrap between segments. A separator SHALL NOT be left visible at the start or end of a wrapped line. Thread counts SHALL NOT be truncated or dropped. Without threads, the project name SHALL ellipsize and stay visible.
+When line two does not fit on one line, the caret SHALL be dropped first. If it still does not fit, the project name SHALL ellipsize, and SHALL be hidden together with its folder icon once too little of it would remain readable. If the counters still do not fit, the line SHALL wrap between whole counters, in order; a counter SHALL NOT be split, truncated or dropped. Without threads, the project name SHALL ellipsize and stay visible.
+
+#### Scenario: 320dp phone
+- **WHEN** the chat app bar is 320dp wide and the counters read 3/1/1/5, or Finished 10 alone, at normal or enlarged text
+- **THEN** every counter is shown whole, with its glyph beside its count
 
 #### Scenario: Slightly narrow
 - **WHEN** line two overflows by less than the caret's width
-- **THEN** the caret is hidden and the project and all segments stay on one line
+- **THEN** the caret is hidden and the project and all counters stay on one line
 
 #### Scenario: Narrow
 - **WHEN** line two does not fit even without the caret
-- **THEN** the project name ellipsizes or is hidden with its folder icon, and every thread count stays visible
+- **THEN** the project name ellipsizes or is hidden with its folder icon, and every counter stays visible
 
 #### Scenario: Very narrow
-- **WHEN** the thread summary does not fit even without the project
-- **THEN** it wraps between segments onto a further line, and no `•` dangles at a line break
+- **WHEN** the counters do not fit even without the project, for example with large text on a 320dp phone
+- **THEN** they wrap between whole counters onto a further line, in order, and no counter is split or cut off
 
 ### Requirement: Title block opens the thread picker
-The whole title block SHALL be a single tap target at least 48dp tall. When the chat has threads, tapping it SHALL open the thread picker. When the chat has no threads, the title block SHALL show no caret and tapping it SHALL do nothing. Tapping it SHALL NOT open the model sheet.
+The whole title block SHALL be a single tap target at least 48dp tall; the counters SHALL sit inside it and SHALL NOT add targets of their own. When the chat has threads, including only queued or stopped ones, tapping it SHALL open the thread picker. When the chat has no threads, the title block SHALL show no caret and tapping it SHALL do nothing. Tapping it SHALL NOT open the model sheet.
 
 #### Scenario: Tap with threads
 - **WHEN** the chat has threads and the user taps anywhere on the title block
@@ -107,11 +129,11 @@ The whole title block SHALL be a single tap target at least 48dp tall. When the 
 - **THEN** the model and effort sheet does not open
 
 ### Requirement: Title block accessibility
-The title block SHALL expose one semantics node whose label includes the chat name, the connection state when degraded, the project (or "Unassigned"), and when threads exist, the thread counts. With threads, it SHALL be announced as a button that shows threads. Colour SHALL NOT be the only carrier of connection or thread status.
+The title block SHALL expose one semantics node whose label includes the chat name, the connection state when degraded, the project (or "Unassigned"), and when threads exist, each visible counter as a localized phrase in the counters' order (`N working`, `N needs you`, `N failed`, `N finished`). With threads, it SHALL be announced as a button that shows threads, and activating it SHALL open the thread picker. Colour SHALL NOT be the only carrier of connection or thread status.
 
 #### Scenario: Screen reader with threads while reconnecting
-- **WHEN** a screen reader focuses the title block of a chat with 4 threads, 1 needing the user, while reconnecting
-- **THEN** it announces the chat name, "Reconnecting", the project, "4 threads, 1 need you", and that activating it shows threads
+- **WHEN** a screen reader focuses the title block of a chat with 3 running threads, 1 needing the user, 1 failed and 5 finished, while reconnecting
+- **THEN** it announces the chat name, "Reconnecting", the project, "3 working, 1 needs you, 1 failed, 5 finished" ("need you" for counts above one), and that activating it shows threads
 
 #### Scenario: Screen reader without threads
 - **WHEN** a screen reader focuses the title block of a chat with no threads while connected

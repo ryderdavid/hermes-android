@@ -10,9 +10,10 @@ import 'package:hermes_android/l10n/app_localizations_en.dart';
 
 TitleSemanticsStrings _strings(AppLocalizationsEn l10n) {
   return TitleSemanticsStrings(
-    threadsCount: l10n.chat_header_threads_count,
-    needYou: l10n.chat_header_need_you,
+    working: l10n.chat_header_working,
+    needsYou: l10n.chat_header_needs_you,
     failed: l10n.chat_header_failed,
+    finished: l10n.chat_header_finished,
     reconnecting: l10n.chat_connection_reconnecting,
     disconnected: l10n.chat_connection_disconnected,
     project: l10n.chat_title_project,
@@ -71,8 +72,86 @@ void main() {
       AgentThreadState.done,
     ]);
     expect(counts.total, 6);
+    expect(counts.running, 1);
     expect(counts.needYou, 1);
     expect(counts.failed, 1);
+    expect(counts.done, 1);
+  });
+
+  test('each roster state lands in at most one counter', () {
+    final counts = threadCountsOf(const [
+      AgentThreadState.running,
+      AgentThreadState.running,
+      AgentThreadState.running,
+      AgentThreadState.needsYou,
+      AgentThreadState.failed,
+      AgentThreadState.done,
+      AgentThreadState.done,
+      AgentThreadState.queued,
+      AgentThreadState.stopped,
+    ]);
+    expect(counts.total, 9);
+    expect(
+      counts.running + counts.needYou + counts.failed + counts.done,
+      7,
+      reason: 'queued and stopped are not misclassified into a counter',
+    );
+  });
+
+  test('counters run working, needs you, failed, finished', () {
+    final segments = threadSummarySegments(
+      const ThreadCounts(total: 10, running: 3, needYou: 1, failed: 1, done: 5),
+    );
+    expect(segments.map((segment) => segment.kind), [
+      ThreadSummaryKind.working,
+      ThreadSummaryKind.needsYou,
+      ThreadSummaryKind.failed,
+      ThreadSummaryKind.finished,
+    ]);
+    expect(segments.map((segment) => segment.count), [3, 1, 1, 5]);
+  });
+
+  test('zero counters are omitted', () {
+    expect(
+      threadSummarySegments(
+        const ThreadCounts(total: 10, done: 10),
+      ).map((segment) => (segment.kind, segment.count)),
+      [(ThreadSummaryKind.finished, 10)],
+    );
+    expect(
+      threadSummarySegments(
+        const ThreadCounts(total: 3, running: 1, failed: 2),
+      ).map((segment) => segment.kind),
+      [ThreadSummaryKind.working, ThreadSummaryKind.failed],
+    );
+  });
+
+  test('queued or stopped threads alone give no counter', () {
+    expect(threadSummarySegments(const ThreadCounts(total: 2)), isEmpty);
+    final counts = threadCountsOf(const [
+      AgentThreadState.queued,
+      AgentThreadState.stopped,
+    ]);
+    expect(counts.total, 2);
+    expect(threadSummarySegments(counts), isEmpty);
+  });
+
+  test('caret-only line two keeps the caret and fits the project', () {
+    final fit = fitSummaryLine(
+      available: 120,
+      projectWidth: 200,
+      iconWidth: 0,
+      segmentWidths: const [],
+      sepWidth: 6,
+      caretWidth: 20,
+      projectIconWidth: 20,
+      projectGap: 12,
+      caretOnly: true,
+    );
+    expect(fit.showProject, isTrue);
+    expect(fit.showCaret, isTrue);
+    expect(fit.rows, isEmpty);
+    expect(fit.projectMaxWidth, 80);
   });
 
   test('line one is the chat name alone while connected', () {
@@ -313,18 +392,7 @@ void main() {
     }
   });
 
-  test('summary segments omit only zero optional counts', () {
-    final segments = threadSummarySegments(
-      const ThreadCounts(total: 4, needYou: 0, failed: 2),
-    );
-    expect(segments.map((segment) => segment.kind), [
-      ThreadSummaryKind.threads,
-      ThreadSummaryKind.failed,
-    ]);
-    expect(segments.map((segment) => segment.count), [4, 2]);
-  });
-
-  test('semantics use singular and plural English labels', () {
+  test('semantics list the counters in visual order', () {
     final l10n = AppLocalizationsEn();
     final strings = _strings(l10n);
     expect(
@@ -333,9 +401,36 @@ void main() {
         chatName: 'Planning',
         project: 'Hermes',
         connection: HeaderConnection.normal,
-        counts: const ThreadCounts(total: 1, needYou: 1, failed: 0),
+        counts: const ThreadCounts(
+          total: 10,
+          running: 3,
+          needYou: 1,
+          failed: 1,
+          done: 5,
+        ),
       ),
-      'Planning, Project Hermes, 1 thread, 1 need you, Show threads',
+      'Planning, Project Hermes, 3 working, 1 needs you, 1 failed, '
+      '5 finished, Show threads',
+    );
+    expect(
+      titleBlockSemanticsLabel(
+        strings,
+        chatName: 'Planning',
+        project: 'Hermes',
+        connection: HeaderConnection.normal,
+        counts: const ThreadCounts(total: 2),
+      ),
+      'Planning, Project Hermes, Show threads',
+    );
+    expect(
+      titleBlockSemanticsLabel(
+        strings,
+        chatName: 'Planning',
+        project: 'Hermes',
+        connection: HeaderConnection.normal,
+        counts: const ThreadCounts(total: 3, needYou: 3),
+      ),
+      'Planning, Project Hermes, 3 need you, Show threads',
     );
     expect(
       titleBlockSemanticsLabel(
@@ -353,9 +448,9 @@ void main() {
         chatName: 'Planning',
         project: null,
         connection: HeaderConnection.disconnected,
-        counts: const ThreadCounts(total: 3, needYou: 0, failed: 2),
+        counts: const ThreadCounts(total: 3, done: 1, failed: 2),
       ),
-      'Planning, Disconnected, Unassigned, 3 threads, 2 failed, Show threads',
+      'Planning, Disconnected, Unassigned, 2 failed, 1 finished, Show threads',
     );
   });
 

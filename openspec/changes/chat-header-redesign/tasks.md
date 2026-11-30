@@ -213,6 +213,13 @@ Tests that render a busy or reconnecting mark use `settle()` from
 - [x] 10.1 `fitSummaryLine(projectIconWidth:, projectGap:)`; `ChatTitleBlock` leads line two with `Icons.folder_outlined` (also for `Unassigned`) and replaces the project `•` with a 12dp gap. Verify with `test/chat_header_test.dart` and `test/chat_title_block_test.dart` (folder left of the label; hub icon 12dp after the project; no `•` before the hub icon).
 - [x] 10.2 Spec delta and design note updated; goldens regenerated; full suite green.
 
+## 11. you.40: four thread-status counters on line two (hmy-a5r)
+
+- [x] 11.1 Copy the approved mock to `assets/thread-status-header-v3.html`; record the revision in design.md and modify the spec delta's line-two, motion, fit, tap and accessibility requirements.
+- [x] 11.2 Tests first: `test/chat_header_test.dart` (counting, order, zero omission, queued/stopped, caret-only fit, semantics order), `test/chat_title_block_test.dart` (glyphs/colours, neutral counts, caret-only, empty roster, single 48dp target + semantics tap, 320dp fit for 3/1/1/5 and 10, 1.3x/2.0x text, reduced-motion static arc, live updates) and `test/chat_threads_test.dart` (live roster transitions, stopped thread not counted but in the picker, tapping a counter opens the picker); confirmed failing before the code change.
+- [x] 11.3 `chat_header.dart` + `ChatTitleBlock`: counters replace the hub icon and worded counts; `app_en.arb` keys and `flutter gen-l10n`.
+- [x] 11.4 Focused golden updates (`test/goldens/thread_counters_golden_test.dart` light/dark at 320dp; the `threads_golden_test.dart` cases that draw the chat header), `flutter analyze`, full `flutter test`, `openspec validate chat-header-redesign` and `openspec validate --specs`.
+
 ## Workflow follow-up
 
 - After the in-flight changes archive (design D11): `/openspec-archive-change chat-header-redesign` and `/openspec-sync-specs`.

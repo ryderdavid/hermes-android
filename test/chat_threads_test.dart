@@ -27,6 +27,20 @@ Map<String, dynamic> _thread(
   ...?more,
 };
 
+const _counterKinds = ['working', 'needs-you', 'failed', 'finished'];
+
+/// The count a header counter shows, or null when it is hidden.
+String? counter(String kind) {
+  final finder = find.byKey(ValueKey('chat-thread-counter-$kind-count'));
+  if (finder.evaluate().isEmpty) return null;
+  return (finder.evaluate().single.widget as Text).data;
+}
+
+/// The visible header counters, in display order.
+Map<String, String> counters() => {
+  for (final kind in _counterKinds) kind: ?counter(kind),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'verbose_mode': false}));
 
@@ -53,11 +67,89 @@ void main() {
       await threadFrames(tester);
 
       expect(find.byKey(const Key('chat-thread-summary')), findsOneWidget);
-      expect(find.text('1 thread'), findsOneWidget);
+      expect(counter('working'), '1');
       final rows = await readThreadPicker(tester);
       expect(rows.single.$1, 'a');
       // No read-only list next to the roster.
       expect(find.byType(GatewaySubagentCard), findsNothing);
+    });
+
+    testWidgets('the header counters follow live thread status', (
+      tester,
+    ) async {
+      final chat = await pumpThreadChat(tester);
+      for (final (id, goal) in [
+        ('a', 'Audit dependency licences'),
+        ('b', 'Draft release notes'),
+        ('c', 'Check CI matrix'),
+      ]) {
+        chat.emit(ThreadEventType.start, _thread(id, goal));
+      }
+      await threadFrames(tester);
+      expect(counters(), {'working': '3'});
+
+      chat.emit(ThreadEventType.question, {
+        'subagent_id': 'a',
+        'question_id': 'q1',
+        'status': 'pending',
+        'goal': 'Audit dependency licences',
+        'text': 'Drop the AGPL packages?',
+      });
+      await threadFrames(tester);
+      expect(counters(), {'working': '2', 'needs-you': '1'});
+
+      chat.emit(
+        ThreadEventType.complete,
+        _thread('b', 'Draft release notes', {'status': 'completed'}),
+      );
+      chat.emit(
+        ThreadEventType.complete,
+        _thread('c', 'Check CI matrix', {'status': 'error'}),
+      );
+      await threadFrames(tester);
+      expect(counters(), {'needs-you': '1', 'failed': '1', 'finished': '1'});
+      // Order on screen: needs you, failed, finished.
+      final lefts = [
+        for (final kind in ['needs-you', 'failed', 'finished'])
+          tester
+              .getRect(find.byKey(ValueKey('chat-thread-counter-$kind')))
+              .left,
+      ];
+      expect(lefts, orderedEquals([...lefts]..sort()));
+    });
+
+    testWidgets('a stopped thread is not counted but stays in the picker', (
+      tester,
+    ) async {
+      final chat = await pumpThreadChat(tester);
+      chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
+      await threadFrames(tester);
+      chat.emit(
+        ThreadEventType.complete,
+        _thread('a', 'Audit licences', {'status': 'interrupted'}),
+      );
+      await threadFrames(tester);
+
+      expect(counters(), isEmpty);
+      expect(
+        find.byKey(const Key('chat-thread-summary-caret')),
+        findsOneWidget,
+      );
+      // The caret-only header still opens the picker with the row.
+      final rows = await readThreadPicker(tester);
+      expect(rows.single.$1, 'a');
+      expect(rows.single.$2, startsWith('Stopped'));
+    });
+
+    testWidgets('tapping the counters opens the thread picker', (tester) async {
+      final chat = await pumpThreadChat(tester);
+      chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
+      await threadFrames(tester);
+      await tester.tap(find.byKey(const Key('chat-thread-counter-working')));
+      await threadFrames(tester);
+      expect(find.byKey(const Key('thread-picker')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await threadFrames(tester);
     });
 
     testWidgets('the roster is read when the session binds', (tester) async {
@@ -520,7 +612,7 @@ void main() {
       expect(find.text('Reply'), findsOneWidget);
       expect(find.text('Let coordinator decide'), findsOneWidget);
       expect(find.text('Open thread'), findsOneWidget);
-      expect(find.text('1 need you'), findsOneWidget);
+      expect(counters(), {'needs-you': '1'});
       final rows = await readThreadPicker(tester);
       expect(rows.single.$2, startsWith('Needs you'));
     });

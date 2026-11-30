@@ -32,8 +32,23 @@ class ChatTitleBlock extends StatelessWidget {
   static const double projectIconSize = 16;
   static const double projectIconGap = 4;
 
-  /// Plain space between the project group and the threads icon (no `•`).
+  /// Plain space between the project group and the first counter (no `•`).
   static const double projectGroupGap = 12;
+
+  /// Thread-status counters on line two: glyph, a hairline gap, the count;
+  /// counters are set apart by [counterGap] (approved mock v3).
+  static const double counterIconSize = 16;
+  static const double counterIconGap = 2;
+  static const double counterGap = 6;
+  static const double caretSize = 20;
+
+  /// Stable key fragment of a counter (`chat-thread-counter-<name>`).
+  static String counterKeyName(ThreadSummaryKind kind) => switch (kind) {
+    ThreadSummaryKind.working => 'working',
+    ThreadSummaryKind.needsYou => 'needs-you',
+    ThreadSummaryKind.failed => 'failed',
+    ThreadSummaryKind.finished => 'finished',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -69,17 +84,13 @@ class ChatTitleBlock extends StatelessWidget {
       fontWeight: FontWeight.w500,
       color: scheme.onSurfaceVariant,
     );
-    final lineTwoSeparatorStyle = threadStyle?.copyWith(
-      color: scheme.outlineVariant,
-    );
-    final attentionStyle = threadStyle?.copyWith(
+    // Counter numbers are neutral; only the glyphs carry state colour.
+    final countStyle = threadStyle?.copyWith(
       fontWeight: FontWeight.w600,
-      color: tokens.warning,
+      color: scheme.onSurface,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final failedStyle = threadStyle?.copyWith(
-      fontWeight: FontWeight.w600,
-      color: tokens.danger,
-    );
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final projectLabel = projectName ?? l10n.unassigned;
 
     double measure(String text, TextStyle? style) {
@@ -110,29 +121,78 @@ class ChatTitleBlock extends StatelessWidget {
     final segments = counts == null
         ? const <ThreadSummarySegment>[]
         : threadSummarySegments(counts);
-    String segmentLabel(ThreadSummarySegment segment) {
-      return switch (segment.kind) {
-        ThreadSummaryKind.threads => l10n.chat_header_threads_count(
-          segment.count,
-        ),
-        ThreadSummaryKind.needYou => l10n.chat_header_need_you(segment.count),
-        ThreadSummaryKind.failed => l10n.chat_header_failed(segment.count),
-      };
-    }
+    double counterWidth(ThreadSummarySegment segment) =>
+        counterIconSize +
+        counterIconGap +
+        measure('${segment.count}', countStyle);
 
-    TextStyle? segmentStyle(ThreadSummarySegment segment) {
-      return switch (segment.kind) {
-        ThreadSummaryKind.threads => threadStyle,
-        ThreadSummaryKind.needYou => attentionStyle,
-        ThreadSummaryKind.failed => failedStyle,
+    // One counter: state glyph plus neutral count, laid out as a single
+    // unit so it never splits across rows or truncates.
+    Widget counter(ThreadSummarySegment segment) {
+      final kind = counterKeyName(segment.kind);
+      final Widget glyph = switch (segment.kind) {
+        // The running arc of the thread rows; still under reduced motion.
+        // Its own layer: the spinning arc must not repaint the title block.
+        ThreadSummaryKind.working => RepaintBoundary(
+          child: Padding(
+            padding: const EdgeInsets.all(1.5),
+            child: reduceMotion
+                ? CircularProgressIndicator(
+                    key: const Key('chat-thread-counter-working-static'),
+                    value: 0.75,
+                    strokeWidth: 2,
+                    color: scheme.primary,
+                  )
+                : CircularProgressIndicator(
+                    key: const Key('chat-thread-counter-working-spinner'),
+                    strokeWidth: 2,
+                    color: scheme.primary,
+                  ),
+          ),
+        ),
+        ThreadSummaryKind.needsYou => Icon(
+          Icons.help_outline,
+          size: counterIconSize,
+          color: tokens.warning,
+        ),
+        ThreadSummaryKind.failed => Icon(
+          Icons.error_outline,
+          size: counterIconSize,
+          color: tokens.danger,
+        ),
+        ThreadSummaryKind.finished => Icon(
+          Icons.check_circle_outline,
+          size: counterIconSize,
+          color: tokens.success,
+        ),
       };
+      return Row(
+        key: ValueKey('chat-thread-counter-$kind'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox.square(
+            key: ValueKey('chat-thread-counter-$kind-icon'),
+            dimension: counterIconSize,
+            child: glyph,
+          ),
+          const SizedBox(width: counterIconGap),
+          Text(
+            '${segment.count}',
+            key: ValueKey('chat-thread-counter-$kind-count'),
+            maxLines: 1,
+            softWrap: false,
+            style: countStyle,
+          ),
+        ],
+      );
     }
 
     final semantics = titleBlockSemanticsLabel(
       TitleSemanticsStrings(
-        threadsCount: l10n.chat_header_threads_count,
-        needYou: l10n.chat_header_need_you,
+        working: l10n.chat_header_working,
+        needsYou: l10n.chat_header_needs_you,
         failed: l10n.chat_header_failed,
+        finished: l10n.chat_header_finished,
         reconnecting: l10n.chat_connection_reconnecting,
         disconnected: l10n.chat_connection_disconnected,
         project: l10n.chat_title_project,
@@ -154,19 +214,18 @@ class ChatTitleBlock extends StatelessWidget {
           sepWidth: measure(' • ', separatorStyle),
           statusWidth: status == null ? 0 : measure(status, statusStyle),
         );
-        final lineTwoSepWidth = measure(' • ', lineTwoSeparatorStyle);
         final summaryFit = fitSummaryLine(
           available: available,
           projectWidth: measure(projectLabel, threadStyle),
-          iconWidth: 20,
+          iconWidth: 0,
           segmentWidths: [
-            for (final segment in segments)
-              measure(segmentLabel(segment), segmentStyle(segment)),
+            for (final segment in segments) counterWidth(segment),
           ],
-          sepWidth: lineTwoSepWidth,
-          caretWidth: 20,
+          sepWidth: counterGap,
+          caretWidth: caretSize,
           projectIconWidth: projectIconSize + projectIconGap,
           projectGap: projectGroupGap,
+          caretOnly: counts != null && segments.isEmpty,
         );
         final firstLineHeight = math.max(
           lineHeight(line.name, nameStyle),
@@ -245,6 +304,17 @@ class ChatTitleBlock extends StatelessWidget {
           ],
         );
 
+        final caret = AnimatedRotation(
+          turns: expanded ? 0.5 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Icon(
+            Icons.arrow_drop_down,
+            key: const Key('chat-thread-summary-caret'),
+            size: caretSize,
+            color: scheme.onSurfaceVariant,
+          ),
+        );
+
         Widget summaryRow(List<int> row, {required bool first}) {
           final leadsWithProject = first && summaryFit.showProject;
           return Row(
@@ -255,29 +325,10 @@ class ChatTitleBlock extends StatelessWidget {
                 const SizedBox(width: projectGroupGap),
               ],
               for (var position = 0; position < row.length; position += 1) ...[
-                if (position > 0) Text(' • ', style: lineTwoSeparatorStyle),
-                if (first && position == 0) ...[
-                  Icon(Icons.hub_outlined, size: 16, color: scheme.primary),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  segmentLabel(segments[row[position]]),
-                  maxLines: 1,
-                  softWrap: false,
-                  style: segmentStyle(segments[row[position]]),
-                ),
+                if (position > 0) const SizedBox(width: counterGap),
+                counter(segments[row[position]]),
               ],
-              if (first && summaryFit.showCaret)
-                AnimatedRotation(
-                  turns: expanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 200),
-                  child: Icon(
-                    Icons.arrow_drop_down,
-                    key: const Key('chat-thread-summary-caret'),
-                    size: 20,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
+              if (first && summaryFit.showCaret) caret,
             ],
           );
         }
@@ -288,7 +339,14 @@ class ChatTitleBlock extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (summaryFit.rows.isEmpty)
-              projectText
+              // Queued or stopped threads only: the caret alone opens the
+              // picker. Without threads, the project stands alone.
+              summaryFit.showCaret
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [projectText, caret],
+                    )
+                  : projectText
             else
               for (var index = 0; index < summaryFit.rows.length; index += 1)
                 summaryRow(summaryFit.rows[index], first: index == 0),

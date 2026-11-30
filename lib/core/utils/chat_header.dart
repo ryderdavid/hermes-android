@@ -17,29 +17,58 @@ HeaderConnection headerConnectionOf(ChatConnectionStatus status) {
   };
 }
 
+/// The chat's thread roster, as the header counters show it.
+///
+/// [total] counts every thread, so a roster of only queued or stopped
+/// threads still opens the picker; those two states have no counter.
 @immutable
 class ThreadCounts {
   const ThreadCounts({
     required this.total,
-    required this.needYou,
-    required this.failed,
-  });
+    this.running = 0,
+    this.needYou = 0,
+    this.failed = 0,
+    this.done = 0,
+  }) : assert(total >= running + needYou + failed + done);
 
   final int total;
+  final int running;
   final int needYou;
   final int failed;
+
+  /// Finished successfully (native `done` status only).
+  final int done;
 }
 
 ThreadCounts threadCountsOf(Iterable<AgentThreadState> states) {
   var total = 0;
+  var running = 0;
   var needYou = 0;
   var failed = 0;
+  var done = 0;
   for (final state in states) {
     total += 1;
-    if (state == AgentThreadState.needsYou) needYou += 1;
-    if (state == AgentThreadState.failed) failed += 1;
+    switch (state) {
+      case AgentThreadState.running:
+        running += 1;
+      case AgentThreadState.needsYou:
+        needYou += 1;
+      case AgentThreadState.failed:
+        failed += 1;
+      case AgentThreadState.done:
+        done += 1;
+      case AgentThreadState.queued:
+      case AgentThreadState.stopped:
+        break;
+    }
   }
-  return ThreadCounts(total: total, needYou: needYou, failed: failed);
+  return ThreadCounts(
+    total: total,
+    running: running,
+    needYou: needYou,
+    failed: failed,
+    done: done,
+  );
 }
 
 enum TitleTrailingKind { reconnecting, disconnected }
@@ -110,7 +139,8 @@ TitleLineFit fitTitleLine({
   );
 }
 
-enum ThreadSummaryKind { threads, needYou, failed }
+/// The line-two counters, in display order.
+enum ThreadSummaryKind { working, needsYou, failed, finished }
 
 @immutable
 class ThreadSummarySegment {
@@ -120,13 +150,18 @@ class ThreadSummarySegment {
   final int count;
 }
 
+/// Working, Needs you, Failed, Finished — each only when its count is
+/// above zero. Queued and stopped threads have no counter.
 List<ThreadSummarySegment> threadSummarySegments(ThreadCounts counts) {
   return [
-    ThreadSummarySegment(ThreadSummaryKind.threads, counts.total),
+    if (counts.running > 0)
+      ThreadSummarySegment(ThreadSummaryKind.working, counts.running),
     if (counts.needYou > 0)
-      ThreadSummarySegment(ThreadSummaryKind.needYou, counts.needYou),
+      ThreadSummarySegment(ThreadSummaryKind.needsYou, counts.needYou),
     if (counts.failed > 0)
       ThreadSummarySegment(ThreadSummaryKind.failed, counts.failed),
+    if (counts.done > 0)
+      ThreadSummarySegment(ThreadSummaryKind.finished, counts.done),
   ];
 }
 
@@ -206,18 +241,21 @@ class SummaryLineFit {
 }
 
 /// Fits line two:
-/// `[folder] project  [threads icon] N threads • M need you • O failed ▾`.
+/// `[folder] project  [arc] 3 [?] 1 [!] 1 [✓] 5 ▾`.
 ///
-/// The project group (folder icon of [projectIconWidth] plus the label) is
-/// set apart from the threads icon by a plain [projectGap], not a `•`.
+/// Each segment is one whole counter (icon plus count); [sepWidth] is the
+/// gap between counters and [iconWidth] any leading glyph before the first
+/// one. The project group (folder icon of [projectIconWidth] plus the label)
+/// is set apart from the counters by a plain [projectGap], not a `•`.
 /// [projectWidth] and the returned [SummaryLineFit.projectMaxWidth] cover the
 /// label only.
 ///
 /// Gives way in this order: the caret drops first, then the project (it may
 /// ellipsize down to [minProjectWidth] before it hides, together with its
-/// folder icon), then the thread segments wrap. Thread counts never
-/// truncate. Without threads the line is the project alone and simply
-/// ellipsizes.
+/// folder icon), then whole counters wrap. Counters never split or
+/// truncate. Without counters the line is the project alone and simply
+/// ellipsizes; with [caretOnly] (threads exist, but none has a counter) the
+/// caret stays after the project as the picker's only cue.
 SummaryLineFit fitSummaryLine({
   required double available,
   required double projectWidth,
@@ -228,17 +266,19 @@ SummaryLineFit fitSummaryLine({
   double projectIconWidth = 0,
   double? projectGap,
   double minProjectWidth = 72,
+  bool caretOnly = false,
 }) {
   final width = math.max(0.0, available);
   final gap = projectGap ?? sepWidth;
   if (segmentWidths.isEmpty) {
+    final caret = caretOnly ? caretWidth : 0.0;
     return SummaryLineFit(
       showProject: true,
       projectMaxWidth: math.max(
         0.0,
-        math.min(projectWidth, width - projectIconWidth),
+        math.min(projectWidth, width - projectIconWidth - caret),
       ),
-      showCaret: false,
+      showCaret: caretOnly,
       rows: const [],
     );
   }
@@ -282,9 +322,10 @@ SummaryLineFit fitSummaryLine({
 @immutable
 class TitleSemanticsStrings {
   const TitleSemanticsStrings({
-    required this.threadsCount,
-    required this.needYou,
+    required this.working,
+    required this.needsYou,
     required this.failed,
+    required this.finished,
     required this.reconnecting,
     required this.disconnected,
     required this.project,
@@ -292,9 +333,10 @@ class TitleSemanticsStrings {
     required this.showThreads,
   });
 
-  final String Function(int count) threadsCount;
-  final String Function(int count) needYou;
+  final String Function(int count) working;
+  final String Function(int count) needsYou;
   final String Function(int count) failed;
+  final String Function(int count) finished;
   final String reconnecting;
   final String disconnected;
   final String Function(String name) project;
@@ -323,9 +365,14 @@ String titleBlockSemanticsLabel(
     projectName == null ? strings.unassigned : strings.project(projectName),
   );
   if (counts != null) {
-    parts.add(strings.threadsCount(counts.total));
-    if (counts.needYou > 0) parts.add(strings.needYou(counts.needYou));
-    if (counts.failed > 0) parts.add(strings.failed(counts.failed));
+    for (final segment in threadSummarySegments(counts)) {
+      parts.add(switch (segment.kind) {
+        ThreadSummaryKind.working => strings.working(segment.count),
+        ThreadSummaryKind.needsYou => strings.needsYou(segment.count),
+        ThreadSummaryKind.failed => strings.failed(segment.count),
+        ThreadSummaryKind.finished => strings.finished(segment.count),
+      });
+    }
     parts.add(strings.showThreads);
   }
   return parts.join(', ');

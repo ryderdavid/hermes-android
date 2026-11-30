@@ -1,9 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+
+import 'support/animation_settle.dart';
+
+Widget _app({
+  required Widget home,
+  double textScale = 1,
+  bool reduceMotion = false,
+  Brightness brightness = Brightness.light,
+}) {
+  return MaterialApp(
+    theme: hermesTheme(brightness),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(textScale),
+        disableAnimations: reduceMotion,
+      ),
+      child: child!,
+    ),
+    home: home,
+  );
+}
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -11,21 +35,15 @@ Future<void> _pump(
   ThreadCounts? counts,
   double width = 600,
   double textScale = 1,
+  bool reduceMotion = false,
   String chatName = 'Release planning',
   String? project = 'Hermes',
   VoidCallback? onTap,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: hermesTheme(Brightness.light),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
+    _app(
+      textScale: textScale,
+      reduceMotion: reduceMotion,
       home: Scaffold(
         body: Center(
           child: SizedBox(
@@ -42,181 +60,451 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  // A Working counter spins forever: step frames instead of settling.
+  await settle(tester);
 }
 
-String _semanticsLabel(
-  HeaderConnection connection,
-  ThreadCounts? counts, {
-  String chatName = 'Release planning',
-  String? project = 'Hermes',
-}) {
-  final parts = <String>[chatName];
-  switch (connection) {
-    case HeaderConnection.normal:
-      break;
-    case HeaderConnection.reconnecting:
-      parts.add('Reconnecting');
-    case HeaderConnection.disconnected:
-      parts.add('Disconnected');
+/// The chat app bar at phone width, as `ChatScreen` lays it out: back
+/// button, the 40dp mark and a 12dp gap, the title block, one action.
+Future<void> _pumpBar(
+  WidgetTester tester, {
+  required ThreadCounts? counts,
+  double width = 320,
+  double textScale = 1,
+  bool reduceMotion = false,
+  String? project = 'Unassigned project',
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 720);
+  addTearDown(tester.view.reset);
+  var toolbarHeight = ChatTitleBlock.baseToolbarHeight;
+  await tester.pumpWidget(
+    _app(
+      textScale: textScale,
+      reduceMotion: reduceMotion,
+      home: StatefulBuilder(
+        builder: (context, setState) => Scaffold(
+          appBar: AppBar(
+            leading: const BackButton(),
+            centerTitle: false,
+            titleSpacing: 0,
+            toolbarHeight: toolbarHeight,
+            title: Row(
+              children: [
+                const SizedBox.square(dimension: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ChatTitleBlock(
+                    chatName: 'Evaluate open source agentic chat visuals',
+                    project: project,
+                    connection: HeaderConnection.normal,
+                    counts: counts,
+                    onTap: () {},
+                    onToolbarHeightChanged: (height) {
+                      if (height == toolbarHeight) return;
+                      setState(() => toolbarHeight = height);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  await settle(tester);
+}
+
+const _kinds = ['working', 'needs-you', 'failed', 'finished'];
+
+Finder _pair(String kind) => find.byKey(ValueKey('chat-thread-counter-$kind'));
+Finder _count(String kind) =>
+    find.byKey(ValueKey('chat-thread-counter-$kind-count'));
+Finder _icon(String kind) =>
+    find.byKey(ValueKey('chat-thread-counter-$kind-icon'));
+
+/// Every visible counter is whole: icon and number share a row, the number
+/// is drawn at its full measured width and nothing leaves the title block.
+void _expectAtomicCounters(WidgetTester tester, Map<String, int> expected) {
+  final block = tester.getRect(find.byKey(const Key('chat-title-block')));
+  for (final kind in _kinds) {
+    if (!expected.containsKey(kind)) {
+      expect(_pair(kind), findsNothing, reason: '$kind is zero');
+      continue;
+    }
+    expect(_pair(kind), findsOneWidget, reason: kind);
+    final count = tester.widget<Text>(_count(kind));
+    expect(count.data, '${expected[kind]}');
+    final pair = tester.getRect(_pair(kind));
+    expect(pair.left, greaterThanOrEqualTo(block.left - 0.5), reason: kind);
+    expect(pair.right, lessThanOrEqualTo(block.right + 0.5), reason: kind);
+    final icon = tester.getRect(_icon(kind));
+    final text = tester.getRect(_count(kind));
+    expect(icon.center.dy, moreOrLessEquals(text.center.dy, epsilon: 2));
+    expect(text.left, greaterThanOrEqualTo(icon.right));
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: _count(kind), matching: find.byType(RichText)),
+    );
+    final painter = TextPainter(
+      text: paragraph.text,
+      textDirection: TextDirection.ltr,
+      textScaler: paragraph.textScaler,
+      maxLines: 1,
+    )..layout();
+    expect(
+      paragraph.size.width,
+      greaterThanOrEqualTo(painter.width - 0.5),
+      reason: '$kind count is not truncated',
+    );
+    painter.dispose();
   }
-  parts.add(project == null ? 'Unassigned' : 'Project $project');
-  if (counts != null) {
-    parts.add('${counts.total} ${counts.total == 1 ? 'thread' : 'threads'}');
-    if (counts.needYou > 0) parts.add('${counts.needYou} need you');
-    if (counts.failed > 0) parts.add('${counts.failed} failed');
-    parts.add('Show threads');
-  }
-  return parts.join(', ');
 }
 
 void main() {
-  const countVariants = <String, ThreadCounts?>{
-    'none': null,
-    'calm': ThreadCounts(total: 2, needYou: 0, failed: 0),
-    'needs-you': ThreadCounts(total: 3, needYou: 1, failed: 0),
-    'failed': ThreadCounts(total: 4, needYou: 0, failed: 2),
-    'both': ThreadCounts(total: 4, needYou: 1, failed: 1),
-  };
+  const mixed = ThreadCounts(
+    total: 10,
+    running: 3,
+    needYou: 1,
+    failed: 1,
+    done: 5,
+  );
+  const finishedOnly = ThreadCounts(total: 10, done: 10);
+  const queuedOrStoppedOnly = ThreadCounts(total: 2);
 
   for (final connection in HeaderConnection.values) {
-    for (final variant in countVariants.entries) {
-      testWidgets('${connection.name}: ${variant.key}', (tester) async {
-        final counts = variant.value;
-        var taps = 0;
-        await _pump(
-          tester,
-          connection: connection,
-          counts: counts,
-          onTap: () => taps += 1,
-        );
-        final context = tester.element(find.byType(ChatTitleBlock));
-        final scheme = Theme.of(context).colorScheme;
-        final tokens = HermesTokens.of(context);
+    testWidgets('${connection.name}: line one and the project stay', (
+      tester,
+    ) async {
+      await _pump(tester, connection: connection, counts: mixed);
+      final context = tester.element(find.byType(ChatTitleBlock));
+      final tokens = HermesTokens.of(context);
 
-        expect(find.text('Release planning'), findsOneWidget);
-        // v7: the project sits on line two in every connection state.
-        expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
-        expect(find.text('Hermes'), findsOneWidget);
-        final name = tester.getRect(find.byKey(const Key('chat-title-name')));
-        final projectRect = tester.getRect(
-          find.byKey(const Key('chat-title-project')),
+      expect(find.text('Release planning'), findsOneWidget);
+      final name = tester.getRect(find.byKey(const Key('chat-title-name')));
+      final project = tester.getRect(
+        find.byKey(const Key('chat-title-project')),
+      );
+      expect(project.top, greaterThanOrEqualTo(name.bottom - 0.5));
+      final folder = find.byKey(const Key('chat-title-project-icon'));
+      expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
+      expect(tester.getRect(folder).right, lessThanOrEqualTo(project.left));
+      if (connection == HeaderConnection.normal) {
+        expect(find.byKey(const Key('chat-title-status')), findsNothing);
+      } else {
+        final status = tester.widget<Text>(
+          find.byKey(const Key('chat-title-status')),
         );
-        expect(projectRect.top, greaterThanOrEqualTo(name.bottom - 0.5));
-        // A folder icon leads the project label.
-        final folder = find.byKey(const Key('chat-title-project-icon'));
-        expect(folder, findsOneWidget);
-        expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
-        final folderRect = tester.getRect(folder);
-        expect(folderRect.right, lessThanOrEqualTo(projectRect.left));
         expect(
-          folderRect.center.dy,
-          moreOrLessEquals(projectRect.center.dy, epsilon: 2),
-        );
-        if (connection == HeaderConnection.normal) {
-          expect(find.byKey(const Key('chat-title-status')), findsNothing);
-        } else {
-          final status = connection == HeaderConnection.reconnecting
+          status.data,
+          connection == HeaderConnection.reconnecting
               ? 'Reconnecting'
-              : 'Disconnected';
-          final statusText = tester.widget<Text>(
-            find.byKey(const Key('chat-title-status')),
-          );
-          expect(statusText.data, status);
-          expect(
-            statusText.style?.color,
-            connection == HeaderConnection.reconnecting
-                ? tokens.warning
-                : tokens.danger,
-          );
-          final statusRect = tester.getRect(
-            find.byKey(const Key('chat-title-status')),
-          );
-          expect(
-            statusRect.center.dy,
-            moreOrLessEquals(name.center.dy, epsilon: 2),
-          );
-        }
-
-        final summary = find.byKey(const Key('chat-thread-summary'));
-        final caret = find.byKey(const Key('chat-thread-summary-caret'));
-        if (counts == null) {
-          expect(summary, findsNothing);
-          expect(caret, findsNothing);
-          expect(find.byIcon(Icons.hub_outlined), findsNothing);
-          expect(
-            find.textContaining('•'),
-            connection == HeaderConnection.normal
-                ? findsNothing
-                : findsOneWidget,
-          );
-        } else {
-          expect(summary, findsOneWidget);
-          expect(caret, findsOneWidget);
-          expect(
-            find.text(
-              '${counts.total} ${counts.total == 1 ? 'thread' : 'threads'}',
-            ),
-            findsOneWidget,
-          );
-          if (counts.needYou > 0) {
-            expect(find.text('${counts.needYou} need you'), findsOneWidget);
-          }
-          if (counts.failed > 0) {
-            final failed = tester.widget<Text>(
-              find.text('${counts.failed} failed'),
-            );
-            expect(failed.style?.color, tokens.danger);
-          }
-          final icon = tester.widget<Icon>(find.byIcon(Icons.hub_outlined));
-          expect(icon.color, scheme.primary);
-          // Project leads line two, then the threads icon and counts, with
-          // a plain gap (no separator) between project and threads icon.
-          final hubRect = tester.getRect(find.byIcon(Icons.hub_outlined));
-          expect(hubRect.left, greaterThan(projectRect.right));
-          expect(
-            hubRect.left - projectRect.right,
-            moreOrLessEquals(ChatTitleBlock.projectGroupGap, epsilon: 0.5),
-          );
-          expect(
-            hubRect.center.dy,
-            moreOrLessEquals(projectRect.center.dy, epsilon: 2),
-          );
-          final separators = find.descendant(
-            of: summary,
-            matching: find.text(' • '),
-          );
-          expect(
-            separators,
-            findsNWidgets(
-              (counts.needYou > 0 ? 1 : 0) + (counts.failed > 0 ? 1 : 0),
-            ),
-          );
-          for (var i = 0; i < separators.evaluate().length; i += 1) {
-            final rect = tester.getRect(separators.at(i));
-            expect(rect.left, greaterThan(hubRect.right));
-          }
-          await tester.tap(find.byKey(const Key('chat-title-block')));
-          expect(taps, 1);
-        }
-
-        final semantics = tester.ensureSemantics();
-        final label = _semanticsLabel(connection, counts);
-        final node = tester.getSemantics(find.bySemanticsLabel(label));
-        expect(node.getSemanticsData().label, label);
-        expect(
-          node.getSemanticsData().flagsCollection.isButton,
-          counts != null,
+              : 'Disconnected',
         );
-        if (counts == null) {
-          await tester.tap(find.byKey(const Key('chat-title-block')));
-          expect(taps, 0);
-        }
-        semantics.dispose();
-        expect(tester.takeException(), isNull);
-      });
-    }
+        expect(
+          status.style?.color,
+          connection == HeaderConnection.reconnecting
+              ? tokens.warning
+              : tokens.danger,
+        );
+      }
+      // The counters follow the project with the plain project gap.
+      final working = tester.getRect(_pair('working'));
+      expect(
+        working.left - project.right,
+        moreOrLessEquals(ChatTitleBlock.projectGroupGap, epsilon: 0.5),
+      );
+      expect(
+        working.center.dy,
+        moreOrLessEquals(project.center.dy, epsilon: 2),
+      );
+      // No hub glyph, no words, no separators, no denominator.
+      expect(find.byIcon(Icons.hub_outlined), findsNothing);
+      expect(find.textContaining('thread'), findsNothing);
+      expect(find.textContaining('need you'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('chat-thread-summary')),
+          matching: find.textContaining(RegExp('[•/]')),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
   }
+
+  testWidgets('counters run working, needs you, failed, finished', (
+    tester,
+  ) async {
+    await _pump(tester, counts: mixed);
+    final context = tester.element(find.byType(ChatTitleBlock));
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = HermesTokens.of(context);
+
+    _expectAtomicCounters(tester, {
+      'working': 3,
+      'needs-you': 1,
+      'failed': 1,
+      'finished': 5,
+    });
+    final lefts = [for (final kind in _kinds) tester.getRect(_pair(kind)).left];
+    for (var i = 1; i < lefts.length; i += 1) {
+      expect(lefts[i], greaterThan(lefts[i - 1]));
+    }
+    // The caret follows the last counter.
+    final caret = tester.getRect(
+      find.byKey(const Key('chat-thread-summary-caret')),
+    );
+    expect(
+      caret.left,
+      greaterThanOrEqualTo(tester.getRect(_pair('finished')).right),
+    );
+
+    // Glyphs reuse the thread-state icons and theme roles.
+    final spinner = tester.widget<CircularProgressIndicator>(
+      find.descendant(
+        of: _icon('working'),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+    );
+    expect(spinner.color, scheme.primary);
+    Icon icon(String kind) => tester.widget<Icon>(
+      find.descendant(of: _icon(kind), matching: find.byType(Icon)),
+    );
+    expect(icon('needs-you').icon, Icons.help_outline);
+    expect(icon('needs-you').color, tokens.warning);
+    expect(icon('failed').icon, Icons.error_outline);
+    expect(icon('failed').color, tokens.danger);
+    expect(icon('finished').icon, Icons.check_circle_outline);
+    expect(icon('finished').color, tokens.success);
+    // Counts are neutral text.
+    for (final kind in _kinds) {
+      expect(tester.widget<Text>(_count(kind)).style?.color, scheme.onSurface);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('zero counters are omitted', (tester) async {
+    await _pump(
+      tester,
+      counts: const ThreadCounts(total: 3, running: 1, failed: 2),
+    );
+    _expectAtomicCounters(tester, {'working': 1, 'failed': 2});
+
+    await _pump(tester, counts: finishedOnly);
+    _expectAtomicCounters(tester, {'finished': 10});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('queued or stopped threads alone keep caret-only access', (
+    tester,
+  ) async {
+    var taps = 0;
+    await _pump(tester, counts: queuedOrStoppedOnly, onTap: () => taps += 1);
+    for (final kind in _kinds) {
+      expect(_pair(kind), findsNothing);
+    }
+    final caret = find.byKey(const Key('chat-thread-summary-caret'));
+    expect(caret, findsOneWidget);
+    final project = tester.getRect(find.byKey(const Key('chat-title-project')));
+    expect(tester.getRect(caret).left, greaterThanOrEqualTo(project.right));
+    expect(
+      tester.getRect(caret).center.dy,
+      moreOrLessEquals(project.center.dy, epsilon: 2),
+    );
+    await tester.tap(find.byKey(const Key('chat-title-block')));
+    expect(taps, 1);
+    final semantics = tester.ensureSemantics();
+    final node = tester.getSemantics(find.byKey(const Key('chat-title-block')));
+    expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
+    expect(
+      node.getSemanticsData().label,
+      'Release planning, Project Hermes, Show threads',
+    );
+    semantics.dispose();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an empty roster has no thread affordance', (tester) async {
+    var taps = 0;
+    await _pump(tester, counts: null, onTap: () => taps += 1);
+    expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
+    expect(find.byKey(const Key('chat-thread-summary-caret')), findsNothing);
+    for (final kind in _kinds) {
+      expect(_pair(kind), findsNothing);
+    }
+    await tester.tap(find.byKey(const Key('chat-title-block')));
+    expect(taps, 0);
+    final semantics = tester.ensureSemantics();
+    final node = tester.getSemantics(find.byKey(const Key('chat-title-block')));
+    expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
+    expect(node.getSemanticsData().label, 'Release planning, Project Hermes');
+    semantics.dispose();
+  });
+
+  testWidgets('one 48dp target carries the counts label and tap action', (
+    tester,
+  ) async {
+    var taps = 0;
+    await _pump(tester, counts: mixed, onTap: () => taps += 1);
+    final semantics = tester.ensureSemantics();
+    const label =
+        'Release planning, Project Hermes, 3 working, 1 needs you, '
+        '1 failed, 5 finished, Show threads';
+    expect(find.bySemanticsLabel(label), findsOneWidget);
+    final node = tester.getSemantics(find.bySemanticsLabel(label));
+    final data = node.getSemanticsData();
+    expect(data.flagsCollection.isButton, isTrue);
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    // The counters add no semantics nodes of their own.
+    expect(find.bySemanticsLabel(RegExp(r'^\d+$')), findsNothing);
+    final rect = tester.getRect(find.byKey(const Key('chat-title-block')));
+    expect(rect.height, greaterThanOrEqualTo(48));
+    tester.semantics.tap(find.semantics.byLabel(label));
+    await tester.pump();
+    expect(taps, 1);
+    await tester.tap(_pair('failed'));
+    expect(taps, 2, reason: 'counters sit inside the one title target');
+    semantics.dispose();
+  });
+
+  testWidgets('3/1/1/5 fits atomically in a 320dp app bar', (tester) async {
+    await _pumpBar(tester, counts: mixed);
+    _expectAtomicCounters(tester, {
+      'working': 3,
+      'needs-you': 1,
+      'failed': 1,
+      'finished': 5,
+    });
+    // One row: all four counters share line two.
+    final top = tester.getRect(_pair('working')).center.dy;
+    for (final kind in _kinds) {
+      expect(tester.getRect(_pair(kind)).center.dy, moreOrLessEquals(top));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('finished-only 10 fits with the project at 320dp', (
+    tester,
+  ) async {
+    await _pumpBar(tester, counts: finishedOnly);
+    _expectAtomicCounters(tester, {'finished': 10});
+    expect(find.byKey(const Key('chat-title-project-icon')), findsOneWidget);
+    expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final scale in [1.3, 2.0]) {
+    testWidgets('${scale}x text wraps whole counters at 320dp', (tester) async {
+      await _pumpBar(tester, counts: mixed, textScale: scale);
+      _expectAtomicCounters(tester, {
+        'working': 3,
+        'needs-you': 1,
+        'failed': 1,
+        'finished': 5,
+      });
+      // Reading order survives a wrap: each counter starts right of the
+      // previous one on its row, or on a lower row.
+      for (var i = 1; i < _kinds.length; i += 1) {
+        final previous = tester.getRect(_pair(_kinds[i - 1]));
+        final current = tester.getRect(_pair(_kinds[i]));
+        expect(
+          current.left > previous.left || current.top >= previous.bottom - 0.5,
+          isTrue,
+          reason: '${_kinds[i]} follows ${_kinds[i - 1]}',
+        );
+      }
+      final bar = tester.getRect(find.byType(AppBar));
+      final summary = tester.getRect(
+        find.byKey(const Key('chat-thread-summary')),
+      );
+      expect(summary.bottom, lessThanOrEqualTo(bar.bottom + 0.5));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the working arc spins, and holds still under reduced motion', (
+    tester,
+  ) async {
+    await _pump(tester, counts: mixed);
+    expect(
+      find.byKey(const Key('chat-thread-counter-working-spinner')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('chat-thread-counter-working-static')),
+      findsNothing,
+    );
+    final spinning = tester.widget<CircularProgressIndicator>(
+      find.descendant(
+        of: _icon('working'),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+    );
+    expect(spinning.value, isNull);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+
+    await _pump(tester, counts: mixed, reduceMotion: true);
+    expect(
+      find.byKey(const Key('chat-thread-counter-working-static')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('chat-thread-counter-working-spinner')),
+      findsNothing,
+    );
+    final still = tester.widget<CircularProgressIndicator>(
+      find.descendant(
+        of: _icon('working'),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+    );
+    expect(still.value, isNotNull);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('counters follow live status changes', (tester) async {
+    late StateSetter update;
+    var counts = const ThreadCounts(total: 1, running: 1);
+    await tester.pumpWidget(
+      _app(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return ChatTitleBlock(
+                chatName: 'Release planning',
+                project: 'Hermes',
+                connection: HeaderConnection.normal,
+                counts: counts,
+                onTap: () {},
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    _expectAtomicCounters(tester, {'working': 1});
+
+    update(() => counts = const ThreadCounts(total: 2, running: 1, needYou: 1));
+    await settle(tester);
+    _expectAtomicCounters(tester, {'working': 1, 'needs-you': 1});
+
+    update(() => counts = const ThreadCounts(total: 2, done: 1, failed: 1));
+    await settle(tester);
+    _expectAtomicCounters(tester, {'failed': 1, 'finished': 1});
+
+    update(() => counts = const ThreadCounts(total: 2));
+    await settle(tester);
+    _expectAtomicCounters(tester, {});
+    expect(find.byKey(const Key('chat-thread-summary-caret')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('unassigned chat shows Unassigned on line two', (tester) async {
     await _pump(tester, project: null);
@@ -226,43 +514,7 @@ void main() {
     );
     expect(label.data, 'Unassigned');
     final folder = find.byKey(const Key('chat-title-project-icon'));
-    expect(folder, findsOneWidget);
     expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
-    expect(
-      tester.getRect(folder).right,
-      lessThanOrEqualTo(
-        tester.getRect(find.byKey(const Key('chat-title-unassigned'))).left,
-      ),
-    );
-    final name = tester.getRect(find.byKey(const Key('chat-title-name')));
-    expect(
-      tester.getRect(find.byKey(const Key('chat-title-unassigned'))).top,
-      greaterThanOrEqualTo(name.bottom - 0.5),
-    );
-    expect(find.textContaining('•'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('unassigned chat with threads: folder, no separator', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      project: null,
-      counts: const ThreadCounts(total: 2, needYou: 0, failed: 0),
-    );
-    final folder = tester.getRect(
-      find.byKey(const Key('chat-title-project-icon')),
-    );
-    final label = tester.getRect(
-      find.byKey(const Key('chat-title-unassigned')),
-    );
-    final hub = tester.getRect(find.byIcon(Icons.hub_outlined));
-    expect(folder.right, lessThanOrEqualTo(label.left));
-    expect(
-      hub.left - label.right,
-      moreOrLessEquals(ChatTitleBlock.projectGroupGap, epsilon: 0.5),
-    );
     expect(find.textContaining('•'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -272,9 +524,7 @@ void main() {
     await _pump(tester, width: 600, chatName: name, project: 'Hermes');
     final nameText = tester.getRect(find.byKey(const Key('chat-title-name')));
     final block = tester.getRect(find.byKey(const Key('chat-title-block')));
-    // Nothing shares line one, so the name fills the block's text width.
     expect(nameText.width, greaterThan(block.width - 24));
-    expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -303,12 +553,6 @@ void main() {
     );
     expect(status.data, 'Disconnected');
     expect(status.overflow, TextOverflow.visible);
-    expect(
-      tester.getRect(find.byKey(const Key('chat-title-status'))).right,
-      lessThanOrEqualTo(
-        tester.getRect(find.byKey(const Key('chat-title-block'))).right,
-      ),
-    );
     expect(tester.takeException(), isNull);
   });
 
@@ -320,131 +564,66 @@ void main() {
       tester,
     ) async {
       await _pump(tester, connection: connection, width: 600);
-      const trailingKey = Key('chat-title-status');
       final name = tester.getRect(find.byKey(const Key('chat-title-name')));
-      final trailing = tester.getRect(find.byKey(trailingKey));
+      final trailing = tester.getRect(
+        find.byKey(const Key('chat-title-status')),
+      );
       final separator = tester.getRect(find.text(' • '));
-      // The name box hugs the text, so name, separator and trailing are
-      // contiguous rather than the trailing being pushed to the far edge.
       expect(separator.left, moreOrLessEquals(name.right, epsilon: 0.5));
       expect(trailing.left, moreOrLessEquals(separator.right, epsilon: 0.5));
-      final block = tester.getRect(find.byKey(const Key('chat-title-block')));
-      expect(block.right - trailing.right, greaterThan(100));
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('line two drops caret, then project, then wraps cleanly', (
-    tester,
-  ) async {
-    const counts = ThreadCounts(total: 4, needYou: 1, failed: 2);
-    await _pump(tester, counts: counts, width: 600);
+  testWidgets('line two drops caret, then project, then wraps whole '
+      'counters', (tester) async {
+    await _pump(tester, counts: mixed, width: 600);
     expect(find.byKey(const Key('chat-thread-summary-caret')), findsOneWidget);
-    expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
     final originalHeight = tester
         .getRect(find.byKey(const Key('chat-thread-summary')))
         .height;
     var sawCaretDrop = false;
     var sawProjectDrop = false;
     var sawWrap = false;
-
-    for (final width in [
-      400.0,
-      360.0,
-      320.0,
-      280.0,
-      240.0,
-      210.0,
-      190.0,
-      170.0,
-      150.0,
-      130.0,
-      110.0,
-      90.0,
-      75.0,
-    ]) {
-      await _pump(tester, counts: counts, width: width);
+    for (var width = 300.0; width >= 60; width -= 10) {
+      await _pump(tester, counts: mixed, width: width);
       final caret = find.byKey(const Key('chat-thread-summary-caret'));
       final height = tester
           .getRect(find.byKey(const Key('chat-thread-summary')))
           .height;
-      final project = find.byKey(const Key('chat-title-project'));
       if (caret.evaluate().isEmpty) sawCaretDrop = true;
-      if (project.evaluate().isEmpty) {
+      if (find.byKey(const Key('chat-title-project')).evaluate().isEmpty) {
         expect(sawCaretDrop, isTrue);
         expect(find.byKey(const Key('chat-title-project-icon')), findsNothing);
         sawProjectDrop = true;
       }
-      if (height > originalHeight) {
+      if (height > originalHeight + 0.5) {
         sawWrap = true;
         expect(sawCaretDrop, isTrue);
         expect(sawProjectDrop, isTrue);
-        final rows = tester.widgetList<Row>(
-          find.descendant(
-            of: find.byKey(const Key('chat-thread-summary')),
-            matching: find.byType(Row),
-          ),
-        );
-        for (final row in rows) {
-          final texts = row.children.whereType<Text>().toList();
-          expect(texts.first.data, isNot(' • '));
-          expect(texts.last.data, isNot(' • '));
-        }
+        _expectAtomicCounters(tester, {
+          'working': 3,
+          'needs-you': 1,
+          'failed': 1,
+          'finished': 5,
+        });
         break;
       }
     }
     expect(sawCaretDrop, isTrue);
     expect(sawProjectDrop, isTrue);
     expect(sawWrap, isTrue);
-    expect(find.text('4 threads'), findsOneWidget);
-    expect(find.text('1 need you'), findsOneWidget);
-    expect(find.text('2 failed'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('1.3x text grows the app bar instead of overflowing', (
     tester,
   ) async {
-    var toolbarHeight = ChatTitleBlock.baseToolbarHeight;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: hermesTheme(Brightness.light),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(1.3)),
-          child: child!,
-        ),
-        home: StatefulBuilder(
-          builder: (context, setState) => Scaffold(
-            appBar: AppBar(
-              toolbarHeight: toolbarHeight,
-              title: ChatTitleBlock(
-                chatName: 'A long release planning chat title',
-                project: 'A long project name',
-                connection: HeaderConnection.normal,
-                counts: const ThreadCounts(total: 4, needYou: 1, failed: 2),
-                onToolbarHeightChanged: (height) {
-                  if (height == toolbarHeight) return;
-                  setState(() => toolbarHeight = height);
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpBar(tester, counts: mixed, width: 412, textScale: 1.3);
     expect(
-      toolbarHeight,
+      tester.getRect(find.byType(AppBar)).height,
       greaterThanOrEqualTo(ChatTitleBlock.baseToolbarHeight),
     );
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getRect(find.byType(AppBar)).height,
-      greaterThanOrEqualTo(toolbarHeight),
-    );
   });
 }

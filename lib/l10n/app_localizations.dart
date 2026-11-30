@@ -2918,23 +2918,29 @@ abstract class AppLocalizations {
   /// **'Starting Hermes…'**
   String get starting_hermes;
 
-  /// No description provided for @chat_header_threads_count.
+  /// Accessible name of the chat header's Working thread counter.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{count} thread} other{{count} threads}}'**
-  String chat_header_threads_count(int count);
+  /// **'{count} working'**
+  String chat_header_working(int count);
 
-  /// No description provided for @chat_header_need_you.
+  /// Accessible name of the chat header's Needs you thread counter.
   ///
   /// In en, this message translates to:
-  /// **'{count} need you'**
-  String chat_header_need_you(int count);
+  /// **'{count, plural, one{{count} needs you} other{{count} need you}}'**
+  String chat_header_needs_you(int count);
 
-  /// No description provided for @chat_header_failed.
+  /// Accessible name of the chat header's Failed thread counter.
   ///
   /// In en, this message translates to:
   /// **'{count} failed'**
   String chat_header_failed(int count);
+
+  /// Accessible name of the chat header's Finished thread counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} finished'**
+  String chat_header_finished(int count);
 
   /// No description provided for @chat_connection_reconnecting.
   ///

@@ -465,16 +465,18 @@
   "start_something_new": "Start something new",
   "start_voice_input": "Start voice input",
   "starting_hermes": "Starting Hermes…",
-  "chat_header_threads_count": "{count, plural, one{{count} thread} other{{count} threads}}",
-  "@chat_header_threads_count": {
+  "chat_header_working": "{count} working",
+  "@chat_header_working": {
+    "description": "Accessible name of the chat header's Working thread counter.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "chat_header_need_you": "{count} need you",
-  "@chat_header_need_you": {
+  "chat_header_needs_you": "{count, plural, one{{count} needs you} other{{count} need you}}",
+  "@chat_header_needs_you": {
+    "description": "Accessible name of the chat header's Needs you thread counter.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -483,6 +485,16 @@
   },
   "chat_header_failed": "{count} failed",
   "@chat_header_failed": {
+    "description": "Accessible name of the chat header's Failed thread counter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_header_finished": "{count} finished",
+  "@chat_header_finished": {
+    "description": "Accessible name of the chat header's Finished thread counter.",
     "placeholders": {
       "count": {
         "type": "int"
