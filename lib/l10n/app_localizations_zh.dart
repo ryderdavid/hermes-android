@@ -3723,13 +3723,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reply_branch_uncertain => '无法确认分支。再次点按“在新聊天中分支”即可打开。';
 
   @override
-  String get reply_search_web => '搜索网页';
+  String get reply_to_message => '回复';
 
   @override
-  String get reply_search_hint => '要搜索的内容';
+  String get reply_quote_label => '回复 Hermes';
 
   @override
-  String get reply_search_submit => '搜索';
+  String get reply_quote_remove => '移除引用';
 
   @override
   String get connection_card_title => 'Connection request';
@@ -7393,11 +7393,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get reply_branch_uncertain => '无法确认分支。再次点按“在新聊天中分支”即可打开。';
 
   @override
-  String get reply_search_web => '搜索网页';
+  String get reply_to_message => '回复';
 
   @override
-  String get reply_search_hint => '要搜索的内容';
+  String get reply_quote_label => '回复 Hermes';
 
   @override
-  String get reply_search_submit => '搜索';
+  String get reply_quote_remove => '移除引用';
 }

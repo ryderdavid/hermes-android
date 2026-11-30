@@ -3842,13 +3842,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.';
 
   @override
-  String get reply_search_web => 'Search the web';
+  String get reply_to_message => 'Reply';
 
   @override
-  String get reply_search_hint => 'What to search for';
+  String get reply_quote_label => 'Replying to Hermes';
 
   @override
-  String get reply_search_submit => 'Search';
+  String get reply_quote_remove => 'Remove quote';
 
   @override
   String get connection_card_title => 'Connection request';

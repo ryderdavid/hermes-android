@@ -3882,13 +3882,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de confirmer la dérivation. Touchez à nouveau « Dériver dans un nouveau chat » pour l\'ouvrir.';
 
   @override
-  String get reply_search_web => 'Rechercher sur le Web';
+  String get reply_to_message => 'Répondre';
 
   @override
-  String get reply_search_hint => 'Que rechercher';
+  String get reply_quote_label => 'Réponse à Hermes';
 
   @override
-  String get reply_search_submit => 'Rechercher';
+  String get reply_quote_remove => 'Retirer la citation';
 
   @override
   String get connection_card_title => 'Connection request';

@@ -983,7 +983,7 @@
   "reply_branch_not_saved": "Esta respuesta aún se está guardando. Inténtalo de nuevo en un momento.",
   "reply_branch_refused": "No se puede bifurcar desde esta respuesta",
   "reply_branch_uncertain": "No se pudo confirmar la bifurcación. Vuelve a tocar «Bifurcar en un chat nuevo» para abrirla.",
-  "reply_search_web": "Buscar en la web",
-  "reply_search_hint": "Qué buscar",
-  "reply_search_submit": "Buscar"
+  "reply_to_message": "Responder",
+  "reply_quote_label": "Respondiendo a Hermes",
+  "reply_quote_remove": "Quitar cita"
 }

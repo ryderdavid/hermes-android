@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import '../controllers/voice_composer_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/attachment_draft.dart';
+import '../utils/reply_quote.dart';
 import 'attachment_draft_tile.dart';
 import 'floating_composer.dart';
+import 'reply_quote_view.dart';
 import 'voice_composer_controls.dart';
 
 /// The chat message input: a floating card detached from the screen edges.
@@ -45,6 +47,8 @@ class ChatComposer extends StatelessWidget {
     this.modelLabel,
     this.effortLabel,
     this.onModelTap,
+    this.replyQuote,
+    this.onRemoveReplyQuote,
     super.key,
   });
 
@@ -78,6 +82,12 @@ class ChatComposer extends StatelessWidget {
   /// Opens the model sheet; null disables the pill (a turn is running).
   final VoidCallback? onModelTap;
 
+  /// The Hermes reply the next message answers, shown as a removable quote
+  /// above the draft and separate from it; null shows none. It never enables
+  /// Send on its own: the user's words (or attachments) do.
+  final ReplyQuote? replyQuote;
+  final VoidCallback? onRemoveReplyQuote;
+
   /// Distance from the screen's side edges to the card.
   static const double sideMargin = FloatingComposerCard.sideMargin;
 
@@ -108,6 +118,9 @@ class ChatComposer extends StatelessWidget {
   /// compact: one draft row with its controls.
   static const double minTrayHeight = 56;
 
+  /// The least height a reply quote keeps before the card goes compact.
+  static const double minQuoteHeight = 56;
+
   @override
   Widget build(BuildContext context) {
     final composerMaxHeight = FloatingComposerCard.maxHeightFor(
@@ -120,7 +133,9 @@ class ChatComposer extends StatelessWidget {
     // squeezes the tray to a sliver and its controls become unreachable.
     final compact = FloatingComposerCard.isCompact(
       composerMaxHeight,
-      extraHeight: attachments.isEmpty ? 0 : minTrayHeight,
+      extraHeight:
+          (attachments.isEmpty ? 0 : minTrayHeight) +
+          (replyQuote == null ? 0 : minQuoteHeight),
     );
     // Leave some transcript visible when space permits. At very small
     // heights, the fixed controls take priority and extras scroll away.
@@ -138,6 +153,15 @@ class ChatComposer extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (replyQuote case final quote?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
+                      child: ReplyQuoteView(
+                        key: ReplyQuoteView.composerKey,
+                        quote: quote,
+                        onRemove: onRemoveReplyQuote,
+                      ),
+                    ),
                   if (attachments.isNotEmpty) _buildAttachmentTray(context),
                   if (voiceComposer.listening)
                     VoiceComposerIndicator(

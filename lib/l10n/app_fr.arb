@@ -983,7 +983,7 @@
   "reply_branch_not_saved": "Cette réponse est encore en cours d'enregistrement. Réessayez dans un instant.",
   "reply_branch_refused": "Impossible de dériver depuis cette réponse",
   "reply_branch_uncertain": "Impossible de confirmer la dérivation. Touchez à nouveau « Dériver dans un nouveau chat » pour l'ouvrir.",
-  "reply_search_web": "Rechercher sur le Web",
-  "reply_search_hint": "Que rechercher",
-  "reply_search_submit": "Rechercher"
+  "reply_to_message": "Répondre",
+  "reply_quote_label": "Réponse à Hermes",
+  "reply_quote_remove": "Retirer la citation"
 }

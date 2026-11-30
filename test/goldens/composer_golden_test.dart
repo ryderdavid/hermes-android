@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:hermes_android/core/utils/reply_quote.dart';
+
 import '../support/composer_harness.dart';
 import 'golden_harness.dart';
 
@@ -18,6 +20,15 @@ void main() {
     'attachments': () => ComposerHost(
       text: 'What changed between these?',
       attachments: [ComposerHost.photo(0), ComposerHost.photo(1)],
+    ),
+    // Mock v4: the quote above the draft, a straight bar inset inside it.
+    'reply_quote': () => ComposerHost(
+      text: 'Can you show me an example of that?',
+      replyQuote: const ReplyQuote(
+        text:
+            'The fade stops above the navigation buttons, so the last line '
+            'is still readable when you reach the bottom.',
+      ),
     ),
   };
 

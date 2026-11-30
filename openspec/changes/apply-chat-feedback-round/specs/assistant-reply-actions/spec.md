@@ -7,7 +7,7 @@ Make common actions and the time of a completed assistant reply available next t
 ## ADDED Requirements
 
 ### Requirement: Subtle actions and timestamp below completed replies
-Completed assistant replies SHALL show accessible Copy, Branch in new chat and Search the web actions beside a localized timestamp below the reply. The timestamp SHALL be time only for the device-local current day and date plus time for earlier days; an absent timestamp SHALL not be fabricated.
+Completed assistant replies SHALL show accessible Copy, Branch in new chat and Reply actions, in that order and as icons without visible text labels but with localized accessible names, beside a localized timestamp below the reply. The timestamp SHALL be time only for the device-local current day and date plus time for earlier days; an absent timestamp SHALL not be fabricated.
 
 #### Scenario: Footer aligns with reply prose
 - **WHEN** a completed assistant reply is shown in comfortable or compact density
@@ -15,7 +15,7 @@ Completed assistant replies SHALL show accessible Copy, Branch in new chat and S
 
 #### Scenario: Footer stays attached to its reply
 - **WHEN** a completed assistant reply with a footer is followed by another transcript item
-- **THEN** the painted action icons and timestamp sit closer to the reply's last line than to the next item, the icons are drawn closer together than their separate, non-overlapping 48 dp targets, no target overlaps the reply's selectable text, and the reply with its footer is no taller than before the change
+- **THEN** the painted action icons and timestamp sit closer to the reply's last line than to the next item, the icons are drawn about 41 dp apart (closer together than their separate, non-overlapping 48 dp targets), the timestamp starts further after the last icon than the gap between icons, no target overlaps the reply's selectable text, and the reply with its footer is no taller than before the change
 
 #### Scenario: Recent and older replies
 - **WHEN** the transcript contains a reply from today and one from an earlier local date
@@ -36,9 +36,25 @@ Branch in new chat SHALL create and open a new chat that includes the selected r
 - **WHEN** an older gateway or unmapped reply cannot support exact branching
 - **THEN** the client gives an understandable unavailable or error state, without creating a wrong branch
 
-### Requirement: Web search uses an explicit query
-Search the web SHALL let the user enter or review an editable search query before opening an HTTPS web search. It SHALL not automatically transmit the reply, transcript, or selection when opened or dismissed.
+### Requirement: Reply to a specific reply
+Reply SHALL quote the exact text of the completed reply whose footer was tapped, including an older reply, into the composer without sending (mock: `assets/reply-to-message-v4.html`). Send SHALL carry the whole quote ahead of the user's words in the existing prompt text, as a labelled Markdown blockquote, with no new wire field. Sent and reopened messages SHALL show the quote apart from the user's words; ordinary prompts SHALL be sent unchanged.
 
-#### Scenario: Open, cancel, and submit search
-- **WHEN** the user opens Search the web, then either cancels or explicitly submits a query
-- **THEN** cancel sends nothing; submission opens only the approved, URL-encoded query, with no extra transcript content
+#### Scenario: Quote an older reply
+- **WHEN** the transcript has several completed replies and the user taps Reply on an older one while a draft is in progress
+- **THEN** the composer shows that reply's text, bounded to a short preview, in a tonal bubble with a straight primary bar inset inside it, the draft and attachments are unchanged, the Reply of that reply shows as selected, and nothing is sent
+
+#### Scenario: Switch or remove the quote
+- **WHEN** the user taps Reply on another reply, or removes the quote
+- **THEN** the quote switches or disappears while the draft, attachments and the focused field are kept
+
+#### Scenario: Send a reply
+- **WHEN** the user presses Send with a quote and a draft
+- **THEN** the sent prompt is the quote header, the exact quoted text as a blockquote and the user's words; the quote leaves the composer; and the sent bubble, live and after reopening, shows the quote above the user's words without the raw quote
+
+#### Scenario: Look-alike text
+- **WHEN** a user message only mentions the header or contains its own blockquote
+- **THEN** it is sent and drawn exactly as written, with no quote
+
+#### Scenario: Rejected, retried and edited sends
+- **WHEN** a quoted send is rejected before it reaches the gateway, a quoted prompt is regenerated, or a quoted message is edited
+- **THEN** a rejected send gives back the draft and its quote unless the user picked another quote meanwhile; Regenerate resends the stored prompt with its own quote and leaves the composer's quote alone; Edit puts the words in the draft and the quote above it; the raw quote never appears in the draft, and a different chat never inherits the quote

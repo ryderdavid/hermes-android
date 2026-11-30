@@ -7,7 +7,7 @@ The chat feedback round left tested patches on separate branches and five UI com
 ## What Changes
 
 - Show process completions as Hermes activity, not user messages; finish native worker-report cards with bounded formatted Markdown. Keep the active header in sync with generated and externally renamed titles.
-- Add subtle Copy, Branch in new chat, and Search the web actions beside a local-time timestamp below completed assistant replies.
+- Add subtle Copy, Branch in new chat, and Reply actions beside a local-time timestamp below completed assistant replies; Reply quotes that exact reply above the composer draft (it replaced an earlier Search the web action).
 - Tighten tool-call rows, crop user-sent image thumbnails into squircles, and use the Material 3 Expressive loading indicator in running worker rows.
 - Keep Send/Steer and Voice fixed in the main composer, with a separate Stop left of Voice while busy.
 - Give inline HTML previews a little more height; reserve a separate, theme-matched toolbar above fullscreen HTML. Bring in the tested adaptive light/dark preview and the native Material review icon.

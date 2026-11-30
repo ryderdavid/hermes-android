@@ -17,6 +17,7 @@ import '../artifacts/design_artifact.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/reply_footer.dart';
+import '../widgets/reply_quote_view.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/session_name_dialog.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +53,7 @@ import '../utils/session_title_sync.dart';
 import '../utils/chat_header.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
+import '../utils/reply_quote.dart';
 import '../models/attachment_draft.dart';
 import '../models/chat_connection_status.dart';
 import '../models/gateway_activity.dart';
@@ -509,6 +511,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   int _composerRevision = 0;
   int _clearedComposerRevision = 0;
   String? _pendingComposerPrompt;
+
+  /// The Hermes reply the next message answers, shown above the draft
+  /// (assistant-reply-actions: Reply to a specific reply). In memory only:
+  /// a new chat screen starts without one.
+  ReplyQuote? _replyQuote;
   final _imagePicker = ImagePicker();
   final List<AttachmentDraft> _attachmentDrafts = [];
   String? _sessionModel;
@@ -1377,7 +1384,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final draft = _textController.text;
     _textController.text = prompt;
     // _sendMessage captures and clears the composer before its first await.
-    final sending = _sendMessage();
+    // The prompt is the coordinator's, so the draft's quote stays put.
+    final sending = _sendMessage(withComposerQuote: false);
     if (draft.isNotEmpty) {
       _textController
         ..text = draft
@@ -1385,6 +1393,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     await sending;
     return true;
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A reply quote belongs to the chat it was taken in; never carry it
+    // into another session's composer.
+    if (oldWidget.session.id != widget.session.id) _replyQuote = null;
   }
 
   void _onSessionBound(String localSessionId, String storedSessionId) {
@@ -1704,13 +1720,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_refreshProjectName());
   }
 
-  void _editAndResend(String text) {
+  /// Puts a sent message back in the composer for editing: the user's own
+  /// words in the draft and, when it replied to a Hermes reply, that quote
+  /// above it. The draft is replaced as a whole, so its quote is too.
+  void _editAndResend(String text, {ReplyQuote? quote}) {
     _textController
       ..text = text
       ..selection = TextSelection.collapsed(offset: text.length);
+    setState(() => _replyQuote = quote);
     FocusScope.of(context).nextFocus();
   }
 
+  /// Regenerate: resends [text], the stored prompt. A quote it carried goes
+  /// again as part of it; the composer's own quote is neither sent nor
+  /// cleared, and the raw quote never appears in the draft.
   Future<void> _retryPrompt(String text) async {
     if (_sending ||
         _streaming ||
@@ -1718,9 +1741,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         text.trim().isEmpty) {
       return;
     }
-    _editAndResend(text);
-    await _sendMessage();
+    final prompt = splitReplyQuote(text);
+    _textController
+      ..text = prompt.body
+      ..selection = TextSelection.collapsed(offset: prompt.body.length);
+    FocusScope.of(context).nextFocus();
+    await _sendMessage(withComposerQuote: false, quote: prompt.quote);
   }
+
+  /// Reply on one completed Hermes reply: quote exactly that reply above the
+  /// draft. The draft, attachments and focus stay as they are, and nothing
+  /// is sent until the user presses Send. Choosing another reply switches
+  /// the quote.
+  void _selectReplyQuote(Map<String, dynamic> reply, String content) {
+    final quote = ReplyQuote.ofReply(
+      content,
+      sourceId: storedReplyRowId(reply),
+    );
+    if (quote.text.isEmpty) return;
+    setState(() => _replyQuote = quote);
+  }
+
+  void _removeReplyQuote() => setState(() => _replyQuote = null);
 
   bool get _canRename =>
       !_renaming &&
@@ -3652,7 +3694,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// Send message via SSE streaming (Gateway API Server).
-  Future<void> _sendMessage({bool speakResponse = false}) async {
+  ///
+  /// Sends the composer's draft. A user send carries the composer's reply
+  /// quote ([withComposerQuote]); other callers pass their own [quote], if
+  /// any, and leave the composer's alone.
+  Future<void> _sendMessage({
+    bool speakResponse = false,
+    bool withComposerQuote = true,
+    ReplyQuote? quote,
+  }) async {
     if (_voiceComposer.listening || _preparingSend) return;
     final text = _textController.text.trim();
     final attachments = List<AttachmentDraft>.from(_attachmentDrafts);
@@ -3685,11 +3735,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    // A reply carries the exact quoted Hermes reply ahead of the user's
+    // words, in the prompt text itself (see attachReplyQuote).
+    final replyQuote = withComposerQuote ? _replyQuote : quote;
     // D5: attach what was on screen when this draft began, references only.
     final referent = _visual.snapshot.take();
-    final wireText = text.isEmpty
-        ? text
-        : attachReferentContext(text, referent);
+    final wireText = attachReplyQuote(
+      text.isEmpty ? text : attachReferentContext(text, referent),
+      replyQuote,
+    );
     final openWorkspace = _workspace.current?.id;
     if (openWorkspace != null) {
       _visual.recordFullViewSend(
@@ -3702,13 +3756,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // Own this submission before the first await. Only the captured prompt is
     // consumed; setup, uploads and stream callbacks must not clear newer text.
     _preparingSend = true;
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      // The quote goes with this send; a rejected send gives it back.
+      if (withComposerQuote) _replyQuote = null;
+    });
     _clearComposerForSend(text);
     try {
       await _sessionModelRestore;
     } catch (error) {
       if (!mounted) return;
-      _restoreComposerAfterRejectedSend(text);
+      _restoreComposerAfterRejectedSend(wireText);
       _handleSendError(error);
       return;
     } finally {
@@ -6133,10 +6191,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// and then deleting) belongs to the user, not this failed submission.
   void _restoreComposerAfterRejectedSend(String sentText) {
     // A rejected send gives back the owner's words, never the referent
-    // block, and keeps the draft's referent.
-    final text = stripReferentContext(sentText);
+    // block or the raw quote, and keeps the draft's referent and quote.
+    final sent = splitReplyQuote(stripReferentContext(sentText));
+    final text = sent.body;
     _pendingComposerPrompt = null;
-    if (text.trim().isEmpty) return;
+    if (text.trim().isEmpty && sent.quote == null) return;
     if (_composerRevision == _clearedComposerRevision) {
       final referent = _referentOf(sentText);
       _textController.value = TextEditingValue(
@@ -6144,6 +6203,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         selection: TextSelection.collapsed(offset: text.length),
       );
       _visual.snapshot.restore(referent);
+      // A quote chosen since the send belongs to the user; keep it.
+      if (sent.quote != null && _replyQuote == null && mounted) {
+        setState(() => _replyQuote = sent.quote);
+      }
     }
     unawaited(
       ComposerDraftStore.save(
@@ -6642,6 +6705,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ? null
           : reasoningEffortShortLabel(context, _sessionReasoningEffort!),
       onModelTap: modelBlocked ? null : _showModelSelector,
+      replyQuote: _replyQuote,
+      onRemoveReplyQuote: _removeReplyQuote,
     );
   }
 
@@ -6809,10 +6874,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             final rawContent =
                 (msg['_display_content'] as String?) ??
                 stripToolResultText(messageContentToText(msg['content']));
-            // The referent block is for the agent, not the bubble (D5).
-            final content = isUser
-                ? stripReferentContext(rawContent)
-                : rawContent;
+            // The referent block is for the agent, not the bubble (D5). A
+            // reply's quote is drawn above the user's words, apart from them.
+            final userMessage = isUser
+                ? splitReplyQuote(stripReferentContext(rawContent))
+                : null;
+            final content = userMessage?.body ?? rawContent;
             // Regenerate resends the user's prompt; a reply to a turn the
             // gateway started (a finished process, a thread report) has
             // none, so it offers no Regenerate.
@@ -6838,7 +6905,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               onReadAloud: isUser
                   ? null
                   : () => _readAssistantText(content, announce: true),
-              onEdit: isUser ? () => _editAndResend(content) : null,
+              onEdit: isUser
+                  ? () => _editAndResend(content, quote: userMessage?.quote)
+                  : null,
               onRetry: retryPrompt.trim().isEmpty
                   ? null
                   : () => _retryPrompt(retryPrompt),
@@ -6847,6 +6916,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 msg['timestamp'] ?? msg['_turn_ended_at'],
               ),
               onBranch: () => unawaited(_branchFromReply(msg)),
+              onReply: isUser ? null : () => _selectReplyQuote(msg, content),
+              replySelected:
+                  !isUser &&
+                  (_replyQuote?.isFrom(content, storedReplyRowId(msg)) ??
+                      false),
+              replyQuote: userMessage?.quote,
             );
           },
         ),
@@ -7074,11 +7149,20 @@ class MessageBubble extends StatelessWidget {
   final Future<void> Function()? onRetry;
   final bool mediaReferencesFinal;
 
-  /// Shows Copy, Branch in new chat, Search the web and [replyTimestamp]
-  /// below a completed assistant reply.
+  /// Shows Copy, Branch in new chat, Reply and [replyTimestamp] below a
+  /// completed assistant reply.
   final bool showReplyFooter;
   final DateTime? replyTimestamp;
   final VoidCallback? onBranch;
+
+  /// Quotes this reply into the composer; null hides Reply.
+  final VoidCallback? onReply;
+
+  /// This reply is the one quoted in the composer.
+  final bool replySelected;
+
+  /// The Hermes reply this user message answered, drawn above [content].
+  final ReplyQuote? replyQuote;
 
   /// Gateway files client factory for `MEDIA:` artifact cards. Assistant
   /// bubbles without it render `MEDIA:` tags as prose (e.g. transcript views
@@ -7101,6 +7185,9 @@ class MessageBubble extends StatelessWidget {
     this.showReplyFooter = false,
     this.replyTimestamp,
     this.onBranch,
+    this.onReply,
+    this.replySelected = false,
+    this.replyQuote,
   });
 
   Future<void> _copyMessage(BuildContext context) async {
@@ -7309,8 +7396,8 @@ class MessageBubble extends StatelessWidget {
     if (pieces.any((piece) => piece is ChatImagePiece)) {
       return [
         for (final piece in pieces)
-          if (piece is ChatTextPiece && piece.text.trim().isNotEmpty)
-            ...renderText(piece.text)
+          if (piece is ChatTextPiece && _pieceText(piece).trim().isNotEmpty)
+            ...renderText(_pieceText(piece))
           else if (piece is ChatImagePiece)
             ChatInlineImageView(
               image: piece.image,
@@ -7327,6 +7414,12 @@ class MessageBubble extends StatelessWidget {
 
     return renderText(content);
   }
+
+  /// A text part as drawn: a user's quote and referent block are not part
+  /// of their words.
+  String _pieceText(ChatTextPiece piece) => isUser && replyQuote != null
+      ? splitReplyQuote(stripReferentContext(piece.text)).body
+      : piece.text;
 
   Future<void> _showActions(BuildContext context) async {
     await showModalBottomSheet<void>(
@@ -7547,6 +7640,23 @@ class MessageBubble extends StatelessWidget {
                 ),
               ),
             ],
+            // The Hermes reply this message answered, apart from the
+            // user's own words and outside their selectable prose.
+            if (isUser && replyQuote != null)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: body.any((widget) => widget is! SizedBox) ? 6 : 0,
+                ),
+                child: ReplyQuoteView(
+                  key: ReplyQuoteView.sentKey,
+                  quote: replyQuote!,
+                  maxLines: 4,
+                  background: hermesUserMessageForeground(
+                    theme.colorScheme,
+                  ).withValues(alpha: 0.08),
+                  foreground: hermesUserMessageForeground(theme.colorScheme),
+                ),
+              ),
             // Assistant `MEDIA:` refs become file cards. Structured image
             // parts render as pixels. User prose never parses MEDIA: — quoted
             // tags in a prompt must stay verbatim.
@@ -7590,6 +7700,8 @@ class MessageBubble extends StatelessWidget {
                     timestamp: replyTimestamp,
                     onCopy: () => unawaited(_copyMessage(context)),
                     onBranch: onBranch,
+                    onReply: onReply,
+                    replySelected: replySelected,
                   ),
                 ],
               )

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hermes_android/core/controllers/voice_composer_controller.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
+import 'package:hermes_android/core/utils/reply_quote.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 
 import 'fake_voice_composer_adapter.dart';
@@ -8,7 +9,7 @@ import 'fake_voice_composer_adapter.dart';
 /// Records what a [ChatComposer] asked its host to do, and lets a test drive
 /// its state the way ChatScreen would.
 class ComposerHost {
-  ComposerHost({String text = '', this.attachments = const []})
+  ComposerHost({String text = '', this.attachments = const [], this.replyQuote})
     : textController = TextEditingController(text: text) {
     voiceComposer = VoiceComposerController(
       textController: textController,
@@ -19,6 +20,10 @@ class ComposerHost {
   final TextEditingController textController;
   late final VoiceComposerController voiceComposer;
   List<AttachmentDraft> attachments;
+
+  /// The reply quoted above the draft; null shows none.
+  ReplyQuote? replyQuote;
+  int quoteRemovals = 0;
 
   bool streaming = false;
   int sends = 0;
@@ -50,6 +55,8 @@ class ComposerHost {
     modelLabel: modelLabel,
     effortLabel: effortLabel,
     onModelTap: streaming ? null : () => modelTaps++,
+    replyQuote: replyQuote,
+    onRemoveReplyQuote: () => quoteRemovals++,
   );
 
   /// An image draft that has finished uploading.
