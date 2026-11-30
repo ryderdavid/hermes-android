@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import '../models/gateway_activity.dart';
 import 'capability_registry.dart';
 import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
@@ -805,6 +806,7 @@ class DesktopGatewayClient {
       // A ui.surface.* type this build does not know still reaches the chat,
       // which repairs the surface with a read.
       if (!_asyncEventTypes.contains(event.type) &&
+          GatewayTurnStatus.compactionPhase(event.type, event.data) == null &&
           !SurfaceEventType.isSurfaceEvent(event.type)) {
         return;
       }

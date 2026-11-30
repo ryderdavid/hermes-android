@@ -1,5 +1,6 @@
 {
   "@@locale": "fr",
+  "summarizing_conversation": "Résumé de la conversation en cours…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "Une question ponctuelle. S'archive automatiquement après 72 heures ; tout ce qui mérite d'être conservé reste en mémoire.",
   "ai_full_text": "IA + texte intégral",
   "ai_search_model": "Modèle de recherche IA",

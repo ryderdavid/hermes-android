@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "summarizing_conversation": "Summarizing conversation…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "A one-off question. Archives itself after 72 hours; anything worth keeping is still remembered.",
   "ai_full_text": "AI + full-text",
   "ai_search_model": "AI search model",

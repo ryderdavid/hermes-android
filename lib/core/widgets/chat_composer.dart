@@ -44,6 +44,7 @@ class ChatComposer extends StatelessWidget {
     required this.streaming,
     required this.onSend,
     required this.onStop,
+    this.compacting = false,
     this.modelLabel,
     this.effortLabel,
     this.onModelTap,
@@ -54,6 +55,7 @@ class ChatComposer extends StatelessWidget {
 
   /// Height the scaffold leaves for the transcript and composer together.
   final double availableHeight;
+  final bool compacting;
 
   final TextEditingController textController;
   final bool textEnabled;
@@ -135,7 +137,8 @@ class ChatComposer extends StatelessWidget {
       composerMaxHeight,
       extraHeight:
           (attachments.isEmpty ? 0 : minTrayHeight) +
-          (replyQuote == null ? 0 : minQuoteHeight),
+          (replyQuote == null ? 0 : minQuoteHeight) +
+          (compacting ? 32 : 0),
     );
     // Leave some transcript visible when space permits. At very small
     // heights, the fixed controls take priority and extras scroll away.
@@ -153,6 +156,17 @@ class ChatComposer extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (compacting)
+                    Semantics(
+                      liveRegion: true,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          context.l10n.summarizing_conversation,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
+                    ),
                   if (replyQuote case final quote?)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),

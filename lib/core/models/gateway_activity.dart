@@ -387,6 +387,18 @@ class GatewayTurnStatus {
 
   const GatewayTurnStatus({required this.kind, required this.text});
 
+  /// Only explicit phase changes drive the visible compaction indicator.
+  /// Older gateways send manual completion as a plain "ready" status.
+  static bool? compactionPhase(String eventType, Map<String, dynamic> data) {
+    if (eventType != 'status.update') return null;
+    return switch (data['kind']) {
+      'compacting' || 'compressing' => true,
+      'compacted' || 'ready' => false,
+      'status' when data['text'] == 'ready' => false,
+      _ => null,
+    };
+  }
+
   static GatewayTurnStatus? fromGatewayEvent(
     String eventType,
     Map<String, dynamic> data,

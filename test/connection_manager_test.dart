@@ -3344,6 +3344,8 @@ void main() {
               },
             });
         push('status.update', {'kind': 'thinking', 'text': 'Thinking…'});
+        push('status.update', {'kind': 'compacting'});
+        push('status.update', {'kind': 'compacted'});
         push('message.start', {'turn_id': 'external-1'});
         push('message.complete', {'text': 'done'});
         await expectSoon(
@@ -3354,9 +3356,14 @@ void main() {
         expect(
           [
             for (final event in events)
-              '${event.type}:${event.data['turn_id'] ?? ''}',
+              '${event.type}:${event.data['turn_id'] ?? event.data['kind'] ?? ''}',
           ],
-          ['message.start:external-1', 'message.complete:'],
+          [
+            'status.update:compacting',
+            'status.update:compacted',
+            'message.start:external-1',
+            'message.complete:',
+          ],
         );
       });
 

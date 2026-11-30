@@ -536,6 +536,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _streaming = false;
   bool _preparingSend = false;
   GatewayTurnStatus? _gatewayTurnStatus;
+  bool _compacting = false;
   _ResponseTransport _activeResponseTransport = _ResponseTransport.none;
   String? _activeClientTurnId;
   bool _recoveringTurn = false;
@@ -1407,7 +1408,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     super.didUpdateWidget(oldWidget);
     // A reply quote belongs to the chat it was taken in; never carry it
     // into another session's composer.
-    if (oldWidget.session.id != widget.session.id) _replyQuote = null;
+    if (oldWidget.session.id != widget.session.id) {
+      _replyQuote = null;
+      _compacting = false;
+    }
   }
 
   void _onSessionBound(String localSessionId, String storedSessionId) {
@@ -1687,6 +1691,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     if (state != DesktopConnectionState.connected) {
       _externalTurnStarted = false;
+      _compacting = false;
       _pauseReattachRetry();
     }
     setState(() => _desktopConnectionState = state);
@@ -2890,6 +2895,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           _sending = false;
           _streaming = false;
           _gatewayTurnStatus = null;
+          _compacting = false;
           _activeResponseTransport = _ResponseTransport.none;
         });
         return;
@@ -2954,6 +2960,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       } else if (_activeClientTurnId == null ||
           _activeClientTurnId == projection.clientTurnId) {
         _activeClientTurnId = null;
+        _compacting = false;
         _activeResponseTransport = _ResponseTransport.none;
         _sending = false;
         _streaming = false;
@@ -4186,6 +4193,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _streaming = false;
         _sending = false;
         _gatewayTurnStatus = null;
+        _compacting = false;
         _activeResponseTransport = _ResponseTransport.none;
       });
       unawaited(_refreshDeferredHistoryIfIdle());
@@ -4506,8 +4514,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return previous['_gateway_tool_sealed'] == true ? previous : null;
   }
 
+  void _updateCompaction(StreamEvent event) {
+    final phase = GatewayTurnStatus.compactionPhase(event.type, event.data);
+    final resumed =
+        event.type == 'message.delta' &&
+        event.data['text'] is String &&
+        (event.data['text'] as String).isNotEmpty;
+    final compacting =
+        phase ??
+        (resumed || _turnTerminalEventTypes.contains(event.type)
+            ? false
+            : null);
+    if (compacting != null && compacting != _compacting) {
+      setState(() => _compacting = compacting);
+    }
+  }
+
   void _handleDesktopGatewayEvent(StreamEvent event, int responseGeneration) {
     if (!mounted || responseGeneration != _responseGeneration) return;
+    _updateCompaction(event);
     // The async copy of a frame usually comes first; this keeps the own
     // turn's place when it did not.
     final ownTurnFrame = _noteOwnTurnFrame(event, fromOwnStream: true);
@@ -4833,6 +4858,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
+    _updateCompaction(event);
     if (event.type == 'session.title') {
       _showTitle(
         _titleSync.applyEvent(
@@ -6099,6 +6125,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _sending = false;
       _gatewayTurnStatus = null;
       _awaitingVoiceReply = false;
+      _compacting = false;
       _activeResponseTransport = _ResponseTransport.none;
       _activeClientTurnId = null;
       _settleRunningTools(failed: true, stopped: true);
@@ -6259,6 +6286,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _sending = false;
       _streaming = false;
       _gatewayTurnStatus = null;
+      _compacting = false;
       _activeResponseTransport = _ResponseTransport.none;
       _awaitingVoiceReply = false;
       if (removePendingUserMessage &&
@@ -6453,7 +6481,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         motion: markMotion,
       ),
     );
-    if (turnBusy) {
+    if (turnBusy && !_compacting) {
       mark = Semantics(
         container: true,
         label: _gatewayTurnStatus?.text ?? l10n.responding,
@@ -6721,6 +6749,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _pendingReattachResync ||
         _voiceComposer.listening;
     return ChatComposer(
+      compacting: _compacting,
       availableHeight: availableHeight,
       textController: _textController,
       textEnabled: !_transcriptLoadBlocksComposer,

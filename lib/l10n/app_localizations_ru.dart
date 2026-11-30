@@ -9,6 +9,9 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get summarizing_conversation => 'Подводим итоги разговора…';
+
+  @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
       'Разовый вопрос. Автоматически архивируется через 72 часа; всё, что стоит сохранить, останется в памяти.';
 

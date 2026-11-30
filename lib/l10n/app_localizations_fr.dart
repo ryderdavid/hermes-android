@@ -9,6 +9,9 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get summarizing_conversation => 'Résumé de la conversation en cours…';
+
+  @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
       'Une question ponctuelle. S\'archive automatiquement après 72 heures ; tout ce qui mérite d\'être conservé reste en mémoire.';
 

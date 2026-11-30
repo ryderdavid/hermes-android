@@ -1,5 +1,6 @@
 {
   "@@locale": "de",
+  "summarizing_conversation": "Unterhaltung wird zusammengefasst…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "Eine einmalige Frage. Wird nach 72 Stunden automatisch archiviert; alles, was es wert ist, bleibt im Gedächtnis.",
   "ai_full_text": "KI + Volltext",
   "ai_search_model": "KI-Suchmodell",

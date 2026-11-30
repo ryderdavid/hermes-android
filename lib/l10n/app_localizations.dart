@@ -114,6 +114,12 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @summarizing_conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing conversation…'**
+  String get summarizing_conversation;
+
   /// No description provided for @a_one_off_question_archives_itself_after_72_hours_anything.
   ///
   /// In en, this message translates to:
