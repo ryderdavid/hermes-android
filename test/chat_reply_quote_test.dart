@@ -497,6 +497,98 @@ void main() {
       expect(_draft(tester), isNot(contains(kReplyQuoteHeader)));
     });
 
+    testWidgets('typed text that looks like an empty reply quote stays literal '
+        'prose, byte for byte, through Edit and resend (hmy-2pi)', (
+      tester,
+    ) async {
+      // Only blank or whitespace quoted lines, at the end of the text or
+      // before a blank separator and a body, are authored text, not a quote.
+      for (final text in [
+        '$kReplyQuoteHeader\n>',
+        '$kReplyQuoteHeader\n>\n>',
+        '$kReplyQuoteHeader\n>   ',
+        '$kReplyQuoteHeader\n>\n',
+        '$kReplyQuoteHeader\n>\n> \t\n\nmy words',
+        '$kReplyQuoteHeader\n>\n\n',
+      ]) {
+        final split = splitReplyQuote(text);
+        expect(split.quote, isNull, reason: text);
+        expect(split.body, text, reason: text);
+      }
+      // A real quote with blank and whitespace lines among its words still
+      // round-trips exactly, with or without a body.
+      const spaced = 'first\n\n  \nsecond\n\n\nthird';
+      for (final body in ['', 'and my words', '\nafter a blank']) {
+        final split = splitReplyQuote(
+          attachReplyQuote(body, const ReplyQuote(text: spaced)),
+        );
+        expect(split.quote?.text, spaced, reason: body);
+        expect(split.body, body, reason: body);
+      }
+
+      const typed = '$kReplyQuoteHeader\n>';
+      final client = _HistoryClient([
+        ..._rows(),
+        {'id': 15, 'role': 'user', 'content': typed, 'timestamp': 5.0},
+        {'id': 16, 'role': 'assistant', 'content': 'Noted', 'timestamp': 6.0},
+      ]);
+      final submits = _Submits();
+      await _pump(tester, client, submits);
+
+      final sent = _bubble(typed, user: true);
+      expect(sent, findsOneWidget, reason: 'drawn as written');
+      expect(tester.widget<MessageBubble>(sent).replyQuote, isNull);
+      expect(find.byKey(ReplyQuoteView.sentKey), findsNothing);
+
+      tester.widget<MessageBubble>(sent).onEdit!();
+      await tester.pump();
+      expect(_draft(tester), typed);
+      expect(_composerQuote(tester), isNull);
+
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      expect(submits.texts, [typed]);
+    });
+
+    testWidgets('Regenerate on a stored attachment-only quoted message sends '
+        'nothing and keeps an unsent draft, its quote and focus (hmy-e1a)', (
+      tester,
+    ) async {
+      // Sent with a quote and attachments but no words; the attachments are
+      // not replayed, and the composer has none to send now.
+      final wire = attachReplyQuote('', const ReplyQuote(text: _newerAnswer));
+      final client = _HistoryClient([
+        ..._rows(),
+        {'id': 15, 'role': 'user', 'content': wire, 'timestamp': 5.0},
+        {'id': 16, 'role': 'assistant', 'content': 'Seen', 'timestamp': 6.0},
+      ]);
+      final submits = _Submits();
+      await _pump(tester, client, submits);
+
+      await _tapReply(tester, _olderAnswer);
+      await tester.showKeyboard(_field);
+      await tester.enterText(_field, 'Unsent draft');
+      final editable = tester.state<EditableTextState>(_editable);
+      final selection = tester.widget<TextField>(_field).controller!.selection;
+      expect(editable.widget.focusNode.hasFocus, isTrue);
+
+      await tester.scrollUntilVisible(
+        _bubble('Seen'),
+        200,
+        scrollable: _transcript,
+      );
+      final retry = tester.widget<MessageBubble>(_bubble('Seen')).onRetry;
+      expect(retry, isNotNull);
+      await retry!();
+      await tester.pumpAndSettle();
+
+      expect(submits.texts, isEmpty, reason: 'no new submission');
+      expect(_draft(tester), 'Unsent draft');
+      expect(tester.widget<TextField>(_field).controller!.selection, selection);
+      expect(editable.widget.focusNode.hasFocus, isTrue);
+      expect(_composerQuote(tester)?.text, _olderAnswer);
+    });
+
     testWidgets('narrow screen, large text and an open keyboard: a long quote '
         'is bounded and the field and Send stay reachable', (tester) async {
       tester.view.devicePixelRatio = 1;

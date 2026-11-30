@@ -75,13 +75,20 @@ typedef QuotedMessage = ({ReplyQuote? quote, String body});
 /// Splits [text] written by [attachReplyQuote] back into its quote and
 /// body. Only that exact shape is recognised: the header alone on the first
 /// line, then one or more lines that start `> ` (or are a bare `>`), then
-/// either the end of the text or a blank line before the body. Anything
-/// else is returned whole as the body with no quote, so a message that
-/// merely mentions the header or contains a blockquote is drawn as written.
+/// either the end of the text or a blank line before the body. At least one
+/// quoted line must have more than whitespace, since [attachReplyQuote]
+/// never sends an empty quote. Anything else is returned whole as the body
+/// with no quote, so a message that merely mentions the header, contains a
+/// blockquote or quotes only blank lines is drawn and edited as written.
 QuotedMessage splitReplyQuote(String text) {
   const prefix = '$kReplyQuoteHeader\n';
-  if (!text.startsWith(prefix)) return (quote: null, body: text);
+  final literal = (quote: null, body: text);
+  if (!text.startsWith(prefix)) return literal;
   final lines = <String>[];
+  QuotedMessage finish(String body) =>
+      lines.any((line) => line.trim().isNotEmpty)
+      ? (quote: ReplyQuote(text: lines.join('\n')), body: body)
+      : literal;
   var offset = prefix.length;
   while (offset <= text.length) {
     final end = text.indexOf('\n', offset);
@@ -92,15 +99,12 @@ QuotedMessage splitReplyQuote(String text) {
       lines.add(line.substring(2));
     } else {
       // The blockquote has ended: a blank line must separate it from the
-      // body, and at least one quoted line must have come before.
-      if (lines.isEmpty || line.isNotEmpty) return (quote: null, body: text);
-      final body = end < 0 ? '' : text.substring(end + 1);
-      return (quote: ReplyQuote(text: lines.join('\n')), body: body);
+      // body.
+      if (line.isNotEmpty) return literal;
+      return finish(end < 0 ? '' : text.substring(end + 1));
     }
-    if (end < 0) {
-      return (quote: ReplyQuote(text: lines.join('\n')), body: '');
-    }
+    if (end < 0) return finish('');
     offset = end + 1;
   }
-  return (quote: null, body: text);
+  return literal;
 }
