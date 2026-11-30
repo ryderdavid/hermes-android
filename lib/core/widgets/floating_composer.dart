@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import 'measure_size.dart';
+import 'transcript_edge_fade.dart';
 
 // Shared pieces of the floating composer (design: floating composer, mock
 // v2). `ChatComposer` assembles them into the chat input; the thread view's
@@ -485,7 +486,9 @@ class FloatingComposerLayer extends StatelessWidget {
 
   /// Height of the transparent-to-opaque ramp above the navigation inset:
   /// the gap below the card plus a little behind its rounded bottom.
-  static const double navigationFadeHeight = 24;
+  /// Shared with the chat header's mirrored fade.
+  static const double navigationFadeHeight =
+      TranscriptEdgeFade.defaultFadeExtent;
 
   /// Key of the painted navigation backdrop.
   static const Key navigationBackdropKey = Key(
@@ -513,16 +516,12 @@ class FloatingComposerLayer extends StatelessWidget {
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: inset > 0
-                    ? DecoratedBox(
+                    ? TranscriptEdgeFade(
                         key: navigationBackdropKey,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [surface.withAlpha(0), surface, surface],
-                            stops: [0, navigationFadeHeight / height, 1],
-                          ),
-                        ),
+                        edge: TranscriptEdge.bottom,
+                        color: surface,
+                        solidExtent: inset,
+                        fadeExtent: navigationFadeHeight,
                       )
                     : const SizedBox.shrink(),
               ),

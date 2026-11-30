@@ -101,6 +101,7 @@ import '../widgets/gateway_sensitive_prompt_dialog.dart';
 import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
 import '../widgets/message_selection_area.dart';
+import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -6605,6 +6606,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       Positioned.fill(
                         key: const ValueKey<String>('chat-transcript-layer'),
                         child: _buildBody(),
+                      ),
+                      // The bottom navigation fade mirrored under the header
+                      // (hmy-sjz.3): paint-only, below the app bar, and absent
+                      // at the start of history.
+                      ChatHeaderEdgeFade(
+                        key: const ValueKey<String>('chat-header-fade-layer'),
+                        controller: _scrollController,
                       ),
                       if (_endAffordanceController.isVisible)
                         Positioned(

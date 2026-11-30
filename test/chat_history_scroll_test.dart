@@ -15,6 +15,7 @@ import 'package:hermes_android/core/utils/chat_history_scroll.dart';
 import 'package:hermes_android/core/widgets/chat_end_affordance.dart';
 import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
+import 'package:hermes_android/core/widgets/transcript_edge_fade.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
@@ -211,6 +212,47 @@ void main() {
         expect(controller.position.maxScrollExtent, greaterThan(0));
         expect(controller.position.pixels, controller.position.maxScrollExtent);
         expect(find.bySemanticsLabel('Go to end'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'the header edge fade sits under the header, scrolled away from the '
+      'start only (hmy-sjz.3)',
+      (tester) async {
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'header-fade',
+          sessionId: 'header-fade',
+        );
+        final controller = _chatListController(tester);
+        expect(controller.position.pixels, controller.position.maxScrollExtent);
+
+        final header = tester.getRect(find.byType(AppBar));
+        final fadeFinder = find.byKey(ChatHeaderEdgeFade.fadeKey);
+        expect(fadeFinder, findsOneWidget);
+        final fade = tester.getRect(fadeFinder);
+        expect(fade.top, header.bottom);
+        expect(fade.height, TranscriptEdgeFade.defaultFadeExtent);
+        expect(fade.width, header.width);
+        final painted = tester.widget<TranscriptEdgeFade>(fadeFinder);
+        expect(painted.edge, TranscriptEdge.top);
+        expect(painted.opacity, 1);
+        expect(
+          painted.color,
+          effectiveAppBarBackground(
+            tester.element(find.byType(AppBar)),
+            scrolledUnder: true,
+          ),
+        );
+
+        // At the start of history the first message is unfaded, and the
+        // header keeps its size either way.
+        controller.jumpTo(0);
+        await tester.pumpAndSettle();
+        expect(fadeFinder, findsNothing);
+        expect(tester.getRect(find.byType(AppBar)), header);
+        expect(find.textContaining('message 0'), findsOneWidget);
       },
     );
 
