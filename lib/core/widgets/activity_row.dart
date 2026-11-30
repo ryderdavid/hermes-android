@@ -103,9 +103,9 @@ enum ActivityRowState { running, completed, failed }
 ///
 /// The row has a fixed height at the default text size and never expands in
 /// place, so adding or updating one does not move the rows above it: 40dp
-/// ([toolMinHeight]) for tool calls and groups of calls, which sit edge to
-/// edge in a turn, and 48dp ([minHeight]) for reasoning, notices and other
-/// rows. Each row stays its own full-width tap target, so compact rows
+/// ([toolMinHeight]) for tool calls, groups of calls and Hermes review
+/// notices, which sit edge to edge in a turn, and 48dp ([minHeight]) for
+/// reasoning, background-task notices and other rows. Each row stays its own full-width tap target, so compact rows
 /// abut without overlapping hit regions; a compact row is a deliberate
 /// 40dp target, not a 48dp one. Rows grow with larger text. Tapping it
 /// calls [onTap], which the chat uses to open the detail sheet.
@@ -120,7 +120,8 @@ class ActivityRow extends StatelessWidget {
     super.key,
   }) : activity = null,
        _groupCount = null,
-       _reasoning = false;
+       _reasoning = false,
+       _compactNotice = false;
 
   /// A single tool call.
   const ActivityRow.tool({
@@ -129,6 +130,7 @@ class ActivityRow extends StatelessWidget {
     super.key,
   }) : _groupCount = null,
        _reasoning = false,
+       _compactNotice = false,
        icon = null,
        label = null,
        kindLabel = null,
@@ -144,6 +146,7 @@ class ActivityRow extends StatelessWidget {
   }) : activity = null,
        _groupCount = null,
        _reasoning = true,
+       _compactNotice = false,
        icon = null,
        label = headline,
        kindLabel = null,
@@ -158,6 +161,7 @@ class ActivityRow extends StatelessWidget {
   }) : activity = first,
        _groupCount = count,
        _reasoning = false,
+       _compactNotice = false,
        icon = null,
        label = null,
        kindLabel = null,
@@ -165,24 +169,31 @@ class ActivityRow extends StatelessWidget {
 
   /// A gateway notice (Hermes review / background completion) as one line:
   /// title plus the notice's display text, ellipsized. Tapping opens the
-  /// detail sheet.
+  /// detail sheet. A Hermes review (memory or self-improvement) lands among
+  /// a turn's tool rows, so it uses their compact 40dp height; a
+  /// background-task notice keeps 48dp.
   ActivityRow.notice({required GatewayNotice notice, this.onTap, super.key})
     : activity = null,
       _groupCount = null,
       _reasoning = false,
+      _compactNotice = notice.kind == GatewayNoticeKind.review,
       icon = gatewayNoticeIcon(notice.kind),
       label = '${notice.title} — ${notice.displayText.replaceAll('\n', ' ')}',
       kindLabel = null,
       state = ActivityRowState.completed;
 
-  /// The minimum height of reasoning, notice and other non-tool rows.
+  /// The minimum height of reasoning, background-notice and other rows.
   static const double minHeight = 48;
 
-  /// The minimum height of a tool-call or tool-group row.
+  /// The minimum height of a tool-call, tool-group or Hermes review row.
   static const double toolMinHeight = 40;
 
-  /// Whether this is a tool-call or tool-group row, which is compact.
+  /// Whether this is a tool-call or tool-group row.
   bool get isToolRow => activity != null;
+
+  /// Whether this row uses the compact tool-row height: tool calls, groups
+  /// of calls and Hermes review notices.
+  bool get isCompact => isToolRow || _compactNotice;
 
   final IconData? icon;
   final String? label;
@@ -196,6 +207,7 @@ class ActivityRow extends StatelessWidget {
   final GatewayToolActivity? activity;
   final int? _groupCount;
   final bool _reasoning;
+  final bool _compactNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +280,7 @@ class ActivityRow extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: isToolRow ? toolMinHeight : minHeight,
+            minHeight: isCompact ? toolMinHeight : minHeight,
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 0, 24, 0),

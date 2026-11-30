@@ -697,6 +697,208 @@ void main() {
       ]);
     });
   });
+
+  group('review notices use compact tool-row spacing (hmy-xov)', () {
+    const memoryReview = '💾 Memory updated: prefers compact rows.';
+    const skillReview =
+        "💾 Self-improvement review: Skill 'hermes-android' updated.";
+
+    testWidgets('live: a memory review and a self-improvement review that '
+        'trail the turn\'s tool rows repeat the tool-row pitch', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'review-live',
+        asyncEvents: events,
+      );
+      // The gateway sends review summaries on the session's async channel.
+      void review(String text) => events.handler!(
+        StreamEvent(type: 'review.summary', data: {'text': text}),
+      );
+
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('tool.complete', _terminal('call-1'));
+      review(memoryReview);
+      review(skillReview);
+      remote.emit('tool.start', _readFile('call-2'));
+      remote.emit('tool.complete', _readFile('call-2'));
+      await _frames(tester);
+
+      final rows = _activityRowRects(tester);
+      expect(rows.map((row) => row.$1), [
+        'tool',
+        'tool',
+        'notice:review',
+        'notice:review',
+      ], reason: 'live order of the activity rows');
+      _expectCompactRun(rows);
+      await _expectOwnDetails(
+        tester,
+        rows,
+        "Hermes review — Self-improvement review: Skill 'hermes-android' "
+        'updated.',
+      );
+    });
+
+    testWidgets('reopened: restored reviews keep the compact pitch next to '
+        'each other and next to unfolded tool rows', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final client = _ControlledChatHttpClient(const []);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'review-reopen',
+        client: client,
+        asyncEvents: events,
+      );
+      void review(String text) => events.handler!(
+        StreamEvent(type: 'review.summary', data: {'text': text}),
+      );
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('tool.complete', _terminal('call-1'));
+      review(memoryReview);
+      review(skillReview);
+      remote.emit('message.delta', {'text': 'All done'});
+      remote.emit('message.complete', {'text': 'All done'});
+      remote.finish();
+      await tester.pumpAndSettle();
+
+      final history = [
+        {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 1792544000},
+        _storedTool(2, 'call-1', 'terminal'),
+        _storedTool(3, 'call-2', 'read_file'),
+        {
+          'id': 4,
+          'role': 'assistant',
+          'content': 'All done',
+          'timestamp': 1792544144,
+        },
+      ];
+      client.serverMessages = history;
+      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+
+      // Reopen the same chat: the notices come back from the saved list and
+      // anchor to the stored reply.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(history),
+        id: 'review-reopen',
+      );
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+
+      final rows = _activityRowRects(tester);
+      expect(rows.map((row) => row.$1), [
+        'tool',
+        'tool',
+        'notice:review',
+        'notice:review',
+      ], reason: 'reopened order of the activity rows');
+      // The tool rows abut each other; the reviews abut each other below
+      // the stored reply.
+      _expectCompactRun(rows.sublist(0, 2));
+      _expectCompactRun(rows.sublist(2));
+      await _expectOwnDetails(
+        tester,
+        rows,
+        'Hermes review — Memory updated: prefers compact rows.',
+      );
+    });
+  });
+}
+
+/// Every activity row in the chat list from top to bottom, with its kind
+/// and its tap rect (the row's [InkWell]).
+List<(String, Rect, ActivityRow)> _activityRowRects(WidgetTester tester) {
+  final rows = <(String, Rect, ActivityRow)>[];
+  for (final element in find.byType(ActivityRow).evaluate()) {
+    final row = element.widget as ActivityRow;
+    final ink = find.descendant(
+      of: find.byWidget(row),
+      matching: find.byType(InkWell),
+    );
+    final kind = row.isToolRow
+        ? 'tool'
+        : row.label?.startsWith('Hermes review') ?? false
+        ? 'notice:review'
+        : 'other';
+    rows.add((kind, tester.getRect(ink), row));
+  }
+  rows.sort((a, b) => a.$2.top.compareTo(b.$2.top));
+  return rows;
+}
+
+/// Each row is one compact tool-row tap target, and consecutive rows abut
+/// exactly: the same pitch as tool rows, with no gap and no overlap.
+void _expectCompactRun(List<(String, Rect, ActivityRow)> rows) {
+  final heights = [for (final row in rows) row.$2.height];
+  expect(
+    heights,
+    everyElement(ActivityRow.toolMinHeight),
+    reason:
+        'row heights ${[for (final row in rows) '${row.$1}=${row.$2.height}']}',
+  );
+  for (var i = 1; i < rows.length; i++) {
+    expect(
+      rows[i].$2.top,
+      rows[i - 1].$2.bottom,
+      reason: '${rows[i - 1].$1} → ${rows[i].$1} must abut',
+    );
+  }
+}
+
+/// The review row keeps its glyph and accessible button, and a tap just
+/// inside its top and its bottom edge opens that review's own details.
+Future<void> _expectOwnDetails(
+  WidgetTester tester,
+  List<(String, Rect, ActivityRow)> rows,
+  String label,
+) async {
+  final semantics = tester.ensureSemantics();
+  final review = rows.firstWhere((row) => row.$3.label == label);
+  final row = find.byWidget(review.$3);
+  expect(
+    tester.getSemantics(row),
+    isSemantics(
+      label: '$label, Completed',
+      isButton: true,
+      hasTapAction: true,
+      onTapHint: 'Show details',
+    ),
+  );
+  expect(
+    find.descendant(of: row, matching: find.byIcon(Icons.fact_check_rounded)),
+    findsOneWidget,
+  );
+  final body = label.substring('Hermes review — '.length);
+  for (final dy in [review.$2.top + 1, review.$2.bottom - 1]) {
+    await tester.tapAt(Offset(review.$2.center.dx, dy));
+    // Fixed frames: a live turn keeps the header mark animating.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final sheet = find.byType(ActivityDetailSheet);
+    expect(sheet, findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text(body)),
+      findsOneWidget,
+    );
+    Navigator.of(tester.element(sheet)).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(sheet, findsNothing);
+  }
+  semantics.dispose();
 }
 
 Map<String, dynamic> _terminal(String id) => {
@@ -760,6 +962,7 @@ Future<_ControlledRemotePrompt> _startRemoteTurn(
   WidgetTester tester,
   String id, {
   _ControlledChatHttpClient? client,
+  TestDesktopAsyncEventHook? asyncEvents,
 }) async {
   final remote = _ControlledRemotePrompt();
   await _pumpChat(
@@ -767,6 +970,7 @@ Future<_ControlledRemotePrompt> _startRemoteTurn(
     client: client ?? _ControlledChatHttpClient(const []),
     id: id,
     remoteSubmit: remote.submit,
+    asyncEvents: asyncEvents,
   );
   await tester.enterText(find.byType(TextField), 'go');
   await tester.tap(find.byTooltip('Send'));
@@ -781,6 +985,7 @@ Future<void> _pumpChat(
   required String id,
   TestRemotePromptSubmit? remoteSubmit,
   TestDesktopConnectionHook? connectionHook,
+  TestDesktopAsyncEventHook? asyncEvents,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -811,6 +1016,7 @@ Future<void> _pumpChat(
         ),
         testRemotePromptSubmit: remoteSubmit,
         testDesktopConnectionHook: connectionHook,
+        testDesktopAsyncEventHook: asyncEvents,
       ),
     ),
   );

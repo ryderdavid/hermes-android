@@ -15,6 +15,7 @@
 
 - [x] 3.1 Apply the 40dp tool-only density in the individual and grouped variants. Verify with activity-row widget tests for actual non-overlapping hit bounds, text scale, semantics and opening details; update affected goldens.
 - [x] 3.2 Add scoped squircle cropping and uncropped image viewing to user-authored chat attachments. Verify with portrait/landscape/square, live/reopened, mixed-caption selection, tap/long-press and unchanged assistant-media tests; update representative goldens.
+- [x] 3.3 Give Hermes review notices (memory and self-improvement) the compact 40dp tool-row height so they repeat the tool-row pitch next to each other and to tool rows (hmy-xov); background-task and process-completion notices keep 48dp. Verify with live and reopened `ChatScreen` geometry, glyph, semantics and detail-tap tests in `test/chat_activity_rows_test.dart`, plus `test/activity_row_test.dart` and `test/gateway_insight_test.dart`.
 
 ## 4. Session title wire and header
 

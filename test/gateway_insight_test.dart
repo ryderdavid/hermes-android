@@ -316,8 +316,14 @@ void main() {
       Icons.fact_check_rounded,
     );
 
-    // Accessibility: one button node, 48dp tall, read without the emoji.
-    expect(tester.getSize(reviewRow).height, greaterThanOrEqualTo(48));
+    // Accessibility: one button node read without the emoji. A review sits
+    // among a turn's tool rows, so it is the same compact 40dp target as a
+    // tool row (hmy-xov); a background notice keeps 48dp.
+    expect(tester.getSize(reviewRow).height, ActivityRow.toolMinHeight);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('background-row'))).height,
+      ActivityRow.minHeight,
+    );
     expect(
       tester.getSemantics(reviewRow),
       isSemantics(

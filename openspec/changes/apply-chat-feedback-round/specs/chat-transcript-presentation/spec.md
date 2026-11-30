@@ -7,11 +7,15 @@ Define how Android chat presents tool activity, machine notices, and images atta
 ## ADDED Requirements
 
 ### Requirement: Compact tool activity rows
-Individual and grouped tool-call rows SHALL have a 40dp minimum height at standard text size, grow to accommodate scaled text, and retain separate full-width tap targets and accessible detail actions. Reasoning, fold, and notice rows SHALL retain the 48dp minimum.
+Individual and grouped tool-call rows, and Hermes review notices (memory and self-improvement reviews), SHALL have a 40dp minimum height at standard text size, grow to accommodate scaled text, and retain separate full-width tap targets and accessible detail actions. Reasoning, fold, background-task notice and process-completion rows SHALL retain the 48dp minimum.
 
 #### Scenario: Consecutive tool calls
 - **WHEN** a completed or running turn displays consecutive individual or grouped tool rows
 - **THEN** the compact rows remain independently actionable without overlapping hit targets, and tapping a row opens its own details
+
+#### Scenario: Review notices among tool rows
+- **WHEN** consecutive Hermes review notices, or a mix of review notices and tool rows, are shown live or after the chat is reopened
+- **THEN** each review row has the same 40dp pitch as a tool row and abuts its neighbours without gap or overlap, keeps its review glyph, text, accessible button label and detail sheet, and a tap just inside its edges opens its own details
 
 ### Requirement: Machine process completions are not user messages
 A typed process-completion record SHALL render as one compact Hermes activity entry with a safe summary, not as a user message or a retry/edit input. Its assistant follow-up SHALL remain visible.
@@ -29,7 +33,7 @@ A Hermes review row and its detail sheet SHALL show the same rounded Material fa
 
 #### Scenario: Review with a generated prefix
 - **WHEN** a review starts with the known floppy-disk marker
-- **THEN** the row and details omit that marker while retaining the notice identity, other emoji, selectable text, and the 48dp tap target
+- **THEN** the row and details omit that marker while retaining the notice identity, other emoji, selectable text, and its full-width tap target (40dp, like a tool row)
 
 ### Requirement: User photo rounded-square thumbnails
 Images attached by the user to a chat message SHALL render inside its bubble as compact cropped rounded squares using the shared Expressive card radius, without distortion. A tap SHALL open the uncropped original. Captions, long-press actions, and assistant media SHALL keep their behavior.

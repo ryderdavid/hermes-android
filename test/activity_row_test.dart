@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
+import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 
@@ -279,6 +280,102 @@ void main() {
       'group',
       'group',
     ]);
+  });
+
+  testWidgets('review notices use the tool-row height next to each other and '
+      'to tool rows; background notices keep 48dp (hmy-xov)', (tester) async {
+    const memory = GatewayNotice(
+      kind: GatewayNoticeKind.review,
+      text: '💾 Memory updated: prefers compact rows.',
+    );
+    const skill = GatewayNotice(
+      kind: GatewayNoticeKind.review,
+      text: "💾 Self-improvement review: Skill 'hermes-android' updated.",
+    );
+    const background = GatewayNotice(
+      kind: GatewayNoticeKind.background,
+      taskId: 'bg-7',
+      text: 'Indexed the selected files.',
+    );
+    final opened = <String>[];
+    await _pump(tester, [
+      ActivityRow.tool(
+        activity: _tool('terminal', GatewayToolActivityPhase.completed),
+        onTap: () => opened.add('tool-1'),
+      ),
+      ActivityRow.notice(notice: memory, onTap: () => opened.add('memory')),
+      ActivityRow.notice(notice: skill, onTap: () => opened.add('skill')),
+      ActivityRow.tool(
+        activity: _tool('read_file', GatewayToolActivityPhase.completed),
+        onTap: () => opened.add('tool-2'),
+      ),
+      ActivityRow.notice(
+        notice: background,
+        onTap: () => opened.add('background'),
+      ),
+    ]);
+    final rects = [
+      for (final element in find.byType(InkWell).evaluate())
+        tester.getRect(find.byWidget(element.widget)),
+    ];
+    expect([for (final rect in rects) rect.height], [40, 40, 40, 40, 48]);
+    for (var i = 1; i < rects.length; i++) {
+      expect(rects[i].top, rects[i - 1].bottom);
+      expect(rects[i].width, 800);
+    }
+    // Same glyph slot, insets and text style as the tool rows.
+    final toolIcon = tester.getRect(find.byIcon(Icons.terminal));
+    final reviewIcons = find.byIcon(Icons.fact_check_rounded);
+    expect(reviewIcons, findsNWidgets(2));
+    expect(tester.getRect(reviewIcons.first).left, toolIcon.left);
+    expect(tester.getRect(reviewIcons.first).size, toolIcon.size);
+    for (final (index, rect) in rects.indexed) {
+      await tester.tapAt(Offset(rect.center.dx, rect.top + 1));
+      await tester.tapAt(Offset(rect.center.dx, rect.bottom - 1));
+      expect(opened.length, (index + 1) * 2);
+    }
+    expect(opened, [
+      for (final id in [
+        'tool-1',
+        'memory',
+        'skill',
+        'tool-2',
+        'background',
+      ]) ...[id, id],
+    ]);
+  });
+
+  testWidgets('a review row grows with large text instead of clipping', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testAppWithL10n(
+        Scaffold(
+          body: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(3)),
+              child: ListView(
+                children: [
+                  ActivityRow.notice(
+                    notice: const GatewayNotice(
+                      kind: GatewayNoticeKind.review,
+                      text: '💾 Memory updated',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final row = tester.getSize(find.byType(ActivityRow)).height;
+    expect(row, greaterThan(40));
+    expect(row, greaterThanOrEqualTo(tester.getSize(find.byType(Text)).height));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('compact rows grow with large text instead of clipping', (
