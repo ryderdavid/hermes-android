@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -57,6 +58,13 @@ Future<bool> _openExternally(Uri uri) =>
 /// Subtle actions below a completed assistant reply: Copy, Branch in new
 /// chat and Search the web, beside the reply's local time. It sits outside
 /// the reply's selectable text, so it never competes with selection.
+///
+/// The caller places the footer's top edge right at the bottom of the
+/// reply's last line ([MessageBubble] drops its trailing bubble space when
+/// it shows a footer). The painted glyphs then sit [glyphTop] below the
+/// reply, and the footer keeps the larger share of the whitespace below
+/// itself, so the actions read as part of the reply rather than of the next
+/// item.
 class ReplyFooter extends StatelessWidget {
   const ReplyFooter({
     required this.onCopy,
@@ -89,7 +97,20 @@ class ReplyFooter extends StatelessWidget {
   static const _targetSize = 48.0;
   static const _iconSize = 18.0;
   static const _glyphInset = (_targetSize - _iconSize) / 2;
-  static const _visualTightening = 3.0;
+
+  /// Each later glyph is drawn this much further left inside its own
+  /// target, so painted glyphs repeat every 43dp while the 48dp targets
+  /// stay separate and never overlap.
+  static const _visualTightening = 5.0;
+
+  /// Painted distance from the reply's last line to the top of the glyphs.
+  static const glyphTop = 13.0;
+
+  /// Painted distance from the last glyph to the start of the time.
+  static const _timeGap = 27.0;
+
+  /// Space below the targets, before the next transcript item's own margin.
+  static const bottomGap = 6.0;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +118,9 @@ class ReplyFooter extends StatelessWidget {
     final tokens = HermesTokens.of(context);
     final time = timestamp;
     final locale = Localizations.localeOf(context).toLanguageTag();
+    // Raise the glyph inside its target instead of moving the target up, so
+    // the target never reaches into the reply's selectable text.
+    const glyphAlignmentY = (glyphTop - _glyphInset) / _glyphInset;
     var actionIndex = 0;
     Widget action(Key key, IconData icon, String label, VoidCallback onTap) {
       // Draw the icons a little closer without shrinking or overlapping the
@@ -111,18 +135,28 @@ class ReplyFooter extends StatelessWidget {
           fixedSize: const Size.square(_targetSize),
           visualDensity: VisualDensity.standard,
           padding: EdgeInsets.zero,
-          alignment: Alignment(alignment, 0),
+          alignment: Alignment(alignment, glyphAlignmentY),
         ),
         color: tokens.muted,
         icon: Icon(icon),
       );
     }
 
+    // Distance from the last glyph's painted edge to its target's trailing
+    // edge; the time's padding makes up the rest of [_timeGap], so the gap
+    // is the same whether or not Branch is shown.
+    final actionCount = onBranch == null ? 2 : 3;
+    final lastGlyphTrailing =
+        _glyphInset + (actionCount - 1) * _visualTightening;
+
     return Padding(
       // Align the painted icon, not the start of its larger tap target.
-      padding: EdgeInsets.only(left: contentInset - _glyphInset),
+      padding: EdgeInsets.only(
+        left: contentInset - _glyphInset,
+        bottom: bottomGap,
+      ),
       child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.start,
         children: [
           action(
             copyKey,
@@ -150,11 +184,27 @@ class ReplyFooter extends StatelessWidget {
           ),
           if (time != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                formatReplyTimestamp(time, (now ?? DateTime.now)(), locale),
-                key: timeKey,
-                style: tokens.typography.label.copyWith(color: tokens.muted),
+              padding: EdgeInsetsDirectional.only(
+                start: math.max(0, _timeGap - lastGlyphTrailing),
+                end: 8,
+              ),
+              // Centre the time on the raised glyphs; a taller (large-text)
+              // time grows the box instead of being clipped.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: 2 * glyphTop + _iconSize,
+                ),
+                child: Align(
+                  widthFactor: 1,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    formatReplyTimestamp(time, (now ?? DateTime.now)(), locale),
+                    key: timeKey,
+                    style: tokens.typography.label.copyWith(
+                      color: tokens.muted,
+                    ),
+                  ),
+                ),
               ),
             ),
         ],

@@ -25,6 +25,7 @@
 - [x] 5.1 Implement completed-reply footer, Copy and device-local timestamps; verify day/zone and locale boundaries, large text, missing timestamp and streaming exclusions in Flutter tests.
 - [x] 5.2 Connect exact branch-at-reply to a verified authoritative boundary; add compatible gateway negotiation only if necessary. Verify with tests for mid-history branching including hidden/tool rows, older gateways, error and retry without creating wrong or duplicate branches.
 - [x] 5.3 Add an explicit, editable Search the web flow; verify cancel, escape and approved HTTPS query encoding with fake external navigation, and verify no automatic transcript disclosure.
+- [x] 5.4 Apply the approved Midpoint footer spacing (`assets/reply-footer-spacing-v2.html`, hmy-kpp): glyphs 13 dp below the reply's last line, painted every 43 dp, time 27 dp after the last glyph, more space below the footer than above. Verify with geometry tests against the preceding prose and following item in both densities, hidden Branch, missing time, large text and narrow width, plus the real chat screen.
 
 ## 6. Main composer controls
 

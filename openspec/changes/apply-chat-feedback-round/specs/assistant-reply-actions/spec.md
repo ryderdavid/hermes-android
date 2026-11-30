@@ -13,6 +13,10 @@ Completed assistant replies SHALL show accessible Copy, Branch in new chat and S
 - **WHEN** a completed assistant reply is shown in comfortable or compact density
 - **THEN** the first visible action icon shares the prose column's left edge and the buttons keep separate 48 dp tap targets
 
+#### Scenario: Footer stays attached to its reply
+- **WHEN** a completed assistant reply with a footer is followed by another transcript item
+- **THEN** the painted action icons and timestamp sit closer to the reply's last line than to the next item, the icons are drawn closer together than their separate, non-overlapping 48 dp targets, no target overlaps the reply's selectable text, and the reply with its footer is no taller than before the change
+
 #### Scenario: Recent and older replies
 - **WHEN** the transcript contains a reply from today and one from an earlier local date
 - **THEN** their footers display the appropriate formats and the actions remain reachable with large text or narrow width
