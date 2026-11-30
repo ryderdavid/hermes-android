@@ -3171,6 +3171,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thread_report_no_summary => 'Le fil n’a renvoyé aucun résumé.';
 
   @override
+  String get thread_report_show_full => 'Afficher le rapport complet';
+
+  @override
+  String get thread_report_show_less => 'Afficher moins';
+
+  @override
   String get thread_open => 'Ouvrir le fil';
 
   @override

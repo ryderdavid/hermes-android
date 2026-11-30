@@ -3188,6 +3188,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get thread_report_no_summary => 'Поток не вернул сводку.';
 
   @override
+  String get thread_report_show_full => 'Показать весь отчёт';
+
+  @override
+  String get thread_report_show_less => 'Свернуть';
+
+  @override
   String get thread_open => 'Открыть поток';
 
   @override

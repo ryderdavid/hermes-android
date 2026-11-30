@@ -3171,6 +3171,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Thread hat keine Zusammenfassung geliefert.';
 
   @override
+  String get thread_report_show_full => 'Vollständigen Bericht anzeigen';
+
+  @override
+  String get thread_report_show_less => 'Weniger anzeigen';
+
+  @override
   String get thread_open => 'Thread öffnen';
 
   @override

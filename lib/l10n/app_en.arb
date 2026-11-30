@@ -1120,6 +1120,8 @@
     }
   },
   "thread_report_no_summary": "The thread returned no summary.",
+  "thread_report_show_full": "Show full report",
+  "thread_report_show_less": "Show less",
   "thread_open": "Open thread",
   "thread_continue_dialog_title": "Continue {goal}",
   "@thread_continue_dialog_title": {

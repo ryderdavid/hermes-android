@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · échec",
   "thread_report_stopped": "{goal} · arrêté",
   "thread_report_no_summary": "Le fil n’a renvoyé aucun résumé.",
+  "thread_report_show_full": "Afficher le rapport complet",
+  "thread_report_show_less": "Afficher moins",
   "thread_open": "Ouvrir le fil",
   "thread_continue_dialog_title": "Poursuivre {goal}",
   "thread_continue_dialog_hint": "Que doit-il faire ensuite ?",

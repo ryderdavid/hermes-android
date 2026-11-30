@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · fehlgeschlagen",
   "thread_report_stopped": "{goal} · gestoppt",
   "thread_report_no_summary": "Der Thread hat keine Zusammenfassung geliefert.",
+  "thread_report_show_full": "Vollständigen Bericht anzeigen",
+  "thread_report_show_less": "Weniger anzeigen",
   "thread_open": "Thread öffnen",
   "thread_continue_dialog_title": "{goal} fortsetzen",
   "thread_continue_dialog_hint": "Was soll er als Nächstes tun?",

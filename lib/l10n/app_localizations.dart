@@ -5182,6 +5182,18 @@ abstract class AppLocalizations {
   /// **'The thread returned no summary.'**
   String get thread_report_no_summary;
 
+  /// No description provided for @thread_report_show_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full report'**
+  String get thread_report_show_full;
+
+  /// No description provided for @thread_report_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get thread_report_show_less;
+
   /// No description provided for @thread_open.
   ///
   /// In en, this message translates to:

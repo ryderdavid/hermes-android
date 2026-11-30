@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · falló",
   "thread_report_stopped": "{goal} · detenido",
   "thread_report_no_summary": "El hilo no devolvió ningún resumen.",
+  "thread_report_show_full": "Mostrar informe completo",
+  "thread_report_show_less": "Mostrar menos",
   "thread_open": "Abrir hilo",
   "thread_continue_dialog_title": "Continuar {goal}",
   "thread_continue_dialog_hint": "¿Qué debe hacer ahora?",
