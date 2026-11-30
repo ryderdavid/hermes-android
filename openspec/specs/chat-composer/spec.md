@@ -29,6 +29,10 @@ The transcript SHALL extend underneath the composer and SHALL pad its end by the
 - **WHEN** transcript content scrolls beneath the floating composer with the keyboard closed and a bottom navigation inset present
 - **THEN** behind the composer the transcript fades over 24 dp into the fully opaque app surface covering that inset, so no transcript is readable behind the system navigation; the backdrop takes no touches or semantics, adds no layout space, stays below the card's top edge, and is not painted while the keyboard is open
 
+#### Scenario: Header boundary
+- **WHEN** transcript content scrolls beneath the chat header, with the keyboard open or closed, in light or dark appearance
+- **THEN** at the top of the transcript, below the header rather than over it, the content fades over the same 24 dp linear ramp as the navigation backdrop into the header's effective (scrolled-under) background, so there is no hard seam; the fade takes no touches, semantics or layout space, leaves the header's size, title and controls unchanged, comes in proportionally over the first 24 dp scrolled, and is absent at the start of history so the first message, and any chat too short to scroll, is fully readable
+
 #### Scenario: Reading the last message
 - **WHEN** the transcript is scrolled to its end
 - **THEN** the last message ends above the card's top edge
