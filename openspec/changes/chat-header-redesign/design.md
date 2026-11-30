@@ -669,4 +669,3 @@ thread picker and the chat mark's connection/busy treatment are unchanged.
 - **Keys:** `chat-thread-counter-<working|needs-you|failed|finished>` with
   `-icon` and `-count` children; `chat-thread-counter-working-spinner` /
   `-static` on the arc.
-
