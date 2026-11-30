@@ -33,10 +33,10 @@ only the files you touch, and keep colors in `lib/core/theme/`.
 An Android implementation is not done at push: once checks pass and the
 verified source commit is pushed to the owner's fork, build an APK from
 that exact commit in a background side worker for integration testing.
-Keep the main chat free for other work. Follow the **Build & Test**
-instructions in `CLAUDE.md`. Building is automatic for
-implementation requests; delivery, installation, and publication are
-separate actions.
+Keep the main chat free for other work. Dispatch at most one build per
+implementation turn, after the whole requested change is complete and
+verified, not after each intermediate commit or push. See **Build & Test**
+in `CLAUDE.md`. Delivery, installation, and publication are separate actions.
 
 ## Git authority (owner's standing instruction, 2026-11-28)
 
