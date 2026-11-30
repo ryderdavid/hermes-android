@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/loading.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
+import 'package:hermes_android/core/widgets/thread_state.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/animation_settle.dart';
@@ -264,13 +266,13 @@ void main() {
     );
 
     // Glyphs reuse the thread-state icons and theme roles.
-    final spinner = tester.widget<CircularProgressIndicator>(
+    final mark = tester.widget<ExpressiveLoadingIndicator>(
       find.descendant(
         of: _icon('working'),
-        matching: find.byType(CircularProgressIndicator),
+        matching: find.byType(ExpressiveLoadingIndicator),
       ),
     );
-    expect(spinner.color, scheme.primary);
+    expect(mark.color, scheme.primary);
     Icon icon(String kind) => tester.widget<Icon>(
       find.descendant(of: _icon(kind), matching: find.byType(Icon)),
     );
@@ -426,43 +428,27 @@ void main() {
     });
   }
 
-  testWidgets('the working arc spins, and holds still under reduced motion', (
+  testWidgets('the Working mark morphs and is static under reduced motion', (
     tester,
   ) async {
     await _pump(tester, counts: mixed);
-    expect(
-      find.byKey(const Key('chat-thread-counter-working-spinner')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('chat-thread-counter-working-static')),
-      findsNothing,
-    );
-    final spinning = tester.widget<CircularProgressIndicator>(
-      find.descendant(
-        of: _icon('working'),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-    );
-    expect(spinning.value, isNull);
+    Finder inWorking(Finder matching) =>
+        find.descendant(of: _icon('working'), matching: matching);
+    final morph = inWorking(find.byType(ExpressiveLoadingIndicator));
+    final still = inWorking(find.byKey(ThreadRunningMark.staticKey));
+    final ring = inWorking(find.byType(CircularProgressIndicator));
+    final size = tester.getSize(_icon('working'));
+    expect(size, const Size.square(ChatTitleBlock.counterIconSize));
+    expect(morph, findsOneWidget);
+    expect(still, findsNothing);
+    expect(ring, findsNothing);
     expect(tester.binding.hasScheduledFrame, isTrue);
 
     await _pump(tester, counts: mixed, reduceMotion: true);
-    expect(
-      find.byKey(const Key('chat-thread-counter-working-static')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('chat-thread-counter-working-spinner')),
-      findsNothing,
-    );
-    final still = tester.widget<CircularProgressIndicator>(
-      find.descendant(
-        of: _icon('working'),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-    );
-    expect(still.value, isNotNull);
+    expect(still, findsOneWidget);
+    expect(morph, findsNothing);
+    expect(ring, findsNothing);
+    expect(tester.getSize(_icon('working')), size);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

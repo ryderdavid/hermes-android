@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/chat_header.dart';
+import 'thread_state.dart';
 
 class ChatTitleBlock extends StatelessWidget {
   const ChatTitleBlock({
@@ -90,7 +91,7 @@ class ChatTitleBlock extends StatelessWidget {
       color: scheme.onSurface,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
     final projectLabel = projectName ?? l10n.unassigned;
 
     double measure(String text, TextStyle? style) {
@@ -131,23 +132,10 @@ class ChatTitleBlock extends StatelessWidget {
     Widget counter(ThreadSummarySegment segment) {
       final kind = counterKeyName(segment.kind);
       final Widget glyph = switch (segment.kind) {
-        // The running arc of the thread rows; still under reduced motion.
-        // Its own layer: the spinning arc must not repaint the title block.
+        // Match the started-worker cards; keep motion off the title layer.
         ThreadSummaryKind.working => RepaintBoundary(
-          child: Padding(
-            padding: const EdgeInsets.all(1.5),
-            child: reduceMotion
-                ? CircularProgressIndicator(
-                    key: const Key('chat-thread-counter-working-static'),
-                    value: 0.75,
-                    strokeWidth: 2,
-                    color: scheme.primary,
-                  )
-                : CircularProgressIndicator(
-                    key: const Key('chat-thread-counter-working-spinner'),
-                    strokeWidth: 2,
-                    color: scheme.primary,
-                  ),
+          child: ExcludeSemantics(
+            child: ThreadRunningMark(dimension: counterIconSize),
           ),
         ),
         ThreadSummaryKind.needsYou => Icon(

@@ -55,11 +55,11 @@ The title block SHALL always show a second line that starts with a folder icon f
 - **THEN** line two shows only the folder icon and the project name (or "Unassigned"), with no thread counters, no caret and no separator
 
 ### Requirement: Line two shows thread-status counters
-With threads, line two SHALL continue after the project, past a plain gap, with thread-status counters and a dropdown caret. Each counter is a state glyph and its count, in this order: Working (primary progress arc, running threads), Needs you (help icon, warning colour), Failed (circled exclamation, danger colour), Finished (circled check, success colour; native `done` only). Only counts above zero SHALL show, as neutral text with no words, separators, denominator, total or paused counter.
+With threads, line two SHALL follow the project and plain gap with counters and a dropdown caret. Counters SHALL show, in order: Working (primary Expressive loading mark, running), Needs you (warning help), Failed (danger circled exclamation), Finished (success circled check, `done` only). Show only positive counts, as neutral numerals without labels, separators, a total or a paused counter.
 
 #### Scenario: Mixed thread states (approved mock `assets/thread-status-header-v3.html`)
 - **WHEN** the chat in project "hermes-android" has three running threads, one waiting for the user, one failed and five finished
-- **THEN** line two reads "[folder] hermes-android [arc] 3 [help] 1 [error] 1 [check] 5 ▾", with the glyphs in the primary, warning, danger and success colours and every count in the neutral text colour
+- **THEN** line two reads "[folder] hermes-android [loading mark] 3 [help] 1 [error] 1 [check] 5 ▾", with the glyphs in the primary, warning, danger and success colours and every count in the neutral text colour
 
 #### Scenario: Zero counters are omitted
 - **WHEN** the chat has ten threads and all of them finished successfully
@@ -77,22 +77,22 @@ Queued and stopped threads SHALL NOT be counted in any line-two counter; they SH
 - **THEN** line two shows the folder icon, the project and the caret with no counter, and tapping the title block still opens the thread picker, which lists those threads
 
 ### Requirement: Working counter motion
-The Working counter's arc SHALL animate as the running indicator of the thread rows while any thread is running. When the platform asks for reduced motion, it SHALL show a static arc of the same size and colour instead. The counters SHALL add no motion to the chat mark; the mark's existing busy treatment while a thread runs and its connection treatment (chat-icons) are unchanged.
+The Working counter SHALL reuse the uncontained Expressive loading mark from the started-worker cards while any thread is running. When the platform asks for reduced motion, it SHALL show a still shape of the same size and colour instead. The counters SHALL add no motion to the chat mark; the mark's existing busy treatment while a thread runs and its connection treatment (chat-icons) are unchanged.
 
 #### Scenario: Running threads
 - **WHEN** the chat has a running thread and animations are enabled
-- **THEN** the Working counter's arc spins
+- **THEN** the Working counter's mark morphs between shapes
 
 #### Scenario: Reduced motion
 - **WHEN** the chat has a running thread and reduced motion is on
-- **THEN** the Working counter shows a still arc, and its count still names the running threads
+- **THEN** the Working counter shows a still shape, and its count still names the running threads
 
 ### Requirement: Counter glyph colours are constant
 The counter glyphs SHALL keep their state colours in every connection state. They SHALL NOT carry the connection state.
 
 #### Scenario: Reconnecting with threads
 - **WHEN** the chat has threads and the connection is reconnecting
-- **THEN** the Working arc stays primary and the Needs you, Failed and Finished glyphs keep their colours
+- **THEN** the Working mark stays primary and the Needs you, Failed and Finished glyphs keep their colours
 
 ### Requirement: Line two gives way caret first, then project, then wraps
 When line two does not fit on one line, the caret SHALL be dropped first. If it still does not fit, the project name SHALL ellipsize, and SHALL be hidden together with its folder icon once too little of it would remain readable. If the counters still do not fit, the line SHALL wrap between whole counters, in order; a counter SHALL NOT be split, truncated or dropped. Without threads, the project name SHALL ellipsize and stay visible.
