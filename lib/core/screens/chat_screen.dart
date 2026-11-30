@@ -827,6 +827,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       widget.testStoredSessionKey?.call(widget.session.id) ??
       widget.session.id;
 
+  /// The id this chat's stored transcript is read under. A phone draft
+  /// keeps its local `mob-` id after the gateway binds it, but the server
+  /// files its rows under the stored id, so a read by the local id 404s.
+  /// The recovery-v2 transport reports the binding only through
+  /// [_onSessionBound], never to `storedSessionKeyFor`, so the bound id is
+  /// checked first. A chat that was never bound keeps its own id.
+  String get _historySessionId => _storedSessionId ?? _storedSessionKey;
+
+  /// The id a full transcript read uses. A chat opened from the server
+  /// list is addressed by its own explicit id, as before; only a phone
+  /// draft switches to the id it was bound to.
+  String get _openedHistorySessionId =>
+      widget.session.isLocalDraft ? _historySessionId : widget.session.id;
+
   static String? _normalisedProjectName(String? value) {
     final trimmed = value?.trim() ?? '';
     return trimmed.isEmpty ? null : trimmed;
@@ -2111,7 +2125,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       final batch = await _historyWindow.fetchRecent(
         (offset) => _client.getMessages(
-          sessionId ?? widget.session.id,
+          sessionId ?? _openedHistorySessionId,
           limit: ChatHistoryWindow.pageSize,
           offset: offset,
           latest: true,
@@ -2200,7 +2214,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_loadingOlder || !_historyWindow.hasOlder) return;
     final responseGeneration = _responseGeneration;
     final offset = _historyWindow.olderOffset;
-    final sessionId = _storedSessionKey;
+    final sessionId = _historySessionId;
     final oldExtent = _scrollController.hasClients
         ? _scrollController.position.maxScrollExtent
         : 0.0;
@@ -2216,7 +2230,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         latest: true,
       );
       if (!mounted ||
-          sessionId != _storedSessionKey ||
+          sessionId != _historySessionId ||
           responseGeneration != _responseGeneration ||
           _sending ||
           _streaming) {
@@ -2267,7 +2281,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final responseGeneration = _responseGeneration;
     var retryAfterSettlement = false;
     try {
-      final messages = await _getRecentMessages(_storedSessionKey);
+      final messages = await _getRecentMessages(_historySessionId);
       if (!mounted) return;
       if (responseGeneration != _responseGeneration ||
           _sending ||
@@ -2472,7 +2486,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       await _ensureDesktopSession();
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
-      final messages = await _getRecentMessages(_storedSessionKey);
+      final messages = await _getRecentMessages(_historySessionId);
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
       final completed = _hasTerminalAssistantAfterWatermark(messages);
       _acceptRecentMessages(messages);
@@ -2523,7 +2537,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     _legacyHistoryResyncing = true;
     try {
-      final messages = await _getRecentMessages(widget.session.id);
+      final messages = await _getRecentMessages(_openedHistorySessionId);
       if (!mounted || _appInBackground) return;
       _acceptRecentMessages(messages);
       _holdScrollAnchor();
