@@ -89,10 +89,13 @@ the failure.
 For Android implementation requests, run the applicable checks, commit the
 verified changes, and push to the owner's fork. Then build an APK from the
 exact pushed commit as the next integration-testing step; do not wait for a
-separate build request. Dispatch the build to a background side worker in
-an isolated checkout so the main chat can continue taking requests. Have
-the worker verify the output and report its path and source commit. Use a
-signed, upgrade-safe ARM64 release APK when the user requests
+separate build request. Dispatch at most one build per implementation turn,
+after the entire requested change is complete, all applicable checks pass,
+and the final build commit is pushed. Do not build for partial work or each
+intermediate commit. Use a background side worker in an isolated checkout so
+the main chat can continue taking requests. Have the worker verify the
+output and report its path and source commit. Use a signed, upgrade-safe
+ARM64 release APK when the user requests
 a Fold8 build for in-place testing. Apply the fork's version, signing, and
 device-build tagging rules. Do not infer delivery, installation, or release
 publication from a build request alone. This gate is for app implementation,
