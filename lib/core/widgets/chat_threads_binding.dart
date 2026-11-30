@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
+import '../screens/kanban_thread_screen.dart';
 import '../screens/thread_screen.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/coordinator_mode_store.dart';
@@ -88,9 +89,24 @@ class ChatThreadsBinding extends ChangeNotifier {
   /// keeps the read-only task list.
   bool get showsThreads => support.roster;
 
+  /// The header counters. Linked Kanban cards (hmy-sjz.4) join the total,
+  /// so the picker opens for them, and a running one counts once in
+  /// Working beside running delegates. Queued, blocked and in-review cards
+  /// count in no counter: a Kanban block is not a question for the user.
   ThreadCounts? get headerCounts {
-    if (!showsThreads || !threads.hasThreads) return null;
-    return threadCountsOf(threads.threads.map((thread) => thread.state));
+    final kanban = threads.kanbanThreads;
+    final delegates = showsThreads && threads.hasThreads
+        ? threadCountsOf(threads.threads.map((thread) => thread.state))
+        : null;
+    if (kanban.isEmpty) return delegates;
+    final base = delegates ?? const ThreadCounts(total: 0);
+    return ThreadCounts(
+      total: base.total + kanban.length,
+      running: base.running + threads.kanbanRunningCount,
+      needYou: base.needYou,
+      failed: base.failed,
+      done: base.done,
+    );
   }
 
   /// At least one thread of this chat is running right now: the app-bar
@@ -277,6 +293,17 @@ class ChatThreadsBinding extends ChangeNotifier {
     );
   }
 
+  /// The read-only view of a linked Kanban card: no Steer, Stop or
+  /// composer.
+  Future<void> openKanbanThread(BuildContext context, KanbanThread thread) {
+    return KanbanThreadScreen.open(
+      context,
+      threads: threads,
+      threadKey: thread.key,
+      chatTitle: chatTitle(),
+    );
+  }
+
   Future<void> openPicker(
     BuildContext context, {
     required double top,
@@ -288,10 +315,12 @@ class ChatThreadsBinding extends ChangeNotifier {
       top: top,
       connectionLabel: connectionLabel,
       onOpenThread: (thread) => openThread(context, thread.id),
+      onOpenKanban: (thread) => openKanbanThread(context, thread),
       onManage: () => showThreadsSheet(
         context,
         controller: threads,
         onOpenThread: (thread) => openThread(context, thread.id),
+        onOpenKanban: (thread) => openKanbanThread(context, thread),
       ),
     );
   }

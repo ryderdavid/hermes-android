@@ -1632,6 +1632,53 @@ class DesktopGatewayClient {
         (gateway) => gateway.client.listSubagents(gateway.sessionId),
       );
 
+  /// The Kanban cards the chat bound to [sessionId] launched, every page up
+  /// to [maxPages]. Returns `null` on a gateway without `kanban.threads`;
+  /// the verdict is kept for the connection, so it is asked only once.
+  Future<List<KanbanThread>?> listKanbanThreads(
+    String sessionId, {
+    int maxPages = 5,
+  }) async {
+    if (_capabilities.isUnsupported(ThreadRpc.kanbanThreads)) return null;
+    try {
+      final threads = <KanbanThread>[];
+      String? cursor;
+      for (var page = 0; page < maxPages; page++) {
+        final result = await _callSessionScoped(
+          sessionId,
+          (gateway) => gateway.client.listKanbanThreads(
+            gateway.sessionId,
+            cursor: cursor,
+          ),
+        );
+        threads.addAll(result.threads);
+        cursor = result.nextCursor;
+        if (cursor == null) break;
+      }
+      _capabilities.recordSuccess(ThreadRpc.kanbanThreads);
+      return threads;
+    } catch (error) {
+      _capabilities.recordFailure(ThreadRpc.kanbanThreads, error);
+      if (_capabilities.isUnsupported(ThreadRpc.kanbanThreads)) return null;
+      rethrow;
+    }
+  }
+
+  Future<KanbanTranscriptSnapshot> kanbanTranscript({
+    required String sessionId,
+    required String board,
+    required String taskId,
+    int? runId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.kanbanTranscript(
+      sessionId: gateway.sessionId,
+      board: board,
+      taskId: taskId,
+      runId: runId,
+    ),
+  );
+
   Future<ThreadTailSnapshot> tailThread({
     required String sessionId,
     required String subagentId,

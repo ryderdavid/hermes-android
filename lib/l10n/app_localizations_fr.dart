@@ -2973,6 +2973,62 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thread_untitled => 'Fil';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'En cours';
+
+  @override
+  String get kanban_status_queued => 'En file';
+
+  @override
+  String get kanban_status_blocked => 'Bloquée';
+
+  @override
+  String get kanban_status_review => 'En revue';
+
+  @override
+  String get kanban_status_done => 'Terminée';
+
+  @override
+  String get kanban_read_only => 'Lecture seule ici · ni guidage ni arrêt';
+
+  @override
+  String get kanban_latest_update => 'Dernière mise à jour';
+
+  @override
+  String get kanban_why_blocked => 'Pourquoi elle est bloquée';
+
+  @override
+  String get kanban_run_transcript => 'Transcription de l’exécution';
+
+  @override
+  String get kanban_run_history => 'Historique des exécutions';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Exécution $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Interrompue';
+
+  @override
+  String get kanban_no_run_yet => 'Pas encore d’exécution';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'La tâche est en file. L’activité apparaîtra ici quand un worker démarrera.';
+
+  @override
+  String get kanban_no_transcript =>
+      'Aucune transcription disponible pour cette exécution.';
+
+  @override
+  String get kanban_transcript_failed =>
+      'Impossible de charger la transcription.';
+
+  @override
   String get threads_all => 'Tous';
 
   @override

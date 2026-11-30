@@ -83,7 +83,8 @@ void main() {
 
       await controller.seed();
 
-      expect(gateway.calls.take(2), ['probe', 'list']);
+      // The Kanban read (hmy-sjz.4) has its own probe, beside the roster.
+      expect(gateway.calls.take(3), ['probe', 'kanban', 'list']);
       expect(controller.support.roster, isTrue);
       expect(controller.thread('a'), isNotNull);
     });
@@ -94,7 +95,8 @@ void main() {
 
       await controller.seed();
 
-      expect(gateway.calls, ['probe']);
+      // Only the probes; Kanban cards have their own (hmy-sjz.4).
+      expect(gateway.calls, ['probe', 'kanban']);
       expect(controller.hasThreads, isFalse);
       expect(controller.support.roster, isFalse);
     });

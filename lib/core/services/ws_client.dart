@@ -1590,6 +1590,36 @@ class WsClient {
     );
   }
 
+  /// One page of the Kanban cards this chat launched (`kanban.threads`).
+  Future<KanbanThreadsPage> listKanbanThreads(
+    String sessionId, {
+    String? cursor,
+  }) async {
+    return KanbanThreadsPage.parse(
+      await _threadCall(ThreadRpc.kanbanThreads, {
+        'session_id': sessionId,
+        'cursor': ?cursor,
+      }),
+    );
+  }
+
+  /// A linked Kanban card's worker transcript (`kanban.thread.transcript`).
+  Future<KanbanTranscriptSnapshot> kanbanTranscript({
+    required String sessionId,
+    required String board,
+    required String taskId,
+    int? runId,
+  }) async {
+    return KanbanTranscriptSnapshot.parse(
+      await _threadCall(ThreadRpc.kanbanTranscript, {
+        'session_id': sessionId,
+        'board': board,
+        'task_id': taskId,
+        'run_id': ?runId,
+      }),
+    );
+  }
+
   /// The app-wide `subagent.roster` read: live work counted per stored
   /// conversation. It is not a chat's roster; that is [listSubagents].
   Future<Map<String, dynamic>> subagentRoster() =>

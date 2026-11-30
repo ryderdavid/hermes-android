@@ -2946,6 +2946,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_untitled => 'Thread';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'Running';
+
+  @override
+  String get kanban_status_queued => 'Queued';
+
+  @override
+  String get kanban_status_blocked => 'Blocked';
+
+  @override
+  String get kanban_status_review => 'In review';
+
+  @override
+  String get kanban_status_done => 'Done';
+
+  @override
+  String get kanban_read_only => 'Read-only here · no Steer or Stop';
+
+  @override
+  String get kanban_latest_update => 'Latest update';
+
+  @override
+  String get kanban_why_blocked => 'Why it\'s blocked';
+
+  @override
+  String get kanban_run_transcript => 'Run transcript';
+
+  @override
+  String get kanban_run_history => 'Run history';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Run $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Interrupted';
+
+  @override
+  String get kanban_no_run_yet => 'No run yet';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'The task is queued. Activity will appear here when a worker starts.';
+
+  @override
+  String get kanban_no_transcript => 'No transcript available for this run.';
+
+  @override
+  String get kanban_transcript_failed => 'Couldn\'t load the transcript.';
+
+  @override
   String get threads_all => 'All';
 
   @override

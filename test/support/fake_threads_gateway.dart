@@ -131,7 +131,57 @@ class FakeThreadsGateway extends ChangeNotifier implements AgentThreadsGateway {
     _record('mode', '$coordinator');
     return CoordinatorModeResult(coordinator: coordinator);
   }
+
+  /// What `kanban.threads` answers; `null` is a gateway without it.
+  List<KanbanThread>? kanban;
+
+  /// Transcripts by card key (`board/task`).
+  final Map<String, KanbanTranscriptSnapshot> kanbanTranscripts = {};
+
+  @override
+  Future<List<KanbanThread>?> listKanbanThreads() async {
+    _record('kanban');
+    return kanban;
+  }
+
+  @override
+  Future<KanbanTranscriptSnapshot> kanbanTranscript({
+    required String board,
+    required String taskId,
+    int? runId,
+  }) async {
+    _record('kanbanTranscript', '$board/$taskId|$runId');
+    return kanbanTranscripts['$board/$taskId'] ??
+        const KanbanTranscriptSnapshot(available: false);
+  }
 }
+
+/// A `kanban.threads` row as the gateway sends it.
+KanbanThread kanbanRow(
+  String taskId, {
+  String board = 'default',
+  String title = 'Kanban card',
+  String status = 'running',
+  String? update,
+  String? updateKind,
+  String? blockKind,
+  List<Map<String, dynamic>> runs = const [],
+  double updatedAt = 1000,
+}) => KanbanThread.parse({
+  'task_id': taskId,
+  'board': board,
+  'title': title,
+  'status': status,
+  'board_status': status,
+  'block_kind': blockKind,
+  'update': update,
+  'update_kind': updateKind,
+  'created_at': 900,
+  'updated_at': updatedAt,
+  'current_run_id': null,
+  'runs': runs,
+  'runs_total': runs.length,
+})!;
 
 ThreadRosterRow rosterRow(
   String id, {

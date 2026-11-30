@@ -2965,6 +2965,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String get thread_untitled => 'Hilo';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'En curso';
+
+  @override
+  String get kanban_status_queued => 'En cola';
+
+  @override
+  String get kanban_status_blocked => 'Bloqueada';
+
+  @override
+  String get kanban_status_review => 'En revisión';
+
+  @override
+  String get kanban_status_done => 'Hecha';
+
+  @override
+  String get kanban_read_only => 'Solo lectura aquí · sin dirigir ni detener';
+
+  @override
+  String get kanban_latest_update => 'Última actualización';
+
+  @override
+  String get kanban_why_blocked => 'Por qué está bloqueada';
+
+  @override
+  String get kanban_run_transcript => 'Transcripción de la ejecución';
+
+  @override
+  String get kanban_run_history => 'Historial de ejecuciones';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Ejecución $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Interrumpida';
+
+  @override
+  String get kanban_no_run_yet => 'Aún sin ejecución';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'La tarea está en cola. La actividad aparecerá aquí cuando empiece un worker.';
+
+  @override
+  String get kanban_no_transcript =>
+      'No hay transcripción disponible para esta ejecución.';
+
+  @override
+  String get kanban_transcript_failed => 'No se pudo cargar la transcripción.';
+
+  @override
   String get threads_all => 'Todos';
 
   @override

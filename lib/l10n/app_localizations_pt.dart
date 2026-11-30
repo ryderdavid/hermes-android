@@ -2965,6 +2965,62 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thread_untitled => 'Thread';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'Em execução';
+
+  @override
+  String get kanban_status_queued => 'Na fila';
+
+  @override
+  String get kanban_status_blocked => 'Bloqueada';
+
+  @override
+  String get kanban_status_review => 'Em revisão';
+
+  @override
+  String get kanban_status_done => 'Concluída';
+
+  @override
+  String get kanban_read_only => 'Só leitura aqui · sem orientar nem parar';
+
+  @override
+  String get kanban_latest_update => 'Última atualização';
+
+  @override
+  String get kanban_why_blocked => 'Porque está bloqueada';
+
+  @override
+  String get kanban_run_transcript => 'Transcrição da execução';
+
+  @override
+  String get kanban_run_history => 'Histórico de execuções';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Execução $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Interrompida';
+
+  @override
+  String get kanban_no_run_yet => 'Ainda sem execução';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'A tarefa está na fila. A atividade aparecerá aqui quando um worker começar.';
+
+  @override
+  String get kanban_no_transcript =>
+      'Não há transcrição disponível para esta execução.';
+
+  @override
+  String get kanban_transcript_failed =>
+      'Não foi possível carregar a transcrição.';
+
+  @override
   String get threads_all => 'Todas';
 
   @override
@@ -6809,6 +6865,63 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get thread_untitled => 'Thread';
+
+  @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'Em execução';
+
+  @override
+  String get kanban_status_queued => 'Na fila';
+
+  @override
+  String get kanban_status_blocked => 'Bloqueada';
+
+  @override
+  String get kanban_status_review => 'Em revisão';
+
+  @override
+  String get kanban_status_done => 'Concluída';
+
+  @override
+  String get kanban_read_only =>
+      'Somente leitura aqui · sem orientar nem parar';
+
+  @override
+  String get kanban_latest_update => 'Última atualização';
+
+  @override
+  String get kanban_why_blocked => 'Por que está bloqueada';
+
+  @override
+  String get kanban_run_transcript => 'Transcrição da execução';
+
+  @override
+  String get kanban_run_history => 'Histórico de execuções';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Execução $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Interrompida';
+
+  @override
+  String get kanban_no_run_yet => 'Ainda sem execução';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'A tarefa está na fila. A atividade vai aparecer aqui quando um worker começar.';
+
+  @override
+  String get kanban_no_transcript =>
+      'Não há transcrição disponível para esta execução.';
+
+  @override
+  String get kanban_transcript_failed =>
+      'Não foi possível carregar a transcrição.';
 
   @override
   String get threads_all => 'Todas';
