@@ -88,3 +88,7 @@ The bottom navigation bar SHALL be 64dp tall (plus system insets) with a seconda
 - **WHEN** the workspace shows on a phone
 - **THEN** the navigation bar is 64dp tall and every destination shows its label
 
+#### Scenario: Project edge-to-edge navigation
+- **WHEN** the project screen is visible with the keyboard closed
+- **THEN** its navigation area and the space behind the system gesture indicator have an opaque themed background, and scrolling content stays above them
+
