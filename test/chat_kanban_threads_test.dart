@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
@@ -90,6 +92,67 @@ void main() {
       expect(_blocked.transcriptRun, isNull);
     });
 
+    test('a kanban_create frame says whether a card was made (hmy-942)', () {
+      KanbanCreateSignal of(String type, Map<String, dynamic> data) =>
+          KanbanCreateSignal.of(type, data);
+      const ok = {'ok': true, 'task_id': 't_1', 'status': 'running'};
+      expect(
+        of('tool.complete', {'name': 'kanban_create', 'result': ok}),
+        KanbanCreateSignal.created,
+      );
+      // Bridge namespaces name the same tool.
+      for (final name in [
+        'mcp__hermes-tools__kanban_create',
+        'hermes-tools.kanban_create',
+        'Kanban_Create',
+      ]) {
+        expect(
+          of('tool.complete', {'name': name, 'result': ok}),
+          KanbanCreateSignal.created,
+          reason: name,
+        );
+      }
+      expect(
+        of('tool.complete', {
+          'name': 'kanban_create',
+          'result': {'error': 'assignee is required'},
+        }),
+        KanbanCreateSignal.failed,
+      );
+      expect(
+        of('tool.complete', {
+          'name': 'kanban_create',
+          'error': 'boom',
+          'result': ok,
+        }),
+        KanbanCreateSignal.failed,
+      );
+      // A relay row without a result, or a result text, is not proof.
+      expect(
+        of('tool.complete', {'name': 'kanban_create'}),
+        KanbanCreateSignal.pending,
+      );
+      expect(
+        of('tool.complete', {'name': 'kanban_create', 'result': 'created'}),
+        KanbanCreateSignal.pending,
+      );
+      expect(
+        of('tool.start', {'name': 'kanban_create'}),
+        KanbanCreateSignal.pending,
+      );
+      for (final name in ['kanban_show', 'kanban_list', 'delegate_task']) {
+        expect(
+          of('tool.complete', {'name': name, 'result': ok}),
+          KanbanCreateSignal.none,
+        );
+      }
+      expect(
+        of('tool.progress', {'name': 'kanban_create'}),
+        KanbanCreateSignal.none,
+      );
+      expect(KanbanCreateSignal.toolIdOf({'tool_call_id': 'call-1'}), 'call-1');
+    });
+
     test('a transcript keeps only reply text', () {
       final snapshot = KanbanTranscriptSnapshot.parse({
         'available': true,
@@ -138,6 +201,35 @@ void main() {
       gateway.kanban = null;
       await controller.refreshKanban();
       expect(controller.kanbanThreads, isEmpty);
+    });
+
+    test('a fresh read is not swallowed by one already in flight, and '
+        'fresh reads during it share one follow-up (hmy-942)', () async {
+      final inFlight = Completer<void>();
+      final gateway = FakeThreadsGateway()
+        ..kanban = []
+        ..kanbanGate = inFlight;
+      final controller = AgentThreadsController(gateway: gateway);
+      addTearDown(controller.dispose);
+      final first = controller.refreshKanban();
+      // A plain read during it still shares it.
+      final shared = controller.refreshKanban();
+      gateway.kanban = [_running];
+      final followUps = [
+        controller.refreshKanban(fresh: true),
+        controller.refreshKanban(fresh: true),
+        controller.refreshKanban(fresh: true),
+      ];
+      expect(gateway.callCount('kanban'), 1);
+      final generation = controller.kanbanGeneration;
+      inFlight.complete();
+      await Future.wait([first, shared, ...followUps]);
+      expect(gateway.callCount('kanban'), 2);
+      expect(controller.kanbanRunningCount, 1);
+      expect(controller.kanbanGeneration, generation + 2);
+      // With no read in flight, a fresh read is just a read.
+      await controller.refreshKanban(fresh: true);
+      expect(gateway.callCount('kanban'), 3);
     });
   });
 
@@ -320,6 +412,147 @@ void main() {
       expect(gateway.callCount('kanban'), greaterThanOrEqualTo(1));
       expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
       expect(find.byType(KanbanBadge), findsNothing);
+    });
+  });
+
+  // hmy-942: a chat that opened with no Kanban cards shows the first card
+  // its own turn creates, in the same open chat, without a reopen.
+  group('first card while the chat is open (hmy-942)', () {
+    Map<String, dynamic> create(
+      String toolId, {
+      Object? result = const {
+        'ok': true,
+        'task_id': 't_run',
+        'status': 'running',
+      },
+    }) => {
+      'tool_id': toolId,
+      'name': 'kanban_create',
+      'args': {'title': 'Verify folded keyboard layout', 'assignee': 'qa'},
+      'result': result,
+    };
+
+    testWidgets('the created card shows Working 1 and opens, though the '
+        'bind read was still in flight', (tester) async {
+      final bindRead = Completer<void>();
+      final gateway = FakeThreadsGateway()
+        ..kanban = []
+        ..kanbanGate = bindRead;
+      final chat = await pumpThreadChat(tester, gateway: gateway);
+      expect(gateway.callCount('kanban'), 1);
+      expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
+
+      await chat.send(tester, 'Put the fold check on the board');
+      gateway.kanban = [_running];
+      chat.remote.emit('tool.start', create('call-k')..remove('result'));
+      // The async copy usually arrives first; the turn's own copy follows.
+      chat.emit('tool.complete', create('call-k'));
+      chat.remote.emit('tool.complete', create('call-k'));
+      await threadFrames(tester);
+      // The bind read was sent before the card existed and answers empty
+      // after the create: it must not stand in for the read the create
+      // asked for.
+      bindRead.complete();
+      await threadFrames(tester);
+
+      expect(_count(tester, 'working'), '1');
+      expect(gateway.callCount('kanban'), 2);
+
+      chat.remote.finish('It is on the board.');
+      await threadFrames(tester);
+      expect(_count(tester, 'working'), '1');
+      expect(
+        gateway.callCount('kanban'),
+        2,
+        reason: 'one read for the create, none again at the turn end',
+      );
+
+      await _openPicker(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('thread-picker-kanban-default/t_run')),
+      );
+      await threadFrames(tester);
+      expect(find.byType(KanbanThreadScreen), findsOneWidget);
+      expect(find.text('Folded layout clears the nav bar.'), findsOneWidget);
+    });
+
+    testWidgets('a created card still queued turns Working on the next poll', (
+      tester,
+    ) async {
+      final gateway = FakeThreadsGateway()..kanban = [];
+      final chat = await pumpThreadChat(tester, gateway: gateway);
+      await chat.send(tester, 'Queue the landscape check');
+      gateway.kanban = [_queued];
+      chat.remote.emit(
+        'tool.complete',
+        create(
+          'call-q',
+          result: const {'ok': true, 'task_id': 't_queue', 'status': 'ready'},
+        ),
+      );
+      await threadFrames(tester);
+      expect(_count(tester, 'working'), isNull);
+      expect(
+        find.byKey(const Key('chat-thread-summary-caret')),
+        findsOneWidget,
+      );
+
+      gateway.kanban = [
+        kanbanRow(
+          't_queue',
+          title: 'Check landscape composer',
+          updatedAt: 5000,
+          runs: [
+            {'run_id': 1, 'status': 'running', 'started_at': 4900},
+          ],
+        ),
+      ];
+      await tester.pump(AgentThreadsController.kanbanPollInterval);
+      await threadFrames(tester);
+      expect(_count(tester, 'working'), '1');
+      chat.remote.finish();
+      await threadFrames(tester);
+    });
+
+    testWidgets('with no tool events the own turn end reads the cards once', (
+      tester,
+    ) async {
+      final gateway = FakeThreadsGateway()..kanban = [];
+      final chat = await pumpThreadChat(tester, gateway: gateway);
+      await chat.send(tester, 'Put the fold check on the board');
+      gateway.kanban = [_running];
+      chat.remote.finish('It is on the board.');
+      await threadFrames(tester);
+      expect(_count(tester, 'working'), '1');
+      expect(gateway.callCount('kanban'), 2);
+    });
+
+    testWidgets('an empty chat is not polled; another chat\'s create and a '
+        'failed create read nothing', (tester) async {
+      final gateway = FakeThreadsGateway()..kanban = [];
+      final chat = await pumpThreadChat(tester, gateway: gateway);
+      expect(gateway.callCount('kanban'), 1);
+      await tester.pump(const Duration(minutes: 3));
+      expect(gateway.callCount('kanban'), 1);
+
+      gateway.kanban = [_running];
+      chat.emitFor('chat-2', 'tool.complete', create('call-other'));
+      chat.emitFor('chat-2', 'message.complete', {'text': 'done'});
+      await threadFrames(tester);
+      expect(gateway.callCount('kanban'), 1);
+
+      await chat.send(tester, 'Put the fold check on the board');
+      chat.remote.emit('tool.start', create('call-f')..remove('result'));
+      chat.remote.emit(
+        'tool.complete',
+        create('call-f', result: const {'error': 'assignee is required'}),
+      );
+      await threadFrames(tester);
+      expect(gateway.callCount('kanban'), 1);
+      chat.remote.finish('The board refused it.');
+      await threadFrames(tester);
+      expect(gateway.callCount('kanban'), 1);
+      expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
     });
   });
 }

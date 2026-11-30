@@ -1,5 +1,7 @@
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
@@ -138,10 +140,21 @@ class FakeThreadsGateway extends ChangeNotifier implements AgentThreadsGateway {
   /// Transcripts by card key (`board/task`).
   final Map<String, KanbanTranscriptSnapshot> kanbanTranscripts = {};
 
+  /// Holds the next `kanban.threads` read in flight until completed. The
+  /// read answers with the cards as they were when it was sent, as a real
+  /// read issued before a card existed does.
+  Completer<void>? kanbanGate;
+
   @override
   Future<List<KanbanThread>?> listKanbanThreads() async {
     _record('kanban');
-    return kanban;
+    final answer = kanban;
+    final gate = kanbanGate;
+    if (gate != null) {
+      kanbanGate = null;
+      await gate.future;
+    }
+    return answer;
   }
 
   @override

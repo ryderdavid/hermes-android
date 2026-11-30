@@ -110,6 +110,26 @@ class ThreadChat {
   void emit(String type, Map<String, dynamic> data) {
     events.handler!(StreamEvent(type: type, data: data));
   }
+
+  /// Delivers a gateway async event the transport resolved to the chat
+  /// [mobileSessionId], which may be another chat.
+  void emitFor(String mobileSessionId, String type, Map<String, dynamic> data) {
+    events.sessionHandler!(
+      mobileSessionId,
+      StreamEvent(type: type, data: data),
+    );
+  }
+
+  /// Sends [text] from the composer and waits until the turn is submitted.
+  Future<void> send(WidgetTester tester, String text) async {
+    final before = remote.prompts.length;
+    await tester.enterText(find.byType(TextField), text);
+    await tester.tap(find.byTooltip('Send'));
+    for (var i = 0; i < 40 && remote.prompts.length == before; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(remote.prompts.length, before + 1, reason: 'the turn was sent');
+  }
 }
 
 /// Pumps a `ChatScreen` whose thread and coordinator calls go to [gateway].

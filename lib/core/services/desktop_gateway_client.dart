@@ -110,6 +110,10 @@ class DesktopGatewayClient {
     // only while such a reply is expected and no turn of its own is running.
     'message.start',
     'message.delta',
+    // A tool call's end, for the chat to see a Kanban card its session
+    // created (hmy-942), also in a turn it did not submit. ChatScreen reads
+    // nothing else from this copy.
+    'tool.complete',
     // Canvas facts and hints. Async only, like the surface updates.
     ...CanvasEventType.all,
     // The gateway's automatic title for a bound session (stored key in the

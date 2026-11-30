@@ -280,6 +280,85 @@ class ChatThreadsBinding extends ChangeNotifier {
     return handled;
   }
 
+  // ── Cards this chat creates while open (hmy-942) ───────────────────────
+  //
+  // A chat that opened with no cards has no poll and no picker. The gateway
+  // sends no Kanban event, so a card this chat's agent creates is learnt
+  // from the `kanban_create` call's own frames: a successful completion
+  // re-reads the cards at once. When the outcome is unreadable, or the turn
+  // showed no tool frames at all (tool progress off), the own turn's end
+  // reads them once instead.
+
+  /// Ids of create calls whose completion already re-read the cards: the
+  /// async copy and the turn's own copy of one completion read once.
+  final Set<String> _createsRead = <String>{};
+
+  /// Own-turn create calls started and not yet known to have failed or
+  /// re-read the cards.
+  final Set<String> _createsOpen = <String>{};
+  int? _ownTurn;
+  bool _ownTurnToolSeen = false;
+  int? _ownTurnEnded;
+
+  /// A `tool.*` frame of this chat's session. [ownTurn] is the chat's
+  /// response generation when the frame came on its own turn's stream;
+  /// `null` for the async copy, which may also be another turn of this
+  /// session's (a wake, another device).
+  void noteToolEvent(String type, Map<String, dynamic> data, {int? ownTurn}) {
+    if (ownTurn != null) {
+      _enterOwnTurn(ownTurn);
+      _ownTurnToolSeen = true;
+    }
+    final signal = KanbanCreateSignal.of(type, data);
+    if (signal == KanbanCreateSignal.none) return;
+    final id = KanbanCreateSignal.toolIdOf(data);
+    switch (signal) {
+      case KanbanCreateSignal.none:
+        return;
+      case KanbanCreateSignal.pending:
+        if (id != null && _createsRead.contains(id)) return;
+        if (ownTurn != null) {
+          _createsOpen.add(id ?? '');
+        } else if (type == 'tool.complete') {
+          // No end of a turn of ours follows another turn's call.
+          _readAfterCreate(id);
+        }
+      case KanbanCreateSignal.failed:
+        _createsOpen.remove(id ?? '');
+      case KanbanCreateSignal.created:
+        _createsOpen.remove(id ?? '');
+        _readAfterCreate(id);
+    }
+  }
+
+  /// The terminal frame of the chat's own turn [ownTurn], on its own
+  /// stream. Reads the cards once when a create's outcome is still open or
+  /// the turn showed no tool frames.
+  void noteOwnTurnEnded(int ownTurn) {
+    if (_ownTurnEnded == ownTurn) return;
+    _enterOwnTurn(ownTurn);
+    _ownTurnEnded = ownTurn;
+    final read = !_ownTurnToolSeen || _createsOpen.isNotEmpty;
+    _createsOpen.clear();
+    _ownTurnToolSeen = false;
+    if (read) unawaited(threads.refreshKanban(fresh: true));
+  }
+
+  void _enterOwnTurn(int ownTurn) {
+    if (_ownTurn == ownTurn) return;
+    _ownTurn = ownTurn;
+    _ownTurnToolSeen = false;
+    _createsOpen.clear();
+  }
+
+  void _readAfterCreate(String? id) {
+    if (id != null) {
+      if (!_createsRead.add(id)) return;
+      if (_createsRead.length > 64) _createsRead.remove(_createsRead.first);
+    }
+    unawaited(threads.refreshKanban(fresh: true));
+  }
+
   // ── Widgets ────────────────────────────────────────────────────────────
 
   Future<void> openThread(BuildContext context, String threadId) {

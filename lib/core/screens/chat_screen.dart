@@ -253,6 +253,10 @@ class TestDesktopConnectionHook {
 @visibleForTesting
 class TestDesktopAsyncEventHook {
   void Function(StreamEvent event)? handler;
+
+  /// The same handler with the mobile session id the transport resolved,
+  /// so a test can deliver another chat's event.
+  void Function(String mobileSessionId, StreamEvent event)? sessionHandler;
 }
 
 class _PendingSensitivePrompt {
@@ -819,9 +823,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // Test seam: with no real gateway, hand the same handler to the test
     // hook so it can simulate reconnect transitions.
     widget.testDesktopConnectionHook?.handler = _onDesktopConnectionChanged;
-    widget.testDesktopAsyncEventHook?.handler = (event) {
-      _handleDesktopAsyncEvent(widget.session.id, event);
-    };
+    widget.testDesktopAsyncEventHook
+      ?..handler = (event) {
+        _handleDesktopAsyncEvent(widget.session.id, event);
+      }
+      ..sessionHandler = _handleDesktopAsyncEvent;
     // The experimental recovery-v2 session.open contract carries no cwd.
     // Project drafts must use stock session.create(cwd), or the server files
     // them as unassigned even when their header names a Project.
@@ -4504,7 +4510,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted || responseGeneration != _responseGeneration) return;
     // The async copy of a frame usually comes first; this keeps the own
     // turn's place when it did not.
-    _noteOwnTurnFrame(event, fromOwnStream: true);
+    final ownTurnFrame = _noteOwnTurnFrame(event, fromOwnStream: true);
+    // A card this turn creates shows while the chat is open (hmy-942).
+    if (event.type.startsWith('tool.')) {
+      _threads.noteToolEvent(
+        event.type,
+        event.data,
+        ownTurn: responseGeneration,
+      );
+    } else if (ownTurnFrame && _turnTerminalEventTypes.contains(event.type)) {
+      _threads.noteOwnTurnEnded(responseGeneration);
+    }
     final reasoning = GatewayReasoningUpdate.fromGatewayEvent(
       event.type,
       event.data,
@@ -4843,6 +4859,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     };
     if (interactiveTypes.contains(event.type)) {
       _handleDesktopGatewayEvent(event, _responseGeneration);
+      return;
+    }
+    // Only a Kanban create of this session is read here (hmy-942); the own
+    // turn's copy on its stream draws the tool row.
+    if (event.type == 'tool.complete') {
+      _threads.noteToolEvent(event.type, event.data);
       return;
     }
     // Refresh only after an observed external turn ends. The gateway can

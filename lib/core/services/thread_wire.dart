@@ -1114,6 +1114,64 @@ class ThreadApprovalAttribution {
   }
 }
 
+/// What a `tool.start` or `tool.complete` frame of the chat's own session
+/// says about a `kanban_create` call (hmy-942). The gateway sends no Kanban
+/// event: this tool's frames are how an open chat learns that its agent may
+/// have launched a card. `tool.complete` carries the tool's parsed JSON
+/// result, `{"ok": true, "task_id": …}` on success and `{"error": …}` on a
+/// refusal.
+enum KanbanCreateSignal {
+  /// Not a `kanban_create` frame.
+  none,
+
+  /// A call started, or ended with no result this client can read. Whether
+  /// a card exists is known at the turn's end.
+  pending,
+
+  /// The call created, or found, a card.
+  created,
+
+  /// The call failed: it made no card.
+  failed;
+
+  static const toolName = 'kanban_create';
+
+  /// [raw] in lower case, without a bridge namespace: an MCP name
+  /// (`mcp__hermes-tools__kanban_create`) or a dotted one
+  /// (`hermes-tools.kanban_create`).
+  static String baseToolName(String raw) {
+    var name = raw.trim().toLowerCase();
+    if (name.startsWith('mcp__')) {
+      name = name.substring(name.lastIndexOf('__') + 2);
+    }
+    return name.substring(name.lastIndexOf('.') + 1);
+  }
+
+  /// The call id a frame names, when it names one.
+  static String? toolIdOf(Map<String, dynamic> data) =>
+      _text(data['tool_id'], max: 200) ??
+      _text(data['tool_call_id'], max: 200) ??
+      _text(data['id'], max: 200);
+
+  static KanbanCreateSignal of(String type, Map<String, dynamic> data) {
+    if (type != 'tool.start' && type != 'tool.complete') return none;
+    final name = data['name'];
+    if (name is! String || baseToolName(name) != toolName) return none;
+    if (type == 'tool.start') return pending;
+    if (_optionalString(data['error']) != null || data['is_error'] == true) {
+      return failed;
+    }
+    final result = data['result'];
+    if (result is Map) {
+      if (result['error'] != null || result['ok'] == false) return failed;
+      if (result['ok'] == true && _optionalString(result['task_id']) != null) {
+        return created;
+      }
+    }
+    return pending;
+  }
+}
+
 /// Status of a chat-launched Kanban card, as `kanban.threads` reports it.
 /// Only [running] counts as Working; a [blocked] card is a board state, not
 /// a question for the user.

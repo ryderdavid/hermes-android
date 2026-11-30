@@ -582,6 +582,38 @@ void main() {
       },
     );
 
+    test('a tool.complete of a bound session reaches its chat; another '
+        'session\'s does not (hmy-942)', () async {
+      final gateway = await FakeThreadGateway.start();
+      addTearDown(gateway.stop);
+      final client = DesktopGatewayClient.fromConnection(gateway.connection());
+      addTearDown(client.close);
+      final events = <(String, StreamEvent)>[];
+      client.setAsyncEventListener((id, event) => events.add((id, event)));
+      await client.ensureSession('mobile-1');
+
+      final create = {
+        'tool_id': 'call-k',
+        'name': 'kanban_create',
+        'result': {'ok': true, 'task_id': 't_1'},
+      };
+      gateway.sendEvent('tool.complete', create, sessionId: 'someone-else');
+      gateway.sendEvent('tool.start', {
+        'tool_id': 'call-k',
+        'name': 'kanban_create',
+      });
+      gateway.sendEvent('tool.complete', create);
+      await waitFor(() => events.isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(events, hasLength(1));
+      expect(events.single.$1, 'mobile-1');
+      expect(events.single.$2.type, 'tool.complete');
+      expect(
+        KanbanCreateSignal.of(events.single.$2.type, events.single.$2.data),
+        KanbanCreateSignal.created,
+      );
+    });
+
     test('session.info is not forwarded as a chat event', () async {
       final gateway = await FakeThreadGateway.start();
       addTearDown(gateway.stop);

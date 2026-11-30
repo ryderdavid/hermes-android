@@ -302,6 +302,8 @@ class AgentThreadsController extends ChangeNotifier {
   ThreadSupport _support = ThreadSupport.none;
   List<KanbanThread> _kanban = const [];
   Future<void>? _kanbanRefresh;
+  Future<void>? _kanbanFollowUp;
+  int _kanbanGeneration = 0;
   Timer? _kanbanPoll;
   Future<void>? _seeding;
   bool _disposed = false;
@@ -500,12 +502,28 @@ class AgentThreadsController extends ChangeNotifier {
       .where((thread) => thread.status == KanbanThreadStatus.running)
       .length;
 
+  /// Counts the card reads that answered. A view of one card compares it to
+  /// tell a new read of the cards from an unrelated notification.
+  int get kanbanGeneration => _kanbanGeneration;
+
   /// Re-reads the chat's Kanban cards. Concurrent calls share one read; a
   /// failure keeps the cards already shown, and a gateway without
   /// `kanban.threads` leaves none.
-  Future<void> refreshKanban() {
+  ///
+  /// [fresh] is for a card that may have been created just now (hmy-942):
+  /// a read already in flight may have been sent before it existed, so one
+  /// more read follows that one. Any number of fresh calls during a read
+  /// share that single follow-up.
+  Future<void> refreshKanban({bool fresh = false}) {
     final running = _kanbanRefresh;
-    if (running != null) return running;
+    if (running != null) {
+      if (!fresh) return running;
+      return _kanbanFollowUp ??= running.then((_) {
+        _kanbanFollowUp = null;
+        if (_disposed) return null;
+        return refreshKanban();
+      });
+    }
     final future = _refreshKanban();
     _kanbanRefresh = future;
     return future.whenComplete(() {
@@ -538,6 +556,7 @@ class AgentThreadsController extends ChangeNotifier {
         return a.key.compareTo(b.key);
       });
     _kanban = List.unmodifiable(sorted);
+    _kanbanGeneration += 1;
     _scheduleKanbanPoll();
     _notify();
   }
