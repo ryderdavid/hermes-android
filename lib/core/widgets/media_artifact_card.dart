@@ -91,6 +91,8 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   Future<Uint8List?>? _inFlight;
   String? _error;
   int _downloadGeneration = 0;
+  bool _contentHeightPreview = false;
+  double? _contentAspectRatio;
 
   /// Identity from the `MEDIA:` path (design D4), parsed once per path.
   DesignArtifactRef? _pathDesignRef;
@@ -149,6 +151,8 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       _downloadGeneration += 1;
       _bytes = null;
       _meta = null;
+      _contentHeightPreview = false;
+      _contentAspectRatio = null;
       _inFlight = null;
       _error = null;
       _maybeStartPreviewDownload();
@@ -211,6 +215,10 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       setState(() {
         _bytes = bytes;
         _meta = _pathDesign == null ? null : parseDesignArtifactMeta(bytes);
+        _contentHeightPreview =
+            isPreviewableHtmlRef(widget.ref) &&
+            bytes.length <= kMaxPreviewBytes &&
+            artifactOptsIntoInlineContentHeight(decodeArtifactHtml(bytes));
       });
       return bytes;
     } catch (e) {
@@ -303,6 +311,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     BuildContext context,
     Uint8List bytes, {
     bool fullscreen = false,
+    ValueChanged<double?>? onContentAspectRatio,
   }) {
     final builder =
         widget.previewBuilder ??
@@ -318,6 +327,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       // Fullscreen is the canvas viewport: pinch-zoom/pan enabled there.
       enableZoom: fullscreen,
+      onContentAspectRatio: onContentAspectRatio,
     );
   }
 
@@ -659,23 +669,49 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   ) {
     final bytes = _bytes;
     if (bytes != null && _showPreview) {
-      return _buildChromeless(
-        context,
-        surface: KeyedSubtree(
-          key: Key('media-card-preview-${widget.ref.path}'),
-          child: LayoutBuilder(
-            builder: (context, constraints) => SizedBox(
-              height: htmlPreviewHeight(
-                width: constraints.maxWidth,
-                safeWindowHeight: _safeWindowHeight(context),
+      final generation = _downloadGeneration;
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final measured = width * (_contentAspectRatio ?? 0);
+
+          // Guard the platform surface against a runaway or viewport-bound
+          // document, without clipping a report that fits the inline budget.
+          final fits =
+              _contentHeightPreview &&
+              measured > 0 &&
+              measured <= 2400 &&
+              measured * MediaQuery.devicePixelRatioOf(context) <= 8190;
+          return _buildChromeless(
+            context,
+            surface: SizedBox(
+              key: Key('media-card-preview-${widget.ref.path}'),
+              height: fits
+                  ? measured.ceilToDouble() + 2
+                  : htmlPreviewHeight(
+                      width: width,
+                      safeWindowHeight: _safeWindowHeight(context),
+                    ),
+              child: _buildPreview(
+                context,
+                bytes,
+                onContentAspectRatio: _contentHeightPreview
+                    ? (ratio) {
+                        if (!mounted ||
+                            _downloadGeneration != generation ||
+                            _contentAspectRatio == ratio) {
+                          return;
+                        }
+                        setState(() => _contentAspectRatio = ratio);
+                      }
+                    : null,
               ),
-              child: _buildPreview(context, bytes),
             ),
-          ),
-        ),
-        onExpand: () => unawaited(_showFullscreenPreview()),
-        caption: _revisionCaption(context, scope, design),
-        semanticsLabel: _designSemantics(context, scope, design),
+            onExpand: fits ? null : () => unawaited(_showFullscreenPreview()),
+            caption: _revisionCaption(context, scope, design),
+            semanticsLabel: _designSemantics(context, scope, design),
+          );
+        },
       );
     }
     if (bytes != null && _isImage && widget.userThumbnail) {
@@ -719,13 +755,13 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   }
 
   /// A mounted HTML preview or a downloaded image sits in the transcript as
-  /// a rounded surface with one floating expand button and no frame;
+  /// a rounded surface with an optional floating expand button and no frame;
   /// filename, download and share live in the long-press sheet and the
   /// fullscreen top bar (design D7).
   Widget _buildChromeless(
     BuildContext context, {
     required Widget surface,
-    required VoidCallback onExpand,
+    required VoidCallback? onExpand,
     Widget? caption,
     String? semanticsLabel,
   }) {
@@ -754,16 +790,17 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                   children: [
                     // Fills the bubble width; images keep their own aspect.
                     SizedBox(width: double.infinity, child: surface),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: IconButton.filledTonal(
-                        key: const Key('media-card-maximize'),
-                        tooltip: l10n.media_card_maximize,
-                        icon: const Icon(Icons.fullscreen),
-                        onPressed: onExpand,
+                    if (onExpand != null)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: IconButton.filledTonal(
+                          key: const Key('media-card-maximize'),
+                          tooltip: l10n.media_card_maximize,
+                          icon: const Icon(Icons.fullscreen),
+                          onPressed: onExpand,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

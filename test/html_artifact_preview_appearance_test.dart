@@ -44,6 +44,8 @@ class _FakeController extends PlatformWebViewController {
   final List<String> scripts = [];
   _FakeNavigationDelegate? navigation;
   bool javaScriptEnabled = false;
+  Object measurement = 'null';
+  final measurementScripts = <String>[];
 
   /// The last scheme any script set, or null when none ran.
   String? get lastScriptScheme {
@@ -81,6 +83,12 @@ class _FakeController extends PlatformWebViewController {
   @override
   Future<void> runJavaScript(String javaScript) async {
     scripts.add(javaScript);
+  }
+
+  @override
+  Future<Object> runJavaScriptReturningResult(String javaScript) async {
+    measurementScripts.add(javaScript);
+    return measurement;
   }
 
   @override
@@ -407,10 +415,11 @@ void main() {
     Future<ValueNotifier<ThemeMode>> pumpCard(
       WidgetTester tester, {
       bool allowPreview = true,
+      String html = _adaptiveHtml,
     }) async {
       final mode = ValueNotifier(ThemeMode.light);
       addTearDown(mode.dispose);
-      final files = _Files({ref.path: utf8.encode(_adaptiveHtml)});
+      final files = _Files({ref.path: utf8.encode(html)});
       await tester.pumpWidget(
         ValueListenableBuilder<ThemeMode>(
           valueListenable: mode,
@@ -422,7 +431,7 @@ void main() {
             darkTheme: hermesTheme(Brightness.dark),
             themeMode: value,
             home: Scaffold(
-              body: Center(
+              body: SingleChildScrollView(
                 child: SizedBox(
                   width: 320,
                   child: MediaArtifactCard(
@@ -470,5 +479,79 @@ void main() {
       await pumpCard(tester, allowPreview: false);
       expect(platform.controllers, isEmpty);
     });
+
+    testWidgets('a content-height card grows and shrinks without reopening', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        html: _adaptiveHtml.replaceFirst('</head>', '$_inlineMeta</head>'),
+      );
+      final controller = platform.controllers.single;
+      final card = find.byKey(Key('media-card-preview-${ref.path}'));
+      final expand = find.byKey(const Key('media-card-maximize'));
+      final bounded = tester.getSize(card).height;
+      controller.measurement = 2.5;
+      controller.finishLoad();
+      await tester.pumpAndSettle();
+      expect(tester.getSize(card).height, greaterThan(bounded));
+      expect(tester.getSize(card).height, 802);
+      expect(expand, findsNothing);
+      final viewport = find.byType(Scrollable);
+      final position = tester.state<ScrollableState>(viewport).position;
+      await tester.dragFrom(tester.getCenter(card), const Offset(0, -180));
+      await tester.pumpAndSettle();
+      expect(position.pixels, greaterThan(0));
+
+      controller.measurement = '0.5';
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(card).height, 162);
+      expect(expand, findsNothing);
+      expect(controller.loadedHtml, hasLength(1));
+
+      for (final value in ['NaN', 100]) {
+        controller.measurement = value;
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+        expect(tester.getSize(card).height, bounded);
+        expect(expand, findsOneWidget);
+      }
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      final reads = controller.measurementScripts.length;
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        controller.measurementScripts,
+        List.filled(reads, artifactContentHeightScript),
+      );
+    });
+
+    testWidgets('an ordinary HTML preview is not measured', (tester) async {
+      await pumpCard(tester);
+      final controller = platform.controllers.single..measurement = 1.5;
+      controller.finishLoad();
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.measurementScripts, isEmpty);
+      expect(find.byKey(const Key('media-card-maximize')), findsOneWidget);
+    });
+  });
+
+  test('content-height opt-in requires a real meta in the head', () {
+    expect(
+      artifactOptsIntoInlineContentHeight('<head>$_inlineMeta</head>'),
+      isTrue,
+    );
+    for (final text in [
+      '<head><!-- $_inlineMeta --></head>',
+      '<head><script>"$_inlineMeta"</script></head>',
+      '<head></head><body>$_inlineMeta</body>',
+      _adaptiveHtml,
+    ]) {
+      expect(artifactOptsIntoInlineContentHeight(text), isFalse, reason: text);
+    }
   });
 }
+
+const _inlineMeta =
+    '<meta name="hermes-inline-layout" content="content-height">';

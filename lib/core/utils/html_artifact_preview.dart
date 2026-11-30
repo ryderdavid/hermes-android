@@ -124,6 +124,31 @@ final RegExp _rootStartTag = RegExp(
 
 const String _htmlNamespace = 'http://www.w3.org/1999/xhtml';
 
+/// Content-flow reports can opt in independently of app appearance. Existing
+/// canvases and documents sized to their viewport keep the bounded preview.
+bool artifactOptsIntoInlineContentHeight(String html) {
+  const name = 'hermes-inline-layout';
+  if (!html.toLowerCase().contains(name)) return false;
+  final source = html.startsWith('\uFEFF') ? html.substring(1) : html;
+  return _headHasMeta(html_parser.parse(source), name, 'content-height');
+}
+
+/// Measure the body rather than the root's viewport-floored scrollHeight so
+/// the card can shrink after a disclosure closes. Return a ratio to account
+/// for layout CSS pixels being scaled to fit the native WebView width.
+const artifactContentHeightScript = '''
+(() => {
+  const body = document.body;
+  const width = window.visualViewport?.width || window.innerWidth;
+  if (!body || !width) return 0;
+  const rect = body.getBoundingClientRect();
+  const after = parseFloat(getComputedStyle(body).marginBottom) || 0;
+  const bottom = rect.top + window.scrollY +
+      Math.max(rect.height, body.scrollHeight) + Math.max(0, after);
+  return bottom / width;
+})()
+''';
+
 /// Where an adaptive document receives the host appearance before its
 /// first paint. Only [findArtifactColorSchemeTarget] creates one, and only
 /// for a document that opted in.
@@ -159,7 +184,7 @@ ArtifactColorSchemeTarget? findArtifactColorSchemeTarget(String html) {
     bom == 0 ? html : html.substring(bom),
     generateSpans: true,
   );
-  if (!_headHasOptInMeta(document)) return null;
+  if (!_headHasMeta(document, _optInMetaName, 'adaptive')) return null;
   return _rootStampTarget(document, html, bom);
 }
 
@@ -168,19 +193,15 @@ ArtifactColorSchemeTarget? findArtifactColorSchemeTarget(String html) {
 bool artifactOptsIntoHostColorScheme(String html) =>
     findArtifactColorSchemeTarget(html) != null;
 
-bool _headHasOptInMeta(html_dom.Document document) {
+bool _headHasMeta(html_dom.Document document, String name, String value) {
   final head = document.head;
   if (head == null) return false;
   for (final child in head.children) {
     if (child.localName != 'meta' || child.namespaceUri != _htmlNamespace) {
       continue;
     }
-    final name = child.attributes['name'];
-    final content = child.attributes['content'];
-    if (name != null &&
-        content != null &&
-        name.toLowerCase() == _optInMetaName &&
-        content.toLowerCase() == 'adaptive') {
+    if (child.attributes['name']?.toLowerCase() == name &&
+        child.attributes['content']?.toLowerCase() == value) {
       return true;
     }
   }

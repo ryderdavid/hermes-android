@@ -40,6 +40,11 @@ class HtmlArtifactPreview extends StatefulWidget {
   /// Off in the fixed in-bubble pane.
   final bool enableZoom;
 
+  /// Inline content-flow reports can report a measured height-to-width ratio.
+  /// Null results let the host retain its bounded preview. No page-to-host
+  /// channel is exposed: only the result of the host's fixed script is read.
+  final ValueChanged<double?>? onContentAspectRatio;
+
   final WebViewController Function()? controllerFactory;
   final Widget Function(WebViewController controller)? webViewBuilder;
 
@@ -48,6 +53,7 @@ class HtmlArtifactPreview extends StatefulWidget {
     required this.bytes,
     required this.backgroundColor,
     this.enableZoom = false,
+    this.onContentAspectRatio,
     this.controllerFactory,
     this.webViewBuilder,
   });
@@ -71,6 +77,52 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   /// [didChangeDependencies] reads the theme.
   ArtifactColorScheme? _colorScheme;
   bool _loadFailed = false;
+  Timer? _measurementTimer;
+  bool _measuring = false;
+  bool _measurementEnabled = true;
+
+  void _startMeasuring() {
+    if (widget.onContentAspectRatio == null) return;
+    _measurementTimer?.cancel();
+    unawaited(_measureContent());
+    // Recheck for font loads, width changes, and in-page interactions. Only
+    // one platform evaluation is in flight, and only for mounted reports.
+    _measurementTimer = Timer.periodic(
+      const Duration(milliseconds: 350),
+      (_) => unawaited(_measureContent()),
+    );
+  }
+
+  Future<void> _measureContent() async {
+    if (_measuring || _loadFailed || !_measurementEnabled) return;
+    _measuring = true;
+    double? ratio;
+    try {
+      final result = await _controller.runJavaScriptReturningResult(
+        artifactContentHeightScript,
+      );
+
+      ratio = switch (result) {
+        num value => value.toDouble(),
+        String value => double.tryParse(value),
+        _ => null,
+      };
+    } catch (_) {
+      // The bounded preview remains available if measurement is unsupported.
+    } finally {
+      _measuring = false;
+    }
+    if (!mounted) return;
+    widget.onContentAspectRatio?.call(
+      ratio != null && ratio.isFinite && ratio > 0 ? ratio : null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _measurementTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -83,6 +135,9 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (widget.onContentAspectRatio != null) {
+      _measurementEnabled = TickerMode.valuesOf(context).enabled;
+    }
     // The active theme, not the OS: the app's Appearance setting can force
     // light or dark, while the WebView's prefers-color-scheme follows the OS.
     final scheme = ArtifactColorScheme.fromBrightness(
@@ -119,7 +174,9 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
         NavigationDelegate(
           onNavigationRequest: (request) => NavigationDecision.prevent,
           onPageFinished: (_) {
-            if (mounted) _syncColorScheme();
+            if (!mounted) return;
+            _syncColorScheme();
+            _startMeasuring();
           },
         ),
       );
