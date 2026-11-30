@@ -624,7 +624,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       child: Scaffold(
         appBar: _buildAppBar(context),
         body: SafeArea(top: false, bottom: false, child: _buildBody(view)),
-        bottomNavigationBar: showNavigation ? _buildNavigation(context) : null,
+        bottomNavigationBar: keyboardOpen
+            ? null
+            : _buildBottomChrome(context, showNavigation: showNavigation),
         floatingActionButton: showNewChat
             ? FloatingActionButton.extended(
                 key: kProjectNewChatButtonKey,
@@ -744,18 +746,33 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  Widget _buildNavigation(BuildContext context) {
+  Widget _buildBottomChrome(
+    BuildContext context, {
+    required bool showNavigation,
+  }) {
     final media = MediaQuery.of(context);
+    final background = Theme.of(
+      context,
+    ).colorScheme.surfaceContainer.withAlpha(255);
     // Let NavigationBar's SafeArea reserve the largest inset once, even
     // when edge-to-edge reports the gesture area separately from padding.
     final bottom = math.max(
       media.systemGestureInsets.bottom,
       math.max(media.viewPadding.bottom, media.padding.bottom),
     );
+    // Keep content above the system gesture area even when a whole-screen
+    // state replaces the destinations. Android can keep its system bar clear.
+    if (!showNavigation) {
+      return ColoredBox(
+        color: background,
+        child: SizedBox(height: bottom),
+      );
+    }
     return MediaQuery(
       data: media.copyWith(padding: media.padding.copyWith(bottom: bottom)),
       child: NavigationBar(
         key: kProjectNavigationBarKey,
+        backgroundColor: background,
         selectedIndex: _destination.index,
         onDestinationSelected: (index) =>
             _selectDestination(ProjectDestination.values[index]),

@@ -625,12 +625,54 @@ void main() {
         ),
       );
       await settle(tester);
-      final bar = tester.getRect(find.byKey(kProjectNavigationBarKey));
+      final navigation = find.byKey(kProjectNavigationBarKey);
+      final bar = tester.getRect(navigation);
+      final background = find.descendant(
+        of: navigation,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Material &&
+              widget.color ==
+                  hermesTheme(Brightness.dark).colorScheme.surfaceContainer,
+        ),
+      );
+      expect(tester.getRect(background), bar);
+      expect(tester.widget<Material>(background).color!.a, 1);
+      expect(bar.bottom, 640);
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(tester.getRect(find.byWidget(scaffold.body!)).bottom, bar.top);
       for (final destination in ProjectDestination.values) {
         final target = tester.getRect(find.byKey(destination.navKey));
         expect(target.bottom, closeTo(bar.bottom - reserved, 0.01));
       }
     }
+  });
+
+  testWidgets('whole-screen project state still backs the gesture area', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.systemGestureInsets = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      load: ({required refresh}) async => ProjectSessionsView(
+        projectId: 'p1',
+        support: ProjectsSupport.unsupported,
+      ),
+    );
+    await settle(tester);
+
+    expect(find.byKey(kProjectNavigationBarKey), findsNothing);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    final backdrop = scaffold.bottomNavigationBar! as ColoredBox;
+    expect(backdrop.color.a, 1);
+    expect(
+      tester.getRect(find.byWidget(backdrop)),
+      const Rect.fromLTWH(0, 616, 360, 24),
+    );
+    expect(tester.getRect(find.byWidget(scaffold.body!)).bottom, 616);
   });
 
   testWidgets('project actions rename and archive through explicit flows', (
