@@ -26,6 +26,8 @@
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md` (Phase 1).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../chat_icons/chat_mark.dart';
@@ -743,20 +745,30 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   }
 
   Widget _buildNavigation(BuildContext context) {
-    return NavigationBar(
-      key: kProjectNavigationBarKey,
-      selectedIndex: _destination.index,
-      onDestinationSelected: (index) =>
-          _selectDestination(ProjectDestination.values[index]),
-      destinations: [
-        for (final destination in ProjectDestination.values)
-          NavigationDestination(
-            key: destination.navKey,
-            icon: Icon(destination.icon),
-            selectedIcon: Icon(destination.selectedIcon),
-            label: destination.label(context.l10n),
-          ),
-      ],
+    final media = MediaQuery.of(context);
+    // Let NavigationBar's SafeArea reserve the largest inset once, even
+    // when edge-to-edge reports the gesture area separately from padding.
+    final bottom = math.max(
+      media.systemGestureInsets.bottom,
+      math.max(media.viewPadding.bottom, media.padding.bottom),
+    );
+    return MediaQuery(
+      data: media.copyWith(padding: media.padding.copyWith(bottom: bottom)),
+      child: NavigationBar(
+        key: kProjectNavigationBarKey,
+        selectedIndex: _destination.index,
+        onDestinationSelected: (index) =>
+            _selectDestination(ProjectDestination.values[index]),
+        destinations: [
+          for (final destination in ProjectDestination.values)
+            NavigationDestination(
+              key: destination.navKey,
+              icon: Icon(destination.icon),
+              selectedIcon: Icon(destination.selectedIcon),
+              label: destination.label(context.l10n),
+            ),
+        ],
+      ),
     );
   }
 
