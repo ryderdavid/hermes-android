@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/widgets/user_image_thumbnail.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart' show HermesRadius;
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 class _Files implements RemoteFilesDataSource {
@@ -110,7 +111,7 @@ void main() {
       ('landscape', 160, 90),
       ('square', 120, 120),
     ]) {
-      testWidgets('$name is a covered, top-start anchored squircle', (
+      testWidgets('$name is a compact, top-start anchored rounded square', (
         tester,
       ) async {
         final bytes = await _png(tester, w, h);
@@ -128,12 +129,11 @@ void main() {
 
         final thumb = find.byType(UserImageThumbnail);
         expect(thumb, findsOneWidget);
-        // 412dp window: half is 206, clamped to 176dp.
-        expect(tester.getSize(find.byKey(key)), const Size.square(176));
-        final clip = tester.widget<ClipPath>(
-          find.descendant(of: thumb, matching: find.byType(ClipPath)),
+        expect(tester.getSize(find.byKey(key)), const Size.square(128));
+        final clip = tester.widget<ClipRRect>(
+          find.descendant(of: thumb, matching: find.byType(ClipRRect)),
         );
-        expect(clip.clipper, isA<SquircleClipper>());
+        expect(clip.borderRadius, HermesRadius.card);
         final render = _render(tester, find.byKey(key));
         // Cover never distorts; top-start keeps a portrait's top and a
         // landscape's leading edge, and a square shows whole.
@@ -210,7 +210,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a reopened gateway photo is the same squircle and opens '
+    testWidgets('a reopened gateway photo is the same rounded square and opens '
         'the uncropped viewer', (tester) async {
       final bytes = await _png(tester, 160, 90);
       final files = _Files({'/uploads/walk.png': bytes});
@@ -227,7 +227,7 @@ void main() {
       );
       await _decode(tester, pixels);
       expect(find.byType(UserImageThumbnail), findsOneWidget);
-      expect(tester.getSize(pixels), const Size.square(176));
+      expect(tester.getSize(pixels), const Size.square(128));
       expect(find.byKey(const Key('media-card-maximize')), findsNothing);
 
       await tester.tap(pixels);
@@ -284,13 +284,12 @@ void main() {
     });
   });
 
-  test('the squircle is a superellipse inscribed in its box', () {
-    final path = squirclePath(const Rect.fromLTWH(0, 0, 100, 100));
-    final bounds = path.getBounds();
-    expect(bounds.left, closeTo(0, 0.01));
-    expect(bounds.right, closeTo(100, 0.01));
-    // The corner at 45° sits at 2^(-1/4) of the radius: 92.04% of the box.
-    expect(path.contains(const Offset(91.5, 91.5)), isTrue);
-    expect(path.contains(const Offset(92.6, 92.6)), isFalse);
+  test('thumbnail size adapts and respects its container', () {
+    expect(userImageThumbnailSide(windowWidth: 280, maxWidth: 200), 104);
+    expect(
+      userImageThumbnailSide(windowWidth: 320, maxWidth: 200),
+      closeTo(115.2, 0.01),
+    );
+    expect(userImageThumbnailSide(windowWidth: 412, maxWidth: 96), 96);
   });
 }

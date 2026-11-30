@@ -6977,7 +6977,7 @@ class MessageBubble extends StatelessWidget {
               image: piece.image,
               filesClient: mediaFilesClient,
               allowPreview: mediaReferencesFinal,
-              // Only photos the user attached become squircle thumbnails.
+              // Only photos the user attached become rounded-square thumbnails.
               userAuthored: isUser,
               // Caption prose owns the bubble's long press for selection, so
               // the drawn image carries the message actions itself.
