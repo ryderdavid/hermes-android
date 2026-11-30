@@ -12,18 +12,18 @@ changes.
 ### Requirement: One-line activity rows
 Each tool call SHALL appear in the chat as a single row showing an icon for
 the kind of tool and the call's plain-language summary, on one line,
-truncated if too long. A running call SHALL show a progress indicator and
+truncated if too long. A running call SHALL pulse the opacity of its tool icon and use
 normal text colour. A finished call SHALL be visually muted. A failed call
 SHALL use the error colour and state that it failed. Rows SHALL NOT be
 wrapped in a card and SHALL NOT expand in place.
 
 #### Scenario: A tool starts
 - **WHEN** the agent starts a tool call during a turn
-- **THEN** one row is added for it with a progress indicator, and no other item in the chat changes size
+- **THEN** one row is added with a gently fading tool icon (steady when reduced motion is enabled), and no other item in the chat changes size
 
 #### Scenario: A tool finishes
 - **WHEN** a running tool call completes
-- **THEN** its row keeps its position and height, loses the progress indicator, and becomes muted
+- **THEN** its row keeps its position and height, stops fading, and becomes muted
 
 #### Scenario: A tool fails
 - **WHEN** a tool call fails
