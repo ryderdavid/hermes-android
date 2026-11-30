@@ -25,8 +25,13 @@ Text _label(WidgetTester tester) => tester.widget<Text>(
   find.descendant(of: find.byType(ActivityRow), matching: find.byType(Text)),
 );
 
+Finder _toolFade() => find.descendant(
+  of: find.byType(ActivityRow),
+  matching: find.byType(FadeTransition),
+);
+
 void main() {
-  testWidgets('a running call shows a progress indicator and normal text', (
+  testWidgets('a running call fades its tool icon and keeps normal text', (
     tester,
   ) async {
     await _pump(tester, [
@@ -40,8 +45,17 @@ void main() {
     ]);
 
     expect(find.text('Running the test suite'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byIcon(Icons.terminal), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byIcon(Icons.terminal), findsOneWidget);
+    final fade = _toolFade();
+    expect(fade, findsOneWidget);
+    double opacity() => tester.widget<FadeTransition>(fade).opacity.value;
+    final start = opacity();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(opacity(), closeTo(0.45, 0.01));
+    expect(opacity(), lessThan(start));
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(opacity(), closeTo(1, 0.01));
     final context = tester.element(find.byType(ActivityRow));
     expect(
       _label(tester).style!.color,
@@ -57,9 +71,36 @@ void main() {
       await _pump(tester, [
         ActivityRow.tool(activity: _tool('terminal', phase)),
       ]);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(_toolFade(), findsOneWidget);
     });
   }
+
+  testWidgets('reduced motion keeps the running tool icon steady', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testAppWithL10n(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: ActivityRow.tool(
+              activity: GatewayToolActivity(
+                name: 'terminal',
+                phase: GatewayToolActivityPhase.running,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.terminal), findsOneWidget);
+    expect(_toolFade(), findsNothing);
+    expect(
+      tester.getSemantics(find.byType(ActivityRow)).label,
+      endsWith(', Running'),
+    );
+  });
 
   testWidgets('a completed call is muted and shows its kind icon', (
     tester,
@@ -79,6 +120,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(_toolFade(), findsNothing);
     expect(find.byIcon(Icons.description_outlined), findsOneWidget);
     final context = tester.element(find.byType(ActivityRow));
     expect(_label(tester).style!.color, HermesTokens.of(context).muted);

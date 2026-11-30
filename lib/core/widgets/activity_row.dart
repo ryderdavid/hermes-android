@@ -276,7 +276,9 @@ class ActivityRow extends StatelessWidget {
               children: [
                 SizedBox.square(
                   dimension: 20,
-                  child: running
+                  child: running && isToolRow
+                      ? _RunningToolIcon(icon: rowIcon, color: color)
+                      : running
                       ? const Padding(
                           padding: EdgeInsets.all(3),
                           child: CircularProgressIndicator(strokeWidth: 2),
@@ -303,4 +305,50 @@ class ActivityRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Keeps the tool recognizable while running, including with reduced motion.
+class _RunningToolIcon extends StatelessWidget {
+  const _RunningToolIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = Icon(icon, size: 20, color: color);
+    return MediaQuery.disableAnimationsOf(context)
+        ? glyph
+        : _ToolIconPulse(child: glyph);
+  }
+}
+
+class _ToolIconPulse extends StatefulWidget {
+  const _ToolIconPulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ToolIconPulse> createState() => _ToolIconPulseState();
+}
+
+class _ToolIconPulseState extends State<_ToolIconPulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat(reverse: true);
+  late final Animation<double> _opacity = _controller
+      .drive(CurveTween(curve: Curves.easeInOut))
+      .drive(Tween<double>(begin: 1, end: 0.45));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _opacity, child: widget.child);
 }
