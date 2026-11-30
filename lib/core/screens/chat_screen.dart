@@ -1742,6 +1742,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
     final prompt = splitReplyQuote(text);
+    // A quote sent with attachments and no words has nothing to resend
+    // unless the composer holds attachments now; stored attachments are not
+    // replayed (hmy-e1a). Leave the user's draft, selection, focus and quote
+    // untouched rather than clear them for a send that cannot happen.
+    if (prompt.body.trim().isEmpty && _attachmentDrafts.isEmpty) return;
     _textController
       ..text = prompt.body
       ..selection = TextSelection.collapsed(offset: prompt.body.length);
