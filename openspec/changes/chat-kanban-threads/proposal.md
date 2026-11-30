@@ -25,6 +25,10 @@ branch `feat/chat-kanban-threads` (`kanban.threads`,
 - A read-only card view shows the update or block reason, the worker's
   transcript when available and a collapsed run history. No Steer, Stop or
   composer; Stop all and Pause never reach a card.
+- A card the open chat's own turn creates appears without a reopen: the
+  successful `kanban_create` tool completion (the gateway has no Kanban event)
+  triggers a bounded, coalesced card read, with the own turn's end as the
+  fallback when tool frames are off or unreadable (`hmy-942`).
 
 ## Impact
 
