@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/message_selection_area.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
+import 'package:hermes_android/core/widgets/reply_line_icon.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 Widget _app(
@@ -164,13 +167,10 @@ void main() {
         ),
       );
       final context = tester.element(find.byKey(ReplyFooter.replyKey));
-      final glyph = tester.widget<RichText>(
-        find.descendant(
-          of: find.byKey(ReplyFooter.replyKey),
-          matching: find.byType(RichText),
-        ),
+      expect(
+        _replyPainter(tester).color,
+        Theme.of(context).colorScheme.primary,
       );
-      expect(glyph.text.style?.color, Theme.of(context).colorScheme.primary);
       // Copy has no selected state to announce.
       expect(
         tester.getSemantics(find.byKey(ReplyFooter.copyKey)),
@@ -178,6 +178,175 @@ void main() {
       );
       handle.dispose();
     });
+  });
+
+  group('Reply glyph is the approved constant-stroke line arrow (hmy-0zx)', () {
+    testWidgets('Reply draws the line arrow in the 18dp box; Copy and Branch '
+        'keep their Material glyphs', (tester) async {
+      await tester.pumpWidget(
+        _app(ReplyFooter(onCopy: () {}, onBranch: () {}, onReply: () {})),
+      );
+      final reply = find.byKey(ReplyFooter.replyKey);
+      // No filled, tapered Material reply silhouette anywhere.
+      expect(find.byIcon(Icons.reply_rounded), findsNothing);
+      expect(find.byIcon(Icons.reply), findsNothing);
+      expect(
+        find.descendant(of: reply, matching: find.byType(Icon)),
+        findsNothing,
+      );
+      final glyph = find.descendant(
+        of: reply,
+        matching: find.byType(ReplyLineIcon),
+      );
+      expect(glyph, findsOneWidget);
+      expect(tester.getSize(glyph), const Size.square(18));
+      expect(tester.getSize(reply), const Size.square(48));
+      expect(find.byIcon(Icons.content_copy_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.call_split_rounded), findsOneWidget);
+
+      // Lucide reply on its 24-unit grid: two open strokes, nominal 2.
+      final paint = _replyPainter(tester).strokePaint();
+      expect(paint.style, PaintingStyle.stroke);
+      expect(paint.strokeWidth, ReplyLinePainter.gridStrokeWidth);
+      expect(paint.strokeCap, StrokeCap.round);
+      expect(paint.strokeJoin, StrokeJoin.round);
+      expect(ReplyLinePainter.gridStrokeWidth, 2);
+      expect(ReplyLinePainter.strokeWidthFor(18), 1.5);
+      final path = ReplyLinePainter.gridPath();
+      final contours = path.computeMetrics().toList();
+      expect(contours, hasLength(2));
+      expect(contours.every((c) => !c.isClosed), isTrue);
+      final bounds = path.getBounds();
+      expect(bounds.left, closeTo(4, 0.01));
+      expect(bounds.top, closeTo(7, 0.01));
+      expect(bounds.right, closeTo(20, 0.01));
+      expect(bounds.bottom, closeTo(18, 0.01));
+      // Shaft: v-2 (2) + quarter arc r4 (2π) + H4 (12); head: two 5√2 legs.
+      // (Path metrics flatten the arc slightly short of 2π.)
+      final shaft = contours[0];
+      expect(shaft.length, closeTo(2 + 2 * 3.14159265 + 12, 0.25));
+      // The elbow is the short quarter turn about (16, 16), up and to the
+      // right of its centre, not a three-quarter loop.
+      final elbow = shaft
+          .getTangentForOffset(2 + (shaft.length - 14) / 2)!
+          .position;
+      expect((elbow - const Offset(16, 16)).distance, closeTo(4, 0.05));
+      expect(elbow.dx, greaterThan(16));
+      expect(elbow.dy, lessThan(16));
+      expect(contours[1].length, closeTo(2 * 5 * 1.41421356, 0.01));
+    });
+
+    testWidgets('unselected Reply is muted like Copy; selected uses primary', (
+      tester,
+    ) async {
+      Future<void> pump({required bool selected}) => tester.pumpWidget(
+        _app(
+          ReplyFooter(onCopy: () {}, onReply: () {}, replySelected: selected),
+        ),
+      );
+      await pump(selected: false);
+      final context = tester.element(find.byKey(ReplyFooter.replyKey));
+      final muted = HermesTokens.of(context).muted;
+      expect(_replyPainter(tester).color, muted);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.content_copy_rounded)).color ??
+            IconTheme.of(
+              tester.element(find.byIcon(Icons.content_copy_rounded)),
+            ).color,
+        muted,
+      );
+      await pump(selected: true);
+      await tester.pumpAndSettle();
+      expect(
+        _replyPainter(tester).color,
+        Theme.of(context).colorScheme.primary,
+      );
+    });
+
+    testWidgets('paints an open stroke, not the filled arrowhead', (
+      tester,
+    ) async {
+      // At 48px the grid scale is 2: grid point (x, y) is pixel (2x, 2y).
+      const side = 48;
+      final image = await tester.runAsync(() async {
+        final recorder = ui.PictureRecorder();
+        const ReplyLinePainter(
+          color: Color.fromARGB(255, 255, 255, 255),
+        ).paint(ui.Canvas(recorder), const Size.square(48));
+        final picture = recorder.endRecording();
+        final raster = await picture.toImage(side, side);
+        return raster.toByteData(format: ui.ImageByteFormat.rawRgba);
+      });
+      int alpha(double gx, double gy) {
+        final x = (gx * 2).floor();
+        final y = (gy * 2).floor();
+        return image!.getUint8((y * side + x) * 4 + 3);
+      }
+
+      // On the strokes: shaft, elbow, the tip and both chevron legs.
+      expect(alpha(12, 12), greaterThan(200));
+      expect(alpha(20, 17), greaterThan(200));
+      expect(alpha(4.5, 12), greaterThan(200));
+      expect(alpha(6.5, 9.5), greaterThan(200));
+      expect(alpha(6.5, 14.5), greaterThan(200));
+      // Inside the head and under the shaft, where the filled Material
+      // silhouette is solid, the line arrow leaves the background.
+      expect(alpha(8.5, 10), 0);
+      expect(alpha(8.5, 14), 0);
+      expect(alpha(14, 15), 0);
+    });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('${direction.name}: same target, glyph placement and '
+          'mirroring as the Material reply icon it replaces', (tester) async {
+        var replied = 0;
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          _app(
+            Directionality(
+              textDirection: direction,
+              child: MessageBubble(
+                content: 'The build passed.',
+                isUser: false,
+                showReplyFooter: true,
+                replyTimestamp: DateTime(2026, 11, 29, 9, 30),
+                onBranch: () {},
+                onReply: () => replied++,
+              ),
+            ),
+          ),
+        );
+        final rtl = direction == TextDirection.rtl;
+        final reply = find.byKey(ReplyFooter.replyKey);
+        final target = tester.getRect(reply);
+        final glyph = tester.getRect(find.byType(ReplyLineIcon));
+        final branch = tester.getRect(find.byKey(ReplyFooter.branchKey));
+        // Baseline (Icons.reply_rounded at 8ef4a595): 48dp target, an 18dp
+        // glyph 13dp below its top and drawn 1dp from its left edge (the
+        // third glyph's 2×7dp tightening), in both text directions; Reply
+        // follows Branch in reading order.
+        expect(target.size, const Size.square(48));
+        expect(glyph.size, const Size.square(18));
+        expect(glyph.top - target.top, closeTo(ReplyFooter.glyphTop, 0.01));
+        expect(glyph.left - target.left, closeTo(1, 0.01));
+        expect(target.overlaps(branch), isFalse);
+        expect(
+          rtl ? target.right <= branch.left : target.left >= branch.right,
+          isTrue,
+        );
+        // Mirrored in right-to-left text, as matchTextDirection did.
+        expect(_replyPainter(tester).mirrored, rtl);
+        // Local tooltip, accessible name and tap.
+        expect(find.byTooltip('Reply'), findsOneWidget);
+        expect(
+          tester.getSemantics(reply),
+          isSemantics(tooltip: 'Reply', isButton: true, hasTapAction: true),
+        );
+        await tester.tap(reply);
+        expect(replied, 1);
+        handle.dispose();
+      });
+    }
   });
 
   group('in the chat bubble', () {
@@ -202,7 +371,7 @@ void main() {
         expect(icon.left, closeTo(text.left, 0.01));
         expect(icon.top, greaterThan(text.bottom));
         final branch = tester.getRect(find.byIcon(Icons.call_split_rounded));
-        final search = tester.getRect(find.byIcon(Icons.reply_rounded));
+        final search = tester.getRect(find.byType(ReplyLineIcon));
         // Mock v4: glyphs repeat every 41dp (was 43dp).
         expect(ReplyFooter.glyphPitch, 41);
         expect(branch.left - icon.left, closeTo(41, 0.01));
@@ -260,7 +429,7 @@ void main() {
         );
         final prose = tester.getRect(find.byType(MessageSelectionArea).first);
         final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
-        final search = tester.getRect(find.byIcon(Icons.reply_rounded));
+        final search = tester.getRect(find.byType(ReplyLineIcon));
         final target = tester.getRect(find.byKey(ReplyFooter.copyKey));
         final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
         final next = tester.getRect(
@@ -328,7 +497,7 @@ void main() {
       );
       expect(find.byKey(ReplyFooter.branchKey), findsNothing);
       final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
-      final search = tester.getRect(find.byIcon(Icons.reply_rounded));
+      final search = tester.getRect(find.byType(ReplyLineIcon));
       final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
       expect(search.left - copy.left, closeTo(41, 0.01));
       expect(time.left - search.right, closeTo(33, 0.01));
@@ -422,3 +591,15 @@ void main() {
     });
   });
 }
+
+/// The painter of the single Reply glyph on screen.
+ReplyLinePainter _replyPainter(WidgetTester tester) =>
+    tester
+            .widget<CustomPaint>(
+              find.descendant(
+                of: find.byType(ReplyLineIcon),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .painter!
+        as ReplyLinePainter;

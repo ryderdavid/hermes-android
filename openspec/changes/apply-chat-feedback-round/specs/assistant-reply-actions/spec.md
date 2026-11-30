@@ -17,6 +17,10 @@ Completed assistant replies SHALL show accessible Copy, Branch in new chat and R
 - **WHEN** a completed assistant reply with a footer is followed by another transcript item
 - **THEN** the painted action icons and timestamp sit closer to the reply's last line than to the next item, the icons are drawn about 41 dp apart (closer together than their separate, non-overlapping 48 dp targets), the timestamp starts further after the last icon than the gap between icons, no target overlaps the reply's selectable text, and the reply with its footer is no taller than before the change
 
+#### Scenario: Reply glyph matches Copy and Branch
+- **WHEN** a completed reply shows its footer (mock: `assets/reply-arrow-comparison-v1.html`)
+- **THEN** Reply is drawn as a rounded, constant-stroke line arrow (the Lucide reply paths on a 24-unit grid with a nominal 2-unit stroke, 1.5 dp at the 18 dp size) instead of the filled, tapered Material arrow, in the same 18 dp box and position inside its own 48 dp target, muted like Copy and Branch or primary when selected, mirrored in right-to-left text, with Copy, Branch, tooltip, accessible name and tap unchanged
+
 #### Scenario: Recent and older replies
 - **WHEN** the transcript contains a reply from today and one from an earlier local date
 - **THEN** their footers display the appropriate formats and the actions remain reachable with large text or narrow width

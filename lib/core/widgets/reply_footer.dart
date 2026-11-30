@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
+import 'reply_line_icon.dart';
 
 /// The time a stored or live message carries: unix seconds or milliseconds,
 /// an ISO 8601 string, or a [DateTime]. Null when absent or unreadable; a
@@ -124,7 +125,7 @@ class ReplyFooter extends StatelessWidget {
     var actionIndex = 0;
     Widget action(
       Key key,
-      IconData icon,
+      Widget icon,
       String label,
       VoidCallback onTap, {
       bool? selected,
@@ -151,7 +152,7 @@ class ReplyFooter extends StatelessWidget {
           foregroundColor: color,
         ),
         color: color,
-        icon: Icon(icon),
+        icon: icon,
       );
     }
 
@@ -174,21 +175,23 @@ class ReplyFooter extends StatelessWidget {
         children: [
           action(
             copyKey,
-            Icons.content_copy_rounded,
+            const Icon(Icons.content_copy_rounded),
             l10n.copy_message,
             onCopy,
           ),
           if (onBranch != null)
             action(
               branchKey,
-              Icons.call_split_rounded,
+              const Icon(Icons.call_split_rounded),
               l10n.reply_branch_new_chat,
               onBranch!,
             ),
           if (onReply != null)
             action(
               replyKey,
-              Icons.reply_rounded,
+              // A constant-stroke line arrow, matching the even weight of
+              // Copy and Branch (hmy-0zx); same 18dp box, tint and mirroring.
+              const ReplyLineIcon(),
               l10n.reply_to_message,
               onReply!,
               selected: replySelected,
