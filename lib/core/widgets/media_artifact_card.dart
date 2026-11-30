@@ -8,6 +8,8 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../artifacts/chat_visual_scope.dart';
+import '../artifacts/design_artifact.dart';
 import '../services/remote_files_client.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/html_artifact_preview.dart';
@@ -90,6 +92,47 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   String? _error;
   int _downloadGeneration = 0;
 
+  /// Identity from the `MEDIA:` path (design D4), parsed once per path.
+  DesignArtifactRef? _pathDesignRef;
+  String? _pathDesignRefFor;
+
+  /// What the downloaded document's head says, once its bytes are here.
+  DesignArtifactMetaResult? _meta;
+
+  DesignArtifactRef? get _pathDesign {
+    if (_pathDesignRefFor != widget.ref.path) {
+      _pathDesignRefFor = widget.ref.path;
+      _pathDesignRef = isPreviewableHtmlRef(widget.ref)
+          ? DesignArtifactRef.fromPath(widget.ref.path)
+          : null;
+    }
+    return _pathDesignRef;
+  }
+
+  /// The revision this card shows, or `null` for an ordinary card: the path
+  /// must follow D4, and a loaded head meta that is malformed or names a
+  /// different revision demotes the card to an ordinary HTML card.
+  DesignArtifactRef? get _design {
+    final ref = _pathDesign;
+    if (ref == null) return null;
+    return switch (_meta) {
+      DesignArtifactMetaInvalid() => null,
+      DesignArtifactMetaFound(:final meta) when !meta.agreesWith(ref) => null,
+      _ => ref,
+    };
+  }
+
+  DesignArtifactMeta? get _loadedMeta => switch (_meta) {
+    DesignArtifactMetaFound(:final meta) => meta,
+    _ => null,
+  };
+
+  /// The artifact's title: the meta title, otherwise the slug.
+  String _designTitle(DesignArtifactRef ref) {
+    final title = _loadedMeta?.title.trim() ?? '';
+    return title.isNotEmpty ? title : ref.slug;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -105,6 +148,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     if (oldWidget.ref.path != widget.ref.path) {
       _downloadGeneration += 1;
       _bytes = null;
+      _meta = null;
       _inFlight = null;
       _error = null;
       _maybeStartPreviewDownload();
@@ -164,7 +208,10 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
           widget.ref.path != path) {
         return null;
       }
-      setState(() => _bytes = bytes);
+      setState(() {
+        _bytes = bytes;
+        _meta = _pathDesign == null ? null : parseDesignArtifactMeta(bytes);
+      });
       return bytes;
     } catch (e) {
       if (mounted && generation == _downloadGeneration) {
@@ -257,7 +304,9 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     Uint8List bytes, {
     bool fullscreen = false,
   }) {
-    final builder = widget.previewBuilder;
+    final builder =
+        widget.previewBuilder ??
+        ChatVisualScope.maybeOf(context)?.previewBuilder;
     if (builder != null) return builder(bytes);
     return HtmlArtifactPreview(
       // The download generation bumps when the ref path changes, so a
@@ -276,6 +325,13 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   /// canvas-style artifacts. Same sandbox as the in-bubble pane; only the
   /// zoom setting differs. Dismissed by the close button or system back.
   Future<void> _showFullscreenPreview() async {
+    // In a chat, full view is the chat's workspace with its composer
+    // (design D11, R4); the card's own dialog remains for other hosts.
+    final scope = ChatVisualScope.maybeOf(context);
+    if (scope != null) {
+      scope.openFullView(widget.ref, _design, context);
+      return;
+    }
     final bytes = await _ensureBytes();
     if (bytes == null || !mounted) return;
     final l10n = context.l10n;
@@ -324,42 +380,103 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   /// Filename, Download and Share for a chromeless surface (design D7).
   Future<void> _showActionsSheet() async {
     final l10n = context.l10n;
+    final scope = ChatVisualScope.maybeOf(context);
+    final design = _design;
+    final revisions = design == null || scope == null
+        ? const <DesignArtifactRef>[]
+        : scope.history.revisionsOf(design);
+    final head = design == null || scope == null
+        ? null
+        : scope.history.headOf(design);
+    DesignArtifactRef? chosenRevision;
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                widget.ref.filename,
-                key: const Key('media-card-menu-title'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(sheetContext).textTheme.titleMedium,
+        // A revision list can be taller than the sheet on short or large
+        // text screens; it scrolls instead of overflowing.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text(
+                  widget.ref.filename,
+                  key: const Key('media-card-menu-title'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
               ),
-            ),
-            ListTile(
-              key: const Key('media-card-menu-download'),
-              leading: const Icon(Icons.download_outlined),
-              title: Text(l10n.media_card_download),
-              onTap: () => Navigator.of(sheetContext).pop('download'),
-            ),
-            ListTile(
-              key: const Key('media-card-menu-share'),
-              leading: const Icon(Icons.share_outlined),
-              title: Text(l10n.media_card_share),
-              onTap: () => Navigator.of(sheetContext).pop('share'),
-            ),
-            const SizedBox(height: 8),
-          ],
+              ListTile(
+                key: const Key('media-card-menu-download'),
+                leading: const Icon(Icons.download_outlined),
+                title: Text(l10n.media_card_download),
+                onTap: () => Navigator.of(sheetContext).pop('download'),
+              ),
+              ListTile(
+                key: const Key('media-card-menu-share'),
+                leading: const Icon(Icons.share_outlined),
+                title: Text(l10n.media_card_share),
+                onTap: () => Navigator.of(sheetContext).pop('share'),
+              ),
+              if (design != null && revisions.length > 1) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+                  child: Text(
+                    l10n.design_artifact_revisions,
+                    key: const Key('media-card-menu-revisions'),
+                    style: Theme.of(sheetContext).textTheme.labelLarge,
+                  ),
+                ),
+                if (_loadedMeta?.parentN case final int parent)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+                    child: Text(
+                      l10n.design_artifact_based_on(parent),
+                      key: const Key('media-card-menu-based-on'),
+                      style: Theme.of(sheetContext).textTheme.bodySmall,
+                    ),
+                  ),
+                for (final revision in revisions.reversed)
+                  ListTile(
+                    key: Key('media-card-menu-revision-${revision.n}'),
+                    leading: Icon(
+                      revision.n == design.n
+                          ? Icons.radio_button_checked
+                          : Icons.history,
+                    ),
+                    title: Text(l10n.design_artifact_revision(revision.n)),
+                    subtitle: Text(
+                      revision.n == design.n
+                          ? l10n.design_artifact_current
+                          : (revision.n == head?.n
+                                ? l10n.design_artifact_latest
+                                : l10n.design_artifact_superseded),
+                    ),
+                    enabled: revision.n != design.n,
+                    onTap: () {
+                      chosenRevision = revision;
+                      Navigator.of(sheetContext).pop('revision');
+                    },
+                  ),
+              ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
-    if (action != null && mounted) await _saveAndShare();
+    if (!mounted || action == null) return;
+    if (action == 'revision') {
+      final target = chosenRevision;
+      if (target != null) scope?.openRevision(target);
+      return;
+    }
+    await _saveAndShare();
   }
 
   String? get _mime {
@@ -446,6 +563,100 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
 
   @override
   Widget build(BuildContext context) {
+    final scope = ChatVisualScope.maybeOf(context);
+    final design = _design;
+    final card = _buildCard(context, scope, design);
+    if (scope == null || design == null) return card;
+    return VisibleSubjectRegistration(
+      registry: scope.registry,
+      path: widget.ref.path,
+      referent: () {
+        // Re-read at snapshot time: the head can change after build.
+        final current = _design;
+        if (current == null) return null;
+        final latest =
+            ChatVisualScope.maybeOf(context)?.history ?? scope.history;
+        return ArtifactReferent(current, isHead: latest.isHead(current));
+      },
+      child: card,
+    );
+  }
+
+  /// "Revision 2 · Superseded" for a durable artifact card (D6), from the
+  /// path alone so it holds offline and before the file is loaded.
+  Widget? _revisionCaption(
+    BuildContext context,
+    ChatVisualScope? scope,
+    DesignArtifactRef? design,
+  ) {
+    if (design == null) return null;
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final superseded = scope != null && !scope.history.isHead(design);
+    return Padding(
+      key: Key('media-card-revision-${widget.ref.path}'),
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            _designTitle(design),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge,
+          ),
+          Text(
+            l10n.design_artifact_revision(design.n),
+            key: const Key('media-card-revision-label'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (superseded)
+            DecoratedBox(
+              key: const Key('media-card-superseded'),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(HermesRadius.sm),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  l10n.design_artifact_superseded,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String? _designSemantics(
+    BuildContext context,
+    ChatVisualScope? scope,
+    DesignArtifactRef? design,
+  ) {
+    if (design == null) return null;
+    final l10n = context.l10n;
+    final superseded = scope != null && !scope.history.isHead(design);
+    return superseded
+        ? l10n.design_artifact_card_semantics_superseded(
+            _designTitle(design),
+            design.n,
+          )
+        : l10n.design_artifact_card_semantics(_designTitle(design), design.n);
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    ChatVisualScope? scope,
+    DesignArtifactRef? design,
+  ) {
     final bytes = _bytes;
     if (bytes != null && _showPreview) {
       return _buildChromeless(
@@ -463,6 +674,8 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
           ),
         ),
         onExpand: () => unawaited(_showFullscreenPreview()),
+        caption: _revisionCaption(context, scope, design),
+        semanticsLabel: _designSemantics(context, scope, design),
       );
     }
     if (bytes != null && _isImage && widget.userThumbnail) {
@@ -498,7 +711,11 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
         onExpand: () => unawaited(_showImagePreview()),
       );
     }
-    return _buildFileCard(context);
+    return _buildFileCard(
+      context,
+      caption: _revisionCaption(context, scope, design),
+      semanticsLabel: _designSemantics(context, scope, design),
+    );
   }
 
   /// A mounted HTML preview or a downloaded image sits in the transcript as
@@ -509,6 +726,8 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     BuildContext context, {
     required Widget surface,
     required VoidCallback onExpand,
+    Widget? caption,
+    String? semanticsLabel,
   }) {
     final l10n = context.l10n;
     return Material(
@@ -518,7 +737,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Semantics(
           container: true,
-          label: widget.ref.filename,
+          label: semanticsLabel ?? widget.ref.filename,
           customSemanticsActions: {
             CustomSemanticsAction(label: l10n.media_card_download): () =>
                 unawaited(_saveAndShare()),
@@ -527,23 +746,26 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
           },
           child: GestureDetector(
             onLongPress: () => unawaited(_showActionsSheet()),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(HermesRadius.xl),
-              child: Stack(
-                children: [
-                  // Fills the bubble width; images keep their own aspect.
-                  SizedBox(width: double.infinity, child: surface),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: IconButton.filledTonal(
-                      key: const Key('media-card-maximize'),
-                      tooltip: l10n.media_card_maximize,
-                      icon: const Icon(Icons.fullscreen),
-                      onPressed: onExpand,
+            child: _withCaption(
+              caption,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(HermesRadius.xl),
+                child: Stack(
+                  children: [
+                    // Fills the bubble width; images keep their own aspect.
+                    SizedBox(width: double.infinity, child: surface),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: IconButton.filledTonal(
+                        key: const Key('media-card-maximize'),
+                        tooltip: l10n.media_card_maximize,
+                        icon: const Icon(Icons.fullscreen),
+                        onPressed: onExpand,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -552,16 +774,29 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     );
   }
 
+  Widget _withCaption(Widget? caption, Widget child) {
+    if (caption == null) return child;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [child, caption],
+    );
+  }
+
   /// The bordered file card: every artifact that is neither a mounted HTML
   /// preview nor a downloaded image, including both while their bytes are
   /// not shown yet (streaming, downloading, failed, oversize).
-  Widget _buildFileCard(BuildContext context) {
+  Widget _buildFileCard(
+    BuildContext context, {
+    Widget? caption,
+    String? semanticsLabel,
+  }) {
     final theme = Theme.of(context);
     final isImage = _isImage;
     final l10n = context.l10n;
     final loading = _inFlight != null;
 
-    return Material(
+    final card = Material(
       // The chat bubble paints its background on a plain Container; without
       // its own Material the card's ListTile ink would paint underneath it.
       type: MaterialType.transparency,
@@ -605,7 +840,24 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
               : (isImage
                     ? _showImagePreview
                     : () => unawaited(_saveAndShare())),
+          // A revision card keeps its actions sheet (revisions, Download,
+          // Share) while its file is not shown, offline included (D6).
+          onLongPress: caption == null
+              ? null
+              : () => unawaited(_showActionsSheet()),
         ),
+      ),
+    );
+    if (caption == null) return card;
+    // A revision card whose file is not shown (offline, never downloaded,
+    // unavailable) still says which revision it is (D6).
+    return Semantics(
+      container: true,
+      label: semanticsLabel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [card, caption],
       ),
     );
   }

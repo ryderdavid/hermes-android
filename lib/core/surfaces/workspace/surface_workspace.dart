@@ -9,6 +9,7 @@ class SurfaceWorkspace {
     required this.id,
     required this.title,
     required this.builder,
+    this.actionsBuilder,
   });
 
   /// The surface id. Opening another id replaces this workspace.
@@ -18,6 +19,10 @@ class SurfaceWorkspace {
   /// Builds the workspace body. Whatever state it creates lives until the
   /// workspace is closed, across every layout change.
   final WidgetBuilder builder;
+
+  /// Existing actions of what is shown (an artifact's Download and Share),
+  /// placed in the pane's bar beside its close.
+  final List<Widget> Function(BuildContext context)? actionsBuilder;
 }
 
 /// Holds what the workspace host shows. Create it above the widget that
@@ -75,11 +80,18 @@ class SurfaceWorkspaceHost extends StatefulWidget {
   const SurfaceWorkspaceHost({
     required this.controller,
     required this.child,
+    this.fullScreenFooterBuilder,
     super.key,
   });
 
   final SurfaceWorkspaceController controller;
   final Widget child;
+
+  /// Built under the workspace when it covers the chat: the chat's own
+  /// composer and the reply to a message sent from there (openspec
+  /// `contextual-visual-replies`, D11). Beside the chat it is not needed:
+  /// the chat's composer is on screen.
+  final WidgetBuilder? fullScreenFooterBuilder;
 
   /// Window width from which the chat and the workspace sit side by side.
   static const double splitBreakpoint = 840;
@@ -142,6 +154,8 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
               title: workspace.title,
               fullScreen: true,
               onClose: controller.close,
+              actions: workspace.actionsBuilder,
+              footerBuilder: widget.fullScreenFooterBuilder,
               child: content,
             ),
           ],
@@ -199,6 +213,7 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
                 title: workspace.title,
                 fullScreen: false,
                 onClose: controller.close,
+                actions: workspace.actionsBuilder,
                 child: content,
               ),
             ),
@@ -230,6 +245,8 @@ class _WorkspacePane extends StatelessWidget {
     required this.fullScreen,
     required this.onClose,
     required this.child,
+    this.actions,
+    this.footerBuilder,
     super.key,
   });
 
@@ -237,6 +254,8 @@ class _WorkspacePane extends StatelessWidget {
   final bool fullScreen;
   final VoidCallback onClose;
   final Widget child;
+  final List<Widget> Function(BuildContext context)? actions;
+  final WidgetBuilder? footerBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -249,6 +268,8 @@ class _WorkspacePane extends StatelessWidget {
       onPressed: onClose,
     );
     final heading = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final extra = actions?.call(context) ?? const <Widget>[];
+    final footer = footerBuilder;
     return Scaffold(
       // The chat pane owns the keyboard inset in the split layout.
       resizeToAvoidBottomInset: fullScreen,
@@ -258,9 +279,21 @@ class _WorkspacePane extends StatelessWidget {
         leading: fullScreen ? close : null,
         titleSpacing: fullScreen ? 0 : HermesSpacing.lg,
         title: heading,
-        actions: fullScreen ? null : [close],
+        actions: fullScreen
+            ? (extra.isEmpty ? null : extra)
+            : [...extra, close],
       ),
-      body: child,
+      body: footer == null
+          ? child
+          : Column(
+              children: [
+                Expanded(child: child),
+                KeyedSubtree(
+                  key: const Key('workspace-footer'),
+                  child: Builder(builder: footer),
+                ),
+              ],
+            ),
     );
   }
 }

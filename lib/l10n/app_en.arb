@@ -529,6 +529,34 @@
   "media_card_tap_to_download": "Tap to download",
   "media_card_maximize": "Maximize preview",
   "media_card_close_preview": "Close preview",
+  "design_artifact_revision": "Revision {n}",
+  "@design_artifact_revision": {
+    "description": "Label of a durable design artifact revision card.",
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "design_artifact_superseded": "Superseded",
+  "@design_artifact_superseded": {
+    "description": "Marks an artifact revision that is not the latest one."
+  },
+  "design_artifact_latest": "Latest",
+  "design_artifact_current": "Shown",
+  "design_artifact_revisions": "Revisions",
+  "design_artifact_based_on": "Based on revision {n}",
+  "@design_artifact_based_on": {
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "design_artifact_card_semantics": "{title}, revision {n}",
+  "@design_artifact_card_semantics": {
+    "placeholders": {"title": {"type": "String"}, "n": {"type": "int"}}
+  },
+  "design_artifact_card_semantics_superseded": "{title}, revision {n}, superseded",
+  "@design_artifact_card_semantics_superseded": {
+    "placeholders": {"title": {"type": "String"}, "n": {"type": "int"}}
+  },
+  "full_view_reply": "Reply",
+  "@full_view_reply": {
+    "description": "Accessibility label of the reply text shown above the composer in full view."
+  },
   "still_loading_your_projects": "Still loading your projects.",
   "stop": "Stop",
   "stop_response": "Stop response",

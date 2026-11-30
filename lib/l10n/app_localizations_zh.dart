@@ -1673,6 +1673,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_card_close_preview => 'Close preview';
 
   @override
+  String design_artifact_revision(int n) {
+    return 'Revision $n';
+  }
+
+  @override
+  String get design_artifact_superseded => 'Superseded';
+
+  @override
+  String get design_artifact_latest => 'Latest';
+
+  @override
+  String get design_artifact_current => 'Shown';
+
+  @override
+  String get design_artifact_revisions => 'Revisions';
+
+  @override
+  String design_artifact_based_on(int n) {
+    return 'Based on revision $n';
+  }
+
+  @override
+  String design_artifact_card_semantics(String title, int n) {
+    return '$title, revision $n';
+  }
+
+  @override
+  String design_artifact_card_semantics_superseded(String title, int n) {
+    return '$title, revision $n, superseded';
+  }
+
+  @override
+  String get full_view_reply => 'Reply';
+
+  @override
   String get still_loading_your_projects => '正在加载你的项目。';
 
   @override

@@ -22,7 +22,7 @@ import 'hermes_surface_scope.dart';
 /// type as nothing and would leave an empty card. A payload that is
 /// incomplete, names another catalog, fails validation or names an unknown
 /// component is reported as a failure, and the card shows the fallback text.
-class A2uiSurfaceRenderer implements SurfaceRenderer {
+class A2uiSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
   A2uiSurfaceRenderer({CatalogImplementation? catalog})
     : catalog = catalog ?? hermesCatalog;
 
@@ -42,6 +42,17 @@ class A2uiSurfaceRenderer implements SurfaceRenderer {
         key: ValueKey<String>('a2ui:${request.envelope.surfaceId}'),
         catalog: catalog,
         request: request,
+      );
+
+  /// The expanded view (openspec `contextual-visual-replies`, D13): the same
+  /// native surface, full width and scrollable, its content visible with no
+  /// further tap.
+  @override
+  Widget buildWorkspace(BuildContext context, SurfaceRenderRequest request) =>
+      SingleChildScrollView(
+        key: ValueKey<String>('a2ui-workspace:${request.envelope.surfaceId}'),
+        padding: const EdgeInsets.all(16),
+        child: build(context, request),
       );
 }
 

@@ -25,6 +25,8 @@ import 'surface_store.dart';
 import 'surface_wire.dart';
 import 'surfaces_preference.dart';
 import 'workspace/surface_workspace.dart';
+import '../artifacts/chat_visual_scope.dart';
+import '../artifacts/design_artifact.dart';
 
 /// The gateway calls the surface UI makes for one chat.
 ///
@@ -475,7 +477,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
   Widget? buildItem(BuildContext context, Object? item) {
     if (item is! ChatSurfaceItem) return null;
     // canvas: the scope gives the canvas renderer this chat's binding.
-    return CanvasScope(
+    final card = CanvasScope(
       binding: canvas,
       child: SurfaceCardHost(
         key: ValueKey<String>(item.id),
@@ -483,7 +485,24 @@ class ChatSurfacesBinding extends ChangeNotifier {
         item: item,
       ),
     );
+    final registry = subjectRegistry;
+    if (registry == null) return card;
+    // A surface on screen can be what a draft is about (contextual visual
+    // replies, design D5).
+    return VisibleSubjectRegistration(
+      key: ValueKey<String>('subject:${item.id}'),
+      registry: registry,
+      referent: () {
+        final entry = store.entry(item.id);
+        return SurfaceReferent(item.id, revision: entry?.revision);
+      },
+      child: card,
+    );
   }
+
+  /// Where surfaces on screen register as possible referents of a draft.
+  /// Set by the chat; `null` registers nothing.
+  VisibleSubjectRegistry? subjectRegistry;
 
   /// Opens [surfaceId] in the workspace, when its renderer can show one.
   void openWorkspace(String surfaceId) {

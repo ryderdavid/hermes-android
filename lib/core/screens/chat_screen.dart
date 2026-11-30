@@ -8,7 +8,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
     show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, FocusSemanticEvent;
+import '../artifacts/artifact_full_view.dart';
+import '../artifacts/chat_visual_controller.dart';
+import '../artifacts/chat_visual_scope.dart';
+import '../artifacts/design_artifact.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/reply_footer.dart';
@@ -357,6 +362,11 @@ class ChatScreen extends StatefulWidget {
   final RemoteFilesDataSource Function(String storedSessionId)?
   testMediaFilesClient;
 
+  /// Stands in for the artifact WebView in full view (widget tests cannot
+  /// run a platform view).
+  @visibleForTesting
+  final Widget Function(Uint8List bytes)? testArtifactPreviewBuilder;
+
   /// Stands in for the gateway's thread and coordinator-mode calls. The
   /// screen treats the session as bound from the start.
   @visibleForTesting
@@ -402,6 +412,7 @@ class ChatScreen extends StatefulWidget {
     this.testStoredSessionKey,
     this.testSessionTitleReader,
     this.testMediaFilesClient,
+    this.testArtifactPreviewBuilder,
     this.testThreadsGateway,
     this.testSurfacesGateway,
     this.testReplyBranchRequest,
@@ -433,6 +444,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// Held here, above the layout switch in [SurfaceWorkspaceHost], so an
   /// open workspace survives folding, unfolding and rotation.
   final SurfaceWorkspaceController _workspace = SurfaceWorkspaceController();
+
+  /// Contextual visual replies: artifact history, what is on screen, the
+  /// draft's referent and the artifact full view.
+  final ChatVisualController _visual = ChatVisualController();
+  final GlobalKey _transcriptKey = GlobalKey(debugLabel: 'chat-transcript');
+  final GlobalKey _chatComposerKey = GlobalKey(debugLabel: 'chat-composer');
+  final GlobalKey _fullViewComposerKey = GlobalKey(
+    debugLabel: 'full-view-composer',
+  );
+  String? _lastWorkspaceId;
   late final Listenable _threadsChanges;
   Timer? _threadHistoryRefreshTimer;
   bool _threadHistoryRefreshOwed = false;
@@ -618,6 +639,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _projectName = _normalisedProjectName(widget.projectName);
     _textController.addListener(_onComposerChanged);
+    _workspace.addListener(_onWorkspaceChanged);
     if (widget.initialComposerText case final shared?) {
       _textController.text = shared;
       _textController.selection = TextSelection.collapsed(
@@ -749,25 +771,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             sessionId: _storedSessionKey,
           ),
     );
-    _surfaces = ChatSurfacesBinding(
-      gateway:
-          widget.testSurfacesGateway ??
-          (desktopGateway == null
-              ? null
-              : DesktopSurfacesGateway(
-                  desktopGateway,
-                  sessionId: widget.session.id,
-                )),
-      connectionIdentity: _connectionIdentity,
-      fileRefBuilder: mediaFileRefBuilder(
-        () =>
-            widget.testMediaFilesClient?.call(_storedSessionKey) ??
-            RemoteFilesClient.fromConnection(
-              widget.connection,
-              sessionId: _storedSessionKey,
+    _surfaces =
+        ChatSurfacesBinding(
+            gateway:
+                widget.testSurfacesGateway ??
+                (desktopGateway == null
+                    ? null
+                    : DesktopSurfacesGateway(
+                        desktopGateway,
+                        sessionId: widget.session.id,
+                      )),
+            connectionIdentity: _connectionIdentity,
+            fileRefBuilder: mediaFileRefBuilder(
+              () =>
+                  widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                  RemoteFilesClient.fromConnection(
+                    widget.connection,
+                    sessionId: _storedSessionKey,
+                  ),
             ),
-      ),
-    )..workspace = _workspace;
+          )
+          ..workspace = _workspace
+          ..subjectRegistry = _visual.registry;
     _attachCanvas(desktopGateway); // canvas
     // Only now: opening the socket reports "connecting" to the listeners
     // above before this call returns, and they use the bindings just made.
@@ -820,7 +845,203 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String get _gatewayNoticeIdentity =>
       '$_connectionIdentity|${widget.session.id}';
 
-  void _onComposerChanged() => _composerRevision += 1;
+  void _onComposerChanged() {
+    _composerRevision += 1;
+    // D5 / R8: the referent is fixed when a draft begins and dropped when
+    // the draft is cleared without sending.
+    if (_textController.text.isNotEmpty) {
+      _visual.snapshot.begin(_visibleSubject);
+    } else if (!_voiceComposer.listening) {
+      _visual.snapshot.clear();
+    }
+  }
+
+  /// What is on screen (design D5): the artifact or surface open in full
+  /// view first, otherwise the card or surface most visible in the
+  /// transcript above the composer, otherwise none.
+  ChatReferent? _visibleSubject() {
+    final open = _workspace.current;
+    if (open != null) {
+      return _visual.fullViewReferent(
+        open.id,
+        (surfaceId) => _surfaces.store.entry(surfaceId)?.revision,
+      );
+    }
+    final box = _transcriptKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return null;
+    final origin = box.localToGlobal(Offset.zero);
+    final height = (box.size.height - _composerOverlayHeight).clamp(
+      0.0,
+      box.size.height,
+    );
+    return _visual.registry.mostVisible(origin & Size(box.size.width, height));
+  }
+
+  /// Opens an artifact in the workspace with the composer (D11, R4, R12).
+  void _openArtifactFullView(
+    MediaTagRef ref,
+    DesignArtifactRef? design,
+    BuildContext origin,
+  ) {
+    final id = artifactWorkspaceId(ref, design);
+    final view = ArtifactFullView(
+      workspaceId: id,
+      ref: ref,
+      design: design,
+      origin: origin,
+    );
+    _visual.openFullView(view);
+    RemoteFilesDataSource filesClient() =>
+        widget.testMediaFilesClient?.call(_storedSessionKey) ??
+        RemoteFilesClient.fromConnection(
+          widget.connection,
+          sessionId: _storedSessionKey,
+        );
+    _workspace.open(
+      SurfaceWorkspace(
+        id: id,
+        title: design?.slug ?? ref.filename,
+        builder: (context) => ArtifactFullViewBody(
+          shown: view.shown,
+          filesClient: filesClient,
+          previewBuilder: widget.testArtifactPreviewBuilder,
+        ),
+        actionsBuilder: (context) => [
+          IconButton(
+            key: const Key('media-card-fullscreen-download'),
+            tooltip: context.l10n.media_card_download,
+            icon: const Icon(Icons.download_outlined),
+            onPressed: () => unawaited(
+              downloadAndShareMediaFile(
+                filesClient: filesClient,
+                ref: view.shown.value,
+              ).catchError((Object e) {
+                debugPrint('full view download failed: $e');
+              }),
+            ),
+          ),
+          IconButton(
+            key: const Key('media-card-open-external'),
+            tooltip: context.l10n.media_card_share,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => unawaited(
+              downloadAndShareMediaFile(
+                filesClient: filesClient,
+                ref: view.shown.value,
+              ).catchError((Object e) {
+                debugPrint('full view share failed: $e');
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Shows another revision from a card's actions sheet: scrolls to its
+  /// card, or opens it in full view when its card is not built.
+  void _openArtifactRevision(DesignArtifactRef ref) {
+    final target = _visual.registry.contextForPath(ref.path);
+    if (target != null) {
+      final reduceMotion =
+          MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      unawaited(
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.2,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 300),
+        ),
+      );
+      return;
+    }
+    _openArtifactFullView(MediaTagRef(path: ref.path), ref, context);
+  }
+
+  void _onWorkspaceChanged() {
+    final id = _workspace.current?.id;
+    final previous = _lastWorkspaceId;
+    _lastWorkspaceId = id;
+    if (previous == null || previous == id) return;
+    // Full view closed or replaced: Back restores the chat (D11, R10). The
+    // transcript kept its place underneath; the draft and its snapshot live
+    // in the shared composer and are untouched.
+    // Opening another artifact already replaced the view (see
+    // _openArtifactFullView); anything else ends it.
+    final closed = id == null || !isArtifactWorkspaceId(id)
+        ? _visual.closeFullView()
+        : null;
+    if (id != null) return;
+    final hadFocus = _visual.footerComposerFocused;
+    _visual.footerComposerFocused = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (hadFocus) {
+        _focusComposerIn(_chatComposerKey);
+        return;
+      }
+      final origin = closed?.origin;
+      if (origin != null && origin.mounted) {
+        origin.findRenderObject()?.sendSemanticsEvent(
+          const FocusSemanticEvent(),
+        );
+      }
+    });
+  }
+
+  /// Puts the keyboard focus in the composer under [key].
+  void _focusComposerIn(GlobalKey key) {
+    final root = key.currentContext;
+    if (root is! Element) return;
+    EditableTextState? field;
+    void visit(Element element) {
+      if (field != null) return;
+      if (element is StatefulElement && element.state is EditableTextState) {
+        field = element.state as EditableTextState;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    root.visitChildren(visit);
+    field?.requestKeyboard();
+  }
+
+  /// The chat's composer under full view, with the reply to a message sent
+  /// there above it (D11, R11).
+  Widget _buildFullViewFooter(BuildContext context) {
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (focused) => _visual.footerComposerFocused = focused,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FullViewReply(reply: _visual.fullViewReply),
+          KeyedSubtree(
+            key: _fullViewComposerKey,
+            child: SafeArea(
+              top: false,
+              child: _buildInputBar(
+                availableHeight: MediaQuery.sizeOf(context).height * 0.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// After the transcript changed: the reply shown in full view and the
+  /// in-place swap (D11, D14).
+  void _syncFullView() {
+    _visual.syncWithMessages(
+      _messages,
+      openWorkspaceId: _workspace.current?.id,
+    );
+  }
 
   String get _storedSessionKey =>
       _desktopGateway?.storedSessionKeyFor(widget.session.id) ??
@@ -1049,13 +1270,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ..selectionTransport = (() =>
           (_desktopGateway != null || widget.testRemotePromptSubmit != null) &&
           (_turnApplicationSession == null || _legacyTransportFallback))
-      // The workspace covers the composer when it is full screen: closing
-      // it is the way back. Beside the chat the composer is already there.
+      // Full view keeps the chat's composer (contextual visual replies,
+      // owner decision R4): focus it there instead of closing the
+      // workspace. Beside the chat the chat's composer is on screen.
       ..returnToComposer = () {
         if (!mounted) return;
         if (MediaQuery.sizeOf(context).width <
             SurfaceWorkspaceHost.splitBreakpoint) {
-          _workspace.close();
+          _focusComposerIn(_fullViewComposerKey);
+        } else {
+          _focusComposerIn(_chatComposerKey);
         }
       }
       ..openers = CanvasRefOpeners(
@@ -1278,7 +1502,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _threadsChanges.removeListener(_onThreadsChanged);
     _threads.dispose();
     _surfaces.dispose();
+    _workspace.removeListener(_onWorkspaceChanged);
     _workspace.dispose();
+    _visual.dispose();
     _desktopGateway?.setAsyncEventListener(null);
     _titleReadDebounce?.cancel();
     _desktopGateway?.setSessionBoundListener(null);
@@ -1586,6 +1812,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       await _flutterTts.stop();
     }
     if (!mounted) return;
+    // D5 / R8: dictation starting begins a draft.
+    _visual.snapshot.begin(_visibleSubject);
     final started = await _voiceComposer.start(localeId: _sttLocaleId);
     if (!started && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -3446,6 +3674,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    // D5: attach what was on screen when this draft began, references only.
+    final referent = _visual.snapshot.take();
+    final wireText = text.isEmpty
+        ? text
+        : attachReferentContext(text, referent);
+    final openWorkspace = _workspace.current?.id;
+    if (openWorkspace != null) {
+      _visual.recordFullViewSend(
+        workspaceId: openWorkspace,
+        wireText: wireText,
+        referent: referent,
+      );
+    }
+
     // Own this submission before the first await. Only the captured prompt is
     // consumed; setup, uploads and stream callbacks must not clear newer text.
     _preparingSend = true;
@@ -3463,7 +3705,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     if (!mounted) return;
     await _submitMessage(
-      text: text,
+      text: wireText,
       attachments: attachments,
       speakResponse: speakResponse,
     );
@@ -5554,14 +5796,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// Restore only the send's untouched draft. A newer edit (including typing
   /// and then deleting) belongs to the user, not this failed submission.
-  void _restoreComposerAfterRejectedSend(String text) {
+  void _restoreComposerAfterRejectedSend(String sentText) {
+    // A rejected send gives back the owner's words, never the referent
+    // block, and keeps the draft's referent.
+    final text = stripReferentContext(sentText);
     _pendingComposerPrompt = null;
     if (text.trim().isEmpty) return;
     if (_composerRevision == _clearedComposerRevision) {
+      final referent = _referentOf(sentText);
       _textController.value = TextEditingValue(
         text: text,
         selection: TextSelection.collapsed(offset: text.length),
       );
+      _visual.snapshot.restore(referent);
     }
     unawaited(
       ComposerDraftStore.save(
@@ -5571,6 +5818,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
+  /// The referent a sent text carried, so a rejected send keeps it.
+  ChatReferent? _referentOf(String sentText) {
+    if (stripReferentContext(sentText) == sentText) return null;
+    return _lastSentReferent;
+  }
+
+  ChatReferent? get _lastSentReferent => _visual.snapshot.lastTaken;
 
   void _handleSendError(Object e, {bool removePendingUserMessage = false}) {
     _scrollCoordinator.cancelStreaming();
@@ -5813,8 +6068,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      SurfaceWorkspaceHost(controller: _workspace, child: _buildChat(context));
+  Widget build(BuildContext context) {
+    // The reply shown in full view and the in-place swap follow the
+    // transcript; checked after each build, which every change triggers.
+    if (_workspace.isOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _syncFullView();
+      });
+    }
+    return SurfaceWorkspaceHost(
+      controller: _workspace,
+      fullScreenFooterBuilder: _buildFullViewFooter,
+      child: _buildChat(context),
+    );
+  }
 
   Widget _buildChat(BuildContext context) {
     return Scaffold(
@@ -5957,7 +6224,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           children: [
                             // canvas: what is selected in the open canvas.
                             CanvasSelectionChip(binding: _surfaces.canvas),
-                            _buildInputBar(availableHeight: viewport.maxHeight),
+                            KeyedSubtree(
+                              key: _chatComposerKey,
+                              child: _buildInputBar(
+                                availableHeight: viewport.maxHeight,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -6194,10 +6466,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             // An item kind this build does not draw is skipped, never thrown.
             if (msg == null) return const SizedBox.shrink();
             final role = (msg['role'] as String?) ?? 'assistant';
-            final content =
+            final isUser = role == 'user';
+            final rawContent =
                 (msg['_display_content'] as String?) ??
                 stripToolResultText(messageContentToText(msg['content']));
-            final isUser = role == 'user';
+            // The referent block is for the agent, not the bubble (D5).
+            final content = isUser
+                ? stripReferentContext(rawContent)
+                : rawContent;
             // Regenerate resends the user's prompt; a reply to a turn the
             // gateway started (a finished process, a thread report) has
             // none, so it offers no Regenerate.
@@ -6252,7 +6528,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ),
             ],
           ),
-        Expanded(key: const ValueKey<String>('chat-transcript'), child: list),
+        Expanded(
+          key: const ValueKey<String>('chat-transcript'),
+          child: KeyedSubtree(
+            key: _transcriptKey,
+            child: ChatVisualScope(
+              history: _visual.historyFor(_messages),
+              registry: _visual.registry,
+              openFullView: _openArtifactFullView,
+              openRevision: _openArtifactRevision,
+              previewBuilder: widget.testArtifactPreviewBuilder,
+              child: list,
+            ),
+          ),
+        ),
       ],
     );
   }

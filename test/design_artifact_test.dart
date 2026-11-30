@@ -1,0 +1,382 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/artifacts/chat_visual_controller.dart';
+import 'package:hermes_android/core/artifacts/design_artifact.dart';
+import 'package:hermes_android/core/utils/media_tags.dart';
+
+// Fixture revision paths following design D4. No Open Design backend is
+// involved: these test the app's parsing and history only.
+const _root = '/Users/owner/.hermes/artifacts/design';
+String _path(int n, {String project = 'proj-1', String artifact = 'brief'}) =>
+    '$_root/$project/$artifact/q3-briefing.r$n.html';
+
+Uint8List _doc(String meta) => Uint8List.fromList(
+  utf8.encode('<!doctype html><html><head>$meta</head><body>x</body></html>'),
+);
+
+String _meta(String content) =>
+    '<meta name="hermes-artifact" content="$content">';
+
+void main() {
+  group('DesignArtifactRef.fromPath (D4)', () {
+    test('parses a helper-written path', () {
+      final ref = DesignArtifactRef.fromPath(_path(2))!;
+      expect(ref.projectId, 'proj-1');
+      expect(ref.artifactId, 'brief');
+      expect(ref.slug, 'q3-briefing');
+      expect(ref.n, 2);
+      expect(ref.artifactKey, 'proj-1/brief');
+    });
+
+    test('rejects non-matching paths', () {
+      for (final path in [
+        '/tmp/report.html',
+        '$_root/proj/brief/briefing.html',
+        '$_root/proj/brief/briefing.r0.html',
+        '$_root/proj/brief/briefing.r01.html',
+        '$_root/proj/brief/Briefing.r1.html',
+        '$_root/proj/brief/briefing.r1.htm',
+        '/x/design/proj/brief/briefing.r1.html', // not under artifacts/
+        '$_root/pr oj/brief/briefing.r1.html',
+        '$_root/${'p' * 65}/brief/briefing.r1.html',
+        '$_root/proj/brief/${'s' * 49}.r1.html',
+        '$_root/proj/<b>/briefing.r1.html',
+      ]) {
+        expect(DesignArtifactRef.fromPath(path), isNull, reason: path);
+      }
+    });
+
+    test('rejects traversal attempts', () {
+      for (final path in [
+        '/x/artifacts/design/../design/proj/brief/briefing.r1.html',
+        '$_root/proj/../brief/x/briefing.r1.html',
+        '$_root/./proj/brief/briefing.r1.html',
+        r'C:\h\artifacts\design\..\proj\brief\briefing.r1.html',
+      ]) {
+        expect(DesignArtifactRef.fromPath(path), isNull, reason: path);
+      }
+    });
+  });
+
+  group('parseDesignArtifactMeta (D4)', () {
+    test('valid meta', () {
+      final result = parseDesignArtifactMeta(
+        _doc(
+          _meta(
+            'project=proj-1;artifact=brief;revision=od_r7;n=3;'
+            'title=Q3 &amp; budget;parent=1',
+          ),
+        ),
+      );
+      final meta = (result as DesignArtifactMetaFound).meta;
+      expect(meta.n, 3);
+      expect(meta.parentN, 1);
+      expect(meta.title, 'Q3 & budget');
+      expect(meta.revisionId, 'od_r7');
+      expect(meta.agreesWith(DesignArtifactRef.fromPath(_path(3))!), isTrue);
+    });
+
+    test('missing meta', () {
+      expect(
+        parseDesignArtifactMeta(_doc('<title>x</title>')),
+        isA<DesignArtifactMetaMissing>(),
+      );
+    });
+
+    test('malformed, oversized and markup-injected meta are invalid', () {
+      for (final content in [
+        'project=proj-1;artifact=brief;n=1', // no revision
+        'project=proj-1;artifact=brief;revision=r;n=zero;title=x',
+        'project=proj-1;artifact=brief;revision=r;n=1;title=${'t' * 121}',
+        'project=proj-1;artifact=brief;revision=r;n=1;title=a&lt;b&gt;'
+            '<script>',
+        'project=proj-1;artifact=brief;revision=r;n=1;title=${'x' * 600}',
+        'project=proj-1;project=other;artifact=brief;revision=r;n=1',
+        'project=proj-1;artifact=brief;revision=r;n=2;parent=2',
+        'garbage',
+      ]) {
+        expect(
+          parseDesignArtifactMeta(_doc(_meta(content))),
+          isA<DesignArtifactMetaInvalid>(),
+          reason: content,
+        );
+      }
+      // Two identity tags.
+      expect(
+        parseDesignArtifactMeta(
+          _doc(
+            _meta('project=p;artifact=a;revision=r;n=1;title=x') +
+                _meta('project=p;artifact=a;revision=r;n=2;title=x'),
+          ),
+        ),
+        isA<DesignArtifactMetaInvalid>(),
+      );
+    });
+
+    test('meta disagreeing with the path', () {
+      final meta =
+          (parseDesignArtifactMeta(
+                    _doc(
+                      _meta(
+                        'project=proj-1;artifact=brief;revision=r;n=1;title=x',
+                      ),
+                    ),
+                  )
+                  as DesignArtifactMetaFound)
+              .meta;
+      expect(meta.agreesWith(DesignArtifactRef.fromPath(_path(2))!), isFalse);
+      expect(
+        meta.agreesWith(DesignArtifactRef.fromPath(_path(1, artifact: 'b2'))!),
+        isFalse,
+      );
+    });
+  });
+
+  group('DesignArtifactHistory (D6)', () {
+    test('head is the highest N; others are superseded', () {
+      final r1 = DesignArtifactRef.fromPath(_path(1))!;
+      final r2 = DesignArtifactRef.fromPath(_path(2))!;
+      final other = DesignArtifactRef.fromPath(_path(1, artifact: 'deck'))!;
+      final history = DesignArtifactHistory([r2, r1, other, r1]);
+      expect(history.revisionsOf(r1).map((r) => r.n), [1, 2]);
+      expect(history.isHead(r1), isFalse);
+      expect(history.isHead(r2), isTrue);
+      expect(history.isHead(other), isTrue);
+      expect(history.siblingsOf(r1).single.n, 2);
+    });
+
+    test('r3 made from r1 supersedes r2', () {
+      final refs = [1, 2, 3].map((n) => DesignArtifactRef.fromPath(_path(n))!);
+      final history = DesignArtifactHistory(refs);
+      final r2 = DesignArtifactRef.fromPath(_path(2))!;
+      expect(history.isHead(r2), isFalse);
+      expect(history.headOf(r2).n, 3);
+    });
+
+    test('derived from transcript paths alone, no bytes', () {
+      final controller = ChatVisualController();
+      addTearDown(controller.dispose);
+      final history = controller.historyFor([
+        {'role': 'user', 'content': 'make a briefing'},
+        {'role': 'assistant', 'content': 'Here.\nMEDIA:${_path(1)}'},
+        {'role': 'assistant', 'content': 'Softer.\nMEDIA:${_path(2)}'},
+        {'role': 'assistant', 'content': 'Other.\nMEDIA:/tmp/plain.html'},
+      ]);
+      final r1 = DesignArtifactRef.fromPath(_path(1))!;
+      expect(history.revisionsOf(r1).length, 2);
+      expect(history.isHead(r1), isFalse);
+    });
+  });
+
+  group('referent context (D5)', () {
+    final r2 = DesignArtifactRef.fromPath(_path(2))!;
+
+    test('artifact block carries references only', () {
+      final text = attachReferentContext(
+        'soften the headline',
+        ArtifactReferent(r2, isHead: true),
+      );
+      expect(
+        text,
+        'soften the headline\n\n[viewing artifact]\nproject: proj-1\n'
+        'artifact: brief\nrevision: 2\nhead: yes',
+      );
+      expect(text, isNot(contains('MEDIA')));
+      expect(stripReferentContext(text), 'soften the headline');
+    });
+
+    test('surface block', () {
+      final text = attachReferentContext(
+        'which is cheapest?',
+        const SurfaceReferent('cmp-1', revision: 4),
+      );
+      expect(text, endsWith('[viewing surface]\nsurface: cmp-1\nrevision: 4'));
+      expect(stripReferentContext(text), 'which is cheapest?');
+    });
+
+    test('no referent sends the text unchanged', () {
+      expect(attachReferentContext('thanks', null), 'thanks');
+      expect(stripReferentContext('plain [viewing artifact]'), isNotEmpty);
+    });
+  });
+
+  group('ReferentSnapshot (R8)', () {
+    final r1 = ArtifactReferent(
+      DesignArtifactRef.fromPath(_path(1))!,
+      isHead: false,
+    );
+    final r2 = ArtifactReferent(
+      DesignArtifactRef.fromPath(_path(2))!,
+      isHead: true,
+    );
+
+    test('fixed at input start, unchanged by later visibility', () {
+      final snapshot = ReferentSnapshot();
+      ChatReferent? visible = r2;
+      snapshot.begin(() => visible);
+      visible = r1; // scrolled while dictating
+      snapshot.begin(() => visible);
+      expect(snapshot.take(), r2);
+    });
+
+    test('cleared draft takes a new snapshot', () {
+      final snapshot = ReferentSnapshot();
+      snapshot.begin(() => r2);
+      snapshot.clear();
+      snapshot.begin(() => r1);
+      expect(snapshot.referent, r1);
+    });
+
+    test('a draft begun with nothing visible carries none', () {
+      final snapshot = ReferentSnapshot();
+      snapshot.begin(() => null);
+      expect(snapshot.active, isTrue);
+      expect(snapshot.take(), isNull);
+    });
+  });
+
+  group('full view sync (D11, D14)', () {
+    late ChatVisualController controller;
+    final r1 = DesignArtifactRef.fromPath(_path(1))!;
+    final r2Path = _path(2);
+    const id = 'artifact:proj-1/brief';
+
+    setUp(() {
+      controller = ChatVisualController();
+      controller.openFullView(
+        ArtifactFullView(
+          workspaceId: id,
+          ref: MediaTagRef(path: r1.path),
+          design: r1,
+        ),
+      );
+    });
+    tearDown(() => controller.dispose());
+
+    List<Map<String, dynamic>> transcript(String wire, String? reply) => [
+      {'role': 'assistant', 'content': 'Here.\nMEDIA:${r1.path}'},
+      {'role': 'user', 'content': wire},
+      if (reply != null) {'role': 'assistant', 'content': reply},
+    ];
+
+    test('nothing above the composer before reply text arrives', () {
+      final wire = attachReferentContext(
+        'soften the headline',
+        ArtifactReferent(r1, isHead: true),
+      );
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: ArtifactReferent(r1, isHead: true),
+      );
+      controller.historyFor(transcript(wire, ''));
+      controller.syncWithMessages(transcript(wire, ''), openWorkspaceId: id);
+      expect(controller.fullViewReply.value, isNull);
+    });
+
+    test('change request: reply shown in full and r2 swaps in place', () {
+      final referent = ArtifactReferent(r1, isHead: true);
+      final wire = attachReferentContext('soften the headline', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      final messages = transcript(
+        wire,
+        'Softened the headline.\nMEDIA:$r2Path',
+      );
+      final swapped = controller.syncWithMessages(
+        messages,
+        openWorkspaceId: id,
+      );
+      expect(swapped, isTrue);
+      expect(controller.fullView!.shown.value.path, r2Path);
+      expect(controller.fullViewReply.value, 'Softened the headline.');
+    });
+
+    test('thanks: reply shown, no swap', () {
+      final referent = ArtifactReferent(r1, isHead: true);
+      final wire = attachReferentContext('thanks', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      final swapped = controller.syncWithMessages(
+        transcript(wire, 'You are welcome.'),
+        openWorkspaceId: id,
+      );
+      expect(swapped, isFalse);
+      expect(controller.fullView!.shown.value.path, r1.path);
+      expect(controller.fullViewReply.value, 'You are welcome.');
+    });
+
+    test('closed before the revision arrived: no swap', () {
+      final referent = ArtifactReferent(r1, isHead: true);
+      final wire = attachReferentContext('soften the headline', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      controller.closeFullView();
+      expect(
+        controller.syncWithMessages(
+          transcript(wire, 'Done.\nMEDIA:$r2Path'),
+          openWorkspaceId: null,
+        ),
+        isFalse,
+      );
+    });
+
+    test('older revision: the question is shown, nothing swaps; r3 then '
+        'swaps in place', () {
+      // r1 open while r2 exists.
+      final referent = ArtifactReferent(r1, isHead: false);
+      final wire = attachReferentContext('soften the headline', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      final asked = [
+        {'role': 'assistant', 'content': 'Here.\nMEDIA:${r1.path}'},
+        {'role': 'assistant', 'content': 'v2\nMEDIA:$r2Path'},
+        {'role': 'user', 'content': wire},
+        {
+          'role': 'assistant',
+          'content': 'Revision 2 is the latest. Apply it to 2 or start from 1?',
+        },
+      ];
+      expect(controller.syncWithMessages(asked, openWorkspaceId: id), isFalse);
+      expect(
+        controller.fullViewReply.value,
+        contains('Revision 2 is the latest'),
+      );
+
+      final answer = attachReferentContext('start from revision 1', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: answer,
+        referent: referent,
+      );
+      final r3Path = _path(3);
+      final answered = [
+        ...asked,
+        {'role': 'user', 'content': answer},
+        {
+          'role': 'assistant',
+          'content': 'Based on r1; r2 changes not included.\nMEDIA:$r3Path',
+        },
+      ];
+      expect(
+        controller.syncWithMessages(answered, openWorkspaceId: id),
+        isTrue,
+      );
+      expect(controller.fullView!.shown.value.path, r3Path);
+    });
+  });
+}

@@ -3008,6 +3008,60 @@ abstract class AppLocalizations {
   /// **'Close preview'**
   String get media_card_close_preview;
 
+  /// Label of a durable design artifact revision card.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {n}'**
+  String design_artifact_revision(int n);
+
+  /// Marks an artifact revision that is not the latest one.
+  ///
+  /// In en, this message translates to:
+  /// **'Superseded'**
+  String get design_artifact_superseded;
+
+  /// No description provided for @design_artifact_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get design_artifact_latest;
+
+  /// No description provided for @design_artifact_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get design_artifact_current;
+
+  /// No description provided for @design_artifact_revisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Revisions'**
+  String get design_artifact_revisions;
+
+  /// No description provided for @design_artifact_based_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on revision {n}'**
+  String design_artifact_based_on(int n);
+
+  /// No description provided for @design_artifact_card_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, revision {n}'**
+  String design_artifact_card_semantics(String title, int n);
+
+  /// No description provided for @design_artifact_card_semantics_superseded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, revision {n}, superseded'**
+  String design_artifact_card_semantics_superseded(String title, int n);
+
+  /// Accessibility label of the reply text shown above the composer in full view.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get full_view_reply;
+
   /// No description provided for @still_loading_your_projects.
   ///
   /// In en, this message translates to:
