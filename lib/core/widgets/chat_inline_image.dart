@@ -19,7 +19,7 @@ import 'user_image_thumbnail.dart';
 /// Download/Share sheet.
 ///
 /// With [userAuthored] (an image the user attached to their own message)
-/// the raster is a squircle thumbnail ([UserImageThumbnail]) whose tap opens
+/// the raster is a rounded-square thumbnail ([UserImageThumbnail]) whose tap opens
 /// the uncropped original. Assistant images keep the full-width rendering.
 class ChatInlineImageView extends StatefulWidget {
   const ChatInlineImageView({

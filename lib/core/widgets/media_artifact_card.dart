@@ -65,7 +65,7 @@ class MediaArtifactCard extends StatefulWidget {
   @visibleForTesting
   final MediaShareHandler? shareHandler;
 
-  /// Draws a downloaded image as the squircle thumbnail of a photo the user
+  /// Draws a downloaded image as the rounded-square thumbnail of a photo the user
   /// attached ([UserImageThumbnail]) instead of the full-width surface. Tap
   /// still opens the uncropped viewer; long press keeps the file sheet.
   final bool userThumbnail;

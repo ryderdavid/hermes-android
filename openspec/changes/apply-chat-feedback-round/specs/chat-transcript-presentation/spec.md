@@ -31,8 +31,8 @@ A Hermes review row and its detail sheet SHALL show the same rounded Material fa
 - **WHEN** a review starts with the known floppy-disk marker
 - **THEN** the row and details omit that marker while retaining the notice identity, other emoji, selectable text, and the 48dp tap target
 
-### Requirement: User photo squircle thumbnails
-Images attached by the user to a chat message SHALL render inside its bubble as cropped rounded squircles without distortion. A tap SHALL open the uncropped original. Captions, long-press actions, and assistant media SHALL keep their behavior.
+### Requirement: User photo rounded-square thumbnails
+Images attached by the user to a chat message SHALL render inside its bubble as compact cropped rounded squares using the shared Expressive card radius, without distortion. A tap SHALL open the uncropped original. Captions, long-press actions, and assistant media SHALL keep their behavior.
 
 #### Scenario: Cropping and opening a user photo
 - **WHEN** a portrait, landscape, or square image attached by the user is shown live or after history reload
