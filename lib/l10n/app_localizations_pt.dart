@@ -3873,13 +3873,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível confirmar a ramificação. Toque novamente em “Ramificar num novo chat” para a abrir.';
 
   @override
-  String get reply_search_web => 'Pesquisar na web';
+  String get reply_to_message => 'Responder';
 
   @override
-  String get reply_search_hint => 'O que pesquisar';
+  String get reply_quote_label => 'A responder ao Hermes';
 
   @override
-  String get reply_search_submit => 'Pesquisar';
+  String get reply_quote_remove => 'Remover citação';
 
   @override
   String get connection_card_title => 'Connection request';
@@ -7694,11 +7694,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível confirmar a ramificação. Toque em “Ramificar em novo chat” de novo para abri-la.';
 
   @override
-  String get reply_search_web => 'Pesquisar na web';
+  String get reply_to_message => 'Responder';
 
   @override
-  String get reply_search_hint => 'O que pesquisar';
+  String get reply_quote_label => 'Respondendo ao Hermes';
 
   @override
-  String get reply_search_submit => 'Pesquisar';
+  String get reply_quote_remove => 'Remover citação';
 }

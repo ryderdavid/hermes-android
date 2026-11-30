@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
@@ -44,20 +42,11 @@ String formatReplyTimestamp(DateTime time, DateTime now, String locale) {
   return '$date, $clock';
 }
 
-/// The approved web search address for an explicit [query]: HTTPS, one
-/// encoded `q` parameter and nothing else.
-Uri webSearchUri(String query) =>
-    Uri.https('www.google.com', '/search', {'q': query.trim()});
-
-/// Opens [uri] outside the app. Tests inject a recorder.
-typedef ExternalUriOpener = Future<bool> Function(Uri uri);
-
-Future<bool> _openExternally(Uri uri) =>
-    launchUrl(uri, mode: LaunchMode.externalApplication);
-
 /// Subtle actions below a completed assistant reply: Copy, Branch in new
-/// chat and Search the web, beside the reply's local time. It sits outside
-/// the reply's selectable text, so it never competes with selection.
+/// chat and Reply, as icons with localized accessible names, beside the
+/// reply's local time. It sits outside the reply's selectable text, so it
+/// never competes with selection. Reply only quotes this reply into the
+/// composer; it never sends (mock: reply-to-message-v4).
 ///
 /// The caller places the footer's top edge right at the bottom of the
 /// reply's last line ([MessageBubble] drops its trailing bubble space when
@@ -70,9 +59,10 @@ class ReplyFooter extends StatelessWidget {
     required this.onCopy,
     this.timestamp,
     this.onBranch,
+    this.onReply,
+    this.replySelected = false,
     this.contentInset = _glyphInset,
     this.now,
-    this.openExternal,
     super.key,
   });
 
@@ -86,28 +76,38 @@ class ReplyFooter extends StatelessWidget {
   /// Null hides Branch in new chat (no session to branch from).
   final VoidCallback? onBranch;
 
+  /// Quotes this reply into the composer; null hides Reply.
+  final VoidCallback? onReply;
+
+  /// This reply is the one currently quoted in the composer.
+  final bool replySelected;
+
   /// The clock; defaults to now. Tests pin it.
   final DateTime Function()? now;
-  final ExternalUriOpener? openExternal;
 
   static const copyKey = Key('reply-footer-copy');
   static const branchKey = Key('reply-footer-branch');
-  static const searchKey = Key('reply-footer-search');
+  static const replyKey = Key('reply-footer-reply');
   static const timeKey = Key('reply-footer-time');
   static const _targetSize = 48.0;
   static const _iconSize = 18.0;
   static const _glyphInset = (_targetSize - _iconSize) / 2;
 
   /// Each later glyph is drawn this much further left inside its own
-  /// target, so painted glyphs repeat every 43dp while the 48dp targets
-  /// stay separate and never overlap.
-  static const _visualTightening = 5.0;
+  /// target, so painted glyphs repeat every [glyphPitch] while the 48dp
+  /// targets stay separate and never overlap.
+  static const _visualTightening = 7.0;
+
+  /// Painted distance from one glyph to the next (mock v4: 41dp).
+  static const glyphPitch = _targetSize - _visualTightening;
 
   /// Painted distance from the reply's last line to the top of the glyphs.
   static const glyphTop = 13.0;
 
-  /// Painted distance from the last glyph to the start of the time.
-  static const _timeGap = 27.0;
+  /// Painted distance from the last glyph to the start of the time: more
+  /// than the pitch's gap between glyphs, so the time reads apart from the
+  /// actions.
+  static const timeGap = 33.0;
 
   /// Space below the targets, before the next transcript item's own margin.
   static const bottomGap = 6.0;
@@ -122,30 +122,44 @@ class ReplyFooter extends StatelessWidget {
     // the target never reaches into the reply's selectable text.
     const glyphAlignmentY = (glyphTop - _glyphInset) / _glyphInset;
     var actionIndex = 0;
-    Widget action(Key key, IconData icon, String label, VoidCallback onTap) {
+    Widget action(
+      Key key,
+      IconData icon,
+      String label,
+      VoidCallback onTap, {
+      bool? selected,
+    }) {
       // Draw the icons a little closer without shrinking or overlapping the
       // tap targets. The first icon still defines the prose alignment.
       final alignment = -actionIndex++ * _visualTightening / _glyphInset;
+      final color = selected ?? false
+          ? Theme.of(context).colorScheme.primary
+          : tokens.muted;
       return IconButton(
         key: key,
         tooltip: label,
         onPressed: onTap,
+        // Only Reply has a selected state (the reply quoted in the
+        // composer); screen readers hear it with the button.
+        isSelected: selected,
         iconSize: _iconSize,
         style: IconButton.styleFrom(
           fixedSize: const Size.square(_targetSize),
           visualDensity: VisualDensity.standard,
           padding: EdgeInsets.zero,
           alignment: Alignment(alignment, glyphAlignmentY),
+          foregroundColor: color,
         ),
-        color: tokens.muted,
+        color: color,
         icon: Icon(icon),
       );
     }
 
     // Distance from the last glyph's painted edge to its target's trailing
-    // edge; the time's padding makes up the rest of [_timeGap], so the gap
-    // is the same whether or not Branch is shown.
-    final actionCount = onBranch == null ? 2 : 3;
+    // edge; the time's padding makes up the rest of [timeGap], so the gap
+    // is the same whichever actions are shown.
+    final actionCount =
+        1 + (onBranch == null ? 0 : 1) + (onReply == null ? 0 : 1);
     final lastGlyphTrailing =
         _glyphInset + (actionCount - 1) * _visualTightening;
 
@@ -171,21 +185,18 @@ class ReplyFooter extends StatelessWidget {
               l10n.reply_branch_new_chat,
               onBranch!,
             ),
-          action(
-            searchKey,
-            Icons.travel_explore_rounded,
-            l10n.reply_search_web,
-            () => unawaited(
-              showWebSearchDialog(
-                context,
-                openExternal: openExternal ?? _openExternally,
-              ),
+          if (onReply != null)
+            action(
+              replyKey,
+              Icons.reply_rounded,
+              l10n.reply_to_message,
+              onReply!,
+              selected: replySelected,
             ),
-          ),
           if (time != null)
             Padding(
               padding: EdgeInsetsDirectional.only(
-                start: math.max(0, _timeGap - lastGlyphTrailing),
+                start: math.max(0, timeGap - lastGlyphTrailing),
                 end: 8,
               ),
               // Centre the time on the raised glyphs; a taller (large-text)
@@ -209,91 +220,6 @@ class ReplyFooter extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Asks for a query in an initially empty, editable field and opens only
-/// that query, encoded, after an explicit Search. Cancel, Back or an empty
-/// query opens nothing; no reply or transcript text is ever filled in.
-Future<void> showWebSearchDialog(
-  BuildContext context, {
-  required ExternalUriOpener openExternal,
-}) async {
-  final l10n = context.l10n;
-  final query = await showDialog<String>(
-    context: context,
-    builder: (dialogContext) => _WebSearchDialog(
-      title: l10n.reply_search_web,
-      hint: l10n.reply_search_hint,
-      cancel: l10n.cancel,
-      submit: l10n.reply_search_submit,
-    ),
-  );
-  final trimmed = query?.trim() ?? '';
-  if (trimmed.isEmpty) return;
-  await openExternal(webSearchUri(trimmed));
-}
-
-class _WebSearchDialog extends StatefulWidget {
-  const _WebSearchDialog({
-    required this.title,
-    required this.hint,
-    required this.cancel,
-    required this.submit,
-  });
-
-  final String title;
-  final String hint;
-  final String cancel;
-  final String submit;
-
-  @override
-  State<_WebSearchDialog> createState() => _WebSearchDialogState();
-}
-
-class _WebSearchDialogState extends State<_WebSearchDialog> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    Navigator.of(context).pop(text);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        key: const Key('web-search-field'),
-        controller: _controller,
-        autofocus: true,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(hintText: widget.hint),
-        onSubmitted: (_) => _submit(),
-      ),
-      actions: [
-        TextButton(
-          key: const Key('web-search-cancel'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(widget.cancel),
-        ),
-        ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) => FilledButton(
-            key: const Key('web-search-submit'),
-            onPressed: _controller.text.trim().isEmpty ? null : _submit,
-            child: Text(widget.submit),
-          ),
-        ),
-      ],
     );
   }
 }

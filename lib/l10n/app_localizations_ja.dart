@@ -3757,13 +3757,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '分岐を確認できませんでした。もう一度「新しいチャットに分岐」をタップすると開きます。';
 
   @override
-  String get reply_search_web => 'ウェブを検索';
+  String get reply_to_message => '返信';
 
   @override
-  String get reply_search_hint => '検索する内容';
+  String get reply_quote_label => 'Hermes への返信';
 
   @override
-  String get reply_search_submit => '検索';
+  String get reply_quote_remove => '引用を削除';
 
   @override
   String get connection_card_title => 'Connection request';

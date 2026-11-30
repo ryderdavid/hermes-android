@@ -3890,13 +3890,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Abzweigung konnte nicht bestätigt werden. Tippe erneut auf „In neuem Chat abzweigen“, um sie zu öffnen.';
 
   @override
-  String get reply_search_web => 'Im Web suchen';
+  String get reply_to_message => 'Antworten';
 
   @override
-  String get reply_search_hint => 'Wonach suchen';
+  String get reply_quote_label => 'Antwort an Hermes';
 
   @override
-  String get reply_search_submit => 'Suchen';
+  String get reply_quote_remove => 'Zitat entfernen';
 
   @override
   String get connection_card_title => 'Connection request';

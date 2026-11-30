@@ -25,8 +25,9 @@
 
 - [x] 5.1 Implement completed-reply footer, Copy and device-local timestamps; verify day/zone and locale boundaries, large text, missing timestamp and streaming exclusions in Flutter tests.
 - [x] 5.2 Connect exact branch-at-reply to a verified authoritative boundary; add compatible gateway negotiation only if necessary. Verify with tests for mid-history branching including hidden/tool rows, older gateways, error and retry without creating wrong or duplicate branches.
-- [x] 5.3 Add an explicit, editable Search the web flow; verify cancel, escape and approved HTTPS query encoding with fake external navigation, and verify no automatic transcript disclosure.
+- [x] 5.3 Add an explicit, editable Search the web flow; verify cancel, escape and approved HTTPS query encoding with fake external navigation, and verify no automatic transcript disclosure. (Superseded by 5.5: Reply replaced Search the web.)
 - [x] 5.4 Apply the approved Midpoint footer spacing (`assets/reply-footer-spacing-v2.html`, hmy-kpp): glyphs 13 dp below the reply's last line, painted every 43 dp, time 27 dp after the last glyph, more space below the footer than above. Verify with geometry tests against the preceding prose and following item in both densities, hidden Branch, missing time, large text and narrow width, plus the real chat screen.
+- [x] 5.5 Replace Search the web with Reply in place (`assets/reply-to-message-v4.html`, hmy-sjz.2): Copy, Branch, Reply icons painted every 41 dp in separate 48 dp targets, time 33 dp after Reply; Reply quotes the exact tapped reply above the draft, Send carries it as a labelled blockquote in the prompt text, and sent/reopened bubbles show it apart from the user's words. Verify the older-of-two selection and exact payload, sent and reopened rendering, switch/remove keeping draft, attachments and focus, rejected/regenerated/edited sends, a new chat, narrow/large-text/keyboard fit and ordinary prompts in `test/chat_reply_quote_test.dart`, and footer geometry in `test/reply_footer_test.dart`.
 
 ## 6. Main composer controls
 

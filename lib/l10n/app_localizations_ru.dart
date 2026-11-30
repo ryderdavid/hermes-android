@@ -3896,13 +3896,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось подтвердить ответвление. Нажмите «Ответвить в новый чат» ещё раз, чтобы открыть его.';
 
   @override
-  String get reply_search_web => 'Искать в интернете';
+  String get reply_to_message => 'Ответить';
 
   @override
-  String get reply_search_hint => 'Что искать';
+  String get reply_quote_label => 'Ответ Hermes';
 
   @override
-  String get reply_search_submit => 'Искать';
+  String get reply_quote_remove => 'Убрать цитату';
 
   @override
   String get connection_card_title => 'Connection request';

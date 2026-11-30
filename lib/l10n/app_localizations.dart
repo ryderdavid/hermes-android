@@ -6382,23 +6382,23 @@ abstract class AppLocalizations {
   /// **'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.'**
   String get reply_branch_uncertain;
 
-  /// No description provided for @reply_search_web.
+  /// No description provided for @reply_to_message.
   ///
   /// In en, this message translates to:
-  /// **'Search the web'**
-  String get reply_search_web;
+  /// **'Reply'**
+  String get reply_to_message;
 
-  /// No description provided for @reply_search_hint.
+  /// No description provided for @reply_quote_label.
   ///
   /// In en, this message translates to:
-  /// **'What to search for'**
-  String get reply_search_hint;
+  /// **'Replying to Hermes'**
+  String get reply_quote_label;
 
-  /// No description provided for @reply_search_submit.
+  /// No description provided for @reply_quote_remove.
   ///
   /// In en, this message translates to:
-  /// **'Search'**
-  String get reply_search_submit;
+  /// **'Remove quote'**
+  String get reply_quote_remove;
 
   /// Header of the card where Hermes asks to install or connect an MCP server, plugin or skill
   ///

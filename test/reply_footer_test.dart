@@ -66,6 +66,7 @@ void main() {
     addTearDown(tester.view.reset);
     var copied = 0;
     var branched = 0;
+    var replied = 0;
     await tester.pumpWidget(
       _app(
         ReplyFooter(
@@ -73,6 +74,7 @@ void main() {
           now: () => DateTime(2026, 11, 29, 12),
           onCopy: () => copied++,
           onBranch: () => branched++,
+          onReply: () => replied++,
         ),
         scale: 2,
       ),
@@ -80,7 +82,7 @@ void main() {
     for (final key in [
       ReplyFooter.copyKey,
       ReplyFooter.branchKey,
-      ReplyFooter.searchKey,
+      ReplyFooter.replyKey,
     ]) {
       final size = tester.getSize(find.byKey(key));
       expect(size.width, greaterThanOrEqualTo(48));
@@ -89,77 +91,92 @@ void main() {
     expect(find.byKey(ReplyFooter.timeKey), findsOneWidget);
     expect(find.byTooltip('Copy message'), findsOneWidget);
     expect(find.byTooltip('Branch in new chat'), findsOneWidget);
-    expect(find.byTooltip('Search the web'), findsOneWidget);
+    expect(find.byTooltip('Reply'), findsOneWidget);
+    // Icons only: no visible label beside Reply.
+    expect(find.text('Reply'), findsNothing);
     await tester.tap(find.byKey(ReplyFooter.copyKey));
     await tester.tap(find.byKey(ReplyFooter.branchKey));
-    expect((copied, branched), (1, 1));
+    await tester.tap(find.byKey(ReplyFooter.replyKey));
+    expect((copied, branched, replied), (1, 1, 1));
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(_app(ReplyFooter(onCopy: () {})));
     expect(find.byKey(ReplyFooter.timeKey), findsNothing);
   });
 
-  group('Search the web', () {
-    Future<List<Uri>> open(WidgetTester tester) async {
-      final opened = <Uri>[];
+  group('Reply', () {
+    testWidgets('replaces Search the web in place, after Copy and Branch', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
           ReplyFooter(
             onCopy: () {},
-            openExternal: (uri) async {
-              opened.add(uri);
-              return true;
-            },
+            onBranch: () {},
+            onReply: () {},
+            timestamp: DateTime(2026, 11, 29, 9, 30),
+            now: () => DateTime(2026, 11, 29, 12),
           ),
         ),
       );
-      await tester.tap(find.byKey(ReplyFooter.searchKey));
-      await tester.pumpAndSettle();
-      return opened;
-    }
-
-    testWidgets('starts empty; cancel and Back send nothing', (tester) async {
-      final opened = await open(tester);
-      final field = tester.widget<TextField>(
-        find.byKey(const Key('web-search-field')),
-      );
-      expect(field.controller!.text, isEmpty);
-      // Submit is disabled until there is a query.
-      expect(
-        tester
-            .widget<FilledButton>(find.byKey(const Key('web-search-submit')))
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.byKey(const Key('web-search-cancel')));
-      await tester.pumpAndSettle();
-      expect(opened, isEmpty);
-
-      await tester.tap(find.byKey(ReplyFooter.searchKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('web-search-field')), 'x');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(opened, isEmpty);
+      expect(find.byTooltip('Search the web'), findsNothing);
+      expect(find.byIcon(Icons.travel_explore_rounded), findsNothing);
+      final copy = tester.getRect(find.byKey(ReplyFooter.copyKey));
+      final branch = tester.getRect(find.byKey(ReplyFooter.branchKey));
+      final reply = tester.getRect(find.byKey(ReplyFooter.replyKey));
+      final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
+      expect(copy.left, lessThan(branch.left));
+      expect(branch.left, lessThan(reply.left));
+      expect(reply.right, lessThanOrEqualTo(time.left));
     });
 
-    testWidgets('submit opens only the encoded HTTPS query', (tester) async {
-      final opened = await open(tester);
-      await tester.enterText(
-        find.byKey(const Key('web-search-field')),
-        '  flutter & dart?#x  ',
-      );
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('web-search-submit')));
+    testWidgets('localized accessible names; selection is announced', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      Future<void> pump(Locale locale, {bool selected = false}) =>
+          tester.pumpWidget(
+            _app(
+              ReplyFooter(
+                onCopy: () {},
+                onReply: () {},
+                replySelected: selected,
+              ),
+              locale: locale,
+            ),
+          );
+      await pump(const Locale('de'));
+      expect(find.byTooltip('Antworten'), findsOneWidget);
+      await pump(const Locale('en'), selected: true);
       await tester.pumpAndSettle();
-      expect(opened, hasLength(1));
-      final uri = opened.single;
-      expect(uri.scheme, 'https');
-      expect(uri.host, 'www.google.com');
-      expect(uri.path, '/search');
-      expect(uri.queryParameters, {'q': 'flutter & dart?#x'});
-      expect(uri.fragment, isEmpty);
-      expect(uri.toString(), contains('q=flutter+%26+dart%3F%23x'));
+      expect(
+        tester.getSemantics(find.byKey(ReplyFooter.replyKey)),
+        matchesSemantics(
+          tooltip: 'Reply',
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasFocusAction: true,
+          hasTapAction: true,
+        ),
+      );
+      final context = tester.element(find.byKey(ReplyFooter.replyKey));
+      final glyph = tester.widget<RichText>(
+        find.descendant(
+          of: find.byKey(ReplyFooter.replyKey),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(glyph.text.style?.color, Theme.of(context).colorScheme.primary);
+      // Copy has no selected state to announce.
+      expect(
+        tester.getSemantics(find.byKey(ReplyFooter.copyKey)),
+        isSemantics(hasSelectedState: false),
+      );
+      handle.dispose();
     });
   });
 
@@ -176,6 +193,7 @@ void main() {
               density: density,
               showReplyFooter: true,
               onBranch: () {},
+              onReply: () {},
             ),
           ),
         );
@@ -184,16 +202,15 @@ void main() {
         expect(icon.left, closeTo(text.left, 0.01));
         expect(icon.top, greaterThan(text.bottom));
         final branch = tester.getRect(find.byIcon(Icons.call_split_rounded));
-        final search = tester.getRect(
-          find.byIcon(Icons.travel_explore_rounded),
-        );
-        // Midpoint: glyphs repeat every 43dp (was 45dp).
-        expect(branch.left - icon.left, closeTo(43, 0.01));
-        expect(search.left - branch.left, closeTo(43, 0.01));
+        final search = tester.getRect(find.byIcon(Icons.reply_rounded));
+        // Mock v4: glyphs repeat every 41dp (was 43dp).
+        expect(ReplyFooter.glyphPitch, 41);
+        expect(branch.left - icon.left, closeTo(41, 0.01));
+        expect(search.left - branch.left, closeTo(41, 0.01));
         final targets = [
           ReplyFooter.copyKey,
           ReplyFooter.branchKey,
-          ReplyFooter.searchKey,
+          ReplyFooter.replyKey,
         ].map((key) => tester.getRect(find.byKey(key))).toList();
         for (final rect in targets) {
           expect(rect.size, const Size(48, 48));
@@ -224,6 +241,7 @@ void main() {
           showReplyFooter: footer,
           replyTimestamp: DateTime(2026, 11, 29, 9, 30),
           onBranch: () {},
+          onReply: () {},
         );
         await tester.pumpWidget(
           _app(
@@ -242,9 +260,7 @@ void main() {
         );
         final prose = tester.getRect(find.byType(MessageSelectionArea).first);
         final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
-        final search = tester.getRect(
-          find.byIcon(Icons.travel_explore_rounded),
-        );
+        final search = tester.getRect(find.byIcon(Icons.reply_rounded));
         final target = tester.getRect(find.byKey(ReplyFooter.copyKey));
         final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
         final next = tester.getRect(
@@ -275,9 +291,15 @@ void main() {
         // Visibly attached to the reply: well over half again as much space
         // below the actions as above them.
         expect(below, greaterThan(above * 1.5));
-        // The time is centred on the glyphs, 27dp after the last one.
+        // The time is centred on the glyphs, 33dp after Reply: more room
+        // than between two glyphs, so it reads apart from the actions.
         expect(time.center.dy, closeTo(copy.center.dy, 0.5));
-        expect(time.left - search.right, closeTo(27, 0.01));
+        expect(time.left - search.right, closeTo(ReplyFooter.timeGap, 0.01));
+        expect(ReplyFooter.timeGap, 33);
+        expect(
+          time.left - search.right,
+          greaterThan(ReplyFooter.glyphPitch - 18),
+        );
         expect(time.top, greaterThan(prose.bottom));
         expect(time.bottom, lessThan(next.top));
 
@@ -290,7 +312,7 @@ void main() {
       });
     }
 
-    testWidgets('hidden Branch keeps the 43dp rhythm and the time gap', (
+    testWidgets('hidden Branch keeps the 41dp rhythm and the time gap', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -300,17 +322,18 @@ void main() {
             isUser: false,
             showReplyFooter: true,
             replyTimestamp: DateTime(2026, 11, 29, 9, 30),
+            onReply: () {},
           ),
         ),
       );
       expect(find.byKey(ReplyFooter.branchKey), findsNothing);
       final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
-      final search = tester.getRect(find.byIcon(Icons.travel_explore_rounded));
+      final search = tester.getRect(find.byIcon(Icons.reply_rounded));
       final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
-      expect(search.left - copy.left, closeTo(43, 0.01));
-      expect(time.left - search.right, closeTo(27, 0.01));
+      expect(search.left - copy.left, closeTo(41, 0.01));
+      expect(time.left - search.right, closeTo(33, 0.01));
       final copyTarget = tester.getRect(find.byKey(ReplyFooter.copyKey));
-      final searchTarget = tester.getRect(find.byKey(ReplyFooter.searchKey));
+      final searchTarget = tester.getRect(find.byKey(ReplyFooter.replyKey));
       expect(copyTarget.overlaps(searchTarget), isFalse);
       expect(time.left, greaterThanOrEqualTo(searchTarget.right));
     });
@@ -328,6 +351,7 @@ void main() {
             showReplyFooter: true,
             replyTimestamp: DateTime(2025, 3, 4, 14),
             onBranch: () {},
+            onReply: () {},
           ),
           scale: 2,
         ),
@@ -339,7 +363,7 @@ void main() {
       final targets = [
         ReplyFooter.copyKey,
         ReplyFooter.branchKey,
-        ReplyFooter.searchKey,
+        ReplyFooter.replyKey,
       ].map((key) => tester.getRect(find.byKey(key))).toList();
       final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
       for (final rect in targets) {

@@ -3758,13 +3758,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '분기를 확인하지 못했습니다. \'새 채팅으로 분기\'를 다시 탭하면 열립니다.';
 
   @override
-  String get reply_search_web => '웹 검색';
+  String get reply_to_message => '답장';
 
   @override
-  String get reply_search_hint => '검색할 내용';
+  String get reply_quote_label => 'Hermes에게 답장';
 
   @override
-  String get reply_search_submit => '검색';
+  String get reply_quote_remove => '인용 삭제';
 
   @override
   String get connection_card_title => 'Connection request';

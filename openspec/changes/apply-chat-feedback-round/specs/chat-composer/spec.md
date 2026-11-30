@@ -1,5 +1,14 @@
 # Spec Delta
 
+## ADDED Requirements
+
+### Requirement: Reply quote above the draft
+When the user replies to a Hermes reply, the floating composer SHALL show the quote inside the card, above and separate from the text field, with an accessible remove control in its own 48 dp target. The quote alone SHALL not enable Send. Selecting, switching or removing it SHALL keep the same TextField, its focus, draft and attachments. A long quote SHALL show a bounded preview while the whole quote is sent.
+
+#### Scenario: Quote with the keyboard open on a narrow screen
+- **WHEN** a long quote is selected on a narrow screen with large text and the keyboard open
+- **THEN** the quote shows at most three lines, the regular card reserves 56 dp for it before going compact, and the field and Send stay on screen above the keyboard without overflow
+
 ## MODIFIED Requirements
 
 ### Requirement: One controls row

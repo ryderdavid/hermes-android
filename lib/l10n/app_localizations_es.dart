@@ -3872,13 +3872,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo confirmar la bifurcación. Vuelve a tocar «Bifurcar en un chat nuevo» para abrirla.';
 
   @override
-  String get reply_search_web => 'Buscar en la web';
+  String get reply_to_message => 'Responder';
 
   @override
-  String get reply_search_hint => 'Qué buscar';
+  String get reply_quote_label => 'Respondiendo a Hermes';
 
   @override
-  String get reply_search_submit => 'Buscar';
+  String get reply_quote_remove => 'Quitar cita';
 
   @override
   String get connection_card_title => 'Connection request';

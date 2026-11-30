@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="hermes-color-scheme" content="adaptive"><meta name="hermes-inline-layout" content="content-height"><title>Reply to a specific message · Mockup</title>
+<style>
+:root{color-scheme:light dark;--accent:#596ec1;--ink:CanvasText;--muted:color-mix(in srgb,CanvasText 70%,Canvas);--surface:color-mix(in srgb,CanvasText 7%,Canvas);--bubble:color-mix(in srgb,var(--accent) 17%,Canvas)}:root[data-hermes-color-scheme=light]{color-scheme:light}:root[data-hermes-color-scheme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:Canvas;color:var(--ink);font:14px/1.45 system-ui,sans-serif}main{max-width:480px;margin:auto;padding:12px}h1,p,blockquote{margin:0}h1{font-size:19px}.hint{margin:4px 0 12px;color:var(--muted)}.scene{border:1px solid color-mix(in srgb,CanvasText 15%,Canvas);border-radius:24px;padding:14px 12px 10px}.message + .message{margin-top:9px}.by{font-weight:650;font-size:12px;margin-bottom:4px;color:var(--muted)}.tools{display:flex;align-items:center;margin-inline-start:-13px;color:var(--muted)}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.icon{display:inline-grid;place-items:center;width:48px;height:48px;flex:none}.footer-time{font-size:11px;color:var(--muted);margin-inline-start:4px;white-space:nowrap;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;border-radius:999px}.reply[aria-pressed=true],.reply:hover,.remove:hover{background:var(--bubble);color:var(--ink)}button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.composer{margin:6px 0 0;padding:8px;border-radius:24px;background:var(--surface)}.quote{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px;background:var(--bubble);border-inline-start:3px solid var(--accent);border-radius:13px;padding:5px 2px 5px 10px}.quote blockquote{overflow-wrap:anywhere;font-size:13px}.quote-text{padding-block:4px}.quote .by{color:var(--ink);margin-bottom:2px}.draft{display:flex;align-items:center;gap:5px;padding:3px 0 0 3px}textarea{font:inherit;color:inherit;background:none;border:0;min-width:0;flex:1;padding:7px 4px;resize:vertical;min-height:48px}.send{background:var(--bubble)}.send:disabled{opacity:.45;cursor:default}.sent{background:var(--surface);border-radius:13px;padding:8px 10px;margin-top:10px;overflow-wrap:anywhere}.sent p + p{margin-top:4px}.sent blockquote{border-inline-start:2px solid var(--accent);padding-inline-start:8px;font-size:13px;margin:5px 0}.quiet{color:var(--muted);font-size:12px;margin-top:8px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+.quote{border-inline-start:0;padding-inline-start:10px}.quote-text{position:relative;padding-inline-start:12px}.quote-text::before{content:"";position:absolute;inset-block:5px;inset-inline-start:0;width:3px;border-radius:2px;background:var(--accent)}.sent blockquote{border-inline-start:0;position:relative;margin-inline-start:3px;padding-inline-start:11px}.sent blockquote::before{content:"";position:absolute;inset-block:2px;inset-inline-start:0;width:3px;border-radius:2px;background:var(--accent)}
+.tools > .icon > svg{position:relative}.tools > .icon:nth-child(2) > svg{inset-inline-start:-7px}.tools > .icon:nth-child(3) > svg{inset-inline-start:-14px}.tools > .reply[aria-pressed=true],.tools > .reply:hover{background:none;color:var(--accent)}.footer-time{margin-inline-start:5px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></symbol>
+<symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10m0-2c0-7 12-2 12-8"/></symbol>
+<symbol id="reply" viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h10a6 6 0 0 1 6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+</defs></svg>
+<main><h1>Reply to a message</h1><p class="hint">Tap either reply arrow. The sample draft is already typed so you can see it stays in place.</p>
+<div class="scene">
+<article class="message"><p class="by">Hermes · Earlier</p><p id="earlier">The fade stops above the navigation buttons, so the last line is still readable when you reach the bottom.</p><div class="tools"><span class="icon" aria-label="Copy (illustration)" role="img"><svg aria-hidden="true"><use href="#copy"/></svg></span><span class="icon" aria-label="Branch (illustration)" role="img"><svg aria-hidden="true"><use href="#branch"/></svg></span><button class="icon reply" type="button" aria-label="Reply to the earlier message" aria-pressed="true" data-message="earlier"><svg aria-hidden="true"><use href="#reply"/></svg></button><time class="footer-time" datetime="10:14">10:14 AM</time></div></article>
+<article class="message"><p class="by">Hermes · Later</p><p id="later">The thumbnail mockup keeps photos in attachment order and wraps them to the next row.</p><div class="tools"><span class="icon" aria-label="Copy (illustration)" role="img"><svg aria-hidden="true"><use href="#copy"/></svg></span><span class="icon" aria-label="Branch (illustration)" role="img"><svg aria-hidden="true"><use href="#branch"/></svg></span><button class="icon reply" type="button" aria-label="Reply to the later message" aria-pressed="false" data-message="later"><svg aria-hidden="true"><use href="#reply"/></svg></button><time class="footer-time" datetime="10:16">10:16 AM</time></div></article>
+<section class="composer" aria-label="Sample message composer"><div class="quote" id="quote"><div class="quote-text"><p class="by" id="source">Replying to Hermes · Earlier</p><blockquote id="quoted">The fade stops above the navigation buttons, so the last line is still readable when you reach the bottom.</blockquote></div><button class="icon remove" id="remove" type="button" aria-label="Remove quote"><svg aria-hidden="true"><use href="#close"/></svg></button></div><div class="draft"><textarea id="draft" rows="2" aria-label="Your draft" placeholder="Write a reply…">Can you show me an example of that?</textarea><button id="send-button" type="button" class="icon send" aria-label="Simulate sending your reply"><svg aria-hidden="true"><use href="#send"/></svg></button></div></section>
+<div id="sent" class="sent" hidden><p class="by">You · Simulated send</p><blockquote id="sent-quote"></blockquote><p id="sent-draft"></p></div><p id="status" class="sr" role="status"></p></div><p class="quiet">Prototype only. Send shows the result here; nothing leaves the mockup.</p></main>
+<script>
+const byId = id => document.getElementById(id);
+const draft = byId('draft'), send = byId('send-button'), buttons = [...document.querySelectorAll('.reply')];
+const labels = {earlier:'Earlier',later:'Later'};
+let selected = 'earlier';
+function choose(id, reveal = false) {
+  selected = id;
+  byId('quote').hidden = !id;
+  byId('source').textContent = id ? `Replying to Hermes · ${labels[id]}` : '';
+  byId('quoted').textContent = id ? byId(id).textContent : '';
+  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.message === id));
+  byId('status').textContent = id ? `Quoted the ${id} message. Draft unchanged.` : 'Quote removed.';
+  if (reveal) byId('quote').scrollIntoView({block:'nearest'});
+}
+for (const button of buttons) button.addEventListener('click', () => choose(button.dataset.message, true));
+byId('remove').addEventListener('click', () => {const old = selected; choose(null); buttons.find(button => button.dataset.message === old)?.focus({preventScroll:true});});
+draft.addEventListener('input', () => { send.disabled = !draft.value.trim(); });
+send.addEventListener('click', () => {
+  if (!draft.value.trim()) return;
+  byId('sent-quote').hidden = !selected;
+  byId('sent-quote').textContent = selected ? byId(selected).textContent : '';
+  byId('sent-draft').textContent = draft.value;
+  byId('sent').hidden = false;
+  draft.value = '';
+  choose(null);
+  send.disabled = true;
+  byId('status').textContent = 'Simulated reply shown below the composer.';
+  byId('sent').scrollIntoView({block:'nearest'});
+});
+</script></body></html>

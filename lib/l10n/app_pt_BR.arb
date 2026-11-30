@@ -983,7 +983,7 @@
   "reply_branch_not_saved": "Esta resposta ainda está sendo salva. Tente novamente em instantes.",
   "reply_branch_refused": "Não é possível ramificar a partir desta resposta",
   "reply_branch_uncertain": "Não foi possível confirmar a ramificação. Toque em “Ramificar em novo chat” de novo para abri-la.",
-  "reply_search_web": "Pesquisar na web",
-  "reply_search_hint": "O que pesquisar",
-  "reply_search_submit": "Pesquisar"
+  "reply_to_message": "Responder",
+  "reply_quote_label": "Respondendo ao Hermes",
+  "reply_quote_remove": "Remover citação"
 }

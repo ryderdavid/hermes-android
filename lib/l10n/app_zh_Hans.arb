@@ -983,7 +983,7 @@
   "reply_branch_not_saved": "此回复仍在保存中，请稍后再试。",
   "reply_branch_refused": "无法从此回复分支",
   "reply_branch_uncertain": "无法确认分支。再次点按“在新聊天中分支”即可打开。",
-  "reply_search_web": "搜索网页",
-  "reply_search_hint": "要搜索的内容",
-  "reply_search_submit": "搜索"
+  "reply_to_message": "回复",
+  "reply_quote_label": "回复 Hermes",
+  "reply_quote_remove": "移除引用"
 }
