@@ -3049,6 +3049,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thread_report_no_summary => '线程没有返回摘要。';
 
   @override
+  String get thread_report_show_full => '显示完整报告';
+
+  @override
+  String get thread_report_show_less => '收起';
+
+  @override
   String get thread_open => '打开线程';
 
   @override
@@ -6701,6 +6707,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get thread_report_no_summary => '线程没有返回摘要。';
+
+  @override
+  String get thread_report_show_full => '显示完整报告';
+
+  @override
+  String get thread_report_show_less => '收起';
 
   @override
   String get thread_open => '打开线程';

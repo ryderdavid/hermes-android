@@ -3076,6 +3076,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get thread_report_no_summary => '스레드가 요약을 남기지 않았습니다.';
 
   @override
+  String get thread_report_show_full => '전체 보고서 보기';
+
+  @override
+  String get thread_report_show_less => '간단히 보기';
+
+  @override
   String get thread_open => '스레드 열기';
 
   @override

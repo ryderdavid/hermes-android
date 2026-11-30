@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · 실패",
   "thread_report_stopped": "{goal} · 중지됨",
   "thread_report_no_summary": "스레드가 요약을 남기지 않았습니다.",
+  "thread_report_show_full": "전체 보고서 보기",
+  "thread_report_show_less": "간단히 보기",
   "thread_open": "스레드 열기",
   "thread_continue_dialog_title": "{goal} 계속하기",
   "thread_continue_dialog_hint": "다음에 무엇을 할까요?",

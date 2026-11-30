@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · 失敗",
   "thread_report_stopped": "{goal} · 停止",
   "thread_report_no_summary": "スレッドは要約を返しませんでした。",
+  "thread_report_show_full": "レポート全体を表示",
+  "thread_report_show_less": "表示を減らす",
   "thread_open": "スレッドを開く",
   "thread_continue_dialog_title": "{goal} を続行",
   "thread_continue_dialog_hint": "次に何をさせますか？",

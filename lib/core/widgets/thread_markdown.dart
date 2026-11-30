@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 /// Markdown for a worker's completion report in the main chat.
@@ -23,11 +24,17 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 /// the cut never shows `**`, a backtick or a fence. A source that fits the
 /// budget is rendered unchanged. Select all still copies the whole source
 /// of a cut preview.
+///
+/// [onClippedChanged] reports, after the frame that settles it, whether the
+/// preview hides part of the report: the source was cut before parsing, or
+/// the rendered head is taller than [maxLines] at the card's width. A
+/// disclosure can then offer the whole report only when there is more.
 class ThreadMarkdown extends StatelessWidget {
   const ThreadMarkdown({
     required this.data,
     this.color,
     this.maxLines,
+    this.onClippedChanged,
     super.key,
   });
 
@@ -38,6 +45,11 @@ class ThreadMarkdown extends StatelessWidget {
 
   /// Bounds the height to this many lines of body text. `null` is unbounded.
   final int? maxLines;
+
+  /// Called with whether a [maxLines] preview hides part of [data], each
+  /// time that changes (first with `true` if it starts clipped). Never
+  /// called for an unbounded body.
+  final ValueChanged<bool>? onClippedChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +86,7 @@ class ThreadMarkdown extends StatelessWidget {
       // Any opaque colour: the fade uses only its alpha.
       maskColor: theme.colorScheme.onSurface,
       truncated: preview.truncated,
+      onFadesChanged: onClippedChanged,
       child: markdown(preview.source),
     );
     if (!preview.truncated || SelectionContainer.maybeOf(context) == null) {
@@ -659,6 +672,7 @@ class ThreadMarkdownBound extends SingleChildRenderObjectWidget {
     required this.fadeExtent,
     required this.maskColor,
     this.truncated = false,
+    this.onFadesChanged,
     super.child,
     super.key,
   });
@@ -672,6 +686,10 @@ class ThreadMarkdownBound extends SingleChildRenderObjectWidget {
   /// Whether the child is only the head of the content.
   final bool truncated;
 
+  /// Told, after the frame, whenever [RenderThreadMarkdownBound.fades]
+  /// changes; the first report is a `true` (a preview that starts cut).
+  final ValueChanged<bool>? onFadesChanged;
+
   @override
   RenderThreadMarkdownBound createRenderObject(BuildContext context) =>
       RenderThreadMarkdownBound(
@@ -679,6 +697,7 @@ class ThreadMarkdownBound extends SingleChildRenderObjectWidget {
         fadeExtent: fadeExtent,
         maskColor: maskColor,
         truncated: truncated,
+        onFadesChanged: onFadesChanged,
       );
 
   @override
@@ -690,7 +709,8 @@ class ThreadMarkdownBound extends SingleChildRenderObjectWidget {
       ..maxHeight = maxHeight
       ..fadeExtent = fadeExtent
       ..maskColor = maskColor
-      ..truncated = truncated;
+      ..truncated = truncated
+      ..onFadesChanged = onFadesChanged;
   }
 }
 
@@ -700,7 +720,23 @@ class RenderThreadMarkdownBound extends RenderProxyBox {
     required this._fadeExtent,
     required this._maskColor,
     this._truncated = false,
+    this._onFadesChanged,
   });
+
+  /// See [ThreadMarkdownBound.onFadesChanged].
+  ValueChanged<bool>? get onFadesChanged => _onFadesChanged;
+  ValueChanged<bool>? _onFadesChanged;
+  set onFadesChanged(ValueChanged<bool>? value) {
+    if (value == _onFadesChanged) return;
+    _onFadesChanged = value;
+    // A new listener has not heard the current state yet.
+    _reportedFades = false;
+    if (hasSize) _scheduleFadesReport();
+  }
+
+  /// The [fades] last reported (or being reported) to [onFadesChanged].
+  bool _reportedFades = false;
+  bool _reportScheduled = false;
 
   double _maxHeight;
   double get maxHeight => _maxHeight;
@@ -733,7 +769,8 @@ class RenderThreadMarkdownBound extends RenderProxyBox {
     final fadedBefore = fades;
     _truncated = value;
     if (fades != fadedBefore) markNeedsCompositingBitsUpdate();
-    markNeedsPaint();
+    // Layout reports the change of [fades] to [onFadesChanged].
+    markNeedsLayout();
   }
 
   /// Whether the child is taller than [maxHeight] and is cut.
@@ -757,6 +794,24 @@ class RenderThreadMarkdownBound extends RenderProxyBox {
     _layoutChild();
     // Compositing bits are flushed after layout, so this is in time.
     if (fades != fadedBefore) markNeedsCompositingBitsUpdate();
+    _scheduleFadesReport();
+  }
+
+  /// Reports a change of [fades] after this frame: a listener may rebuild
+  /// (to show a disclosure, say), which is not allowed during layout.
+  void _scheduleFadesReport() {
+    if (onFadesChanged == null || fades == _reportedFades) return;
+    if (_reportScheduled) return;
+    _reportScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _reportScheduled = false;
+      final callback = onFadesChanged;
+      if (!attached || callback == null) return;
+      final now = fades;
+      if (now == _reportedFades) return;
+      _reportedFades = now;
+      callback(now);
+    }, debugLabel: 'ThreadMarkdownBound.fades');
   }
 
   void _layoutChild() {

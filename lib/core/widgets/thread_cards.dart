@@ -259,13 +259,9 @@ class _ReportEntry extends StatelessWidget {
                   )
                 // Workers report in Markdown. Only a well-formed head is
                 // parsed, then bounded, so the card stays compact and fast
-                // without raw syntax at the cut; Open thread shows
-                // everything, and Select all copies the whole report.
-                : ThreadMarkdown(
-                    key: const Key('thread-report-summary'),
-                    data: summary,
-                    maxLines: 16,
-                  ),
+                // without raw syntax at the cut; Show full report expands
+                // it in place, and Select all copies the whole report.
+                : _ReportSummary(summary: summary),
           ),
           if (hasActions) ...[
             const SizedBox(height: HermesSpacing.xs),
@@ -291,6 +287,113 @@ class _ReportEntry extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A report's Markdown summary: a bounded preview with, only when the
+/// preview hides part of the report, a Show full report disclosure that
+/// expands the whole report in place (and Show less to fold it back).
+///
+/// The preview parses only a bounded head; the whole report is parsed only
+/// once the user expands it. Whether anything is hidden comes from the
+/// preview itself: a source cut before parsing, or a head that wraps past
+/// the line budget at the card's width.
+class _ReportSummary extends StatefulWidget {
+  const _ReportSummary({required this.summary});
+
+  final String summary;
+
+  /// The preview's height in body lines.
+  static const maxLines = 16;
+
+  @override
+  State<_ReportSummary> createState() => _ReportSummaryState();
+}
+
+class _ReportSummaryState extends State<_ReportSummary> {
+  bool _clipped = false;
+  bool _expanded = false;
+
+  @override
+  void didUpdateWidget(_ReportSummary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.summary != widget.summary) {
+      // A new report is measured afresh, folded.
+      _expanded = false;
+      _clipped = false;
+    }
+  }
+
+  void _onClippedChanged(bool clipped) {
+    if (!mounted || _expanded || clipped == _clipped) return;
+    setState(() => _clipped = clipped);
+  }
+
+  void _toggle() {
+    final collapsing = _expanded;
+    setState(() => _expanded = !_expanded);
+    if (!collapsing) return;
+    // Folding a long report can leave its start above the viewport; bring
+    // it back so the reader is not dropped into later content.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || Scrollable.maybeOf(context) == null) return;
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final body = _expanded
+        ? ThreadMarkdown(
+            key: const Key('thread-report-summary'),
+            data: widget.summary,
+          )
+        : ThreadMarkdown(
+            key: const Key('thread-report-summary'),
+            data: widget.summary,
+            maxLines: _ReportSummary.maxLines,
+            onClippedChanged: _onClippedChanged,
+          );
+    final label = _expanded
+        ? l10n.thread_report_show_less
+        : l10n.thread_report_show_full;
+    // One shape whether or not the disclosure shows: the disclosure appears
+    // a frame after the preview measures itself, and moving the Markdown
+    // then would remount it and drop it from the selection.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        body,
+        // Outside the selection: the label is a control, not report text.
+        if (_clipped || _expanded)
+          SelectionContainer.disabled(
+            // One node: the button, with its expanded state.
+            child: MergeSemantics(
+              child: Semantics(
+                expanded: _expanded,
+                child: TextButton.icon(
+                  key: const Key('thread-report-expand'),
+                  onPressed: _toggle,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: HermesSpacing.sm,
+                    ),
+                  ),
+                  icon: Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                  ),
+                  label: Text(label),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

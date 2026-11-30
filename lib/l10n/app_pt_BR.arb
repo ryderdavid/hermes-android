@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · falhou",
   "thread_report_stopped": "{goal} · interrompida",
   "thread_report_no_summary": "A thread não retornou nenhum resumo.",
+  "thread_report_show_full": "Mostrar relatório completo",
+  "thread_report_show_less": "Mostrar menos",
   "thread_open": "Abrir thread",
   "thread_continue_dialog_title": "Continuar {goal}",
   "thread_continue_dialog_hint": "O que ela deve fazer em seguida?",

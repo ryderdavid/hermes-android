@@ -3162,6 +3162,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get thread_report_no_summary => 'El hilo no devolvió ningún resumen.';
 
   @override
+  String get thread_report_show_full => 'Mostrar informe completo';
+
+  @override
+  String get thread_report_show_less => 'Mostrar menos';
+
+  @override
   String get thread_open => 'Abrir hilo';
 
   @override

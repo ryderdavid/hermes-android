@@ -3142,6 +3142,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_report_no_summary => 'The thread returned no summary.';
 
   @override
+  String get thread_report_show_full => 'Show full report';
+
+  @override
+  String get thread_report_show_less => 'Show less';
+
+  @override
   String get thread_open => 'Open thread';
 
   @override

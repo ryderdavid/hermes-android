@@ -3075,6 +3075,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get thread_report_no_summary => 'スレッドは要約を返しませんでした。';
 
   @override
+  String get thread_report_show_full => 'レポート全体を表示';
+
+  @override
+  String get thread_report_show_less => '表示を減らす';
+
+  @override
   String get thread_open => 'スレッドを開く';
 
   @override

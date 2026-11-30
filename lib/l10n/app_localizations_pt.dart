@@ -3162,6 +3162,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thread_report_no_summary => 'A thread não retornou nenhum resumo.';
 
   @override
+  String get thread_report_show_full => 'Mostrar relatório completo';
+
+  @override
+  String get thread_report_show_less => 'Mostrar menos';
+
+  @override
   String get thread_open => 'Abrir thread';
 
   @override
@@ -6965,6 +6971,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get thread_report_no_summary => 'A thread não retornou nenhum resumo.';
+
+  @override
+  String get thread_report_show_full => 'Mostrar relatório completo';
+
+  @override
+  String get thread_report_show_less => 'Mostrar menos';
 
   @override
   String get thread_open => 'Abrir thread';

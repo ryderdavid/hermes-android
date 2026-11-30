@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · ошибка",
   "thread_report_stopped": "{goal} · остановлен",
   "thread_report_no_summary": "Поток не вернул сводку.",
+  "thread_report_show_full": "Показать весь отчёт",
+  "thread_report_show_less": "Свернуть",
   "thread_open": "Открыть поток",
   "thread_continue_dialog_title": "Продолжить: {goal}",
   "thread_continue_dialog_hint": "Что ему сделать дальше?",

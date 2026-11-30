@@ -790,6 +790,8 @@
   "thread_report_failed": "{goal} · 失败",
   "thread_report_stopped": "{goal} · 已停止",
   "thread_report_no_summary": "线程没有返回摘要。",
+  "thread_report_show_full": "显示完整报告",
+  "thread_report_show_less": "收起",
   "thread_open": "打开线程",
   "thread_continue_dialog_title": "继续 {goal}",
   "thread_continue_dialog_hint": "接下来要它做什么？",

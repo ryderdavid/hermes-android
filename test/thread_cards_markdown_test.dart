@@ -543,6 +543,314 @@ void main() {
     });
   });
 
+  group('ThreadReportCard expands a clipped report in place', () {
+    final summary = find.byKey(const Key('thread-report-summary'));
+    final disclosure = find.byKey(const Key('thread-report-expand'));
+    const sentinel = 'END-OF-REPORT-SENTINEL';
+
+    // Over the source budget, so the preview is cut before parsing; the
+    // last lines carry an inert image, an inert link and the sentinel.
+    final sourceCapped = [
+      _screenshotReport,
+      '',
+      for (var i = 1; i <= 120; i++)
+        '- **Step $i:** ran `check_$i` and it **passed** with no issues.',
+      '',
+      '![build badge](https://example.com/pixel.png)',
+      '',
+      'See [the log](https://example.com/log) for details.',
+      '',
+      '**$sentinel**',
+    ].join('\n');
+
+    String rendered(WidgetTester tester) => [
+      for (final rich in tester.widgetList<RichText>(
+        find.descendant(of: summary, matching: find.byType(RichText)),
+      ))
+        rich.text.toPlainText(),
+    ].join('\n');
+
+    RenderThreadMarkdownBound? bound(WidgetTester tester) {
+      final found = find.descendant(
+        of: summary,
+        matching: find.byType(ThreadMarkdownBound),
+        matchRoot: true,
+      );
+      return found.evaluate().isEmpty
+          ? null
+          : tester.renderObject<RenderThreadMarkdownBound>(found);
+    }
+
+    testWidgets('a cut report without a thread id expands to the whole, '
+        'selectable, unfaded report and folds back', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: sourceCapped, subagentId: null)],
+          ),
+          onOpenThread: (_) {},
+          onContinue: (_) {},
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      // No thread: no Open/Continue, but the report is still reachable.
+      expect(find.byKey(const Key('thread-report-open')), findsNothing);
+      expect(find.byKey(const Key('thread-report-continue')), findsNothing);
+      expect(bound(tester)!.truncated, isTrue);
+      expect(bound(tester)!.fades, isTrue);
+      expect(rendered(tester), isNot(contains(sentinel)));
+      expect(disclosure, findsOneWidget);
+      expect(find.text('Show full report'), findsOneWidget);
+      expect(
+        tester.getSemantics(disclosure),
+        matchesSemantics(
+          label: 'Show full report',
+          isButton: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasExpandedState: true,
+          isExpanded: false,
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      await tester.tap(disclosure);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      // Whole report, no bound and no fade, sentinel at the very bottom.
+      expect(bound(tester), isNull);
+      final text = rendered(tester);
+      expect(text, contains('Step 120:'));
+      expect(text.trimRight(), endsWith(sentinel));
+      _expectNoRawMarkdown(_texts(tester, reportCard));
+      expect(
+        tester.getRect(find.text(sentinel)).bottom,
+        lessThanOrEqualTo(tester.getRect(summary).bottom + 0.5),
+      );
+      expect(
+        tester.getRect(disclosure).top,
+        greaterThanOrEqualTo(tester.getRect(summary).bottom),
+      );
+      // Still selectable inline, still inert.
+      final paragraphs = _paragraphs(tester, summary);
+      expect(paragraphs, isNotEmpty);
+      for (final paragraph in paragraphs) {
+        expect(paragraph.selectionRegistrar, isNotNull);
+      }
+      expect(
+        find.descendant(of: reportCard, matching: find.byType(Image)),
+        findsNothing,
+      );
+      expect(find.textContaining('build badge'), findsOneWidget);
+      final link = _styleOf(tester, reportCard, 'the log');
+      expect(
+        link?.color,
+        Theme.of(tester.element(reportCard)).colorScheme.primary,
+      );
+      await tester.ensureVisible(find.textContaining('See the log'));
+      await tester.pump();
+      await tester.tap(find.textContaining('See the log'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      expect(find.text('Show less'), findsOneWidget);
+      expect(
+        tester.getSemantics(disclosure),
+        matchesSemantics(
+          label: 'Show less',
+          isButton: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasExpandedState: true,
+          isExpanded: true,
+        ),
+      );
+
+      await tester.ensureVisible(disclosure);
+      await tester.pump();
+      await tester.tap(disclosure);
+      await tester.pump();
+      await tester.pump();
+      expect(bound(tester)!.fades, isTrue);
+      expect(rendered(tester), isNot(contains(sentinel)));
+      expect(find.text('Show full report'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('folding a long expanded report scrolls its start back', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 800);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hermesTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: ListView(
+              children: [
+                ThreadReportCard(
+                  report: ThreadReportAnnotation(
+                    entries: [_entry(summary: sourceCapped)],
+                  ),
+                ),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(disclosure);
+      await tester.pump();
+      await tester.ensureVisible(disclosure);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(summary).top, lessThan(0));
+
+      await tester.tap(disclosure);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(summary).top, greaterThanOrEqualTo(0));
+      expect(tester.takeException(), isNull);
+    });
+
+    // Under the source budget, so only wrapping at a narrow width clips it.
+    final wrapping = [
+      for (var i = 1; i <= 6; i++) 'Finding $i: checked a module and it is ok.',
+      sentinel,
+    ].join('\n\n');
+
+    testWidgets('a report that only wraps past the bound at a narrow width '
+        'gets the disclosure; the same report fits wide', (tester) async {
+      expect(wrapping.length, lessThan(512));
+      for (final (width, clipped) in [(1200.0, false), (240.0, true)]) {
+        await _pump(
+          tester,
+          ThreadReportCard(
+            report: ThreadReportAnnotation(
+              entries: [_entry(summary: wrapping)],
+            ),
+          ),
+          width: width,
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final box = bound(tester)!;
+        expect(box.truncated, isFalse, reason: 'width $width');
+        expect(box.overflows, clipped, reason: 'width $width');
+        expect(box.fades, clipped, reason: 'width $width');
+        expect(disclosure, clipped ? findsOneWidget : findsNothing);
+      }
+
+      // Narrow: expanding drops the bound and shows the bottom line.
+      await tester.tap(disclosure);
+      await tester.pump();
+      expect(bound(tester), isNull);
+      expect(rendered(tester).trimRight(), endsWith(sentinel));
+      final sentinelRect = tester.getRect(find.text(sentinel));
+      expect(
+        sentinelRect.bottom,
+        lessThanOrEqualTo(tester.getRect(summary).bottom + 0.5),
+      );
+      expect(
+        tester.getRect(disclosure).top,
+        greaterThanOrEqualTo(sentinelRect.bottom),
+      );
+    });
+
+    testWidgets('a short report has neither a fade nor a disclosure', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: 'Done: **2** files, `ok`.')],
+          ),
+          onOpenThread: (_) {},
+        ),
+      );
+      await tester.pump();
+      expect(bound(tester)!.fades, isFalse);
+      expect(disclosure, findsNothing);
+      expect(find.text('Show full report'), findsNothing);
+    });
+
+    testWidgets('only the tapped entry expands; Open and Continue still '
+        'address it after expanding', (tester) async {
+      final opened = <String?>[];
+      final continued = <String?>[];
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [
+              _entry(summary: sourceCapped),
+              const ThreadReportEntry(
+                subagentId: 'w2',
+                goal: 'Second',
+                status: 'completed',
+                summary: 'Short.',
+              ),
+              ThreadReportEntry(
+                subagentId: 'w3',
+                goal: 'Third',
+                status: 'completed',
+                summary: sourceCapped,
+              ),
+            ],
+          ),
+          onOpenThread: (entry) => opened.add(entry.subagentId),
+          onContinue: (entry) => continued.add(entry.subagentId),
+        ),
+      );
+      await tester.pump();
+      // Collapsed: every preview is bounded; short ones get no disclosure.
+      expect(disclosure, findsNWidgets(2));
+      expect(
+        tester
+            .renderObjectList<RenderThreadMarkdownBound>(
+              find.byType(ThreadMarkdownBound),
+            )
+            .length,
+        3,
+      );
+
+      await tester.tap(disclosure.first);
+      await tester.pump();
+      expect(find.text('Show less'), findsOneWidget);
+      expect(find.text('Show full report'), findsOneWidget);
+      expect(find.byType(ThreadMarkdownBound), findsNWidgets(2));
+      expect(find.text(sentinel), findsOneWidget);
+
+      final first = find.byKey(const ValueKey<String>('thread-report-entry-0'));
+      for (final key in ['thread-report-open', 'thread-report-continue']) {
+        final button = find.descendant(
+          of: first,
+          matching: find.byKey(Key(key)),
+        );
+        await tester.ensureVisible(button);
+        await tester.pump();
+        await tester.tap(button);
+      }
+      expect(opened, ['w1']);
+      expect(continued, ['w1']);
+    });
+  });
+
   group('ThreadMessageCard stays outside report Markdown styling', () {
     final messageCard = find.byType(ThreadMessageCard);
 
