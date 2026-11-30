@@ -603,6 +603,36 @@ void main() {
     expect(moves, ['destination-11']);
   });
 
+  testWidgets('project destinations clear gesture and three-button insets', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.reset);
+    for (final (padding, gesture, reserved) in [
+      (0.0, 24.0, 24.0),
+      (48.0, 24.0, 48.0),
+    ]) {
+      tester.view.padding = FakeViewPadding(bottom: padding);
+      tester.view.viewPadding = tester.view.padding;
+      tester.view.systemGestureInsets = FakeViewPadding(bottom: gesture);
+      await _pump(
+        tester,
+        load: ({required refresh}) async => ProjectSessionsView(
+          projectId: 'p1',
+          tree: _tree(),
+          support: ProjectsSupport.native,
+        ),
+      );
+      await settle(tester);
+      final bar = tester.getRect(find.byKey(kProjectNavigationBarKey));
+      for (final destination in ProjectDestination.values) {
+        final target = tester.getRect(find.byKey(destination.navKey));
+        expect(target.bottom, closeTo(bar.bottom - reserved, 0.01));
+      }
+    }
+  });
+
   testWidgets('project actions rename and archive through explicit flows', (
     tester,
   ) async {
