@@ -3891,4 +3891,125 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reply_search_submit => 'Suchen';
+
+  @override
+  String get connection_card_title => 'Connection request';
+
+  @override
+  String connection_card_install(String name) {
+    return 'Install $name?';
+  }
+
+  @override
+  String connection_card_enable(String name) {
+    return 'Enable $name?';
+  }
+
+  @override
+  String connection_card_connect(String name) {
+    return 'Connect $name';
+  }
+
+  @override
+  String get connection_kind_mcp => 'MCP server';
+
+  @override
+  String get connection_kind_plugin => 'Plugin';
+
+  @override
+  String get connection_kind_skill => 'Skill';
+
+  @override
+  String get connection_kind_connector => 'Account';
+
+  @override
+  String connection_runs(String command) {
+    return 'Runs: $command';
+  }
+
+  @override
+  String connection_contacts(String url) {
+    return 'Connects to: $url';
+  }
+
+  @override
+  String connection_source(String repo) {
+    return 'Source: $repo';
+  }
+
+  @override
+  String get connection_state_pending => 'Waiting for your answer';
+
+  @override
+  String get connection_state_initiated => 'Working…';
+
+  @override
+  String get connection_state_connected => 'Done';
+
+  @override
+  String get connection_state_skipped => 'Declined';
+
+  @override
+  String get connection_state_failed => 'Failed';
+
+  @override
+  String get connection_state_expired => 'Expired';
+
+  @override
+  String get connection_approve => 'Approve';
+
+  @override
+  String get connection_decline => 'Decline';
+
+  @override
+  String connection_approve_semantics(String name) {
+    return 'Approve $name';
+  }
+
+  @override
+  String connection_decline_semantics(String name) {
+    return 'Decline $name';
+  }
+
+  @override
+  String get connection_continue => 'Continue without connecting';
+
+  @override
+  String get connection_unsupported_credentials =>
+      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+
+  @override
+  String get connection_unsupported_sign_in =>
+      'Sign-in for this continues on the desktop. You can decline it here.';
+
+  @override
+  String get connection_unsupported_unknown =>
+      'Android cannot approve this kind of request. You can decline it here.';
+
+  @override
+  String get connection_directory_unsupported =>
+      'The connections directory is not available on Android.';
+
+  @override
+  String connection_deadline(int minutes) {
+    return 'Answer within $minutes min';
+  }
+
+  @override
+  String get connection_timed_out =>
+      'This request timed out. Ask Hermes again to retry.';
+
+  @override
+  String get connection_settled => 'Request finished';
+
+  @override
+  String get connection_closed => 'This request is no longer open.';
+
+  @override
+  String get connection_sending => 'Sending your answer…';
+
+  @override
+  String connection_respond_failed(String error) {
+    return 'Your answer was not delivered: $error';
+  }
 }

@@ -191,6 +191,10 @@ class ResumedGatewaySession {
   /// The `info` object of the result (the session.info shape), when present.
   final Map<String, dynamic>? info;
 
+  /// The session's open connection operation (`pending_connection`) as its
+  /// `connection.request` payload, when one is open.
+  final Map<String, dynamic>? pendingConnection;
+
   const ResumedGatewaySession({
     required this.runtimeSessionId,
     this.running,
@@ -198,6 +202,7 @@ class ResumedGatewaySession {
     this.inflight,
     this.openRequests = const [],
     this.info,
+    this.pendingConnection,
   });
 }
 
@@ -1241,6 +1246,9 @@ class WsClient {
           : const [],
       info: payload['info'] is Map
           ? Map<String, dynamic>.from(payload['info'] as Map)
+          : null,
+      pendingConnection: payload['pending_connection'] is Map
+          ? Map<String, dynamic>.from(payload['pending_connection'] as Map)
           : null,
     );
   }

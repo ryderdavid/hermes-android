@@ -117,7 +117,21 @@ class DesktopGatewayClient {
     // write, including an external rename.
     'session.title',
     'sessions.changed',
+    // The manage_connections card (MCP / plugin installs): the request that
+    // opens it and every transition. Without these the phone drops the
+    // frames and the operation waits out its deadline (hmy-bvh).
+    'connection.request',
+    'connection.update',
   };
+
+  /// The socket each open connection operation arrived on, by op id. The
+  /// answer goes back on that socket: the gateway takes `connection.respond`
+  /// only from the transport that owns the session.
+  final Map<String, WsClient> _connectionOperationClients = {};
+
+  /// The newest frame of each session's open connection operation, keyed by
+  /// mobile session id, so a remounted chat can restore the card.
+  final Map<String, StreamEvent> _connectionOperationEvents = {};
 
   DesktopGatewayClient._({
     required this._connectionId,
@@ -502,6 +516,14 @@ class DesktopGatewayClient {
       // only after the runtime sid is mapped back to this mobile chat.
       _ws?.deliverOpenRequests(resumed.openRequests);
     }
+    final pendingConnection = resumed?.pendingConnection;
+    if (pendingConnection != null) {
+      _deliverPendingConnection(
+        mobileSessionId,
+        binding.runtimeSessionId,
+        pendingConnection,
+      );
+    }
     final inflight = resumed?.inflight;
     final error = inflight?['error']?.toString().trim() ?? '';
     final status = (inflight?['status'] ?? resumed?.status)
@@ -806,8 +828,128 @@ class DesktopGatewayClient {
         event.data['session_id']?.toString(),
       );
       if (mobileSessionId == null) return;
+      if (event.type == 'connection.request' ||
+          event.type == 'connection.update') {
+        if (!_noteConnectionOperationFrame(client, mobileSessionId, event)) {
+          return;
+        }
+      }
       _asyncEventListener?.call(mobileSessionId, deliveredEvent);
     };
+  }
+
+  /// Records a session-owned connection frame; false for account-owned
+  /// updates (the Connectors page's, not a chat's) and malformed frames.
+  bool _noteConnectionOperationFrame(
+    WsClient client,
+    String mobileSessionId,
+    StreamEvent event,
+  ) {
+    final owner = event.data['owner'];
+    if (owner is Map && owner['type'] != null && owner['type'] != 'session') {
+      return false;
+    }
+    final opId = event.data['op_id']?.toString().trim() ?? '';
+    if (opId.isEmpty) return false;
+    final previous = _connectionOperationEvents[mobileSessionId];
+    final previousOp = previous?.data['op_id']?.toString();
+    final previousSeq = previous?.data['seq'];
+    final seq = event.data['seq'];
+    // Keep only the newest frame per session; an older one would restore a
+    // card in a state the operation already left.
+    if (previousOp != opId ||
+        previousSeq is! num ||
+        (seq is num && seq > previousSeq)) {
+      if (previousOp != null && previousOp != opId) {
+        _connectionOperationClients.remove(previousOp);
+      }
+      _connectionOperationEvents[mobileSessionId] = event;
+    }
+    _connectionOperationClients[opId] = client;
+    if (event.data['settled'] == true) {
+      _connectionOperationClients.remove(opId);
+      if (_connectionOperationEvents[mobileSessionId]?.data['op_id'] == opId) {
+        _connectionOperationEvents.remove(mobileSessionId);
+      }
+    }
+    return true;
+  }
+
+  /// Delivers a resume snapshot's open connection operation
+  /// (`pending_connection`) as a `connection.request`, so a chat that
+  /// missed the event while disconnected restores the card with the
+  /// server's deadline.
+  void _deliverPendingConnection(
+    String mobileSessionId,
+    String runtimeSessionId,
+    Map<String, dynamic> pending,
+  ) {
+    final client = _ws;
+    if (client == null) return;
+    final event = StreamEvent(
+      type: 'connection.request',
+      data: {...pending, 'session_id': runtimeSessionId, 'restored': true},
+      sessionId: runtimeSessionId,
+    );
+    if (!_noteConnectionOperationFrame(client, mobileSessionId, event)) return;
+    final listener = _asyncEventListener;
+    final accepts = _asyncEventAcceptsSession;
+    if (listener != null && (accepts == null || accepts(mobileSessionId))) {
+      listener(mobileSessionId, event);
+    }
+  }
+
+  /// Whether a connection operation with [opId] arrived on this client.
+  bool ownsConnectionOperation(String opId) =>
+      _connectionOperationClients.containsKey(opId);
+
+  /// Answers one open connection operation (`connection.respond`).
+  ///
+  /// Sends exactly the user's [result] (per-row `approved` / `skipped`, or
+  /// Continue), with the operation's own id and owning runtime session, on
+  /// the socket the operation arrived on. Never retries an answer: a refusal
+  /// surfaces as [GatewayConnectionRespondError] for the card to show.
+  Future<bool> respondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  }) async {
+    // The operation's own session wins: it is the one the gateway opened
+    // the operation on. The chat's binding is the fallback.
+    final runtimeSessionId = (gatewaySessionId?.isNotEmpty ?? false)
+        ? gatewaySessionId!
+        : _gatewaySessionIds[sessionId] ?? '';
+    if (runtimeSessionId.isEmpty) {
+      throw const GatewayConnectionRespondError(
+        message: 'This chat is not attached to the gateway session.',
+      );
+    }
+    final owner = _connectionOperationClients[opId];
+    final client = owner != null && owner.isConnected ? owner : _ws;
+    if (client == null || !client.isConnected) {
+      throw const GatewayConnectionRespondError(
+        message: 'The Desktop gateway is not connected.',
+      );
+    }
+    final response = await client.send('connection.respond', {
+      'op_id': opId,
+      'owner': {'type': 'session', 'session_id': runtimeSessionId},
+      'result': result,
+    });
+    final error = response['error'];
+    if (error is Map) {
+      final data = error['data'];
+      final code = error['code'];
+      if (code == 4004) _connectionOperationClients.remove(opId);
+      throw GatewayConnectionRespondError(
+        code: code is int ? code : null,
+        reason: data is Map ? data['reason']?.toString() : null,
+        message: error['message']?.toString() ?? 'The gateway refused.',
+      );
+    }
+    final payload = response['result'];
+    return payload is Map && payload['settled'] == true;
   }
 
   String _serverRequestKey(WsClient client, String wireRequestId) =>
@@ -1023,6 +1165,9 @@ class DesktopGatewayClient {
       final event = _serverRequestEvents[entry.key];
       if (event != null) listener(mobileSessionId, event);
     }
+    // The open connection card, at its newest frame.
+    final connection = _connectionOperationEvents[mobileSessionId];
+    if (connection != null) listener(mobileSessionId, connection);
   }
 
   /// Holds requests whose mounted route went away instead of answering -32601:
@@ -1655,4 +1800,29 @@ class _DesktopGatewayBinding {
     this.resumed,
     this.info,
   });
+}
+
+/// A `connection.respond` the gateway refused, or could not be sent.
+class GatewayConnectionRespondError implements Exception {
+  const GatewayConnectionRespondError({
+    required this.message,
+    this.code,
+    this.reason,
+  });
+
+  /// The gateway's JSON-RPC error code (`connector_refusals.py`), if any.
+  final int? code;
+
+  /// `error.data.reason` (`ConnectorErrorReason`), if any.
+  final String? reason;
+  final String message;
+
+  /// The operation is gone (settled, expired, or never this session's).
+  bool get operationClosed {
+    final why = reason?.toLowerCase();
+    return code == 4004 || why == 'unknown_operation' || why == 'not_owner';
+  }
+
+  @override
+  String toString() => message;
 }

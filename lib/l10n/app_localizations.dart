@@ -6387,6 +6387,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get reply_search_submit;
+
+  /// Header of the card where Hermes asks to install or connect an MCP server, plugin or skill
+  ///
+  /// In en, this message translates to:
+  /// **'Connection request'**
+  String get connection_card_title;
+
+  /// No description provided for @connection_card_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String connection_card_install(String name);
+
+  /// No description provided for @connection_card_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {name}?'**
+  String connection_card_enable(String name);
+
+  /// No description provided for @connection_card_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {name}'**
+  String connection_card_connect(String name);
+
+  /// No description provided for @connection_kind_mcp.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP server'**
+  String get connection_kind_mcp;
+
+  /// No description provided for @connection_kind_plugin.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin'**
+  String get connection_kind_plugin;
+
+  /// No description provided for @connection_kind_skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get connection_kind_skill;
+
+  /// No description provided for @connection_kind_connector.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get connection_kind_connector;
+
+  /// No description provided for @connection_runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs: {command}'**
+  String connection_runs(String command);
+
+  /// No description provided for @connection_contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects to: {url}'**
+  String connection_contacts(String url);
+
+  /// No description provided for @connection_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {repo}'**
+  String connection_source(String repo);
+
+  /// No description provided for @connection_state_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get connection_state_pending;
+
+  /// No description provided for @connection_state_initiated.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get connection_state_initiated;
+
+  /// No description provided for @connection_state_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get connection_state_connected;
+
+  /// No description provided for @connection_state_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get connection_state_skipped;
+
+  /// No description provided for @connection_state_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get connection_state_failed;
+
+  /// No description provided for @connection_state_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get connection_state_expired;
+
+  /// No description provided for @connection_approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get connection_approve;
+
+  /// No description provided for @connection_decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get connection_decline;
+
+  /// No description provided for @connection_approve_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {name}'**
+  String connection_approve_semantics(String name);
+
+  /// No description provided for @connection_decline_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline {name}'**
+  String connection_decline_semantics(String name);
+
+  /// No description provided for @connection_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without connecting'**
+  String get connection_continue;
+
+  /// No description provided for @connection_unsupported_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.'**
+  String get connection_unsupported_credentials;
+
+  /// No description provided for @connection_unsupported_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in for this continues on the desktop. You can decline it here.'**
+  String get connection_unsupported_sign_in;
+
+  /// No description provided for @connection_unsupported_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Android cannot approve this kind of request. You can decline it here.'**
+  String get connection_unsupported_unknown;
+
+  /// No description provided for @connection_directory_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The connections directory is not available on Android.'**
+  String get connection_directory_unsupported;
+
+  /// No description provided for @connection_deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer within {minutes} min'**
+  String connection_deadline(int minutes);
+
+  /// No description provided for @connection_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'This request timed out. Ask Hermes again to retry.'**
+  String get connection_timed_out;
+
+  /// No description provided for @connection_settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request finished'**
+  String get connection_settled;
+
+  /// No description provided for @connection_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer open.'**
+  String get connection_closed;
+
+  /// No description provided for @connection_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your answer…'**
+  String get connection_sending;
+
+  /// No description provided for @connection_respond_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was not delivered: {error}'**
+  String connection_respond_failed(String error);
 }
 
 class _AppLocalizationsDelegate
