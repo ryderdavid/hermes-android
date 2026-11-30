@@ -2887,6 +2887,59 @@ class AppLocalizationsKo extends AppLocalizations {
   String get thread_untitled => '스레드';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '실행 중';
+
+  @override
+  String get kanban_status_queued => '대기 중';
+
+  @override
+  String get kanban_status_blocked => '차단됨';
+
+  @override
+  String get kanban_status_review => '검토 중';
+
+  @override
+  String get kanban_status_done => '완료';
+
+  @override
+  String get kanban_read_only => '여기서는 읽기 전용 · 조정이나 중지 불가';
+
+  @override
+  String get kanban_latest_update => '최신 업데이트';
+
+  @override
+  String get kanban_why_blocked => '차단된 이유';
+
+  @override
+  String get kanban_run_transcript => '실행 기록';
+
+  @override
+  String get kanban_run_history => '실행 내역';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '실행 $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '중단됨';
+
+  @override
+  String get kanban_no_run_yet => '아직 실행 없음';
+
+  @override
+  String get kanban_no_run_yet_body => '작업이 대기 중입니다. 워커가 시작하면 여기에 활동이 표시됩니다.';
+
+  @override
+  String get kanban_no_transcript => '이 실행의 기록이 없습니다.';
+
+  @override
+  String get kanban_transcript_failed => '기록을 불러오지 못했습니다.';
+
+  @override
   String get threads_all => '전체';
 
   @override

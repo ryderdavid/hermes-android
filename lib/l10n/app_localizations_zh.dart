@@ -2865,6 +2865,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thread_untitled => '线程';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '运行中';
+
+  @override
+  String get kanban_status_queued => '排队中';
+
+  @override
+  String get kanban_status_blocked => '已阻塞';
+
+  @override
+  String get kanban_status_review => '审核中';
+
+  @override
+  String get kanban_status_done => '已完成';
+
+  @override
+  String get kanban_read_only => '此处只读 · 无法引导或停止';
+
+  @override
+  String get kanban_latest_update => '最新进展';
+
+  @override
+  String get kanban_why_blocked => '阻塞原因';
+
+  @override
+  String get kanban_run_transcript => '运行记录';
+
+  @override
+  String get kanban_run_history => '运行历史';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '第 $number 次运行 · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '已中断';
+
+  @override
+  String get kanban_no_run_yet => '尚未运行';
+
+  @override
+  String get kanban_no_run_yet_body => '任务正在排队。工作进程启动后，活动会显示在这里。';
+
+  @override
+  String get kanban_no_transcript => '此次运行没有可用记录。';
+
+  @override
+  String get kanban_transcript_failed => '无法加载记录。';
+
+  @override
   String get threads_all => '全部';
 
   @override
@@ -6558,6 +6611,59 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get thread_untitled => '线程';
+
+  @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '运行中';
+
+  @override
+  String get kanban_status_queued => '排队中';
+
+  @override
+  String get kanban_status_blocked => '已阻塞';
+
+  @override
+  String get kanban_status_review => '审核中';
+
+  @override
+  String get kanban_status_done => '已完成';
+
+  @override
+  String get kanban_read_only => '此处只读 · 无法引导或停止';
+
+  @override
+  String get kanban_latest_update => '最新进展';
+
+  @override
+  String get kanban_why_blocked => '阻塞原因';
+
+  @override
+  String get kanban_run_transcript => '运行记录';
+
+  @override
+  String get kanban_run_history => '运行历史';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '第 $number 次运行 · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '已中断';
+
+  @override
+  String get kanban_no_run_yet => '尚未运行';
+
+  @override
+  String get kanban_no_run_yet_body => '任务正在排队。工作进程启动后，活动会显示在这里。';
+
+  @override
+  String get kanban_no_transcript => '此次运行没有可用记录。';
+
+  @override
+  String get kanban_transcript_failed => '无法加载记录。';
 
   @override
   String get threads_all => '全部';

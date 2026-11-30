@@ -974,6 +974,33 @@
     }
   },
   "thread_untitled": "Thread",
+  "kanban_badge": "Kanban",
+  "kanban_status_running": "Running",
+  "kanban_status_queued": "Queued",
+  "kanban_status_blocked": "Blocked",
+  "kanban_status_review": "In review",
+  "kanban_status_done": "Done",
+  "kanban_read_only": "Read-only here · no Steer or Stop",
+  "kanban_latest_update": "Latest update",
+  "kanban_why_blocked": "Why it's blocked",
+  "kanban_run_transcript": "Run transcript",
+  "kanban_run_history": "Run history",
+  "kanban_run_label": "Run {number} · {status}",
+  "@kanban_run_label": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_run_interrupted": "Interrupted",
+  "kanban_no_run_yet": "No run yet",
+  "kanban_no_run_yet_body": "The task is queued. Activity will appear here when a worker starts.",
+  "kanban_no_transcript": "No transcript available for this run.",
+  "kanban_transcript_failed": "Couldn't load the transcript.",
   "threads_all": "All",
   "threads_paused_chip": "Paused",
   "threads_title": "Threads",

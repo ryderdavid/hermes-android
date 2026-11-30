@@ -26,6 +26,16 @@ abstract final class ThreadRpc {
   static const delegationStatus = 'delegation.status';
   static const delegationPause = 'delegation.pause';
   static const sessionModeSet = 'session.mode.set';
+
+  /// The Kanban cards this chat's own agent launched, read only
+  /// (hmy-sjz.4). Params: `session_id`, optional `cursor` and `limit`.
+  /// Probed: an older gateway answers unknown-method and no Kanban rows
+  /// show.
+  static const kanbanThreads = 'kanban.threads';
+
+  /// One linked card's worker transcript for a run. Params: `session_id`,
+  /// `board`, `task_id`, optional `run_id` and `limit`.
+  static const kanbanTranscript = 'kanban.thread.transcript';
 }
 
 /// Capability keys advertised in `session.info.capabilities`.
@@ -1103,3 +1113,199 @@ class ThreadApprovalAttribution {
     );
   }
 }
+
+/// Status of a chat-launched Kanban card, as `kanban.threads` reports it.
+/// Only [running] counts as Working; a [blocked] card is a board state, not
+/// a question for the user.
+enum KanbanThreadStatus {
+  running,
+  queued,
+  blocked,
+  review,
+  done;
+
+  static KanbanThreadStatus? parse(Object? value) => switch (value) {
+    'running' => running,
+    'queued' => queued,
+    'blocked' => blocked,
+    'review' => review,
+    'done' => done,
+    _ => null,
+  };
+}
+
+/// One attempt of a Kanban card.
+class KanbanThreadRun {
+  const KanbanThreadRun({
+    required this.runId,
+    required this.status,
+    this.outcome,
+    this.summary,
+    this.startedAt,
+    this.endedAt,
+    this.transcript = false,
+  });
+
+  final int runId;
+
+  /// The board's own run status: running, done, blocked, crashed,
+  /// timed_out, failed or released.
+  final String status;
+  final String? outcome;
+  final String? summary;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+
+  /// The gateway can serve this run's worker transcript.
+  final bool transcript;
+
+  static KanbanThreadRun? parse(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['run_id'];
+    final status = raw['status'];
+    if (id is! int || status is! String) return null;
+    return KanbanThreadRun(
+      runId: id,
+      status: status,
+      outcome: _optionalString(raw['outcome']),
+      summary: _optionalString(raw['summary']),
+      startedAt: _epochSeconds(raw['started_at']),
+      endedAt: _epochSeconds(raw['ended_at']),
+      transcript: raw['transcript'] == true,
+    );
+  }
+}
+
+/// One `kanban.threads` row: a card this chat launched.
+class KanbanThread {
+  const KanbanThread({
+    required this.taskId,
+    required this.board,
+    required this.title,
+    required this.status,
+    this.blockKind,
+    this.update,
+    this.updateKind,
+    this.createdAt,
+    this.updatedAt,
+    this.runs = const [],
+    this.runsTotal = 0,
+  });
+
+  final String taskId;
+  final String board;
+  final String title;
+  final KanbanThreadStatus status;
+  final String? blockKind;
+
+  /// The block reason while blocked, else the newest worker note or result.
+  final String? update;
+
+  /// `block`, `progress` or `result`.
+  final String? updateKind;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  /// Newest first.
+  final List<KanbanThreadRun> runs;
+  final int runsTotal;
+
+  /// Unique per chat: a task id is unique only within its board.
+  String get key => '$board/$taskId';
+
+  /// The newest run whose transcript the gateway can serve.
+  KanbanThreadRun? get transcriptRun {
+    for (final run in runs) {
+      if (run.transcript) return run;
+    }
+    return null;
+  }
+
+  static KanbanThread? parse(Object? raw) {
+    if (raw is! Map) return null;
+    final taskId = raw['task_id'];
+    final board = raw['board'];
+    final status = KanbanThreadStatus.parse(raw['status']);
+    if (taskId is! String || taskId.isEmpty || board is! String) return null;
+    if (status == null) return null;
+    final title = _optionalString(raw['title']);
+    final runs = raw['runs'];
+    return KanbanThread(
+      taskId: taskId,
+      board: board,
+      title: title ?? taskId,
+      status: status,
+      blockKind: _optionalString(raw['block_kind']),
+      update: _optionalString(raw['update']),
+      updateKind: _optionalString(raw['update_kind']),
+      createdAt: _epochSeconds(raw['created_at']),
+      updatedAt: _epochSeconds(raw['updated_at']),
+      runs: [
+        if (runs is List)
+          for (final run in runs) ?KanbanThreadRun.parse(run),
+      ],
+      runsTotal: raw['runs_total'] is int ? raw['runs_total'] as int : 0,
+    );
+  }
+}
+
+/// One `kanban.threads` page.
+class KanbanThreadsPage {
+  const KanbanThreadsPage({this.threads = const [], this.nextCursor});
+
+  final List<KanbanThread> threads;
+  final String? nextCursor;
+
+  factory KanbanThreadsPage.parse(Map<String, dynamic> result) {
+    final rows = result['threads'];
+    return KanbanThreadsPage(
+      threads: [
+        if (rows is List)
+          for (final row in rows) ?KanbanThread.parse(row),
+      ],
+      nextCursor: _optionalString(result['next_cursor']),
+    );
+  }
+}
+
+/// The `kanban.thread.transcript` result: the worker's own replies.
+class KanbanTranscriptSnapshot {
+  const KanbanTranscriptSnapshot({
+    required this.available,
+    this.running = false,
+    this.runId,
+    this.replies = const [],
+    this.truncated = false,
+  });
+
+  /// False for a run with no transcript this chat can read.
+  final bool available;
+  final bool running;
+  final int? runId;
+
+  /// Oldest first.
+  final List<String> replies;
+  final bool truncated;
+
+  factory KanbanTranscriptSnapshot.parse(Map<String, dynamic> result) {
+    final rows = result['rows'];
+    return KanbanTranscriptSnapshot(
+      available: result['available'] == true,
+      running: result['running'] == true,
+      runId: result['run_id'] is int ? result['run_id'] as int : null,
+      replies: [
+        if (rows is List)
+          for (final row in rows)
+            if (row is Map) ?_optionalString(row['text']),
+      ],
+      truncated: result['truncated'] == true,
+    );
+  }
+}
+
+String? _optionalString(Object? value) =>
+    value is String && value.trim().isNotEmpty ? value : null;
+
+DateTime? _epochSeconds(Object? value) => value is num && value > 0
+    ? DateTime.fromMillisecondsSinceEpoch((value * 1000).round())
+    : null;

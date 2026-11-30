@@ -4912,6 +4912,108 @@ abstract class AppLocalizations {
   /// **'Thread'**
   String get thread_untitled;
 
+  /// No description provided for @kanban_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Kanban'**
+  String get kanban_badge;
+
+  /// No description provided for @kanban_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get kanban_status_running;
+
+  /// No description provided for @kanban_status_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get kanban_status_queued;
+
+  /// No description provided for @kanban_status_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get kanban_status_blocked;
+
+  /// No description provided for @kanban_status_review.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get kanban_status_review;
+
+  /// No description provided for @kanban_status_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get kanban_status_done;
+
+  /// No description provided for @kanban_read_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only here · no Steer or Stop'**
+  String get kanban_read_only;
+
+  /// No description provided for @kanban_latest_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest update'**
+  String get kanban_latest_update;
+
+  /// No description provided for @kanban_why_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it\'s blocked'**
+  String get kanban_why_blocked;
+
+  /// No description provided for @kanban_run_transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'Run transcript'**
+  String get kanban_run_transcript;
+
+  /// No description provided for @kanban_run_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Run history'**
+  String get kanban_run_history;
+
+  /// No description provided for @kanban_run_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Run {number} · {status}'**
+  String kanban_run_label(int number, String status);
+
+  /// No description provided for @kanban_run_interrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get kanban_run_interrupted;
+
+  /// No description provided for @kanban_no_run_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No run yet'**
+  String get kanban_no_run_yet;
+
+  /// No description provided for @kanban_no_run_yet_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The task is queued. Activity will appear here when a worker starts.'**
+  String get kanban_no_run_yet_body;
+
+  /// No description provided for @kanban_no_transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'No transcript available for this run.'**
+  String get kanban_no_transcript;
+
+  /// No description provided for @kanban_transcript_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the transcript.'**
+  String get kanban_transcript_failed;
+
   /// No description provided for @threads_all.
   ///
   /// In en, this message translates to:

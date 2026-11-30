@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
+import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
+import 'kanban_thread_row.dart';
 import 'thread_state.dart';
 
 /// Opens the "All" sheet: every thread of the chat, slot usage, stop, stop
@@ -12,9 +14,11 @@ Future<void> showThreadsSheet(
   BuildContext context, {
   required AgentThreadsController controller,
   required ValueChanged<AgentThread> onOpenThread,
+  ValueChanged<KanbanThread>? onOpenKanban,
 }) {
   // Slot usage changes without an event; read it fresh each time.
   controller.refreshStatus();
+  controller.refreshKanban();
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -30,6 +34,12 @@ Future<void> showThreadsSheet(
           Navigator.of(sheetContext).pop();
           onOpenThread(thread);
         },
+        onOpenKanban: onOpenKanban == null
+            ? null
+            : (thread) {
+                Navigator.of(sheetContext).pop();
+                onOpenKanban(thread);
+              },
       ),
     ),
   );
@@ -39,11 +49,16 @@ class ThreadsSheet extends StatefulWidget {
   const ThreadsSheet({
     required this.controller,
     required this.onOpenThread,
+    this.onOpenKanban,
     super.key,
   });
 
   final AgentThreadsController controller;
   final ValueChanged<AgentThread> onOpenThread;
+
+  /// Opens a linked Kanban card's read-only view. Kanban rows carry no
+  /// Stop, and Stop all and Pause never reach them.
+  final ValueChanged<KanbanThread>? onOpenKanban;
 
   @override
   State<ThreadsSheet> createState() => _ThreadsSheetState();
@@ -172,6 +187,13 @@ class _ThreadsSheetState extends State<ThreadsSheet> {
                       tooltip: l10n.threads_stop_tooltip,
                     )
                   : const Icon(Icons.chevron_right),
+            ),
+          for (final card in _controller.kanbanThreads)
+            KanbanThreadTile(
+              thread: card,
+              keyPrefix: 'thread-tile-kanban',
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              onTap: () => widget.onOpenKanban?.call(card),
             ),
           if (earlier.isNotEmpty)
             ListTile(

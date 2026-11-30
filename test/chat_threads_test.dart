@@ -223,8 +223,9 @@ void main() {
       expect(card.activities.single.detail, 'terminal');
       expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
       expect(find.byType(ThreadsStartedCard), findsNothing);
-      // Only the probe: nothing else is asked of a gateway that cannot answer.
-      expect(gateway.calls, ['probe']);
+      // Only the probes: nothing else is asked of a gateway that cannot
+      // answer. Kanban cards have their own probe (hmy-sjz.4).
+      expect(gateway.calls, ['probe', 'kanban']);
     });
 
     testWidgets('a failed probe is the same as no support', (tester) async {

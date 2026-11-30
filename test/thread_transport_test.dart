@@ -444,6 +444,84 @@ void main() {
     });
   });
 
+  group('DesktopGatewayClient Kanban cards (hmy-sjz.4)', () {
+    test('an older gateway is asked once and shows no cards', () async {
+      final gateway = await FakeThreadGateway.start();
+      addTearDown(gateway.stop);
+      final client = DesktopGatewayClient.fromConnection(gateway.connection());
+      addTearDown(client.close);
+      await client.ensureSession('mobile-1');
+
+      expect(await client.listKanbanThreads('mobile-1'), isNull);
+      expect(await client.listKanbanThreads('mobile-1'), isNull);
+      expect(gateway.requestsFor(ThreadRpc.kanbanThreads), hasLength(1));
+    });
+
+    test(
+      'reads every page for the bound session and sends no controls',
+      () async {
+        final gateway = await FakeThreadGateway.start();
+        addTearDown(gateway.stop);
+        gateway.handlers[ThreadRpc.kanbanThreads] = (params) {
+          final cursor = params['cursor'];
+          return rpcResult({
+            'session_id': 'runtime',
+            'threads': [
+              {
+                'task_id': cursor == null ? 't1' : 't2',
+                'board': 'default',
+                'title': 'Card',
+                'status': cursor == null ? 'running' : 'blocked',
+                'runs': [],
+              },
+            ],
+            'next_cursor': cursor == null ? 'page-2' : null,
+          });
+        };
+        gateway.handlers[ThreadRpc.kanbanTranscript] = (_) => rpcResult({
+          'session_id': 'runtime',
+          'board': 'default',
+          'task_id': 't1',
+          'run_id': 4,
+          'available': true,
+          'running': true,
+          'rows': [
+            {'role': 'assistant', 'text': 'Working on it.', 'timestamp': 1.0},
+          ],
+          'truncated': false,
+        });
+        final client = DesktopGatewayClient.fromConnection(
+          gateway.connection(),
+        );
+        addTearDown(client.close);
+        await client.ensureSession('mobile-1');
+
+        final cards = await client.listKanbanThreads('mobile-1');
+        expect(cards!.map((card) => card.key), ['default/t1', 'default/t2']);
+        final requests = gateway.requestsFor(ThreadRpc.kanbanThreads);
+        expect(requests, hasLength(2));
+        expect((requests.first['params'] as Map).keys, ['session_id']);
+        expect((requests.last['params'] as Map)['cursor'], 'page-2');
+        expect(
+          (requests.first['params'] as Map)['session_id'],
+          isNot('mobile-1'),
+          reason: 'the bound gateway session, not the mobile id',
+        );
+
+        final transcript = await client.kanbanTranscript(
+          sessionId: 'mobile-1',
+          board: 'default',
+          taskId: 't1',
+        );
+        expect(transcript.replies, ['Working on it.']);
+        final params =
+            gateway.requestsFor(ThreadRpc.kanbanTranscript).single['params']
+                as Map;
+        expect(params.keys.toSet(), {'session_id', 'board', 'task_id'});
+      },
+    );
+  });
+
   group('DesktopGatewayClient thread events', () {
     test(
       'subagent events reach the listener, also after a reconnect',

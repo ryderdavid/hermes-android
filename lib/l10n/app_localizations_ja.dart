@@ -2887,6 +2887,59 @@ class AppLocalizationsJa extends AppLocalizations {
   String get thread_untitled => 'スレッド';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '実行中';
+
+  @override
+  String get kanban_status_queued => '待機中';
+
+  @override
+  String get kanban_status_blocked => 'ブロック中';
+
+  @override
+  String get kanban_status_review => 'レビュー中';
+
+  @override
+  String get kanban_status_done => '完了';
+
+  @override
+  String get kanban_read_only => 'ここでは閲覧のみ · 指示・停止はできません';
+
+  @override
+  String get kanban_latest_update => '最新の更新';
+
+  @override
+  String get kanban_why_blocked => 'ブロックされている理由';
+
+  @override
+  String get kanban_run_transcript => '実行の記録';
+
+  @override
+  String get kanban_run_history => '実行履歴';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '実行 $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '中断';
+
+  @override
+  String get kanban_no_run_yet => 'まだ実行されていません';
+
+  @override
+  String get kanban_no_run_yet_body => 'タスクは待機中です。ワーカーが開始するとここにアクティビティが表示されます。';
+
+  @override
+  String get kanban_no_transcript => 'この実行の記録はありません。';
+
+  @override
+  String get kanban_transcript_failed => '記録を読み込めませんでした。';
+
+  @override
   String get threads_all => 'すべて';
 
   @override

@@ -102,6 +102,18 @@ abstract class AgentThreadsGateway {
   /// capabilities become known.
   Future<void> ensureSession();
   Future<CoordinatorModeResult> setCoordinatorMode(bool coordinator);
+
+  /// The Kanban cards this chat launched (read only), or `null` when the
+  /// gateway has no `kanban.threads`.
+  Future<List<KanbanThread>?> listKanbanThreads();
+
+  /// A linked Kanban card's worker transcript for [runId] (default: its
+  /// newest readable run).
+  Future<KanbanTranscriptSnapshot> kanbanTranscript({
+    required String board,
+    required String taskId,
+    int? runId,
+  });
 }
 
 /// [AgentThreadsGateway] over a chat's [DesktopGatewayClient].
@@ -176,6 +188,22 @@ class DesktopThreadsGateway implements AgentThreadsGateway {
   @override
   Future<CoordinatorModeResult> setCoordinatorMode(bool coordinator) => _client
       .setCoordinatorMode(sessionId: sessionId, coordinator: coordinator);
+
+  @override
+  Future<List<KanbanThread>?> listKanbanThreads() =>
+      _client.listKanbanThreads(sessionId);
+
+  @override
+  Future<KanbanTranscriptSnapshot> kanbanTranscript({
+    required String board,
+    required String taskId,
+    int? runId,
+  }) => _client.kanbanTranscript(
+    sessionId: sessionId,
+    board: board,
+    taskId: taskId,
+    runId: runId,
+  );
 }
 
 /// Where a steer the user sent stands.
@@ -272,6 +300,9 @@ class AgentThreadsController extends ChangeNotifier {
   final Map<String, ThreadSteerRecord> _steers = {};
   final Map<String, int> _queuePositions = {};
   ThreadSupport _support = ThreadSupport.none;
+  List<KanbanThread> _kanban = const [];
+  Future<void>? _kanbanRefresh;
+  Timer? _kanbanPoll;
   Future<void>? _seeding;
   bool _disposed = false;
   bool _paused = false;
@@ -419,6 +450,9 @@ class AgentThreadsController extends ChangeNotifier {
       // The probe records its own verdict; a throw here is a dead socket.
     }
     _support = gateway.support;
+    // Kanban cards have their own probe: a gateway without the delegate
+    // roster can still list the cards this chat launched, and the reverse.
+    unawaited(refreshKanban());
     if (!_support.roster) {
       _notify();
       return;
@@ -432,6 +466,110 @@ class AgentThreadsController extends ChangeNotifier {
     }
     await refreshStatus();
     _notify();
+  }
+
+  // ── Kanban cards (hmy-sjz.4) ────────────────────────────────────────────
+
+  /// How often a chat with an unfinished Kanban card re-reads them. Cards
+  /// change on the board, with no event to this chat.
+  static const kanbanPollInterval = Duration(seconds: 30);
+
+  static int _kanbanRank(KanbanThreadStatus status) => switch (status) {
+    KanbanThreadStatus.running => 0,
+    KanbanThreadStatus.blocked => 1,
+    KanbanThreadStatus.review => 2,
+    KanbanThreadStatus.queued => 3,
+    KanbanThreadStatus.done => 4,
+  };
+
+  /// The Kanban cards this chat launched, read only: running first, then
+  /// blocked, in review, queued and done, each newest update first. One row
+  /// per card however often they are read.
+  List<KanbanThread> get kanbanThreads => _kanban;
+
+  KanbanThread? kanbanThread(String key) {
+    for (final thread in _kanban) {
+      if (thread.key == key) return thread;
+    }
+    return null;
+  }
+
+  /// Linked cards a worker is running right now: each counts once in the
+  /// header's Working counter. Queued, blocked and in-review cards do not.
+  int get kanbanRunningCount => _kanban
+      .where((thread) => thread.status == KanbanThreadStatus.running)
+      .length;
+
+  /// Re-reads the chat's Kanban cards. Concurrent calls share one read; a
+  /// failure keeps the cards already shown, and a gateway without
+  /// `kanban.threads` leaves none.
+  Future<void> refreshKanban() {
+    final running = _kanbanRefresh;
+    if (running != null) return running;
+    final future = _refreshKanban();
+    _kanbanRefresh = future;
+    return future.whenComplete(() {
+      if (identical(_kanbanRefresh, future)) _kanbanRefresh = null;
+    });
+  }
+
+  Future<void> _refreshKanban() async {
+    final gateway = _gateway;
+    if (gateway == null || _disposed) return;
+    List<KanbanThread>? rows;
+    try {
+      rows = await gateway.listKanbanThreads();
+    } catch (_) {
+      // A dropped socket or a gateway error: keep what is shown.
+      return;
+    } finally {
+      if (!_disposed) _scheduleKanbanPoll();
+    }
+    if (_disposed) return;
+    final unique = <String, KanbanThread>{
+      for (final row in rows ?? const <KanbanThread>[]) row.key: row,
+    };
+    final sorted = unique.values.toList()
+      ..sort((a, b) {
+        final rank = _kanbanRank(a.status).compareTo(_kanbanRank(b.status));
+        if (rank != 0) return rank;
+        final aTime = a.updatedAt, bTime = b.updatedAt;
+        if (aTime != null && bTime != null) return bTime.compareTo(aTime);
+        return a.key.compareTo(b.key);
+      });
+    _kanban = List.unmodifiable(sorted);
+    _scheduleKanbanPoll();
+    _notify();
+  }
+
+  void _scheduleKanbanPoll() {
+    final unfinished = _kanban.any(
+      (thread) => thread.status != KanbanThreadStatus.done,
+    );
+    if (!unfinished) {
+      _kanbanPoll?.cancel();
+      _kanbanPoll = null;
+      return;
+    }
+    _kanbanPoll ??= Timer.periodic(kanbanPollInterval, (_) {
+      if (!_disposed) unawaited(refreshKanban());
+    });
+  }
+
+  /// A linked card's worker transcript.
+  Future<KanbanTranscriptSnapshot> kanbanTranscript(
+    KanbanThread thread, {
+    int? runId,
+  }) async {
+    final gateway = _gateway;
+    if (gateway == null) {
+      return const KanbanTranscriptSnapshot(available: false);
+    }
+    return gateway.kanbanTranscript(
+      board: thread.board,
+      taskId: thread.taskId,
+      runId: runId,
+    );
   }
 
   /// Reads the gateway-wide slot count, limit and pause flag.
@@ -1082,6 +1220,7 @@ class AgentThreadsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _kanbanPoll?.cancel();
     _gateway?.supportChanges?.removeListener(_onSupportChanged);
     super.dispose();
   }

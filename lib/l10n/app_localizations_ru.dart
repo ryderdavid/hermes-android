@@ -2984,6 +2984,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String get thread_untitled => 'Поток';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'Выполняется';
+
+  @override
+  String get kanban_status_queued => 'В очереди';
+
+  @override
+  String get kanban_status_blocked => 'Заблокирована';
+
+  @override
+  String get kanban_status_review => 'На проверке';
+
+  @override
+  String get kanban_status_done => 'Готово';
+
+  @override
+  String get kanban_read_only =>
+      'Здесь только просмотр · без управления и остановки';
+
+  @override
+  String get kanban_latest_update => 'Последнее обновление';
+
+  @override
+  String get kanban_why_blocked => 'Почему заблокирована';
+
+  @override
+  String get kanban_run_transcript => 'Журнал запуска';
+
+  @override
+  String get kanban_run_history => 'История запусков';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Запуск $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Прерван';
+
+  @override
+  String get kanban_no_run_yet => 'Запусков пока нет';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'Задача в очереди. Активность появится здесь, когда запустится исполнитель.';
+
+  @override
+  String get kanban_no_transcript => 'Для этого запуска нет журнала.';
+
+  @override
+  String get kanban_transcript_failed => 'Не удалось загрузить журнал.';
+
+  @override
   String get threads_all => 'Все';
 
   @override

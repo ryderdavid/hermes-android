@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
+import '../services/thread_wire.dart';
+import 'kanban_thread_row.dart';
 import 'thread_state.dart';
 
 /// Drops the chat's thread menu right below the app bar (design D4): live
@@ -16,8 +18,11 @@ Future<void> showThreadPicker(
   required String connectionLabel,
   required ValueChanged<AgentThread> onOpenThread,
   required VoidCallback onManage,
+  ValueChanged<KanbanThread>? onOpenKanban,
 }) {
   unawaited(controller.refreshStatus());
+  // Kanban cards move on the board with no event to this chat.
+  unawaited(controller.refreshKanban());
   final l10n = context.l10n;
   return Navigator.of(context, rootNavigator: true).push(
     _ThreadPickerRoute(
@@ -25,6 +30,7 @@ Future<void> showThreadPicker(
       top: top,
       connectionLabel: connectionLabel,
       onOpenThread: onOpenThread,
+      onOpenKanban: onOpenKanban,
       onManage: onManage,
       semanticsLabel: l10n.threads_title,
       scrimColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
@@ -39,6 +45,7 @@ class _ThreadPickerRoute extends PopupRoute<void> {
     required this.top,
     required this.connectionLabel,
     required this.onOpenThread,
+    required this.onOpenKanban,
     required this.onManage,
     required this.semanticsLabel,
     required this.scrimColor,
@@ -49,6 +56,7 @@ class _ThreadPickerRoute extends PopupRoute<void> {
   final double top;
   final String connectionLabel;
   final ValueChanged<AgentThread> onOpenThread;
+  final ValueChanged<KanbanThread>? onOpenKanban;
   final VoidCallback onManage;
   final bool reducedMotion;
   final Color scrimColor;
@@ -118,8 +126,24 @@ class _ThreadPickerRoute extends PopupRoute<void> {
                         child: ListView.builder(
                           shrinkWrap: true,
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          itemCount: threads.threads.length,
+                          itemCount:
+                              threads.threads.length +
+                              threads.kanbanThreads.length,
                           itemBuilder: (context, index) {
+                            final delegates = threads.threads.length;
+                            if (index >= delegates) {
+                              final card =
+                                  threads.kanbanThreads[index - delegates];
+                              return KanbanThreadTile(
+                                thread: card,
+                                keyPrefix: 'thread-picker-kanban',
+                                minTileHeight: 60,
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  onOpenKanban?.call(card);
+                                },
+                              );
+                            }
                             final thread = threads.threads[index];
                             return ListTile(
                               key: ValueKey<String>(

@@ -2970,6 +2970,62 @@ class AppLocalizationsDe extends AppLocalizations {
   String get thread_untitled => 'Thread';
 
   @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'Läuft';
+
+  @override
+  String get kanban_status_queued => 'In Warteschlange';
+
+  @override
+  String get kanban_status_blocked => 'Blockiert';
+
+  @override
+  String get kanban_status_review => 'In Prüfung';
+
+  @override
+  String get kanban_status_done => 'Fertig';
+
+  @override
+  String get kanban_read_only => 'Hier nur lesbar · kein Steuern oder Stoppen';
+
+  @override
+  String get kanban_latest_update => 'Letztes Update';
+
+  @override
+  String get kanban_why_blocked => 'Warum es blockiert ist';
+
+  @override
+  String get kanban_run_transcript => 'Lauf-Transkript';
+
+  @override
+  String get kanban_run_history => 'Laufverlauf';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Lauf $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Unterbrochen';
+
+  @override
+  String get kanban_no_run_yet => 'Noch kein Lauf';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'Die Aufgabe wartet. Aktivität erscheint hier, sobald ein Worker startet.';
+
+  @override
+  String get kanban_no_transcript =>
+      'Für diesen Lauf ist kein Transkript verfügbar.';
+
+  @override
+  String get kanban_transcript_failed =>
+      'Das Transkript konnte nicht geladen werden.';
+
+  @override
   String get threads_all => 'Alle';
 
   @override
