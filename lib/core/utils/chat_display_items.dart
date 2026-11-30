@@ -194,6 +194,33 @@ class ChatLiveSurface {
   final bool byTime;
 }
 
+/// A `manage_connections` request card in its place in the transcript
+/// (hmy-7ps): right after the tool call that opened it, from the moment it
+/// arrives, and still there when the turn folds or the chat is reopened.
+class ChatConnectionCardItem {
+  const ChatConnectionCardItem({required this.opId});
+
+  final String opId;
+
+  String get id => 'connection:$opId';
+}
+
+/// Where a connection card goes: the tool call that opened it, else the
+/// stored message that was newest when it arrived, else its arrival time.
+class ChatConnectionAnchor {
+  const ChatConnectionAnchor({
+    required this.opId,
+    this.toolCallId,
+    this.anchorMessageId,
+    this.createdAt,
+  });
+
+  final String opId;
+  final String? toolCallId;
+  final String? anchorMessageId;
+  final DateTime? createdAt;
+}
+
 /// The thread card a stored user row stands for, or `null` for a message a
 /// person wrote.
 ///
@@ -535,6 +562,7 @@ List<dynamic> buildChatDisplayItems({
   bool surfaces = false,
   List<ChatLiveSurface> liveSurfaces = const [],
   Map<String, String> surfaceToolCalls = const {},
+  List<ChatConnectionAnchor> connectionCards = const [],
   bool turnActive = false,
   bool olderHistoryPending = false,
   bool? Function(String turnId)? foldChoice,
@@ -601,6 +629,29 @@ List<dynamic> buildChatDisplayItems({
     return toolStep(activity);
   }
 
+  // Connection cards: each is drawn once, right after its tool call's row.
+  final placedConnections = <String>{};
+  final connectionsByCall = <String, List<ChatConnectionAnchor>>{};
+  for (final card in connectionCards) {
+    final call = card.toolCallId;
+    if (call != null && call.isNotEmpty) {
+      connectionsByCall.putIfAbsent(call, () => []).add(card);
+    }
+  }
+  void addConnectionsForCall(Object? callId) {
+    if (callId is! String || callId.isEmpty) return;
+    for (final card in connectionsByCall[callId] ?? const []) {
+      if (placedConnections.add(card.opId)) {
+        current.entries.add(ChatConnectionCardItem(opId: card.opId));
+      }
+    }
+  }
+
+  void addLive(GatewayToolActivity activity) {
+    current.entries.add(liveEntry(activity));
+    addConnectionsForCall(activity.toolId);
+  }
+
   // Unstored activities anchored at or before message [index] belong here.
   // Start order is kept: one without an anchor holds back those after it,
   // and they all land at the end.
@@ -608,7 +659,7 @@ List<dynamic> buildChatDisplayItems({
     while (liveIndex < live.length) {
       final anchor = live[liveIndex].anchorMessageIndex;
       if (anchor == null || anchor > index) break;
-      current.entries.add(liveEntry(live[liveIndex++]));
+      addLive(live[liveIndex++]);
     }
   }
 
@@ -679,8 +730,57 @@ List<dynamic> buildChatDisplayItems({
     });
   }
 
+  // A connection card whose tool call is not in the loaded history goes
+  // after the message that was newest when it arrived, else by its time.
+  final knownCalls = <String>{
+    for (final msg in messages)
+      if (msg['tool_call_id'] case final String id when id.isNotEmpty) id,
+    for (final activity in toolActivities)
+      if (activity.toolId case final String id when id.isNotEmpty) id,
+  };
+  final pendingConnections = <(int?, String)>[];
+  final deferredConnections = <String>{};
+  for (final card in connectionCards) {
+    final call = card.toolCallId;
+    if (call != null && knownCalls.contains(call)) continue;
+    int? index;
+    final anchorId = card.anchorMessageId;
+    if (anchorId != null) {
+      for (final (i, msg) in messages.indexed) {
+        if (_rowId(msg) == anchorId) {
+          index = i;
+          break;
+        }
+      }
+    }
+    final at = card.createdAt;
+    if (index == null && at != null) {
+      index = indexAtTime(at);
+      if (index == -2) {
+        // Older than what is loaded: it belongs to history still to read.
+        if (olderHistoryPending) {
+          deferredConnections.add(card.opId);
+          continue;
+        }
+        index = -1;
+      }
+    }
+    pendingConnections.add((index, card.opId));
+  }
+  void placeConnectionsUpTo(int index) {
+    pendingConnections.removeWhere((pending) {
+      final (anchor, opId) = pending;
+      if (anchor == null || anchor > index) return false;
+      if (placedConnections.add(opId)) {
+        current.entries.add(ChatConnectionCardItem(opId: opId));
+      }
+      return true;
+    });
+  }
+
   // A surface that is older than every message comes before the first.
   placeLiveSurfacesUpTo(-1);
+  placeConnectionsUpTo(-1);
   for (final (index, msg) in messages.indexed) {
     final rawRole = (msg['role'] as String?) ?? 'assistant';
     final role = rawRole == 'agent' ? 'assistant' : rawRole;
@@ -697,13 +797,20 @@ List<dynamic> buildChatDisplayItems({
       if (liftsSurface) {
         // The row still uses up its tool activity; the surface takes the
         // step's place.
-        if (storedIndex < storedCount) storedIndex++;
+        if (storedIndex < storedCount) {
+          addConnectionsForCall(toolActivities[storedIndex].toolId);
+          storedIndex++;
+        }
         current.entries.add(surfaceItem());
       } else if (storedIndex < storedCount) {
-        current.entries.add(toolStep(toolActivities[storedIndex++], msg));
+        final activity = toolActivities[storedIndex++];
+        current.entries.add(toolStep(activity, msg));
+        addConnectionsForCall(activity.toolId);
       }
+      addConnectionsForCall(msg['tool_call_id']);
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
+      placeConnectionsUpTo(index);
       continue;
     }
     if (liftsSurface) {
@@ -711,6 +818,7 @@ List<dynamic> buildChatDisplayItems({
       current.entries.add(surfaceItem());
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
+      placeConnectionsUpTo(index);
       continue;
     }
     // A background process ending opens a turn of the gateway's, even when
@@ -723,6 +831,7 @@ List<dynamic> buildChatDisplayItems({
       current = _Turn(index, rawUser: msg, user: process);
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
+      placeConnectionsUpTo(index);
       continue;
     }
     if (role == 'user' || role == 'assistant') {
@@ -778,14 +887,22 @@ List<dynamic> buildChatDisplayItems({
     }
     placeLiveUpTo(index);
     placeLiveSurfacesUpTo(index);
+    placeConnectionsUpTo(index);
   }
   // Activities with no anchor (or one past the end) trail the last turn.
   while (liveIndex < live.length) {
-    current.entries.add(liveEntry(live[liveIndex++]));
+    addLive(live[liveIndex++]);
   }
   for (final surface in pendingLiveSurfaces) {
     if (placedSurfaceIds.add(surface.surfaceId)) {
       current.entries.add(ChatSurfaceItem(surfaceId: surface.surfaceId));
+    }
+  }
+  // Cards whose call never appeared, and unanchored ones, trail the chat.
+  for (final card in connectionCards) {
+    if (deferredConnections.contains(card.opId)) continue;
+    if (placedConnections.add(card.opId)) {
+      current.entries.add(ChatConnectionCardItem(opId: card.opId));
     }
   }
   if (!current.isEmpty) turns.add(current);
@@ -825,7 +942,7 @@ List<dynamic> buildChatDisplayItems({
 
     // Surfaces created after the last text do not hide the final answer.
     var bodyEnd = turn.entries.length;
-    while (bodyEnd > 0 && turn.entries[bodyEnd - 1] is ChatSurfaceItem) {
+    while (bodyEnd > 0 && _staysUnfolded(turn.entries[bodyEnd - 1])) {
       bodyEnd--;
     }
     final trailingSurfaces = turn.entries.sublist(bodyEnd);
@@ -885,8 +1002,9 @@ List<dynamic> buildChatDisplayItems({
     if (unfolded) {
       displayItems.addAll(groupActivitySteps(steps));
     } else {
-      // A folded turn keeps its surfaces visible, in their order.
-      displayItems.addAll(steps.whereType<ChatSurfaceItem>());
+      // A folded turn keeps its surfaces and connection cards visible, in
+      // their order.
+      displayItems.addAll(steps.where(_staysUnfolded));
     }
     displayItems.add(finalAnswer);
     displayItems.addAll(trailingSurfaces);
@@ -953,6 +1071,10 @@ List<dynamic> buildChatDisplayItems({
 
   return displayItems;
 }
+
+/// Items a folded turn still shows: surfaces and connection cards.
+bool _staysUnfolded(Object? entry) =>
+    entry is ChatSurfaceItem || entry is ChatConnectionCardItem;
 
 /// The message a chat list item draws as a bubble, or `null` when the item is
 /// not a message. The list builder draws nothing for `null`, so an item kind

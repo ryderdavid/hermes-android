@@ -3984,8 +3984,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get connection_timed_out =>
-      'This request timed out. Ask Hermes again to retry.';
+  String get connection_timed_out => 'Timed out. Ask Hermes again to retry.';
 
   @override
   String get connection_settled => 'Request finished';
@@ -3999,5 +3998,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String connection_respond_failed(String error) {
     return 'Your answer was not delivered: $error';
+  }
+
+  @override
+  String get connection_answered => 'Answered';
+
+  @override
+  String get connection_waiting_gateway =>
+      'Not answerable here until the gateway resends it';
+
+  @override
+  String get connection_state_unknown => 'Result not received';
+
+  @override
+  String get connection_outcome_approved => 'Approved';
+
+  @override
+  String get connection_outcome_declined => 'Declined';
+
+  @override
+  String get connection_outcome_continued => 'Continued';
+
+  @override
+  String get connection_outcome_timed_out => 'Timed out';
+
+  @override
+  String get connection_outcome_closed => 'No longer open';
+
+  @override
+  String get connection_outcome_unanswered => 'Not answered';
+
+  @override
+  String get connection_outcome_elsewhere => 'Not answered here';
+
+  @override
+  String connection_outcome_semantics(String outcome, String request) {
+    return '$outcome: $request';
   }
 }

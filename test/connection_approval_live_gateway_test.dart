@@ -7,13 +7,17 @@
 //   HERMES_CONNECTION_HARNESS_URL=http://127.0.0.1:18765 flutter test \
 //     test/connection_approval_live_gateway_test.dart
 //
-// Without HERMES_CONNECTION_HARNESS_URL every test here is skipped.
+// Without HERMES_CONNECTION_HARNESS_URL every test here is skipped. If the
+// agent venv lacks a module the tool result needs (seen: snowballstemmer),
+// install it into a scratch --target dir and pass it via PYTHONPATH rather
+// than changing the agent's own venv.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/connection.dart';
+import 'package:hermes_android/core/models/connection_card_record.dart';
 import 'package:hermes_android/core/models/gateway_connection_request.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
@@ -99,6 +103,34 @@ GatewayConnectionRequest _parse(StreamEvent event) =>
       gatewaySessionId: event.sessionId ?? '',
     )!;
 
+/// The harness state once the tool call has returned: the tool records its
+/// result just after the settlement frame goes out, so read until it lands.
+Future<Map<String, dynamic>> _settledHarnessState() async {
+  final deadline = DateTime.now().add(const Duration(seconds: 10));
+  while (true) {
+    final state = await _harnessCall('GET', '/harness/state');
+    if (state['result'] != null || DateTime.now().isAfter(deadline)) {
+      return state;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+}
+
+/// Folds every connection frame the client delivered into the card record
+/// the chat keeps (hmy-7ps), the way ChatScreen does.
+ConnectionCardRecord _cardFrom(
+  List<StreamEvent> events,
+  GatewayConnectionRequest opened,
+) {
+  var record = ConnectionCardRecord.open(opened, createdAt: DateTime.now());
+  for (final event in events) {
+    if (event.type != 'connection.update') continue;
+    if (event.data["op_id"] != opened.opId) continue;
+    record = record.applyFrame(_parse(event), change: event.data);
+  }
+  return record;
+}
+
 void main() {
   final skip = _harness == null
       ? 'set HERMES_CONNECTION_HARNESS_URL to a running '
@@ -145,7 +177,27 @@ void main() {
     expect(folded!.settled, isTrue);
     expect(folded.targets.single.state, 'connected');
 
-    final state = await _harnessCall('GET', '/harness/state');
+    // The card's record: the acknowledged approval and the backend's
+    // result are separate facts. The gateway moves an approved row as
+    // `backend_watcher`, so frames never claim the approval; only the
+    // acknowledged answer records it.
+    final learned = _cardFrom(events.events, opened);
+    expect(learned.rows.single.decision, isNull);
+    expect(learned.rows.single.state, 'connected');
+    expect(learned.settled, isTrue);
+    final card = learned.withDecision(_fixture, ConnectionDecision.approved);
+    expect(card.rows.single.decision, ConnectionDecision.approved);
+    expect(
+      events.events
+          .where((event) => event.type == 'connection.update')
+          .map((event) => event.data['to'])
+          .whereType<String>()
+          .first,
+      isNot('connected'),
+      reason: 'approval is acknowledged before the install finishes',
+    );
+
+    final state = await _settledHarnessState();
     expect(state['installs'], [
       {'name': _fixture, 'env_names': <String>[]},
     ]);
@@ -196,7 +248,11 @@ void main() {
       ),
     );
     expect(settled.targets.single.state, 'skipped');
-    final state = await _harnessCall('GET', '/harness/state');
+    expect(
+      _cardFrom(events.events, opened).rows.single.decision,
+      ConnectionDecision.declined,
+    );
+    final state = await _settledHarnessState();
     expect(state['installs'], isEmpty);
     expect((state['result'] as Map)['status'], 'settled');
   }, skip: skip);

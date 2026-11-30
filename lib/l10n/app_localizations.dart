@@ -6565,7 +6565,7 @@ abstract class AppLocalizations {
   /// No description provided for @connection_timed_out.
   ///
   /// In en, this message translates to:
-  /// **'This request timed out. Ask Hermes again to retry.'**
+  /// **'Timed out. Ask Hermes again to retry.'**
   String get connection_timed_out;
 
   /// No description provided for @connection_settled.
@@ -6591,6 +6591,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your answer was not delivered: {error}'**
   String connection_respond_failed(String error);
+
+  /// No description provided for @connection_answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get connection_answered;
+
+  /// No description provided for @connection_waiting_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answerable here until the gateway resends it'**
+  String get connection_waiting_gateway;
+
+  /// No description provided for @connection_state_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Result not received'**
+  String get connection_state_unknown;
+
+  /// No description provided for @connection_outcome_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get connection_outcome_approved;
+
+  /// No description provided for @connection_outcome_declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get connection_outcome_declined;
+
+  /// No description provided for @connection_outcome_continued.
+  ///
+  /// In en, this message translates to:
+  /// **'Continued'**
+  String get connection_outcome_continued;
+
+  /// No description provided for @connection_outcome_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get connection_outcome_timed_out;
+
+  /// No description provided for @connection_outcome_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer open'**
+  String get connection_outcome_closed;
+
+  /// No description provided for @connection_outcome_unanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered'**
+  String get connection_outcome_unanswered;
+
+  /// No description provided for @connection_outcome_elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered here'**
+  String get connection_outcome_elsewhere;
+
+  /// No description provided for @connection_outcome_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{outcome}: {request}'**
+  String connection_outcome_semantics(String outcome, String request);
 }
 
 class _AppLocalizationsDelegate

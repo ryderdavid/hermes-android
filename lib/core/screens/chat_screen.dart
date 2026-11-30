@@ -56,7 +56,9 @@ import '../models/attachment_draft.dart';
 import '../models/chat_connection_status.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
+import '../models/connection_card_record.dart';
 import '../models/gateway_connection_request.dart';
+import '../services/connection_card_store.dart';
 import '../widgets/gateway_connection_card.dart';
 import '../models/gateway_clarify.dart';
 import '../models/gateway_insight.dart';
@@ -837,6 +839,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_initializeChat());
     _loadVerboseMode();
     _loadChatDensity();
+    unawaited(_loadConnectionCards());
     chatDensitySelection.addListener(_onChatDensityChanged);
     _initVoice();
     _recoverLostImage();
@@ -2161,6 +2164,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (item is ChatSurfaceItem) return 'surface:${item.id}';
     if (item is GatewayNotice) return 'notice:${item.identity}';
     if (item is ChatProcessCompleteItem) return item.id;
+    if (item is ChatConnectionCardItem) return item.id;
     final id = chatBubbleMessage(item)?['id'];
     return id == null ? null : 'message:$id';
   }
@@ -5176,31 +5180,107 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         false;
   }
 
-  // ── manage_connections card (hmy-bvh) ──────────────────────────────────
+  // ── manage_connections card (hmy-bvh, hmy-7ps) ─────────────────────────
   //
   // The gateway runs the operation and streams connection.request /
   // connection.update; the card answers through connection.respond with the
   // operation's own id and session. Nothing here answers on the user's
-  // behalf: no default, no answer on dismiss or on leaving the chat.
+  // behalf: no default, no Dismiss, no answer on leaving the chat.
+  //
+  // Each operation is one card in the transcript, placed after its tool
+  // call. An acknowledged answer is recorded on the card and persisted, so
+  // the outcome replaces the controls in place and a reopened chat shows it
+  // without reviving them. Controls need a live frame for the operation.
 
-  GatewayConnectionRequest? _connectionRequest;
+  /// Every card this chat shows, by op id, in arrival order.
+  final Map<String, ConnectionCardRecord> _connectionCards = {};
 
-  /// The operation seq when an answer was sent; null when none is in flight.
-  int? _connectionSentAtSeq;
+  /// The newest live frame per operation: what answers are checked against.
+  final Map<String, GatewayConnectionRequest> _liveConnectionRequests = {};
 
-  /// The gateway said the operation is gone; the card is stale.
-  bool _connectionClosed = false;
+  /// The operation an answer is in flight for, if any.
+  String? _connectionSendingOp;
+  String? _connectionErrorOp;
   String? _connectionError;
   Timer? _connectionDeadlineTimer;
+  ConnectionCardStore? _connectionCardStore;
 
   DateTime _connectionClock() =>
       widget.testConnectionClock?.call() ?? DateTime.now();
 
-  bool get _connectionSending {
-    final sentAt = _connectionSentAtSeq;
-    final request = _connectionRequest;
-    return sentAt != null && request != null && request.seq <= sentAt;
+  Future<void> _loadConnectionCards() async {
+    final store = await ConnectionCardStore.open();
+    _connectionCardStore = store;
+    final stored = store.read(
+      connectionIdentity: _connectionIdentity,
+      sessionId: widget.session.id,
+    );
+    if (!mounted || stored.isEmpty) return;
+    setState(() {
+      final merged = <String, ConnectionCardRecord>{};
+      for (final record in stored) {
+        final live = _connectionCards[record.opId];
+        merged[record.opId] = live == null
+            ? record
+            : _mergeConnectionDecisions(live, record);
+      }
+      for (final entry in _connectionCards.entries) {
+        merged.putIfAbsent(entry.key, () => entry.value);
+      }
+      _connectionCards
+        ..clear()
+        ..addAll(merged);
+    });
+    _scheduleConnectionDeadline();
   }
+
+  /// A live card keeps every answer the stored one recorded.
+  static ConnectionCardRecord _mergeConnectionDecisions(
+    ConnectionCardRecord live,
+    ConnectionCardRecord stored,
+  ) {
+    var merged = live;
+    for (final row in stored.rows) {
+      final decision = row.decision;
+      if (decision != null) merged = merged.withDecision(row.name, decision);
+    }
+    if (stored.continued) merged = merged.withContinued();
+    if (stored.closed) merged = merged.withClosed();
+    return merged;
+  }
+
+  void _persistConnectionCards() {
+    final store = _connectionCardStore;
+    if (store == null) {
+      unawaited(
+        ConnectionCardStore.open().then((opened) {
+          _connectionCardStore = opened;
+          _persistConnectionCards();
+        }),
+      );
+      return;
+    }
+    final records = _connectionCards.values.toList();
+    for (final sessionId in {widget.session.id, ?_storedSessionId}) {
+      unawaited(
+        store.save(
+          connectionIdentity: _connectionIdentity,
+          sessionId: sessionId,
+          records: records,
+        ),
+      );
+    }
+  }
+
+  List<ChatConnectionAnchor> get _connectionAnchors => [
+    for (final record in _connectionCards.values)
+      ChatConnectionAnchor(
+        opId: record.opId,
+        toolCallId: record.toolCallId,
+        anchorMessageId: record.anchorMessageId,
+        createdAt: record.createdAt,
+      ),
+  ];
 
   void _applyConnectionFrame(StreamEvent event) {
     final gatewaySessionId =
@@ -5210,27 +5290,56 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       gatewaySessionId: gatewaySessionId,
     );
     if (next == null) return;
-    final (folded, change) = GatewayConnectionRequest.fold(
-      _connectionRequest,
-      next,
-    );
-    if (change == GatewayConnectionFrame.stale || folded == null) return;
-    setState(() {
-      _connectionRequest = folded;
-      if (change == GatewayConnectionFrame.opened) {
-        _connectionClosed = false;
-        _connectionError = null;
-        _connectionSentAtSeq = null;
-      } else if (!_connectionSending) {
-        _connectionSentAtSeq = null;
+    final opId = next.opId;
+    final record = _connectionCards[opId];
+    final live = _liveConnectionRequests[opId];
+    final change = event.type == 'connection.update' ? event.data : null;
+    var opened = false;
+    GatewayConnectionRequest? nextLive;
+    ConnectionCardRecord? nextRecord;
+    if (live == null) {
+      if (next.settled) {
+        // A settled frame for an operation this chat never showed opens
+        // nothing; one for a restored card only moves its rows.
+        if (record == null) return;
+        nextRecord = record.applyFrame(next, change: change);
+      } else {
+        nextLive = next;
+        if (record == null) {
+          opened = true;
+          nextRecord = ConnectionCardRecord.open(
+            next,
+            createdAt: _connectionClock(),
+            anchorMessageId: _lastAnchoredRowId(),
+          );
+        } else {
+          nextRecord = record.applyFrame(next, change: change);
+        }
       }
+    } else {
+      final (folded, frame) = GatewayConnectionRequest.fold(live, next);
+      if (frame == GatewayConnectionFrame.stale || folded == null) return;
+      nextLive = folded;
+      nextRecord =
+          (record ??
+                  ConnectionCardRecord.open(
+                    folded,
+                    createdAt: _connectionClock(),
+                    anchorMessageId: _lastAnchoredRowId(),
+                  ))
+              .applyFrame(next, change: change);
+    }
+    if (identical(nextRecord, record) && nextLive == null) return;
+    setState(() {
+      if (nextLive != null) _liveConnectionRequests[opId] = nextLive;
+      _connectionCards[opId] = nextRecord!;
     });
+    _persistConnectionCards();
     _scheduleConnectionDeadline();
-    if (change == GatewayConnectionFrame.opened &&
-        folded.isOpen(_connectionClock())) {
-      final names = folded.targets.map((target) => target.label).join(', ');
+    if (opened && next.isOpen(_connectionClock())) {
+      final names = next.targets.map((target) => target.label).join(', ');
       _notifyInputRequest(
-        eventId: 'connection:${folded.opId}',
+        eventId: 'connection:$opId',
         body: names.isEmpty ? context.l10n.connection_card_title : names,
       );
     }
@@ -5238,60 +5347,84 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _scheduleConnectionDeadline() {
     _connectionDeadlineTimer?.cancel();
-    final request = _connectionRequest;
-    if (request == null || request.settled) return;
-    final remaining = request.deadline.difference(_connectionClock());
-    // Re-render at the deadline so the buttons go away even if the
+    final now = _connectionClock();
+    DateTime? next;
+    for (final opId in _liveConnectionRequests.keys) {
+      final record = _connectionCards[opId];
+      if (record == null || !record.isOpen(now)) continue;
+      if (next == null || record.deadline.isBefore(next)) {
+        next = record.deadline;
+      }
+    }
+    if (next == null) return;
+    final remaining = next.difference(now);
+    // Re-render at the deadline so the controls go away even if the
     // settlement frame is lost with the socket.
     _connectionDeadlineTimer = Timer(
       remaining.isNegative ? Duration.zero : remaining,
       () {
-        if (mounted) setState(() {});
+        if (!mounted) return;
+        setState(() {});
+        _scheduleConnectionDeadline();
       },
     );
   }
 
-  void _dismissConnectionCard() {
-    final request = _connectionRequest;
-    if (request == null) return;
-    // Only a card with nothing left to answer can be dismissed; dismissing
-    // never answers.
-    if (!_connectionClosed && request.isOpen(_connectionClock())) return;
-    _connectionDeadlineTimer?.cancel();
-    setState(() {
-      _connectionRequest = null;
-      _connectionSentAtSeq = null;
-      _connectionClosed = false;
-      _connectionError = null;
-    });
-  }
-
+  /// Sends one answer for [opId]. The card records [decision] for [target]
+  /// (or Continue) only once the gateway acknowledges it.
   Future<void> _answerConnection(
+    String opId,
     Map<String, dynamic> result, {
-    String? requireApprovable,
+    String? target,
+    ConnectionDecision? decision,
+    bool continuing = false,
   }) async {
-    final request = _connectionRequest;
+    final request = _liveConnectionRequests[opId];
+    final record = _connectionCards[opId];
+    final now = _connectionClock();
     if (request == null ||
-        _connectionClosed ||
-        _connectionSending ||
-        !request.isOpen(_connectionClock())) {
+        record == null ||
+        _connectionSendingOp != null ||
+        !record.isOpen(now) ||
+        !request.isOpen(now)) {
       return;
     }
-    if (requireApprovable != null &&
+    if (target != null) {
+      final row = record.rows.where((row) => row.name == target).firstOrNull;
+      // Nothing is answered twice.
+      if (row == null || row.decision != null) return;
+    }
+    if (decision == ConnectionDecision.approved &&
         !request.targets.any(
-          (target) => target.name == requireApprovable && target.canApprove,
+          (candidate) => candidate.name == target && candidate.canApprove,
         )) {
       // Fail closed: an approval only for a row the phone can present.
       return;
     }
     setState(() {
-      _connectionSentAtSeq = request.seq;
+      _connectionSendingOp = opId;
+      _connectionErrorOp = null;
       _connectionError = null;
     });
+    void settle(
+      ConnectionCardRecord Function(ConnectionCardRecord) update, {
+      String? error,
+    }) {
+      // The answer is recorded even if the chat closed meanwhile, so the
+      // reopened card shows it.
+      final current = _connectionCards[opId];
+      if (current != null) _connectionCards[opId] = update(current);
+      _connectionSendingOp = null;
+      _connectionErrorOp = error == null ? null : opId;
+      _connectionError = error;
+      if (mounted) setState(() {});
+      _persistConnectionCards();
+    }
+
     try {
       final handled = await _turnApplicationSession?.tryRespondToConnection(
         sessionId: widget.session.id,
-        opId: request.opId,
+        opId: opId,
         result: result,
         gatewaySessionId: request.gatewaySessionId,
       );
@@ -5304,29 +5437,64 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
         await gateway.respondToConnection(
           sessionId: widget.session.id,
-          opId: request.opId,
+          opId: opId,
           result: result,
           gatewaySessionId: request.gatewaySessionId,
         );
       }
-      if (!mounted || _connectionRequest?.opId != request.opId) return;
-      // The transition frame normally lands before the reply; either way
-      // the buttons come back for the rows still open.
-      setState(() => _connectionSentAtSeq = null);
+      // Acknowledged: the outcome takes the controls' place.
+      settle((current) {
+        if (continuing) return current.withContinued();
+        if (target != null && decision != null) {
+          return current.withDecision(target, decision);
+        }
+        return current;
+      });
     } on GatewayConnectionRespondError catch (error) {
-      if (!mounted || _connectionRequest?.opId != request.opId) return;
-      setState(() {
-        _connectionSentAtSeq = null;
-        _connectionError = error.message;
-        if (error.operationClosed) _connectionClosed = true;
-      });
+      settle(
+        (current) => error.operationClosed ? current.withClosed() : current,
+        error: error.message,
+      );
     } catch (error) {
-      if (!mounted || _connectionRequest?.opId != request.opId) return;
-      setState(() {
-        _connectionSentAtSeq = null;
-        _connectionError = error.toString();
-      });
+      settle((current) => current, error: error.toString());
     }
+  }
+
+  Widget _buildConnectionCard(ChatConnectionCardItem item) {
+    final record = _connectionCards[item.opId];
+    if (record == null) return const SizedBox.shrink();
+    final opId = record.opId;
+    return GatewayConnectionCard(
+      key: ValueKey<String>('connection-card-$opId'),
+      record: record,
+      now: _connectionClock(),
+      live: _liveConnectionRequests.containsKey(opId),
+      sending: _connectionSendingOp == opId,
+      error: _connectionErrorOp == opId ? _connectionError : null,
+      onApprove: (row) => unawaited(
+        _answerConnection(
+          opId,
+          GatewayConnectionRequest.answerFor(row.name, approve: true),
+          target: row.name,
+          decision: ConnectionDecision.approved,
+        ),
+      ),
+      onDecline: (row) => unawaited(
+        _answerConnection(
+          opId,
+          GatewayConnectionRequest.answerFor(row.name, approve: false),
+          target: row.name,
+          decision: ConnectionDecision.declined,
+        ),
+      ),
+      onContinue: () => unawaited(
+        _answerConnection(
+          opId,
+          GatewayConnectionRequest.continueAnswer,
+          continuing: true,
+        ),
+      ),
+    );
   }
 
   void _showGatewayApproval(
@@ -6391,37 +6559,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           children: [
                             // canvas: what is selected in the open canvas.
                             CanvasSelectionChip(binding: _surfaces.canvas),
-                            if (_connectionRequest != null)
-                              GatewayConnectionCard(
-                                request: _connectionRequest!,
-                                now: _connectionClock(),
-                                sending: _connectionSending,
-                                closed: _connectionClosed,
-                                error: _connectionError,
-                                onApprove: (target) => unawaited(
-                                  _answerConnection(
-                                    GatewayConnectionRequest.answerFor(
-                                      target.name,
-                                      approve: true,
-                                    ),
-                                    requireApprovable: target.name,
-                                  ),
-                                ),
-                                onDecline: (target) => unawaited(
-                                  _answerConnection(
-                                    GatewayConnectionRequest.answerFor(
-                                      target.name,
-                                      approve: false,
-                                    ),
-                                  ),
-                                ),
-                                onContinue: () => unawaited(
-                                  _answerConnection(
-                                    GatewayConnectionRequest.continueAnswer,
-                                  ),
-                                ),
-                                onDismiss: _dismissConnectionCard,
-                              ),
                             KeyedSubtree(
                               key: _chatComposerKey,
                               child: _buildInputBar(
@@ -6540,6 +6677,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       surfaces: _surfaces.active,
       liveSurfaces: _surfaces.liveSurfaces,
       surfaceToolCalls: _surfaces.surfaceToolCalls,
+      connectionCards: _connectionAnchors,
       notices: _gatewayNotices,
       turnActive: _streaming,
       olderHistoryPending: _historyWindow.hasOlder,
@@ -6630,6 +6768,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   messages: _messages,
                 ),
               );
+            }
+            if (item is ChatConnectionCardItem) {
+              return _buildConnectionCard(item);
             }
             if (item is ChatProcessCompleteItem) {
               return ProcessCompleteRow(
