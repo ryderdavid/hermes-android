@@ -4990,6 +4990,30 @@ abstract class AppLocalizations {
   /// **'Interrupted'**
   String get kanban_run_interrupted;
 
+  /// No description provided for @kanban_run_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get kanban_run_failed;
+
+  /// No description provided for @kanban_run_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get kanban_run_timed_out;
+
+  /// No description provided for @kanban_run_released.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to queue'**
+  String get kanban_run_released;
+
+  /// No description provided for @kanban_run_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get kanban_run_unknown;
+
   /// No description provided for @kanban_no_run_yet.
   ///
   /// In en, this message translates to:

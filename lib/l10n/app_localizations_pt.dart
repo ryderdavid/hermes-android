@@ -3006,6 +3006,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get kanban_run_interrupted => 'Interrompida';
 
   @override
+  String get kanban_run_failed => 'Falhou';
+
+  @override
+  String get kanban_run_timed_out => 'Tempo esgotado';
+
+  @override
+  String get kanban_run_released => 'Devolvida à fila';
+
+  @override
+  String get kanban_run_unknown => 'Estado desconhecido';
+
+  @override
   String get kanban_no_run_yet => 'Ainda sem execução';
 
   @override
@@ -6907,6 +6919,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get kanban_run_interrupted => 'Interrompida';
+
+  @override
+  String get kanban_run_failed => 'Falhou';
+
+  @override
+  String get kanban_run_timed_out => 'Tempo esgotado';
+
+  @override
+  String get kanban_run_released => 'Devolvida à fila';
+
+  @override
+  String get kanban_run_unknown => 'Status desconhecido';
 
   @override
   String get kanban_no_run_yet => 'Ainda sem execução';

@@ -2928,6 +2928,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get kanban_run_interrupted => '중단됨';
 
   @override
+  String get kanban_run_failed => '실패';
+
+  @override
+  String get kanban_run_timed_out => '시간 초과';
+
+  @override
+  String get kanban_run_released => '대기열로 반환됨';
+
+  @override
+  String get kanban_run_unknown => '상태 알 수 없음';
+
+  @override
   String get kanban_no_run_yet => '아직 실행 없음';
 
   @override

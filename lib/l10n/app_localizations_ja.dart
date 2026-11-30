@@ -2928,6 +2928,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get kanban_run_interrupted => '中断';
 
   @override
+  String get kanban_run_failed => '失敗';
+
+  @override
+  String get kanban_run_timed_out => 'タイムアウト';
+
+  @override
+  String get kanban_run_released => 'キューに戻されました';
+
+  @override
+  String get kanban_run_unknown => '状態不明';
+
+  @override
   String get kanban_no_run_yet => 'まだ実行されていません';
 
   @override

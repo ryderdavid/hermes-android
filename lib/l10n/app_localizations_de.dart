@@ -3011,6 +3011,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kanban_run_interrupted => 'Unterbrochen';
 
   @override
+  String get kanban_run_failed => 'Fehlgeschlagen';
+
+  @override
+  String get kanban_run_timed_out => 'Zeitüberschreitung';
+
+  @override
+  String get kanban_run_released => 'Zurück in der Warteschlange';
+
+  @override
+  String get kanban_run_unknown => 'Status unbekannt';
+
+  @override
   String get kanban_no_run_yet => 'Noch kein Lauf';
 
   @override

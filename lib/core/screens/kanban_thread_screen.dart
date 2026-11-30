@@ -60,11 +60,17 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
   KanbanTranscriptSnapshot? _transcript;
   int? _loadedRun;
   bool _loading = false;
+  bool _reloadPending = false;
   bool _failed = false;
+
+  /// The card read this view last acted on. The controller also notifies
+  /// for delegate events, which say nothing new about this card (hmy-qo5).
+  late int _seenGeneration;
 
   @override
   void initState() {
     super.initState();
+    _seenGeneration = widget.threads.kanbanGeneration;
     widget.threads.addListener(_onThreads);
     _loadTranscript();
   }
@@ -80,7 +86,11 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
   void _onThreads() {
     if (!mounted) return;
     setState(() {});
-    // A new run, or a running one with new replies: read it again.
+    final generation = widget.threads.kanbanGeneration;
+    if (generation == _seenGeneration) return;
+    _seenGeneration = generation;
+    // A new read of the cards: a new run, or a running one with new
+    // replies, is read again. The poll bounds how often.
     final run = _thread?.transcriptRun;
     if (run != null && (run.runId != _loadedRun || run.status == 'running')) {
       _loadTranscript();
@@ -90,7 +100,12 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
   Future<void> _loadTranscript() async {
     final thread = _thread;
     final run = thread?.transcriptRun;
-    if (thread == null || run == null || _loading) return;
+    if (thread == null || run == null) return;
+    if (_loading) {
+      // A read that started before this card read may miss it.
+      _reloadPending = true;
+      return;
+    }
     setState(() => _loading = true);
     try {
       final snapshot = await widget.threads.kanbanTranscript(
@@ -107,6 +122,10 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
       if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+    if (_reloadPending && mounted) {
+      _reloadPending = false;
+      await _loadTranscript();
     }
   }
 
@@ -305,11 +324,18 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
 
   String _runStatusLabel(BuildContext context, KanbanThreadRun run) {
     final l10n = context.l10n;
+    // The board's run statuses (hmy-ceq). A released or reclaimed run gave
+    // its claim back and the card returned to the queue. A status this
+    // build does not know is not guessed at.
     return switch (run.status) {
       'running' => l10n.kanban_status_running,
       'done' => l10n.kanban_status_done,
       'blocked' => l10n.kanban_status_blocked,
-      _ => l10n.kanban_run_interrupted,
+      'crashed' => l10n.kanban_run_interrupted,
+      'failed' || 'gave_up' || 'spawn_failed' => l10n.kanban_run_failed,
+      'timed_out' => l10n.kanban_run_timed_out,
+      'released' || 'reclaimed' => l10n.kanban_run_released,
+      _ => l10n.kanban_run_unknown,
     };
   }
 }

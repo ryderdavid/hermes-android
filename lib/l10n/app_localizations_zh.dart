@@ -2906,6 +2906,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kanban_run_interrupted => '已中断';
 
   @override
+  String get kanban_run_failed => '失败';
+
+  @override
+  String get kanban_run_timed_out => '超时';
+
+  @override
+  String get kanban_run_released => '已退回队列';
+
+  @override
+  String get kanban_run_unknown => '状态未知';
+
+  @override
   String get kanban_no_run_yet => '尚未运行';
 
   @override
@@ -6652,6 +6664,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get kanban_run_interrupted => '已中断';
+
+  @override
+  String get kanban_run_failed => '失败';
+
+  @override
+  String get kanban_run_timed_out => '超时';
+
+  @override
+  String get kanban_run_released => '已退回队列';
+
+  @override
+  String get kanban_run_unknown => '状态未知';
 
   @override
   String get kanban_no_run_yet => '尚未运行';

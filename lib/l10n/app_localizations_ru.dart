@@ -3026,6 +3026,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kanban_run_interrupted => 'Прерван';
 
   @override
+  String get kanban_run_failed => 'Сбой';
+
+  @override
+  String get kanban_run_timed_out => 'Превышено время';
+
+  @override
+  String get kanban_run_released => 'Возвращён в очередь';
+
+  @override
+  String get kanban_run_unknown => 'Статус неизвестен';
+
+  @override
   String get kanban_no_run_yet => 'Запусков пока нет';
 
   @override

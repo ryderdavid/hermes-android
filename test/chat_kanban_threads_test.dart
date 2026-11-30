@@ -413,6 +413,98 @@ void main() {
       expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
       expect(find.byType(KanbanBadge), findsNothing);
     });
+
+    testWidgets('run history names each outcome; an unknown one says so '
+        '(hmy-ceq)', (tester) async {
+      final gateway = FakeThreadsGateway()
+        ..kanban = [
+          kanbanRow(
+            't_hist',
+            title: 'Retry the fold check',
+            status: 'blocked',
+            update: 'Gave up after repeated failures',
+            updateKind: 'block',
+            runs: [
+              {'run_id': 6, 'status': 'paused_by_board'},
+              {'run_id': 5, 'status': 'released', 'outcome': 'reclaimed'},
+              {'run_id': 4, 'status': 'timed_out', 'outcome': 'timed_out'},
+              {'run_id': 3, 'status': 'failed', 'outcome': 'spawn_failed'},
+              {'run_id': 2, 'status': 'crashed', 'outcome': 'crashed'},
+              {'run_id': 1, 'status': 'done', 'outcome': 'completed'},
+            ],
+          ),
+        ];
+      await pumpThreadChat(tester, gateway: gateway);
+      await _openPicker(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('thread-picker-kanban-default/t_hist')),
+      );
+      await threadFrames(tester);
+      await tester.tap(find.text('Run history'));
+      await threadFrames(tester);
+      expect(find.text('Run 6 · Status unknown'), findsOneWidget);
+      expect(find.text('Run 5 · Returned to queue'), findsOneWidget);
+      expect(find.text('Run 4 · Timed out'), findsOneWidget);
+      expect(find.text('Run 3 · Failed'), findsOneWidget);
+      expect(find.text('Run 2 · Interrupted'), findsOneWidget);
+      expect(find.text('Run 1 · Done'), findsOneWidget);
+    });
+
+    testWidgets('an open card rereads its running transcript on a new card '
+        'read or run, not on unrelated chat events (hmy-qo5)', (tester) async {
+      final gateway = FakeThreadsGateway()
+        ..kanban = [_running]
+        ..kanbanTranscripts['default/t_run'] = const KanbanTranscriptSnapshot(
+          available: true,
+          running: true,
+          runId: 2,
+          replies: ['Measuring the folded layout.'],
+        );
+      final chat = await pumpThreadChat(tester, gateway: gateway);
+      await _openPicker(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('thread-picker-kanban-default/t_run')),
+      );
+      await threadFrames(tester);
+      expect(gateway.callCount('kanbanTranscript'), 1);
+
+      // Delegate traffic notifies the controller; the card did not change.
+      chat.emit(ThreadEventType.start, _thread('d1', 'Audit licences'));
+      for (var step = 0; step < 4; step++) {
+        chat.emit(ThreadEventType.tool, {
+          ..._thread('d1', 'Audit licences'),
+          'tool_name': 'read_file',
+        });
+      }
+      await threadFrames(tester);
+      expect(gateway.callCount('kanbanTranscript'), 1);
+
+      // The poll reads the cards again: the running run's replies refresh.
+      await tester.pump(AgentThreadsController.kanbanPollInterval);
+      await threadFrames(tester);
+      expect(gateway.callCount('kanbanTranscript'), 2);
+
+      // A new run is read as soon as a card read shows it.
+      gateway.kanban = [
+        kanbanRow(
+          't_run',
+          title: 'Verify folded keyboard layout',
+          updatedAt: 4000,
+          runs: [
+            {
+              'run_id': 3,
+              'status': 'running',
+              'started_at': 3500,
+              'transcript': true,
+            },
+          ],
+        ),
+      ];
+      await tester.pump(AgentThreadsController.kanbanPollInterval);
+      await threadFrames(tester);
+      expect(gateway.calls.last, 'kanbanTranscript default/t_run|3');
+      expect(gateway.callCount('kanbanTranscript'), 3);
+    });
   });
 
   // hmy-942: a chat that opened with no Kanban cards shows the first card

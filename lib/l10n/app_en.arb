@@ -997,6 +997,10 @@
     }
   },
   "kanban_run_interrupted": "Interrupted",
+  "kanban_run_failed": "Failed",
+  "kanban_run_timed_out": "Timed out",
+  "kanban_run_released": "Returned to queue",
+  "kanban_run_unknown": "Status unknown",
   "kanban_no_run_yet": "No run yet",
   "kanban_no_run_yet_body": "The task is queued. Activity will appear here when a worker starts.",
   "kanban_no_transcript": "No transcript available for this run.",
