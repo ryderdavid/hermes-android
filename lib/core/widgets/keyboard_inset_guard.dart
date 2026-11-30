@@ -107,12 +107,23 @@ class _KeyboardInsetGuardState extends State<KeyboardInsetGuard>
   Widget build(BuildContext context) {
     final data = MediaQuery.of(context);
     var viewInsets = data.viewInsets;
+    var padding = data.padding;
     if (viewInsets.bottom > 0 && !_editableHasFocus()) {
       viewInsets = viewInsets.copyWith(bottom: 0);
+      // The engine derives padding as max(0, viewPadding - viewInsets), so a
+      // stale keyboard inset also swallowed the navigation bar / taskbar
+      // padding. Restore it with the inset, or SafeArea users (the floating
+      // composer) slide under the system navigation (hmy-f7t).
+      padding = padding.copyWith(
+        bottom: padding.bottom > data.viewPadding.bottom
+            ? padding.bottom
+            : data.viewPadding.bottom,
+      );
     }
     return MediaQuery(
       data: data.copyWith(
         viewInsets: viewInsets,
+        padding: padding,
         textScaler: widget.textScaler ?? data.textScaler,
       ),
       child: widget.child,

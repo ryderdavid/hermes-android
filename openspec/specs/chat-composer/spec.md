@@ -14,12 +14,20 @@ The composer SHALL render as a card detached from the screen: 12 dp from both si
 - **WHEN** the keyboard opens
 - **THEN** the card rides 12 dp above it, and the region keyed `chat-input-bar` ends at the keyboard top
 
+#### Scenario: System navigation or taskbar
+- **WHEN** the keyboard is closed and the window reports a bottom navigation inset (3-button bar, gesture handle, or a large-screen or unfolded taskbar), including after an OEM leaves a stale keyboard inset behind
+- **THEN** the card and all its controls sit 12 dp above that inset, which is reserved exactly once; a reported system-gesture area taller than the bar is reserved instead, and both shrink away continuously as the keyboard opens
+
 ### Requirement: Transcript scrolls under the card
 The transcript SHALL extend underneath the composer and SHALL pad its end by the measured composer region (card plus margins) so the last message clears the card at the end of the list. When the composer changes height while the transcript is at its end, the transcript SHALL stay at its end.
 
 #### Scenario: Scrolling past the floating composer
 - **WHEN** transcript content scrolls beneath the floating composer, with the keyboard open or closed
 - **THEN** no full-width surface fade covers the transcript above the card; the card's tonal surface, border and shadow provide separation
+
+#### Scenario: Navigation backdrop
+- **WHEN** transcript content scrolls beneath the floating composer with the keyboard closed and a bottom navigation inset present
+- **THEN** behind the composer the transcript fades over 24 dp into the fully opaque app surface covering that inset, so no transcript is readable behind the system navigation; the backdrop takes no touches or semantics, adds no layout space, stays below the card's top edge, and is not painted while the keyboard is open
 
 #### Scenario: Reading the last message
 - **WHEN** the transcript is scrolled to its end

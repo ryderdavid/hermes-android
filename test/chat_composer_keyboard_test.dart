@@ -11,6 +11,7 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/attachment_draft_tile.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
@@ -237,4 +238,54 @@ void main() {
       lessThanOrEqualTo(160),
     );
   });
+
+  for (final posture in [
+    ('folded 3-button bar', const Size(372, 914), 48.0),
+    ('unfolded taskbar', const Size(884, 1032), 56.0),
+  ]) {
+    final (name, size, bar) = posture;
+    testWidgets('$name: the chat composer clears the system navigation and '
+        'an opaque backdrop covers it (hmy-qwu, hmy-f7t)', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = FakeViewPadding(bottom: bar);
+      tester.view.viewPadding = FakeViewPadding(bottom: bar);
+      tester.view.systemGestureInsets = FakeViewPadding(bottom: bar);
+      addTearDown(tester.view.reset);
+      await _pumpChat(tester, 1, withAttachmentDrafts: false);
+
+      final card = tester.getRect(find.byKey(const Key('chat-composer-card')));
+      expect(card.bottom, moreOrLessEquals(size.height - bar - 12));
+      expect(
+        tester.getRect(find.byTooltip('Send')).bottom,
+        lessThanOrEqualTo(size.height - bar),
+      );
+      final backdrop = find.byKey(FloatingComposerLayer.navigationBackdropKey);
+      expect(backdrop, findsOneWidget);
+      expect(tester.getRect(backdrop).bottom, size.height);
+      expect(tester.getRect(backdrop).top, greaterThan(card.top));
+
+      final field = find.byKey(const Key('chat-message-composer'));
+      await tester.tap(field);
+      await tester.pump();
+      final editable = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      tester.view.padding = const FakeViewPadding();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      expect(backdrop, findsNothing);
+      expect(
+        tester.getRect(find.byKey(const Key('chat-composer-card'))).bottom,
+        moreOrLessEquals(size.height - 300 - 12),
+      );
+      expect(
+        tester.state<EditableTextState>(find.byType(EditableText)),
+        same(editable),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
 }

@@ -72,19 +72,56 @@ class FloatingComposerCard extends StatelessWidget {
   static bool isCompact(double maxHeight, {double extraHeight = 0}) =>
       maxHeight < regularMinHeight + extraHeight;
 
+  /// Bottom space the system navigation (3-button bar, gesture handle or
+  /// large-screen taskbar) covers under a floating composer, reserved once
+  /// by the card and painted opaque by [FloatingComposerLayer].
+  ///
+  /// [MediaQueryData.padding] is the navigation inset still visible above
+  /// the keyboard: it shrinks to zero as the keyboard opens, so the card
+  /// rides the keyboard without double spacing. Where the system reports a
+  /// gesture area taller than the bar (some OEM taskbars), that excess is
+  /// reserved too, scaled away with the padding as the keyboard opens.
+  ///
+  /// [systemBar] is the window's navigation bar height before any keyboard
+  /// consumed it; a Scaffold body's [MediaQueryData.viewPadding] has already
+  /// been reduced by the keyboard, so [navigationInsetOf] reads it from the
+  /// [View].
+  static double navigationInset(MediaQueryData media, {double? systemBar}) {
+    final padding = media.padding.bottom;
+    if (padding <= 0) return 0;
+    var bar = systemBar ?? media.viewPadding.bottom;
+    if (bar < padding) bar = padding;
+    final excess = media.systemGestureInsets.bottom - bar;
+    if (excess <= 0) return padding;
+    return padding + excess * (padding / bar);
+  }
+
+  /// [navigationInset] for [context]'s media and window.
+  static double navigationInsetOf(BuildContext context) {
+    final view = View.maybeOf(context);
+    return navigationInset(
+      MediaQuery.of(context),
+      systemBar: view == null
+          ? null
+          : view.viewPadding.bottom / view.devicePixelRatio,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final navigation = navigationInsetOf(context);
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: SafeArea(
         top: false,
+        bottom: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             sideMargin,
             compact ? 0 : topMargin,
             sideMargin,
-            compact ? 4 : bottomMargin,
+            navigation + (compact ? 4 : bottomMargin),
           ),
           child: DecoratedBox(
             key: cardKey,
@@ -423,6 +460,16 @@ class ComposerSendButton extends StatelessWidget {
 /// [onSizeChanged] so the transcript can pad its end by it and the last
 /// row scrolls clear of the card.
 ///
+/// Behind the composer it paints the navigation backdrop: the app surface,
+/// fully opaque over the system navigation inset
+/// ([FloatingComposerCard.navigationInset]), fading to transparent over
+/// [navigationFadeHeight] above it. Transcript text scrolling past the card
+/// therefore never shows behind the Android buttons, gesture handle or
+/// taskbar. The backdrop takes no pointers or semantics, adds no layout
+/// space, and sits below the card's top, so the last message is unmasked
+/// once scrolled clear. With the keyboard open the inset is zero and
+/// nothing is painted over the keyboard.
+///
 /// Key it (and every other layer of the Stack): a conditional sibling layer
 /// shifting into an unkeyed composer's slot would rebuild the composer and
 /// drop the field's focus and keyboard.
@@ -436,13 +483,54 @@ class FloatingComposerLayer extends StatelessWidget {
   final ValueChanged<Size> onSizeChanged;
   final Widget child;
 
+  /// Height of the transparent-to-opaque ramp above the navigation inset:
+  /// the gap below the card plus a little behind its rounded bottom.
+  static const double navigationFadeHeight = 24;
+
+  /// Key of the painted navigation backdrop.
+  static const Key navigationBackdropKey = Key(
+    'floating-composer-navigation-backdrop',
+  );
+
   @override
   Widget build(BuildContext context) {
+    final inset = FloatingComposerCard.navigationInsetOf(context);
+    final surface = Theme.of(context).scaffoldBackgroundColor.withAlpha(255);
+    final height = inset > 0 ? inset + navigationFadeHeight : 0.0;
     return Positioned(
       left: 0,
       right: 0,
       bottom: 0,
-      child: MeasureSize(onChange: onSizeChanged, child: child),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: height,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: inset > 0
+                    ? DecoratedBox(
+                        key: navigationBackdropKey,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [surface.withAlpha(0), surface, surface],
+                            stops: [0, navigationFadeHeight / height, 1],
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          MeasureSize(onChange: onSizeChanged, child: child),
+        ],
+      ),
     );
   }
 }

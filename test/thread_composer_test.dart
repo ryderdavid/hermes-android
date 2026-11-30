@@ -307,4 +307,22 @@ void main() {
     }
     semantics.dispose();
   });
+
+  testWidgets('the steer card clears the unfolded taskbar over an opaque '
+      'navigation backdrop (hmy-qwu, hmy-f7t)', (tester) async {
+    tester.view.physicalSize = const Size(884, 1032);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 56);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 56);
+    tester.view.systemGestureInsets = const FakeViewPadding(bottom: 56);
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final card = tester.getRect(_card);
+    expect(card.bottom, moreOrLessEquals(1032 - 56 - 12));
+    final backdrop = find.byKey(FloatingComposerLayer.navigationBackdropKey);
+    expect(backdrop, findsOneWidget);
+    expect(tester.getRect(backdrop).bottom, 1032);
+    expect(tester.getRect(backdrop).top, greaterThan(card.top));
+  });
 }
