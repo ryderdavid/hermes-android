@@ -86,6 +86,16 @@ the failure.
 
 ## Build & Test
 
+For Android implementation requests, run the applicable checks, commit the
+verified changes, and push to the owner's fork. Then build an APK from the
+exact pushed commit as the next integration-testing step; do not wait for a
+separate build request. Verify the output and report its path and source
+commit. Use a signed, upgrade-safe ARM64 release APK when the user requests
+a Fold8 build for in-place testing. Apply the fork's version, signing, and
+device-build tagging rules. Do not infer delivery, installation, or release
+publication from a build request alone. This gate is for app implementation,
+not docs-only changes or standalone chat mockups.
+
 Flutter **3.44.0** (the version upstream CI pins). Run from the repo root:
 
 ```bash

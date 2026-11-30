@@ -30,6 +30,13 @@ Patterns** sections of `CLAUDE.md`; they apply to every agent. In short:
 Flutter 3.44.0, `flutter pub get && flutter analyze && flutter test`, format
 only the files you touch, and keep colors in `lib/core/theme/`.
 
+An Android implementation is not done at push: once checks pass and the
+verified source commit is pushed to the owner's fork, build an APK from
+that exact commit for the next round of integration testing. Follow the
+**Build & Test** instructions in `CLAUDE.md`. Building is automatic for
+implementation requests; delivery, installation, and publication are
+separate actions.
+
 ## Git authority (owner's standing instruction, 2026-11-28)
 
 This repository opts in to the **Team-maintainer** profile. It overrides the
