@@ -120,6 +120,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final composer = find.byType(EditableText);
+      await tester.enterText(composer, 'Use the selected model');
+      final editor = tester.state<EditableTextState>(composer);
       await tester.tap(find.byKey(ChatComposer.modelPillKey));
       // The picker button intentionally keeps a progress spinner active while
       // its modal is open, so pumpAndSettle cannot become idle here.
@@ -145,13 +148,17 @@ void main() {
         ]),
       );
       expect(requests.any((request) => request.url.port == 9119), isFalse);
-      expect(find.textContaining('new-model'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byKey(ChatComposer.modelPillKey),
+          matching: find.textContaining('new-model'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+      expect(tester.state<EditableTextState>(composer), same(editor));
+      expect(editor.widget.controller.text, 'Use the selected model');
 
-      await tester.enterText(find.byType(TextField), 'Use the selected model');
-      tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-          .removeCurrentSnackBar();
-      await tester.pump();
       await tester.tap(find.byTooltip('Send'));
       await tester.pumpAndSettle();
 
@@ -269,9 +276,7 @@ void main() {
     });
 
     await tester.enterText(find.byType(TextField), 'First turn');
-    tester
-        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-        .removeCurrentSnackBar();
+    expect(find.byType(SnackBar), findsNothing);
     await tester.pump();
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
@@ -288,6 +293,60 @@ void main() {
     expect(chatIndex, greaterThan(createIndex));
     expect(bodies['/v1/chat/completions'], containsPair('model', 'new-model'));
     expect(bodies['/v1/chat/completions'], containsPair('provider', 'nous'));
+  });
+
+  testWidgets('a failed model apply still reports the error', (tester) async {
+    final apiClient = ApiClient(
+      baseUrl: 'http://api.fixture:8642',
+      apiKey: '',
+      httpClient: MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/messages')) {
+          return http.Response('{"data":[]}', 200);
+        }
+        if (path == '/api/sessions/rejected-model') {
+          return http.Response('{"session":{"model":"old-model"}}', 200);
+        }
+        if (path == '/api/model/options') {
+          return http.Response(
+            '{"providers":[{"slug":"nous","models":["old-model","new-model"]}]}',
+            200,
+          );
+        }
+        if (path == '/api/sessions/rejected-model/model') {
+          return http.Response('{"error":"model unavailable"}', 400);
+        }
+        return http.Response('not found', 404);
+      }),
+    );
+    await _pumpApiOnlyChat(
+      tester,
+      apiClient,
+      const Session(
+        id: 'rejected-model',
+        title: 'Model test',
+        model: 'old-model',
+        source: 'api_server',
+        messageCount: 0,
+        isActive: true,
+        preview: '',
+        startedAt: 1,
+      ),
+    );
+    final pill = find.byKey(ChatComposer.modelPillKey);
+    await tester.tap(pill);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('new-model'));
+    await tester.tap(find.text('Apply to this chat'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.descendant(of: pill, matching: find.textContaining('old-model')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('duplicate model ids require an explicit provider choice', (

@@ -9,6 +9,10 @@ Make common actions and the time of a completed assistant reply available next t
 ### Requirement: Subtle actions and timestamp below completed replies
 Completed assistant replies SHALL show accessible Copy, Branch in new chat and Search the web actions beside a localized timestamp below the reply. The timestamp SHALL be time only for the device-local current day and date plus time for earlier days; an absent timestamp SHALL not be fabricated.
 
+#### Scenario: Footer aligns with reply prose
+- **WHEN** a completed assistant reply is shown in comfortable or compact density
+- **THEN** the first visible action icon shares the prose column's left edge and the buttons keep separate 48 dp tap targets
+
 #### Scenario: Recent and older replies
 - **WHEN** the transcript contains a reply from today and one from an earlier local date
 - **THEN** their footers display the appropriate formats and the actions remain reachable with large text or narrow width

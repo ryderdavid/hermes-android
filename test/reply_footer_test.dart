@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/chat_density_preference.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/message_selection_area.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
@@ -162,6 +164,44 @@ void main() {
   });
 
   group('in the chat bubble', () {
+    for (final density in ChatDensity.values) {
+      testWidgets('first action glyph aligns with ${density.name} prose', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _app(
+            MessageBubble(
+              content: 'The build passed.',
+              isUser: false,
+              density: density,
+              showReplyFooter: true,
+              onBranch: () {},
+            ),
+          ),
+        );
+        final text = tester.getRect(find.byType(MessageSelectionArea));
+        final icon = tester.getRect(find.byIcon(Icons.content_copy_rounded));
+        expect(icon.left, closeTo(text.left, 0.01));
+        expect(icon.top, greaterThan(text.bottom));
+        final branch = tester.getRect(find.byIcon(Icons.call_split_rounded));
+        final search = tester.getRect(
+          find.byIcon(Icons.travel_explore_rounded),
+        );
+        expect(branch.left - icon.left, closeTo(45, 0.01));
+        expect(search.left - branch.left, closeTo(45, 0.01));
+        final targets = [
+          ReplyFooter.copyKey,
+          ReplyFooter.branchKey,
+          ReplyFooter.searchKey,
+        ].map((key) => tester.getRect(find.byKey(key))).toList();
+        for (final rect in targets) {
+          expect(rect.size, const Size(48, 48));
+        }
+        expect(targets[0].overlaps(targets[1]), isFalse);
+        expect(targets[1].overlaps(targets[2]), isFalse);
+      });
+    }
+
     Future<void> pump(WidgetTester tester, {required bool footer}) =>
         tester.pumpWidget(
           _app(

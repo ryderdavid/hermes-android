@@ -62,6 +62,7 @@ class ReplyFooter extends StatelessWidget {
     required this.onCopy,
     this.timestamp,
     this.onBranch,
+    this.contentInset = _glyphInset,
     this.now,
     this.openExternal,
     super.key,
@@ -70,6 +71,9 @@ class ReplyFooter extends StatelessWidget {
   /// The reply's time, or null to show none.
   final DateTime? timestamp;
   final VoidCallback onCopy;
+
+  /// Distance from the message row's left edge to its prose column.
+  final double contentInset;
 
   /// Null hides Branch in new chat (no session to branch from).
   final VoidCallback? onBranch;
@@ -82,6 +86,10 @@ class ReplyFooter extends StatelessWidget {
   static const branchKey = Key('reply-footer-branch');
   static const searchKey = Key('reply-footer-search');
   static const timeKey = Key('reply-footer-time');
+  static const _targetSize = 48.0;
+  static const _iconSize = 18.0;
+  static const _glyphInset = (_targetSize - _iconSize) / 2;
+  static const _visualTightening = 3.0;
 
   @override
   Widget build(BuildContext context) {
@@ -89,17 +97,30 @@ class ReplyFooter extends StatelessWidget {
     final tokens = HermesTokens.of(context);
     final time = timestamp;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    Widget action(Key key, IconData icon, String label, VoidCallback onTap) =>
-        IconButton(
-          key: key,
-          tooltip: label,
-          onPressed: onTap,
-          iconSize: 18,
-          color: tokens.muted,
-          icon: Icon(icon),
-        );
+    var actionIndex = 0;
+    Widget action(Key key, IconData icon, String label, VoidCallback onTap) {
+      // Draw the icons a little closer without shrinking or overlapping the
+      // tap targets. The first icon still defines the prose alignment.
+      final alignment = -actionIndex++ * _visualTightening / _glyphInset;
+      return IconButton(
+        key: key,
+        tooltip: label,
+        onPressed: onTap,
+        iconSize: _iconSize,
+        style: IconButton.styleFrom(
+          fixedSize: const Size.square(_targetSize),
+          visualDensity: VisualDensity.standard,
+          padding: EdgeInsets.zero,
+          alignment: Alignment(alignment, 0),
+        ),
+        color: tokens.muted,
+        icon: Icon(icon),
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      // Align the painted icon, not the start of its larger tap target.
+      padding: EdgeInsets.only(left: contentInset - _glyphInset),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [

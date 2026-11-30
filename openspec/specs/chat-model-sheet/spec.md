@@ -62,3 +62,10 @@ The painted sheet and its drag handle SHALL stay at least 16 dp below the live t
 #### Scenario: Searching on a short viewport
 - **WHEN** the keyboard opens and leaves too little space for fixed search controls and results
 - **THEN** the search keeps its focus and query, the controls and results remain scrollable, and Cancel and Apply stay above the keyboard
+
+### Requirement: Non-obstructing feedback after Apply
+Successfully applying a per-chat model setting SHALL update the composer pill without a success toast or snackbar. A failed change SHALL still show an error.
+
+#### Scenario: Apply while a draft exists
+- **WHEN** the user applies a model or thinking-effort change with unsent text in the composer
+- **THEN** a successful change appears in the pill, the draft is preserved, and no success overlay covers the input

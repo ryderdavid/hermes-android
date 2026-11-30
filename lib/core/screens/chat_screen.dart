@@ -143,20 +143,6 @@ const _reasoningEffortOptions = <String>[
   'ultra',
 ];
 
-String _reasoningEffortLabel(BuildContext context, String effort) {
-  return switch (effort) {
-    'none' => context.l10n.off_no_thinking,
-    'minimal' => context.l10n.reasoning_minimal,
-    'low' => context.l10n.reasoning_low,
-    'medium' => context.l10n.reasoning_medium,
-    'high' => context.l10n.reasoning_high,
-    'xhigh' => context.l10n.extra_high,
-    'max' => context.l10n.reasoning_max,
-    'ultra' => context.l10n.reasoning_ultra,
-    _ => effort,
-  };
-}
-
 enum _ResponseTransport { none, rest, desktop }
 
 /// How far the chat's own turn has got on the gateway, read from the order
@@ -3402,16 +3388,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _sessionReasoningEffort = selection.reasoningEffort;
         _sessionModelOverride = true;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.model_scope_applied(
-              _reasoningEffortLabel(context, selection.reasoningEffort),
-              choice.model,
-            ),
-          ),
-        ),
-      );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -6959,6 +6935,8 @@ class MessageBubble extends StatelessWidget {
                 children: [
                   bubble,
                   ReplyFooter(
+                    contentInset:
+                        (density.bubbleMargin + density.bubblePadding).left,
                     timestamp: replyTimestamp,
                     onCopy: () => unawaited(_copyMessage(context)),
                     onBranch: onBranch,
