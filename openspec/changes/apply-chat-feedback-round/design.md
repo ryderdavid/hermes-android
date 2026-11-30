@@ -28,4 +28,4 @@ Perform independent spec and quality reviews for each logical slice and preserve
 
 ## References and rollback
 
-`assets/` holds the five original interactive references. Use per-slice commits and verify both app and gateway version compatibility in isolation before any separate release. Roll back with scoped reverts; an older gateway retains saved titles and safe unavailable behavior for exact branching without creating an incorrect branch.
+`assets/` holds the five original interactive references, plus the approved Midpoint reply-footer spacing reference (`reply-footer-spacing-v2.html`, hmy-kpp). Use per-slice commits and verify both app and gateway version compatibility in isolation before any separate release. Roll back with scoped reverts; an older gateway retains saved titles and safe unavailable behavior for exact branching without creating an incorrect branch.

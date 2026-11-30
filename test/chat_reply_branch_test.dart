@@ -19,6 +19,7 @@ import 'package:hermes_android/core/services/chat_history_window.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/reply_branch.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
+import 'package:hermes_android/core/widgets/message_selection_area.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
@@ -363,6 +364,37 @@ void main() {
       final user = _bubbleOf(16, 'later question');
       await tester.scrollUntilVisible(user, -200, scrollable: _transcript);
       expect(tester.widget<MessageBubble>(user).showReplyFooter, isFalse);
+    });
+
+    testWidgets('a reply footer sits nearer its own reply than the next '
+        'question', (tester) async {
+      await _pumpChat(tester, rows: _midHistory(), request: _Calls().call);
+      final reply = _bubbleOf(17, 'same words');
+      final next = _bubbleOf(18, 'last question');
+      await tester.scrollUntilVisible(reply, -200, scrollable: _transcript);
+      await tester.pumpAndSettle();
+      expect(next, findsOneWidget);
+
+      final prose = tester.getRect(
+        find.descendant(of: reply, matching: find.byType(MessageSelectionArea)),
+      );
+      final copy = tester.getRect(
+        find.descendant(
+          of: reply,
+          matching: find.byIcon(Icons.content_copy_rounded),
+        ),
+      );
+      final target = tester.getRect(
+        find.descendant(of: reply, matching: find.byKey(ReplyFooter.copyKey)),
+      );
+      final nextBubble = tester.getRect(
+        find.descendant(of: next, matching: find.byType(DecoratedBox)).first,
+      );
+      expect(target.top, greaterThanOrEqualTo(prose.bottom - 0.01));
+      final above = copy.top - prose.bottom;
+      final below = nextBubble.top - copy.bottom;
+      expect(above, closeTo(ReplyFooter.glyphTop, 0.01));
+      expect(below, greaterThan(above * 1.5));
     });
 
     testWidgets('a second tap while the request runs makes no second branch', (

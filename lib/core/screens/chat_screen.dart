@@ -6823,6 +6823,10 @@ class MessageBubble extends StatelessWidget {
 
     final body = _renderContent(context, theme, isUser, assistantTextColor);
     final hasProse = body.any((widget) => widget is MessageSelectionArea);
+    // A reply footer starts right under the reply's last line; it owns the
+    // gap from there (see ReplyFooter.glyphTop), so the reply drops its own
+    // trailing space instead of pushing the actions toward the next item.
+    final attachFooter = showReplyFooter && !isUser;
 
     final bubble = GestureDetector(
       key: const Key('message-bubble'),
@@ -6833,7 +6837,9 @@ class MessageBubble extends StatelessWidget {
       onLongPress: hasProse ? null : () => _showActions(context),
       behavior: HitTestBehavior.opaque,
       child: Container(
-        margin: density.bubbleMargin,
+        margin: attachFooter
+            ? density.bubbleMargin.copyWith(bottom: 0)
+            : density.bubbleMargin,
         // Material 3 Expressive chat (design D7): your messages are bubbles
         // with a tighter corner on the sender side; Hermes replies are
         // full-width prose with no bubble, which reads better for long
@@ -6843,7 +6849,9 @@ class MessageBubble extends StatelessWidget {
               ? MediaQuery.of(context).size.width - density.maxWidthInset
               : double.infinity,
         ),
-        padding: density.bubblePadding,
+        padding: attachFooter
+            ? density.bubblePadding.copyWith(bottom: 0)
+            : density.bubblePadding,
         decoration: isUser
             ? BoxDecoration(
                 color: userBubbleColor,
@@ -6915,7 +6923,7 @@ class MessageBubble extends StatelessWidget {
             // parts render as pixels. User prose never parses MEDIA: — quoted
             // tags in a prompt must stay verbatim.
             ...body,
-            SizedBox(height: density.bodyBottomGap),
+            if (!attachFooter) SizedBox(height: density.bodyBottomGap),
           ],
         ),
       ),
@@ -6942,7 +6950,7 @@ class MessageBubble extends StatelessWidget {
             CustomSemanticsAction(label: l10n.regenerate_response): () =>
                 unawaited(onRetry!()),
         },
-        child: showReplyFooter && !isUser
+        child: attachFooter
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
