@@ -253,6 +253,14 @@ class _FakeApplicationSession implements GatewayTurnApplicationSession {
   }) async => false;
 
   @override
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  }) async => null;
+
+  @override
   Future<void> close() async => closeCount++;
 
   @override

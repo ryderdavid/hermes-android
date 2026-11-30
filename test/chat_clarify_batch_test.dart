@@ -156,6 +156,14 @@ class _BatchClarifySession implements GatewayTurnApplicationSession {
   }) async => false;
 
   @override
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  }) async => null;
+
+  @override
   Future<GatewayTurnAttachmentReceipt> stageAttachment({
     required String localSessionId,
     required String clientAttachmentId,

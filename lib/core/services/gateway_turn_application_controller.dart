@@ -71,6 +71,16 @@ abstract interface class GatewayTurnApplicationSession {
     required String value,
   });
 
+  /// Answers a connection operation (`connection.respond`) that arrived on
+  /// this session's sockets. Returns null without sending when it did not;
+  /// otherwise whether the answer settled the operation.
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  });
+
   Future<GatewayTurnAttachmentReceipt> stageAttachment({
     required String localSessionId,
     required String clientAttachmentId,
@@ -425,6 +435,23 @@ class _CoordinatorGatewayTurnApplicationSession
     if (!_client.ownsServerRequest(requestId, 'secret')) return false;
     await _client.respondToSecret(requestId: requestId, value: value);
     return true;
+  }
+
+  @override
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  }) async {
+    _requireOpen();
+    if (!_client.ownsConnectionOperation(opId)) return null;
+    return _client.respondToConnection(
+      sessionId: sessionId,
+      opId: opId,
+      result: result,
+      gatewaySessionId: gatewaySessionId,
+    );
   }
 
   @override
