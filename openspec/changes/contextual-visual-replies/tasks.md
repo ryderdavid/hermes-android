@@ -99,12 +99,12 @@ part is pending stays unchecked, with the split noted in the task log
 
 ## 4. App: artifact reference and revision card
 
-- [ ] 4.1 Parse artifact identity from the `MEDIA:` path (D4) and the
+- [x] 4.1 Parse artifact identity from the `MEDIA:` path (D4) and the
   `hermes-artifact` meta as plain text beside the colour-scheme opt-in.
   Verify with unit tests: path valid, non-matching and traversal
   attempts; meta valid, missing, malformed, oversized, markup-injected
   and disagreeing with the path (→ ordinary card).
-- [ ] 4.2 Show the revision number on the card and "Superseded" for every
+- [x] 4.2 Show the revision number on the card and "Superseded" for every
   revision that is not the head (highest `N`) of the same artifact in the
   chat, derived from paths only. Verify with widget tests in
   `test/media_artifact_card_test.dart`, including an r3 with
@@ -131,7 +131,7 @@ part is pending stays unchecked, with the split noted in the task log
   referent unchanged; native comparison expanded over a briefing →
   referent is the comparison, briefing not attached; draft cleared →
   next draft takes a new snapshot.
-- [ ] 5.2 Attach the labelled `[viewing artifact]` or `[viewing surface]`
+- [x] 5.2 Attach the labelled `[viewing artifact]` or `[viewing surface]`
   context (the snapshot) to the sent message, references only. Verify
   with a test on the submitted payload and that no artifact or surface
   content is included.
@@ -223,3 +223,41 @@ part is pending stays unchecked, with the split noted in the task log
 - Archive `generative-ui-and-interactive-artifacts`,
   `inline-html-artifact-preview` and `fullscreen-artifact-canvas` before
   this change (design.md, Archive order).
+
+## Task log — client apply 2026-11-30 (build 2.1.31-you.41, epic `hmy-c3c`)
+
+Base: `release/2.1.31-you.40` (`0e925a66`, installed on the Fold8,
+code 2203). All app tests use fixture revision files; none exercise Open
+Design, the gateway helper or a live gateway.
+
+- 1.2, 3.1–3.4, 7.1, 7.2: blocked. No Open Design backend on the Mac and
+  no gateway `design_artifact_export` or referent guidance (`hmy-c3c.2`,
+  needs owner approval). The real briefing flow and export cannot run.
+- 1.3: base SHA above; baseline recorded by `you.40` notes (3484 passed).
+- 4.1, 4.2, 5.2: done (`test/design_artifact_test.dart`,
+  `test/design_artifact_card_test.dart`, `test/contextual_visual_chat_test.dart`).
+- 4.3: sheet lists siblings and hands the choice to the chat, which
+  scrolls to a built card or opens the revision in full view; no
+  scroll or golden test yet (`hmy-c3c.3`).
+- 4.4: strings added to `app_en.arb` only (repo convention: other
+  locales fall back); not every arb (`hmy-c3c.3`).
+- 4.5: head card preview inline with no tap is tested; A2UI inline is
+  unchanged behaviour, not newly tested.
+- 5.1: snapshot at first typed character or dictation start; cleared
+  with the draft; unit-tested. Widget tests for scroll and expanded
+  comparison pending (`hmy-c3c.3`).
+- 5.3: built on `SurfaceWorkspaceHost` (R12 apply choice). Chat-level
+  tests: composer in full view, same controls as the chat composer,
+  send keeps it open, nothing above the composer before reply text,
+  full reply text after, thanks leaves the document. Unchecked until the
+  owner accepts it on the Fold8.
+- 5.4: A2UI surfaces now open in the workspace with the composer; canvas
+  unchanged and its tests pass. No new widget test (`hmy-c3c.3`).
+- 5.5: in-place swap unit-tested for every listed case and widget-tested
+  for r1 → r2.
+- 5.6: draft kept across Back (tested); transcript stays mounted under
+  full view so its place is kept; composer focus / accessibility focus
+  restore implemented, not asserted (`hmy-c3c.3`).
+- 6.1–6.3, 7.3 manual parts: owner acceptance on the Fold8 after
+  delivery (`hmy-c3c.1`).
+
