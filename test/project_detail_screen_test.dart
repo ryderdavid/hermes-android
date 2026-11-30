@@ -549,6 +549,60 @@ void main() {
     expect(find.text('Moved to ScriptHive'), findsOneWidget);
   });
 
+  testWidgets('move sheet scrolls to the final destination on a short screen', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.reset);
+    final moves = <String?>[];
+    final session = _session(id: 's-42');
+    await _pump(
+      tester,
+      load: ({required refresh}) async => ProjectSessionsView(
+        projectId: 'p1',
+        tree: _tree(sessions: [session]),
+        sessions: [session],
+        support: ProjectsSupport.native,
+      ),
+      projects: List.generate(
+        12,
+        (i) => HermesProject(
+          id: 'destination-$i',
+          slug: 'destination-$i',
+          name: 'Destination $i',
+        ),
+      ),
+      onMoveSession: (_, projectId) async {
+        moves.add(projectId);
+        return null;
+      },
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('move-session-s-42')));
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+    final last = find.text('Destination 11').hitTestable();
+    expect(last, findsNothing);
+    final first = find.text('Destination 0').hitTestable();
+    expect(first, findsOneWidget);
+    final list = find.descendant(
+      of: find.byKey(const Key('move-conversation-destinations')),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Destination 11'),
+      140,
+      scrollable: list,
+    );
+    expect(last, findsOneWidget);
+    expect(find.text('Move conversation').hitTestable(), findsOneWidget);
+    await tester.tap(last);
+    await settle(tester);
+    expect(moves, ['destination-11']);
+  });
+
   testWidgets('project actions rename and archive through explicit flows', (
     tester,
   ) async {

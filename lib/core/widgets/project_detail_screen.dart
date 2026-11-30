@@ -330,24 +330,40 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               ),
               child: Text(context.l10n.move_conversation),
             ),
-            ListTile(
-              leading: const Icon(Icons.inbox_outlined),
-              title: Text(context.l10n.unassigned),
-              onTap: () => Navigator.pop(
-                context,
-                _MoveTarget(projectId: null, label: context.l10n.unassigned),
+            Flexible(
+              child: ListView(
+                key: const Key('move-conversation-destinations'),
+                shrinkWrap: true,
+                primary: false,
+                padding: EdgeInsets.zero,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.inbox_outlined),
+                    title: Text(context.l10n.unassigned),
+                    onTap: () => Navigator.pop(
+                      context,
+                      _MoveTarget(
+                        projectId: null,
+                        label: context.l10n.unassigned,
+                      ),
+                    ),
+                  ),
+                  for (final project in widget.projects)
+                    if (!project.archived && project.id != widget.projectId)
+                      ListTile(
+                        leading: const Icon(Icons.folder_outlined),
+                        title: Text(project.name),
+                        onTap: () => Navigator.pop(
+                          context,
+                          _MoveTarget(
+                            projectId: project.id,
+                            label: project.name,
+                          ),
+                        ),
+                      ),
+                ],
               ),
             ),
-            for (final project in widget.projects)
-              if (!project.archived && project.id != widget.projectId)
-                ListTile(
-                  leading: const Icon(Icons.folder_outlined),
-                  title: Text(project.name),
-                  onTap: () => Navigator.pop(
-                    context,
-                    _MoveTarget(projectId: project.id, label: project.name),
-                  ),
-                ),
           ],
         ),
       ),
