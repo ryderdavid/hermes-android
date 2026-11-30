@@ -1,7 +1,7 @@
 name: hermes_android
 description: "Hermes Agent — chat with your Hermes Gateway API Server over LAN. SSE streaming, Bearer auth, session management."
 publish_to: 'none'
-version: 2.1.31-you.51+2214
+version: 2.1.31-you.52+2215
 
 environment:
   sdk: ^3.12.0
@@ -90,5 +90,7 @@ flutter:
         - asset: assets/fonts/Cinzel-Variable.ttf
   assets:
     - assets/
+    # Ship the notice for the bundled Lucide artwork with the APK.
+    - NOTICE.md
     # The canvas page, loaded only by TrustedHostView (built in web/canvas).
     - assets/canvas/
