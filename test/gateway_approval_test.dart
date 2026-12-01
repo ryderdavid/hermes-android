@@ -59,6 +59,71 @@ void main() {
     });
   });
 
+  group('GatewayApprovalRequest identity and exact text (hmy-ksqj.1)', () {
+    test('keeps command and description exactly as received', () {
+      const command = '  python3 - <<\'EOF\'\nprint(1)\nEOF\n\n';
+      final request = GatewayApprovalRequest.fromEventData({
+        'command': command,
+        'description': '  Counts files.  ',
+      });
+
+      expect(request.command, command);
+      expect(request.description, '  Counts files.  ');
+    });
+
+    test('carries the request key, gateway id and tool name', () {
+      final request = GatewayApprovalRequest.fromEventData({
+        'server_request_id': ' 1.1:srq-7 ',
+        'request_id': 'f3a9',
+        'tool_name': 'terminal',
+        'command': 'ls',
+      });
+
+      expect(request.serverRequestId, '1.1:srq-7');
+      expect(request.gatewayRequestId, 'f3a9');
+      expect(request.toolName, 'terminal');
+    });
+
+    test('the legacy path has no identity', () {
+      final request = GatewayApprovalRequest.fromEventData({
+        'server_request_id': '  ',
+        'command': 'ls',
+      });
+
+      expect(request.serverRequestId, isNull);
+      expect(request.gatewayRequestId, isNull);
+      expect(request.toolName, isNull);
+    });
+
+    test('names the thread that asked', () {
+      final request = GatewayApprovalRequest.fromEventData({
+        'command': 'gh run rerun 1',
+        'subagent_id': 'sa-0',
+        'goal': 'Check CI matrix',
+      });
+
+      expect(request.thread?.subagentId, 'sa-0');
+      expect(request.thread?.goal, 'Check CI matrix');
+    });
+
+    test('smart-denied and non-permanent choice sets stay filtered', () {
+      final smart = GatewayApprovalRequest.fromEventData({
+        'smart_denied': true,
+        'choices': ['session', 'always'],
+      });
+      final scoped = GatewayApprovalRequest.fromEventData({
+        'allow_permanent': false,
+        'choices': ['always', 'once'],
+      });
+
+      expect(smart.choices, [GatewayApprovalChoice.deny]);
+      expect(scoped.choices, [
+        GatewayApprovalChoice.once,
+        GatewayApprovalChoice.deny,
+      ]);
+    });
+  });
+
   group('GatewayApprovalDialog', () {
     testWidgets('sends allow once and closes only after success', (
       tester,

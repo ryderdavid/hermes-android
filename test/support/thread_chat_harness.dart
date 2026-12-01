@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/chat_connection_status.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/gateway_turn_application_controller.dart';
 import 'package:hermes_android/core/services/reply_branch.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
@@ -148,6 +149,7 @@ Future<ThreadChat> pumpThreadChat(
   ReplyBranchRequest? replyBranchRequest,
   void Function(BuildContext context, ReplyBranchResult branch)?
   openBranchedChat,
+  GatewayTurnApplicationSession? turnApplicationSession,
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -184,6 +186,7 @@ Future<ThreadChat> pumpThreadChat(
         ),
         testRemotePromptSubmit: remote.submit,
         testDesktopAsyncEventHook: events,
+        testTurnApplicationSession: turnApplicationSession,
         testThreadsGateway: threadsGateway,
         testTurnNotifications: notifications,
         testChatConnectionStatus: connectionStatus,

@@ -221,6 +221,33 @@ class ChatConnectionAnchor {
   final DateTime? createdAt;
 }
 
+/// An inline approval card in its place in the transcript (hmy-ksqj.1):
+/// after the newest stored message present when the request arrived, and
+/// still there when the turn folds or the chat is reopened.
+class ChatApprovalCardItem {
+  const ChatApprovalCardItem({required this.requestKey});
+
+  final String requestKey;
+
+  String get id => 'approval:$requestKey';
+}
+
+/// Where an approval card goes. The gateway sends no tool-call id with an
+/// approval, so the card is never matched to a tool row by its text: it
+/// follows the stored message that was newest when it arrived, else its
+/// arrival time, else it trails the chat.
+class ChatApprovalAnchor {
+  const ChatApprovalAnchor({
+    required this.requestKey,
+    this.anchorMessageId,
+    this.createdAt,
+  });
+
+  final String requestKey;
+  final String? anchorMessageId;
+  final DateTime? createdAt;
+}
+
 /// The thread card a stored user row stands for, or `null` for a message a
 /// person wrote.
 ///
@@ -563,6 +590,7 @@ List<dynamic> buildChatDisplayItems({
   List<ChatLiveSurface> liveSurfaces = const [],
   Map<String, String> surfaceToolCalls = const {},
   List<ChatConnectionAnchor> connectionCards = const [],
+  List<ChatApprovalAnchor> approvalCards = const [],
   bool turnActive = false,
   bool olderHistoryPending = false,
   bool? Function(String turnId)? foldChoice,
@@ -738,13 +766,14 @@ List<dynamic> buildChatDisplayItems({
     for (final activity in toolActivities)
       if (activity.toolId case final String id when id.isNotEmpty) id,
   };
-  final pendingConnections = <(int?, String)>[];
+  // Approval cards use the same arrival-anchored placement; they share the
+  // pending list, keyed by their item, so one stored row places both kinds
+  // in arrival order.
+  final pendingConnections = <(int?, String, Object)>[];
   final deferredConnections = <String>{};
-  for (final card in connectionCards) {
-    final call = card.toolCallId;
-    if (call != null && knownCalls.contains(call)) continue;
+  final placedApprovals = <String>{};
+  int? anchorIndexFor(String? anchorId, DateTime? at, String key) {
     int? index;
-    final anchorId = card.anchorMessageId;
     if (anchorId != null) {
       for (final (i, msg) in messages.indexed) {
         if (_rowId(msg) == anchorId) {
@@ -753,27 +782,69 @@ List<dynamic> buildChatDisplayItems({
         }
       }
     }
-    final at = card.createdAt;
     if (index == null && at != null) {
       index = indexAtTime(at);
       if (index == -2) {
         // Older than what is loaded: it belongs to history still to read.
         if (olderHistoryPending) {
-          deferredConnections.add(card.opId);
-          continue;
+          deferredConnections.add(key);
+          return null;
         }
         index = -1;
       }
     }
-    pendingConnections.add((index, card.opId));
+    return index;
   }
+
+  for (final card in connectionCards) {
+    final call = card.toolCallId;
+    if (call != null && knownCalls.contains(call)) continue;
+    final index = anchorIndexFor(
+      card.anchorMessageId,
+      card.createdAt,
+      card.opId,
+    );
+    if (deferredConnections.contains(card.opId)) continue;
+    pendingConnections.add((
+      index,
+      card.opId,
+      ChatConnectionCardItem(opId: card.opId),
+    ));
+  }
+  for (final card in approvalCards) {
+    final item = ChatApprovalCardItem(requestKey: card.requestKey);
+    final index = anchorIndexFor(card.anchorMessageId, card.createdAt, item.id);
+    if (deferredConnections.contains(item.id)) continue;
+    pendingConnections.add((index, item.id, item));
+  }
+  // Two cards anchored to the same row keep their arrival order.
+  final arrival = {
+    for (final card in connectionCards) card.opId: card.createdAt,
+    for (final card in approvalCards)
+      'approval:${card.requestKey}': card.createdAt,
+  };
+  final pendingOrder = {
+    for (final (i, pending) in pendingConnections.indexed) pending.$2: i,
+  };
+  pendingConnections.sort((a, b) {
+    final at = arrival[a.$2];
+    final bt = arrival[b.$2];
+    if (at != null && bt != null && at != bt) return at.compareTo(bt);
+    return pendingOrder[a.$2]!.compareTo(pendingOrder[b.$2]!);
+  });
+  bool place(String key, Object item) {
+    final placed = item is ChatApprovalCardItem
+        ? placedApprovals.add(key)
+        : placedConnections.add(key);
+    if (placed) current.entries.add(item);
+    return placed;
+  }
+
   void placeConnectionsUpTo(int index) {
     pendingConnections.removeWhere((pending) {
-      final (anchor, opId) = pending;
+      final (anchor, key, item) = pending;
       if (anchor == null || anchor > index) return false;
-      if (placedConnections.add(opId)) {
-        current.entries.add(ChatConnectionCardItem(opId: opId));
-      }
+      place(key, item);
       return true;
     });
   }
@@ -898,13 +969,21 @@ List<dynamic> buildChatDisplayItems({
       current.entries.add(ChatSurfaceItem(surfaceId: surface.surfaceId));
     }
   }
-  // Cards whose call never appeared, and unanchored ones, trail the chat.
+  // Cards whose call never appeared, and unanchored ones, trail the chat in
+  // arrival order.
   for (final card in connectionCards) {
     if (deferredConnections.contains(card.opId)) continue;
+    if (pendingConnections.any((pending) => pending.$2 == card.opId)) {
+      continue;
+    }
     if (placedConnections.add(card.opId)) {
       current.entries.add(ChatConnectionCardItem(opId: card.opId));
     }
   }
+  for (final (_, key, item) in pendingConnections) {
+    place(key, item);
+  }
+  pendingConnections.clear();
   if (!current.isEmpty) turns.add(current);
 
   // Each thread belongs to the turn that was running when it started: the
@@ -1072,9 +1151,12 @@ List<dynamic> buildChatDisplayItems({
   return displayItems;
 }
 
-/// Items a folded turn still shows: surfaces and connection cards.
+/// Items a folded turn still shows: surfaces, connection cards and approval
+/// cards (a request waiting for the user must never hide inside a fold).
 bool _staysUnfolded(Object? entry) =>
-    entry is ChatSurfaceItem || entry is ChatConnectionCardItem;
+    entry is ChatSurfaceItem ||
+    entry is ChatConnectionCardItem ||
+    entry is ChatApprovalCardItem;
 
 /// The message a chat list item draws as a bubble, or `null` when the item is
 /// not a message. The list builder draws nothing for `null`, so an item kind

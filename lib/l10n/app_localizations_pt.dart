@@ -4107,6 +4107,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => 'Terminal';
+
+  @override
+  String get approval_card_title => 'Permitir este comando?';
+
+  @override
+  String get approval_card_title_action => 'Permitir esta ação?';
+
+  @override
+  String get approval_outcome_once => 'Permitido uma vez';
+
+  @override
+  String get approval_outcome_session => 'Permitido nesta sessão';
+
+  @override
+  String get approval_outcome_always => 'Sempre permitido';
+
+  @override
+  String get approval_outcome_deny => 'Negado';
+
+  @override
+  String get approval_outcome_expired => 'Expirado — não permitido';
+
+  @override
+  String get approval_outcome_withdrawn => 'Retirado — não permitido';
+
+  @override
+  String get approval_card_inactive =>
+      'Não está ativo aqui — nenhuma resposta enviada';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept =>
+      'O código não é guardado neste dispositivo';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7844,4 +7890,50 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get reply_quote_remove => 'Remover citação';
+
+  @override
+  String get approval_card_tool_terminal => 'Terminal';
+
+  @override
+  String get approval_card_title => 'Permitir este comando?';
+
+  @override
+  String get approval_card_title_action => 'Permitir esta ação?';
+
+  @override
+  String get approval_outcome_once => 'Permitido uma vez';
+
+  @override
+  String get approval_outcome_session => 'Permitido nesta sessão';
+
+  @override
+  String get approval_outcome_always => 'Sempre permitido';
+
+  @override
+  String get approval_outcome_deny => 'Negado';
+
+  @override
+  String get approval_outcome_expired => 'Expirado — não permitido';
+
+  @override
+  String get approval_outcome_withdrawn => 'Retirado — não permitido';
+
+  @override
+  String get approval_card_inactive =>
+      'Não está ativo aqui — nenhuma resposta enviada';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept =>
+      'O código não é salvo neste dispositivo';
 }

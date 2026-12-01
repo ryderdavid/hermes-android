@@ -364,52 +364,56 @@ void main() {
     expect(find.byType(ChatScreen), findsOneWidget);
   });
 
-  testWidgets('clarify answer closes its own route below a newer approval', (
-    tester,
-  ) async {
-    final (session, hook) = await _pumpChat(tester);
-    session.openBatch('r1', ['q1', 'q2']);
-    _deliverBatchQuestion(hook);
-    await _pumpFrames(tester, const Duration(milliseconds: 200));
-    expect(find.text('First question?'), findsOneWidget);
+  testWidgets(
+    'clarify answer closes its own route beside a waiting approval card',
+    (tester) async {
+      final (session, hook) = await _pumpChat(tester);
+      session.openBatch('r1', ['q1', 'q2']);
+      _deliverBatchQuestion(hook);
+      await _pumpFrames(tester, const Duration(milliseconds: 200));
+      expect(find.text('First question?'), findsOneWidget);
 
-    session.holdNextLock();
-    await tester.tap(find.byKey(const Key('clarify-choice-1')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('clarify-continue')));
-    await _pumpFrames(tester);
-    expect(session.answers.single.questionId, 'q1');
+      session.holdNextLock();
+      await tester.tap(find.byKey(const Key('clarify-choice-1')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('clarify-continue')));
+      await _pumpFrames(tester);
+      expect(session.answers.single.questionId, 'q1');
 
-    // The gateway can ask for an approval while clarify.lock is outstanding.
-    _deliverApproval(hook);
-    await _pumpFrames(tester, const Duration(milliseconds: 200));
-    expect(find.text('Approve command?'), findsOneWidget);
-    expect(find.text('First question?'), findsOneWidget);
+      // The gateway can ask for an approval while clarify.lock is outstanding.
+      _deliverApproval(hook);
+      await _pumpFrames(tester, const Duration(milliseconds: 200));
+      expect(find.text('Approve command?'), findsOneWidget);
+      expect(find.text('First question?'), findsOneWidget);
 
-    // The lock emits clarify.remaining before its response future returns.
-    // Only the older clarify route may close, not approval.
-    session.releaseHeldLock();
-    await _pumpFrames(tester, const Duration(milliseconds: 300));
-    expect(find.text('Approve command?'), findsOneWidget);
-    expect(find.text('First question?'), findsNothing);
-    expect(find.byType(ChatScreen), findsOneWidget);
-    expect(session.approvalAnswers, isEmpty);
+      // The lock emits clarify.remaining before its response future returns.
+      // Only the older clarify route may close; the approval card stays.
+      session.releaseHeldLock();
+      await _pumpFrames(tester, const Duration(milliseconds: 300));
+      expect(find.text('Approve command?'), findsOneWidget);
+      expect(find.text('First question?'), findsNothing);
+      expect(find.byType(ChatScreen), findsOneWidget);
+      expect(session.approvalAnswers, isEmpty);
 
-    await tester.tap(find.byKey(const Key('approval-once')));
-    await _pumpFrames(tester, const Duration(milliseconds: 300));
-    expect(session.approvalAnswers, ['once']);
-    expect(find.text('Approve command?'), findsNothing);
-    expect(find.byType(ChatScreen), findsOneWidget);
+      // A waiting approval card no longer holds the clarify queue: the
+      // outstanding second question is presented right away.
+      expect(find.text('Second question?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('clarify-choice-0')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('clarify-continue')));
+      await _pumpFrames(tester, const Duration(milliseconds: 200));
+      expect(session.answers.last.questionId, 'q2');
+      expect(find.byType(ChatScreen), findsOneWidget);
+      expect(session.approvalAnswers, isEmpty);
 
-    // The outstanding second batch question can still be answered.
-    expect(find.text('Second question?'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('clarify-choice-0')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('clarify-continue')));
-    await _pumpFrames(tester, const Duration(milliseconds: 200));
-    expect(session.answers.last.questionId, 'q2');
-    expect(find.byType(ChatScreen), findsOneWidget);
-  });
+      // The card is still waiting and answers only on an explicit tap.
+      await tester.tap(find.byKey(const Key('approval-once')));
+      await _pumpFrames(tester, const Duration(milliseconds: 300));
+      expect(session.approvalAnswers, ['once']);
+      expect(find.text('Approved once'), findsOneWidget);
+      expect(find.byType(ChatScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('answers every question of a batch clarify request', (
     tester,

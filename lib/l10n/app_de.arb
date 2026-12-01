@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "Die Abzweigung konnte nicht bestätigt werden. Tippe erneut auf „In neuem Chat abzweigen“, um sie zu öffnen.",
   "reply_to_message": "Antworten",
   "reply_quote_label": "Antwort an Hermes",
-  "reply_quote_remove": "Zitat entfernen"
+  "reply_quote_remove": "Zitat entfernen",
+  "approval_card_tool_terminal": "Terminal",
+  "approval_card_title": "Diesen Befehl erlauben?",
+  "approval_card_title_action": "Diese Aktion erlauben?",
+  "approval_outcome_once": "Einmal erlaubt",
+  "approval_outcome_session": "Für diese Sitzung erlaubt",
+  "approval_outcome_always": "Immer erlaubt",
+  "approval_outcome_deny": "Abgelehnt",
+  "approval_outcome_expired": "Abgelaufen – nicht erlaubt",
+  "approval_outcome_withdrawn": "Zurückgezogen – nicht erlaubt",
+  "approval_card_inactive": "Hier nicht aktiv – keine Antwort gesendet",
+  "approval_card_lines": "{count, plural, =1{1 Zeile} other{{count} Zeilen}}",
+  "approval_card_code_not_kept": "Der Code wird auf diesem Gerät nicht gespeichert"
 }

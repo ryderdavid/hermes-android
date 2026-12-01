@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
 import 'package:hermes_android/core/expressive/shapes.dart';
+import 'package:hermes_android/core/models/approval_card_record.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
+import 'package:hermes_android/core/services/approval_card_controller.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/thread_screen.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
@@ -10,7 +12,7 @@ import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
-import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
+import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_picker.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
@@ -478,41 +480,45 @@ void main() {
       );
     });
 
-    testWidgets('approval sheet raised by a thread ${variant.name}', (
+    testWidgets('approval card raised by a thread ${variant.name}', (
       tester,
     ) async {
       final controller = await _seeded();
+      final request = GatewayApprovalRequest.fromEventData({
+        'server_request_id': '1.1:srq-ci',
+        'description': 'Re-run the failing Android jobs.',
+        'command': 'gh run rerun 18734 --failed',
+        'choices': ['once', 'session', 'always', 'deny'],
+        'subagent_id': 'ci',
+        'goal': _ci,
+      });
       await pumpGolden(
         tester,
         _Chat(
           controller: controller,
           body: (context) => [
             ..._coordinatorTurn(controller),
-            Center(
-              child: TextButton(
-                onPressed: () => GatewayApprovalDialog.show(
-                  context,
-                  request: GatewayApprovalRequest.fromEventData({
-                    'description': 'Re-run the failing Android jobs.',
-                    'command': 'gh run rerun 18734 --failed',
-                    'choices': ['once', 'session', 'always', 'deny'],
-                    'subagent_id': 'ci',
-                    'goal': _ci,
-                  }),
-                  onRespond: (_) async {},
-                ),
-                child: const SizedBox(key: Key('open'), width: 8, height: 8),
+            // Inline in the parent chat's transcript, naming the thread.
+            TerminalApprovalCard(
+              key: const Key('thread-approval-card'),
+              record: ApprovalCardRecord.open(
+                request,
+                requestKey: '1.1:srq-ci',
+                createdAt: DateTime.utc(2026, 11, 30, 12),
               ),
+              command: request.command,
+              phase: ApprovalCardPhase.live,
+              onChoose: (_) {},
             ),
           ],
         ),
         variant: variant,
         settle: false,
       );
-      // The taller floating composer leaves less list: bring the trigger at
-      // the end of the turn into the built range first.
+      // The taller floating composer leaves less list: bring the card at the
+      // end of the turn into view first.
       await tester.scrollUntilVisible(
-        find.byKey(const Key('open')),
+        find.byKey(const Key('thread-approval-card')),
         200,
         scrollable: find
             .ancestor(
@@ -521,12 +527,10 @@ void main() {
             )
             .first,
       );
-      await tester.tap(find.byKey(const Key('open')), warnIfMissed: false);
-      await _frames(tester);
       await _frames(tester);
       await matchGolden(
         tester,
-        'screens/approval_sheet_thread_${variant.name}.png',
+        'threads/approval_card_thread_${variant.name}.png',
       );
     });
   }

@@ -4129,4 +4129,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => 'Терминал';
+
+  @override
+  String get approval_card_title => 'Разрешить эту команду?';
+
+  @override
+  String get approval_card_title_action => 'Разрешить это действие?';
+
+  @override
+  String get approval_outcome_once => 'Разрешено один раз';
+
+  @override
+  String get approval_outcome_session => 'Разрешено на этот сеанс';
+
+  @override
+  String get approval_outcome_always => 'Разрешено всегда';
+
+  @override
+  String get approval_outcome_deny => 'Отклонено';
+
+  @override
+  String get approval_outcome_expired => 'Истекло — не разрешено';
+
+  @override
+  String get approval_outcome_withdrawn => 'Отозвано — не разрешено';
+
+  @override
+  String get approval_card_inactive => 'Здесь неактивно — ответ не отправлен';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count строки',
+      many: '$count строк',
+      few: '$count строки',
+      one: '$count строка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept =>
+      'Код не хранится на этом устройстве';
 }

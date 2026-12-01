@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "无法确认分支。再次点按“在新聊天中分支”即可打开。",
   "reply_to_message": "回复",
   "reply_quote_label": "回复 Hermes",
-  "reply_quote_remove": "移除引用"
+  "reply_quote_remove": "移除引用",
+  "approval_card_tool_terminal": "终端",
+  "approval_card_title": "允许此命令？",
+  "approval_card_title_action": "允许此操作？",
+  "approval_outcome_once": "已允许一次",
+  "approval_outcome_session": "已在本次会话中允许",
+  "approval_outcome_always": "已始终允许",
+  "approval_outcome_deny": "已拒绝",
+  "approval_outcome_expired": "已过期 — 未允许",
+  "approval_outcome_withdrawn": "已撤回 — 未允许",
+  "approval_card_inactive": "此处未激活 — 未发送任何答复",
+  "approval_card_lines": "{count, plural, other{{count} 行}}",
+  "approval_card_code_not_kept": "代码不会保存在此设备上"
 }

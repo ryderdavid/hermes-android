@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "Impossible de confirmer la dérivation. Touchez à nouveau « Dériver dans un nouveau chat » pour l'ouvrir.",
   "reply_to_message": "Répondre",
   "reply_quote_label": "Réponse à Hermes",
-  "reply_quote_remove": "Retirer la citation"
+  "reply_quote_remove": "Retirer la citation",
+  "approval_card_tool_terminal": "Terminal",
+  "approval_card_title": "Autoriser cette commande ?",
+  "approval_card_title_action": "Autoriser cette action ?",
+  "approval_outcome_once": "Autorisé une fois",
+  "approval_outcome_session": "Autorisé pour cette session",
+  "approval_outcome_always": "Toujours autorisé",
+  "approval_outcome_deny": "Refusé",
+  "approval_outcome_expired": "Expiré — non autorisé",
+  "approval_outcome_withdrawn": "Retiré — non autorisé",
+  "approval_card_inactive": "Inactif ici — aucune réponse envoyée",
+  "approval_card_lines": "{count, plural, =1{1 ligne} other{{count} lignes}}",
+  "approval_card_code_not_kept": "Le code n'est pas conservé sur cet appareil"
 }

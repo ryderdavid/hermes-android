@@ -3954,6 +3954,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => '终端';
+
+  @override
+  String get approval_card_title => '允许此命令？';
+
+  @override
+  String get approval_card_title_action => '允许此操作？';
+
+  @override
+  String get approval_outcome_once => '已允许一次';
+
+  @override
+  String get approval_outcome_session => '已在本次会话中允许';
+
+  @override
+  String get approval_outcome_always => '已始终允许';
+
+  @override
+  String get approval_outcome_deny => '已拒绝';
+
+  @override
+  String get approval_outcome_expired => '已过期 — 未允许';
+
+  @override
+  String get approval_outcome_withdrawn => '已撤回 — 未允许';
+
+  @override
+  String get approval_card_inactive => '此处未激活 — 未发送任何答复';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => '代码不会保存在此设备上';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7536,4 +7579,47 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get reply_quote_remove => '移除引用';
+
+  @override
+  String get approval_card_tool_terminal => '终端';
+
+  @override
+  String get approval_card_title => '允许此命令？';
+
+  @override
+  String get approval_card_title_action => '允许此操作？';
+
+  @override
+  String get approval_outcome_once => '已允许一次';
+
+  @override
+  String get approval_outcome_session => '已在本次会话中允许';
+
+  @override
+  String get approval_outcome_always => '已始终允许';
+
+  @override
+  String get approval_outcome_deny => '已拒绝';
+
+  @override
+  String get approval_outcome_expired => '已过期 — 未允许';
+
+  @override
+  String get approval_outcome_withdrawn => '已撤回 — 未允许';
+
+  @override
+  String get approval_card_inactive => '此处未激活 — 未发送任何答复';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => '代码不会保存在此设备上';
 }

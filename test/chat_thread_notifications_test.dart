@@ -8,6 +8,7 @@ import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/approval_turn_session.dart';
 import 'support/fake_threads_gateway.dart';
 import 'support/recording_turn_notification_sink.dart';
 import 'support/thread_chat_harness.dart';
@@ -47,11 +48,15 @@ void main() {
     }
   }
 
-  Future<ThreadChat> chatWithThread(WidgetTester tester) async {
+  Future<ThreadChat> chatWithThread(
+    WidgetTester tester, {
+    ApprovalTurnSession? turnSession,
+  }) async {
     final chat = await pumpThreadChat(
       tester,
       gateway: FakeThreadsGateway(support: ThreadSupport.full),
       notifications: notifications,
+      turnApplicationSession: turnSession,
     );
     chat.emit(ThreadEventType.start, {
       'subagent_id': 'notes',
@@ -201,7 +206,9 @@ void main() {
   testWidgets('an approval raised by a thread names the chat and the thread', (
     tester,
   ) async {
-    final chat = await chatWithThread(tester);
+    // The route-local gateway owns the request it delivered.
+    final turnSession = ApprovalTurnSession()..own('chat-1', '1.1:srq-thread');
+    final chat = await chatWithThread(tester, turnSession: turnSession);
     background(tester);
     await tester.pump();
 
@@ -226,7 +233,11 @@ void main() {
       'connectionId': 'conn-1',
       'requestId': '1.1:srq-thread',
     });
+    // Opening the chat shows the inline card in the parent transcript,
+    // naming the thread; nothing was answered.
     foreground(tester);
     await tester.pump();
+    expect(find.text('From thread: Check CI matrix'), findsOneWidget);
+    expect(turnSession.answers, isEmpty);
   });
 }

@@ -59,6 +59,9 @@ import '../models/chat_connection_status.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
 import '../models/connection_card_record.dart';
+import '../services/approval_card_controller.dart';
+import '../services/approval_card_store.dart';
+import '../widgets/terminal_approval_card.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
 import '../widgets/gateway_connection_card.dart';
@@ -94,7 +97,6 @@ import '../surfaces/surface_wire.dart'
     show SurfaceCloseReason, SurfaceEvent, SurfaceStatus, SurfaceStatusEvent;
 import '../surfaces/workspace/surface_workspace.dart';
 import '../widgets/chat_threads_binding.dart';
-import '../widgets/gateway_approval_dialog.dart';
 import '../widgets/gateway_clarify_dialog.dart';
 import '../widgets/gateway_insight_card.dart';
 import '../widgets/gateway_sensitive_prompt_dialog.dart';
@@ -574,9 +576,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _deferredHistoryRefreshPending = false;
   bool _deferredHistoryRefreshing = false;
   bool _stopResponseInFlight = false;
-  bool _approvalDialogOpen = false;
-  bool _approvalRouteOpen = false;
-  String? _activeApprovalServerRequestId;
   final Set<String> _cancelledInteractiveRequestIds = {};
   final List<_PendingSensitivePrompt> _sensitivePromptQueue = [];
   final Set<String> _expiredSensitivePromptIds = {};
@@ -855,6 +854,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _loadVerboseMode();
     _loadChatDensity();
     unawaited(_loadConnectionCards());
+    unawaited(_loadApprovalCards());
+    answeredNotificationApprovals.addListener(_applyAnsweredNotifications);
     chatDensitySelection.addListener(_onChatDensityChanged);
     _initVoice();
     _recoverLostImage();
@@ -1514,6 +1515,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     pendingNotificationApprovals.removeListener(
       _consumePendingNotificationApproval,
     );
+    answeredNotificationApprovals.removeListener(_applyAnsweredNotifications);
     _clearPendingReattachResync();
     widget.testDesktopConnectionHook?.handler = null;
     widget.testDesktopAsyncEventHook?.handler = null;
@@ -2224,6 +2226,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (item is GatewayNotice) return 'notice:${item.identity}';
     if (item is ChatProcessCompleteItem) return item.id;
     if (item is ChatConnectionCardItem) return item.id;
+    if (item is ChatApprovalCardItem) return item.id;
     final id = chatBubbleMessage(item)?['id'];
     return id == null ? null : 'message:$id';
   }
@@ -5138,18 +5141,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final key =
         '${approval.connectionId}|${approval.sessionId}|${approval.requestId}';
     if (_answeringPendingApprovals.contains(key)) return;
+    final choice = GatewayApprovalChoice.fromWireValue(approval.choice);
+    final card = _approvalCards[approval.requestId];
+    if (choice == null || (card != null && card.record.settled)) {
+      // Answered already (in the app, or the gateway ended it): a stale tap
+      // sends nothing and is dropped.
+      removePendingNotificationApproval(approval);
+      return;
+    }
+    // The same guard as a tap on the card: only a live card answers. Until
+    // its request reaches this chat (cold start, reconnect) the tap waits.
+    if (!_approvalCards.isLive(approval.requestId)) return;
     _answeringPendingApprovals.add(key);
     try {
-      // The normal approval path: route-local turn session first, then the
-      // desktop gateway. A throw means the route-local gateway is not up
-      // yet (cold start/reconnect) — keep the entry and retry later.
-      await _respondToGatewayApproval(
-        approval.choice,
-        requestId: approval.requestId,
-      );
-      removePendingNotificationApproval(approval);
-    } catch (_) {
-      // Unresolved, not answered: keep the entry for a later retry.
+      // A failed send keeps the entry for a later retry; the card shows the
+      // error and offers its choices again meanwhile.
+      if (await _chooseApproval(approval.requestId, choice)) {
+        removePendingNotificationApproval(approval);
+      }
     } finally {
       _answeringPendingApprovals.remove(key);
     }
@@ -5609,84 +5618,211 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  // ── Inline approval cards (hmy-ksqj.1) ──────────────────────────────────
+  //
+  // Each live approval.request is one card in the transcript, placed after
+  // the newest stored message present when it arrived. The card answers only
+  // from an explicit tap while it is live (see ApprovalCardController); Back,
+  // leaving the chat, reconnect, replay, request.cancel and restoring a card
+  // send nothing. The gateway owns the timeout, so a request stays pending
+  // until the user answers it or the gateway withdraws it. Outcomes are kept
+  // on this device without the command text, so a reopened chat redraws the
+  // card read-only.
+
+  late final ApprovalCardController _approvalCards = ApprovalCardController(
+    ownsServerRequest: _ownsGatewayApproval,
+    hasActiveServerApproval: _hasActiveServerApproval,
+    currentGeneration: () => _responseGeneration,
+  );
+  ApprovalCardStore? _approvalCardStore;
+
+  /// Whether a peer-to-peer approval is active for this chat: on the legacy
+  /// path the session-keyed fallback would answer it instead, so a legacy
+  /// card must not send while one is.
+  bool _hasActiveServerApproval() {
+    if (_desktopGateway?.ownsApprovalRequest(widget.session.id) ?? false) {
+      return true;
+    }
+    for (final entry in _approvalCards.entries) {
+      if (!entry.legacy &&
+          entry.hasLiveFrame &&
+          !entry.record.settled &&
+          _ownsGatewayApproval(entry.key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<void> _loadApprovalCards() async {
+    final store = await ApprovalCardStore.open();
+    _approvalCardStore = store;
+    final stored = store.read(
+      connectionIdentity: _connectionIdentity,
+      sessionId: widget.session.id,
+    );
+    if (!mounted) return;
+    if (stored.isNotEmpty) {
+      final atEnd = _stickToEnd;
+      setState(() => _approvalCards.restore(stored));
+      // A reader at the end stays there when restored cards join the list.
+      _keepEndAfterApprovalCardChange(atEnd);
+    }
+    _applyAnsweredNotifications();
+  }
+
+  void _persistApprovalCards() {
+    final store = _approvalCardStore;
+    if (store == null) {
+      unawaited(
+        ApprovalCardStore.open().then((opened) {
+          _approvalCardStore = opened;
+          _persistApprovalCards();
+        }),
+      );
+      return;
+    }
+    final records = _approvalCards.records;
+    for (final sessionId in {widget.session.id, ?_storedSessionId}) {
+      unawaited(
+        store.save(
+          connectionIdentity: _connectionIdentity,
+          sessionId: sessionId,
+          records: records,
+        ),
+      );
+    }
+  }
+
+  /// A card joining or growing in the list keeps a reader who was at the end
+  /// at the end, through late layout, as the composer does.
+  void _keepEndAfterApprovalCardChange(bool wasAtEnd) {
+    if (!wasAtEnd) {
+      _scheduleStreamingFollow();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scrollController.hasClients) _startEndAlignment();
+    });
+  }
+
+  List<ChatApprovalAnchor> get _approvalAnchors => [
+    for (final entry in _approvalCards.entries)
+      ChatApprovalAnchor(
+        requestKey: entry.key,
+        anchorMessageId: entry.record.anchorMessageId,
+        createdAt: entry.record.createdAt,
+      ),
+  ];
+
+  /// Takes a live or replayed `approval.request` into its inline card.
   void _showGatewayApproval(
     Map<String, dynamic> eventData,
     int responseGeneration,
   ) {
-    if (_approvalDialogOpen) return;
+    if (!mounted || responseGeneration != _responseGeneration) return;
     final request = GatewayApprovalRequest.fromEventData(eventData);
-    final rawServerRequestId = eventData['server_request_id']
-        ?.toString()
-        .trim();
-    final serverRequestId = rawServerRequestId?.isEmpty == true
-        ? null
-        : rawServerRequestId;
-    _approvalDialogOpen = true;
-    _activeApprovalServerRequestId = serverRequestId;
-    _notifyApprovalRequest(request, serverRequestId);
+    final serverRequestId = request.serverRequestId;
+    // A request cancelled before it reached this chat is no longer owned by
+    // the transport, so the intake opens nothing for it.
+    final intake = _approvalCards.intake(
+      request,
+      responseGeneration: responseGeneration,
+      now: _connectionClock(),
+      anchorMessageId: _lastAnchoredRowId(),
+    );
+    if (intake == null) return;
+    final atEnd = _stickToEnd;
+    setState(() {});
+    if (intake.opened) _notifyApprovalRequest(request, serverRequestId);
+    _persistApprovalCards();
+    // Keep the newest card in view when the reader was at the end (a
+    // notification body tap opens the chat at its end, where the card is).
+    _keepEndAfterApprovalCardChange(atEnd);
+    // A notification tap may have been waiting for this card to go live.
+    _consumePendingNotificationApproval();
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final wasCancelledBeforeOpen =
-          serverRequestId != null &&
-          _cancelledInteractiveRequestIds.remove(serverRequestId);
-      if (!mounted ||
-          responseGeneration != _responseGeneration ||
-          wasCancelledBeforeOpen) {
-        _approvalDialogOpen = false;
-        _activeApprovalServerRequestId = null;
-        return;
-      }
-      if (serverRequestId != null && !_ownsGatewayApproval(serverRequestId)) {
-        _approvalDialogOpen = false;
-        _activeApprovalServerRequestId = null;
-        return;
-      }
-      if (_desktopGateway == null && _turnApplicationSession == null) {
-        _approvalDialogOpen = false;
-        _activeApprovalServerRequestId = null;
-        return;
-      }
-
-      _approvalRouteOpen = true;
-      final responded = await GatewayApprovalDialog.show(
-        context,
-        request: request,
-        onRespond: (choice) => _respondToGatewayApproval(
-          choice.wireValue,
-          requestId: serverRequestId,
-        ),
+  /// Sends [choice] for the card [key], only from a live card. The outcome
+  /// replaces the buttons once the transport call returns without error; a
+  /// failure brings the buttons back with the error inside the card.
+  /// Resolves `true` only once the gateway acknowledged the choice.
+  Future<bool> _chooseApproval(String key, GatewayApprovalChoice choice) async {
+    final entry = _approvalCards[key];
+    if (entry == null || !_approvalCards.beginSend(key, choice)) return false;
+    setState(() {});
+    final legacy = entry.legacy;
+    String? failure;
+    try {
+      await _respondToGatewayApproval(
+        choice.wireValue,
+        requestId: legacy ? null : key,
       );
-      _approvalRouteOpen = false;
-      _approvalDialogOpen = false;
-      final wasCancelled =
-          serverRequestId != null &&
-          _cancelledInteractiveRequestIds.remove(serverRequestId);
-      _activeApprovalServerRequestId = null;
-      _drainClarifyPromptQueue();
-      _drainSensitivePromptQueue();
+      _approvalCards.acknowledge(key, choice, _connectionClock());
+    } catch (error) {
+      failure = error.toString();
+      final message = mounted
+          ? context.l10n.could_not_send_the_approval(failure)
+          : failure;
+      _approvalCards.fail(key, message);
+    }
+    // The outcome is recorded even if the chat closed meanwhile, so the
+    // reopened card shows it.
+    if (mounted) setState(() {});
+    _persistApprovalCards();
+    return failure == null;
+  }
 
-      // System Back is treated as a denial. This prevents a dismissed mobile
-      // dialog from leaving the gateway turn blocked indefinitely. A gateway
-      // cancellation closes the same route but must not emit a late denial.
-      if (responded != true &&
-          !wasCancelled &&
-          mounted &&
-          responseGeneration == _responseGeneration) {
-        try {
-          await _respondToGatewayApproval(
-            GatewayApprovalChoice.deny.wireValue,
-            requestId: serverRequestId,
-          );
-        } catch (error) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.could_not_deny_the_command(error)),
-            ),
-          );
-        }
+  /// `request.cancel` for an approval: expiry or withdrawal by the gateway
+  /// (or a dropped transport) makes the card inert. Never sends anything.
+  void _cancelApprovalCard(String requestId, String? reason) {
+    final changed = _approvalCards.cancel(
+      requestId,
+      reason: reason,
+      now: _connectionClock(),
+    );
+    if (!changed) return;
+    if (mounted) setState(() {});
+    _persistApprovalCards();
+  }
+
+  /// Notification answers the app-level controller already delivered: move
+  /// this chat's cards to their outcomes.
+  void _applyAnsweredNotifications() {
+    var changed = false;
+    for (final answered in answeredNotificationApprovals.value) {
+      if (answered.connectionId != widget.connection.id ||
+          answered.sessionId != widget.session.id) {
+        continue;
       }
-    });
+      final choice = GatewayApprovalChoice.fromWireValue(answered.choice);
+      if (choice == null) continue;
+      changed =
+          _approvalCards.applyExternalAnswer(
+            answered.requestId,
+            choice,
+            _connectionClock(),
+          ) ||
+          changed;
+    }
+    if (!changed) return;
+    if (mounted) setState(() {});
+    _persistApprovalCards();
+  }
+
+  Widget _buildApprovalCard(ChatApprovalCardItem item) {
+    final key = item.requestKey;
+    final entry = _approvalCards[key];
+    if (entry == null) return const SizedBox.shrink();
+    return TerminalApprovalCard(
+      key: ValueKey<String>('approval-card-$key'),
+      record: entry.record,
+      command: entry.request?.command,
+      phase: _approvalCards.phaseOf(key),
+      sending: entry.sending,
+      error: entry.error,
+      onChoose: (choice) => unawaited(_chooseApproval(key, choice)),
+    );
   }
 
   void _queueSensitivePrompt(StreamEvent event, int responseGeneration) {
@@ -5828,7 +5964,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _drainSensitivePromptQueue() {
     if (!mounted ||
-        _approvalDialogOpen ||
         _activeClarifyPrompt != null ||
         _activeSensitivePrompt != null ||
         _sensitivePromptQueue.isEmpty) {
@@ -5947,6 +6082,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    if (method == 'approval') {
+      _cancelApprovalCard(requestId, event.data['reason']?.toString());
+      return;
+    }
+
     _cancelledInteractiveRequestIds.add(requestId);
     if (method == 'clarify') {
       _clarifyPromptQueue.removeWhere(
@@ -5959,14 +6099,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _cancelledInteractiveRequestIds.remove(requestId);
       }
       return;
-    }
-
-    if (method == 'approval') {
-      if (_activeApprovalServerRequestId == requestId && _approvalRouteOpen) {
-        Navigator.of(context, rootNavigator: true).pop(false);
-      } else if (_activeApprovalServerRequestId != requestId) {
-        _cancelledInteractiveRequestIds.remove(requestId);
-      }
     }
   }
 
@@ -6023,7 +6155,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _drainClarifyPromptQueue() {
     if (!mounted ||
-        _approvalDialogOpen ||
         _activeSensitivePrompt != null ||
         _activeClarifyPrompt != null ||
         _clarifyPromptQueue.isEmpty) {
@@ -6807,6 +6938,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       liveSurfaces: _surfaces.liveSurfaces,
       surfaceToolCalls: _surfaces.surfaceToolCalls,
       connectionCards: _connectionAnchors,
+      approvalCards: _approvalAnchors,
       notices: _gatewayNotices,
       turnActive: _streaming,
       olderHistoryPending: _historyWindow.hasOlder,
@@ -6900,6 +7032,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             }
             if (item is ChatConnectionCardItem) {
               return _buildConnectionCard(item);
+            }
+            if (item is ChatApprovalCardItem) {
+              return _buildApprovalCard(item);
             }
             if (item is ChatProcessCompleteItem) {
               return ProcessCompleteRow(

@@ -24,11 +24,28 @@ enum GatewayApprovalChoice {
 /// removes unsafe combinations defensively so a malformed event cannot expose
 /// a permanent approval when Hermes says it is unavailable.
 class GatewayApprovalRequest {
+  /// The command exactly as Hermes sent it: untrimmed, already redacted by
+  /// the gateway. Copy and authorization refer to this text, never to a
+  /// formatted view of it.
   final String command;
+
+  /// The gateway's description, as received (untrimmed).
   final String description;
   final bool allowPermanent;
   final bool smartDenied;
   final List<GatewayApprovalChoice> choices;
+
+  /// The client-side key of the peer-to-peer server request that carried
+  /// this approval (`server_request_id`), or `null` on the legacy
+  /// session-keyed path, which carries no identity.
+  final String? serverRequestId;
+
+  /// The gateway's own approval id (`request_id`), stable across replays and
+  /// reconnects; `null` when the gateway sent none.
+  final String? gatewayRequestId;
+
+  /// The tool that asked (`tool_name`), when the gateway named it.
+  final String? toolName;
 
   /// The thread that raised this approval, when a thread did. `null` for the
   /// main agent's own approvals.
@@ -40,6 +57,9 @@ class GatewayApprovalRequest {
     required this.allowPermanent,
     required this.smartDenied,
     required this.choices,
+    this.serverRequestId,
+    this.gatewayRequestId,
+    this.toolName,
     this.thread,
   });
 
@@ -94,14 +114,25 @@ class GatewayApprovalRequest {
     }
 
     return GatewayApprovalRequest(
-      command: data['command']?.toString().trim() ?? '',
+      // Kept exactly as received: "Copy original" must reproduce the
+      // gateway's text byte for byte, leading and trailing whitespace too.
+      command: data['command']?.toString() ?? '',
       description:
-          data['description']?.toString().trim() ??
-          'Hermes wants to run a command.',
+          data['description']?.toString() ?? 'Hermes wants to run a command.',
       allowPermanent: allowPermanent,
       smartDenied: smartDenied,
       choices: List.unmodifiable(choices),
+      serverRequestId: _identity(data['server_request_id']),
+      gatewayRequestId: _identity(data['request_id']),
+      toolName: _identity(data['tool_name']),
       thread: ThreadApprovalAttribution.parse(data),
     );
+  }
+
+  /// A non-empty identity string, or `null`. Identities are compared, never
+  /// shown, so surrounding whitespace is not part of them.
+  static String? _identity(Object? raw) {
+    final value = raw?.toString().trim();
+    return value == null || value.isEmpty ? null : value;
   }
 }
