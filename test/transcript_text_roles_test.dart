@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
@@ -12,8 +15,8 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
 
-/// Message text is bodyLarge (16/24) and activity rows bodyMedium (14/20):
-/// chat-header-redesign D12.
+/// Message text is bodyLarge on the chat prose line (16/22, +0.25
+/// tracking) and activity rows bodyMedium (14/20): chat-header-redesign D12.
 Widget _app(Widget home) => MaterialApp(
   theme: hermesTheme(Brightness.light),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -69,21 +72,75 @@ void main() {
       await tester.pump();
       final bubble = find.byType(MessageBubble);
 
+      // Chat prose: Google Sans Flex 16, 22 nominal line, +0.25 tracking.
+      void expectProse(TextStyle style) {
+        expect(style.fontFamily, HermesTypography.uiFamily);
+        expect(style.fontSize, 16);
+        expect(style.height, 22 / 16);
+        expect(style.letterSpacing, 0.25);
+      }
+
       final paragraph = _resolved(tester, bubble, 'Plain words then ');
-      expect(paragraph.fontSize, 16);
-      expect(paragraph.height, closeTo(24 / 16, 0.01));
-      expect(_resolved(tester, bubble, 'bold').fontSize, 16);
-      expect(_resolved(tester, bubble, 'italic').fontSize, 16);
-      // Unchanged roles: the heading stays titleLarge (22) and inline code
-      // keeps the size it resolved to before (flutter_markdown's theme code
-      // style, 0.85 × bodyMedium), not the paragraph's.
-      expect(_resolved(tester, bubble, 'A heading').fontSize, 22);
-      expect(
-        _resolved(tester, bubble, 'code').fontSize,
-        closeTo(14 * 0.85, 0.01),
-      );
+      expectProse(paragraph);
+      expect(paragraph.fontSize! * paragraph.height!, closeTo(22, 0.001));
+      final bold = _resolved(tester, bubble, 'bold');
+      expectProse(bold);
+      expect(bold.fontWeight, FontWeight.bold);
+      final italic = _resolved(tester, bubble, 'italic');
+      expectProse(italic);
+      expect(italic.fontStyle, FontStyle.italic);
+      // Unchanged roles: the heading stays titleLarge (22/28, tracking 0)
+      // and inline code keeps the style it resolved to before
+      // (flutter_markdown's theme code style: 0.85 × bodyMedium with
+      // bodyMedium's own line height and tracking), not the paragraph's.
+      final theme = Theme.of(tester.element(bubble));
+      final heading = _resolved(tester, bubble, 'A heading');
+      expect(heading.fontSize, 22);
+      expect(heading.height, theme.textTheme.titleLarge!.height);
+      expect(heading.letterSpacing, theme.textTheme.titleLarge!.letterSpacing);
+      final code = _resolved(tester, bubble, 'code');
+      expect(code.fontSize, closeTo(14 * 0.85, 0.01));
+      expect(code.fontFamily, 'monospace');
+      expect(code.height, theme.textTheme.bodyMedium!.height);
+      expect(code.letterSpacing, theme.textTheme.bodyMedium!.letterSpacing);
     });
   }
+
+  testWidgets('chat prose keeps its ratio and tracking at 1.3× text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: MessageBubble(content: _markdown, isUser: false),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final bubble = find.byType(MessageBubble);
+    final paragraph = _resolved(tester, bubble, 'Plain words then ');
+    expect(paragraph.height, 22 / 16);
+    expect(paragraph.letterSpacing, 0.25);
+    final rich = tester
+        .widgetList<RichText>(
+          find.descendant(of: bubble, matching: find.byType(RichText)),
+        )
+        .firstWhere((r) => r.text.toPlainText().startsWith('Plain words'));
+    // The scaler reaches the paragraph, so 16 renders at 20.8 with a
+    // 28.6 line (22 × 1.3): the line height scales with the text.
+    expect(rich.textScaler.scale(paragraph.fontSize!), closeTo(20.8, 0.001));
+    final box = tester.renderObject<RenderParagraph>(find.byWidget(rich));
+    final line = box.getBoxesForSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 5),
+      boxHeightStyle: ui.BoxHeightStyle.max,
+    );
+    expect(line.single.bottom - line.single.top, closeTo(22 * 1.3, 0.5));
+  });
 
   testWidgets('a thread view bubble paragraph resolves to 16', (tester) async {
     final now = DateTime.utc(2026, 11, 11, 14, 34);
@@ -116,6 +173,8 @@ void main() {
       '41 of 48 runtime packages are permissive.',
     );
     expect(style.fontSize, 16);
+    expect(style.height, 22 / 16);
+    expect(style.letterSpacing, 0.25);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

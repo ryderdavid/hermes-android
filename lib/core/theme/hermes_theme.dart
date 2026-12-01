@@ -158,6 +158,24 @@ class HermesTypography {
     return style.copyWith(fontWeight: heavier);
   }
 
+  /// Nominal line height of chat message prose at 16 logical px: 22.
+  static const double chatProseHeight = 22 / 16;
+
+  /// Tracking of chat message prose, in logical px (M3 body-large is 0.5).
+  static const double chatProseLetterSpacing = 0.25;
+
+  /// Ordinary chat message prose (user and assistant paragraphs and their
+  /// bold and italic spans): the theme's body-large face and size with a
+  /// tighter 22 px line and +0.25 tracking. Headings, code, the composer
+  /// and activity rows keep their own roles; worker report cards stay on
+  /// body-medium. The line height is a multiplier, so it scales with the
+  /// system font size like the rest of the ramp.
+  static TextStyle? chatProse(TextTheme textTheme) =>
+      textTheme.bodyLarge?.copyWith(
+        height: chatProseHeight,
+        letterSpacing: chatProseLetterSpacing,
+      );
+
   /// The upstream wordmark face, for `HermesHeader` and onboarding only.
   static const String wordmarkFamily = 'Cinzel';
 

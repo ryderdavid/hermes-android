@@ -7905,13 +7905,17 @@ class MessageBubble extends StatelessWidget {
     required Color assistantTextColor,
   }) {
     // Message text is bodyLarge, a step above activity rows (bodyMedium);
-    // bold and italic follow the paragraph (chat-header-redesign D12).
+    // bold and italic follow the paragraph (chat-header-redesign D12), all
+    // on the chat prose line (16/22, +0.25 tracking). Inline code keeps the
+    // flutter_markdown theme code style, which sets its own size, height
+    // and tracking, so it does not inherit the prose spacing.
+    final prose = HermesTypography.chatProse(theme.textTheme);
     return MarkdownStyleSheet(
       p: (isUser
-          ? theme.textTheme.bodyLarge?.copyWith(
+          ? prose?.copyWith(
               color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyLarge?.copyWith(color: assistantTextColor)),
+          : prose?.copyWith(color: assistantTextColor)),
       code: TextStyle(
         backgroundColor: isUser
             ? hermesUserMessageForeground(
@@ -7960,17 +7964,17 @@ class MessageBubble extends StatelessWidget {
         ),
       ),
       em: isUser
-          ? theme.textTheme.bodyLarge?.copyWith(
+          ? prose?.copyWith(
               fontStyle: FontStyle.italic,
               color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+          : prose?.copyWith(fontStyle: FontStyle.italic),
       strong: isUser
-          ? theme.textTheme.bodyLarge?.copyWith(
+          ? prose?.copyWith(
               fontWeight: FontWeight.bold,
               color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+          : prose?.copyWith(fontWeight: FontWeight.bold),
     );
   }
 
