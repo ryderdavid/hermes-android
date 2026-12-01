@@ -64,6 +64,12 @@ parser.add_argument("--home", default=os.environ.get("VISUAL_JOURNEY_HOME", ""))
 parser.add_argument("--api-port", type=int, default=0,
                     help="also serve the gateway's real API server (gateway.platforms.api_server) on this loopback "
                          "port with a throwaway key: the app's Add Connection health check and session list use it")
+parser.add_argument("--cold-start", action="store_true",
+                    help="do NOT join Open Design MCP discovery before READY: the first session meets a cold "
+                         "docker-exec server, as after a real gateway start (F3)")
+parser.add_argument("--od-start-delay", type=float, default=0.0,
+                    help="test-only: start the real Open Design MCP N seconds late (sh -c 'sleep N; exec docker "
+                         "...'), a reproducible stand-in for a cold Colima/docker exec that misses the 1.5 s bound")
 parser.add_argument("--tool-search", choices=("default", "off"), default="default",
                     help="default = the shipped tool_search (MCP tools deferred behind tool_call); off = every "
                          "tool direct. With the default, gen60 08930de5d9 tells the model Open Design is not "
@@ -93,6 +99,15 @@ design_artifacts:
   open_design:
     allowed_projects: ["hermes-gen60-*"]
 """
+
+if ARGS.od_start_delay > 0:
+    _OD_ARGV = ("/opt/homebrew/bin/docker --context colima-open-design exec -i open-design node "
+                "apps/daemon/dist/cli.js mcp --daemon-url http://127.0.0.1:7456")
+    OPEN_DESIGN = OPEN_DESIGN.replace(
+        "    command: /opt/homebrew/bin/docker\n    args: [--context, colima-open-design, exec, -i, open-design, node, "
+        "apps/daemon/dist/cli.js, mcp, --daemon-url, http://127.0.0.1:7456]\n",
+        f"    command: /bin/sh\n    args: [-c, 'sleep {ARGS.od_start_delay:g}; exec {_OD_ARGV}']\n")
+    assert "/bin/sh" in OPEN_DESIGN
 
 os.environ.update({
     "HERMES_HOME": HOME,
@@ -150,6 +165,11 @@ def _text(content) -> str:
 def _tool_json(content) -> dict:
     """A tool message's body as JSON, unwrapping the MCP ``{"result": "<json>"}`` envelope."""
     raw = _text(content)
+    # MCP results arrive inside an <untrusted_tool_result ...> envelope with a one-paragraph preface; the
+    # payload is the JSON after it (a model reads past the preface the same way).
+    if raw.lstrip().startswith("<untrusted_tool_result"):
+        body = raw.split("</untrusted_tool_result>", 1)[0]
+        raw = body[body.find("{"):] if "{" in body else body
     try:
         data = json.loads(raw)
     except ValueError:
@@ -166,6 +186,34 @@ def _tool_json(content) -> dict:
 
 def _html(n_headline: int) -> str:
     return BRIEF.format(logo=LOGO, headline=HEADLINES[min(n_headline, len(HEADLINES) - 1)])
+
+
+UNAVAILABLE_MARK = "Open Design is not connected"
+BRIDGE_MARK = "deferred behind tool search: invoke them through tool_call"
+
+
+def _system(messages) -> str:
+    return "\n".join(_text(m.get("content")) for m in messages if m.get("role") == "system")
+
+
+def _od_route(messages, tools) -> str:
+    """How a model following the prompt would reach Open Design: decided from the system prompt the agent
+    sent and the tools array, exactly what a real model sees. "" = documents unavailable."""
+    system = _system(messages)
+    if "design_artifact_export" not in tools or "## Durable documents" not in system or UNAVAILABLE_MARK in system:
+        return ""
+    if "mcp__open_design__create_artifact" in tools and "mcp__open_design__write_file" in tools:
+        return "direct"
+    if "tool_call" in tools and BRIDGE_MARK in system:
+        return "bridge"
+    return ""
+
+
+def _od(route, name, args):
+    """An Open Design call, direct or through the tool_call bridge (one local entry per call)."""
+    if route == "bridge":
+        return ToolCall("tool_call", {"calls": [{"name": name, "arguments": args}]})
+    return ToolCall(name, args)
 
 
 def _exports_so_far(messages) -> int:
@@ -187,9 +235,13 @@ def journey_driver(record: dict):
     selection = SELECTION_RE.search(user)
     entry = {"step": step, "words": words[-160:], "viewing": viewing.groups() if viewing else None,
              "selection": selection.groups() if selection else None,
-             "has_export_tool": "design_artifact_export" in tools, "has_canvas_tool": "canvas_edit" in tools}
+             "has_export_tool": "design_artifact_export" in tools, "has_canvas_tool": "canvas_edit" in tools,
+             "od_route": _od_route(messages, tools), "prompt_says_unavailable": UNAVAILABLE_MARK in _system(messages),
+             "direct_od_tools": sorted(t for t in tools if t and t.startswith("mcp__open_design__"))}
     resp = _decide(messages, tools, words, viewing, selection, results, step)
     entry["response"] = type(resp).__name__ + ":" + (resp.name if isinstance(resp, ToolCall) else resp.text[:120])
+    if isinstance(resp, ToolCall) and resp.name == "tool_call":
+        entry["response"] += "->" + resp.args["calls"][0]["name"]
     DRIVER_LOG.append(entry)
     return resp
 
@@ -211,15 +263,16 @@ def _decide(messages, tools, words, viewing, selection, results, step):
             return Text(f"[driver] canvas read returned no selected element {ids}: {json.dumps(doc)[:300]}")
         return Text("From the canvas: " + "; ".join(f"{e.get('id')} is \"{e.get('label')}\"" for e in found))
 
+    route = _od_route(messages, tools)
     if "briefing" in words and ("make" in words or "create" in words):
-        if "design_artifact_export" not in tools or "mcp__open_design__create_artifact" not in tools:
+        if not route:
             return Text("A durable document is not available right now, so here it is in text: integration "
                         "testing slipped two weeks, beta moves to 7 Apr and launch to 28 Apr.")
         if step == 0:
-            return ToolCall("mcp__open_design__create_project", {"name": f"Hermes {PROJECT}", "id": PROJECT})
+            return _od(route, "mcp__open_design__create_project", {"name": f"Hermes {PROJECT}", "id": PROJECT})
         if step == 1:
-            return ToolCall("mcp__open_design__create_artifact",
-                            {"project": PROJECT, "name": "index.html", "content": _html(0)})
+            return _od(route, "mcp__open_design__create_artifact",
+                       {"project": PROJECT, "name": "index.html", "content": _html(0)})
         if step == 2:
             version = (results[-1].get("version") or {}).get("id")
             return ToolCall("design_artifact_export", {"project_id": PROJECT, "artifact_id": ARTIFACT, "slug": SLUG,
@@ -235,8 +288,8 @@ def _decide(messages, tools, words, viewing, selection, results, step):
         nth = _exports_so_far(messages)
         if head:
             if step == 0:
-                return ToolCall("mcp__open_design__write_file",
-                                {"project": PROJECT, "path": "index.html", "content": _html(nth)})
+                return _od(route, "mcp__open_design__write_file",
+                           {"project": PROJECT, "path": "index.html", "content": _html(nth)})
             if step == 1:
                 version = (results[-1].get("version") or {}).get("id")
                 return ToolCall("design_artifact_export", {"project_id": PROJECT, "artifact_id": ARTIFACT,
@@ -246,8 +299,8 @@ def _decide(messages, tools, words, viewing, selection, results, step):
             return ToolCall("design_artifact_export", {"action": "restore", "project_id": PROJECT,
                                                        "artifact_id": ARTIFACT, "base_n": n})
         if step == 1:
-            return ToolCall("mcp__open_design__write_file",
-                            {"project": PROJECT, "path": "index.html", "content": _html(nth)})
+            return _od(route, "mcp__open_design__write_file",
+                       {"project": PROJECT, "path": "index.html", "content": _html(nth)})
         if step == 2:
             version = (results[-1].get("version") or {}).get("id")
             return ToolCall("design_artifact_export", {"project_id": PROJECT, "artifact_id": ARTIFACT,
@@ -354,7 +407,7 @@ import logging  # noqa: E402
 
 from hermes_cli.mcp_startup import join_mcp_discovery, start_background_mcp_discovery  # noqa: E402
 
-if not ARGS.no_open_design:
+if not ARGS.no_open_design and not ARGS.cold_start:
     start_background_mcp_discovery(logger=logging.getLogger("visual-journey"), thread_name="journey-mcp")
     if not join_mcp_discovery(timeout=120):
         raise SystemExit("Open Design MCP discovery did not finish in 120 s")
@@ -376,7 +429,8 @@ async def harness_app(scope, receive, send):
             payload = {"driver": "deterministic", "project": PROJECT, "home": HOME, "agent_source": AGENT,
                        "agent_head": _git_head(), "open_design": not ARGS.no_open_design,
                        "login": LOGIN, "api_server": {"port": API["port"], "key": API["key"]}
-                       if API["port"] else None, "mcp_tools": _mcp_tools(), "tool_search": ARGS.tool_search,
+                       if API["port"] else None, "mcp_tools": _mcp_tools(), "tool_search": ARGS.tool_search, "cold_start": ARGS.cold_start,
+                       "od_start_delay": ARGS.od_start_delay,
                        "driver_log": DRIVER_LOG, "downloads": STATE["downloads"], "offline": STATE["offline"]}
         elif path == "/harness/requests":
             payload = {"main": FAKE.main_requests()}
@@ -465,7 +519,8 @@ def main():
     async def startup(sockets=None):
         await original(sockets)
         port = srv.servers[0].sockets[0].getsockname()[1]
-        print(f"READY {port} HOME={HOME} PROJECT={PROJECT} DRIVER=deterministic TOOL_SEARCH={ARGS.tool_search}",
+        print(f"READY {port} HOME={HOME} PROJECT={PROJECT} DRIVER=deterministic TOOL_SEARCH={ARGS.tool_search} "
+              f"COLD_START={int(ARGS.cold_start)} MCP_TOOLS_AT_READY={len(_mcp_tools())}",
               flush=True)
 
     srv.startup = startup
