@@ -27,6 +27,13 @@ Control endpoints (loopback only):
   POST /harness/offline    -> ``?on=1`` makes /api/fs/download answer 503 (an unreachable gateway for
                               files) while the socket stays up; ``?on=0`` restores it
 
+Options: ``--api-port`` also serves the real API-server platform (the app's Add Connection health check,
+session list and history use it; needs ``aiohttp``, e.g. from a scratch ``--target`` dir on PYTHONPATH);
+``--tool-search off`` makes every tool direct (see the flag's help: the shipped default hides Open Design
+from the guidance gate); ``--no-open-design`` registers no Open Design MCP. The gated login and API key are
+throwaway values kept in ``<home>/harness-login.json`` so a restart on the same home (a gateway restart)
+keeps a saved app connection valid.
+
 Run (gateway source = the gen60 gateway worktree, venv = the gen60 test env):
   HERMES_AGENT_SOURCE=~/Code/hermes-gen60-gateway \
     ~/Code/hermes-gen60-testenv/bin/python scripts/visual_journey_gateway.py --port 0 \
@@ -54,6 +61,9 @@ parser.add_argument("--project", default=os.environ.get("JOURNEY_PROJECT", ""))
 parser.add_argument("--no-open-design", action="store_true",
                     help="register no Open Design MCP (pairing with a gateway that lacks the helper)")
 parser.add_argument("--home", default=os.environ.get("VISUAL_JOURNEY_HOME", ""))
+parser.add_argument("--api-port", type=int, default=0,
+                    help="also serve the gateway's real API server (gateway.platforms.api_server) on this loopback "
+                         "port with a throwaway key: the app's Add Connection health check and session list use it")
 parser.add_argument("--tool-search", choices=("default", "off"), default="default",
                     help="default = the shipped tool_search (MCP tools deferred behind tool_call); off = every "
                          "tool direct. With the default, gen60 08930de5d9 tells the model Open Design is not "
@@ -245,6 +255,8 @@ def _decide(messages, tools, words, viewing, selection, results, step):
         return _announce(results[-1], f"Started from r{n} and softened its headline; later revisions' changes "
                                       "are not included.")
 
+    if "update the skill library" in words or "review the conversation above" in words:
+        return Text("Nothing to save.")  # the gateway's background self-improvement review
     if "beta" in words:  # a question about the displayed document: answered in text, no new revision
         return Text("Beta moves two weeks, from 24 Mar to 7 Apr." if viewing else
                     "Beta moves from 24 Mar to 7 Apr.")
@@ -281,7 +293,15 @@ def _find_elements(doc, ids):
 
 # ── the gateway ─────────────────────────────────────────────────────────────────────────────────
 
-FAKE = FakeLLMServer(journey_driver)
+def journey_aux(record: dict):
+    """Auxiliary calls (no tools): a title request gets a real title, anything else a short summary."""
+    text = json.dumps(record["body"].get("messages") or [])[:4000].lower()
+    if "title" in text:
+        return Text("Atlas slip briefing" if "briefing" in text else "Canvas question")
+    return Text("Summary of the earlier conversation.")
+
+
+FAKE = FakeLLMServer(journey_driver, aux=journey_aux)
 FAKE.start()
 
 # The phone reaches a gateway through the GATED dashboard (cookie login -> ws ticket -> socket), so the
@@ -289,13 +309,24 @@ FAKE.start()
 # nothing but this loopback process and is published on /harness/state for the test to use.
 import secrets  # noqa: E402
 
-LOGIN = {"username": "journey", "password": secrets.token_urlsafe(18)}
+# Kept in the home, so a harness restart on the same --home (a gateway restart) keeps the app's saved
+# connection valid. Throwaway values: they guard only this loopback process.
+_CREDS = os.path.join(HOME, "harness-login.json")
+if os.path.exists(_CREDS):
+    with open(_CREDS, encoding="utf-8") as fh:
+        _saved = json.load(fh)
+else:
+    _saved = {"password": secrets.token_urlsafe(18), "api_key": secrets.token_hex(32),
+              "secret": secrets.token_urlsafe(32)}
+    with open(os.open(_CREDS, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as fh:
+        json.dump(_saved, fh)
+LOGIN = {"username": "journey", "password": _saved["password"]}
 from plugins.dashboard_auth.basic import hash_password  # noqa: E402
 
 BASIC_AUTH = (
     "dashboard:\n  basic_auth:\n"
     f"    username: {LOGIN['username']}\n    password_hash: '{hash_password(LOGIN['password'])}'\n"
-    f"    password: ''\n    secret: '{secrets.token_urlsafe(32)}'\n"
+    f"    password: ''\n    secret: '{_saved['secret']}'\n"
 )
 TOOL_SEARCH = "tools:\n  tool_search:\n    enabled: 'off'\n" if ARGS.tool_search == "off" else ""
 write_hermes_home(__import__("pathlib").Path(HOME), FAKE.base_url,
@@ -344,7 +375,8 @@ async def harness_app(scope, receive, send):
         if path == "/harness/state":
             payload = {"driver": "deterministic", "project": PROJECT, "home": HOME, "agent_source": AGENT,
                        "agent_head": _git_head(), "open_design": not ARGS.no_open_design,
-                       "login": LOGIN, "mcp_tools": _mcp_tools(), "tool_search": ARGS.tool_search,
+                       "login": LOGIN, "api_server": {"port": API["port"], "key": API["key"]}
+                       if API["port"] else None, "mcp_tools": _mcp_tools(), "tool_search": ARGS.tool_search,
                        "driver_log": DRIVER_LOG, "downloads": STATE["downloads"], "offline": STATE["offline"]}
         elif path == "/harness/requests":
             payload = {"main": FAKE.main_requests()}
@@ -383,6 +415,36 @@ async def harness_app(scope, receive, send):
     await web_server.app(scope, receive, send)
 
 
+API = {"key": _saved["api_key"], "port": ARGS.api_port, "connected": False, "error": None}
+
+
+def _start_api_server():
+    """The real API-server platform adapter on its own loop thread, sharing the throwaway home's state.db."""
+    import asyncio
+
+    from gateway.config import PlatformConfig
+    from gateway.platforms.api_server import APIServerAdapter
+
+    def run():
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={
+            "key": API["key"], "host": "127.0.0.1", "port": ARGS.api_port}))
+        try:
+            API["connected"] = loop.run_until_complete(adapter.connect())
+        except Exception as exc:  # reported on /harness/state
+            API["error"] = repr(exc)
+            return
+        loop.run_forever()
+    threading.Thread(target=run, name="journey-api-server", daemon=True).start()
+    for _ in range(100):
+        if API["connected"] or API["error"]:
+            break
+        time.sleep(0.1)
+    if not API["connected"]:
+        raise SystemExit(f"API server did not start: {API['error']}")
+
+
 def _git_head():
     try:
         import subprocess
@@ -393,6 +455,8 @@ def _git_head():
 
 
 def main():
+    if ARGS.api_port:
+        _start_api_server()
     config = uvicorn.Config(harness_app, host="127.0.0.1", port=ARGS.port, log_level="warning", ws="websockets",
                             lifespan="off")
     srv = uvicorn.Server(config)
