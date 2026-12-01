@@ -86,6 +86,25 @@
   "clear_search": "Clear search",
   "close": "Close",
   "code_copied": "Code copied",
+  "approval_code_formatted": "{language} formatted",
+  "@approval_code_formatted": {
+    "description": "Approval card code view: the toggle segment for the verified formatted view, e.g. \"Python formatted\". The language name is not translated.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "approval_code_original": "Original",
+  "@approval_code_original": {
+    "description": "Approval card code view: the toggle segment for the exact received command."
+  },
+  "approval_code_copy_original": "Copy original",
+  "@approval_code_copy_original": {
+    "description": "Approval card code view: copies the command exactly as Hermes sent it. Never implies the text is unredacted."
+  },
+  "approval_code_copied": "Copied",
+  "approval_code_layout": "Code layout",
   "coming_next": "Coming next",
   "command": "Command",
   "command_line_chats": "Command-line chats",

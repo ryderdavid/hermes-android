@@ -630,6 +630,36 @@ abstract class AppLocalizations {
   /// **'Code copied'**
   String get code_copied;
 
+  /// Approval card code view: the toggle segment for the verified formatted view, e.g. "Python formatted". The language name is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} formatted'**
+  String approval_code_formatted(String language);
+
+  /// Approval card code view: the toggle segment for the exact received command.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get approval_code_original;
+
+  /// Approval card code view: copies the command exactly as Hermes sent it. Never implies the text is unredacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy original'**
+  String get approval_code_copy_original;
+
+  /// No description provided for @approval_code_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get approval_code_copied;
+
+  /// No description provided for @approval_code_layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Code layout'**
+  String get approval_code_layout;
+
   /// No description provided for @coming_next.
   ///
   /// In en, this message translates to:

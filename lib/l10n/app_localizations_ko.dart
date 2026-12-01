@@ -299,6 +299,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get code_copied => '코드가 복사되었습니다';
 
   @override
+  String approval_code_formatted(String language) {
+    return '$language 서식 적용';
+  }
+
+  @override
+  String get approval_code_original => '원본';
+
+  @override
+  String get approval_code_copy_original => '원본 복사';
+
+  @override
+  String get approval_code_copied => '복사됨';
+
+  @override
+  String get approval_code_layout => '코드 레이아웃';
+
+  @override
   String get coming_next => '예정된 기능';
 
   @override

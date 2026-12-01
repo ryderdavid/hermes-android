@@ -298,6 +298,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get code_copied => '代码已复制';
 
   @override
+  String approval_code_formatted(String language) {
+    return '$language 格式化';
+  }
+
+  @override
+  String get approval_code_original => '原文';
+
+  @override
+  String get approval_code_copy_original => '复制原文';
+
+  @override
+  String get approval_code_copied => '已复制';
+
+  @override
+  String get approval_code_layout => '代码布局';
+
+  @override
   String get coming_next => '敬请期待';
 
   @override
@@ -4291,6 +4308,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get code_copied => '代码已复制';
+
+  @override
+  String approval_code_formatted(String language) {
+    return '$language 格式化';
+  }
+
+  @override
+  String get approval_code_original => '原文';
+
+  @override
+  String get approval_code_copy_original => '复制原文';
+
+  @override
+  String get approval_code_copied => '已复制';
+
+  @override
+  String get approval_code_layout => '代码布局';
 
   @override
   String get coming_next => '敬请期待';
