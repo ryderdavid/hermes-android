@@ -634,6 +634,8 @@ class AgentThreadsController extends ChangeNotifier {
                 state: state,
                 delegationId: row.delegationId,
                 model: row.model,
+                runtime: row.runtime,
+                workerState: row.workerState,
                 toolCount: row.toolCount,
                 startedAt: row.startedAt ?? existing?.startedAt ?? now,
                 endedAt: null,
@@ -804,6 +806,7 @@ class AgentThreadsController extends ChangeNotifier {
                     ? AgentThreadState.stopped
                     : state,
                 model: event.model,
+                runtime: event.runtime,
                 delegationId: event.delegationId,
                 childSessionId: event.childSessionId,
                 toolCount: event.toolCount,
@@ -844,6 +847,7 @@ class AgentThreadsController extends ChangeNotifier {
           ? AgentThreadState.needsYou
           : AgentThreadState.running,
       model: event.model,
+      runtime: event.runtime,
       delegationId: event.delegationId,
       childSessionId: event.childSessionId,
       toolCount:

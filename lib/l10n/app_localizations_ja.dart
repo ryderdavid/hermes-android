@@ -4160,4 +4160,91 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model（リクエスト）';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'モデル $model（ワーカーが確認済み）';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'モデル $model（ワーカーの既定値）';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'モデル $model（設定どおり）';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'モデル $model をリクエスト、未確認';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'モデル $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'リクエストしたモデル $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return '推論レベル $effort（サーバーが受領）';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return '推論レベル $effort（ワーカーの既定値）';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return '推論レベル $effort（設定どおり）';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable => 'ワーカーに推論レベルの設定はありません';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return '推論レベル $effort をリクエスト、未受領';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return '推論レベル $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'リクエストした推論レベル $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ツール呼び出し $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'ツール呼び出し';
+
+  @override
+  String get thread_checkpoint_update => '更新';
+
+  @override
+  String get thread_checkpoint_question => '質問';
 }

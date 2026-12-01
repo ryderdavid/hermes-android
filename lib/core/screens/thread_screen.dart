@@ -8,10 +8,14 @@ import '../services/thread_view_controller.dart';
 import '../services/turn_fold_pins.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/chat_display_items.dart';
+import '../utils/thread_display_items.dart';
 import '../utils/thread_transcript.dart';
+import '../utils/thread_worker_identity.dart';
+import '../utils/tool_activity_summary.dart';
 import '../widgets/activity_detail_sheet.dart';
 import '../widgets/activity_row.dart';
 import '../widgets/floating_composer.dart';
+import '../widgets/thread_checkpoint.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
 import '../widgets/thread_worker_header.dart';
@@ -159,6 +163,7 @@ class _ThreadScreenState extends State<ThreadScreen>
     final l10n = context.l10n;
     final thread = _view.thread;
     final goal = threadGoalLabel(context, thread?.goal);
+    final identity = thread == null ? null : threadWorkerIdentity(thread);
 
     return Scaffold(
       // Compact two-line header (approved mock thread-view-expressive-v2):
@@ -174,6 +179,7 @@ class _ThreadScreenState extends State<ThreadScreen>
               ? l10n.untitled_chat
               : widget.chatTitle,
           state: thread?.state,
+          worker: threadWorkerHeaderLine(context, identity),
         ),
       ),
       // The steer / follow-up input floats over the transcript like the
@@ -195,7 +201,7 @@ class _ThreadScreenState extends State<ThreadScreen>
                 excludeFromSemantics: true,
                 child: NotificationListener<ScrollStartNotification>(
                   onNotification: _onTranscriptScrollStart,
-                  child: _buildTranscript(context, thread),
+                  child: _buildTranscript(context, thread, identity),
                 ),
               ),
             ),
@@ -222,13 +228,22 @@ class _ThreadScreenState extends State<ThreadScreen>
     );
   }
 
-  Widget _buildTranscript(BuildContext context, AgentThread? thread) {
+  Widget _buildTranscript(
+    BuildContext context,
+    AgentThread? thread,
+    ThreadWorkerIdentity? identity,
+  ) {
     final l10n = context.l10n;
     final transcript = _view.transcript;
     final running = thread?.state.isLive ?? false;
-    final items = transcript.displayItems(
-      running: running,
-      foldChoice: (turnId) => _foldPins[turnId],
+    // What the worker said leads; runs of finished tool calls fold into one
+    // row each, live and reopened alike (hmy-al2t).
+    final items = compactThreadDisplayItems(
+      transcript.displayItems(
+        running: running,
+        foldChoice: (turnId) => _foldPins[turnId],
+      ),
+      argsByToolCallId: toolCallArgsById(transcript.messages),
     );
     for (final fold in items.whereType<ChatTurnFold>()) {
       for (final alias in fold.aliases) {
@@ -242,9 +257,12 @@ class _ThreadScreenState extends State<ThreadScreen>
             context,
             thread,
             now: widget.threads.now,
-            withModel: true,
+            // A reported runtime names the model in its own lines, with
+            // where it came from.
+            withModel: identity == null,
             withState: false,
           );
+    final workerDetails = threadWorkerDetailLines(context, identity);
     final live = _view.isLive;
     final status = _view.historyStatus;
     // While the tail stands in for the transcript, say which of "nothing yet",
@@ -265,10 +283,14 @@ class _ThreadScreenState extends State<ThreadScreen>
         // Reachable whenever there is an assignment, run details or a live
         // run; with no task it opens to the details, without task text. A
         // sparse worker with none of them shows no empty disclosure.
-        if (task != null || taskDetails.isNotEmpty || live)
+        if (task != null ||
+            taskDetails.isNotEmpty ||
+            workerDetails.isNotEmpty ||
+            live)
           ThreadTaskDisclosure(
             task: task,
             details: taskDetails,
+            workerDetails: workerDetails,
             live: live,
             expanded: _taskExpanded,
             onToggle: () => setState(() => _taskExpanded = !_taskExpanded),
@@ -371,6 +393,32 @@ class _ThreadScreenState extends State<ThreadScreen>
         onTap: () => showActivityDetailSheet(
           context,
           group: item,
+          messages: transcript.messages,
+        ),
+      );
+    }
+    if (item is ThreadToolRunItem) {
+      final l10n = context.l10n;
+      return ActivityRow(
+        key: ValueKey<String>('activity-${item.id}'),
+        icon: Icons.build_outlined,
+        label: l10n.thread_tool_run(item.steps.length),
+        kindLabel: l10n.thread_tool_run_kind,
+        onTap: () => showActivityDetailSheet(
+          context,
+          group: item.group,
+          groupTitle: l10n.thread_tool_run_kind,
+          messages: transcript.messages,
+        ),
+      );
+    }
+    if (item is ThreadCheckpointItem) {
+      return ThreadCheckpointCard(
+        key: ValueKey<String>(item.id),
+        item: item,
+        onShowDetails: () => showActivityDetailSheet(
+          context,
+          step: item.step,
           messages: transcript.messages,
         ),
       );

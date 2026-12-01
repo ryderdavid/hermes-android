@@ -4301,4 +4301,93 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (angefordert)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'Modell $model, vom Worker bestätigt';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'Modell $model, Standard des Workers';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'Modell $model, wie konfiguriert';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'Modell $model angefordert, noch nicht bestätigt';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'Modell $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'Angefordertes Modell $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return 'Aufwand $effort, vom Server bestätigt';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return 'Aufwand $effort, Standard des Workers';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return 'Aufwand $effort, wie konfiguriert';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable =>
+      'Der Worker bietet keine Aufwandseinstellung';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return 'Aufwand $effort angefordert, noch nicht bestätigt';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return 'Aufwand $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'Angeforderter Aufwand $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Toolaufrufe',
+      one: '$count Toolaufruf',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'Toolaufrufe';
+
+  @override
+  String get thread_checkpoint_update => 'Update';
+
+  @override
+  String get thread_checkpoint_question => 'Frage';
 }

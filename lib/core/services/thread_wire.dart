@@ -8,6 +8,8 @@ library;
 
 import 'dart:convert';
 
+import '../models/agent_thread.dart';
+
 /// RPC method names.
 abstract final class ThreadRpc {
   /// Per-chat roster of live threads. Params: `session_id`. It seeds the
@@ -138,6 +140,41 @@ List<String> _strings(Object? value) => [
     for (final item in value) ?_text(item, max: 400),
 ];
 
+AgentThreadRuntimeSetting? _runtimeSetting(Object? value) {
+  final map = _map(value);
+  if (map == null) return null;
+  final setting = AgentThreadRuntimeSetting(
+    requested: _text(map['requested'], max: 200),
+    value: _text(map['value'], max: 200),
+    source: _text(map['source'], max: 60)?.toLowerCase(),
+    confirmed: map['confirmed'] is bool ? map['confirmed'] as bool : null,
+    state: _text(map['state'], max: 60)?.toLowerCase(),
+  );
+  final empty =
+      setting.requested == null &&
+      setting.value == null &&
+      setting.state == null;
+  return empty ? null : setting;
+}
+
+/// A roster row's (or a progress event's) `runtime` object: what the worker
+/// runs on and where each setting came from (hermes-agent
+/// `direct-antigravity-workers` D10). `null` when absent or without a
+/// `kind`, so an older gateway leaves the thread as it was.
+AgentThreadRuntime? parseThreadRuntime(Object? value) {
+  final map = _map(value);
+  final kind = _text(map?['kind'], max: 40)?.toLowerCase();
+  if (map == null || kind == null) return null;
+  return AgentThreadRuntime(
+    kind: kind,
+    agent: _text(map['agent'], max: 60)?.toLowerCase(),
+    agentVersion: _text(map['agent_version'], max: 60),
+    model: _runtimeSetting(map['model']),
+    effort: _runtimeSetting(map['effort']),
+    terminalReason: _text(map['terminal_reason'], max: 500),
+  );
+}
+
 /// The `capabilities` and `coordinator_mode` fields of a `session.info`
 /// object (the event payload, or `info` of a session.create/resume result).
 class ThreadSessionInfo {
@@ -208,6 +245,8 @@ class ThreadRosterRow {
     this.goal,
     this.delegationId,
     this.model,
+    this.runtime,
+    this.workerState,
     this.startedAt,
     this.status,
     this.toolCount,
@@ -223,6 +262,13 @@ class ThreadRosterRow {
   final String? goal;
   final String? delegationId;
   final String? model;
+
+  /// `runtime`: what the worker runs on, with provenance. Absent on older
+  /// gateways.
+  final AgentThreadRuntime? runtime;
+
+  /// `worker_state`: an external worker's own session state.
+  final String? workerState;
   final DateTime? startedAt;
   final String? status;
   final int? toolCount;
@@ -242,6 +288,8 @@ class ThreadRosterRow {
       goal: _text(map['goal'], max: 500),
       delegationId: _text(map['delegation_id'], max: 200),
       model: _text(map['model'], max: 200),
+      runtime: parseThreadRuntime(map['runtime']),
+      workerState: _text(map['worker_state'], max: 40)?.toLowerCase(),
       startedAt: _epoch(map['started_at']),
       status: _text(map['status'], max: 40)?.toLowerCase(),
       toolCount: _int(map['tool_count']),
@@ -588,6 +636,7 @@ class ThreadProgressEvent {
     required this.subagentId,
     this.goal,
     this.model,
+    this.runtime,
     this.delegationId,
     this.childSessionId,
     this.depth,
@@ -606,6 +655,10 @@ class ThreadProgressEvent {
   final String subagentId;
   final String? goal;
   final String? model;
+
+  /// `runtime`, when the emitter sends it (additive; the roster is the
+  /// source on gateways whose events do not carry it).
+  final AgentThreadRuntime? runtime;
   final String? delegationId;
   final String? childSessionId;
   final int? depth;
@@ -644,6 +697,7 @@ class ThreadProgressEvent {
           'task-${_int(data['task_index']) ?? 0}',
       goal: _text(data['goal'], max: 500),
       model: _text(data['model'], max: 200),
+      runtime: parseThreadRuntime(data['runtime']),
       delegationId: _text(data['delegation_id'], max: 200),
       childSessionId: _text(data['child_session_id'], max: 200),
       depth: _int(data['depth']),
