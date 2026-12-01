@@ -346,7 +346,8 @@ void main() {
       expect(items[3], isA<Map<String, dynamic>>());
     });
 
-    test('orders subagents after messages and notices last', () {
+    test('orders subagents after the transcript, an unplaced notice '
+        'included', () {
       final items = buildChatDisplayItems(
         messages: [
           {'role': 'assistant', 'content': 'answer'},
@@ -357,8 +358,8 @@ void main() {
 
       expect(items, hasLength(3));
       expect(items[0], isA<Map<String, dynamic>>());
-      expect((items[1] as List<GatewaySubagentActivity>).single.id, 'a1');
-      expect((items[2] as GatewayNotice).text, 'task done');
+      expect((items[1] as GatewayNotice).text, 'task done');
+      expect((items[2] as List<GatewaySubagentActivity>).single.id, 'a1');
     });
 
     test(
@@ -1706,6 +1707,163 @@ void main() {
       ]) {
         expect(chatBubbleMessage(item), isNull, reason: '$item');
       }
+    });
+  });
+
+  group('improvement slots (hmy-ksqj.7)', () {
+    GatewayNotice review(String text, {String? anchor, DateTime? at}) =>
+        GatewayNotice(
+          kind: GatewayNoticeKind.review,
+          text: '💾 Self-improvement review: $text',
+          anchorMessageId: anchor,
+          receivedAt: at,
+        );
+
+    GatewayToolActivity call(String id, String name, {int? anchor}) =>
+        GatewayToolActivity(
+          toolId: id,
+          name: name,
+          phase: GatewayToolActivityPhase.completed,
+          anchorMessageIndex: anchor,
+        );
+
+    Map<String, dynamic> storedTool(int id, String callId) => {
+      'id': id,
+      'role': 'tool',
+      'name': 'terminal',
+      'tool_call_id': callId,
+      'content': 'ok',
+    };
+
+    String label(Object? item) => switch (item) {
+      GatewayNotice notice => 'review:${notice.reviewSummary}',
+      ChatTurnFold() => 'fold',
+      ChatActivityStep step => 'tool:${step.activity?.toolId}',
+      Map<String, dynamic> message =>
+        '${message['role']}:${message['content']}',
+      _ => '${item.runtimeType}',
+    };
+
+    test('a review anchored to a live call sits after that call, and keeps '
+        'the slot once the call is stored', () {
+      final notices = [review('Memory updated', anchor: 'call:c1')];
+      final live = buildChatDisplayItems(
+        messages: [
+          {'role': 'user', 'content': 'go'},
+        ],
+        toolActivities: [
+          call('c1', 'terminal', anchor: 0),
+          call('c2', 'terminal', anchor: 0),
+        ],
+        notices: notices,
+        turnActive: true,
+      );
+      expect(live.map(label), [
+        'user:go',
+        'tool:c1',
+        'review:Memory updated',
+        'tool:c2',
+      ]);
+
+      final stored = buildChatDisplayItems(
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'go'},
+          storedTool(2, 'c1'),
+          storedTool(3, 'c2'),
+          {'id': 4, 'role': 'assistant', 'content': 'done'},
+        ],
+        toolActivities: [call('c1', 'terminal'), call('c2', 'terminal')],
+        notices: notices,
+        foldChoice: (_) => true,
+      );
+      expect(stored.map(label), [
+        'user:go',
+        'fold',
+        'tool:c1',
+        'review:Memory updated',
+        'tool:c2',
+        'assistant:done',
+      ]);
+    });
+
+    test('two interleaved reviews keep their turns after a later turn; '
+        'a folded turn still shows its review, and nothing trails', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'go'},
+          storedTool(2, 'c1'),
+          {'id': 3, 'role': 'assistant', 'content': 'All done'},
+          {'id': 4, 'role': 'user', 'content': 'next'},
+          storedTool(5, 'c3'),
+          {'id': 6, 'role': 'assistant', 'content': 'Second done'},
+          {'id': 7, 'role': 'user', 'content': 'third'},
+          {'id': 8, 'role': 'assistant', 'content': 'Third done'},
+        ],
+        toolActivities: [call('c1', 'terminal'), call('c3', 'terminal')],
+        notices: [
+          review('first', anchor: 'call:c1'),
+          review('second', anchor: 'message:3'),
+        ],
+      );
+      expect(items.map(label), [
+        'user:go',
+        'fold',
+        'review:first',
+        'assistant:All done',
+        'review:second',
+        'user:next',
+        'fold',
+        'assistant:Second done',
+        'user:third',
+        'assistant:Third done',
+      ]);
+    });
+
+    test('a review with no stable row yet is placed by its time once the '
+        'history is stored, not after later turns', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 100},
+          {'id': 2, 'role': 'assistant', 'content': 'a', 'timestamp': 110},
+          {'id': 3, 'role': 'user', 'content': 'next', 'timestamp': 200},
+          {'id': 4, 'role': 'assistant', 'content': 'b', 'timestamp': 210},
+        ],
+        notices: [
+          review('timed', at: DateTime.fromMillisecondsSinceEpoch(150 * 1000)),
+        ],
+      );
+      expect(items.map(label), [
+        'user:go',
+        'assistant:a',
+        'review:timed',
+        'user:next',
+        'assistant:b',
+      ]);
+    });
+
+    test('a review older than the loaded window waits for that history '
+        'instead of dropping to the bottom', () {
+      List<dynamic> build({required bool olderPending}) =>
+          buildChatDisplayItems(
+            messages: [
+              {'id': 9, 'role': 'user', 'content': 'late', 'timestamp': 900},
+              {'id': 10, 'role': 'assistant', 'content': 'z', 'timestamp': 910},
+            ],
+            notices: [
+              review('old', anchor: 'message:3'),
+              review(
+                'older',
+                at: DateTime.fromMillisecondsSinceEpoch(100 * 1000),
+              ),
+            ],
+            olderHistoryPending: olderPending,
+          );
+      expect(build(olderPending: true).map(label), [
+        'user:late',
+        'assistant:z',
+      ]);
+      // With nothing older to load, a timed review is the oldest item.
+      expect(build(olderPending: false).map(label).first, 'review:older');
     });
   });
 }

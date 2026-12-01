@@ -2758,6 +2758,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get activity_show_details => '세부정보 보기';
 
   @override
+  String get improvement_label => '개선:';
+
+  @override
+  String get activity_hide_details => '세부정보 숨기기';
+
+  @override
   String activity_completed_in(String duration) {
     return '$duration 만에 완료';
   }

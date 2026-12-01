@@ -91,29 +91,54 @@ class GatewayNotice {
   final String text;
   final String? taskId;
 
-  /// Row id (see `messageRowId` in chat_display_items.dart) of the last
-  /// message when this notice arrived. The chat places the notice right
-  /// after that message so notices stay in chronological order; `null`
-  /// (or an anchor no longer present) trails at the end.
+  /// The transcript row that was newest when this notice arrived, so the
+  /// chat keeps the notice in that slot for good: a stored message's row id
+  /// (`message:<id>`, see `messageRowId` in chat_display_items.dart) or a
+  /// tool call's key (`call:<tool_call_id>`, see [callAnchor]), which both
+  /// the live tool row and its stored result row carry. `null` when nothing
+  /// on screen had a stable key yet; [receivedAt] then places it by time.
+  /// The anchor is fixed at arrival and never moves to a later row.
   final String? anchorMessageId;
+
+  /// When the app received the notice: the fallback slot when [anchorMessageId]
+  /// is `null` or not in the loaded history.
+  final DateTime? receivedAt;
 
   const GatewayNotice({
     required this.kind,
     required this.text,
     this.taskId,
     this.anchorMessageId,
+    this.receivedAt,
   });
+
+  /// The anchor key of the tool call [toolCallId].
+  static String callAnchor(String toolCallId) => 'call:$toolCallId';
 
   GatewayNotice withAnchor(String? anchor) => GatewayNotice(
     kind: kind,
     text: text,
     taskId: taskId,
     anchorMessageId: anchor,
+    receivedAt: receivedAt,
+  );
+
+  GatewayNotice withReceivedAt(DateTime at) => GatewayNotice(
+    kind: kind,
+    text: text,
+    taskId: taskId,
+    anchorMessageId: anchorMessageId,
+    receivedAt: at,
   );
 
   /// Keyed on the raw gateway [text], so hiding a prefix for display never
-  /// merges or splits notices.
-  String get identity => '${kind.name}|${taskId ?? ''}|$text';
+  /// merges or splits notices. The anchor is part of it: the same frame
+  /// delivered again at the same place is one notice, while a review with
+  /// the same wording after later activity is a review of its own.
+  String get identity => [
+    '${kind.name}|${taskId ?? ''}|$text',
+    if (anchorMessageId != null) '@$anchorMessageId',
+  ].join('|');
 
   /// The leading marker the gateway writes on every review summary: the
   /// agent's `display.review.summary_callback` string is
@@ -131,6 +156,33 @@ class GatewayNotice {
     final stripped = text.replaceFirst(_reviewMarker, '');
     return stripped.isEmpty ? text : stripped;
   }
+
+  /// `"<label>: <summary>"`, the shape of `display.review.summary_callback`
+  /// after the marker, with the ASCII or full-width colon (zh).
+  static final _reviewLabelled = RegExp(r'^([^:：\n]{1,80})[:：]\s*(\S[\s\S]*)$');
+
+  /// The gateway's own label of a review ("Self-improvement review" in its
+  /// locale), or `null` when the text does not carry one.
+  String? get reviewLabel {
+    if (kind != GatewayNoticeKind.review) return null;
+    return _reviewLabelled.firstMatch(displayText)?.group(1)?.trim();
+  }
+
+  /// What the review changed, as the gateway summarized it: the text after
+  /// [reviewLabel], else the whole [displayText].
+  String get reviewSummary {
+    final match = kind == GatewayNoticeKind.review
+        ? _reviewLabelled.firstMatch(displayText)
+        : null;
+    return (match?.group(2) ?? displayText).trim();
+  }
+
+  /// The review's outcomes one per line, split where the gateway joined its
+  /// successful actions with `" · "`. Each line is the gateway's text.
+  List<String> get reviewOutcomes => [
+    for (final part in reviewSummary.split(' · '))
+      if (part.trim().isNotEmpty) part.trim(),
+  ];
 
   String get title => switch (kind) {
     GatewayNoticeKind.background =>
@@ -156,6 +208,37 @@ class GatewayNotice {
       text: text,
       taskId: eventType == 'background.complete'
           ? safeLine(data['task_id']?.toString(), _maxTaskIdLength)
+          : null,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'kind': kind.name,
+    'text': text,
+    'task_id': ?taskId,
+    'anchor': ?anchorMessageId,
+    'received_at': ?receivedAt?.toUtc().toIso8601String(),
+  };
+
+  /// A saved notice, or `null` for an entry this build cannot read.
+  static GatewayNotice? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final kind = switch (json['kind']) {
+      'review' => GatewayNoticeKind.review,
+      'background' => GatewayNoticeKind.background,
+      _ => null,
+    };
+    final text = safeLine(json['text']?.toString(), _maxTextLength);
+    if (kind == null || text == null) return null;
+    final anchor = json['anchor'];
+    final receivedAt = json['received_at'];
+    return GatewayNotice(
+      kind: kind,
+      text: text,
+      taskId: safeLine(json['task_id']?.toString(), _maxTaskIdLength),
+      anchorMessageId: anchor is String && anchor.isNotEmpty ? anchor : null,
+      receivedAt: receivedAt is String
+          ? DateTime.tryParse(receivedAt)?.toLocal()
           : null,
     );
   }

@@ -724,6 +724,8 @@
   "activity_state_completed": "완료",
   "activity_state_failed": "실패",
   "activity_show_details": "세부정보 보기",
+  "improvement_label": "개선:",
+  "activity_hide_details": "세부정보 숨기기",
   "activity_completed_in": "{duration} 만에 완료",
   "activity_failed_after": "{duration} 후 실패",
   "turn_fold_worked_for": "{duration} 동안 작업함",

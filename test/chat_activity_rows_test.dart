@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
+import 'package:hermes_android/core/services/gateway_notice_store.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
+import 'package:hermes_android/core/widgets/improvement_bubble.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
@@ -698,13 +701,14 @@ void main() {
     });
   });
 
-  group('review notices use compact tool-row spacing (hmy-xov)', () {
-    const memoryReview = '💾 Memory updated: prefers compact rows.';
-    const skillReview =
-        "💾 Self-improvement review: Skill 'hermes-android' updated.";
+  group('improvement bubbles (hmy-ksqj.7)', () {
+    const firstReview =
+        "💾 Self-improvement review: Skill 'hermes-android' patched · "
+        'Memory updated';
+    const secondReview = '💾 Self-improvement review: Memory updated';
 
-    testWidgets('live: a memory review and a self-improvement review that '
-        'trail the turn\'s tool rows repeat the tool-row pitch', (
+    testWidgets('live: one tinted line between the tool rows it arrived '
+        'among, aligned with them; a tap unfolds the gateway facts in place', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -713,64 +717,120 @@ void main() {
       final events = TestDesktopAsyncEventHook();
       final remote = await _startRemoteTurn(
         tester,
-        'review-live',
+        'improvement-live',
         asyncEvents: events,
-      );
-      // The gateway sends review summaries on the session's async channel.
-      void review(String text) => events.handler!(
-        StreamEvent(type: 'review.summary', data: {'text': text}),
       );
 
       remote.emit('tool.start', _terminal('call-1'));
       remote.emit('tool.complete', _terminal('call-1'));
-      review(memoryReview);
-      review(skillReview);
+      _review(events, firstReview);
       remote.emit('tool.start', _readFile('call-2'));
       remote.emit('tool.complete', _readFile('call-2'));
       await _frames(tester);
 
-      final rows = _activityRowRects(tester);
-      expect(rows.map((row) => row.$1), [
-        'tool',
-        'tool',
-        'notice:review',
-        'notice:review',
-      ], reason: 'live order of the activity rows');
-      _expectCompactRun(rows);
-      await _expectOwnDetails(
-        tester,
-        rows,
-        "Hermes review — Self-improvement review: Skill 'hermes-android' "
-        'updated.',
+      expect(_transcript(tester), [
+        'user:go',
+        'row',
+        "improvement:Skill 'hermes-android' patched · Memory updated",
+        'row',
+      ]);
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      // No review row of the old kind anywhere, above the composer included.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is ActivityRow && (w.label ?? '').startsWith('Hermes'),
+        ),
+        findsNothing,
       );
+
+      // Icon and text start where the tool rows' do.
+      final bubble = find.byType(ImprovementBubble);
+      final toolIcon = tester.getRect(find.byIcon(Icons.terminal).first);
+      final bubbleIcon = tester.getRect(
+        find.descendant(
+          of: bubble,
+          matching: find.byIcon(ImprovementBubble.icon),
+        ),
+      );
+      expect(bubbleIcon.left, toolIcon.left);
+      expect(bubbleIcon.width, toolIcon.width);
+      final toolText = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(ActivityRow).first,
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      final bubbleText = tester.getRect(
+        find.descendant(of: bubble, matching: find.byType(RichText)).first,
+      );
+      expect(bubbleText.left, toolText.left);
+      expect(
+        tester
+            .getSize(
+              find.descendant(of: bubble, matching: find.byType(InkWell)),
+            )
+            .height,
+        ImprovementBubble.lineMinHeight,
+      );
+
+      final semantics = tester.ensureSemantics();
+      final line = find.descendant(of: bubble, matching: find.byType(InkWell));
+      expect(
+        tester.getSemantics(line),
+        isSemantics(
+          label: "Improvement: Skill 'hermes-android' patched · Memory updated",
+          isButton: true,
+          hasTapAction: true,
+          hasExpandedState: true,
+          isExpanded: false,
+        ),
+      );
+
+      await tester.tap(bubble);
+      await _frames(tester);
+      expect(find.byType(ActivityDetailSheet), findsNothing);
+      expect(find.text("Skill 'hermes-android' patched"), findsOneWidget);
+      expect(find.text('Memory updated'), findsOneWidget);
+      expect(find.text('Self-improvement review'), findsOneWidget);
+      expect(tester.getSemantics(line), isSemantics(isExpanded: true));
+      // Still in its slot after opening.
+      expect(_transcript(tester)[2], startsWith('improvement:'));
+
+      await tester.tap(line);
+      await _frames(tester);
+      expect(find.text('Self-improvement review'), findsNothing);
+      semantics.dispose();
     });
 
-    testWidgets('reopened: restored reviews keep the compact pitch next to '
-        'each other and next to unfolded tool rows', (tester) async {
+    testWidgets('two interleaved reviews keep their original slots through '
+        'later turns, scrolling, a replayed frame and reopening', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(600, 2400);
+      tester.view.physicalSize = const Size(600, 1000);
       addTearDown(tester.view.reset);
       final client = _ControlledChatHttpClient(const []);
       final events = TestDesktopAsyncEventHook();
       final remote = await _startRemoteTurn(
         tester,
-        'review-reopen',
+        'improvement-order',
         client: client,
         asyncEvents: events,
       );
-      void review(String text) => events.handler!(
-        StreamEvent(type: 'review.summary', data: {'text': text}),
-      );
+
+      // Turn 1: tool A, the first review, tool B, the answer.
       remote.emit('tool.start', _terminal('call-1'));
       remote.emit('tool.complete', _terminal('call-1'));
-      review(memoryReview);
-      review(skillReview);
+      _review(events, firstReview);
+      remote.emit('tool.start', _readFile('call-2'));
+      remote.emit('tool.complete', _readFile('call-2'));
       remote.emit('message.delta', {'text': 'All done'});
       remote.emit('message.complete', {'text': 'All done'});
       remote.finish();
       await tester.pumpAndSettle();
-
-      final history = [
+      final turnOne = [
         {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 1792544000},
         _storedTool(2, 'call-1', 'terminal'),
         _storedTool(3, 'call-2', 'read_file'),
@@ -781,124 +841,189 @@ void main() {
           'timestamp': 1792544144,
         },
       ];
-      client.serverMessages = history;
-      await tester.tap(find.byTooltip('Chat actions'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Refresh'));
-      await tester.pumpAndSettle();
+      client.serverMessages = turnOne;
+      await _refresh(tester);
 
-      // Reopen the same chat: the notices come back from the saved list and
-      // anchor to the stored reply.
+      // The second review lands while the chat is idle, then the user's
+      // next message (B) and a later turn follow.
+      _review(events, secondReview);
+      await _frames(tester);
+      final longAnswer = List.filled(40, 'Second turn line.').join('\n\n');
+      await tester.enterText(find.byType(TextField), 'next');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      remote.emit('tool.start', _terminal('call-3'));
+      remote.emit('tool.complete', _terminal('call-3'));
+      remote.emit('message.delta', {'text': longAnswer});
+      remote.emit('message.complete', {'text': longAnswer});
+      remote.finish();
+      await tester.pumpAndSettle();
+      final history = [
+        ...turnOne,
+        {'id': 5, 'role': 'user', 'content': 'next', 'timestamp': 1792544300},
+        _storedTool(6, 'call-3', 'terminal'),
+        {
+          'id': 7,
+          'role': 'assistant',
+          'content': longAnswer,
+          'timestamp': 1792544400,
+        },
+      ];
+      client.serverMessages = history;
+      await _refresh(tester);
+
+      const expected = [
+        'user:go',
+        'fold',
+        "improvement:Skill 'hermes-android' patched · Memory updated",
+        'bot:All done',
+        'improvement:Memory updated',
+        'user:next',
+        'fold',
+        'bot:Second turn line.',
+      ];
+      Future<void> expectOrder(String reason) async {
+        final controller = _listController(tester);
+        controller.jumpTo(0);
+        await tester.pumpAndSettle();
+        expect(_transcript(tester), expected, reason: reason);
+        expect(find.byType(ImprovementBubble), findsNWidgets(2));
+      }
+
+      await expectOrder('after the later turn');
+
+      // Open the older review: it opens where it is.
+      final older = find.byType(ImprovementBubble).first;
+      final before = tester.getTopLeft(older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(older), before);
+      expect(find.text("Skill 'hermes-android' patched"), findsOneWidget);
+
+      // Scroll it out of view and back: still open, still in place, and
+      // nothing stays pinned above the composer meanwhile.
+      final controller = _listController(tester);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(find.byType(ImprovementBubble), findsNothing);
+      await expectOrder('after scrolling away and back');
+      expect(find.text("Skill 'hermes-android' patched"), findsOneWidget);
+
+      // A replayed frame of the newest review changes nothing.
+      _review(events, secondReview);
+      await tester.pumpAndSettle();
+      await expectOrder('after a replayed frame');
+
+      // Reopen the chat: same slots, one bubble per review.
       await tester.pumpWidget(const SizedBox.shrink());
       await _pumpChat(
         tester,
         client: _ControlledChatHttpClient(history),
-        id: 'review-reopen',
+        id: 'improvement-order',
+        asyncEvents: events,
       );
-      await tester.tap(find.byType(TurnFoldLine));
+      await expectOrder('after reopening');
+      _review(events, secondReview);
       await tester.pumpAndSettle();
+      await expectOrder('after a replay into the reopened chat');
+    });
 
-      final rows = _activityRowRects(tester);
-      expect(rows.map((row) => row.$1), [
-        'tool',
-        'tool',
-        'notice:review',
-        'notice:review',
-      ], reason: 'reopened order of the activity rows');
-      // The tool rows abut each other; the reviews abut each other below
-      // the stored reply.
-      _expectCompactRun(rows.sublist(0, 2));
-      _expectCompactRun(rows.sublist(2));
-      await _expectOwnDetails(
-        tester,
-        rows,
-        'Hermes review — Memory updated: prefers compact rows.',
+    testWidgets('after an app restart the saved reviews come back in their '
+        'slots', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({'verbose_mode': false});
+      final store = await GatewayNoticeStore.open();
+      await store.save(
+        connectionIdentity: 'http://fixture.example:8642||',
+        sessionId: 'improvement-cold',
+        notices: [
+          const GatewayNotice(
+            kind: GatewayNoticeKind.review,
+            text: firstReview,
+            anchorMessageId: 'call:call-1',
+          ),
+          const GatewayNotice(
+            kind: GatewayNoticeKind.review,
+            text: secondReview,
+            anchorMessageId: 'message:3',
+          ),
+        ],
       );
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient([
+          {'id': 1, 'role': 'user', 'content': 'go'},
+          _storedTool(2, 'call-1', 'terminal'),
+          {'id': 3, 'role': 'assistant', 'content': 'All done'},
+          {'id': 4, 'role': 'user', 'content': 'next'},
+          {'id': 5, 'role': 'assistant', 'content': 'Later'},
+        ]),
+        id: 'improvement-cold',
+      );
+      expect(_transcript(tester), [
+        'user:go',
+        'fold',
+        "improvement:Skill 'hermes-android' patched · Memory updated",
+        'bot:All done',
+        'improvement:Memory updated',
+        'user:next',
+        'bot:Later',
+      ]);
+    });
+
+    testWidgets('text the user or the model wrote in the review format is '
+        'never an improvement', (tester) async {
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient([
+          {'id': 1, 'role': 'user', 'content': secondReview},
+          {'id': 2, 'role': 'assistant', 'content': secondReview},
+        ]),
+        id: 'improvement-user-text',
+      );
+      expect(find.byType(ImprovementBubble), findsNothing);
+      expect(_transcript(tester), ['user:$secondReview', 'bot:$secondReview']);
     });
   });
 }
 
-/// Every activity row in the chat list from top to bottom, with its kind
-/// and its tap rect (the row's [InkWell]).
-List<(String, Rect, ActivityRow)> _activityRowRects(WidgetTester tester) {
-  final rows = <(String, Rect, ActivityRow)>[];
-  for (final element in find.byType(ActivityRow).evaluate()) {
-    final row = element.widget as ActivityRow;
-    final ink = find.descendant(
-      of: find.byWidget(row),
-      matching: find.byType(InkWell),
-    );
-    final kind = row.isToolRow
-        ? 'tool'
-        : row.label?.startsWith('Hermes review') ?? false
-        ? 'notice:review'
-        : 'other';
-    rows.add((kind, tester.getRect(ink), row));
-  }
-  rows.sort((a, b) => a.$2.top.compareTo(b.$2.top));
-  return rows;
+void _review(TestDesktopAsyncEventHook events, String text) =>
+    events.handler!(StreamEvent(type: 'review.summary', data: {'text': text}));
+
+Future<void> _refresh(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Chat actions'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Refresh'));
+  await tester.pumpAndSettle();
 }
 
-/// Each row is one compact tool-row tap target, and consecutive rows abut
-/// exactly: the same pitch as tool rows, with no gap and no overlap.
-void _expectCompactRun(List<(String, Rect, ActivityRow)> rows) {
-  final heights = [for (final row in rows) row.$2.height];
-  expect(
-    heights,
-    everyElement(ActivityRow.toolMinHeight),
-    reason:
-        'row heights ${[for (final row in rows) '${row.$1}=${row.$2.height}']}',
-  );
-  for (var i = 1; i < rows.length; i++) {
-    expect(
-      rows[i].$2.top,
-      rows[i - 1].$2.bottom,
-      reason: '${rows[i - 1].$1} → ${rows[i].$1} must abut',
-    );
+/// The visible transcript from top to bottom: user and assistant bubbles
+/// (first line), activity rows, fold lines and improvement bubbles.
+List<String> _transcript(WidgetTester tester) {
+  final entries = <(double, String)>[];
+  void collect(Finder finder, String Function(Widget widget) label) {
+    for (final element in finder.evaluate()) {
+      final box = element.renderObject! as RenderBox;
+      entries.add((box.localToGlobal(Offset.zero).dy, label(element.widget)));
+    }
   }
-}
 
-/// The review row keeps its glyph and accessible button, and a tap just
-/// inside its top and its bottom edge opens that review's own details.
-Future<void> _expectOwnDetails(
-  WidgetTester tester,
-  List<(String, Rect, ActivityRow)> rows,
-  String label,
-) async {
-  final semantics = tester.ensureSemantics();
-  final review = rows.firstWhere((row) => row.$3.label == label);
-  final row = find.byWidget(review.$3);
-  expect(
-    tester.getSemantics(row),
-    isSemantics(
-      label: '$label, Completed',
-      isButton: true,
-      hasTapAction: true,
-      onTapHint: 'Show details',
-    ),
+  collect(find.byType(ActivityRow), (_) => 'row');
+  collect(find.byType(TurnFoldLine), (_) => 'fold');
+  collect(
+    find.byType(ImprovementBubble),
+    (widget) =>
+        'improvement:${(widget as ImprovementBubble).notice.reviewSummary}',
   );
-  expect(
-    find.descendant(of: row, matching: find.byIcon(Icons.fact_check_rounded)),
-    findsOneWidget,
-  );
-  final body = label.substring('Hermes review — '.length);
-  for (final dy in [review.$2.top + 1, review.$2.bottom - 1]) {
-    await tester.tapAt(Offset(review.$2.center.dx, dy));
-    // Fixed frames: a live turn keeps the header mark animating.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    final sheet = find.byType(ActivityDetailSheet);
-    expect(sheet, findsOneWidget);
-    expect(
-      find.descendant(of: sheet, matching: find.text(body)),
-      findsOneWidget,
-    );
-    Navigator.of(tester.element(sheet)).pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(sheet, findsNothing);
-  }
-  semantics.dispose();
+  collect(find.byType(MessageBubble), (widget) {
+    final bubble = widget as MessageBubble;
+    return '${bubble.isUser ? 'user' : 'bot'}:'
+        '${bubble.content.split('\n').first}';
+  });
+  entries.sort((a, b) => a.$1.compareTo(b.$1));
+  return [for (final entry in entries) entry.$2];
 }
 
 Map<String, dynamic> _terminal(String id) => {

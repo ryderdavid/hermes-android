@@ -2836,6 +2836,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activity_show_details => 'Afficher les détails';
 
   @override
+  String get improvement_label => 'Amélioration :';
+
+  @override
+  String get activity_hide_details => 'Masquer les détails';
+
+  @override
   String activity_completed_in(String duration) {
     return 'Terminé en $duration';
   }

@@ -4786,6 +4786,18 @@ abstract class AppLocalizations {
   /// **'Show details'**
   String get activity_show_details;
 
+  /// Leading word of a one-line Hermes self-improvement review in the chat, followed by what the review changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Improvement:'**
+  String get improvement_label;
+
+  /// No description provided for @activity_hide_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get activity_hide_details;
+
   /// No description provided for @activity_completed_in.
   ///
   /// In en, this message translates to:

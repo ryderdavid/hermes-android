@@ -2809,6 +2809,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activity_show_details => 'Show details';
 
   @override
+  String get improvement_label => 'Improvement:';
+
+  @override
+  String get activity_hide_details => 'Hide details';
+
+  @override
   String activity_completed_in(String duration) {
     return 'Completed in $duration';
   }

@@ -64,6 +64,7 @@ import '../services/approval_card_store.dart';
 import '../widgets/terminal_approval_card.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
+import '../services/gateway_notice_store.dart';
 import '../widgets/gateway_connection_card.dart';
 import '../models/gateway_clarify.dart';
 import '../models/gateway_insight.dart';
@@ -80,6 +81,7 @@ import '../utils/turn_recovery_fallback.dart';
 import 'files_screen.dart';
 import '../widgets/activity_detail_sheet.dart';
 import '../widgets/activity_row.dart';
+import '../widgets/improvement_bubble.dart';
 import '../widgets/chat_title_block.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
@@ -492,6 +494,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final Map<String, GatewayNotification> _gatewayNotifications = {};
   final Map<String, Timer> _notificationTimers = {};
   late final List<GatewayNotice> _gatewayNotices;
+
+  /// Display ids of the improvement bubbles the user opened; kept here so a
+  /// bubble scrolled out of view and back keeps its state.
+  final Set<String> _expandedNotices = {};
   bool _loading = true;
   late String _sessionTitle;
   late final SessionTitleSync _titleSync;
@@ -862,6 +868,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_loadConnectionCards());
     unawaited(_loadApprovalCards());
     answeredNotificationApprovals.addListener(_applyAnsweredNotifications);
+    unawaited(_loadGatewayNotices());
     chatDensitySelection.addListener(_onChatDensityChanged);
     _initVoice();
     _recoverLostImage();
@@ -3039,8 +3046,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// Row id of the newest message that has one — during a live turn the last
-  /// message is a not-yet-stored bubble without an id, so notices anchor to
-  /// the last stored message instead.
+  /// message is a not-yet-stored bubble without an id, so connection cards
+  /// anchor to the last stored message instead (notices: [_noticeAnchor]).
   String? _lastAnchoredRowId() {
     for (var i = _messages.length - 1; i >= 0; i--) {
       final id = messageRowId(_messages[i]);
@@ -3049,25 +3056,130 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return null;
   }
 
-  /// Notices that arrived while the newest message was still a live (unstored)
-  /// bubble carry no anchor; once [messages] (re)loads from history, anchor
-  /// them to its last row so they keep their chronological place instead of
-  /// trailing at the bottom of the chat.
-  void _reanchorNotices(List<Map<String, dynamic>> messages) {
-    if (_gatewayNotices.isEmpty || messages.isEmpty) return;
-    final lastRowId = messageRowId(messages.last);
-    if (lastRowId == null) return;
-    var changed = false;
-    for (var i = 0; i < _gatewayNotices.length; i++) {
-      final notice = _gatewayNotices[i];
-      if (notice.anchorMessageId == null) {
-        _gatewayNotices[i] = notice.withAnchor(lastRowId);
-        changed = true;
+  /// The key of the newest transcript row that will keep its key once the
+  /// turn is stored: a live tool call started after the last stored message
+  /// (its stored result row carries the same call id), else that message.
+  /// Text still streaming has no key yet, so a notice that arrives during it
+  /// sits just before it, where it stays after the reload.
+  String? _noticeAnchor() {
+    var lastStored = -1;
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      if (messageRowId(_messages[i]) != null) {
+        lastStored = i;
+        break;
       }
     }
-    if (changed) {
+    final storedRows = _messages.where(isToolResultMessage).length;
+    for (var i = _toolActivities.length - 1; i >= storedRows; i--) {
+      final activity = _toolActivities[i];
+      final id = activity.toolId;
+      if (id == null || id.isEmpty) continue;
+      final at = activity.anchorMessageIndex;
+      if (at != null && at < lastStored) break;
+      return GatewayNotice.callAnchor(id);
+    }
+    return lastStored < 0 ? null : messageRowId(_messages[lastStored]);
+  }
+
+  /// Where [anchor] sits in [_messages] now, or `null` when it is not there.
+  int? _noticeAnchorIndex(String? anchor) {
+    if (anchor == null) return null;
+    final callPrefix = GatewayNotice.callAnchor('');
+    final callId = anchor.startsWith(callPrefix)
+        ? anchor.substring(callPrefix.length)
+        : null;
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      final message = _messages[i];
+      if (messageRowId(message) == anchor) return i;
+      if (callId != null && message['tool_call_id'] == callId) return i;
+    }
+    if (callId == null) return null;
+    for (final activity in _toolActivities) {
+      if (activity.toolId == callId) {
+        return activity.anchorMessageIndex ?? _messages.length - 1;
+      }
+    }
+    return null;
+  }
+
+  /// Whether [notice] is a frame the chat already shows delivered again
+  /// (a reconnect or replay): the same text in the same turn. The gateway's
+  /// `review.summary` carries no id of its own, so wording plus turn is the
+  /// identity; a review with the same wording in a later turn is new.
+  bool _isNoticeReplay(GatewayNotice notice) {
+    final newIndex = _noticeAnchorIndex(notice.anchorMessageId);
+    for (final shown in _gatewayNotices) {
+      if (shown.identity == notice.identity) return true;
+      if (shown.kind != notice.kind ||
+          shown.taskId != notice.taskId ||
+          shown.text != notice.text) {
+        continue;
+      }
+      final shownIndex = _noticeAnchorIndex(shown.anchorMessageId);
+      if (shownIndex == null || newIndex == null) continue;
+      final from = shownIndex < newIndex ? shownIndex : newIndex;
+      final to = shownIndex < newIndex ? newIndex : shownIndex;
+      var userBetween = false;
+      for (var i = from + 1; i <= to; i++) {
+        if (_messages[i]['role'] == 'user') {
+          userBetween = true;
+          break;
+        }
+      }
+      if (!userBetween) return true;
+    }
+    return false;
+  }
+
+  GatewayNoticeStore? _gatewayNoticeStore;
+
+  /// Restores the chat's notices saved on an earlier run, behind any this
+  /// screen already holds, once each.
+  Future<void> _loadGatewayNotices() async {
+    final store = await GatewayNoticeStore.open();
+    _gatewayNoticeStore = store;
+    final stored = store.read(
+      connectionIdentity: _connectionIdentity,
+      sessionId: widget.session.id,
+    );
+    if (!mounted || stored.isEmpty) return;
+    final known = {for (final notice in _gatewayNotices) notice.identity};
+    final restored = [
+      for (final notice in stored)
+        if (!known.contains(notice.identity)) notice,
+    ];
+    if (restored.isEmpty) return;
+    setState(() {
+      _gatewayNotices.insertAll(0, restored);
+      while (_gatewayNotices.length > GatewayNoticeStore.maxPerChat) {
+        _gatewayNotices.removeAt(0);
+      }
       _savedGatewayNotices[_gatewayNoticeIdentity] = List.unmodifiable(
         _gatewayNotices,
+      );
+    });
+  }
+
+  void _persistGatewayNotices() {
+    final notices = List<GatewayNotice>.unmodifiable(_gatewayNotices);
+    _savedGatewayNotices[_gatewayNoticeIdentity] = notices;
+    final store = _gatewayNoticeStore;
+    if (store == null) {
+      unawaited(
+        GatewayNoticeStore.open().then((opened) {
+          _gatewayNoticeStore = opened;
+          _persistGatewayNotices();
+        }),
+      );
+      return;
+    }
+    for (final sessionId in {widget.session.id, ?_storedSessionId}) {
+      unawaited(
+        store.save(
+          connectionIdentity: _connectionIdentity,
+          sessionId: sessionId,
+          notices: notices,
+        ),
       );
     }
   }
@@ -3078,7 +3190,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (activity.toolId != null) activity.toolId!: activity,
     };
     _toolActivities.clear();
-    _reanchorNotices(messages);
     // Stored tool-result rows carry the call id but not the args; the args
     // live on the assistant message's tool_calls, joined here by id.
     final argsByToolCallId = toolCallArgsById(messages);
@@ -5014,22 +5125,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     final notice = GatewayNotice.fromGatewayEvent(event.type, event.data);
     if (notice == null) return;
-    // Anchor the notice to the newest message that has a stable row id when
-    // it arrived, so the chat can place it chronologically instead of pinned
-    // at the bottom. While a turn is live the last message has no id yet;
-    // _reanchorNotices then anchors it once history settles.
-    final anchored = notice.withAnchor(_lastAnchoredRowId());
-    if (_gatewayNotices.any((item) => item.identity == anchored.identity)) {
-      return;
-    }
+    // The notice keeps the slot it arrived in for good: after the newest
+    // row with a stable key (see _noticeAnchor), else by its arrival time.
+    final anchored = notice
+        .withAnchor(_noticeAnchor())
+        .withReceivedAt(DateTime.now());
+    if (_isNoticeReplay(anchored)) return;
     _notifyBackgroundNotice(anchored);
     setState(() {
       _gatewayNotices.add(anchored);
-      if (_gatewayNotices.length > 20) _gatewayNotices.removeAt(0);
-      _savedGatewayNotices[_gatewayNoticeIdentity] = List.unmodifiable(
-        _gatewayNotices,
-      );
+      if (_gatewayNotices.length > GatewayNoticeStore.maxPerChat) {
+        _gatewayNotices.removeAt(0);
+      }
     });
+    _persistGatewayNotices();
     _scheduleStreamingFollow();
   }
 
@@ -7073,6 +7182,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             if (surfaceItem != null) return surfaceItem;
             if (item is List<GatewaySubagentActivity>) {
               return GatewaySubagentCard(activities: item);
+            }
+            if (item is GatewayNotice &&
+                item.kind == GatewayNoticeKind.review) {
+              final id = 'notice:${item.identity}';
+              return ImprovementBubble(
+                key: ValueKey<String>(id),
+                notice: item,
+                expanded: _expandedNotices.contains(id),
+                onToggle: () => setState(() {
+                  if (!_expandedNotices.remove(id)) _expandedNotices.add(id);
+                }),
+              );
             }
             if (item is GatewayNotice) {
               return ActivityRow.notice(

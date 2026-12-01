@@ -2736,6 +2736,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activity_show_details => '显示详情';
 
   @override
+  String get improvement_label => '改进：';
+
+  @override
+  String get activity_hide_details => '隐藏详情';
+
+  @override
   String activity_completed_in(String duration) {
     return '用时 $duration 完成';
   }
@@ -6560,6 +6566,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get activity_show_details => '显示详情';
+
+  @override
+  String get improvement_label => '改进：';
+
+  @override
+  String get activity_hide_details => '隐藏详情';
 
   @override
   String activity_completed_in(String duration) {

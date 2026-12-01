@@ -2758,6 +2758,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get activity_show_details => '詳細を表示';
 
   @override
+  String get improvement_label => '改善:';
+
+  @override
+  String get activity_hide_details => '詳細を非表示';
+
+  @override
   String activity_completed_in(String duration) {
     return '$durationで完了';
   }

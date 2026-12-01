@@ -2831,6 +2831,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get activity_show_details => 'Показать подробности';
 
   @override
+  String get improvement_label => 'Улучшение:';
+
+  @override
+  String get activity_hide_details => 'Скрыть подробности';
+
+  @override
   String activity_completed_in(String duration) {
     return 'Завершено за $duration';
   }

@@ -2828,6 +2828,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get activity_show_details => 'Mostrar detalhes';
 
   @override
+  String get improvement_label => 'Melhoria:';
+
+  @override
+  String get activity_hide_details => 'Ocultar detalhes';
+
+  @override
   String activity_completed_in(String duration) {
     return 'Concluído em $duration';
   }
@@ -6809,6 +6815,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get activity_show_details => 'Mostrar detalhes';
+
+  @override
+  String get improvement_label => 'Melhoria:';
+
+  @override
+  String get activity_hide_details => 'Ocultar detalhes';
 
   @override
   String activity_completed_in(String duration) {

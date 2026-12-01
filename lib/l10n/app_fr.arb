@@ -724,6 +724,8 @@
   "activity_state_completed": "Terminé",
   "activity_state_failed": "Échec",
   "activity_show_details": "Afficher les détails",
+  "improvement_label": "Amélioration :",
+  "activity_hide_details": "Masquer les détails",
   "activity_completed_in": "Terminé en {duration}",
   "activity_failed_after": "Échec après {duration}",
   "turn_fold_worked_for": "A travaillé pendant {duration}",
