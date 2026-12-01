@@ -7904,12 +7904,12 @@ class MessageBubble extends StatelessWidget {
     required bool isUser,
     required Color assistantTextColor,
   }) {
-    // Message text is bodyLarge, a step above activity rows (bodyMedium);
-    // bold and italic follow the paragraph (chat-header-redesign D12), all
-    // on the chat prose line (16/22, +0.25 tracking). Inline code keeps the
-    // flutter_markdown theme code style, which sets its own size, height
-    // and tracking, so it does not inherit the prose spacing.
-    final prose = HermesTypography.chatProse(theme.textTheme);
+    // Message text is bodyLarge (16/22, +0.25 tracking), a step above
+    // activity rows (bodyMedium, 14/18, +0.125); bold and italic follow
+    // the paragraph (chat-header-redesign D12). Inline code pins its
+    // previous size, height and tracking (0.85 × 14 px, 20/14, +0.25) so
+    // it does not inherit the tighter bodyMedium spacing.
+    final prose = theme.textTheme.bodyLarge;
     return MarkdownStyleSheet(
       p: (isUser
           ? prose?.copyWith(
@@ -7923,6 +7923,9 @@ class MessageBubble extends StatelessWidget {
               ).withValues(alpha: 0.12)
             : theme.colorScheme.surfaceContainerHighest,
         fontFamily: 'monospace',
+        fontSize: 14 * 0.85,
+        height: 20 / 14,
+        letterSpacing: HermesTypography.monoLetterSpacing,
         color: isUser ? hermesUserMessageForeground(theme.colorScheme) : null,
       ),
       a: TextStyle(

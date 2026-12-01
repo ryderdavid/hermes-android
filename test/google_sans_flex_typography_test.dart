@@ -108,7 +108,7 @@ void main() {
   group('theme typography', () {
     for (final brightness in Brightness.values) {
       test('${brightness.name}: every role is Google Sans Flex at the '
-          'unchanged M3 size, weight and line height', () {
+          'expected size, weight, line height and tracking', () {
         final m3 = Typography.material2021(
           platform: defaultTargetPlatform,
         ).englishLike;
@@ -120,9 +120,27 @@ void main() {
           'headlineSmall': (theme.textTheme.headlineSmall, m3.headlineSmall),
           'titleLarge': (theme.textTheme.titleLarge, m3.titleLarge),
           'titleMedium': (theme.textTheme.titleMedium, m3.titleMedium),
-          'bodyLarge': (theme.textTheme.bodyLarge, m3.bodyLarge),
-          'bodyMedium': (theme.textTheme.bodyMedium, m3.bodyMedium),
-          'bodySmall': (theme.textTheme.bodySmall, m3.bodySmall),
+          'bodyLarge': (
+            theme.textTheme.bodyLarge,
+            m3.bodyLarge!.copyWith(
+              height: HermesTypography.bodyLargeHeight,
+              letterSpacing: HermesTypography.bodyLargeLetterSpacing,
+            ),
+          ),
+          'bodyMedium': (
+            theme.textTheme.bodyMedium,
+            m3.bodyMedium!.copyWith(
+              height: HermesTypography.bodyMediumHeight,
+              letterSpacing: HermesTypography.bodyMediumLetterSpacing,
+            ),
+          ),
+          'bodySmall': (
+            theme.textTheme.bodySmall,
+            m3.bodySmall!.copyWith(
+              height: HermesTypography.bodySmallHeight,
+              letterSpacing: HermesTypography.bodySmallLetterSpacing,
+            ),
+          ),
           'labelLarge': (theme.textTheme.labelLarge, m3.labelLarge),
           'labelMedium': (theme.textTheme.labelMedium, m3.labelMedium),
           'labelSmall': (theme.textTheme.labelSmall, m3.labelSmall),
@@ -164,11 +182,16 @@ void main() {
           expect(style.fontVariations, isNull);
         }
         expect(ramp.body.fontSize, m3.bodyMedium!.fontSize);
-        expect(ramp.body.height, m3.bodyMedium!.height);
+        expect(ramp.body.height, HermesTypography.bodyMediumHeight);
+        expect(
+          ramp.body.letterSpacing,
+          HermesTypography.bodyMediumLetterSpacing,
+        );
         expect(ramp.mono.fontFamily, 'monospace');
         expect(ramp.mono.fontFamilyFallback, ['monospace']);
         expect(ramp.mono.fontSize, 13);
         expect(ramp.mono.height, 1.4);
+        expect(ramp.mono.letterSpacing, 0.25);
         expect(HermesTypography.wordmarkFamily, 'Cinzel');
       },
     );
@@ -218,12 +241,7 @@ void main() {
     }
     // A widget's own size wins; the theme line height still applies.
     expect(styleOf('Sized body').fontSize, 13);
-    expect(
-      styleOf('Sized body').height,
-      Typography.material2021(
-        platform: defaultTargetPlatform,
-      ).englishLike.bodyMedium!.height,
-    );
+    expect(styleOf('Sized body').height, HermesTypography.bodyMediumHeight);
     expect(styleOf('code').fontFamily, 'monospace');
     expect(styleOf('HERMES').fontFamily, 'Cinzel');
   });
@@ -275,7 +293,11 @@ void main() {
 
       // Cyrillic and Greek are not in Google Sans Flex: they render from
       // the Roboto fallback, glyph for glyph, rather than as tofu.
-      const roboto = TextStyle(fontFamily: 'Roboto', fontSize: 24);
+      final roboto = TextStyle(
+        fontFamily: 'Roboto',
+        fontSize: 24,
+        letterSpacing: body.letterSpacing,
+      );
       for (final text in ['Привет', 'Ελληνικά']) {
         expect(
           _layout(text, body).width,

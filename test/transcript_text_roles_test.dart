@@ -16,7 +16,8 @@ import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
 
 /// Message text is bodyLarge on the chat prose line (16/22, +0.25
-/// tracking) and activity rows bodyMedium (14/20): chat-header-redesign D12.
+/// tracking) and activity rows bodyMedium (14/18, +0.125 tracking):
+/// chat-header-redesign D12.
 Widget _app(Widget home) => MaterialApp(
   theme: hermesTheme(Brightness.light),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -91,8 +92,8 @@ void main() {
       expect(italic.fontStyle, FontStyle.italic);
       // Unchanged roles: the heading stays titleLarge (22/28, tracking 0)
       // and inline code keeps the style it resolved to before
-      // (flutter_markdown's theme code style: 0.85 × bodyMedium with
-      // bodyMedium's own line height and tracking), not the paragraph's.
+      // (0.85 × 14 px, 20/14 line height, +0.25 tracking), pinned rather
+      // than inheriting the tighter bodyMedium spacing.
       final theme = Theme.of(tester.element(bubble));
       final heading = _resolved(tester, bubble, 'A heading');
       expect(heading.fontSize, 22);
@@ -101,8 +102,8 @@ void main() {
       final code = _resolved(tester, bubble, 'code');
       expect(code.fontSize, closeTo(14 * 0.85, 0.01));
       expect(code.fontFamily, 'monospace');
-      expect(code.height, theme.textTheme.bodyMedium!.height);
-      expect(code.letterSpacing, theme.textTheme.bodyMedium!.letterSpacing);
+      expect(code.height, 20 / 14);
+      expect(code.letterSpacing, 0.25);
     });
   }
 
@@ -209,7 +210,8 @@ void main() {
     final theme = Theme.of(tester.element(find.byType(ActivityRow)));
     final style = theme.textTheme.bodyMedium!.merge(label.style);
     expect(style.fontSize, 14);
-    expect(style.height, closeTo(20 / 14, 0.01));
+    expect(style.height, closeTo(18 / 14, 0.01));
+    expect(style.letterSpacing, 0.125);
     expect(tester.getSize(find.byType(ActivityRow)).height, 40);
   });
 }

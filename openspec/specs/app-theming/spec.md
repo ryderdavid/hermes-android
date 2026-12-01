@@ -54,7 +54,7 @@ Buttons SHALL use Material 3 sizes (40 dp default height, 48 dp minimum touch ta
 - **THEN** it shows an icon, title, supporting text and a single standard-height tonal or filled Retry button, not an oversized pill
 
 ### Requirement: System typography
-Body and UI text SHALL use the Material 3 type scale (unchanged sizes, weights and line heights, except that ordinary chat message prose uses the transcript prose line of 16 logical px with a 22 px nominal line height and +0.25 letter spacing) in the bundled Google Sans Flex face, fall back to the platform default sans-serif and then the system fallback fonts for glyphs it does not cover, honour the system font-size setting, keep the monospace family for code, paths and terminal output, and not use the Cinzel display face outside the app wordmark.
+Body and UI text SHALL use the Material 3 type scale in the bundled Google Sans Flex face—with the three body roles set app-wide to Body Large 16 logical px / 22 px nominal line height (height 22/16) / +0.25 letter spacing, Body Medium 14 logical px / 18 px nominal line height (height 18/14) / +0.125 letter spacing, and Body Small 12 logical px / 15 px nominal line height (height 15/12) / +0.20 letter spacing, while all other roles keep the M3 scale—fall back to the platform default sans-serif and then the system fallback fonts for glyphs it does not cover, honour the system font-size setting, keep the monospace family (13 px, 1.4 line height, +0.25 letter spacing) for code, paths and terminal output, and not use the Cinzel display face outside the app wordmark.
 
 #### Scenario: Uncovered script
 - **WHEN** a message contains Cyrillic, Greek, CJK or Arabic text
@@ -66,7 +66,7 @@ Body and UI text SHALL use the Material 3 type scale (unchanged sizes, weights a
 
 #### Scenario: Chat message prose spacing
 - **WHEN** a user or assistant message paragraph, including its bold and italic words, renders in a chat or thread view at the default font scale
-- **THEN** it resolves to Google Sans Flex 16 logical px with a 22 px nominal line height (height 22/16) and +0.25 letter spacing, while headings, inline and fenced code, the composer, activity rows, worker report cards and the rest of the app keep their Material 3 roles
+- **THEN** it resolves to the app-wide Body Large role (Google Sans Flex 16 logical px, 22 px nominal line height / height 22/16, +0.25 letter spacing), activity rows and other body-medium text resolve to Body Medium (14/18, +0.125), supporting body-small text resolves to Body Small (12/15, +0.20), monospace keeps 13 px / 1.4 / +0.25, and headings and other non-body roles keep the M3 scale
 
 ### Requirement: Edge-to-edge system bars
 The app SHALL draw edge-to-edge with transparent status and navigation bars whose icon contrast follows the active theme.

@@ -158,23 +158,27 @@ class HermesTypography {
     return style.copyWith(fontWeight: heavier);
   }
 
-  /// Nominal line height of chat message prose at 16 logical px: 22.
-  static const double chatProseHeight = 22 / 16;
+  /// Body Large: 16 logical px, 22 px nominal line height, +0.25 tracking.
+  static const double bodyLargeHeight = 22 / 16;
 
-  /// Tracking of chat message prose, in logical px (M3 body-large is 0.5).
-  static const double chatProseLetterSpacing = 0.25;
+  /// Tracking of Body Large, in logical px (M3 default is 0.5).
+  static const double bodyLargeLetterSpacing = 0.25;
 
-  /// Ordinary chat message prose (user and assistant paragraphs and their
-  /// bold and italic spans): the theme's body-large face and size with a
-  /// tighter 22 px line and +0.25 tracking. Headings, code, the composer
-  /// and activity rows keep their own roles; worker report cards stay on
-  /// body-medium. The line height is a multiplier, so it scales with the
-  /// system font size like the rest of the ramp.
-  static TextStyle? chatProse(TextTheme textTheme) =>
-      textTheme.bodyLarge?.copyWith(
-        height: chatProseHeight,
-        letterSpacing: chatProseLetterSpacing,
-      );
+  /// Body Medium: 14 logical px, 18 px nominal line height, +0.125 tracking.
+  static const double bodyMediumHeight = 18 / 14;
+
+  /// Tracking of Body Medium, in logical px (M3 default is 0.25).
+  static const double bodyMediumLetterSpacing = 0.125;
+
+  /// Body Small: 12 logical px, 15 px nominal line height, +0.20 tracking.
+  static const double bodySmallHeight = 15 / 12;
+
+  /// Tracking of Body Small, in logical px (M3 default is 0.4).
+  static const double bodySmallLetterSpacing = 0.20;
+
+  /// Monospace tracking pinned to the previous M3 body-medium tracking (0.25),
+  /// since [mono] is derived from body-medium.
+  static const double monoLetterSpacing = 0.25;
 
   /// The upstream wordmark face, for `HermesHeader` and onboarding only.
   static const String wordmarkFamily = 'Cinzel';
@@ -215,7 +219,10 @@ class HermesTypography {
       headlineSmall: role(scale.headlineSmall),
       titleLarge: role(scale.titleLarge),
       titleMedium: role(scale.titleMedium),
-      bodyMedium: role(scale.bodyMedium),
+      bodyMedium: role(scale.bodyMedium)?.copyWith(
+        height: bodyMediumHeight,
+        letterSpacing: bodyMediumLetterSpacing,
+      ),
       labelMedium: role(scale.labelMedium),
     );
   }
@@ -231,21 +238,34 @@ class HermesTypography {
       mono: text.bodyMedium!.copyWith(
         fontSize: 13,
         height: 1.4,
+        letterSpacing: monoLetterSpacing,
         fontFamily: 'monospace',
         fontFamilyFallback: const ['monospace'],
       ),
     );
   }
 
-  /// Colors the M3 [base] theme: primary text on [onSurface], supporting
-  /// text on [muted]. Sizes and weights are left to the M3 scale.
+  /// Colors the M3 [base] theme and applies the app-wide body line heights
+  /// and tracking: primary text on [onSurface], supporting text on [muted].
+  /// Non-body roles keep the M3 scale.
   TextTheme applyTo(TextTheme base, Color onSurface, Color muted) {
-    return base
-        .apply(bodyColor: onSurface, displayColor: onSurface)
-        .copyWith(
-          bodySmall: base.bodySmall?.copyWith(color: muted),
-          labelMedium: base.labelMedium?.copyWith(color: muted),
-        );
+    final colored = base.apply(bodyColor: onSurface, displayColor: onSurface);
+    return colored.copyWith(
+      bodyLarge: colored.bodyLarge?.copyWith(
+        height: bodyLargeHeight,
+        letterSpacing: bodyLargeLetterSpacing,
+      ),
+      bodyMedium: colored.bodyMedium?.copyWith(
+        height: bodyMediumHeight,
+        letterSpacing: bodyMediumLetterSpacing,
+      ),
+      bodySmall: colored.bodySmall?.copyWith(
+        color: muted,
+        height: bodySmallHeight,
+        letterSpacing: bodySmallLetterSpacing,
+      ),
+      labelMedium: colored.labelMedium?.copyWith(color: muted),
+    );
   }
 }
 
