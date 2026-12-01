@@ -150,6 +150,7 @@ Future<void> showActivityDetailSheet(
   ChatActivityGroupItem? group,
   GatewayNotice? notice,
   ChatProcessCompleteItem? process,
+  String? groupTitle,
   required List<Map<String, dynamic>> messages,
 }) {
   assert(
@@ -170,7 +171,7 @@ Future<void> showActivityDetailSheet(
     body = ActivityDetailSheet.group([
       for (final item in group.steps)
         ActivityCallDetail.resolve(item, messages),
-    ]);
+    ], title: groupTitle);
   } else if (step!.isReasoning) {
     body = ActivityDetailSheet.reasoning(step.reasoning!);
   } else {
@@ -226,20 +227,28 @@ String _statusText(BuildContext context, GatewayToolActivity activity) {
 class ActivityDetailSheet extends StatelessWidget {
   const ActivityDetailSheet.call(ActivityCallDetail detail, {super.key})
     : _calls = const [],
+      _groupTitle = null,
       _call = detail,
       _reasoning = null,
       _notice = null,
       _process = null;
 
-  const ActivityDetailSheet.group(List<ActivityCallDetail> details, {super.key})
-    : _calls = details,
-      _call = null,
-      _reasoning = null,
-      _notice = null,
-      _process = null;
+  /// [title] names a run of different tools; without it the sheet is
+  /// titled by the first call's tool.
+  const ActivityDetailSheet.group(
+    List<ActivityCallDetail> details, {
+    String? title,
+    super.key,
+  }) : _calls = details,
+       _groupTitle = title,
+       _call = null,
+       _reasoning = null,
+       _notice = null,
+       _process = null;
 
   const ActivityDetailSheet.reasoning(String text, {super.key})
     : _calls = const [],
+      _groupTitle = null,
       _call = null,
       _reasoning = text,
       _notice = null,
@@ -247,6 +256,7 @@ class ActivityDetailSheet extends StatelessWidget {
 
   const ActivityDetailSheet.notice(GatewayNotice notice, {super.key})
     : _calls = const [],
+      _groupTitle = null,
       _call = null,
       _reasoning = null,
       _notice = notice,
@@ -258,6 +268,7 @@ class ActivityDetailSheet extends StatelessWidget {
     ChatProcessCompleteItem process, {
     super.key,
   }) : _calls = const [],
+       _groupTitle = null,
        _call = null,
        _reasoning = null,
        _notice = null,
@@ -265,6 +276,7 @@ class ActivityDetailSheet extends StatelessWidget {
 
   final ActivityCallDetail? _call;
   final List<ActivityCallDetail> _calls;
+  final String? _groupTitle;
   final String? _reasoning;
   final GatewayNotice? _notice;
   final ChatProcessCompleteItem? _process;
@@ -354,9 +366,11 @@ class ActivityDetailSheet extends StatelessWidget {
       children = _callBody(context, _call);
     } else {
       final first = _calls.first.activity;
-      title = activityKindOf(first.name) == ActivityKind.command
-          ? l10n.activity_sheet_command_executions
-          : first.displayName;
+      title =
+          _groupTitle ??
+          (activityKindOf(first.name) == ActivityKind.command
+              ? l10n.activity_sheet_command_executions
+              : first.displayName);
       children = [for (final call in _calls) _GroupEntry(call)];
     }
     return ListView(

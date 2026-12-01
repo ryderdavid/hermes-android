@@ -45,6 +45,60 @@ class AgentThreadQuestion {
   final DateTime? expiresAt;
 }
 
+/// One runtime setting of a worker (its model or its reasoning effort), with
+/// where the value came from. The gateway's `runtime.model` /
+/// `runtime.effort` object, read as sent: nothing here is derived.
+class AgentThreadRuntimeSetting {
+  const AgentThreadRuntimeSetting({
+    this.requested,
+    this.value,
+    this.source,
+    this.confirmed,
+    this.state,
+  });
+
+  /// What the task asked for, or `null` when it asked for nothing.
+  final String? requested;
+
+  /// What the runtime reports it uses, or `null` while it has not said.
+  final String? value;
+
+  /// `explicit`, `route_default`, `antigravity_default`, `route`, ...
+  final String? source;
+
+  /// Model only: the worker confirmed [value] after it was set.
+  final bool? confirmed;
+
+  /// Effort only: `acknowledged`, `antigravity_default`, `unavailable`,
+  /// `default`, ...
+  final String? state;
+}
+
+/// What a worker runs on: the gateway's `runtime` object.
+class AgentThreadRuntime {
+  const AgentThreadRuntime({
+    required this.kind,
+    this.agent,
+    this.agentVersion,
+    this.model,
+    this.effort,
+    this.terminalReason,
+  });
+
+  /// `external` for a worker outside Hermes (an Antigravity CLI session),
+  /// `hermes` for a native child.
+  final String kind;
+
+  /// The external agent's id (`antigravity`).
+  final String? agent;
+  final String? agentVersion;
+  final AgentThreadRuntimeSetting? model;
+  final AgentThreadRuntimeSetting? effort;
+  final String? terminalReason;
+
+  bool get isExternal => kind == 'external';
+}
+
 class AgentThread {
   const AgentThread({
     required this.id,
@@ -52,6 +106,8 @@ class AgentThread {
     required this.state,
     this.delegationId,
     this.model,
+    this.runtime,
+    this.workerState,
     this.toolCount = 0,
     this.spawnedAt,
     this.startedAt,
@@ -74,6 +130,16 @@ class AgentThread {
   final AgentThreadState state;
   final String? delegationId;
   final String? model;
+
+  /// What the worker runs on, as the gateway reported it (`runtime` on a
+  /// roster row). `null` on a gateway that does not report it; the app then
+  /// knows only [model] and never guesses the rest (least of all from the
+  /// goal or a chat title).
+  final AgentThreadRuntime? runtime;
+
+  /// The external worker's own session state (`worker_state`: `starting`,
+  /// `active`, `waiting`, `idle`, `terminal`, ...), when reported.
+  final String? workerState;
   final int toolCount;
 
   /// When the thread was first started. Unlike [startedAt] it does not move
@@ -123,6 +189,8 @@ class AgentThread {
     AgentThreadState? state,
     String? delegationId,
     String? model,
+    AgentThreadRuntime? runtime,
+    String? workerState,
     int? toolCount,
     DateTime? spawnedAt,
     DateTime? startedAt,
@@ -140,6 +208,8 @@ class AgentThread {
     state: state ?? this.state,
     delegationId: delegationId ?? this.delegationId,
     model: model ?? this.model,
+    runtime: runtime ?? this.runtime,
+    workerState: workerState ?? this.workerState,
     toolCount: toolCount ?? this.toolCount,
     spawnedAt: spawnedAt ?? this.spawnedAt,
     startedAt: startedAt ?? this.startedAt,

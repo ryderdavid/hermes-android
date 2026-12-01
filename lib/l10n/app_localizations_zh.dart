@@ -4125,6 +4125,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model（已请求）';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return '模型 $model，已由工作者确认';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return '模型 $model，工作者默认值';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return '模型 $model，按配置';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return '已请求模型 $model，尚未确认';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return '模型 $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return '请求的模型 $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return '推理强度 $effort，服务器已确认收到';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return '推理强度 $effort，工作者默认值';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return '推理强度 $effort，按配置';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable => '工作者不提供推理强度设置';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return '已请求推理强度 $effort，尚未确认收到';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return '推理强度 $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return '请求的推理强度 $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次工具调用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => '工具调用';
+
+  @override
+  String get thread_checkpoint_update => '更新';
+
+  @override
+  String get thread_checkpoint_question => '问题';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7826,4 +7913,91 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get approval_card_code_not_kept => '代码不会保存在此设备上';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model（已请求）';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return '模型 $model，已由工作者确认';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return '模型 $model，工作者默认值';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return '模型 $model，按配置';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return '已请求模型 $model，尚未确认';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return '模型 $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return '请求的模型 $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return '推理强度 $effort，服务器已确认收到';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return '推理强度 $effort，工作者默认值';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return '推理强度 $effort，按配置';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable => '工作者不提供推理强度设置';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return '已请求推理强度 $effort，尚未确认收到';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return '推理强度 $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return '请求的推理强度 $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次工具调用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => '工具调用';
+
+  @override
+  String get thread_checkpoint_update => '更新';
+
+  @override
+  String get thread_checkpoint_question => '问题';
 }

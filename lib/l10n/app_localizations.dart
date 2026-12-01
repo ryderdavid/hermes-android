@@ -7065,6 +7065,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Context: not reported'**
   String get context_window_semantics_not_reported;
+
+  /// No description provided for @thread_worker_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} (requested)'**
+  String thread_worker_requested(String model);
+
+  /// No description provided for @thread_worker_model_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}, confirmed by the worker'**
+  String thread_worker_model_confirmed(String model);
+
+  /// No description provided for @thread_worker_model_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}, the worker\'s default'**
+  String thread_worker_model_default(String model);
+
+  /// No description provided for @thread_worker_model_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}, as configured'**
+  String thread_worker_model_configured(String model);
+
+  /// No description provided for @thread_worker_model_requested_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model} requested, not yet confirmed'**
+  String thread_worker_model_requested_only(String model);
+
+  /// No description provided for @thread_worker_model_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}'**
+  String thread_worker_model_plain(String model);
+
+  /// No description provided for @thread_worker_model_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested model {model}'**
+  String thread_worker_model_requested(String model);
+
+  /// No description provided for @thread_worker_effort_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}, acknowledged by the server'**
+  String thread_worker_effort_acknowledged(String effort);
+
+  /// No description provided for @thread_worker_effort_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}, the worker\'s default'**
+  String thread_worker_effort_default(String effort);
+
+  /// No description provided for @thread_worker_effort_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}, as configured'**
+  String thread_worker_effort_configured(String effort);
+
+  /// No description provided for @thread_worker_effort_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The worker offers no effort setting'**
+  String get thread_worker_effort_unavailable;
+
+  /// No description provided for @thread_worker_effort_requested_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort} requested, not yet acknowledged'**
+  String thread_worker_effort_requested_only(String effort);
+
+  /// No description provided for @thread_worker_effort_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}'**
+  String thread_worker_effort_plain(String effort);
+
+  /// No description provided for @thread_worker_effort_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested effort {effort}'**
+  String thread_worker_effort_requested(String effort);
+
+  /// No description provided for @thread_tool_run.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tool call} other{{count} tool calls}}'**
+  String thread_tool_run(int count);
+
+  /// No description provided for @thread_tool_run_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calls'**
+  String get thread_tool_run_kind;
+
+  /// No description provided for @thread_checkpoint_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get thread_checkpoint_update;
+
+  /// No description provided for @thread_checkpoint_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get thread_checkpoint_question;
 }
 
 class _AppLocalizationsDelegate
