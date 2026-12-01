@@ -1,3 +1,4 @@
+import '../artifacts/design_artifact.dart' show stripReferentPreview;
 import '../chat_icons/chat_icon_labeller.dart';
 
 /// How recently a session must have been touched to count as live when the
@@ -135,7 +136,9 @@ class Session {
           : (endedAt == null &&
                 (DateTime.now().millisecondsSinceEpoch / 1000.0 - lastActive) <
                     kSessionActiveWindowSeconds),
-      preview: json['preview'] ?? '',
+      // The app's referent block is context for the agent, never the
+      // owner's words: it is not shown in a chat list row.
+      preview: stripReferentPreview(json['preview'] ?? ''),
       startedAt: startedAt,
       endedAt: endedAt == null ? null : asDouble(endedAt),
       lastActive: lastActive,

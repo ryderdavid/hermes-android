@@ -392,7 +392,10 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     return media.size.height - media.padding.top - media.padding.bottom;
   }
 
-  /// Filename, Download and Share for a chromeless surface (design D7).
+  /// Filename, Download and Share for a chromeless surface (design D7). A
+  /// versioned artifact in a chat also offers Open in full view: a
+  /// content-height revision that fits inline has no maximize button, and
+  /// this is its explicit route to full view with the composer (D11).
   Future<void> _showActionsSheet() async {
     final l10n = context.l10n;
     final scope = ChatVisualScope.maybeOf(context);
@@ -404,94 +407,66 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
         ? null
         : scope.history.headOf(design);
     DesignArtifactRef? chosenRevision;
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        // A revision list can be taller than the sheet on short or large
-        // text screens; it scrolls instead of overflowing.
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    final action = await showMediaActionsSheet(
+      context,
+      filename: widget.ref.filename,
+      offerFullView: design != null,
+      extraBuilder: design == null || revisions.length <= 1
+          ? null
+          : (sheetContext) => [
+              const Divider(),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
                 child: Text(
-                  widget.ref.filename,
-                  key: const Key('media-card-menu-title'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                  l10n.design_artifact_revisions,
+                  key: const Key('media-card-menu-revisions'),
+                  style: Theme.of(sheetContext).textTheme.labelLarge,
                 ),
               ),
-              ListTile(
-                key: const Key('media-card-menu-download'),
-                leading: const Icon(Icons.download_outlined),
-                title: Text(l10n.media_card_download),
-                onTap: () => Navigator.of(sheetContext).pop('download'),
-              ),
-              ListTile(
-                key: const Key('media-card-menu-share'),
-                leading: const Icon(Icons.share_outlined),
-                title: Text(l10n.media_card_share),
-                onTap: () => Navigator.of(sheetContext).pop('share'),
-              ),
-              if (design != null && revisions.length > 1) ...[
-                const Divider(),
+              if (_loadedMeta?.parentN case final int parent)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
                   child: Text(
-                    l10n.design_artifact_revisions,
-                    key: const Key('media-card-menu-revisions'),
-                    style: Theme.of(sheetContext).textTheme.labelLarge,
+                    l10n.design_artifact_based_on(parent),
+                    key: const Key('media-card-menu-based-on'),
+                    style: Theme.of(sheetContext).textTheme.bodySmall,
                   ),
                 ),
-                if (_loadedMeta?.parentN case final int parent)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
-                    child: Text(
-                      l10n.design_artifact_based_on(parent),
-                      key: const Key('media-card-menu-based-on'),
-                      style: Theme.of(sheetContext).textTheme.bodySmall,
-                    ),
+              for (final revision in revisions.reversed)
+                ListTile(
+                  key: Key('media-card-menu-revision-${revision.n}'),
+                  leading: Icon(
+                    revision.n == design.n
+                        ? Icons.radio_button_checked
+                        : Icons.history,
                   ),
-                for (final revision in revisions.reversed)
-                  ListTile(
-                    key: Key('media-card-menu-revision-${revision.n}'),
-                    leading: Icon(
-                      revision.n == design.n
-                          ? Icons.radio_button_checked
-                          : Icons.history,
-                    ),
-                    title: Text(l10n.design_artifact_revision(revision.n)),
-                    subtitle: Text(
-                      revision.n == design.n
-                          ? l10n.design_artifact_current
-                          : (revision.n == head?.n
-                                ? l10n.design_artifact_latest
-                                : l10n.design_artifact_superseded),
-                    ),
-                    enabled: revision.n != design.n,
-                    onTap: () {
-                      chosenRevision = revision;
-                      Navigator.of(sheetContext).pop('revision');
-                    },
+                  title: Text(l10n.design_artifact_revision(revision.n)),
+                  subtitle: Text(
+                    revision.n == design.n
+                        ? l10n.design_artifact_current
+                        : (revision.n == head?.n
+                              ? l10n.design_artifact_latest
+                              : l10n.design_artifact_superseded),
                   ),
-              ],
-              const SizedBox(height: 8),
+                  enabled: revision.n != design.n,
+                  onTap: () {
+                    chosenRevision = revision;
+                    Navigator.of(sheetContext).pop(MediaSheetAction.revision);
+                  },
+                ),
             ],
-          ),
-        ),
-      ),
     );
     if (!mounted || action == null) return;
-    if (action == 'revision') {
-      final target = chosenRevision;
-      if (target != null) scope?.openRevision(target);
-      return;
+    switch (action) {
+      case MediaSheetAction.revision:
+        final target = chosenRevision;
+        if (target != null) scope?.openRevision(target);
+      case MediaSheetAction.openFullView:
+        await _showFullscreenPreview();
+      case MediaSheetAction.download:
+      case MediaSheetAction.share:
+        await _saveAndShare();
     }
-    await _saveAndShare();
   }
 
   String? get _mime {
@@ -785,6 +760,13 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                 unawaited(_saveAndShare()),
             CustomSemanticsAction(label: l10n.media_card_share): () =>
                 unawaited(_saveAndShare()),
+            // A versioned artifact always has a route to full view, even
+            // when it fits inline and shows no maximize button.
+            if (_design != null)
+              CustomSemanticsAction(
+                label: l10n.design_artifact_open_full_view,
+              ): () =>
+                  unawaited(_showFullscreenPreview()),
           },
           child: GestureDetector(
             onLongPress: () => unawaited(_showActionsSheet()),
@@ -1108,6 +1090,75 @@ Future<void> showRasterImageViewer(
             onShare: onShare,
           ),
         ],
+      ),
+    ),
+  );
+}
+
+/// What the artifact actions sheet was closed with.
+enum MediaSheetAction { download, share, openFullView, revision }
+
+/// The artifact actions sheet (design D7): the filename, Download and
+/// Share, and, when [offerFullView], Open in full view. [extraBuilder] adds
+/// rows below them (a card's revisions); they close the sheet with
+/// [MediaSheetAction.revision]. The card's long-press and full view's title
+/// both open it, so file actions sit in one place instead of in permanent
+/// buttons.
+Future<MediaSheetAction?> showMediaActionsSheet(
+  BuildContext context, {
+  required String filename,
+  bool offerFullView = false,
+  List<Widget> Function(BuildContext sheetContext)? extraBuilder,
+}) {
+  final l10n = context.l10n;
+  return showModalBottomSheet<MediaSheetAction>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      // A revision list can be taller than the sheet on short or large
+      // text screens; it scrolls instead of overflowing.
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                filename,
+                key: const Key('media-card-menu-title'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            if (offerFullView)
+              ListTile(
+                key: const Key('media-card-menu-open-full-view'),
+                leading: const Icon(Icons.fullscreen),
+                title: Text(l10n.design_artifact_open_full_view),
+                onTap: () => Navigator.of(
+                  sheetContext,
+                ).pop(MediaSheetAction.openFullView),
+              ),
+            ListTile(
+              key: const Key('media-card-menu-download'),
+              leading: const Icon(Icons.download_outlined),
+              title: Text(l10n.media_card_download),
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(MediaSheetAction.download),
+            ),
+            ListTile(
+              key: const Key('media-card-menu-share'),
+              leading: const Icon(Icons.share_outlined),
+              title: Text(l10n.media_card_share),
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(MediaSheetAction.share),
+            ),
+            ...?extraBuilder?.call(sheetContext),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     ),
   );

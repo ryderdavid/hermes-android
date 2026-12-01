@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../artifacts/design_artifact.dart' show stripReferentContext;
 import '../models/agent_thread.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_insight.dart';
@@ -356,9 +357,10 @@ String conversationExportText({
         ..writeln();
       continue;
     }
-    final content = stripToolResultText(
-      messageContentToText(message['content']),
-    ).trim();
+    final text = stripToolResultText(messageContentToText(message['content']));
+    // The referent block the app appended is context for the agent, never
+    // the owner's words; it is not exported.
+    final content = (role == 'user' ? stripReferentContext(text) : text).trim();
     if (content.isEmpty) continue;
     buffer
       ..writeln(role == 'user' ? youHeading : hermesHeading)

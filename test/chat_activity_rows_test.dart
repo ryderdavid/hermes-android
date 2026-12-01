@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/services/gateway_notice_store.dart';
@@ -265,6 +266,45 @@ void main() {
       expect(_order(tester), live);
       expect(_fold(tester).unfolded, isTrue);
       expect(find.text('Worked for 2m 24s'), findsOneWidget);
+    });
+
+    testWidgets('a form stopped with its turn reads Stopped after the chat '
+        'is reopened, not Completed (stored ui_ask result)', (tester) async {
+      final client = _ControlledChatHttpClient([
+        {
+          'id': 1,
+          'role': 'user',
+          'content': 'plan it',
+          'timestamp': 1792544000,
+        },
+        {
+          'id': 2,
+          'role': 'tool',
+          'name': 'ui_ask',
+          'tool_call_id': 'call-form',
+          'content': jsonEncode({
+            'answered': false,
+            'reason': 'interrupted',
+            'message': 'The turn was stopped before the user answered.',
+          }),
+        },
+        _storedTool(3, 'call-2', 'terminal'),
+        {'id': 4, 'role': 'assistant', 'content': 'Stopped here.'},
+      ]);
+      await _pumpChat(tester, client: client, id: 'stored-stopped-form');
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      final rows = tester
+          .widgetList<ActivityRow>(find.byType(ActivityRow))
+          .map((row) => row.activity)
+          .whereType<GatewayToolActivity>()
+          .toList();
+      final form = rows.singleWhere((a) => a.name == 'ui_ask');
+      expect(form.stopped, isTrue);
+      expect(form.isFailed, isFalse);
+      expect(find.textContaining('Stopped: '), findsOneWidget);
+      // The terminal call that finished is still Completed.
+      expect(rows.singleWhere((a) => a.name == 'terminal').stopped, isFalse);
     });
 
     testWidgets('stored tool rows keep their summary from the joined '

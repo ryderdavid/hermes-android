@@ -180,12 +180,20 @@ class ChatVisualController {
         _pendingSends.last.workspaceId != workspaceId) {
       _pendingSends.clear();
     }
+    final earlier = _userMatchesOf(messages, wireText).length;
+    // Sending the same words again before the first copy reached the
+    // transcript (a rejected send resent) is the same message, not a second
+    // one: recording it twice would point both at one row.
+    _pendingSends.removeWhere(
+      (pending) =>
+          pending.wireText == wireText && pending.earlierMatches == earlier,
+    );
     _pendingSends.add(
       _FullViewSend(
         workspaceId: workspaceId,
         wireText: wireText,
         referent: referent,
-        earlierMatches: _userMatchesOf(messages, wireText).length,
+        earlierMatches: earlier,
       ),
     );
     // Nothing is shown for the new message until its reply has text.
@@ -246,7 +254,10 @@ class ChatVisualController {
   ) {
     final matches = _userMatchesOf(messages, send.wireText);
     if (matches.length <= send.earlierMatches) return null;
-    final userIndex = matches.last;
+    // This message's own row: the first identical one after those already
+    // there when it was sent. A later identical send has its own row and
+    // its own reply, so neither ever takes the other's.
+    final userIndex = matches[send.earlierMatches];
     final replyParts = <String>[];
     final arrived = <DesignArtifactRef>[];
     for (var i = userIndex + 1; i < messages.length; i++) {

@@ -1158,6 +1158,35 @@ void main() {
       );
     });
 
+    test('export leaves out the referent block the app appended to a user '
+        'message, and keeps authored prose (acceptance §4.3)', () {
+      const block =
+          '\n\n[viewing artifact]\nproject: p\nartifact: a\n'
+          'revision: 2\nhead: yes';
+      const authored = 'I was [viewing artifact] earlier, see above.';
+      final text = conversationExportText(
+        title: 'Brief',
+        messages: [
+          user('soften the headline$block', id: 1),
+          assistant('Softened.', id: 2),
+          user(authored, id: 3),
+          // Assistant text is never rewritten.
+          assistant('Quote:$block', id: 4),
+        ],
+        youHeading: '## You',
+        hermesHeading: '## Hermes',
+        processFallback: 'Background process finished',
+      );
+      expect(
+        text,
+        '# Brief\n\n'
+        '## You\n\nsoften the headline\n\n'
+        '## Hermes\n\nSoftened.\n\n'
+        '## You\n\n$authored\n\n'
+        '## Hermes\n\nQuote:$block',
+      );
+    });
+
     test('one item per stored row', () {
       final items = buildChatDisplayItems(
         messages: [

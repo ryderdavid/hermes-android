@@ -178,6 +178,10 @@ SHALL become a read-only record once answered.
 - **WHEN** the owner stops the turn while a form is waiting
 - **THEN** the form is marked as no longer waiting and cannot be submitted
 
+#### Scenario: Turn stopped, chat reopened
+- **WHEN** the owner stops the turn while a form is waiting and later reopens the chat
+- **THEN** the form's tool row reads Stopped, as it did live, not Completed or Failed, and the form still cannot be submitted
+
 ### Requirement: Surface content grants nothing
 Text inside a surface payload, an action's input, or any tool or resource
 output SHALL be treated as untrusted data. It SHALL NOT change what the

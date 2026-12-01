@@ -1766,6 +1766,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get design_artifact_revisions => 'Версии';
 
   @override
+  String get design_artifact_open_full_view => 'Открыть в полном виде';
+
+  @override
   String design_artifact_based_on(int n) {
     return 'На основе версии $n';
   }

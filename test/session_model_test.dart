@@ -27,6 +27,31 @@ void main() {
       expect(session.isLocalDraft, isFalse);
     });
 
+    test('a chat list preview never shows the app\'s referent block '
+        '(acceptance §4.3)', () {
+      Session parse(String preview) =>
+          Session.fromJson({'id': 's1', 'preview': preview, 'started_at': 1.0});
+      expect(
+        parse(
+          'thanks [viewing artifact] project: p artifact: a revision: 2 '
+          'head: yes',
+        ).preview,
+        'thanks',
+      );
+      expect(
+        parse(
+          'please make the headline a little softer [viewing artifact] '
+          'project: p artif...',
+        ).preview,
+        'please make the headline a little softer',
+      );
+      expect(
+        parse('I like [viewing surface] mode').preview,
+        'I like [viewing surface] mode',
+      );
+      expect(parse('').preview, '');
+    });
+
     test('gateway JSON cannot opt a server session into draft routing', () {
       final session = Session.fromJson({
         'id': 'server-existing',
@@ -57,24 +82,21 @@ void main() {
       },
     );
 
-    test(
-      'un-ended session with stale activity is idle (recency fallback)',
-      () {
-        // Regression: the Gateway never sets `ended_at` for sessions that
-        // finished their work, so without the recency window every old chat
-        // kept showing as running.
-        final nowSeconds = DateTime.now().millisecondsSinceEpoch / 1000.0;
-        final session = Session.fromJson({
-          'id': 's7',
-          'title': 'Long finished',
-          'started_at': nowSeconds - 172800,
-          'last_active': nowSeconds - 172800,
-        });
+    test('un-ended session with stale activity is idle (recency fallback)', () {
+      // Regression: the Gateway never sets `ended_at` for sessions that
+      // finished their work, so without the recency window every old chat
+      // kept showing as running.
+      final nowSeconds = DateTime.now().millisecondsSinceEpoch / 1000.0;
+      final session = Session.fromJson({
+        'id': 's7',
+        'title': 'Long finished',
+        'started_at': nowSeconds - 172800,
+        'last_active': nowSeconds - 172800,
+      });
 
-        expect(session.isActive, isFalse);
-        expect(session.endedAt, isNull);
-      },
-    );
+      expect(session.isActive, isFalse);
+      expect(session.endedAt, isNull);
+    });
 
     test('an ended session is never active, even with fresh activity', () {
       final nowSeconds = DateTime.now().millisecondsSinceEpoch / 1000.0;

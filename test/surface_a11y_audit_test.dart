@@ -271,6 +271,48 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a date input is one button: its label, the date and time '
+      'it shows, and a tap that opens the picker', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _schemes.values.first, inputsSurface());
+    final field = find.ancestor(
+      of: find.text('Start'),
+      matching: find.byType(InkWell),
+    );
+    final data = tester.getSemantics(field.first).getSemanticsData();
+    expect(data.label, contains('Start'));
+    expect(data.label, contains('2026'));
+    expect(data.flagsCollection.isButton, isTrue);
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      tester.getSemantics(field.first).id,
+      SemanticsAction.tap,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('an answered form\'s date input is text with no action', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      _schemes.values.first,
+      inputsSurface().copyWith(status: SurfaceStatus.answered),
+    );
+    final field = find.ancestor(
+      of: find.text('Start'),
+      matching: find.byType(InkWell),
+    );
+    final data = tester.getSemantics(field.first).getSemanticsData();
+    expect(data.label, contains('2026'));
+    expect(data.flagsCollection.isButton, isFalse);
+    expect(data.hasAction(SemanticsAction.tap), isFalse);
+    handle.dispose();
+  });
+
   testWidgets('a choice picker is a group named by its label', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, _schemes.values.first, inputsSurface());

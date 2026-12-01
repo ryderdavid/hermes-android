@@ -309,3 +309,14 @@ have a bead on the gateway board.
 - `mcp-apps-host` starts after this change, reusing the surface contract
   and the bridge.
 - A tldraw adapter is added only if the owner obtains a Hobby licence.
+
+## Task log — integration fixes 2026-12-01 (branch `integrate/gen60-visuals`)
+
+- Fixed: a form stopped with its turn read Completed after a restart.
+  The stored `ui_ask` result records `{"answered": false, "reason":
+  "interrupted"}`; the reopened tool row now reads Stopped. Other tools'
+  stored results are unchanged (no per-call stop flag in history; bead
+  `hmy-h2j.7` stays open for them).
+- Fixed: `DateTimeInput` is announced as a button with its label and the
+  date/time it shows, and its tap opens the picker; read-only (answered or
+  closed form) it is text with no action.

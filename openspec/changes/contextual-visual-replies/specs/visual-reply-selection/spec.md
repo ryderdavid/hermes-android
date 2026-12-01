@@ -73,6 +73,16 @@ composer in full view is content, not a control.
 - **WHEN** an artifact revision or a native surface is open in full view
 - **THEN** the composer shown there has the same controls as the chat's composer and no additional control
 
+### Requirement: Artifact file actions stay in the actions sheet
+An artifact's file actions (Download and Share) SHALL stay in its
+existing actions sheet, opened by a long press on its card or on the full
+view title and offered to a screen reader as actions there, not as
+buttons in full view.
+
+#### Scenario: Export from full view
+- **WHEN** revision 2 is open in full view and the owner long-presses its title
+- **THEN** the artifact's actions sheet offers Download and Share for revision 2, and full view's bar holds only its close
+
 ### Requirement: Visual content is visible without a tap
 A native surface SHALL show its content inline in the transcript, and the
 head revision of an artifact SHALL show its document preview inline,
@@ -86,6 +96,20 @@ and full view SHALL be optional.
 #### Scenario: Briefing arrives
 - **WHEN** revision 1 of a briefing is delivered as the head
 - **THEN** its card shows a live preview of the document in the transcript with no tap
+
+### Requirement: Full view stays reachable for every revision
+Every artifact revision SHALL have a route to full view. A revision drawn
+inline at its content height, which shows no expand button, SHALL offer
+Open in full view in its actions sheet and to a screen reader. An ordinary
+file that is not a revision SHALL gain no such entry and no button.
+
+#### Scenario: Content-height briefing opens in full view
+- **WHEN** revision 1 opts into inline content height and fits, so its card has no expand button, and the owner long-presses it and chooses Open in full view
+- **THEN** revision 1 opens in full view with the existing composer, and a message sent there carries revision 1 as its referent
+
+#### Scenario: Ordinary report
+- **WHEN** an HTML report with no revision identity is drawn at its content height
+- **THEN** its card has no expand button and its actions sheet has no Open in full view entry
 
 ### Requirement: Native surfaces render inline and expanded
 Rich chat cards and visualizations SHALL be native A2UI surfaces from the

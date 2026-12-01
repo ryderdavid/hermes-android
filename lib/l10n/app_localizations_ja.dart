@@ -1728,6 +1728,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get design_artifact_revisions => 'リビジョン';
 
   @override
+  String get design_artifact_open_full_view => 'フルビューで開く';
+
+  @override
   String design_artifact_based_on(int n) {
     return 'リビジョン $n に基づく';
   }

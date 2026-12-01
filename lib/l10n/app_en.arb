@@ -565,6 +565,7 @@
   "design_artifact_latest": "Latest",
   "design_artifact_current": "Shown",
   "design_artifact_revisions": "Revisions",
+  "design_artifact_open_full_view": "Open in full view",
   "design_artifact_based_on": "Based on revision {n}",
   "@design_artifact_based_on": {
     "placeholders": {"n": {"type": "int"}}

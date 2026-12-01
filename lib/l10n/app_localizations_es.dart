@@ -1773,6 +1773,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get design_artifact_revisions => 'Revisiones';
 
   @override
+  String get design_artifact_open_full_view => 'Abrir en vista completa';
+
+  @override
   String design_artifact_based_on(int n) {
     return 'Basada en la revisión $n';
   }

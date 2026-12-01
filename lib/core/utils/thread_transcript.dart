@@ -224,6 +224,7 @@ List<GatewayToolActivity> toolActivitiesFromStoredMessages(
         contextPreview: message['context'] is String
             ? message['context'] as String
             : null,
+        resultContent: messageContentToText(message['content']),
       ),
     );
   }

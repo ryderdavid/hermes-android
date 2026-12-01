@@ -298,3 +298,33 @@ emulator was used.
   (semantics event, not observable in widget tests); goldens for "no new
   chrome" (control parity is asserted instead). Device parts unchanged.
 
+## Task log — integration fixes 2026-12-01 (branch `integrate/gen60-visuals`)
+
+Closes acceptance §4.1–4.5 findings app-side; fixtures only, no device.
+
+- Fixed (§4.1): a revision drawn at content height that fits inline (no
+  maximize) offers Open in full view in its long-press sheet and as a
+  TalkBack action; ordinary reports gain no entry and no button.
+- Fixed (§4.2): full view's Download/Share buttons are gone; the same
+  actions sheet opens from a long press on the full view title, and the
+  title carries Download/Share screen-reader actions. Spec wording
+  updated (owner ruling on the §4.2 trade-off still welcome).
+- Fixed (§4.3): the referent block is stripped from the conversation
+  export and from gateway chat-list previews (flattened, possibly cut at
+  80 chars). The strip now requires the app's own field names, so
+  authored `[viewing …]` text is kept. `_retry_prompt` still resends the
+  block (intended: Regenerate replays the same agent input).
+- Fixed (§4.4): full-view reply matching uses the message's own row (the
+  first identical row after those present at send), and resending a
+  rejected message is recorded once.
+- Fixed (§4.5): an approval raised while full view covers the chat
+  closes full view as Back does (draft kept) so the card is visible; the
+  split layout keeps full view open. Folded composer and quote-reply in
+  full view verified by test (quote, words, then referent on the wire).
+  Compaction is a live status row, not a message, so reply collection is
+  unaffected.
+- Accessibility focus returning to the opening card is now asserted (the
+  focus semantics event targets the card's node).
+- Still open: gateway auto-titles derived from a prompt that carried a
+  referent (gateway-side); connection cards raised under full view;
+  device/owner gates G1–G5 unchanged.

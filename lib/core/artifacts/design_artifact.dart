@@ -382,16 +382,65 @@ String attachReferentContext(String text, ChatReferent? referent) {
   return '$text\n\n${referent.contextBlock}';
 }
 
+/// The fields the app writes in a referent block (D5). Only a block made
+/// of these, in a trailing position, is the app's; anything else is the
+/// owner's own words and is kept.
+const String _referentKeys = '(?:project|artifact|revision|head|surface)';
+
 final RegExp _trailingContextPattern = RegExp(
-  r'\n\n\[viewing (?:artifact|surface)\]\n(?:[a-z]+: [^\n]*(?:\n|$)){1,4}$',
+  '\\n\\n\\[viewing (?:artifact|surface)\\]\\n'
+  '(?:$_referentKeys: [^\\n]*(?:\\n|\$)){1,4}\$',
 );
 
-/// [text] without a trailing referent block, for display and edit. Text
-/// with no block is returned unchanged.
+/// [text] without a trailing referent block, for display, edit and export.
+/// Text with no block is returned unchanged; a `[viewing …]` line the owner
+/// typed mid-message, or one with fields the app never writes, is kept.
 String stripReferentContext(String text) {
   final match = _trailingContextPattern.firstMatch(text);
   if (match == null) return text;
   return text.substring(0, match.start);
+}
+
+/// A gateway session preview without the referent block the app appended to
+/// the message it was cut from. The gateway joins the message's whitespace
+/// into single spaces and cuts it at 80 characters with `...`, so the
+/// block arrives flattened at the end and possibly cut short; a cut block
+/// is removed from its header on, leaving the owner's whole words with no
+/// `...`. The owner's own words are kept, as is a
+/// `[viewing …]` they typed that is not followed by the app's fields.
+String stripReferentPreview(String preview) {
+  final cut = preview.endsWith('...');
+  final body = cut ? preview.substring(0, preview.length - 3) : preview;
+  final whole = RegExp(
+    '\\s*\\[viewing (?:artifact|surface)\\]'
+    '(?: $_referentKeys: .*?){1,4}\$',
+  ).firstMatch(body);
+  if (whole != null) {
+    return body.substring(0, whole.start).trimRight();
+  }
+  if (!cut) return preview;
+  // Cut inside the block: the header, perhaps partial, then at most a
+  // partial run of the app's fields.
+  final header = RegExp(r'\s\[viewing(?: [a-z]*\]?)?').allMatches(body);
+  for (final match in header) {
+    final rest = body.substring(match.end);
+    final complete = body.substring(match.start, match.end).trim();
+    final headerWhole =
+        complete == kViewingArtifactHeader || complete == kViewingSurfaceHeader;
+    final partialHeader =
+        rest.isEmpty &&
+        (kViewingArtifactHeader.startsWith(complete) ||
+            kViewingSurfaceHeader.startsWith(complete));
+    if (partialHeader ||
+        (headerWhole &&
+            RegExp(
+              '^(?: $_referentKeys: \\S*)*(?: [a-z]*:? ?\\S*)?\$',
+            ).hasMatch(rest))) {
+      // The cut fell inside the block, so the owner's words are whole.
+      return body.substring(0, match.start).trimRight();
+    }
+  }
+  return preview;
 }
 
 /// Holds the referent of the draft in progress (D5, owner decision R8):

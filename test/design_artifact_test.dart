@@ -505,4 +505,231 @@ void main() {
       expect(controller.referentForSend(null), isNull);
     });
   });
+
+  group('referent leaks into secondary text (acceptance §4.3)', () {
+    final r3 = DesignArtifactRef.fromPath(_path(3))!;
+    String wire(String words) =>
+        attachReferentContext(words, ArtifactReferent(r3, isHead: true));
+    // The gateway's preview: whitespace joined, cut at 80 with "...".
+    String gatewayPreview(String text) {
+      final flat = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+      final joined = flat.join(' ');
+      return joined.length > 80 ? '${joined.substring(0, 80)}...' : joined;
+    }
+
+    test('authored prose is kept: a mid-message or unknown-field block, '
+        'and text with no block', () {
+      const mid = 'I was [viewing artifact]\nproject: x\nthen it moved.\n\nok';
+      expect(stripReferentContext(mid), mid);
+      const unknown = 'note\n\n[viewing artifact]\nowner: me\ncolour: red';
+      expect(stripReferentContext(unknown), unknown);
+      expect(stripReferentContext('plain words'), 'plain words');
+      expect(stripReferentContext(wire('thanks')), 'thanks');
+    });
+
+    test('malformed blocks (no blank line, extra field, five lines) stay', () {
+      const noGap = 'thanks\n[viewing artifact]\nproject: p\nrevision: 1';
+      expect(stripReferentContext(noGap), noGap);
+      final fiveLines = '${wire('thanks')}\nhead: yes';
+      expect(stripReferentContext(fiveLines), fiveLines);
+    });
+
+    test('preview: whole, cut inside the fields, cut inside the header, and '
+        'the owner\'s words cut before the block', () {
+      expect(stripReferentPreview(gatewayPreview(wire('thanks'))), 'thanks');
+      // Cut inside the fields.
+      final cutFields = gatewayPreview(
+        wire('please soften the headline a bit'),
+      );
+      expect(cutFields, endsWith('...'));
+      expect(cutFields, contains('[viewing artifact]'));
+      expect(
+        stripReferentPreview(cutFields),
+        'please soften the headline a bit',
+      );
+      // Cut inside the header.
+      final words = 'w' * 62;
+      final cutHeader = gatewayPreview(wire(words));
+      expect(cutHeader, contains('[viewing a'));
+      expect(cutHeader, isNot(contains('[viewing artifact]')));
+      expect(stripReferentPreview(cutHeader), words);
+      // The owner's own words fill the preview: nothing to strip.
+      final long = 'x ' * 50;
+      final cutWords = gatewayPreview(wire(long));
+      expect(stripReferentPreview(cutWords), cutWords);
+      // A surface block.
+      expect(
+        stripReferentPreview(
+          gatewayPreview(
+            attachReferentContext(
+              'which is cheapest?',
+              const SurfaceReferent('cmp-1', revision: 4),
+            ),
+          ),
+        ),
+        'which is cheapest?',
+      );
+    });
+
+    test('preview: authored [viewing …] text and empty previews stay', () {
+      for (final text in [
+        '',
+        'I am [viewing artifact] here',
+        'see [viewing surface] later',
+        'ends with [viewing artifact]',
+        'cut [viewing artifact] owner: me and more text that runs on and on...',
+      ]) {
+        expect(stripReferentPreview(text), text, reason: text);
+      }
+    });
+  });
+
+  group('full-view reply matching is by own row (acceptance §4.4)', () {
+    late ChatVisualController controller;
+    final r1 = DesignArtifactRef.fromPath(_path(1))!;
+    const id = 'artifact:proj-1/brief';
+    final referent = ArtifactReferent(r1, isHead: true);
+    final thanks = attachReferentContext('thanks', referent);
+    final card = {'role': 'assistant', 'content': 'Here.\nMEDIA:${r1.path}'};
+
+    setUp(() {
+      controller = ChatVisualController()
+        ..openFullView(
+          ArtifactFullView(
+            workspaceId: id,
+            ref: MediaTagRef(path: r1.path),
+            design: r1,
+          ),
+        );
+    });
+    tearDown(() => controller.dispose());
+
+    test('two identical sends each get their own reply', () {
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: thanks,
+        referent: referent,
+        messages: [card],
+      );
+      final first = [
+        card,
+        {'role': 'user', 'content': thanks},
+      ];
+      // The second identical send lands before the first reply.
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: thanks,
+        referent: referent,
+        messages: first,
+      );
+      final both = [
+        ...first,
+        {'role': 'assistant', 'content': 'First reply.'},
+        {'role': 'user', 'content': thanks},
+      ];
+      controller.syncWithMessages(both, openWorkspaceId: id);
+      expect(controller.fullViewReply.value, isNull);
+      controller.syncWithMessages([
+        ...both,
+        {'role': 'assistant', 'content': 'Second reply.'},
+      ], openWorkspaceId: id);
+      expect(controller.fullViewReply.value, 'Second reply.');
+    });
+
+    test('an earlier identical send that asked for a revision still swaps '
+        'when a later identical send follows (own row, not the last)', () {
+      final edit = attachReferentContext('again', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: edit,
+        referent: referent,
+        messages: [card],
+      );
+      final first = [
+        card,
+        {'role': 'user', 'content': edit},
+      ];
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: edit,
+        referent: referent,
+        messages: first,
+      );
+      final messages = [
+        ...first,
+        {'role': 'assistant', 'content': 'Redone.\nMEDIA:${_path(2)}'},
+        {'role': 'user', 'content': edit},
+        {'role': 'assistant', 'content': 'Nothing more to change.'},
+      ];
+      controller.historyFor(messages);
+      expect(
+        controller.syncWithMessages(messages, openWorkspaceId: id),
+        isTrue,
+      );
+      expect(controller.fullView!.shown.value.path, _path(2));
+      expect(controller.fullViewReply.value, 'Nothing more to change.');
+    });
+
+    test('a rejected send resent is one message, not two (repeat send)', () {
+      for (var i = 0; i < 3; i++) {
+        controller.recordFullViewSend(
+          workspaceId: id,
+          wireText: thanks,
+          referent: referent,
+          messages: [card],
+        );
+      }
+      final messages = [
+        card,
+        {'role': 'user', 'content': thanks},
+        {'role': 'assistant', 'content': 'Welcome.'},
+      ];
+      controller.syncWithMessages(messages, openWorkspaceId: id);
+      expect(controller.fullViewReply.value, 'Welcome.');
+    });
+
+    test(
+      'a gateway-typed user row does not end the reply; an owner row does',
+      () {
+        controller.recordFullViewSend(
+          workspaceId: id,
+          wireText: thanks,
+          referent: referent,
+          messages: [card],
+        );
+        controller.syncWithMessages([
+          card,
+          {'role': 'user', 'content': thanks},
+          {'role': 'assistant', 'content': 'Part one.'},
+          {
+            'role': 'user',
+            'content': 'process done',
+            'display_kind': 'process_complete',
+          },
+          {'role': 'assistant', 'content': 'Part two.'},
+          {'role': 'user', 'content': 'someone else'},
+          {'role': 'assistant', 'content': 'Not this.'},
+        ], openWorkspaceId: id);
+        expect(controller.fullViewReply.value, 'Part one.\n\nPart two.');
+      },
+    );
+
+    test('malformed rows (non-string content, missing role) are skipped', () {
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: thanks,
+        referent: referent,
+        messages: [card],
+      );
+      controller.syncWithMessages([
+        card,
+        {'content': thanks},
+        {'role': 'user', 'content': null},
+        {'role': 'user', 'content': thanks},
+        {'role': 'assistant', 'content': 42},
+        {'role': 'assistant', 'content': 'Fine.'},
+      ], openWorkspaceId: id);
+      expect(controller.fullViewReply.value, contains('Fine.'));
+    });
+  });
 }

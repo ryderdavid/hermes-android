@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/artifact_full_view.dart';
@@ -11,6 +12,8 @@ import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/utils/media_tags.dart';
+import 'package:hermes_android/core/widgets/reply_footer.dart';
+import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -772,6 +775,280 @@ void main() {
       await tester.pump();
       expect(prompt.sent.last, 'which is cheapest?');
       prompt.reply('B.');
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('integration findings (acceptance §4)', () {
+    testWidgets('full view adds no buttons beyond close and the composer; '
+        'Download and Share are in the actions sheet from the title and are '
+        'screen reader actions there (§4.2)', (tester) async {
+      _phone(tester);
+      final semantics = tester.ensureSemantics();
+      await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Here.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      final bar = find.descendant(
+        of: find.byKey(const Key('workspace-fullscreen')),
+        matching: find.byType(AppBar),
+      );
+      expect(
+        find.descendant(of: bar, matching: find.byType(IconButton)),
+        findsOneWidget,
+        reason: 'only the existing close',
+      );
+      expect(
+        find.byKey(const Key('media-card-fullscreen-download')),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('media-card-open-external')), findsNothing);
+
+      final title = find.byKey(const Key('workspace-title'));
+      final data = tester.getSemantics(title).getSemanticsData();
+      expect(data.customSemanticsActionIds, hasLength(2));
+
+      await tester.longPress(title);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('media-card-menu-download')), findsOneWidget);
+      expect(find.byKey(const Key('media-card-menu-share')), findsOneWidget);
+      expect(
+        find.byKey(const Key('media-card-menu-open-full-view')),
+        findsNothing,
+      );
+      expect(find.text('q3-briefing.r1.html'), findsOneWidget);
+      // Dismissing the sheet leaves full view and its composer as they were.
+      await tester.tapAt(const Offset(200, 40));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      expect(_footerField, findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('a versioned card offers Open in full view in its actions '
+        'sheet and as a screen reader action; an ordinary report does not '
+        '(§4.1)', (tester) async {
+      _phone(tester);
+      final semantics = tester.ensureSemantics();
+      const plain = '/h/.hermes/cache/report.html';
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Report.\nMEDIA:$plain'},
+          {'role': 'assistant', 'content': 'Brief.\nMEDIA:${_path(1)}'},
+        ],
+        files: {
+          plain: utf8.encode('<html><body>Plain</body></html>'),
+          _path(1): _html(1),
+        },
+      );
+      await tester.longPress(find.text('Plain document'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('media-card-menu-open-full-view')),
+        findsNothing,
+      );
+      await tester.tapAt(const Offset(200, 40));
+      await tester.pumpAndSettle();
+
+      final card = find.bySemanticsLabel(RegExp(r'revision 1'));
+      final labels = <String>[];
+      final data = tester.getSemantics(card).getSemanticsData();
+      for (final id in data.customSemanticsActionIds ?? const <int>[]) {
+        labels.add(CustomSemanticsAction.getAction(id)!.label ?? '');
+      }
+      expect(
+        labels,
+        containsAll(['Download file', 'Share', 'Open in full view']),
+      );
+
+      await tester.longPress(find.text('Headline 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('media-card-menu-open-full-view')));
+      await tester.pumpAndSettle();
+      // The chat's full view, with its composer: a send carries the
+      // referent and keeps it open.
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      await _sendFromFooter(tester, 'thanks');
+      expect(prompt.sent.last, endsWith('revision: 1\nhead: yes'));
+      prompt.reply('Any time.');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('closing full view with the composer unfocused returns '
+        'accessibility focus to the card that opened it', (tester) async {
+      _phone(tester);
+      final semantics = tester.ensureSemantics();
+      final events = <Map<Object?, Object?>>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(SystemChannels.accessibility, (
+            message,
+          ) async {
+            if (message is Map) events.add(message);
+            return null;
+          });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+      await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Here.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      events.clear();
+      await tester.tap(find.byKey(const Key('workspace-close')));
+      await tester.pumpAndSettle();
+      final focus = events.where((e) => e['type'] == 'focus').toList();
+      expect(focus, hasLength(1));
+      final cardNode = tester.getSemantics(
+        find.bySemanticsLabel(RegExp(r'revision 1')),
+      );
+      // The event is sent from the card's own node or its nearest ancestor
+      // node, never from somewhere else in the chat.
+      final ids = <int>{};
+      SemanticsNode? node = cardNode;
+      while (node != null) {
+        ids.add(node.id);
+        node = node.parent;
+      }
+      void collect(SemanticsNode n) {
+        ids.add(n.id);
+        n.visitChildren((c) {
+          collect(c);
+          return true;
+        });
+      }
+
+      collect(cardNode);
+      expect(ids, contains(focus.single['nodeId']));
+      expect(tester.widget<TextField>(_chatField).focusNode?.hasFocus, isFalse);
+      semantics.dispose();
+    });
+
+    testWidgets('folded composer in full view: idle it folds, a tap unfolds '
+        'it, and a quote chosen before opening goes out ahead of the words '
+        'with the referent last', (tester) async {
+      _phone(tester);
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'user', 'content': 'make a one-page briefing'},
+          {'role': 'assistant', 'content': 'Here.\nMEDIA:${_path(1)}'},
+          {'role': 'user', 'content': 'what is the budget?'},
+          {'role': 'assistant', 'content': 'Budget is flat.'},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: _footer,
+          matching: find.byKey(const Key('composer-folded-preview')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(_footerField);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: _footer,
+          matching: find.byKey(const Key('composer-folded-preview')),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const Key('workspace-close')));
+      await tester.pumpAndSettle();
+
+      // Quote a reply, then open full view: the quote stays with the draft.
+      final reply = find.descendant(
+        of: find.byWidgetPredicate(
+          (w) =>
+              w is MessageBubble && !w.isUser && w.content == 'Budget is flat.',
+        ),
+        matching: find.byKey(ReplyFooter.replyKey),
+      );
+      await tester.ensureVisible(reply);
+      await tester.pumpAndSettle();
+      await tester.tap(reply);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: _footer, matching: find.text('Budget is flat.')),
+        findsOneWidget,
+      );
+      await _sendFromFooter(tester, 'cut this line');
+      final sent = prompt.sent.last;
+      expect(sent, contains('Budget is flat.'));
+      expect(
+        sent.indexOf('Budget is flat.'),
+        lessThan(sent.indexOf('cut this line')),
+      );
+      expect(
+        sent,
+        endsWith(
+          'cut this line\n\n[viewing artifact]\n'
+          'project: proj-1\nartifact: brief\nrevision: 1\nhead: yes',
+        ),
+      );
+      prompt.reply('Cut.');
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('an approval raised by a full-view send is never hidden '
+        'behind full view: the chat returns with its card, the draft kept', (
+      tester,
+    ) async {
+      _phone(tester);
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Here.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      await _sendFromFooter(tester, 'export it as a PDF');
+      await tester.enterText(_footerField, 'next idea');
+      await tester.pump();
+      prompt.emit('approval.request', {
+        'request_id': 'g-1',
+        'command': 'pandoc brief.html -o brief.pdf',
+        'description': 'Converts the briefing to PDF.',
+        'choices': ['once', 'deny'],
+      });
+      // The turn is still running (busy marks animate): pump frames.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      expect(find.text('Converts the briefing to PDF.'), findsOneWidget);
+      expect(find.byType(TerminalApprovalCard), findsOneWidget);
+      expect(
+        tester.widget<TextField>(_chatField).controller!.text,
+        'next idea',
+      );
+      prompt.reply('Waiting for approval.');
       await tester.pumpAndSettle();
     });
   });

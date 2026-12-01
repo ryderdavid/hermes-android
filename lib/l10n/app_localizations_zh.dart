@@ -1713,6 +1713,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get design_artifact_revisions => '修订版';
 
   @override
+  String get design_artifact_open_full_view => '在完整视图中打开';
+
+  @override
   String design_artifact_based_on(int n) {
     return '基于修订版 $n';
   }
@@ -5768,6 +5771,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get design_artifact_revisions => '修订版';
+
+  @override
+  String get design_artifact_open_full_view => '在完整视图中打开';
 
   @override
   String design_artifact_based_on(int n) {

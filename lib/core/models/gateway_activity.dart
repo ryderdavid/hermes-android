@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../utils/tool_activity_summary.dart';
 
 enum GatewayToolActivityPhase {
@@ -230,12 +232,14 @@ class GatewayToolActivity {
     DateTime? observedLastActivity,
     Map<String, dynamic>? args,
     String? contextPreview,
+    String? resultContent,
   }) {
     final resultTime = storedResultTime(timestamp);
     return GatewayToolActivity(
       name: name,
       toolId: toolId,
       phase: GatewayToolActivityPhase.completed,
+      stopped: storedResultWasStopped(name, resultContent),
       summary:
           toolActivitySummary(name, args) ??
           previewSummary(
@@ -434,5 +438,25 @@ class GatewayTurnStatus {
     return normalized.length <= maxLength
         ? normalized
         : '${normalized.substring(0, maxLength - 1)}…';
+  }
+}
+
+/// Whether a stored tool result says the owner stopped the turn while the
+/// call waited. History keeps no per-call stop flag, but a form (`ui_ask`)
+/// records why it closed unanswered in its own result
+/// (`{"answered": false, "reason": "interrupted"}`), so a reopened chat
+/// reads Stopped where it read Stopped live, not Completed. Anything that
+/// is not that exact shape, including malformed JSON, is not a stop.
+bool storedResultWasStopped(String name, String? content) {
+  if (name != 'ui_ask' || content == null) return false;
+  final text = content.trim();
+  if (!text.startsWith('{')) return false;
+  try {
+    final decoded = jsonDecode(text);
+    return decoded is Map &&
+        decoded['answered'] == false &&
+        decoded['reason'] == 'interrupted';
+  } on FormatException {
+    return false;
   }
 }

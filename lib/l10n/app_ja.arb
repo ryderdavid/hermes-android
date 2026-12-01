@@ -1040,5 +1040,6 @@
   "design_artifact_based_on": "リビジョン {n} に基づく",
   "design_artifact_card_semantics": "{title}、リビジョン {n}",
   "design_artifact_card_semantics_superseded": "{title}、リビジョン {n}、置き換え済み",
-  "full_view_reply": "返信"
+  "full_view_reply": "返信",
+  "design_artifact_open_full_view": "フルビューで開く"
 }

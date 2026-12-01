@@ -208,6 +208,16 @@ Future<void> _setMode(
   await tester.pumpAndSettle();
 }
 
+void _longPressCard(WidgetTester tester, Finder surface) {
+  final detector = find.ancestor(
+    of: surface,
+    matching: find.byWidgetPredicate(
+      (w) => w is GestureDetector && w.onLongPress != null,
+    ),
+  );
+  tester.widget<GestureDetector>(detector.first).onLongPress!();
+}
+
 void main() {
   late _FakeWebViewPlatform platform;
 
@@ -410,12 +420,14 @@ void main() {
   });
 
   group('chat card', () {
-    const ref = MediaTagRef(path: '/out/mock-v2.html');
+    const plainRef = MediaTagRef(path: '/out/mock-v2.html');
+    const ref = plainRef;
 
     Future<ValueNotifier<ThemeMode>> pumpCard(
       WidgetTester tester, {
       bool allowPreview = true,
       String html = _adaptiveHtml,
+      MediaTagRef ref = plainRef,
     }) async {
       final mode = ValueNotifier(ThemeMode.light);
       addTearDown(mode.dispose);
@@ -524,6 +536,66 @@ void main() {
       expect(
         controller.measurementScripts,
         List.filled(reads, artifactContentHeightScript),
+      );
+    });
+
+    testWidgets('a versioned content-height briefing that fits inline has '
+        'no maximize but opens full view from its actions sheet; an '
+        'ordinary content-height report gains nothing (acceptance §4.1)', (
+      tester,
+    ) async {
+      const briefing = MediaTagRef(
+        path: '/h/.hermes/artifacts/design/proj-1/brief/q3-briefing.r1.html',
+      );
+      final html = _adaptiveHtml.replaceFirst(
+        '</head>',
+        '$_inlineMeta<meta name="hermes-artifact" content="project=proj-1;'
+            'artifact=brief;revision=od1;n=1;title=Q3 briefing"></head>',
+      );
+      await pumpCard(tester, html: html, ref: briefing);
+      final controller = platform.controllers.single;
+      controller.measurement = 1.2;
+      controller.finishLoad();
+      await tester.pumpAndSettle();
+      final card = find.byKey(Key('media-card-preview-${briefing.path}'));
+      expect(tester.getSize(card).height, greaterThan(300));
+      // No chrome restored on the inline card.
+      expect(find.byKey(const Key('media-card-maximize')), findsNothing);
+
+      // The fake WebView is not hit-testable; call the card's own
+      // long-press (on a device the platform view forwards to it).
+      _longPressCard(tester, card);
+      await tester.pumpAndSettle();
+      final open = find.byKey(const Key('media-card-menu-open-full-view'));
+      expect(open, findsOneWidget);
+      expect(find.text('Open in full view'), findsOneWidget);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('media-card-fullscreen-document')), findsOne);
+      expect(platform.controllers, hasLength(2));
+    });
+
+    testWidgets('an ordinary content-height report offers no full view entry', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        html: _adaptiveHtml.replaceFirst('</head>', '$_inlineMeta</head>'),
+      );
+      final controller = platform.controllers.single;
+      controller.measurement = 1.2;
+      controller.finishLoad();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('media-card-maximize')), findsNothing);
+      _longPressCard(
+        tester,
+        find.byKey(Key('media-card-preview-${plainRef.path}')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('media-card-menu-download')), findsOneWidget);
+      expect(
+        find.byKey(const Key('media-card-menu-open-full-view')),
+        findsNothing,
       );
     });
 

@@ -118,6 +118,17 @@ the snapshot. Content covered by full view SHALL NOT be the referent.
 - **WHEN** a native comparison is open in full view over a chat whose most visible card is a briefing, and the owner starts typing "drop the third option"
 - **THEN** the message carries the comparison as its referent, the briefing is not attached, and no briefing revision is created
 
+### Requirement: The referent stays out of the owner's words
+The attached references are context for the agent, not the owner's
+words: they SHALL NOT appear in the message bubble, an edit, the
+conversation export or the chat list preview. Text the owner typed that
+resembles them (anywhere but the trailing block, or with fields the app
+never writes) SHALL be kept.
+
+#### Scenario: Referent kept out of secondary text
+- **WHEN** the owner sends "thanks" with revision 2 as its referent and later exports the chat or views the chat list
+- **THEN** the export's message reads "thanks" and the list preview shows "thanks", with no referent block, even when the gateway cut the preview inside it
+
 ### Requirement: Full view keeps the existing composer
 While an artifact revision is open in full view, the chat's existing
 composer SHALL be available there with its existing typing and dictation.
@@ -136,6 +147,10 @@ sent from it, and sending SHALL NOT close full view.
 #### Scenario: Older revision in full view
 - **WHEN** revision 1 is open in full view while revision 2 exists and the owner says "soften the headline"
 - **THEN** the newer-changes rule applies: the agent says revision 2 is the latest, asks which base to use, and creates nothing until answered, and the question is readable in full view
+
+#### Scenario: Approval raised from full view
+- **WHEN** a message sent from full view leads to an approval request while full view covers the chat
+- **THEN** the chat returns as on Back, with the draft kept, and shows the approval card in its transcript position; beside the chat, full view stays open
 
 ### Requirement: Replies are readable in full view
 After the owner sends from full view, the reply text SHALL appear above
@@ -157,6 +172,15 @@ document shown.
 #### Scenario: One conversation in the transcript
 - **WHEN** the owner leaves full view after asking a question there
 - **THEN** the transcript shows that question and its reply once each, in order with the rest of the chat, and no separate thread exists
+
+### Requirement: Each full-view message gets its own reply
+Each message sent from full view SHALL be matched to its own row in the
+transcript, so a repeated identical message never shows an earlier
+message's reply, and resending a rejected message counts once.
+
+#### Scenario: Identical messages
+- **WHEN** the owner sends "thanks" twice from full view before the first reply arrives
+- **THEN** each reply is attributed to its own message, and the text above the composer is the second message's reply once it arrives
 
 ### Requirement: A requested edit updates full view in place
 When a change request whose referent is the revision open in full view

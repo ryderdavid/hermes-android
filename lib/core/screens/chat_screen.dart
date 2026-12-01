@@ -972,37 +972,45 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           filesClient: filesClient,
           previewBuilder: widget.testArtifactPreviewBuilder,
         ),
-        actionsBuilder: (context) => [
-          IconButton(
-            key: const Key('media-card-fullscreen-download'),
-            tooltip: context.l10n.media_card_download,
-            icon: const Icon(Icons.download_outlined),
-            onPressed: () => unawaited(
-              downloadAndShareMediaFile(
-                filesClient: filesClient,
-                ref: view.shown.value,
-              ).catchError((Object e) {
-                debugPrint('full view download failed: $e');
-              }),
-            ),
-          ),
-          IconButton(
-            key: const Key('media-card-open-external'),
-            tooltip: context.l10n.media_card_share,
-            icon: const Icon(Icons.share_outlined),
-            onPressed: () => unawaited(
-              downloadAndShareMediaFile(
-                filesClient: filesClient,
-                ref: view.shown.value,
-              ).catchError((Object e) {
-                debugPrint('full view share failed: $e');
-              }),
-            ),
-          ),
-        ],
+        // Full view adds no button beyond the composer and close (D11):
+        // Download and Share stay in the artifact's actions sheet, opened
+        // by a long press on the title as on the card, and are screen
+        // reader actions on the title.
+        onTitleLongPress: () => unawaited(
+          _showFullViewActions(filesClient: filesClient, view: view),
+        ),
+        titleSemanticsActions: {
+          CustomSemanticsAction(label: context.l10n.media_card_download): () =>
+              unawaited(_shareFullViewDocument(filesClient, view)),
+          CustomSemanticsAction(label: context.l10n.media_card_share): () =>
+              unawaited(_shareFullViewDocument(filesClient, view)),
+        },
       ),
     );
   }
+
+  Future<void> _showFullViewActions({
+    required RemoteFilesDataSource Function() filesClient,
+    required ArtifactFullView view,
+  }) async {
+    final action = await showMediaActionsSheet(
+      context,
+      filename: view.shown.value.filename,
+    );
+    if (!mounted || action == null) return;
+    await _shareFullViewDocument(filesClient, view);
+  }
+
+  Future<void> _shareFullViewDocument(
+    RemoteFilesDataSource Function() filesClient,
+    ArtifactFullView view,
+  ) =>
+      downloadAndShareMediaFile(
+        filesClient: filesClient,
+        ref: view.shown.value,
+      ).catchError((Object e) {
+        debugPrint('full view share failed: $e');
+      });
 
   /// Shows another revision from a card's actions sheet: scrolls to its
   /// card, paging the transcript when it is not built yet.
@@ -3347,6 +3355,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           contextPreview: msg['context'] is String
               ? msg['context'] as String
               : null,
+          resultContent: content,
         ),
       );
     }
@@ -5969,6 +5978,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
   ];
 
+  /// A request that needs the owner's answer is never left behind a
+  /// workspace that covers the chat (full view on a phone): its card is in
+  /// the transcript, so the chat comes back, as on Back, with the draft and
+  /// its referent kept. Beside the chat, the card is already on screen.
+  void _revealChatOverWorkspace() {
+    if (!_workspace.isOpen || !mounted) return;
+    final width = MediaQuery.sizeOf(context).width;
+    if (SurfaceWorkspaceHost.showsChatBeside(
+      windowWidth: width,
+      hostWidth: width,
+    )) {
+      return;
+    }
+    _workspace.close();
+  }
+
   /// Takes a live or replayed `approval.request` into its inline card.
   void _showGatewayApproval(
     Map<String, dynamic> eventData,
@@ -5986,6 +6011,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       anchorMessageId: _lastAnchoredRowId(),
     );
     if (intake == null) return;
+    if (intake.opened) _revealChatOverWorkspace();
     final atEnd = _stickToEnd;
     setState(() {});
     if (intake.opened) _notifyApprovalRequest(request, serverRequestId);

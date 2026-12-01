@@ -1040,5 +1040,6 @@
   "design_artifact_based_on": "Basiert auf Revision {n}",
   "design_artifact_card_semantics": "{title}, Revision {n}",
   "design_artifact_card_semantics_superseded": "{title}, Revision {n}, überholt",
-  "full_view_reply": "Antwort"
+  "full_view_reply": "Antwort",
+  "design_artifact_open_full_view": "In Vollansicht öffnen"
 }

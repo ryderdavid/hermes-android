@@ -3080,6 +3080,12 @@ abstract class AppLocalizations {
   /// **'Revisions'**
   String get design_artifact_revisions;
 
+  /// No description provided for @design_artifact_open_full_view.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in full view'**
+  String get design_artifact_open_full_view;
+
   /// No description provided for @design_artifact_based_on.
   ///
   /// In en, this message translates to:

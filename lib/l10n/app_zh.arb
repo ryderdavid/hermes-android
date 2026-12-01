@@ -1040,5 +1040,6 @@
   "design_artifact_based_on": "基于修订版 {n}",
   "design_artifact_card_semantics": "{title}，修订版 {n}",
   "design_artifact_card_semantics_superseded": "{title}，修订版 {n}，已被取代",
-  "full_view_reply": "回复"
+  "full_view_reply": "回复",
+  "design_artifact_open_full_view": "在完整视图中打开"
 }

@@ -262,6 +262,48 @@ void main() {
     );
   });
 
+  group('stored form result (stopped after restart)', () {
+    GatewayToolActivity stored(String name, String? content) =>
+        GatewayToolActivity.fromStoredResult(
+          name: name,
+          toolId: 'call_1',
+          timestamp: 1750000000,
+          resultContent: content,
+        );
+
+    test('a form closed because the turn was stopped reads Stopped, not '
+        'Completed or Failed', () {
+      final activity = stored(
+        'ui_ask',
+        '{"answered": false, "reason": "interrupted", "message": "The turn '
+            'was stopped before the user answered.", "surface_id": "s1"}',
+      );
+      expect(activity.stopped, isTrue);
+      expect(activity.isFailed, isFalse);
+      expect(activity.isTerminal, isTrue);
+    });
+
+    test('answered, timed out, other tools and malformed results are not '
+        'stops', () {
+      for (final (name, content) in [
+        ('ui_ask', '{"answered": true, "action": "ok"}'),
+        ('ui_ask', '{"answered": false, "reason": "timeout"}'),
+        ('ui_ask', '{"error": "This chat cannot show forms."}'),
+        ('ui_ask', '{"answered": false, "reason": "interrupted"'),
+        ('ui_ask', 'interrupted'),
+        ('ui_ask', '[1, 2]'),
+        ('ui_ask', null),
+        ('terminal', '{"answered": false, "reason": "interrupted"}'),
+      ]) {
+        expect(
+          stored(name, content).stopped,
+          isFalse,
+          reason: '$name $content',
+        );
+      }
+    });
+  });
+
   group('GatewayTurnStatus', () {
     test('parses thinking and status updates', () {
       final thinking = GatewayTurnStatus.fromGatewayEvent('thinking.delta', {

@@ -1773,6 +1773,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get design_artifact_revisions => 'Revisões';
 
   @override
+  String get design_artifact_open_full_view => 'Abrir em vista completa';
+
+  @override
   String design_artifact_based_on(int n) {
     return 'Baseada na revisão $n';
   }
@@ -5988,6 +5991,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get design_artifact_revisions => 'Revisões';
+
+  @override
+  String get design_artifact_open_full_view => 'Abrir em visualização completa';
 
   @override
   String design_artifact_based_on(int n) {

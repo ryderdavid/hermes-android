@@ -54,8 +54,8 @@ final Map<String, ComponentWidgetBuilder> _builders = ({
   'Row': _buildRow,
   'Image': buildHermesImage,
   'TextField': _buildTextField,
-  for (final input in const ['CheckBox', 'DateTimeInput'])
-    input: _readOnlyAware(input),
+  'CheckBox': _readOnlyAware('CheckBox'),
+  'DateTimeInput': _readOnly(_buildDateTimeInput),
   'ChoicePicker': _readOnly(_buildChoicePicker),
   'Slider': _readOnly(_buildSlider),
   'Tabs': _buildTabs,
@@ -192,6 +192,23 @@ Widget _buildRow(
 
 /// A basic input that takes no touch or focus on a read-only surface (an
 /// answered or closed form), and shows the value it holds.
+/// Basic `DateTimeInput`, announced as a button: the field opens a picker
+/// and is not typed into, so a screen reader reads its label, the date and
+/// time it shows, and a double tap that opens the picker. Read-only (an
+/// answered or closed form) it is plain text with no action.
+Widget _buildDateTimeInput(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final built = BasicComponents.all
+      .firstWhere((component) => component.name == 'DateTimeInput')
+      .builder(context, node, props, buildChild);
+  if (HermesSurfaceScope.readOnlyOf(context)) return built;
+  return Semantics(button: true, child: built);
+}
+
 ComponentWidgetBuilder _readOnlyAware(String name) => _readOnly(
   BasicComponents.all.firstWhere((component) => component.name == name).builder,
 );

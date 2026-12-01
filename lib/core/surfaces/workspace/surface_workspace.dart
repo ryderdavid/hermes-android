@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
@@ -10,6 +11,8 @@ class SurfaceWorkspace {
     required this.title,
     required this.builder,
     this.actionsBuilder,
+    this.onTitleLongPress,
+    this.titleSemanticsActions,
   });
 
   /// The surface id. Opening another id replaces this workspace.
@@ -23,6 +26,13 @@ class SurfaceWorkspace {
   /// Existing actions of what is shown (an artifact's Download and Share),
   /// placed in the pane's bar beside its close.
   final List<Widget> Function(BuildContext context)? actionsBuilder;
+
+  /// Opens what is shown's own actions (an artifact's actions sheet) from
+  /// a long press on the title, without a permanent button in the bar.
+  final VoidCallback? onTitleLongPress;
+
+  /// The same actions for a screen reader, on the title.
+  final Map<CustomSemanticsAction, VoidCallback>? titleSemanticsActions;
 }
 
 /// Holds what the workspace host shows. Create it above the widget that
@@ -104,6 +114,15 @@ class SurfaceWorkspaceHost extends StatefulWidget {
   /// The gap between the panes that the divider line is drawn in.
   static const double gutter = 16;
 
+  /// Whether an open workspace sits beside the chat ([hostWidth] wide host
+  /// in a [windowWidth] wide window) rather than covering it.
+  static bool showsChatBeside({
+    required double windowWidth,
+    required double hostWidth,
+  }) =>
+      windowWidth >= splitBreakpoint &&
+      hostWidth >= minChatWidth + minWorkspaceWidth + gutter;
+
   @override
   State<SurfaceWorkspaceHost> createState() => _SurfaceWorkspaceHostState();
 }
@@ -130,13 +149,10 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
       child: Builder(builder: workspace.builder),
     );
     final width = constraints.maxWidth;
-    final split =
-        MediaQuery.sizeOf(context).width >=
-            SurfaceWorkspaceHost.splitBreakpoint &&
-        width >=
-            SurfaceWorkspaceHost.minChatWidth +
-                SurfaceWorkspaceHost.minWorkspaceWidth +
-                SurfaceWorkspaceHost.gutter;
+    final split = SurfaceWorkspaceHost.showsChatBeside(
+      windowWidth: MediaQuery.sizeOf(context).width,
+      hostWidth: width,
+    );
 
     if (!split) {
       return PopScope<Object?>(
@@ -155,6 +171,8 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
               fullScreen: true,
               onClose: controller.close,
               actions: workspace.actionsBuilder,
+              onTitleLongPress: workspace.onTitleLongPress,
+              titleSemanticsActions: workspace.titleSemanticsActions,
               footerBuilder: widget.fullScreenFooterBuilder,
               child: content,
             ),
@@ -214,6 +232,8 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
                 fullScreen: false,
                 onClose: controller.close,
                 actions: workspace.actionsBuilder,
+                onTitleLongPress: workspace.onTitleLongPress,
+                titleSemanticsActions: workspace.titleSemanticsActions,
                 child: content,
               ),
             ),
@@ -246,6 +266,8 @@ class _WorkspacePane extends StatelessWidget {
     required this.onClose,
     required this.child,
     this.actions,
+    this.onTitleLongPress,
+    this.titleSemanticsActions,
     this.footerBuilder,
     super.key,
   });
@@ -255,6 +277,8 @@ class _WorkspacePane extends StatelessWidget {
   final VoidCallback onClose;
   final Widget child;
   final List<Widget> Function(BuildContext context)? actions;
+  final VoidCallback? onTitleLongPress;
+  final Map<CustomSemanticsAction, VoidCallback>? titleSemanticsActions;
   final WidgetBuilder? footerBuilder;
 
   @override
@@ -267,7 +291,19 @@ class _WorkspacePane extends StatelessWidget {
       tooltip: l10n.workspace_close,
       onPressed: onClose,
     );
-    final heading = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final longPress = onTitleLongPress;
+    final heading = longPress == null && titleSemanticsActions == null
+        ? text
+        : Semantics(
+            key: const Key('workspace-title'),
+            customSemanticsActions: titleSemanticsActions,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPress: longPress,
+              child: text,
+            ),
+          );
     final extra = actions?.call(context) ?? const <Widget>[];
     final footer = footerBuilder;
     return Scaffold(

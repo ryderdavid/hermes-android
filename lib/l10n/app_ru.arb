@@ -1040,5 +1040,6 @@
   "design_artifact_based_on": "На основе версии {n}",
   "design_artifact_card_semantics": "{title}, версия {n}",
   "design_artifact_card_semantics_superseded": "{title}, версия {n}, заменена",
-  "full_view_reply": "Ответ"
+  "full_view_reply": "Ответ",
+  "design_artifact_open_full_view": "Открыть в полном виде"
 }

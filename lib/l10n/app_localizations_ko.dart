@@ -1725,6 +1725,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get design_artifact_revisions => '리비전';
 
   @override
+  String get design_artifact_open_full_view => '전체 보기로 열기';
+
+  @override
   String design_artifact_based_on(int n) {
     return '리비전 $n 기반';
   }

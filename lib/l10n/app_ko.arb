@@ -1040,5 +1040,6 @@
   "design_artifact_based_on": "리비전 {n} 기반",
   "design_artifact_card_semantics": "{title}, 리비전 {n}",
   "design_artifact_card_semantics_superseded": "{title}, 리비전 {n}, 대체됨",
-  "full_view_reply": "답장"
+  "full_view_reply": "답장",
+  "design_artifact_open_full_view": "전체 보기로 열기"
 }
