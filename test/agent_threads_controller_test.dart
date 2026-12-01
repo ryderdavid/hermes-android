@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
@@ -7,6 +9,17 @@ import 'package:hermes_android/core/services/ws_client.dart';
 import 'support/fake_threads_gateway.dart';
 
 final _now = DateTime.utc(2026, 11, 11, 14, 30);
+
+class _DelayedRosterGateway extends FakeThreadsGateway {
+  final requested = Completer<void>();
+  final response = Completer<ThreadRosterSnapshot>();
+
+  @override
+  Future<ThreadRosterSnapshot> listThreads() {
+    requested.complete();
+    return response.future;
+  }
+}
 
 AgentThreadsController _controller(FakeThreadsGateway gateway) {
   final controller = AgentThreadsController(
@@ -73,6 +86,40 @@ void main() {
       expect(controller.slotLimit, 3);
       expect(controller.paused, isTrue);
     });
+
+    test(
+      'a delayed roster cannot overwrite newer live worker events',
+      () async {
+        final gateway = _DelayedRosterGateway();
+        final controller = _controller(gateway);
+        controller.applyEvent(ThreadEventType.start, _event('finished'));
+        controller.applyEvent(ThreadEventType.start, _event('missed-finish'));
+        final seed = controller.seed();
+        await gateway.requested.future;
+
+        controller.applyEvent(ThreadEventType.start, _event('new'));
+        controller.applyEvent(
+          ThreadEventType.complete,
+          _event('finished', extra: {'status': 'completed'}),
+        );
+        gateway.response.complete(
+          ThreadRosterSnapshot(
+            threads: [rosterRow('finished'), rosterRow('found')],
+          ),
+        );
+        await seed;
+
+        expect(controller.activeThreads.map((thread) => thread.id), [
+          'new',
+          'found',
+        ]);
+        expect(controller.thread('finished')?.state, AgentThreadState.done);
+        expect(
+          controller.thread('missed-finish')?.state,
+          AgentThreadState.done,
+        );
+      },
+    );
 
     test('a stock gateway is probed, then seeded', () async {
       final gateway = FakeThreadsGateway(support: ThreadSupport.none)
