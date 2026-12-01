@@ -1523,6 +1523,14 @@
   "approval_outcome_deny": "Denied",
   "approval_outcome_expired": "Expired — not approved",
   "approval_outcome_withdrawn": "Withdrawn — not approved",
+  "approval_outcome_resolved": "Answered elsewhere — choice not known here",
+  "@approval_outcome_resolved": {
+    "description": "Approval card outcome when another device or client answered the request; this device does not know which choice was made."
+  },
+  "approval_outcome_unknown": "Ended — outcome unknown here",
+  "@approval_outcome_unknown": {
+    "description": "Approval card outcome when the request ended in a way this device cannot read; never implies approved or not approved."
+  },
   "approval_card_inactive": "Not active here — no answer sent",
   "approval_card_lines": "{count, plural, =1{1 line} other{{count} lines}}",
   "@approval_card_lines": {"placeholders": {"count": {"type": "int"}}},

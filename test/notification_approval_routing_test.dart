@@ -54,12 +54,59 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     pendingNotificationApprovals.value = const [];
+    approvalRevealRequests.value = null;
   });
 
   tearDown(() {
     pendingNotificationApprovals.value = const [];
+    approvalRevealRequests.value = null;
     notificationResponseHandler = null;
   });
+
+  testWidgets(
+    'a body tap asks the chat to reveal the card and answers nothing',
+    (tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      final manager = await ConnectionManager.create(
+        prefs,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      await manager.saveConnection('Local', '127.0.0.1', 1, 'key');
+      final target = manager.getConnections().single;
+      await tester.pumpWidget(HermesApp(connManager: manager));
+      await tester.pump();
+
+      notificationResponseHandler!(
+        NotificationResponse(
+          id: 51,
+          payload: jsonEncode({
+            'connectionId': target.id,
+            'sessionId': 's-51',
+            'requestId': 'request-51',
+            'gatewayRequestId': 'g-51',
+          }),
+          notificationResponseType:
+              NotificationResponseType.selectedNotification,
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        approvalRevealRequests.value,
+        ApprovalRevealRequest(
+          connectionId: target.id,
+          sessionId: 's-51',
+          requestId: 'request-51',
+          gatewayRequestId: 'g-51',
+        ),
+      );
+      // No choice rides a body tap: nothing is queued or answered.
+      expect(pendingNotificationApprovals.value, isEmpty);
+      expect(answeredNotificationApprovals.value, isEmpty);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'approval actions retain the exact saved profile on a shared endpoint',
@@ -130,12 +177,7 @@ void main() {
       prefs,
       credentialStore: _MemoryCredentialStore(),
     );
-    await manager.saveConnection(
-      'Profile A',
-      '127.0.0.1',
-      1,
-      'key-a',
-    );
+    await manager.saveConnection('Profile A', '127.0.0.1', 1, 'key-a');
     final target = manager.getConnections().single;
     await tester.pumpWidget(HermesApp(connManager: manager));
     await tester.pump();

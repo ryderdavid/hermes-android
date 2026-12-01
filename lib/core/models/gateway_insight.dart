@@ -104,12 +104,22 @@ class GatewayNotice {
   /// is `null` or not in the loaded history.
   final DateTime? receivedAt;
 
+  /// The gateway's per-session event sequence number (`params.seq`, stamped
+  /// on every event frame and restored verbatim when the gateway replays
+  /// its ring after a reconnect). The only stable identity a
+  /// `review.summary` frame carries: the same `seq` is the same event
+  /// delivered again, a different `seq` is a different event even when the
+  /// wording is identical. `null` from gateways or paths that do not stamp
+  /// it; see `_isNoticeReplay` in chat_screen.dart for that fallback.
+  final int? gatewaySeq;
+
   const GatewayNotice({
     required this.kind,
     required this.text,
     this.taskId,
     this.anchorMessageId,
     this.receivedAt,
+    this.gatewaySeq,
   });
 
   /// The anchor key of the tool call [toolCallId].
@@ -121,6 +131,7 @@ class GatewayNotice {
     taskId: taskId,
     anchorMessageId: anchor,
     receivedAt: receivedAt,
+    gatewaySeq: gatewaySeq,
   );
 
   GatewayNotice withReceivedAt(DateTime at) => GatewayNotice(
@@ -129,15 +140,34 @@ class GatewayNotice {
     taskId: taskId,
     anchorMessageId: anchorMessageId,
     receivedAt: at,
+    gatewaySeq: gatewaySeq,
   );
+
+  GatewayNotice withGatewaySeq(int? seq) => GatewayNotice(
+    kind: kind,
+    text: text,
+    taskId: taskId,
+    anchorMessageId: anchorMessageId,
+    receivedAt: receivedAt,
+    gatewaySeq: seq,
+  );
+
+  /// Same kind, task and raw gateway text.
+  bool sameWording(GatewayNotice other) =>
+      kind == other.kind && taskId == other.taskId && text == other.text;
 
   /// Keyed on the raw gateway [text], so hiding a prefix for display never
   /// merges or splits notices. The anchor is part of it: the same frame
   /// delivered again at the same place is one notice, while a review with
   /// the same wording after later activity is a review of its own.
+  ///
+  /// The gateway's [gatewaySeq], when present, is part of it too: two
+  /// review events with identical wording at the same place stay two rows
+  /// (and two keys) instead of collapsing into one.
   String get identity => [
     '${kind.name}|${taskId ?? ''}|$text',
     if (anchorMessageId != null) '@$anchorMessageId',
+    if (gatewaySeq != null) '#$gatewaySeq',
   ].join('|');
 
   /// The leading marker the gateway writes on every review summary: the
@@ -218,6 +248,7 @@ class GatewayNotice {
     'task_id': ?taskId,
     'anchor': ?anchorMessageId,
     'received_at': ?receivedAt?.toUtc().toIso8601String(),
+    'seq': ?gatewaySeq,
   };
 
   /// A saved notice, or `null` for an entry this build cannot read.
@@ -232,6 +263,7 @@ class GatewayNotice {
     if (kind == null || text == null) return null;
     final anchor = json['anchor'];
     final receivedAt = json['received_at'];
+    final seq = json['seq'];
     return GatewayNotice(
       kind: kind,
       text: text,
@@ -240,6 +272,7 @@ class GatewayNotice {
       receivedAt: receivedAt is String
           ? DateTime.tryParse(receivedAt)?.toLocal()
           : null,
+      gatewaySeq: seq is int && seq > 0 ? seq : null,
     );
   }
 

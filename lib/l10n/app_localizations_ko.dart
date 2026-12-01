@@ -4044,6 +4044,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get approval_outcome_withdrawn => '철회됨 — 허용되지 않음';
 
   @override
+  String get approval_outcome_resolved => '다른 곳에서 응답됨 — 여기서는 선택 내용을 알 수 없음';
+
+  @override
+  String get approval_outcome_unknown => '종료됨 — 여기서는 결과를 알 수 없음';
+
+  @override
   String get approval_card_inactive => '여기서는 비활성 — 보낸 응답 없음';
 
   @override

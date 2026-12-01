@@ -4043,6 +4043,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get approval_outcome_withdrawn => '取り下げ — 許可されていません';
 
   @override
+  String get approval_outcome_resolved => '別の場所で応答済み — ここでは選択内容は不明';
+
+  @override
+  String get approval_outcome_unknown => '終了 — ここでは結果は不明';
+
+  @override
   String get approval_card_inactive => 'ここでは無効 — 応答は送信されていません';
 
   @override

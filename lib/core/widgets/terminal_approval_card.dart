@@ -107,6 +107,8 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
       ApprovalOutcome.deny => l10n.approval_outcome_deny,
       ApprovalOutcome.expired => l10n.approval_outcome_expired,
       ApprovalOutcome.withdrawn => l10n.approval_outcome_withdrawn,
+      ApprovalOutcome.resolvedElsewhere => l10n.approval_outcome_resolved,
+      ApprovalOutcome.unknown => l10n.approval_outcome_unknown,
       null => l10n.approval_card_inactive,
     };
   }

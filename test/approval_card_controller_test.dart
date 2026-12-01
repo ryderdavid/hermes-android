@@ -182,6 +182,69 @@ void main() {
       expect(cards['1.1:a']!.sending, isNull);
     });
 
+    test('cancel reasons map only to what is known (gateway '
+        'RequestCancelReason)', () {
+      expect(
+        ApprovalCardController.outcomeForCancelReason('timeout'),
+        ApprovalOutcome.expired,
+      );
+      for (final reason in ['interrupted', 'shutdown', 'session_closed']) {
+        expect(
+          ApprovalCardController.outcomeForCancelReason(reason),
+          ApprovalOutcome.withdrawn,
+          reason: reason,
+        );
+      }
+      expect(
+        ApprovalCardController.outcomeForCancelReason('resolved'),
+        ApprovalOutcome.resolvedElsewhere,
+      );
+      expect(
+        ApprovalCardController.outcomeForCancelReason('handled by a plugin'),
+        ApprovalOutcome.unknown,
+      );
+      for (final outcome in [
+        ApprovalOutcome.resolvedElsewhere,
+        ApprovalOutcome.unknown,
+      ]) {
+        expect(outcome.isApproval, isFalse);
+        expect(ApprovalOutcome.fromWireValue(outcome.wireValue), outcome);
+      }
+    });
+
+    test('resolved elsewhere settles an idle card without a choice', () {
+      final transport = _Transport()..owned.add('1.1:a');
+      final cards = transport.controller();
+      cards.intake(_request(id: '1.1:a'), responseGeneration: 1, now: _now);
+      transport.owned.remove('1.1:a');
+
+      expect(cards.cancel('1.1:a', reason: 'resolved', now: _now), isTrue);
+      expect(cards['1.1:a']!.record.outcome, ApprovalOutcome.resolvedElsewhere);
+      expect(cards.phaseOf('1.1:a'), ApprovalCardPhase.settled);
+    });
+
+    test('resolved during this card\'s send: a success keeps the choice, a '
+        'failure leaves the outcome unknown', () {
+      final transport = _Transport()..owned.addAll(['1.1:a', '1.1:b']);
+      final cards = transport.controller();
+      cards.intake(_request(id: '1.1:a'), responseGeneration: 1, now: _now);
+      cards.intake(_request(id: '1.1:b'), responseGeneration: 1, now: _now);
+      cards.beginSend('1.1:a', GatewayApprovalChoice.once);
+      cards.beginSend('1.1:b', GatewayApprovalChoice.deny);
+
+      cards.cancel('1.1:a', reason: 'resolved', now: _now);
+      cards.cancel('1.1:b', reason: 'resolved', now: _now);
+      expect(cards.phaseOf('1.1:a'), ApprovalCardPhase.sending);
+      expect(cards['1.1:a']!.record.outcome, isNull);
+
+      cards.acknowledge('1.1:a', GatewayApprovalChoice.once, _now);
+      cards.fail('1.1:b', 'already answered', now: _now);
+
+      expect(cards['1.1:a']!.record.outcome, ApprovalOutcome.once);
+      expect(cards['1.1:b']!.record.outcome, ApprovalOutcome.unknown);
+      expect(cards['1.1:b']!.error, isNull);
+    });
+
     test('a replay never revives a settled card', () {
       final transport = _Transport()..owned.add('1.1:a');
       final cards = transport.controller();

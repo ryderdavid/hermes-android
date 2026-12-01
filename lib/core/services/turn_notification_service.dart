@@ -633,12 +633,17 @@ class NotificationRoute {
   final String? sessionId;
   final String? connectionId;
   final String? requestId;
+
+  /// The gateway's own approval id for an approval notification, when the
+  /// payload carried it (newer builds); survives a reconnect re-key.
+  final String? gatewayRequestId;
   final String? actionId;
 
   const NotificationRoute({
     this.sessionId,
     this.connectionId,
     this.requestId,
+    this.gatewayRequestId,
     this.actionId,
   });
 
@@ -646,6 +651,7 @@ class NotificationRoute {
     String? sessionId;
     String? connectionId;
     String? requestId;
+    String? gatewayRequestId;
     final raw = response.payload;
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -654,6 +660,7 @@ class NotificationRoute {
           sessionId = decoded['sessionId']?.toString();
           connectionId = decoded['connectionId']?.toString();
           requestId = decoded['requestId']?.toString();
+          gatewayRequestId = decoded['gatewayRequestId']?.toString();
         }
       } catch (_) {
         // A plain-string payload (older turns) carries only the turn id.
@@ -663,6 +670,7 @@ class NotificationRoute {
       sessionId: sessionId,
       connectionId: connectionId,
       requestId: requestId,
+      gatewayRequestId: gatewayRequestId,
       actionId: response.actionId,
     );
   }
@@ -753,4 +761,61 @@ void recordAnsweredNotificationApproval(PendingNotificationApproval approval) {
       kept.length > maxAnsweredNotificationApprovals
       ? kept.sublist(kept.length - maxAnsweredNotificationApprovals)
       : kept;
+}
+
+/// A notification tap asking the owning chat to bring a request's inline
+/// approval card into view (hmy-ksqj.1, task 1.5).
+///
+/// Revealing only scrolls: it never answers, focuses a control or opens a
+/// prompt. A body tap carries no choice at all; an action tap answers only
+/// through [PendingNotificationApproval] and the live-request guard.
+@immutable
+class ApprovalRevealRequest {
+  final String connectionId;
+  final String sessionId;
+
+  /// The transport request id the notification was posted for (the card's
+  /// key for a peer-to-peer request).
+  final String requestId;
+
+  /// The gateway's own approval id, when the notification carried it: it
+  /// still names the card after a reconnect re-keyed it.
+  final String? gatewayRequestId;
+
+  const ApprovalRevealRequest({
+    required this.connectionId,
+    required this.sessionId,
+    required this.requestId,
+    this.gatewayRequestId,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is ApprovalRevealRequest &&
+      other.connectionId == connectionId &&
+      other.sessionId == sessionId &&
+      other.requestId == requestId &&
+      other.gatewayRequestId == gatewayRequestId;
+
+  @override
+  int get hashCode =>
+      Object.hash(connectionId, sessionId, requestId, gatewayRequestId);
+}
+
+/// The newest reveal request a notification tap left for the owning chat.
+/// The chat clears it once the card is in view (or it gives up), so a
+/// later open of the same chat does not jump again.
+final ValueNotifier<ApprovalRevealRequest?> approvalRevealRequests =
+    ValueNotifier(null);
+
+/// Asks the chat that owns [request] to show its approval card.
+void requestApprovalReveal(ApprovalRevealRequest request) {
+  approvalRevealRequests.value = request;
+}
+
+/// Clears [request] if it is still the pending reveal.
+void clearApprovalReveal(ApprovalRevealRequest request) {
+  if (approvalRevealRequests.value == request) {
+    approvalRevealRequests.value = null;
+  }
 }

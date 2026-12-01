@@ -1025,6 +1025,8 @@
   "approval_outcome_deny": "已拒绝",
   "approval_outcome_expired": "已过期 — 未允许",
   "approval_outcome_withdrawn": "已撤回 — 未允许",
+  "approval_outcome_resolved": "已在别处答复 — 此处不知道所选内容",
+  "approval_outcome_unknown": "已结束 — 此处结果未知",
   "approval_card_inactive": "此处未激活 — 未发送任何答复",
   "approval_card_lines": "{count, plural, other{{count} 行}}",
   "approval_card_code_not_kept": "代码不会保存在此设备上"

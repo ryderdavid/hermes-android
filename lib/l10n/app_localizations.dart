@@ -6892,6 +6892,18 @@ abstract class AppLocalizations {
   /// **'Withdrawn — not approved'**
   String get approval_outcome_withdrawn;
 
+  /// Approval card outcome when another device or client answered the request; this device does not know which choice was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered elsewhere — choice not known here'**
+  String get approval_outcome_resolved;
+
+  /// Approval card outcome when the request ended in a way this device cannot read; never implies approved or not approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended — outcome unknown here'**
+  String get approval_outcome_unknown;
+
   /// No description provided for @approval_card_inactive.
   ///
   /// In en, this message translates to:

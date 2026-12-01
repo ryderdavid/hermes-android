@@ -62,11 +62,26 @@ Once the gateway accepts a choice, the decision controls SHALL be replaced in th
 - **THEN** the slot shows "Denied" and no controls remain
 
 ### Requirement: Expired or withdrawn requests
-When the gateway cancels or withdraws a request before a choice is acknowledged, the card SHALL show an inert not-approved outcome and SHALL never send a choice for it.
+When the gateway ends a request before this card's choice is acknowledged, the card SHALL become inert and SHALL never send a choice for it. It SHALL say "not approved" only when the gateway's reason shows no answer was committed (`timeout`, `interrupted`, `shutdown`, `session_closed`).
 
 #### Scenario: Request expires
 - **WHEN** a request expires before the user answers
 - **THEN** the slot shows "Expired — not approved" and tapping where the buttons were does nothing
+
+### Requirement: Truthful outcomes across devices
+A request another surface answered (`resolved`) SHALL read as answered elsewhere without naming a choice. Any other or ambiguous ending SHALL read as unknown, never as approved or not approved.
+
+#### Scenario: Answered on another device
+- **WHEN** another device or client answers the request and the gateway sends `request.cancel` with reason `resolved`
+- **THEN** the slot shows "Answered elsewhere — choice not known here", never "not approved" or an approval, and a reopened chat shows the same
+
+#### Scenario: Resolved while this card's answer is in flight
+- **WHEN** `resolved` arrives while this card is sending a choice
+- **THEN** a successful acknowledgement shows that choice, and a failed send shows "Ended — outcome unknown here" instead of offering the choices again
+
+#### Scenario: Unknown ending
+- **WHEN** the gateway ends the request with a reason this build does not know
+- **THEN** the slot shows "Ended — outcome unknown here"
 
 ### Requirement: Exact original source
 The card SHALL keep the command exactly as received from the gateway, without trimming, and always show it complete. Copy original SHALL copy that exact text. The card SHALL never present the formatted view as the text being authorized.
@@ -121,6 +136,10 @@ A background approval notification SHALL keep its current trigger, content limit
 #### Scenario: Body tap
 - **WHEN** the user taps an approval notification's body
 - **THEN** the named chat opens scrolled to the live card and no sheet or dialog appears
+
+#### Scenario: Body tap after later messages
+- **WHEN** later messages pushed the card out of view, or the chat is already open, and the user taps the notification body
+- **THEN** the transcript scrolls to that card (found by request key, or by the gateway's approval id after a reconnect re-keyed it), the card keeps its live controls, and nothing is sent
 
 #### Scenario: Deny from the notification
 - **WHEN** the user taps Deny on the notification and the gateway accepts it

@@ -181,7 +181,7 @@ expiry the chat stores a device-local **outcome record** next to the
 connection card store (same key scheme, bounded per chat). The record holds
 the request key, arrival anchor, tool label, language label, line count,
 description shown, thread name, offered choice ids, outcome
-(`once`/`session`/`always`/`deny`/`expired`/`withdrawn`) and timestamp.
+(`once`/`session`/`always`/`deny`/`expired`/`withdrawn`/`resolved`/`unknown`) and timestamp.
 **It never holds the command text.** The transcript's own tool row (from
 gateway history) remains the place where the command and its execution
 result appear. On reopen the card is drawn read-only, without code and
@@ -193,6 +193,25 @@ Outcome wording separates **permission from execution**: "Approved once",
 "Approved for this session", "Always allowed", "Denied", "Expired — not
 approved", "Withdrawn — not approved". It never says "ran", "succeeded" or
 "failed".
+
+Integration amendment (truthful multi-device outcomes): "not approved" is
+shown only when the gateway's `request.cancel` reason proves no answer was
+committed (`timeout` → Expired; `interrupted`/`shutdown`/`session_closed` →
+Withdrawn). `resolved` means another surface committed an answer this device
+cannot see → "Answered elsewhere — choice not known here". If `resolved`
+lands while this card's own send is in flight, the acknowledgement decides:
+success shows the sent choice, failure shows "Ended — outcome unknown here".
+Any other reason (tools may pass free wording) → "Ended — outcome unknown
+here". A reasonless cancel (own transport dropped) stays inactive with no
+outcome, as before.
+
+Integration amendment (notification reveal): a notification tap posts an
+`ApprovalRevealRequest` (connection, session, request id, gateway approval
+id when known). The owning chat — already open or opened by the tap — waits
+for the card (live replay or device record), then scrolls the lazy
+transcript to it in bounded steps and keeps it in view through late layout
+for a short settle window. A user drag cancels it. Revealing never sends a
+choice, focuses a control or opens a prompt.
 
 Live footprint: the decision slot is sized for the offered buttons, and the
 outcome fills that same slot, as in the mock (`.slot` grid). The card's

@@ -73,6 +73,12 @@ class ApprovalCardEntry {
   /// ending it. A replay of the same gateway request revives the card.
   bool detached = false;
 
+  /// The gateway reported the request `resolved` while this card's own
+  /// answer was in flight. The acknowledgement decides: success means this
+  /// card's answer is the one that settled it; a failure leaves the outcome
+  /// unknown (never "not approved").
+  bool resolvedWhileSending = false;
+
   String get key => record.requestKey;
   bool get hasLiveFrame => request != null;
 }
@@ -277,6 +283,7 @@ class ApprovalCardController {
     final entry = _cards[key];
     if (entry == null) return;
     entry.sending = null;
+    entry.resolvedWhileSending = false;
     if (entry.record.settled) return;
     entry.error = null;
     entry.record = entry.record.withOutcome(
@@ -286,11 +293,26 @@ class ApprovalCardController {
   }
 
   /// The transport call failed; the choices come back with the error.
-  void fail(String key, String error) {
+  ///
+  /// When the gateway already reported the request `resolved` during the
+  /// send, someone answered it and this card cannot tell whose answer won:
+  /// the card settles as [ApprovalOutcome.unknown] instead of offering the
+  /// choices again.
+  void fail(String key, String error, {DateTime? now}) {
     final entry = _cards[key];
     if (entry == null) return;
     entry.sending = null;
     if (entry.record.settled) return;
+    if (entry.resolvedWhileSending) {
+      entry
+        ..resolvedWhileSending = false
+        ..error = null
+        ..record = entry.record.withOutcome(
+          ApprovalOutcome.unknown,
+          now ?? DateTime.now(),
+        );
+      return;
+    }
     entry.error = error;
   }
 
@@ -316,11 +338,23 @@ class ApprovalCardController {
 
   /// `request.cancel` for server request [requestId].
   ///
-  /// The gateway's `timeout` reason expires the card and any other reason
-  /// withdraws it; both are inert not-approved outcomes. A cancel with no
-  /// reason is the client's own transport dropping the request: the card
-  /// goes inactive without an outcome, and a replay of the same gateway
-  /// request can revive it. Returns whether a card changed.
+  /// Reasons follow the gateway's `RequestCancelReason`
+  /// (`tui_gateway/contracts/server_requests.py`) and say only what is
+  /// known:
+  ///  * `timeout` expires the card (not approved);
+  ///  * `interrupted`, `shutdown` and `session_closed` withdraw it with no
+  ///    answer committed (not approved);
+  ///  * `resolved` means another surface committed an answer this device
+  ///    cannot see: [ApprovalOutcome.resolvedElsewhere], never "not
+  ///    approved". While this card's own answer is in flight, the
+  ///    acknowledgement decides instead (see [fail]);
+  ///  * any other non-empty reason (callers may pass their own wording)
+  ///    ends the card as [ApprovalOutcome.unknown];
+  ///  * no reason is the client's own transport dropping the request: the
+  ///    card goes inactive without an outcome, and a replay of the same
+  ///    gateway request can revive it.
+  ///
+  /// Returns whether a card changed.
   bool cancel(String requestId, {String? reason, required DateTime now}) {
     final entry = _cards[requestId];
     if (entry == null || entry.record.settled) return false;
@@ -329,13 +363,26 @@ class ApprovalCardController {
       entry.detached = true;
       return true;
     }
-    entry.record = entry.record.withOutcome(
-      why == 'timeout' ? ApprovalOutcome.expired : ApprovalOutcome.withdrawn,
-      now,
-    );
+    final outcome = outcomeForCancelReason(why);
+    if (outcome == ApprovalOutcome.resolvedElsewhere && entry.sending != null) {
+      entry.resolvedWhileSending = true;
+      return true;
+    }
+    entry.record = entry.record.withOutcome(outcome, now);
     entry.error = null;
     return true;
   }
+
+  /// The outcome a non-empty `request.cancel` [reason] establishes.
+  static ApprovalOutcome outcomeForCancelReason(String reason) =>
+      switch (reason) {
+        'timeout' => ApprovalOutcome.expired,
+        'interrupted' ||
+        'shutdown' ||
+        'session_closed' => ApprovalOutcome.withdrawn,
+        'resolved' => ApprovalOutcome.resolvedElsewhere,
+        _ => ApprovalOutcome.unknown,
+      };
 
   /// Adds cards read from device history. A restored card has no live frame,
   /// so it never offers controls; a card already shown live keeps its live

@@ -1,5 +1,5 @@
 // The inline approval card's decision slot, outcomes, restored state and
-// verbatim code view (hmy-ksqj.1, tasks 1.4, 1.6).
+// its ApprovalCodeView code area (hmy-ksqj.1, tasks 1.4, 1.6; hmy-ksqj.2).
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +8,7 @@ import 'package:hermes_android/core/models/approval_card_record.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/services/approval_card_controller.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
-import 'package:hermes_android/core/widgets/approval_code_slot.dart';
+import 'package:hermes_android/core/widgets/approval_code_view.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
@@ -143,10 +143,13 @@ void main() {
       ..phase = ApprovalCardPhase.sending
       ..sending = GatewayApprovalChoice.once;
     await harness.pump(tester);
-
-    await tester.tap(
-      find.byKey(TerminalApprovalCard.choiceKey(GatewayApprovalChoice.deny)),
+    final deny = find.byKey(
+      TerminalApprovalCard.choiceKey(GatewayApprovalChoice.deny),
     );
+    await tester.ensureVisible(deny);
+    await tester.pump();
+
+    await tester.tap(deny, warnIfMissed: false);
     expect(harness.chosen, isEmpty);
 
     harness
@@ -157,9 +160,9 @@ void main() {
     expect(find.byKey(TerminalApprovalCard.errorKey), findsOneWidget);
     expect(find.byKey(TerminalApprovalCard.outcomeKey), findsNothing);
 
-    await tester.tap(
-      find.byKey(TerminalApprovalCard.choiceKey(GatewayApprovalChoice.deny)),
-    );
+    await tester.ensureVisible(deny);
+    await tester.pump();
+    await tester.tap(deny);
     expect(harness.chosen, [GatewayApprovalChoice.deny]);
   });
 
@@ -170,6 +173,11 @@ void main() {
     (ApprovalOutcome.deny, 'Denied'),
     (ApprovalOutcome.expired, 'Expired — not approved'),
     (ApprovalOutcome.withdrawn, 'Withdrawn — not approved'),
+    (
+      ApprovalOutcome.resolvedElsewhere,
+      'Answered elsewhere — choice not known here',
+    ),
+    (ApprovalOutcome.unknown, 'Ended — outcome unknown here'),
   ]) {
     testWidgets('"$label" replaces the buttons without moving the card', (
       tester,
@@ -240,7 +248,7 @@ void main() {
     expect(find.text('Counts files by extension.'), findsOneWidget);
     expect(find.text('Command · 4 lines'), findsOneWidget);
     expect(find.text('Approved for this session'), findsOneWidget);
-    expect(find.byType(ApprovalVerbatimCode), findsNothing);
+    expect(find.byType(ApprovalCodeView), findsNothing);
     expect(find.textContaining('import csv'), findsNothing);
     expect(
       _liveLabels(tester, find.byKey(const Key('card'))),
@@ -288,39 +296,54 @@ void main() {
     final harness = _Harness(_request());
     await harness.pump(tester, width: 320);
 
-    // The whole command is shown, untrimmed and unwrapped.
-    final text = tester.widget<Text>(
-      find
-          .descendant(
-            of: find.byKey(ApprovalVerbatimCode.blockKey),
-            matching: find.byType(Text),
-          )
-          .last,
+    // The card hosts ApprovalCodeView with the command as received.
+    expect(
+      tester.widget<ApprovalCodeView>(find.byType(ApprovalCodeView)).source,
+      _script,
     );
-    expect(text.data, _script);
-    expect(text.softWrap, isFalse);
+    // A quoted Python heredoc: the verified formatted view is offered, and
+    // Original shows the received text untrimmed and unwrapped.
+    expect(find.byKey(const Key('approval-code-mode')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('approval-code-mode-original')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('approval-code-original')),
+          )
+          .textSpan!
+          .toPlainText(),
+      _script,
+    );
 
-    await tester.tap(find.byKey(ApprovalVerbatimCode.copyKey));
+    await tester.tap(find.byKey(const Key('approval-code-copy')));
     await tester.pump();
     expect(copied, [_script]);
+    await tester.pump(const Duration(seconds: 3));
 
     // Only the code block scrolls sideways; the card fits its width.
-    final scrollables = tester.widgetList<Scrollable>(
-      find.descendant(
-        of: find.byKey(const Key('card')),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(scrollables.map((s) => s.axisDirection), [AxisDirection.right]);
-    final position = tester
-        .state<ScrollableState>(
+    final sideways = tester
+        .stateList<ScrollableState>(
           find.descendant(
-            of: find.byKey(ApprovalVerbatimCode.blockKey),
+            of: find.byKey(const Key('card')),
             matching: find.byType(Scrollable),
           ),
         )
-        .position;
-    expect(position.maxScrollExtent, greaterThan(0));
+        .where(
+          (s) =>
+              s.position.axis == Axis.horizontal &&
+              s.position.maxScrollExtent > 0,
+        )
+        .toList();
+    final block = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byKey(const Key('approval-code-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(sideways, [block]);
     expect(tester.getSize(find.byKey(const Key('card'))).width, 320);
     expect(tester.takeException(), isNull);
   });

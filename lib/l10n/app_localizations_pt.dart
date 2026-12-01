@@ -4162,6 +4162,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get approval_outcome_withdrawn => 'Retirado — não permitido';
 
   @override
+  String get approval_outcome_resolved =>
+      'Respondido noutro local — escolha desconhecida aqui';
+
+  @override
+  String get approval_outcome_unknown =>
+      'Terminado — resultado desconhecido aqui';
+
+  @override
   String get approval_card_inactive =>
       'Não está ativo aqui — nenhuma resposta enviada';
 
@@ -7969,6 +7977,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get approval_outcome_withdrawn => 'Retirado — não permitido';
+
+  @override
+  String get approval_outcome_resolved =>
+      'Respondido em outro lugar — escolha desconhecida aqui';
+
+  @override
+  String get approval_outcome_unknown =>
+      'Encerrado — resultado desconhecido aqui';
 
   @override
   String get approval_card_inactive =>

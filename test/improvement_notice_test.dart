@@ -60,6 +60,16 @@ void main() {
         isNot(plain.withAnchor('message:9').identity),
       );
     });
+
+    test('the gateway seq is part of the identity, so identical wording '
+        'from two events never shares one', () {
+      final plain = review('💾 Self-improvement review: Memory updated');
+      final a = plain.withAnchor('message:3').withGatewaySeq(10);
+      final b = plain.withAnchor('message:3').withGatewaySeq(11);
+      expect(a.identity, isNot(b.identity));
+      expect(a.sameWording(b), isTrue);
+      expect(plain.withGatewaySeq(null).identity, plain.identity);
+    });
   });
 
   group('GatewayNoticeStore', () {
@@ -69,7 +79,7 @@ void main() {
       final at = DateTime.utc(2026, 11, 30, 17, 5);
       final notice = review(
         '💾 Self-improvement review: Memory updated',
-      ).withAnchor('call:c1').withReceivedAt(at);
+      ).withAnchor('call:c1').withReceivedAt(at).withGatewaySeq(42);
       await store.save(
         connectionIdentity: 'http://gw|',
         sessionId: 's1',
@@ -83,6 +93,7 @@ void main() {
       expect(read, hasLength(1));
       expect(read.single.identity, notice.identity);
       expect(read.single.receivedAt!.isAtSameMomentAs(at), isTrue);
+      expect(read.single.gatewaySeq, 42);
       expect(
         store.read(connectionIdentity: 'http://gw|', sessionId: 's2'),
         isEmpty,

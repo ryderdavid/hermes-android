@@ -412,6 +412,18 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     final choice = route.approvalChoice;
     final sessionId = route.sessionId;
     final requestId = route.requestId;
+    if (sessionId != null && requestId != null) {
+      // Bring the request's inline card into view in the chat that opens.
+      // Revealing only scrolls; a body tap never answers anything.
+      requestApprovalReveal(
+        ApprovalRevealRequest(
+          connectionId: connection.id,
+          sessionId: sessionId,
+          requestId: requestId,
+          gatewayRequestId: route.gatewayRequestId,
+        ),
+      );
+    }
     if (choice != null && sessionId != null && requestId != null) {
       final approval = PendingNotificationApproval(
         // Saved connection ids remain distinct even when two profiles point

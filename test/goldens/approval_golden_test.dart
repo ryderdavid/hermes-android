@@ -1,8 +1,8 @@
 // The inline approval card (hmy-ksqj.1, task 1.7): pending, Always-confirm,
 // approved, denied and expired. Reviewed against
 // openspec/changes/chat-review-and-compose/assets/terminal-permission-*.html.
-// The code area is the interim verbatim view; the hmy-ksqj.2 code review
-// view replaces it at integration, when these images are regenerated.
+// The code area is the hmy-ksqj.2 ApprovalCodeView wired in at integration
+// (a verified "Python formatted" view with Original and Copy original).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/approval_card_record.dart';

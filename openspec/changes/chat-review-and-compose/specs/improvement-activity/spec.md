@@ -14,3 +14,15 @@ The app SHALL show a review once in its chat transcript at its original event po
 #### Scenario: Inspect an older review
 - **WHEN** the user taps the earlier review
 - **THEN** its details open at that position without moving it to the bottom or triggering the action again
+
+### Requirement: Review identity
+The app SHALL identify a review event by the gateway's per-session event sequence number (`seq`) when the frame carries one, and SHALL never merge two reviews by their text alone when both carry different sequence numbers. A frame without a sequence number SHALL fall back to wording plus position, and that limit SHALL stay documented.
+
+#### Scenario: Identical legitimate repeat
+- **WHEN** two review events with identical wording and different `seq` arrive in the same turn
+- **THEN** two improvement bubbles appear, each in its own slot
+
+#### Scenario: Replay after later turns
+- **WHEN** the gateway replays a review frame with the same `seq` after later turns, or into a reopened chat
+- **THEN** no second bubble appears and the original keeps its slot
+

@@ -5,12 +5,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
+import 'package:hermes_android/core/widgets/approval_code_view.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/approval_code_corpus.dart';
 import 'support/approval_turn_session.dart';
 import 'support/thread_chat_harness.dart';
 
@@ -99,10 +102,11 @@ void main() {
       ),
     );
     expect(find.text('Summarizes mtcars by cylinder count.'), findsOneWidget);
-    // The command is shown exactly as received.
+    // The card's code area is ApprovalCodeView with the command exactly as
+    // received (untrimmed).
     expect(
-      find.byWidgetPredicate((w) => w is Text && w.data == _command),
-      findsOneWidget,
+      tester.widget<ApprovalCodeView>(find.byType(ApprovalCodeView)).source,
+      _command,
     );
   });
 
@@ -163,10 +167,8 @@ void main() {
     expect(_card, findsOneWidget);
     expect(find.text('Denied'), findsOneWidget);
     expect(find.text('Command · 1 line'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate((w) => w is Text && w.data == _command),
-      findsNothing,
-    );
+    expect(find.byType(ApprovalCodeView), findsNothing);
+    expect(find.textContaining('print(1)'), findsNothing);
     expect(_liveLabels(tester, _card), isNot(contains('Allow once')));
     await tester.tap(_choice(GatewayApprovalChoice.once), warnIfMissed: false);
     await threadFrames(tester);
@@ -283,6 +285,375 @@ void main() {
     await tester.tap(_choice(GatewayApprovalChoice.deny));
     await threadFrames(tester);
     expect(session.answers, [(_chatId, 'deny', _requestId)]);
+  });
+
+  group('code review on the real incoming wrapper (hmy-ksqj.2 in the card)', () {
+    Future<List<String>> captureClipboard(WidgetTester tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return copied;
+    }
+
+    String original(WidgetTester tester) => tester
+        .widget<SelectableText>(find.byKey(const Key('approval-code-original')))
+        .textSpan!
+        .toPlainText();
+
+    testWidgets('a quoted Python heredoc from approval.request offers the '
+        'verified formatted view; Copy original is the received text byte '
+        'for byte', (tester) async {
+      final copied = await captureClipboard(tester);
+      // A phone-wide chat, so the script needs reflowing to fit.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 1600);
+      addTearDown(tester.view.reset);
+      // As the gateway sends it: leading blank line and indentation, a
+      // trailing command and whitespace after the heredoc.
+      const command =
+          "\n  python3 - <<'PY'\n${pythonMockOriginal}PY\necho done  \n\n";
+      final chat = await open(tester);
+      deliver(chat, _approval(extra: {'command': command}));
+      await threadFrames(tester);
+
+      expect(_card, findsOneWidget);
+      expect(find.text('Python formatted'), findsOneWidget);
+      expect(find.byKey(const Key('approval-code-formatted')), findsOneWidget);
+      final formatted = tester
+          .widget<Text>(find.byKey(const Key('approval-code-formatted')))
+          .textSpan!
+          .toPlainText();
+      expect(formatted, isNot(command));
+      // The shell wrapper stays verbatim around the formatted script.
+      expect(formatted, startsWith("\n  python3 - <<'PY'\n"));
+      expect(formatted, endsWith('PY\necho done  \n\n'));
+
+      final copy = find.byKey(const Key('approval-code-copy'));
+      await tester.ensureVisible(copy);
+      await tester.tap(copy);
+      await tester.pump();
+      expect(copied, [command]);
+
+      final originalMode = find.byKey(const Key('approval-code-mode-original'));
+      await tester.ensureVisible(originalMode);
+      await tester.pump();
+      await tester.tap(originalMode);
+      await threadFrames(tester);
+      expect(original(tester), command);
+      // Choosing a view never answers the request.
+      expect(session.answers, isEmpty);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('conservative fallback: an unquoted heredoc, a mixed command '
+        'and an unknown language show the original only', (tester) async {
+      final copied = await captureClipboard(tester);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 3200);
+      addTearDown(tester.view.reset);
+      final chat = await open(tester);
+      final commands = [
+        // Unquoted heredoc: the shell would expand it.
+        'python3 - <<PY\nprint(call(alpha, beta, gamma, delta, epsilon))\nPY\n',
+        // Expansion inside a double-quoted -c.
+        'python3 -c "print(call(\$alpha, beta, gamma, delta, epsilon, z))"',
+        // Not Python or R.
+        "node -e 'console.log(process.argv.slice(2).join(\" \"))' a b c",
+      ];
+      for (final (i, command) in commands.indexed) {
+        deliver(
+          chat,
+          _approval(id: '1.1:srq-fallback-$i', extra: {'command': command}),
+        );
+        await threadFrames(tester);
+      }
+      expect(_card, findsNWidgets(commands.length));
+      expect(find.byKey(const Key('approval-code-mode')), findsNothing);
+      expect(find.byKey(const Key('approval-code-formatted')), findsNothing);
+      final shown = [
+        for (final element
+            in find.byKey(const Key('approval-code-original')).evaluate())
+          (element.widget as SelectableText).textSpan!.toPlainText(),
+      ];
+      expect(shown, commands);
+      final copy = find.byKey(const Key('approval-code-copy')).last;
+      await tester.ensureVisible(copy);
+      await tester.tap(copy);
+      await tester.pump();
+      expect(copied, [commands.last]);
+      expect(session.answers, isEmpty);
+      await tester.pump(const Duration(seconds: 3));
+    });
+  });
+
+  group('truthful outcomes across devices', () {
+    testWidgets('resolved by another surface never claims approved or not '
+        'approved', (tester) async {
+      final chat = await open(tester);
+      deliver(chat, _approval());
+      await threadFrames(tester);
+
+      session.settle(_chatId, _requestId);
+      chat.emit('request.cancel', {
+        'id': _requestId,
+        'method': 'approval',
+        'reason': 'resolved',
+      });
+      await threadFrames(tester);
+
+      expect(
+        find.text('Answered elsewhere — choice not known here'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('not approved'), findsNothing);
+      expect(find.textContaining('Approved'), findsNothing);
+      await tester.tap(
+        _choice(GatewayApprovalChoice.once),
+        warnIfMissed: false,
+      );
+      await threadFrames(tester);
+      expect(session.answers, isEmpty);
+
+      // Reopened: the same truthful outcome, read-only.
+      await leave(tester);
+      await open(tester);
+      await threadFrames(tester);
+      expect(
+        find.text('Answered elsewhere — choice not known here'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('not approved'), findsNothing);
+    });
+
+    testWidgets('an unknown cancel reason reads as unknown; session_closed '
+        'is withdrawn, not approved', (tester) async {
+      final chat = await open(tester);
+      deliver(chat, _approval());
+      deliver(chat, _approval(id: '1.1:srq-b'));
+      await threadFrames(tester);
+
+      chat.emit('request.cancel', {
+        'id': _requestId,
+        'method': 'approval',
+        'reason': 'approval was handled by a plugin',
+      });
+      chat.emit('request.cancel', {
+        'id': '1.1:srq-b',
+        'method': 'approval',
+        'reason': 'session_closed',
+      });
+      await threadFrames(tester);
+
+      expect(find.text('Ended — outcome unknown here'), findsOneWidget);
+      expect(find.text('Withdrawn — not approved'), findsOneWidget);
+      expect(session.answers, isEmpty);
+    });
+
+    testWidgets('resolved while this card\'s answer is in flight: the '
+        'acknowledgement decides', (tester) async {
+      final chat = await open(tester);
+      deliver(chat, _approval());
+      await threadFrames(tester);
+
+      final release = session.hold = Completer<void>();
+      await tester.tap(_choice(GatewayApprovalChoice.once));
+      await threadFrames(tester);
+      // The gateway tells every viewer the request is resolved (ours won).
+      chat.emit('request.cancel', {
+        'id': _requestId,
+        'method': 'approval',
+        'reason': 'resolved',
+      });
+      await threadFrames(tester);
+      expect(
+        find.text('Answered elsewhere — choice not known here'),
+        findsNothing,
+      );
+      release.complete();
+      await threadFrames(tester);
+      expect(find.text('Approved once'), findsOneWidget);
+    });
+
+    testWidgets('resolved while this card\'s answer is in flight and the send '
+        'fails: outcome unknown, never "not approved"', (tester) async {
+      final chat = await open(tester);
+      deliver(chat, _approval());
+      await threadFrames(tester);
+
+      final release = session.hold = Completer<void>();
+      session.failWith = StateError('already answered');
+      await tester.tap(_choice(GatewayApprovalChoice.deny));
+      await threadFrames(tester);
+      chat.emit('request.cancel', {
+        'id': _requestId,
+        'method': 'approval',
+        'reason': 'resolved',
+      });
+      release.complete();
+      await threadFrames(tester);
+
+      expect(find.text('Ended — outcome unknown here'), findsOneWidget);
+      expect(find.text('Denied'), findsNothing);
+      expect(find.textContaining('not approved'), findsNothing);
+      expect(find.byKey(TerminalApprovalCard.errorKey), findsNothing);
+    });
+  });
+
+  group('notification body tap reveals the card (task 1.5)', () {
+    final longReply = List.filled(30, 'A later answer paragraph.').join('\n\n');
+
+    /// Later rows reach the chat (a history read after a later turn); the
+    /// card keeps its arrival slot above them.
+    Future<void> laterTurn(WidgetTester tester, ThreadChat chat) async {
+      chat.http.messages = [
+        ..._history,
+        {'id': 'row-3', 'role': 'user', 'content': 'And the next step?'},
+        {'id': 'row-4', 'role': 'assistant', 'content': longReply},
+      ];
+      await tester.tap(find.byTooltip('Chat actions'));
+      await threadFrames(tester);
+      await tester.tap(find.text('Refresh'));
+      await threadFrames(tester);
+      await threadFrames(tester);
+    }
+
+    bool cardInView(WidgetTester tester) {
+      final card = tester.getRect(_card);
+      final list = tester.getRect(find.byType(ListView).first);
+      return card.top >= list.top - 0.5 && card.top < list.bottom;
+    }
+
+    tearDown(() => approvalRevealRequests.value = null);
+
+    testWidgets('after later messages, a body tap scrolls the open chat to '
+        'that card and answers nothing', (tester) async {
+      final chat = await open(tester);
+      deliver(chat, _approval());
+      await threadFrames(tester);
+      await laterTurn(tester, chat);
+      expect(
+        _card.evaluate().isEmpty || !cardInView(tester),
+        isTrue,
+        reason: 'the later reply pushed the card out of view',
+      );
+
+      requestApprovalReveal(
+        const ApprovalRevealRequest(
+          connectionId: 'conn-1',
+          sessionId: _chatId,
+          requestId: _requestId,
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+
+      expect(_card, findsOneWidget);
+      expect(cardInView(tester), isTrue);
+      // Revealing never answers: the card is still live with its choices.
+      expect(session.answers, isEmpty);
+      expect(_choice(GatewayApprovalChoice.once), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
+      // The reveal finishes on its own (bounded settle checks).
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      expect(approvalRevealRequests.value, isNull);
+      expect(session.answers, isEmpty);
+    });
+
+    testWidgets('a reveal for another session or connection moves nothing', (
+      tester,
+    ) async {
+      final chat = await open(tester);
+      deliver(chat, _approval());
+      await threadFrames(tester);
+      await laterTurn(tester, chat);
+      final controller = tester
+          .widget<ListView>(find.byType(ListView).first)
+          .controller!;
+      final before = controller.position.pixels;
+
+      for (final request in const [
+        ApprovalRevealRequest(
+          connectionId: 'conn-1',
+          sessionId: 'other-chat',
+          requestId: _requestId,
+        ),
+        ApprovalRevealRequest(
+          connectionId: 'conn-2',
+          sessionId: _chatId,
+          requestId: _requestId,
+        ),
+      ]) {
+        requestApprovalReveal(request);
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+        }
+      }
+      expect(controller.position.pixels, before);
+      expect(session.answers, isEmpty);
+    });
+
+    testWidgets('a cold open waits for the replayed request, then reveals it '
+        'by the gateway id after a reconnect re-keyed it', (tester) async {
+      var chat = await open(tester);
+      deliver(chat, _approval());
+      await threadFrames(tester);
+      await laterTurn(tester, chat);
+      final stored = chat.http.messages;
+      await leave(tester);
+
+      // The body tap lands before the chat is open.
+      requestApprovalReveal(
+        const ApprovalRevealRequest(
+          connectionId: 'conn-1',
+          sessionId: _chatId,
+          requestId: _requestId,
+          gatewayRequestId: 'g-$_requestId',
+        ),
+      );
+      chat = await pumpThreadChat(
+        tester,
+        messages: stored,
+        turnApplicationSession: session,
+      );
+      // The gateway replays the open request on a new transport id.
+      deliver(
+        chat,
+        _approval(id: '1.1:srq-new', extra: {'request_id': 'g-$_requestId'}),
+      );
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+
+      expect(_card, findsOneWidget);
+      expect(cardInView(tester), isTrue);
+      // Still above the later reply, in its original place.
+      expect(
+        tester.getTopLeft(_card).dy,
+        lessThan(
+          tester.getTopLeft(find.textContaining('A later answer').first).dy,
+        ),
+      );
+      expect(session.answers, isEmpty);
+      expect(_choice(GatewayApprovalChoice.once), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+    });
   });
 
   group('notifications', () {

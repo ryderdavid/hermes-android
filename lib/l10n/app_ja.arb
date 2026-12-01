@@ -1025,6 +1025,8 @@
   "approval_outcome_deny": "拒否済み",
   "approval_outcome_expired": "期限切れ — 許可されていません",
   "approval_outcome_withdrawn": "取り下げ — 許可されていません",
+  "approval_outcome_resolved": "別の場所で応答済み — ここでは選択内容は不明",
+  "approval_outcome_unknown": "終了 — ここでは結果は不明",
   "approval_card_inactive": "ここでは無効 — 応答は送信されていません",
   "approval_card_lines": "{count, plural, other{{count} 行}}",
   "approval_card_code_not_kept": "コードはこのデバイスに保存されません"

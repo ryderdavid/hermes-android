@@ -1025,6 +1025,8 @@
   "approval_outcome_deny": "Negado",
   "approval_outcome_expired": "Expirado — não permitido",
   "approval_outcome_withdrawn": "Retirado — não permitido",
+  "approval_outcome_resolved": "Respondido em outro lugar — escolha desconhecida aqui",
+  "approval_outcome_unknown": "Encerrado — resultado desconhecido aqui",
   "approval_card_inactive": "Não está ativo aqui — nenhuma resposta enviada",
   "approval_card_lines": "{count, plural, =1{1 linha} other{{count} linhas}}",
   "approval_card_code_not_kept": "O código não é salvo neste dispositivo"

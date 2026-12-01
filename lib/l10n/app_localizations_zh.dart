@@ -4009,6 +4009,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get approval_outcome_withdrawn => '已撤回 — 未允许';
 
   @override
+  String get approval_outcome_resolved => '已在别处答复 — 此处不知道所选内容';
+
+  @override
+  String get approval_outcome_unknown => '已结束 — 此处结果未知';
+
+  @override
   String get approval_card_inactive => '此处未激活 — 未发送任何答复';
 
   @override
@@ -7658,6 +7664,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get approval_outcome_withdrawn => '已撤回 — 未允许';
+
+  @override
+  String get approval_outcome_resolved => '已在别处答复 — 此处不知道所选内容';
+
+  @override
+  String get approval_outcome_unknown => '已结束 — 此处结果未知';
 
   @override
   String get approval_card_inactive => '此处未激活 — 未发送任何答复';

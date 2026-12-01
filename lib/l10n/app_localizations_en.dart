@@ -4129,6 +4129,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approval_outcome_withdrawn => 'Withdrawn — not approved';
 
   @override
+  String get approval_outcome_resolved =>
+      'Answered elsewhere — choice not known here';
+
+  @override
+  String get approval_outcome_unknown => 'Ended — outcome unknown here';
+
+  @override
   String get approval_card_inactive => 'Not active here — no answer sent';
 
   @override

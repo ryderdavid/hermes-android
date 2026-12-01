@@ -868,6 +868,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_loadConnectionCards());
     unawaited(_loadApprovalCards());
     answeredNotificationApprovals.addListener(_applyAnsweredNotifications);
+    // A notification tap may ask this chat to show a request's card.
+    approvalRevealRequests.addListener(_onApprovalRevealRequested);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _onApprovalRevealRequested(),
+    );
     unawaited(_loadGatewayNotices());
     chatDensitySelection.addListener(_onChatDensityChanged);
     _initVoice();
@@ -1529,6 +1534,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _consumePendingNotificationApproval,
     );
     answeredNotificationApprovals.removeListener(_applyAnsweredNotifications);
+    approvalRevealRequests.removeListener(_onApprovalRevealRequested);
+    _revealRetry?.cancel();
     _clearPendingReattachResync();
     widget.testDesktopConnectionHook?.handler = null;
     widget.testDesktopAsyncEventHook?.handler = null;
@@ -2019,6 +2026,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
           'requestId': serverRequestId,
+          'gatewayRequestId': ?request.gatewayRequestId,
         }),
       ),
     );
@@ -2287,6 +2295,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // The owner took the scroll position: a card that grows is not
       // followed any more.
       _surfaceFollowUntil = null;
+      // ...and a notification's reveal stops: the owner is scrolling.
+      _cancelApprovalReveal();
     }
     return false;
   }
@@ -3103,18 +3113,33 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// Whether [notice] is a frame the chat already shows delivered again
-  /// (a reconnect or replay): the same text in the same turn. The gateway's
-  /// `review.summary` carries no id of its own, so wording plus turn is the
-  /// identity; a review with the same wording in a later turn is new.
+  /// (a reconnect or replay), as opposed to a new event.
+  ///
+  /// Text alone never decides. The gateway stamps every event frame with a
+  /// per-session `seq` and keeps it when it replays its ring, so when both
+  /// frames carry one, the same `seq` (with the same wording) is a replay,
+  /// wherever later turns moved the anchor, and a different `seq` is a
+  /// distinct event even with identical wording.
+  ///
+  /// Upstream limit: a frame without `seq` (an older gateway or a path that
+  /// does not stamp it) has no identity of its own. Then the same wording
+  /// at the same anchor, or in the same turn (no user row between), is
+  /// taken as a replay, so two identical unstamped reviews in one turn
+  /// show once. Tracked in Beads; see the chat-review-and-compose review
+  /// notes.
+  static int? _positiveSeq(Object? raw) => raw is int && raw > 0 ? raw : null;
+
   bool _isNoticeReplay(GatewayNotice notice) {
     final newIndex = _noticeAnchorIndex(notice.anchorMessageId);
     for (final shown in _gatewayNotices) {
-      if (shown.identity == notice.identity) return true;
-      if (shown.kind != notice.kind ||
-          shown.taskId != notice.taskId ||
-          shown.text != notice.text) {
+      if (!shown.sameWording(notice)) continue;
+      final shownSeq = shown.gatewaySeq;
+      final newSeq = notice.gatewaySeq;
+      if (shownSeq != null && newSeq != null) {
+        if (shownSeq == newSeq) return true;
         continue;
       }
+      if (shown.identity == notice.identity) return true;
       final shownIndex = _noticeAnchorIndex(shown.anchorMessageId);
       if (shownIndex == null || newIndex == null) continue;
       final from = shownIndex < newIndex ? shownIndex : newIndex;
@@ -3149,7 +3174,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (!known.contains(notice.identity)) notice,
     ];
     if (restored.isEmpty) return;
+    // A frame replayed live before the record was read is the same gateway
+    // event (same seq): the record keeps its original slot, the replay goes.
+    bool replayOfRestored(GatewayNotice live) => restored.any(
+      (saved) =>
+          saved.gatewaySeq != null &&
+          saved.gatewaySeq == live.gatewaySeq &&
+          saved.sameWording(live),
+    );
     setState(() {
+      _gatewayNotices.removeWhere(replayOfRestored);
       _gatewayNotices.insertAll(0, restored);
       while (_gatewayNotices.length > GatewayNoticeStore.maxPerChat) {
         _gatewayNotices.removeAt(0);
@@ -5129,7 +5163,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // row with a stable key (see _noticeAnchor), else by its arrival time.
     final anchored = notice
         .withAnchor(_noticeAnchor())
-        .withReceivedAt(DateTime.now());
+        .withReceivedAt(DateTime.now())
+        .withGatewaySeq(event.seq ?? _positiveSeq(event.data['seq']));
     if (_isNoticeReplay(anchored)) return;
     _notifyBackgroundNotice(anchored);
     setState(() {
@@ -5880,7 +5915,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final message = mounted
           ? context.l10n.could_not_send_the_approval(failure)
           : failure;
-      _approvalCards.fail(key, message);
+      _approvalCards.fail(key, message, now: _connectionClock());
     }
     // The outcome is recorded even if the chat closed meanwhile, so the
     // reopened card shows it.
@@ -5924,6 +5959,156 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!changed) return;
     if (mounted) setState(() {});
     _persistApprovalCards();
+  }
+
+  // ── Notification reveal (task 1.5) ────────────────────────────────────
+  //
+  // A notification tap opens the owning chat and asks it to show the
+  // request's card, wherever later messages pushed it. Revealing only
+  // scrolls the transcript: it never sends a choice, never focuses a
+  // control and never opens another prompt.
+
+  ApprovalRevealRequest? _pendingReveal;
+  Timer? _revealRetry;
+  bool _revealFrameScheduled = false;
+  int _revealSteps = 0;
+  int? _revealSettleStepsLeft;
+
+  /// The pause between reveal checks while waiting or settling.
+  static const _revealRetryDelay = Duration(milliseconds: 120);
+
+  /// How many checks a reveal waits for its card (a live replay after a
+  /// reconnect, or the device record) before it gives up: about 20 s.
+  static const _revealMaxSteps = 170;
+
+  /// After the card is first in view, late layout (history read, restored
+  /// cards, end alignment) may move it; it is brought back for this many
+  /// more checks (about 3 s).
+  static const _revealSettleSteps = 25;
+
+  void _onApprovalRevealRequested() {
+    final request = approvalRevealRequests.value;
+    if (!mounted || request == null) return;
+    if (request.connectionId != widget.connection.id) return;
+    if (request.sessionId != widget.session.id &&
+        request.sessionId != _storedSessionId) {
+      return;
+    }
+    _pendingReveal = request;
+    _revealSettleStepsLeft = null;
+    _revealSteps = 0;
+    _scheduleApprovalRevealFrame();
+  }
+
+  void _cancelApprovalReveal() {
+    final request = _pendingReveal;
+    if (request == null) return;
+    _pendingReveal = null;
+    _revealRetry?.cancel();
+    _revealRetry = null;
+    clearApprovalReveal(request);
+  }
+
+  /// The card a reveal names: by its request key, else (after a reconnect
+  /// re-keyed it) by the gateway's own approval id.
+  String? _revealCardKey(ApprovalRevealRequest request) {
+    if (_approvalCards[request.requestId] != null) return request.requestId;
+    final gatewayId = request.gatewayRequestId;
+    if (gatewayId == null) return null;
+    for (final entry in _approvalCards.entries) {
+      if (entry.record.gatewayRequestId == gatewayId) return entry.key;
+    }
+    return null;
+  }
+
+  void _scheduleApprovalRevealFrame() {
+    if (_revealFrameScheduled || _pendingReveal == null) return;
+    _revealFrameScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealFrameScheduled = false;
+      _stepApprovalReveal();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void _retryApprovalRevealLater() {
+    _revealRetry?.cancel();
+    _revealRetry = Timer(_revealRetryDelay, _scheduleApprovalRevealFrame);
+  }
+
+  void _stepApprovalReveal() {
+    final request = _pendingReveal;
+    if (!mounted || request == null) return;
+    final settleLeft = _revealSettleStepsLeft;
+    if (++_revealSteps > _revealMaxSteps ||
+        (settleLeft != null && settleLeft <= 0)) {
+      _cancelApprovalReveal();
+      return;
+    }
+    final key = _revealCardKey(request);
+    final at = key == null
+        ? -1
+        : _displayItemIds.indexOf(ChatApprovalCardItem(requestKey: key).id);
+    if (at < 0 || !_scrollController.hasClients) {
+      // The card is not in the list yet: wait for its live frame or record.
+      _retryApprovalRevealLater();
+      return;
+    }
+    // From here on the reader is looking at the card, not the end.
+    _stickToEnd = false;
+    _initialEndFramesRemaining = 0;
+    _surfaceFollowUntil = null;
+    final wanted = at + _displayIndexOffset;
+    final position = _scrollController.position;
+    final viewport = position.viewportDimension;
+    ({double offset, double extent})? card;
+    int? first;
+    int? last;
+    _transcriptChildWhere((index, offset, extent) {
+      first ??= index;
+      last = index;
+      if (index == wanted) card = (offset: offset, extent: extent);
+      return false;
+    });
+    final found = card;
+    if (found == null) {
+      // Not built (the list is lazy): step a screen towards it.
+      final up = first != null && wanted < first!;
+      final down = last != null && wanted > last!;
+      if (!up && !down) {
+        _retryApprovalRevealLater();
+        return;
+      }
+      final next = (position.pixels + (up ? -viewport : viewport)).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if ((next - position.pixels).abs() < 0.5) {
+        _retryApprovalRevealLater();
+        return;
+      }
+      _scrollController.jumpTo(next);
+      _scheduleApprovalRevealFrame();
+      return;
+    }
+    // In view when the whole card (or, for a tall card, its top) shows.
+    final top = found.offset;
+    final bottom = found.offset + found.extent;
+    final visibleBottom = position.pixels + viewport - _composerOverlayHeight;
+    final inView =
+        top >= position.pixels - 0.5 &&
+        (bottom <= visibleBottom + 0.5 ||
+            found.extent > viewport - _composerOverlayHeight);
+    if (!inView) {
+      final target = (top - viewport * 0.15).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      _scrollController.jumpTo(target);
+      _syncEndAffordance(_scrollController.position, clearUnreadAtEnd: false);
+    }
+    _revealSettleStepsLeft = (settleLeft ?? _revealSettleSteps) - 1;
+    _retryApprovalRevealLater();
   }
 
   Widget _buildApprovalCard(ChatApprovalCardItem item) {

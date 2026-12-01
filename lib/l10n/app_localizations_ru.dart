@@ -4184,6 +4184,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get approval_outcome_withdrawn => 'Отозвано — не разрешено';
 
   @override
+  String get approval_outcome_resolved =>
+      'Отвечено в другом месте — выбор здесь неизвестен';
+
+  @override
+  String get approval_outcome_unknown =>
+      'Завершено — результат здесь неизвестен';
+
+  @override
   String get approval_card_inactive => 'Здесь неактивно — ответ не отправлен';
 
   @override

@@ -4171,6 +4171,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get approval_outcome_withdrawn => 'Retiré — non autorisé';
 
   @override
+  String get approval_outcome_resolved =>
+      'Répondu ailleurs — choix inconnu ici';
+
+  @override
+  String get approval_outcome_unknown => 'Terminé — résultat inconnu ici';
+
+  @override
   String get approval_card_inactive => 'Inactif ici — aucune réponse envoyée';
 
   @override

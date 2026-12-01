@@ -27,8 +27,19 @@ enum ApprovalOutcome {
   /// The gateway's own timeout ended the request before an answer.
   expired('expired'),
 
-  /// The gateway withdrew the request before an answer was acknowledged.
-  withdrawn('withdrawn');
+  /// The gateway withdrew the request with no answer committed (turn
+  /// interrupted, session closed, gateway shutdown): not approved.
+  withdrawn('withdrawn'),
+
+  /// Another surface (a second device or client) committed an answer
+  /// (`request.cancel` reason `resolved`). This device does not know which
+  /// choice, so the card never says approved or not approved.
+  resolvedElsewhere('resolved'),
+
+  /// The request ended in a way this device cannot read (an unknown cancel
+  /// reason, or `resolved` while this card's own answer failed). The
+  /// outcome is unknown and the card says so.
+  unknown('unknown');
 
   const ApprovalOutcome(this.wireValue);
 

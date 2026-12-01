@@ -928,6 +928,132 @@ void main() {
       await expectOrder('after a replay into the reopened chat');
     });
 
+    testWidgets('gateway seq is the identity: identical wording with a new '
+        'seq is a second review; the same seq replayed after later turns '
+        'and after reopening stays one row', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 1000);
+      addTearDown(tester.view.reset);
+      final client = _ControlledChatHttpClient(const []);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'improvement-seq',
+        client: client,
+        asyncEvents: events,
+      );
+
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('tool.complete', _terminal('call-1'));
+      _review(events, firstReview, seq: 10);
+      remote.emit('message.delta', {'text': 'All done'});
+      remote.emit('message.complete', {'text': 'All done'});
+      remote.finish();
+      await tester.pumpAndSettle();
+      final turnOne = [
+        {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 1792544000},
+        _storedTool(2, 'call-1', 'terminal'),
+        {
+          'id': 3,
+          'role': 'assistant',
+          'content': 'All done',
+          'timestamp': 1792544144,
+        },
+      ];
+      client.serverMessages = turnOne;
+      await _refresh(tester);
+
+      // A second, legitimate review with the very same wording in the same
+      // turn (a later gateway event: new seq). Text alone must not merge it.
+      _review(events, firstReview, seq: 11);
+      await _frames(tester);
+      expect(find.byType(ImprovementBubble), findsNWidgets(2));
+
+      // A later turn.
+      await tester.enterText(find.byType(TextField), 'next');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      remote.emit('message.delta', {'text': 'Later'});
+      remote.emit('message.complete', {'text': 'Later'});
+      remote.finish();
+      await tester.pumpAndSettle();
+      final history = [
+        ...turnOne,
+        {'id': 4, 'role': 'user', 'content': 'next', 'timestamp': 1792544300},
+        {
+          'id': 5,
+          'role': 'assistant',
+          'content': 'Later',
+          'timestamp': 1792544400,
+        },
+      ];
+      client.serverMessages = history;
+      await _refresh(tester);
+
+      const summary = "Skill 'hermes-android' patched · Memory updated";
+      const expected = [
+        'user:go',
+        'fold',
+        'improvement:$summary',
+        'bot:All done',
+        'improvement:$summary',
+        'user:next',
+        'bot:Later',
+      ];
+      expect(_transcript(tester), expected);
+
+      // The gateway replays both frames (same seq) after the later turn:
+      // each is still one row, in its original slot.
+      _review(events, firstReview, seq: 10);
+      _review(events, firstReview, seq: 11);
+      await tester.pumpAndSettle();
+      expect(_transcript(tester), expected, reason: 'replay after later turn');
+
+      // Reopen and replay again.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(history),
+        id: 'improvement-seq',
+        asyncEvents: events,
+      );
+      expect(_transcript(tester), expected, reason: 'after reopening');
+      _review(events, firstReview, seq: 11);
+      _review(events, firstReview, seq: 10);
+      await tester.pumpAndSettle();
+      expect(_transcript(tester), expected, reason: 'replay after reopening');
+
+      // A genuinely new review event with the same wording after the later
+      // turn is drawn, in the new slot.
+      _review(events, firstReview, seq: 12);
+      await tester.pumpAndSettle();
+      expect(_transcript(tester), [...expected, 'improvement:$summary']);
+    });
+
+    testWidgets('upstream limit: without a gateway seq, identical wording in '
+        'one turn cannot be told from a replay and shows once', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'improvement-unstamped',
+        asyncEvents: events,
+      );
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('tool.complete', _terminal('call-1'));
+      _review(events, secondReview);
+      _review(events, secondReview);
+      await _frames(tester);
+      // Documented, tracked limit (no identity on the frame): one row.
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      // Different wording is never merged.
+      _review(events, firstReview);
+      await _frames(tester);
+      expect(find.byType(ImprovementBubble), findsNWidgets(2));
+    });
+
     testWidgets('after an app restart the saved reviews come back in their '
         'slots', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -989,8 +1115,10 @@ void main() {
   });
 }
 
-void _review(TestDesktopAsyncEventHook events, String text) =>
-    events.handler!(StreamEvent(type: 'review.summary', data: {'text': text}));
+void _review(TestDesktopAsyncEventHook events, String text, {int? seq}) =>
+    events.handler!(
+      StreamEvent(type: 'review.summary', data: {'text': text}, seq: seq),
+    );
 
 Future<void> _refresh(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Chat actions'));
