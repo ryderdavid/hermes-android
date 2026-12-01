@@ -37,6 +37,8 @@ import '../services/chat_model_override_store.dart';
 import '../services/agent_credential_service.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/chat_density_preference.dart';
+import '../services/posted_attachment_store.dart';
+import '../utils/posted_attachments.dart';
 import '../services/chat_history_window.dart';
 import '../services/desktop_gateway_client.dart';
 import '../services/reply_branch.dart';
@@ -889,6 +891,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _loadVerboseMode();
     _loadChatDensity();
     unawaited(_loadConnectionCards());
+    unawaited(_loadPostedAttachments());
     unawaited(_loadApprovalCards());
     answeredNotificationApprovals.addListener(_applyAnsweredNotifications);
     // A notification tap may ask this chat to show a request's card.
@@ -2563,6 +2566,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
       _historyWindow.acceptRecent(batch);
+      _applyPostedAttachments(_historyWindow.rows);
       final messages = _historyWindow.rows;
       _extractToolMessages(messages);
       final completedPendingReattach =
@@ -2627,6 +2631,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     );
     restorePostedImages(previous, _historyWindow.rows);
+    _applyPostedAttachments(_historyWindow.rows);
     _extractToolMessages(_historyWindow.rows);
   }
 
@@ -2657,6 +2662,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
       _historyWindow.acceptOlder(older);
+      _applyPostedAttachments(_historyWindow.rows);
       _extractToolMessages(_historyWindow.rows);
       setState(() => _messages = _historyWindow.rows);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3664,6 +3670,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return AttachmentUploadReceipt(
       refText: attachment.refText,
       atlasIntakeAccepted: attachment.atlasIntakeAccepted,
+      gatewayPath: attachment.path.isEmpty ? null : attachment.path,
     );
   }
 
@@ -4380,6 +4387,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
             ],
           );
+          if (attachments.isNotEmpty) {
+            _recordPostedAttachments(
+              PostedAttachmentRecord(
+                prompt: prompt,
+                caption: text,
+                items: [
+                  for (final attachment in attachments)
+                    PostedAttachmentItem(
+                      name: attachment.name,
+                      isImage: attachment.isImage,
+                      gatewayPath: attachment.gatewayPath,
+                    ),
+                ],
+                createdAtMs: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+          }
           _commitComposerForSend();
           _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
           setState(() {
@@ -4389,7 +4413,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               text: context.l10n.starting_hermes,
             );
             _attachmentDrafts.clear();
-            _messages.add({'role': 'user', 'content': localContent});
+            _messages.add({
+              'role': 'user',
+              'content': localContent,
+              // The exact wire prompt, so a history refresh that returns the
+              // gateway's expanded `@file:` text still keeps the thumbnails.
+              if (attachments.isNotEmpty) '_posted_prompt': prompt,
+            });
             _messages.add({
               'role': 'assistant',
               'content': '',
@@ -5586,6 +5616,57 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   DateTime _connectionClock() =>
       widget.testConnectionClock?.call() ?? DateTime.now();
+
+  PostedAttachmentStore? _postedAttachmentStore;
+  final List<PostedAttachmentRecord> _postedAttachmentRecords = [];
+
+  /// Loads this device's own attachment turns (hmy-nl9e) and re-applies them
+  /// to history that may already be on screen.
+  Future<void> _loadPostedAttachments() async {
+    final store = await PostedAttachmentStore.open();
+    _postedAttachmentStore = store;
+    final stored = store.read(connectionIdentity: _connectionIdentity);
+    if (!mounted || stored.isEmpty) return;
+    setState(() {
+      _postedAttachmentRecords.insertAll(0, [
+        for (final record in stored)
+          if (!_postedAttachmentRecords.any(
+            (known) =>
+                known.createdAtMs == record.createdAtMs &&
+                known.prompt == record.prompt,
+          ))
+            record,
+      ]);
+      _applyPostedAttachments(_historyWindow.rows);
+      if (!identical(_messages, _historyWindow.rows)) {
+        _applyPostedAttachments(_messages);
+      }
+    });
+  }
+
+  void _recordPostedAttachments(PostedAttachmentRecord record) {
+    _postedAttachmentRecords.add(record);
+    Future<void> save(PostedAttachmentStore store) =>
+        store.add(connectionIdentity: _connectionIdentity, record: record);
+    final store = _postedAttachmentStore;
+    unawaited(
+      (store != null ? save(store) : PostedAttachmentStore.open().then(save))
+          .catchError((Object error) {
+            debugPrint('posted attachment record failed: $error');
+          }),
+    );
+  }
+
+  /// Shows the typed caption and sent thumbnails for stored user rows that
+  /// are exactly a prompt this device sent with attachments.
+  void _applyPostedAttachments(List<Map<String, dynamic>> rows) {
+    if (!mounted || _postedAttachmentRecords.isEmpty) return;
+    applyPostedAttachmentRecords(
+      rows,
+      _postedAttachmentRecords,
+      fileLabel: context.l10n.attached_file,
+    );
+  }
 
   Future<void> _loadConnectionCards() async {
     final store = await ConnectionCardStore.open();
