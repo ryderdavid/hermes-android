@@ -460,9 +460,10 @@ class AgentThreadsController extends ChangeNotifier {
       return;
     }
     try {
+      final beforeList = Map.of(_threads);
       final roster = await gateway.listThreads();
       if (_disposed) return;
-      _mergeRoster(roster);
+      _mergeRoster(roster, beforeList);
     } catch (_) {
       // Keep what the events built. The next bind seeds again.
     }
@@ -608,7 +609,16 @@ class AgentThreadsController extends ChangeNotifier {
     }
   }
 
-  void _mergeRoster(ThreadRosterSnapshot roster) {
+  void _mergeRoster(
+    ThreadRosterSnapshot roster,
+    Map<String, AgentThread> beforeList,
+  ) {
+    // A snapshot may predate events received while the RPC was in flight.
+    // Each update replaces the immutable row, so preserve newer local rows
+    // without dropping the rest of the snapshot (including missed finishes).
+    bool changedSinceRequest(String id) =>
+        !identical(beforeList[id], _threads[id]);
+
     final now = _clock();
     final liveIds = <String>{};
     for (final row in roster.threads) {
@@ -616,6 +626,7 @@ class AgentThreadsController extends ChangeNotifier {
       // children stay inside it.
       if ((row.depth ?? 0) > 0) continue;
       liveIds.add(row.subagentId);
+      if (changedSinceRequest(row.subagentId)) continue;
       final question = _question(row.pendingQuestion);
       final existing = _threads[row.subagentId];
       final state = question != null
@@ -654,6 +665,7 @@ class AgentThreadsController extends ChangeNotifier {
     for (final (index, row) in roster.queued.indexed) {
       if (liveIds.contains(row.subagentId)) continue;
       queuedIds.add(row.subagentId);
+      if (changedSinceRequest(row.subagentId)) continue;
       final existing = _threads[row.subagentId];
       _threads[row.subagentId] =
           (existing ??
@@ -675,6 +687,7 @@ class AgentThreadsController extends ChangeNotifier {
     // lists, ended while no event could arrive.
     for (final thread in _threads.values.toList()) {
       if (!thread.state.isActive ||
+          changedSinceRequest(thread.id) ||
           liveIds.contains(thread.id) ||
           queuedIds.contains(thread.id)) {
         continue;
