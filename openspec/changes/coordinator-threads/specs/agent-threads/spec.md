@@ -92,6 +92,10 @@ before the state word does.
 - **WHEN** a thread with a long goal and a long parent name is shown on a narrow screen with large text
 - **THEN** the goal and parent ellipsize and the state word stays fully visible
 
+#### Scenario: Transcript scrolled under the worker header
+- **WHEN** the worker transcript is scrolled away from its start
+- **THEN** a paint-only fade, the same 24dp ramp as the main chat header's, sits directly under the worker header and grows with the distance scrolled, and it is absent at the start of the transcript and for a transcript that does not scroll
+
 ### Requirement: Task from the coordinator disclosure
 The task text and run details SHALL sit in one tonal "Task from the
 coordinator" disclosure at the top of the transcript, collapsed by default.

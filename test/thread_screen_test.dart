@@ -17,6 +17,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/thread_state.dart';
 import 'package:hermes_android/core/widgets/thread_steer_bar.dart';
 import 'package:hermes_android/core/widgets/thread_worker_header.dart';
+import 'package:hermes_android/core/widgets/transcript_edge_fade.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1183,6 +1184,83 @@ void main() {
         _status(tester),
         startsWith('The thread finished before your steer'),
       );
+    });
+  });
+
+  // The main chat's header edge fade, mirrored under the worker header.
+  group('worker header fade', () {
+    testWidgets('the worker transcript fades under the header like the main '
+        'chat, away from the start only (hmy-zcs7)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final tail = StringBuffer();
+      for (var step = 0; step < 40; step++) {
+        tail.writeln(
+          '14:32:${(step + 10).toString().padLeft(2, '0')} assistant| '
+          'Finding $step: package $step is permissive.',
+        );
+      }
+      await _pump(tester, tail: tail.toString());
+      final controller = tester
+          .widget<ListView>(find.byKey(const Key('thread-transcript')))
+          .controller!;
+      final fade = find.byKey(ChatHeaderEdgeFade.fadeKey);
+      final header = tester.getRect(find.byType(AppBar));
+      expect(controller.position.maxScrollExtent, greaterThan(600));
+
+      // At the start of the transcript nothing is faded.
+      controller.jumpTo(0);
+      await threadFrames(tester);
+      expect(fade, findsNothing);
+
+      // Partway into the ramp: a partial fade directly under the header.
+      controller.jumpTo(TranscriptEdgeFade.defaultFadeExtent / 2);
+      await threadFrames(tester);
+      expect(fade, findsOneWidget);
+      expect(
+        tester.widget<TranscriptEdgeFade>(fade).opacity,
+        closeTo(0.5, 1e-6),
+      );
+      final rect = tester.getRect(fade);
+      expect(rect.top, header.bottom);
+      expect(rect.height, TranscriptEdgeFade.defaultFadeExtent);
+      expect(rect.width, header.width);
+
+      // Past the ramp: the full main-chat treatment.
+      controller.jumpTo(controller.position.maxScrollExtent / 2);
+      await threadFrames(tester);
+      final painted = tester.widget<TranscriptEdgeFade>(fade);
+      expect(painted.edge, TranscriptEdge.top);
+      expect(painted.opacity, 1);
+      expect(
+        painted.color,
+        effectiveAppBarBackground(
+          tester.element(find.byType(AppBar)),
+          scrolledUnder: true,
+        ),
+      );
+      expect(tester.getRect(fade).top, header.bottom);
+
+      // Back at the start it is gone again; the header never moved.
+      controller.jumpTo(0);
+      await threadFrames(tester);
+      expect(fade, findsNothing);
+      expect(tester.getRect(find.byType(AppBar)), header);
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a short worker transcript that does not scroll shows no '
+        'header fade (hmy-zcs7)', (tester) async {
+      await _pump(tester);
+      final position = tester
+          .widget<ListView>(find.byKey(const Key('thread-transcript')))
+          .controller!
+          .position;
+      expect(position.pixels, position.minScrollExtent);
+      expect(find.byKey(ChatHeaderEdgeFade.fadeKey), findsNothing);
     });
   });
 

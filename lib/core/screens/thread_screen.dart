@@ -15,6 +15,7 @@ import '../widgets/floating_composer.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
 import '../widgets/thread_worker_header.dart';
+import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 import 'chat_screen.dart' show MessageBubble;
 
@@ -197,6 +198,10 @@ class _ThreadScreenState extends State<ThreadScreen>
                   child: _buildTranscript(context, thread),
                 ),
               ),
+            ),
+            ChatHeaderEdgeFade(
+              key: const ValueKey<String>('thread-header-fade-layer'),
+              controller: _transcriptScroll,
             ),
             FloatingComposerLayer(
               key: const ValueKey<String>('thread-composer-layer'),
