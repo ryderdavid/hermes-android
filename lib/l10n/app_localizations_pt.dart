@@ -4285,6 +4285,95 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (pedido)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'Modelo $model, confirmado pelo worker';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'Modelo $model, predefinição do worker';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'Modelo $model, conforme configurado';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'Modelo $model pedido, ainda não confirmado';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'Modelo $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'Modelo pedido $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return 'Esforço $effort, reconhecido pelo servidor';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return 'Esforço $effort, predefinição do worker';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return 'Esforço $effort, conforme configurado';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable =>
+      'O worker não oferece definição de esforço';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return 'Esforço $effort pedido, ainda não reconhecido';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return 'Esforço $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'Esforço pedido $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chamadas de ferramentas',
+      one: '$count chamada de ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'Chamadas de ferramentas';
+
+  @override
+  String get thread_checkpoint_update => 'Atualização';
+
+  @override
+  String get thread_checkpoint_question => 'Pergunta';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8148,4 +8237,93 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get approval_card_code_not_kept =>
       'O código não é salvo neste dispositivo';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (solicitado)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'Modelo $model, confirmado pelo worker';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'Modelo $model, padrão do worker';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'Modelo $model, conforme configurado';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'Modelo $model solicitado, ainda não confirmado';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'Modelo $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'Modelo solicitado $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return 'Esforço $effort, reconhecido pelo servidor';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return 'Esforço $effort, padrão do worker';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return 'Esforço $effort, conforme configurado';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable =>
+      'O worker não oferece ajuste de esforço';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return 'Esforço $effort solicitado, ainda não reconhecido';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return 'Esforço $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'Esforço solicitado $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chamadas de ferramentas',
+      one: '$count chamada de ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'Chamadas de ferramentas';
+
+  @override
+  String get thread_checkpoint_update => 'Atualização';
+
+  @override
+  String get thread_checkpoint_question => 'Pergunta';
 }

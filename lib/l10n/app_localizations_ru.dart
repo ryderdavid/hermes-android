@@ -4308,4 +4308,95 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (запрошено)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'Модель $model, подтверждена исполнителем';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'Модель $model, по умолчанию у исполнителя';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'Модель $model, по настройкам';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'Модель $model запрошена, ещё не подтверждена';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'Модель $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'Запрошенная модель $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return 'Усилие $effort, принято сервером';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return 'Усилие $effort, по умолчанию у исполнителя';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return 'Усилие $effort, по настройкам';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable =>
+      'Исполнитель не предлагает настройку усилия';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return 'Усилие $effort запрошено, ещё не принято';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return 'Усилие $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'Запрошенное усилие $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вызова инструментов',
+      many: '$count вызовов инструментов',
+      few: '$count вызова инструментов',
+      one: '$count вызов инструмента',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'Вызовы инструментов';
+
+  @override
+  String get thread_checkpoint_update => 'Обновление';
+
+  @override
+  String get thread_checkpoint_question => 'Вопрос';
 }

@@ -4292,4 +4292,93 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (demandé)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'Modèle $model, confirmé par le worker';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'Modèle $model, valeur par défaut du worker';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'Modèle $model, selon la configuration';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'Modèle $model demandé, pas encore confirmé';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'Modèle $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'Modèle demandé $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return 'Effort $effort, accusé par le serveur';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return 'Effort $effort, valeur par défaut du worker';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return 'Effort $effort, selon la configuration';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable =>
+      'Le worker ne propose pas de réglage d\'effort';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return 'Effort $effort demandé, pas encore accusé';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return 'Effort $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'Effort demandé $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count appels d\'outils',
+      one: '$count appel d\'outil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'Appels d\'outils';
+
+  @override
+  String get thread_checkpoint_update => 'Mise à jour';
+
+  @override
+  String get thread_checkpoint_question => 'Question';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
+import '../utils/thread_worker_identity.dart';
 import 'thread_state.dart';
 
 // The attached worker page's compact header and its "Task from the
@@ -14,8 +15,95 @@ import 'thread_state.dart';
 // then the parent chat behind a branch glyph and the thread's actual state
 // with the started-worker card's Expressive mark.
 
+/// The header's worker line for [identity]: agent, model and effort joined
+/// by " · ", each as reported. A value the worker has not reported yet but
+/// the task asked for is marked as requested. `null` when nothing is known.
+String? threadWorkerHeaderLine(
+  BuildContext context,
+  ThreadWorkerIdentity? identity,
+) {
+  if (identity == null || identity.isEmpty) return null;
+  final l10n = context.l10n;
+  final model = identity.model;
+  final effort = identity.effort;
+  final parts = [
+    ?identity.agentName,
+    if (model != null)
+      identity.modelProvenance == ThreadModelProvenance.requestedOnly
+          ? l10n.thread_worker_requested(model)
+          : model,
+    if (effort != null)
+      identity.effortProvenance == ThreadEffortProvenance.requestedOnly
+          ? l10n.thread_worker_requested(effort)
+          : effort,
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// The task disclosure's worker facts for [identity], one per line, each
+/// saying where its value came from. Requested settings are listed apart
+/// from what the worker reports.
+List<String> threadWorkerDetailLines(
+  BuildContext context,
+  ThreadWorkerIdentity? identity,
+) {
+  if (identity == null) return const [];
+  final l10n = context.l10n;
+  final agent = identity.agentName;
+  final version = identity.agentVersion;
+  final model = identity.model;
+  final effort = identity.effort;
+  final requestedModel = identity.requestedModel;
+  final requestedEffort = identity.requestedEffort;
+  return [
+    if (agent != null) version == null ? agent : '$agent $version',
+    if (model != null)
+      switch (identity.modelProvenance) {
+        ThreadModelProvenance.confirmed => l10n.thread_worker_model_confirmed(
+          model,
+        ),
+        ThreadModelProvenance.workerDefault => l10n.thread_worker_model_default(
+          model,
+        ),
+        ThreadModelProvenance.configured => l10n.thread_worker_model_configured(
+          model,
+        ),
+        ThreadModelProvenance.requestedOnly =>
+          l10n.thread_worker_model_requested_only(model),
+        ThreadModelProvenance.unknown => l10n.thread_worker_model_plain(model),
+      },
+    if (requestedModel != null &&
+        identity.modelProvenance != ThreadModelProvenance.requestedOnly)
+      l10n.thread_worker_model_requested(requestedModel),
+    if (identity.effortProvenance == ThreadEffortProvenance.unavailable)
+      l10n.thread_worker_effort_unavailable
+    else if (effort != null)
+      switch (identity.effortProvenance) {
+        ThreadEffortProvenance.acknowledged =>
+          l10n.thread_worker_effort_acknowledged(effort),
+        ThreadEffortProvenance.workerDefault =>
+          l10n.thread_worker_effort_default(effort),
+        ThreadEffortProvenance.configured =>
+          l10n.thread_worker_effort_configured(effort),
+        ThreadEffortProvenance.requestedOnly =>
+          l10n.thread_worker_effort_requested_only(effort),
+        ThreadEffortProvenance.unknown || ThreadEffortProvenance.unavailable =>
+          l10n.thread_worker_effort_plain(effort),
+      },
+    if (requestedEffort != null &&
+        identity.effortProvenance != ThreadEffortProvenance.requestedOnly)
+      l10n.thread_worker_effort_requested(requestedEffort),
+  ];
+}
+
 /// Two-line title of a worker page: [goal] on line one; [parent] (the
 /// parent chat's name) behind a branch glyph, then [state], on line two.
+///
+/// When the gateway reports who runs the worker, [worker] (agent, model and
+/// effort, e.g. `Antigravity · gemini-4-carbon · high`) takes the parent's
+/// place behind a worker glyph: on a worker page that is the line people
+/// read to know what is doing the work. The parent stays in the accessible
+/// label, and the Back button returns to it (hmy-al2t).
 ///
 /// The state word never gives way to the parent name: as width runs out
 /// the parent ellipsizes first and then drops; the state ellipsizes only
@@ -25,11 +113,15 @@ class ThreadWorkerTitle extends StatelessWidget {
     required this.goal,
     required this.parent,
     required this.state,
+    this.worker,
     super.key,
   });
 
   final String goal;
   final String parent;
+
+  /// Who runs the worker, as one line; `null` when the gateway did not say.
+  final String? worker;
 
   /// Null while the gateway has not reported the thread.
   final AgentThreadState? state;
@@ -50,6 +142,8 @@ class ThreadWorkerTitle extends StatelessWidget {
   static const goalKey = Key('thread-header-goal');
   static const parentKey = Key('thread-header-parent');
   static const branchKey = Key('thread-header-branch');
+  static const workerKey = Key('thread-header-worker');
+  static const workerIconKey = Key('thread-header-worker-icon');
   static const stateKey = Key('thread-header-state');
   static const stateIconKey = Key('thread-header-state-icon');
 
@@ -133,8 +227,10 @@ class ThreadWorkerTitle extends StatelessWidget {
       return width;
     }
 
+    final worker = this.worker;
     final semantics = [
       goal,
+      ?worker,
       l10n.thread_of_chat(parent),
       ?stateLabel,
     ].join(', ');
@@ -168,8 +264,10 @@ class ThreadWorkerTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.fork_right_rounded,
-                key: branchKey,
+                worker == null
+                    ? Icons.fork_right_rounded
+                    : Icons.smart_toy_outlined,
+                key: worker == null ? branchKey : workerIconKey,
                 size: iconSize,
                 color: scheme.onSurfaceVariant,
               ),
@@ -177,8 +275,8 @@ class ThreadWorkerTitle extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: parentMax),
                 child: Text(
-                  parent,
-                  key: parentKey,
+                  worker ?? parent,
+                  key: worker == null ? parentKey : workerKey,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
@@ -273,11 +371,16 @@ class ThreadTaskDisclosure extends StatelessWidget {
     required this.live,
     required this.expanded,
     required this.onToggle,
+    this.workerDetails = const [],
     super.key,
   });
 
   final String? task;
   final String details;
+
+  /// Who runs the worker, one fact per line, each saying where its value
+  /// came from (confirmed, the worker's default, requested, ...).
+  final List<String> workerDetails;
   final bool live;
   final bool expanded;
   final VoidCallback onToggle;
@@ -294,6 +397,7 @@ class ThreadTaskDisclosure extends StatelessWidget {
   static const toggleKey = Key('thread-task-toggle');
   static const taskKey = Key('thread-task-text');
   static const detailsKey = Key('thread-task-details');
+  static const workerKey = Key('thread-task-worker');
   static const liveKey = Key('thread-live');
   static const contentKey = Key('thread-task-content');
 
@@ -361,7 +465,7 @@ class ThreadTaskDisclosure extends StatelessWidget {
       ),
     );
 
-    final hasDetails = details.isNotEmpty || live;
+    final hasDetails = details.isNotEmpty || live || workerDetails.isNotEmpty;
     final content = Padding(
       key: contentKey,
       padding: const EdgeInsets.fromLTRB(
@@ -386,7 +490,7 @@ class ThreadTaskDisclosure extends StatelessWidget {
             ),
           if (task != null && hasDetails)
             const SizedBox(height: HermesSpacing.sm),
-          if (hasDetails)
+          if (details.isNotEmpty || live)
             Wrap(
               spacing: HermesSpacing.sm,
               runSpacing: HermesSpacing.xs,
@@ -414,6 +518,20 @@ class ThreadTaskDisclosure extends StatelessWidget {
                     ],
                   ),
               ],
+            ),
+          if (workerDetails.isNotEmpty && (details.isNotEmpty || live))
+            const SizedBox(height: HermesSpacing.xs),
+          if (workerDetails.isNotEmpty)
+            SelectionArea(
+              child: Column(
+                key: workerKey,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final line in workerDetails)
+                    Text(line, style: metaStyle),
+                ],
+              ),
             ),
         ],
       ),

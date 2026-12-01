@@ -4283,4 +4283,93 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (solicitado)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return 'Modelo $model, confirmado por el worker';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return 'Modelo $model, predeterminado del worker';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return 'Modelo $model, según la configuración';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return 'Modelo $model solicitado, aún sin confirmar';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return 'Modelo $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return 'Modelo solicitado $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return 'Esfuerzo $effort, reconocido por el servidor';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return 'Esfuerzo $effort, predeterminado del worker';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return 'Esfuerzo $effort, según la configuración';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable =>
+      'El worker no ofrece ajuste de esfuerzo';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return 'Esfuerzo $effort solicitado, aún sin reconocer';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return 'Esfuerzo $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return 'Esfuerzo solicitado $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count llamadas a herramientas',
+      one: '$count llamada a herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => 'Llamadas a herramientas';
+
+  @override
+  String get thread_checkpoint_update => 'Actualización';
+
+  @override
+  String get thread_checkpoint_question => 'Pregunta';
 }
