@@ -5709,6 +5709,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               .applyFrame(next, change: change);
     }
     if (identical(nextRecord, record) && nextLive == null) return;
+    // A card that just became answerable (a new operation, or a restored
+    // card whose operation is live again) must not wait behind full view:
+    // the chat comes back as on Back, with the draft kept, as for approvals.
+    if (live == null && nextLive != null && next.isOpen(_connectionClock())) {
+      _revealChatOverWorkspace();
+    }
     setState(() {
       if (nextLive != null) _liveConnectionRequests[opId] = nextLive;
       _connectionCards[opId] = nextRecord!;

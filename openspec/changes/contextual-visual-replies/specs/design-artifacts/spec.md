@@ -152,6 +152,10 @@ sent from it, and sending SHALL NOT close full view.
 - **WHEN** a message sent from full view leads to an approval request while full view covers the chat
 - **THEN** the chat returns as on Back, with the draft kept, and shows the approval card in its transcript position; beside the chat, full view stays open
 
+#### Scenario: Connection request raised under full view
+- **WHEN** an answerable connection request arrives while full view covers the chat
+- **THEN** the chat returns as on Back, with the draft kept, and shows the connection card in its transcript position; a settled or already-shown request does not close full view, and beside the chat full view stays open
+
 ### Requirement: Replies are readable in full view
 After the owner sends from full view, the reply text SHALL appear above
 the composer in full view only once it is available, with nothing added
@@ -317,6 +321,13 @@ without fetching or caching any revision file's contents.
 #### Scenario: Restart offline with older file never loaded
 - **WHEN** the app restarts with no network and the revision 1 file was never downloaded to the phone
 - **THEN** the revision 1 card still shows its number, is marked superseded, and its actions sheet lists revision 2
+
+The transcript itself comes from the gateway: the app keeps no local
+copy of chat lists or transcripts, so "no network" here means no route to
+the revision files (never downloaded, unreachable, or the phone offline
+for them) while the transcript is loaded. A cold start with no route to
+the gateway opens no chat; offline transcript storage is not part of this
+change.
 
 #### Scenario: File unavailable
 - **WHEN** a revision file cannot be fetched

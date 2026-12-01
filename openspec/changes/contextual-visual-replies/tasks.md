@@ -326,5 +326,22 @@ Closes acceptance §4.1–4.5 findings app-side; fixtures only, no device.
 - Accessibility focus returning to the opening card is now asserted (the
   focus semantics event targets the card's node).
 - Still open: gateway auto-titles derived from a prompt that carried a
-  referent (gateway-side); connection cards raised under full view;
-  device/owner gates G1–G5 unchanged.
+  referent (gateway-side); device/owner gates G1–G5 unchanged.
+
+## Task log — release candidate 2026-12-01 (branch `integrate/gen60-visuals`)
+
+- Integrated `12a483e7` (reopening an older revision no longer replays an
+  earlier full-view swap) and the visual-journey harness `be1886bb`,
+  `c720dd11` by `cherry-pick -x`; clean, no conflicts.
+- Fixed: an answerable connection request (new operation, or a restored
+  card whose operation is live again) closes full view as Back does, with
+  the draft kept, the same path as approvals; split layout keeps full
+  view. Widget test in `contextual_visual_flows_test.dart` fails without
+  the fix and passes with it.
+- Offline cold start (6.2, G3): the app has no transcript or chat-list
+  cache; history is read from the gateway. The "restart offline" scenario
+  therefore holds with the transcript loaded and revision files
+  unreachable (covered by the widget tests). A cold start with no route to
+  the gateway opens no chat; adding transcript storage at rest (keyed per
+  connection, never shared across accounts) would be a separate change
+  and is not done here. The scenario text now states this precondition.

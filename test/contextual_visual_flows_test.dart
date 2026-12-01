@@ -12,6 +12,7 @@ import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/utils/media_tags.dart';
+import 'package:hermes_android/core/widgets/gateway_connection_card.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -1049,6 +1050,53 @@ void main() {
         'next idea',
       );
       prompt.reply('Waiting for approval.');
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a connection request raised while full view covers the '
+        'chat is never hidden: the chat returns with its card, draft kept', (
+      tester,
+    ) async {
+      _phone(tester);
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Here.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      await _sendFromFooter(tester, 'connect open design');
+      await tester.enterText(_footerField, 'next idea');
+      await tester.pump();
+      prompt.emit('connection.request', {
+        'session_id': 'runtime-1',
+        'op_id': 'op-1',
+        'seq': 0,
+        'deadline_at': 2000000000.0,
+        'timeout_seconds': 600.0,
+        'targets': [
+          {
+            'name': 'open-design',
+            'kind': 'mcp',
+            'action': 'install',
+            'state': 'pending',
+            'resolved': false,
+            'launch': {'kind': 'stdio', 'target': '/opt/homebrew/bin/docker'},
+          },
+        ],
+      });
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      expect(find.byType(GatewayConnectionCard), findsOneWidget);
+      expect(
+        tester.widget<TextField>(_chatField).controller!.text,
+        'next idea',
+      );
+      prompt.reply('Waiting for the connection.');
       await tester.pumpAndSettle();
     });
   });
