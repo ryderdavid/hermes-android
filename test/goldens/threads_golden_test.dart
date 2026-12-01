@@ -10,6 +10,7 @@ import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_picker.dart';
@@ -347,6 +348,65 @@ void main() {
       );
       await _frames(tester);
       await matchGolden(tester, 'threads/thread_view_${variant.name}.png');
+      await _dispose(tester);
+    });
+
+    testWidgets('thread view folded ${variant.name}', (tester) async {
+      final gateway = FakeThreadsGateway(support: ThreadSupport.full)
+        ..tailSnapshot = const ThreadTailSnapshot(
+          available: true,
+          text: '''
+14:32:01 user     | kickoff: List every runtime dependency with its licence. Flag anything copyleft. Exclude dev-only packages.
+14:32:02 start    | Audit dependency licences
+14:32:05 tool     | -> terminal({"command": "flutter pub deps --json"})
+14:32:08 result   | terminal ok 3.1s: {"packages": []}
+14:32:09 tool     | -> read_file({"path": "pubspec.lock"})
+14:32:09 result   | read_file ok 0.2s: sdks:
+14:32:12 tool     | -> web_search({"query": "pdfx_core licence"})
+14:32:14 result   | web_search ok 2.4s: AGPL-3.0
+14:32:20 assistant| 41 of 48 runtime packages are MIT/BSD/Apache. Two are AGPL-3.0; checking whether either ships in the release APK.
+14:32:21 tool     | -> terminal({"command": "rg -l AGPL ~/.pub-cache"})
+''',
+        );
+      final controller = await _seeded(gateway: gateway);
+      // Answered: the thread runs again and takes steering.
+      controller.applyEvent(ThreadEventType.question, {
+        'subagent_id': 'licences',
+        'question_id': 'q1',
+        'status': 'answered',
+        'answered_by': 'user',
+        'answer': 'Flag them for legal',
+      });
+      await pumpGolden(
+        tester,
+        ThreadScreen(
+          threads: controller,
+          threadId: 'licences',
+          chatTitle: 'Release 3.2 planning',
+          loadHistory: null,
+        ),
+        variant: variant,
+        settle: false,
+      );
+      await tester.enterText(
+        find.byKey(const Key('thread-steer-field')),
+        'Skip dev-only dependencies',
+      );
+      // Reading the worker (D8): the field gives up focus and the steer bar
+      // folds to one row with the draft's first line, Stop and Steer.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await _frames(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('thread-steer-card')),
+          matching: find.byKey(ComposerTextField.foldedPreviewKey),
+        ),
+        findsOneWidget,
+      );
+      await matchGolden(
+        tester,
+        'threads/thread_view_folded_${variant.name}.png',
+      );
       await _dispose(tester);
     });
 

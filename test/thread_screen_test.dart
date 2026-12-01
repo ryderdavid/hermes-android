@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/thread_steer_bar.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -72,8 +75,9 @@ Future<_Screen> _pump(
   ThreadSupport support = ThreadSupport.full,
   bool finished = false,
   bool? acceptingSteer,
+  FakeThreadsGateway? fake,
 }) async {
-  final gateway = FakeThreadsGateway(support: support)
+  final gateway = (fake ?? FakeThreadsGateway(support: support))
     ..tailSnapshot = const ThreadTailSnapshot(available: true, text: _tail)
     ..roster = ThreadRosterSnapshot(
       threads: [
@@ -117,6 +121,20 @@ Future<_Screen> _pump(
   // The screen's poll timer must be gone before the test ends.
   addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
   return screen;
+}
+
+/// Holds each steer until the test completes it, so the busy state shows.
+class _SlowSteerGateway extends FakeThreadsGateway {
+  _SlowSteerGateway() : super(support: ThreadSupport.full);
+
+  Completer<ThreadSteerResult>? pending;
+
+  @override
+  Future<ThreadSteerResult> steer(String subagentId, String text) async {
+    await super.steer(subagentId, text);
+    pending = Completer<ThreadSteerResult>();
+    return pending!.future;
+  }
 }
 
 String _status(WidgetTester tester) =>
@@ -593,6 +611,188 @@ void main() {
       final composer = tester.widget<TextField>(find.byType(TextField));
       expect(composer.controller!.text, 'half-written thought');
       expect(position().pixels, offsetBefore);
+    });
+  });
+
+  // chat-review-and-compose D8: the folded steer row acts on the page's
+  // thread only, with the same availability as the expanded bar.
+  group('folded steer bar', () {
+    final preview = find.descendant(
+      of: find.byKey(const Key('thread-steer-card')),
+      matching: find.byKey(ComposerTextField.foldedPreviewKey),
+    );
+    final field = find.byKey(const Key('thread-steer-field'));
+    final steerSend = find.byKey(const Key('thread-steer-send'));
+    final stop = find.byKey(const Key('thread-stop'));
+    IconButton button(WidgetTester tester, Finder finder) =>
+        tester.widget<IconButton>(finder);
+    List<String> actions(FakeThreadsGateway gateway) => gateway.calls
+        .where(
+          (call) =>
+              call.startsWith('steer ') ||
+              call.startsWith('interrupt ') ||
+              call.startsWith('continue '),
+        )
+        .toList();
+
+    /// Types [text], then gives the focus up as a transcript tap does.
+    Future<void> typeAndFold(WidgetTester tester, String text) async {
+      await tester.enterText(field, text);
+      await tester.pump();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await threadFrames(tester);
+      expect(preview, findsOneWidget);
+    }
+
+    testWidgets('folded Steer goes to this thread only; while it is in '
+        'flight the row is disabled like the expanded bar', (tester) async {
+      final gateway = _SlowSteerGateway();
+      await _pump(tester, fake: gateway);
+      await typeAndFold(tester, 'Skip dev-only dependencies');
+      expect(button(tester, steerSend).onPressed, isNotNull);
+
+      await tester.tap(steerSend);
+      await tester.pump();
+      // In flight: field, Stop and Steer disabled, still folded.
+      expect(preview, findsOneWidget);
+      expect(tester.widget<TextField>(field).enabled, isFalse);
+      expect(button(tester, steerSend).onPressed, isNull);
+      expect(button(tester, stop).onPressed, isNull);
+
+      gateway.pending!.complete(const ThreadSteerResult(queued: true));
+      await threadFrames(tester);
+      expect(actions(gateway), ['steer a|Skip dev-only dependencies']);
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+      expect(_status(tester), "Steer queued for the thread's next step.");
+      expect(preview, findsOneWidget);
+    });
+
+    testWidgets('folded Stop interrupts this thread only', (tester) async {
+      final screen = await _pump(tester);
+      screen.history['child-a'] = _stored();
+      expect(preview, findsOneWidget);
+
+      await tester.tap(stop);
+      await threadFrames(tester);
+      expect(actions(screen.gateway), ['interrupt a']);
+    });
+
+    testWidgets('folded Continue sends the follow-up to this thread only', (
+      tester,
+    ) async {
+      final screen = await _pump(tester, finished: true);
+      await typeAndFold(tester, 'Make the summary shorter');
+
+      await tester.tap(find.byKey(const Key('thread-continue-send')));
+      await threadFrames(tester);
+      expect(actions(screen.gateway), ['continue a|Make the summary shorter']);
+    });
+
+    testWidgets('steering unsupported stays disabled while folded, with '
+        'the reason', (tester) async {
+      await _pump(tester, acceptingSteer: false);
+      expect(preview, findsOneWidget);
+      expect(tester.widget<TextField>(field).enabled, isFalse);
+      expect(button(tester, steerSend).onPressed, isNull);
+      expect(button(tester, stop).onPressed, isNotNull);
+      expect(_status(tester), "This thread doesn't accept steering.");
+    });
+
+    testWidgets('a steer that did not land comes back into the folded field '
+        'with its status', (tester) async {
+      final screen = await _pump(tester);
+      screen.history['child-a'] = _stored();
+      await typeAndFold(tester, 'Skip dev-only dependencies');
+      await tester.tap(steerSend);
+      await threadFrames(tester);
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+
+      screen.event(ThreadEventType.complete, {'status': 'completed'});
+      await threadFrames(tester);
+
+      expect(preview, findsOneWidget);
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Skip dev-only dependencies',
+      );
+      expect(
+        tester
+            .widget<RichText>(
+              find.descendant(of: preview, matching: find.byType(RichText)),
+            )
+            .text
+            .toPlainText(),
+        'Skip dev-only dependencies',
+      );
+      expect(
+        _status(tester),
+        startsWith('The thread finished before your steer'),
+      );
+    });
+  });
+
+  group('folded steer bar in a parent chat', () {
+    setUp(
+      () => SharedPreferences.setMockInitialValues({'verbose_mode': false}),
+    );
+
+    testWidgets('steering from the folded row leaves the parent chat draft '
+        'and other threads alone', (tester) async {
+      final gateway = FakeThreadsGateway(support: ThreadSupport.full);
+      final chat = await pumpThreadChat(tester, gateway: gateway);
+      for (final (id, goal) in [
+        ('a', 'Audit dependency licences'),
+        ('b', 'Draft release notes'),
+      ]) {
+        chat.emit(ThreadEventType.start, {'subagent_id': id, 'goal': goal});
+      }
+      await threadFrames(tester);
+      await tester.enterText(
+        find.byKey(const Key('chat-message-composer')),
+        'half-written thought',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await threadFrames(tester);
+
+      await tester.tap(find.byKey(const Key('chat-title-block')));
+      await threadFrames(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('thread-picker-row-a')),
+      );
+      await threadFrames(tester);
+      expect(find.byType(ThreadScreen), findsOneWidget);
+
+      final steerField = find.byKey(const Key('thread-steer-field'));
+      await tester.enterText(steerField, 'Skip dev-only dependencies');
+      await tester.pump();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await threadFrames(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('thread-steer-card')),
+          matching: find.byKey(ComposerTextField.foldedPreviewKey),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('thread-steer-send')));
+      await threadFrames(tester);
+
+      expect(
+        gateway.calls.where((call) => call.startsWith('steer ')).toList(),
+        ['steer a|Skip dev-only dependencies'],
+      );
+      expect(chat.remote.prompts, isEmpty);
+
+      await tester.pageBack();
+      await threadFrames(tester);
+      expect(find.byType(ThreadScreen), findsNothing);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('chat-message-composer')))
+            .controller!
+            .text,
+        'half-written thought',
+      );
     });
   });
 }

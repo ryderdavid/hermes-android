@@ -75,6 +75,11 @@ class _ThreadScreenState extends State<ThreadScreen>
   final TurnFoldPins _foldPins = TurnFoldPins();
   final ScrollController _transcriptScroll = ScrollController();
 
+  /// Focus of the steer field. The steer bar folds to one row while it does
+  /// not have focus (chat-review-and-compose D8); a tap on the transcript
+  /// that no row takes gives it up.
+  final FocusNode _steerFocus = FocusNode();
+
   /// Measured height of the floating steer / follow-up input; the
   /// transcript pads its end by it so the last row scrolls clear of it.
   double _composerOverlayHeight = 0;
@@ -102,6 +107,7 @@ class _ThreadScreenState extends State<ThreadScreen>
     WidgetsBinding.instance.removeObserver(this);
     _view.dispose();
     _transcriptScroll.dispose();
+    _steerFocus.dispose();
     super.dispose();
   }
 
@@ -215,7 +221,15 @@ class _ThreadScreenState extends State<ThreadScreen>
           children: [
             Positioned.fill(
               key: const ValueKey<String>('thread-transcript-layer'),
-              child: _buildTranscript(context, thread),
+              // A tap on the transcript folds the steer bar; rows and
+              // selectable text win the tap first, and drags scroll.
+              child: GestureDetector(
+                key: const Key('thread-transcript-tap'),
+                onTap: _steerFocus.unfocus,
+                // Screen readers move focus themselves; no unlabelled action.
+                excludeFromSemantics: true,
+                child: _buildTranscript(context, thread),
+              ),
             ),
             FloatingComposerLayer(
               key: const ValueKey<String>('thread-composer-layer'),
@@ -226,6 +240,7 @@ class _ThreadScreenState extends State<ThreadScreen>
                   controller: widget.threads,
                   threadId: widget.threadId,
                   availableHeight: viewport.maxHeight,
+                  focusNode: _steerFocus,
                 ),
               ),
             ),
