@@ -779,7 +779,7 @@ void main() {
       expect(host.sends, 1);
     });
 
-    testWidgets('attachments, a quote, compaction or dictation keep it '
+    testWidgets('attachments, a quote or dictation keep it '
         'expanded without focus', (tester) async {
       Future<void> expectExpanded(ComposerHost host, String reason) async {
         await _pump(tester, host);
@@ -804,41 +804,6 @@ void main() {
         ComposerHost(replyQuote: const ReplyQuote(text: 'The fade stops.')),
         'quote',
       );
-
-      final compacting = ComposerHost();
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: hermesTheme(Brightness.light),
-          home: Scaffold(
-            body: Column(
-              children: [
-                const Expanded(child: SizedBox.shrink()),
-                ChatComposer(
-                  compacting: true,
-                  availableHeight: 600,
-                  textController: compacting.textController,
-                  textEnabled: true,
-                  attachments: const [],
-                  attachmentsBusy: false,
-                  onMoveAttachment: (_, _) {},
-                  onRetryAttachment: (_) {},
-                  onRemoveAttachment: (_) {},
-                  voiceComposer: compacting.voiceComposer,
-                  onStartVoice: () {},
-                  onAttach: () {},
-                  streaming: false,
-                  onSend: () {},
-                  onStop: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(preview(), findsNothing, reason: 'compaction');
 
       final dictating = ComposerHost();
       final state = await _pump(tester, dictating);

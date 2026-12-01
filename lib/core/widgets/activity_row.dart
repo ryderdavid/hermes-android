@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../expressive/loading.dart';
 import '../l10n/l10n.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_insight.dart';
@@ -97,6 +98,52 @@ String activityGroupLabel(BuildContext context, String toolName, int count) {
 }
 
 enum ActivityRowState { running, completed, failed }
+
+const _activityRowPadding = EdgeInsets.fromLTRB(28, 0, 24, 0);
+
+/// A transient status at the end of the chat while Hermes summarizes context.
+class CompactionStatusRow extends StatelessWidget {
+  const CompactionStatusRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = context.l10n.summarizing_conversation;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      excludeSemantics: true,
+      label: label,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: ActivityRow.minHeight),
+        child: Padding(
+          padding: _activityRowPadding,
+          child: Row(
+            children: [
+              if (MediaQuery.disableAnimationsOf(context))
+                Icon(
+                  Icons.auto_stories_outlined,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                )
+              else
+                const ExpressiveLoadingIndicator(size: 20, contained: false),
+              const SizedBox(width: HermesSpacing.md),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// One line of agent activity in the chat: a tool call, a block of reasoning,
 /// or a run of calls to the same tool.
@@ -283,7 +330,7 @@ class ActivityRow extends StatelessWidget {
             minHeight: isCompact ? toolMinHeight : minHeight,
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 0, 24, 0),
+            padding: _activityRowPadding,
             child: Row(
               children: [
                 SizedBox.square(

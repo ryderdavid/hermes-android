@@ -21,8 +21,7 @@ import 'voice_composer_controls.dart';
 /// (chat-review-and-compose D7): attach, the field at one line ("Tap to
 /// type…" or the draft's first line), then Stop, dictation and Send/Steer,
 /// with no model pill. Focusing the field restores the layout below
-/// unchanged. Attachment drafts, a reply quote, dictation or compaction keep
-/// it expanded.
+/// unchanged. Attachment drafts, a reply quote, or dictation keep it expanded.
 ///
 /// Layout (design: floating composer, mock v2): the card sits
 /// [sideMargin] from the screen sides and [bottomMargin] above the keyboard
@@ -51,7 +50,6 @@ class ChatComposer extends StatefulWidget {
     required this.streaming,
     required this.onSend,
     required this.onStop,
-    this.compacting = false,
     this.modelLabel,
     this.effortLabel,
     this.onModelTap,
@@ -63,7 +61,6 @@ class ChatComposer extends StatefulWidget {
 
   /// Height the scaffold leaves for the transcript and composer together.
   final double availableHeight;
-  final bool compacting;
 
   final TextEditingController textController;
   final bool textEnabled;
@@ -174,14 +171,13 @@ class _ChatComposerState extends State<ChatComposer> {
   }
 
   /// Folded (D7): the field does not have focus and nothing in progress
-  /// (attachment drafts, a reply quote, dictation, compaction) would be
+  /// (attachment drafts, a reply quote, dictation) would be
   /// hidden by the one-row shape.
   bool get _folded =>
       !_focus.hasFocus &&
       widget.attachments.isEmpty &&
       widget.replyQuote == null &&
-      !widget.voiceComposer.listening &&
-      !widget.compacting;
+      !widget.voiceComposer.listening;
 
   @override
   Widget build(BuildContext context) {
@@ -197,8 +193,7 @@ class _ChatComposerState extends State<ChatComposer> {
       composerMaxHeight,
       extraHeight:
           (widget.attachments.isEmpty ? 0 : ChatComposer.minTrayHeight) +
-          (widget.replyQuote == null ? 0 : ChatComposer.minQuoteHeight) +
-          (widget.compacting ? 32 : 0),
+          (widget.replyQuote == null ? 0 : ChatComposer.minQuoteHeight),
     );
     // Idle (D7): one row inside the regular card margins, the same field at
     // one line. Focusing the field restores the expanded composer below,
@@ -220,17 +215,6 @@ class _ChatComposerState extends State<ChatComposer> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (widget.compacting)
-                    Semantics(
-                      liveRegion: true,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Text(
-                          context.l10n.summarizing_conversation,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                      ),
-                    ),
                   if (widget.replyQuote case final quote?)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
