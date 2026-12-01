@@ -11,8 +11,8 @@
 # - Never reads, lists, copies, symlinks, or relocates signing credentials.
 #   Artifact mode (the default) requires repo-root key.properties and fails
 #   non-zero if missing; pass --check-only explicitly for non-build verification.
-# - Purges prior/unverified APK outputs, verifies fresh single-APK output, and
-#   explicitly validates native-code 'arm64-v8a' from aapt2 badging plus signer cert.
+# - Clears generated APK outputs only when a validated build is about to start.
+#   Rejects and cleans failed builds; checks badging and the signer on the new APK.
 #
 # Usage:
 #   scripts/build_private_arm64_release.sh --expected-sha <40-hex-sha> [--check-only] [--require-signing]
@@ -116,28 +116,32 @@ PRIVATE_GRADLE_HOME="$PRIVATE_STATE/gradle"
 
 APK_OUTPUT_DIR="$REPO_ROOT/build/app/outputs/flutter-apk"
 RAW_APK_OUTPUT_DIR="$REPO_ROOT/build/app/outputs/apk/release"
-LEGACY_RELEASE_DIR="$REPO_ROOT/android/app/release"
 APK_PATH="$APK_OUTPUT_DIR/app-arm64-v8a-release.apk"
 
-PURGE_ON_FAIL=false
 VERIFIED_GIT_SHA=""
+BUILD_START_MARKER=""
 
 purge_apk_outputs() {
-  if [ -n "${REPO_ROOT:-}" ] && [ -d "$REPO_ROOT" ]; then
-    rm -rf "$APK_OUTPUT_DIR" "$RAW_APK_OUTPUT_DIR" "$LEGACY_RELEASE_DIR"
+  rm -rf -- "$APK_OUTPUT_DIR" "$RAW_APK_OUTPUT_DIR"
+}
+
+finish_build() {
+  local status=$?
+  if [ -n "$BUILD_START_MARKER" ]; then
+    rm -f -- "$BUILD_START_MARKER"
   fi
+  if [ "$status" -ne 0 ]; then
+    purge_apk_outputs
+  fi
+  return "$status"
 }
 
 fail() {
-  if [ "$PURGE_ON_FAIL" = true ]; then
-    purge_apk_outputs
-  fi
   echo "ERROR: $*" >&2
   exit 1
 }
 
 fail_no_signing() {
-  purge_apk_outputs
   echo "ERROR: SIGNED_BUILD_BLOCKED: repo-root key.properties is not provisioned; artifact mode requires provisioned signing (pass --check-only for non-artifact verification). Refusing unsigned release build and not inspecting or relocating external credentials." >&2
   exit 3
 }
@@ -190,11 +194,6 @@ $dirty_status"
   VERIFIED_GIT_SHA="$actual_sha"
 }
 
-if [ "$CHECK_ONLY" = false ]; then
-  PURGE_ON_FAIL=true
-  purge_apk_outputs
-fi
-
 echo "==> [1/6] Verifying source and toolchain pins"
 
 [ -n "$EXPECTED_GIT_SHA" ] || \
@@ -223,9 +222,10 @@ ACTUAL_FLUTTER_REV=$(git -C "$SHARED_FLUTTER_SDK" rev-parse HEAD)
 echo "  shared Flutter SDK rev: $ACTUAL_FLUTTER_REV ($SHARED_FLUTTER_SDK)"
 
 [ -x "$ANDROID_STUDIO_JBR/bin/java" ] || fail "Android Studio JBR not found at $ANDROID_STUDIO_JBR"
-JBR_OUT=$("$ANDROID_STUDIO_JBR/bin/java" -version 2>&1 || true)
-printf '%s\n' "$JBR_OUT" | grep -q "$EXPECTED_JBR_VERSION" || \
-  fail "JBR version does not contain $EXPECTED_JBR_VERSION: $JBR_OUT"
+JBR_OUT=$("$ANDROID_STUDIO_JBR/bin/java" -version 2>&1) || fail "JBR version probe failed"
+JBR_VERSION=$(printf '%s\n' "$JBR_OUT" | awk -F '"' 'NR == 1 { print $2 }')
+[ "$JBR_VERSION" = "$EXPECTED_JBR_VERSION" ] || \
+  fail "JBR version $JBR_VERSION != expected $EXPECTED_JBR_VERSION"
 echo "  JBR: $EXPECTED_JBR_VERSION ($ANDROID_STUDIO_JBR)"
 
 [ -d "$ANDROID_SDK_ROOT_PIN/platforms/$EXPECTED_ANDROID_PLATFORM" ] || \
@@ -327,10 +327,9 @@ if [ ! -f "$REPO_ROOT/key.properties" ]; then
   fail_no_signing
 fi
 
+trap finish_build EXIT
 purge_apk_outputs
-BUILD_START_MARKER="$PRIVATE_TMP/apk-build-start.$$"
-rm -f "$BUILD_START_MARKER"
-: > "$BUILD_START_MARKER"
+BUILD_START_MARKER=$(mktemp "$PRIVATE_TMP/apk-build-start.XXXXXX")
 
 "$FLUTTER_BIN" --suppress-analytics --no-version-check build apk \
   --release \
@@ -342,10 +341,8 @@ rm -f "$BUILD_START_MARKER"
 [ ! -L "$APK_PATH" ] || fail "Expected regular APK file at $APK_PATH, found symlink"
 [ -s "$APK_PATH" ] || fail "Expected non-empty ARM64 APK at $APK_PATH"
 if [ "$APK_PATH" -ot "$BUILD_START_MARKER" ]; then
-  rm -f "$BUILD_START_MARKER"
   fail "APK at $APK_PATH predates current build start marker (stale output rejected)"
 fi
-rm -f "$BUILD_START_MARKER"
 
 FOUND_APKS=$(find "$APK_OUTPUT_DIR" -maxdepth 1 -name '*.apk' -print | sort)
 [ "$FOUND_APKS" = "$APK_PATH" ] || \

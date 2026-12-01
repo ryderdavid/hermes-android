@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 import pathlib
 import shutil
@@ -97,7 +99,9 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
             "    if mode == 'skip_write':\n"
             "        sys.exit(0)\n"
             "    apk.write_bytes(b'mock-signed-arm64-apk')\n"
-            "    if mode == 'stale_mtime':\n"
+            "    if mode == 'fail_after_write':\n"
+            "        sys.exit(17)\n"
+            "    elif mode == 'stale_mtime':\n"
             "        os.utime(apk, (946684800, 946684800))\n"
             "    elif mode == 'extra_apk':\n"
             "        (out_dir / 'app-armeabi-v7a-release.apk').write_bytes(b'extra')\n"
@@ -201,7 +205,7 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
             env.update(extra_env)
 
         cmd = [str(self.repo / "scripts" / "build_private_arm64_release.sh"), *args]
-        return subprocess.run(cmd, text=True, capture_output=True, env=env)
+        return subprocess.run(cmd, text=True, capture_output=True, env=env, timeout=15)
 
     def _apk_path(self) -> pathlib.Path:
         return (
@@ -275,7 +279,7 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
         self.assertIn("Dirty or untracked non-ignored inputs", res_untracked.stderr)
         self.assertIn("sneaky_input.dart", res_untracked.stderr)
 
-    def test_artifact_mode_without_signing_fails_and_purges_stale_apk(self) -> None:
+    def test_missing_signing_refuses_build_without_touching_existing_output(self) -> None:
         stale_apk = self._apk_path()
         stale_apk.parent.mkdir(parents=True, exist_ok=True)
         stale_apk.write_bytes(b"stale-apk")
@@ -283,7 +287,7 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
         res = self._run_recipe(include_default_sha=True)
         self.assertEqual(res.returncode, 3)
         self.assertIn("SIGNED_BUILD_BLOCKED", res.stderr)
-        self.assertFalse(stale_apk.exists())
+        self.assertEqual(stale_apk.read_bytes(), b"stale-apk")
         invocations = (
             self.log_file.read_text(encoding="utf-8")
             if self.log_file.exists()
@@ -353,6 +357,16 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
         self.assertIn("Expected sole APK", extra_apk.stderr)
         self.assertFalse(stale_apk.exists())
 
+    def test_build_failure_propagates_exit_and_removes_partial_output(self) -> None:
+        (self.repo / "key.properties").write_text("", encoding="utf-8")
+        failed = self._run_recipe(
+            include_default_sha=True,
+            extra_env={"MOCK_BUILD_BEHAVIOR": "fail_after_write"},
+        )
+        self.assertEqual(failed.returncode, 17)
+        self.assertNotIn("SIGNED_ARM64_APK_VERIFIED:", failed.stdout)
+        self.assertFalse(self._apk_path().exists())
+
     def test_validates_arm64_abi_from_badging_and_purges_on_bad_apk(self) -> None:
         (self.repo / "key.properties").write_text("", encoding="utf-8")
 
@@ -421,6 +435,10 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
         self.assertIn("abi:         arm64-v8a", valid.stdout)
         self.assertIn(f"certSha256:  {EXPECTED_CERT_SHA256}", valid.stdout)
         self.assertTrue(self._apk_path().is_file())
+        self.assertIn(
+            "build apk --release --split-per-abi --target-platform android-arm64 --no-pub",
+            self.log_file.read_text(encoding="utf-8"),
+        )
 
 
 if __name__ == "__main__":
