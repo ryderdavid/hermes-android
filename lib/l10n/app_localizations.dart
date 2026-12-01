@@ -7173,6 +7173,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Question'**
   String get thread_checkpoint_question;
+
+  /// No description provided for @thread_plan_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker plan'**
+  String get thread_plan_title;
+
+  /// No description provided for @thread_plan_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String thread_plan_progress(int done, int total);
+
+  /// No description provided for @thread_plan_step_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get thread_plan_step_done;
+
+  /// No description provided for @thread_plan_step_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get thread_plan_step_in_progress;
+
+  /// No description provided for @thread_plan_step_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get thread_plan_step_pending;
+
+  /// No description provided for @thread_plan_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} steps'**
+  String thread_plan_show_all(int count);
+
+  /// No description provided for @thread_plan_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer steps'**
+  String get thread_plan_show_less;
 }
 
 class _AppLocalizationsDelegate

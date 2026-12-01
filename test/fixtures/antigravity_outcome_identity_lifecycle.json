@@ -1,0 +1,490 @@
+{
+  "_provenance": "Captured from hermes-agent 548eb13f5b by running the fixture path of tests/tools/test_antigravity_outcome_identity.py (_delegate -> real delegate_task, real child AIAgent, fake `agy acp`; frames projected by tui_gateway.tool_progress._subagent_payload and checked against the SubagentEventPayload contract; roster rows from list_active_subagents; display_metadata from tui_gateway.session_notifications._async_delegation_display_metadata with the test's delegation_id/goals). Only change: parent_id was the harness's MagicMock repr and is null here.",
+  "events": [
+    {
+      "type": "subagent.spawn_requested",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "depth": 0,
+        "tool_count": 0,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "use-steps then reply"
+      }
+    },
+    {
+      "type": "subagent.start",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "tool_count": 0,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "use-steps then reply"
+      }
+    },
+    {
+      "type": "subagent.tool",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "model": "gemini-4-carbon",
+        "tool_count": 1,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "update_steps",
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        },
+        "tool_preview": "update_steps"
+      }
+    },
+    {
+      "type": "subagent.progress",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "model": "gemini-4-carbon",
+        "tool_count": 1,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "plan: [done] Inspect repo; [in_progress] Harden checks",
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        },
+        "plan": [
+          {
+            "status": "done",
+            "text": "Inspect repo"
+          },
+          {
+            "status": "in_progress",
+            "text": "Harden checks"
+          }
+        ]
+      }
+    },
+    {
+      "type": "subagent.text",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "model": "gemini-4-carbon",
+        "tool_count": 1,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "o",
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        }
+      }
+    },
+    {
+      "type": "subagent.text",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "model": "gemini-4-carbon",
+        "tool_count": 1,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "k",
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        }
+      }
+    },
+    {
+      "type": "subagent.progress",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "model": "gemini-4-carbon",
+        "tool_count": 1,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "text": "🔀 [set 1] antigravity.other",
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        }
+      }
+    },
+    {
+      "type": "subagent.complete",
+      "payload": {
+        "goal": "use-steps then reply",
+        "task_count": 1,
+        "task_index": 0,
+        "subagent_id": "sa-0-233252be",
+        "parent_id": null,
+        "child_session_id": "20261201_160250_fc6247",
+        "delegation_id": "deleg_d4395ca0",
+        "depth": 0,
+        "model": "gemini-4-carbon",
+        "tool_count": 1,
+        "toolsets": [
+          "thread_messaging"
+        ],
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "api_calls": 1,
+        "output_tail": [
+          {
+            "tool": "antigravity.other",
+            "preview": "status=completed",
+            "is_error": false
+          }
+        ],
+        "text": "ok",
+        "status": "completed",
+        "summary": "ok",
+        "duration_seconds": 3.68,
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        },
+        "plan": [
+          {
+            "status": "done",
+            "text": "Inspect repo"
+          },
+          {
+            "status": "in_progress",
+            "text": "Harden checks"
+          }
+        ]
+      }
+    }
+  ],
+  "roster_rows": [
+    {
+      "subagent_id": "sa-0-233252be",
+      "parent_id": null,
+      "depth": 0,
+      "goal": "use-steps then reply",
+      "delegation_id": "deleg_d4395ca0",
+      "model": null,
+      "started_at": 1796166170.719847,
+      "status": "running",
+      "tool_count": 0,
+      "owner_agent_session_id": "parent-session",
+      "worker_state": "starting",
+      "runtime": {
+        "kind": "external",
+        "agent": "antigravity",
+        "agent_version": "1.5.21",
+        "protocol_version": null,
+        "acp_session_id": null
+      }
+    },
+    {
+      "subagent_id": "sa-0-233252be",
+      "parent_id": null,
+      "depth": 0,
+      "goal": "use-steps then reply",
+      "delegation_id": "deleg_d4395ca0",
+      "model": "gemini-4-carbon",
+      "started_at": 1796166170.719847,
+      "status": "running",
+      "tool_count": 1,
+      "owner_agent_session_id": "parent-session",
+      "last_tool": "antigravity.other",
+      "worker_state": "active",
+      "runtime": {
+        "kind": "external",
+        "agent": "antigravity",
+        "agent_version": "1.5.21",
+        "protocol_version": 1,
+        "acp_session_id": "00000000-0000-4000-8000-000000000001",
+        "model": {
+          "requested": "Gemini 4 Carbon",
+          "value": "gemini-4-carbon",
+          "source": "explicit",
+          "confirmed": true
+        },
+        "effort": {
+          "requested": "medium",
+          "value": "medium",
+          "source": "explicit",
+          "state": "acknowledged"
+        }
+      }
+    },
+    {
+      "subagent_id": "sa-0-233252be",
+      "parent_id": null,
+      "depth": 0,
+      "goal": "use-steps then reply",
+      "delegation_id": "deleg_d4395ca0",
+      "model": "gemini-4-carbon",
+      "started_at": 1796166170.719847,
+      "status": "running",
+      "tool_count": 1,
+      "owner_agent_session_id": "parent-session",
+      "last_tool": "antigravity.other",
+      "worker_state": "active",
+      "runtime": {
+        "kind": "external",
+        "agent": "antigravity",
+        "agent_version": "1.5.21",
+        "protocol_version": 1,
+        "acp_session_id": "00000000-0000-4000-8000-000000000001",
+        "model": {
+          "requested": "Gemini 4 Carbon",
+          "value": "gemini-4-carbon",
+          "source": "explicit",
+          "confirmed": true
+        },
+        "effort": {
+          "requested": "medium",
+          "value": "medium",
+          "source": "explicit",
+          "state": "acknowledged"
+        }
+      },
+      "plan": [
+        {
+          "status": "done",
+          "text": "Inspect repo"
+        },
+        {
+          "status": "in_progress",
+          "text": "Harden checks"
+        }
+      ]
+    },
+    {
+      "subagent_id": "sa-0-233252be",
+      "parent_id": null,
+      "depth": 0,
+      "goal": "use-steps then reply",
+      "delegation_id": "deleg_d4395ca0",
+      "model": "gemini-4-carbon",
+      "started_at": 1796166170.719847,
+      "status": "running",
+      "tool_count": 1,
+      "owner_agent_session_id": "parent-session",
+      "last_tool": "antigravity.other",
+      "worker_state": "idle",
+      "runtime": {
+        "kind": "external",
+        "agent": "antigravity",
+        "agent_version": "1.5.21",
+        "protocol_version": 1,
+        "acp_session_id": "00000000-0000-4000-8000-000000000001",
+        "model": {
+          "requested": "Gemini 4 Carbon",
+          "value": "gemini-4-carbon",
+          "source": "explicit",
+          "confirmed": true
+        },
+        "effort": {
+          "requested": "medium",
+          "value": "medium",
+          "source": "explicit",
+          "state": "acknowledged"
+        }
+      },
+      "plan": [
+        {
+          "status": "done",
+          "text": "Inspect repo"
+        },
+        {
+          "status": "in_progress",
+          "text": "Harden checks"
+        }
+      ]
+    }
+  ],
+  "completion_display_metadata": {
+    "display_text": "Subagent Task Completed: use-steps then reply",
+    "delegation_id": "deleg_1",
+    "task_count": 1,
+    "completed_count": 1,
+    "failed_count": 0,
+    "threads": [
+      {
+        "subagent_id": "sa-0-233252be",
+        "task_index": 0,
+        "goal": "use-steps then reply",
+        "status": "completed",
+        "tool_count": 1,
+        "duration_seconds": 3.68,
+        "runtime": {
+          "kind": "external",
+          "agent": "antigravity",
+          "agent_version": "1.5.21",
+          "protocol_version": 1,
+          "acp_session_id": "00000000-0000-4000-8000-000000000001",
+          "model": {
+            "requested": "Gemini 4 Carbon",
+            "value": "gemini-4-carbon",
+            "source": "explicit",
+            "confirmed": true
+          },
+          "effort": {
+            "requested": "medium",
+            "value": "medium",
+            "source": "explicit",
+            "state": "acknowledged"
+          }
+        },
+        "plan": [
+          {
+            "status": "done",
+            "text": "Inspect repo"
+          },
+          {
+            "status": "in_progress",
+            "text": "Harden checks"
+          }
+        ]
+      }
+    ]
+  }
+}

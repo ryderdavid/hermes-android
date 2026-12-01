@@ -4212,6 +4212,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => '问题';
+
+  @override
+  String get thread_plan_title => '工作者计划';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String get thread_plan_step_done => '已完成';
+
+  @override
+  String get thread_plan_step_in_progress => '进行中';
+
+  @override
+  String get thread_plan_step_pending => '待处理';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return '显示全部 $count 个步骤';
+  }
+
+  @override
+  String get thread_plan_show_less => '收起步骤';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8000,4 +8025,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get thread_checkpoint_question => '问题';
+
+  @override
+  String get thread_plan_title => '工作者计划';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String get thread_plan_step_done => '已完成';
+
+  @override
+  String get thread_plan_step_in_progress => '进行中';
+
+  @override
+  String get thread_plan_step_pending => '待处理';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return '显示全部 $count 个步骤';
+  }
+
+  @override
+  String get thread_plan_show_less => '收起步骤';
 }

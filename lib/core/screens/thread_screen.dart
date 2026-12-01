@@ -19,6 +19,7 @@ import '../widgets/thread_checkpoint.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
 import '../widgets/thread_worker_header.dart';
+import '../widgets/thread_worker_plan.dart';
 import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 import 'chat_screen.dart' show MessageBubble;
@@ -93,6 +94,9 @@ class _ThreadScreenState extends State<ThreadScreen>
   /// Whether "Task from the coordinator" is open. Collapsed by default;
   /// held here so live updates and transcript rebuilds keep it.
   bool _taskExpanded = false;
+
+  /// Whether a long worker plan shows all its steps.
+  bool _planExpanded = false;
 
   @override
   void initState() {
@@ -301,6 +305,14 @@ class _ThreadScreenState extends State<ThreadScreen>
             live: live,
             expanded: _taskExpanded,
             onToggle: () => setState(() => _taskExpanded = !_taskExpanded),
+          ),
+        // The worker's own reported plan, above its folded tool activity.
+        // None reported: no card (nothing is derived from the tools).
+        if (thread?.plan case final plan? when plan.isNotEmpty)
+          ThreadWorkerPlanCard(
+            steps: plan,
+            expanded: _planExpanded,
+            onToggle: () => setState(() => _planExpanded = !_planExpanded),
           ),
         if (_view.tailTruncated)
           _Note(

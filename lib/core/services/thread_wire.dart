@@ -175,6 +175,26 @@ AgentThreadRuntime? parseThreadRuntime(Object? value) {
   );
 }
 
+/// Most plan steps kept from one report; a longer plan keeps its first
+/// steps.
+const kMaxThreadPlanSteps = 50;
+
+/// A worker's `plan`: `[{status, text}]` as the worker reported it (agy
+/// `update_steps`, or an ACP `plan` update). `null` when absent, not a list,
+/// or without a usable step, so an older gateway or a worker that never
+/// planned leaves the thread without a plan instead of an empty one.
+List<AgentThreadPlanStep>? parseThreadPlan(Object? value) {
+  final steps = [
+    for (final map in _maps(value).take(kMaxThreadPlanSteps))
+      if (_text(map['text'], max: 300) case final text?)
+        AgentThreadPlanStep(
+          text: text.replaceAll(RegExp(r'\s+'), ' '),
+          rawStatus: _text(map['status'], max: 40)?.toLowerCase() ?? '',
+        ),
+  ];
+  return steps.isEmpty ? null : List.unmodifiable(steps);
+}
+
 /// The `capabilities` and `coordinator_mode` fields of a `session.info`
 /// object (the event payload, or `info` of a session.create/resume result).
 class ThreadSessionInfo {
@@ -246,6 +266,7 @@ class ThreadRosterRow {
     this.delegationId,
     this.model,
     this.runtime,
+    this.plan,
     this.workerState,
     this.startedAt,
     this.status,
@@ -266,6 +287,9 @@ class ThreadRosterRow {
   /// `runtime`: what the worker runs on, with provenance. Absent on older
   /// gateways.
   final AgentThreadRuntime? runtime;
+
+  /// `plan`: the worker's latest reported plan. Absent until it reports one.
+  final List<AgentThreadPlanStep>? plan;
 
   /// `worker_state`: an external worker's own session state.
   final String? workerState;
@@ -289,6 +313,7 @@ class ThreadRosterRow {
       delegationId: _text(map['delegation_id'], max: 200),
       model: _text(map['model'], max: 200),
       runtime: parseThreadRuntime(map['runtime']),
+      plan: parseThreadPlan(map['plan']),
       workerState: _text(map['worker_state'], max: 40)?.toLowerCase(),
       startedAt: _epoch(map['started_at']),
       status: _text(map['status'], max: 40)?.toLowerCase(),
@@ -637,6 +662,7 @@ class ThreadProgressEvent {
     this.goal,
     this.model,
     this.runtime,
+    this.plan,
     this.delegationId,
     this.childSessionId,
     this.depth,
@@ -659,6 +685,10 @@ class ThreadProgressEvent {
   /// `runtime`, when the emitter sends it (additive; the roster is the
   /// source on gateways whose events do not carry it).
   final AgentThreadRuntime? runtime;
+
+  /// `plan`, on the `subagent.progress` that reports a plan and on
+  /// `subagent.complete` (additive; absent when the worker reported none).
+  final List<AgentThreadPlanStep>? plan;
   final String? delegationId;
   final String? childSessionId;
   final int? depth;
@@ -698,6 +728,7 @@ class ThreadProgressEvent {
       goal: _text(data['goal'], max: 500),
       model: _text(data['model'], max: 200),
       runtime: parseThreadRuntime(data['runtime']),
+      plan: parseThreadPlan(data['plan']),
       delegationId: _text(data['delegation_id'], max: 200),
       childSessionId: _text(data['child_session_id'], max: 200),
       depth: _int(data['depth']),
@@ -918,6 +949,8 @@ class ThreadReportEntry {
     this.toolCount,
     this.durationSeconds,
     this.summary,
+    this.runtime,
+    this.plan,
   });
 
   /// Absent on a legacy completion; needed for Open thread and Continue.
@@ -934,6 +967,13 @@ class ThreadReportEntry {
   /// carries none.
   final String? summary;
 
+  /// `runtime` of the annotation row: the same confirmed identity the live
+  /// roster showed, so a reopened chat can name the worker without it.
+  final AgentThreadRuntime? runtime;
+
+  /// `plan` of the annotation row: the worker's last reported plan.
+  final List<AgentThreadPlanStep>? plan;
+
   ThreadReportEntry withFallback(ThreadReportEntry other) => ThreadReportEntry(
     subagentId: subagentId ?? other.subagentId,
     taskIndex: taskIndex ?? other.taskIndex,
@@ -942,6 +982,8 @@ class ThreadReportEntry {
     toolCount: toolCount ?? other.toolCount,
     durationSeconds: durationSeconds ?? other.durationSeconds,
     summary: summary ?? other.summary,
+    runtime: runtime ?? other.runtime,
+    plan: plan ?? other.plan,
   );
 }
 
@@ -1015,6 +1057,8 @@ class ThreadReportAnnotation {
           status: _text(row['status'], max: 40)?.toLowerCase(),
           toolCount: _int(row['tool_count']),
           durationSeconds: _double(row['duration_seconds']),
+          runtime: parseThreadRuntime(row['runtime']),
+          plan: parseThreadPlan(row['plan']),
         ),
     ];
 

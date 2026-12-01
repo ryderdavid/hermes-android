@@ -1059,5 +1059,12 @@
   "thread_tool_run": "{count, plural, one{{count} вызов инструмента} few{{count} вызова инструментов} many{{count} вызовов инструментов} other{{count} вызова инструментов}}",
   "thread_tool_run_kind": "Вызовы инструментов",
   "thread_checkpoint_update": "Обновление",
-  "thread_checkpoint_question": "Вопрос"
+  "thread_checkpoint_question": "Вопрос",
+  "thread_plan_title": "План исполнителя",
+  "thread_plan_progress": "Готово {done} из {total}",
+  "thread_plan_step_done": "Готово",
+  "thread_plan_step_in_progress": "В работе",
+  "thread_plan_step_pending": "Ожидает",
+  "thread_plan_show_all": "Показать все шаги ({count})",
+  "thread_plan_show_less": "Свернуть шаги"
 }

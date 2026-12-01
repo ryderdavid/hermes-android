@@ -4247,4 +4247,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => '質問';
+
+  @override
+  String get thread_plan_title => 'ワーカーのプラン';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '$total 件中 $done 件完了';
+  }
+
+  @override
+  String get thread_plan_step_done => '完了';
+
+  @override
+  String get thread_plan_step_in_progress => '進行中';
+
+  @override
+  String get thread_plan_step_pending => '未着手';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return '全 $count ステップを表示';
+  }
+
+  @override
+  String get thread_plan_show_less => '表示を減らす';
 }

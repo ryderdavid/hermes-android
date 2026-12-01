@@ -1059,5 +1059,12 @@
   "thread_tool_run": "{count, plural, one{{count} Toolaufruf} other{{count} Toolaufrufe}}",
   "thread_tool_run_kind": "Toolaufrufe",
   "thread_checkpoint_update": "Update",
-  "thread_checkpoint_question": "Frage"
+  "thread_checkpoint_question": "Frage",
+  "thread_plan_title": "Plan des Workers",
+  "thread_plan_progress": "{done} von {total} erledigt",
+  "thread_plan_step_done": "Erledigt",
+  "thread_plan_step_in_progress": "In Arbeit",
+  "thread_plan_step_pending": "Ausstehend",
+  "thread_plan_show_all": "Alle {count} Schritte anzeigen",
+  "thread_plan_show_less": "Weniger Schritte anzeigen"
 }

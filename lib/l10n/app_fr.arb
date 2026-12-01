@@ -1059,5 +1059,12 @@
   "thread_tool_run": "{count, plural, one{{count} appel d'outil} other{{count} appels d'outils}}",
   "thread_tool_run_kind": "Appels d'outils",
   "thread_checkpoint_update": "Mise à jour",
-  "thread_checkpoint_question": "Question"
+  "thread_checkpoint_question": "Question",
+  "thread_plan_title": "Plan du worker",
+  "thread_plan_progress": "{done} sur {total} terminées",
+  "thread_plan_step_done": "Terminée",
+  "thread_plan_step_in_progress": "En cours",
+  "thread_plan_step_pending": "En attente",
+  "thread_plan_show_all": "Afficher les {count} étapes",
+  "thread_plan_show_less": "Afficher moins d’étapes"
 }

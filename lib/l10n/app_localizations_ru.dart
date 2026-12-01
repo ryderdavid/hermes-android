@@ -4399,4 +4399,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => 'Вопрос';
+
+  @override
+  String get thread_plan_title => 'План исполнителя';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return 'Готово $done из $total';
+  }
+
+  @override
+  String get thread_plan_step_done => 'Готово';
+
+  @override
+  String get thread_plan_step_in_progress => 'В работе';
+
+  @override
+  String get thread_plan_step_pending => 'Ожидает';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return 'Показать все шаги ($count)';
+  }
+
+  @override
+  String get thread_plan_show_less => 'Свернуть шаги';
 }

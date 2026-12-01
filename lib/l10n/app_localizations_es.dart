@@ -4372,4 +4372,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => 'Pregunta';
+
+  @override
+  String get thread_plan_title => 'Plan del worker';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '$done de $total hechos';
+  }
+
+  @override
+  String get thread_plan_step_done => 'Hecho';
+
+  @override
+  String get thread_plan_step_in_progress => 'En curso';
+
+  @override
+  String get thread_plan_step_pending => 'Pendiente';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return 'Mostrar los $count pasos';
+  }
+
+  @override
+  String get thread_plan_show_less => 'Mostrar menos pasos';
 }

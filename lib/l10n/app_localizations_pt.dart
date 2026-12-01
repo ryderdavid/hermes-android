@@ -4374,6 +4374,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => 'Pergunta';
+
+  @override
+  String get thread_plan_title => 'Plano do worker';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '$done de $total concluídos';
+  }
+
+  @override
+  String get thread_plan_step_done => 'Concluído';
+
+  @override
+  String get thread_plan_step_in_progress => 'Em curso';
+
+  @override
+  String get thread_plan_step_pending => 'Pendente';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return 'Mostrar todos os $count passos';
+  }
+
+  @override
+  String get thread_plan_show_less => 'Mostrar menos passos';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8326,4 +8351,29 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get thread_checkpoint_question => 'Pergunta';
+
+  @override
+  String get thread_plan_title => 'Plano do worker';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '$done de $total concluídos';
+  }
+
+  @override
+  String get thread_plan_step_done => 'Concluído';
+
+  @override
+  String get thread_plan_step_in_progress => 'Em andamento';
+
+  @override
+  String get thread_plan_step_pending => 'Pendente';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return 'Mostrar todas as $count etapas';
+  }
+
+  @override
+  String get thread_plan_show_less => 'Mostrar menos etapas';
 }

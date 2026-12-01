@@ -99,6 +99,47 @@ class AgentThreadRuntime {
   bool get isExternal => kind == 'external';
 }
 
+/// How far one step of a worker's own plan is, as the worker reported it.
+enum AgentThreadPlanStepStatus {
+  done,
+  inProgress,
+  pending,
+
+  /// A status this app does not know; the raw word stays on the step.
+  other,
+}
+
+/// One step of the plan an external worker reported (`plan` on a
+/// `subagent.progress` event, a roster row, `subagent.complete` and a stored
+/// completion's `display_metadata.threads[]`). Read as sent: the app never
+/// derives a plan from tool activity or reasoning.
+class AgentThreadPlanStep {
+  const AgentThreadPlanStep({required this.text, required this.rawStatus});
+
+  final String text;
+
+  /// The gateway's status word (`done`, `in_progress`, `pending`, ...).
+  final String rawStatus;
+
+  AgentThreadPlanStepStatus get status => switch (rawStatus) {
+    'done' || 'completed' || 'complete' => AgentThreadPlanStepStatus.done,
+    'in_progress' ||
+    'active' ||
+    'running' => AgentThreadPlanStepStatus.inProgress,
+    'pending' || 'todo' || 'not_started' => AgentThreadPlanStepStatus.pending,
+    _ => AgentThreadPlanStepStatus.other,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is AgentThreadPlanStep &&
+      other.text == text &&
+      other.rawStatus == rawStatus;
+
+  @override
+  int get hashCode => Object.hash(text, rawStatus);
+}
+
 class AgentThread {
   const AgentThread({
     required this.id,
@@ -107,6 +148,7 @@ class AgentThread {
     this.delegationId,
     this.model,
     this.runtime,
+    this.plan,
     this.workerState,
     this.toolCount = 0,
     this.spawnedAt,
@@ -136,6 +178,10 @@ class AgentThread {
   /// knows only [model] and never guesses the rest (least of all from the
   /// goal or a chat title).
   final AgentThreadRuntime? runtime;
+
+  /// The worker's own latest reported plan, or `null` when it reported none
+  /// (a native child, an older gateway, or a worker that never planned).
+  final List<AgentThreadPlanStep>? plan;
 
   /// The external worker's own session state (`worker_state`: `starting`,
   /// `active`, `waiting`, `idle`, `terminal`, ...), when reported.
@@ -190,6 +236,7 @@ class AgentThread {
     String? delegationId,
     String? model,
     AgentThreadRuntime? runtime,
+    Object? plan = _unset,
     String? workerState,
     int? toolCount,
     DateTime? spawnedAt,
@@ -209,6 +256,9 @@ class AgentThread {
     delegationId: delegationId ?? this.delegationId,
     model: model ?? this.model,
     runtime: runtime ?? this.runtime,
+    plan: identical(plan, _unset)
+        ? this.plan
+        : plan as List<AgentThreadPlanStep>?,
     workerState: workerState ?? this.workerState,
     toolCount: toolCount ?? this.toolCount,
     spawnedAt: spawnedAt ?? this.spawnedAt,

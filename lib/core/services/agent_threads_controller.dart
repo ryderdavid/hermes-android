@@ -635,6 +635,13 @@ class AgentThreadsController extends ChangeNotifier {
                 delegationId: row.delegationId,
                 model: row.model,
                 runtime: row.runtime,
+                // A row before the worker's first plan carries none: keep
+                // what the events reported, unless a finished run restarts.
+                plan:
+                    row.plan ??
+                    (existing?.state.isFinished == true
+                        ? null
+                        : existing?.plan),
                 workerState: row.workerState,
                 toolCount: row.toolCount,
                 startedAt: row.startedAt ?? existing?.startedAt ?? now,
@@ -807,6 +814,7 @@ class AgentThreadsController extends ChangeNotifier {
                     : state,
                 model: event.model,
                 runtime: event.runtime,
+                plan: event.plan ?? existing?.plan,
                 delegationId: event.delegationId,
                 childSessionId: event.childSessionId,
                 toolCount: event.toolCount,
@@ -848,6 +856,8 @@ class AgentThreadsController extends ChangeNotifier {
           : AgentThreadState.running,
       model: event.model,
       runtime: event.runtime,
+      // A continued run plans afresh; the last run's plan is not its plan.
+      plan: event.plan ?? (restarts ? null : base.plan),
       delegationId: event.delegationId,
       childSessionId: event.childSessionId,
       toolCount:
@@ -1214,7 +1224,9 @@ class AgentThreadsController extends ChangeNotifier {
   }
 
   /// Makes a finished thread known by what its report card says, so the
-  /// card can open it. A thread the roster already has is left as it is.
+  /// card can open it. A thread the roster or events already describe is
+  /// left as it is, except that a [runtime] or [plan] it lacks is taken
+  /// from the stored report (a reopened chat on a fresh controller).
   void rememberFinished({
     required String id,
     String? goal,
@@ -1222,9 +1234,25 @@ class AgentThreadsController extends ChangeNotifier {
     int? toolCount,
     double? durationSeconds,
     String? summary,
+    AgentThreadRuntime? runtime,
+    List<AgentThreadPlanStep>? plan,
   }) {
-    if (_threads.containsKey(id)) return;
+    final existing = _threads[id];
+    if (existing != null) {
+      final fill =
+          (existing.runtime == null && runtime != null) ||
+          (existing.plan == null && plan != null && existing.state.isFinished);
+      if (!fill) return;
+      _threads[id] = existing.copyWith(
+        runtime: existing.runtime ?? runtime,
+        plan: existing.plan ?? (existing.state.isFinished ? plan : null),
+      );
+      _notify();
+      return;
+    }
     _threads[id] = AgentThread(
+      runtime: runtime,
+      plan: plan,
       id: id,
       goal: goal ?? '',
       state: ThreadOutcome.succeeded(status)

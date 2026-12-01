@@ -1059,5 +1059,12 @@
   "thread_tool_run": "{count, plural, other{ツール呼び出し {count} 件}}",
   "thread_tool_run_kind": "ツール呼び出し",
   "thread_checkpoint_update": "更新",
-  "thread_checkpoint_question": "質問"
+  "thread_checkpoint_question": "質問",
+  "thread_plan_title": "ワーカーのプラン",
+  "thread_plan_progress": "{total} 件中 {done} 件完了",
+  "thread_plan_step_done": "完了",
+  "thread_plan_step_in_progress": "進行中",
+  "thread_plan_step_pending": "未着手",
+  "thread_plan_show_all": "全 {count} ステップを表示",
+  "thread_plan_show_less": "表示を減らす"
 }

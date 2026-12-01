@@ -1596,5 +1596,14 @@
   "@thread_tool_run": {"placeholders": {"count": {"type": "int"}}},
   "thread_tool_run_kind": "Tool calls",
   "thread_checkpoint_update": "Update",
-  "thread_checkpoint_question": "Question"
+  "thread_checkpoint_question": "Question",
+  "thread_plan_title": "Worker plan",
+  "thread_plan_progress": "{done} of {total} done",
+  "@thread_plan_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "thread_plan_step_done": "Done",
+  "thread_plan_step_in_progress": "In progress",
+  "thread_plan_step_pending": "Pending",
+  "thread_plan_show_all": "Show all {count} steps",
+  "@thread_plan_show_all": {"placeholders": {"count": {"type": "int"}}},
+  "thread_plan_show_less": "Show fewer steps"
 }

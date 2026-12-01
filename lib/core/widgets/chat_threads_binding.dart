@@ -555,6 +555,8 @@ class ChatThreadsBinding extends ChangeNotifier {
       toolCount: entry.toolCount,
       durationSeconds: entry.durationSeconds,
       summary: entry.summary,
+      runtime: entry.runtime,
+      plan: entry.plan,
     );
     return openThread(context, id);
   }
@@ -585,6 +587,8 @@ class ChatThreadsBinding extends ChangeNotifier {
       toolCount: entry.toolCount,
       durationSeconds: entry.durationSeconds,
       summary: entry.summary,
+      runtime: entry.runtime,
+      plan: entry.plan,
     );
     String notice;
     try {

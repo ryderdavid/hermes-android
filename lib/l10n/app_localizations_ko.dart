@@ -4248,4 +4248,29 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => '질문';
+
+  @override
+  String get thread_plan_title => '워커 계획';
+
+  @override
+  String thread_plan_progress(int done, int total) {
+    return '$total개 중 $done개 완료';
+  }
+
+  @override
+  String get thread_plan_step_done => '완료';
+
+  @override
+  String get thread_plan_step_in_progress => '진행 중';
+
+  @override
+  String get thread_plan_step_pending => '대기 중';
+
+  @override
+  String thread_plan_show_all(int count) {
+    return '$count단계 모두 보기';
+  }
+
+  @override
+  String get thread_plan_show_less => '간단히 보기';
 }

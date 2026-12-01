@@ -1059,5 +1059,12 @@
   "thread_tool_run": "{count, plural, other{{count} 次工具调用}}",
   "thread_tool_run_kind": "工具调用",
   "thread_checkpoint_update": "更新",
-  "thread_checkpoint_question": "问题"
+  "thread_checkpoint_question": "问题",
+  "thread_plan_title": "工作者计划",
+  "thread_plan_progress": "已完成 {done}/{total}",
+  "thread_plan_step_done": "已完成",
+  "thread_plan_step_in_progress": "进行中",
+  "thread_plan_step_pending": "待处理",
+  "thread_plan_show_all": "显示全部 {count} 个步骤",
+  "thread_plan_show_less": "收起步骤"
 }
