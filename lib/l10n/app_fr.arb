@@ -1031,5 +1031,14 @@
   "approval_outcome_unknown": "Terminé — résultat inconnu ici",
   "approval_card_inactive": "Inactif ici — aucune réponse envoyée",
   "approval_card_lines": "{count, plural, =1{1 ligne} other{{count} lignes}}",
-  "approval_card_code_not_kept": "Le code n'est pas conservé sur cet appareil"
+  "approval_card_code_not_kept": "Le code n'est pas conservé sur cet appareil",
+  "design_artifact_revision": "Révision {n}",
+  "design_artifact_superseded": "Remplacée",
+  "design_artifact_latest": "La plus récente",
+  "design_artifact_current": "Affichée",
+  "design_artifact_revisions": "Révisions",
+  "design_artifact_based_on": "Basée sur la révision {n}",
+  "design_artifact_card_semantics": "{title}, révision {n}",
+  "design_artifact_card_semantics_superseded": "{title}, révision {n}, remplacée",
+  "full_view_reply": "Réponse"
 }

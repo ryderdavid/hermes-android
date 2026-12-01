@@ -1712,38 +1712,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String design_artifact_revision(int n) {
-    return 'Revision $n';
+    return 'リビジョン $n';
   }
 
   @override
-  String get design_artifact_superseded => 'Superseded';
+  String get design_artifact_superseded => '置き換え済み';
 
   @override
-  String get design_artifact_latest => 'Latest';
+  String get design_artifact_latest => '最新';
 
   @override
-  String get design_artifact_current => 'Shown';
+  String get design_artifact_current => '表示中';
 
   @override
-  String get design_artifact_revisions => 'Revisions';
+  String get design_artifact_revisions => 'リビジョン';
 
   @override
   String design_artifact_based_on(int n) {
-    return 'Based on revision $n';
+    return 'リビジョン $n に基づく';
   }
 
   @override
   String design_artifact_card_semantics(String title, int n) {
-    return '$title, revision $n';
+    return '$title、リビジョン $n';
   }
 
   @override
   String design_artifact_card_semantics_superseded(String title, int n) {
-    return '$title, revision $n, superseded';
+    return '$title、リビジョン $n、置き換え済み';
   }
 
   @override
-  String get full_view_reply => 'Reply';
+  String get full_view_reply => '返信';
 
   @override
   String get still_loading_your_projects => 'プロジェクトを読み込み中です。';

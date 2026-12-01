@@ -48,11 +48,17 @@ class _FullViewSend {
     required this.workspaceId,
     required this.wireText,
     required this.referent,
+    required this.earlierMatches,
   });
 
   final String workspaceId;
   final String wireText;
   final ChatReferent? referent;
+
+  /// How many owner messages with the same words were already in the
+  /// transcript when this one was sent. Until a further one appears, an
+  /// earlier identical message's reply is not this message's reply.
+  final int earlierMatches;
 }
 
 /// The chat's state for contextual visual replies (openspec
@@ -67,7 +73,12 @@ class ChatVisualController {
 
   ArtifactFullView? _fullView;
   ArtifactFullView? get fullView => _fullView;
-  _FullViewSend? _pendingSend;
+
+  /// Messages sent while the current full view was open, oldest first. The
+  /// reply shown is the newest one's; any of them may bring the revision
+  /// that swaps in place (a second message sent before the first reply
+  /// arrived must not block the swap the first one asked for).
+  final List<_FullViewSend> _pendingSends = [];
 
   /// Whether the composer under full view had focus when it closed.
   bool footerComposerFocused = false;
@@ -113,7 +124,7 @@ class ChatVisualController {
   void openFullView(ArtifactFullView view) {
     if (_fullView?.workspaceId != view.workspaceId) {
       _fullView?.dispose();
-      _pendingSend = null;
+      _pendingSends.clear();
       fullViewReply.value = null;
     } else {
       _fullView?.dispose();
@@ -126,9 +137,21 @@ class ChatVisualController {
   ArtifactFullView? closeFullView() {
     final view = _fullView;
     _fullView = null;
-    _pendingSend = null;
+    _pendingSends.clear();
     fullViewReply.value = null;
     return view;
+  }
+
+  /// The referent for a send, with its head flag re-read from the current
+  /// history (D5, D10). The snapshot keeps the revision that was on screen
+  /// when the draft began, but a newer revision that arrived meanwhile
+  /// makes it a non-head referent: telling the agent `head: yes` then would
+  /// let a change silently displace the newer revision.
+  ChatReferent? referentForSend(ChatReferent? referent) {
+    if (referent is! ArtifactReferent) return referent;
+    final isHead = _history.isHead(referent.ref);
+    if (isHead == referent.isHead) return referent;
+    return ArtifactReferent(referent.ref, isHead: isHead);
   }
 
   /// The referent of a draft begun while [workspaceId] is open (D5: full
@@ -151,11 +174,19 @@ class ChatVisualController {
     required String workspaceId,
     required String wireText,
     required ChatReferent? referent,
+    List<Map<String, dynamic>> messages = const [],
   }) {
-    _pendingSend = _FullViewSend(
-      workspaceId: workspaceId,
-      wireText: wireText,
-      referent: referent,
+    if (_pendingSends.isNotEmpty &&
+        _pendingSends.last.workspaceId != workspaceId) {
+      _pendingSends.clear();
+    }
+    _pendingSends.add(
+      _FullViewSend(
+        workspaceId: workspaceId,
+        wireText: wireText,
+        referent: referent,
+        earlierMatches: _userMatchesOf(messages, wireText).length,
+      ),
     );
     // Nothing is shown for the new message until its reply has text.
     fullViewReply.value = null;
@@ -168,15 +199,54 @@ class ChatVisualController {
     List<Map<String, dynamic>> messages, {
     required String? openWorkspaceId,
   }) {
-    final send = _pendingSend;
+    final send = _pendingSends.isEmpty ? null : _pendingSends.last;
     if (send == null || openWorkspaceId != send.workspaceId) {
       if (fullViewReply.value != null && send == null) {
         fullViewReply.value = null;
       }
       return false;
     }
-    final userIndex = _lastUserIndexOf(messages, send.wireText);
-    if (userIndex == null) return false;
+    // The reply shown is the newest message's own reply, never an earlier
+    // turn's text (stale events).
+    final latest = _replyAfter(messages, send);
+    final nextReply = latest == null || latest.$1.isEmpty ? null : latest.$1;
+    if (fullViewReply.value != nextReply) fullViewReply.value = nextReply;
+
+    // D14: only a revision of the artifact a message was about, and only
+    // while full view still shows the revision it was sent from.
+    final view = _fullView;
+    if (view == null || view.workspaceId != send.workspaceId) return false;
+    final shown = view.design;
+    if (shown == null) return false;
+    DesignArtifactRef? newest;
+    for (final pending in _pendingSends) {
+      final referent = pending.referent;
+      if (referent is! ArtifactReferent || referent.ref.path != shown.path) {
+        continue;
+      }
+      final arrived = identical(pending, send)
+          ? latest?.$2
+          : _replyAfter(messages, pending)?.$2;
+      for (final ref in arrived ?? const <DesignArtifactRef>[]) {
+        if (ref.artifactKey != shown.artifactKey || ref.n <= shown.n) continue;
+        if (newest == null || ref.n > newest.n) newest = ref;
+      }
+    }
+    if (newest == null) return false;
+    view.swapTo(newest);
+    return true;
+  }
+
+  /// The reply prose and artifact revisions that follow the owner message
+  /// of [send], up to the next owner message; `null` while that message is
+  /// not in the transcript yet.
+  (String, List<DesignArtifactRef>)? _replyAfter(
+    List<Map<String, dynamic>> messages,
+    _FullViewSend send,
+  ) {
+    final matches = _userMatchesOf(messages, send.wireText);
+    if (matches.length <= send.earlierMatches) return null;
+    final userIndex = matches.last;
     final replyParts = <String>[];
     final arrived = <DesignArtifactRef>[];
     for (var i = userIndex + 1; i < messages.length; i++) {
@@ -189,46 +259,26 @@ class ChatVisualController {
       if (prose.isNotEmpty) replyParts.add(prose);
       arrived.addAll(_refsOf(message));
     }
-    final reply = replyParts.join('\n\n');
-    final nextReply = reply.isEmpty ? null : reply;
-    if (fullViewReply.value != nextReply) fullViewReply.value = nextReply;
-
-    // D14: only a revision of the artifact the message was about, and only
-    // while full view still shows the revision it was sent from.
-    final referent = send.referent;
-    final view = _fullView;
-    if (referent is! ArtifactReferent ||
-        view == null ||
-        view.workspaceId != send.workspaceId) {
-      return false;
-    }
-    final shown = view.design;
-    if (shown == null || shown.path != referent.ref.path) return false;
-    DesignArtifactRef? newest;
-    for (final ref in arrived) {
-      if (ref.artifactKey != shown.artifactKey || ref.n <= shown.n) continue;
-      if (newest == null || ref.n > newest.n) newest = ref;
-    }
-    if (newest == null) return false;
-    view.swapTo(newest);
-    return true;
+    return (replyParts.join('\n\n'), arrived);
   }
 
-  static int? _lastUserIndexOf(
+  /// Indexes of the owner messages carrying [wireText], oldest first.
+  static List<int> _userMatchesOf(
     List<Map<String, dynamic>> messages,
     String wireText,
   ) {
     final plain = stripReferentContext(wireText).trim();
-    for (var i = messages.length - 1; i >= 0; i--) {
+    final found = <int>[];
+    for (var i = 0; i < messages.length; i++) {
       final message = messages[i];
       if (message['role'] != 'user') continue;
       final text = messageContentToText(message['content']).trim();
       if (text == wireText.trim() ||
           stripReferentContext(text).trim() == plain) {
-        return i;
+        found.add(i);
       }
     }
-    return null;
+    return found;
   }
 
   /// Reply text without its `MEDIA:` file references: the document itself

@@ -1031,5 +1031,14 @@
   "approval_outcome_unknown": "종료됨 — 여기서는 결과를 알 수 없음",
   "approval_card_inactive": "여기서는 비활성 — 보낸 응답 없음",
   "approval_card_lines": "{count, plural, other{{count}줄}}",
-  "approval_card_code_not_kept": "코드는 이 기기에 저장되지 않습니다"
+  "approval_card_code_not_kept": "코드는 이 기기에 저장되지 않습니다",
+  "design_artifact_revision": "리비전 {n}",
+  "design_artifact_superseded": "대체됨",
+  "design_artifact_latest": "최신",
+  "design_artifact_current": "표시 중",
+  "design_artifact_revisions": "리비전",
+  "design_artifact_based_on": "리비전 {n} 기반",
+  "design_artifact_card_semantics": "{title}, 리비전 {n}",
+  "design_artifact_card_semantics_superseded": "{title}, 리비전 {n}, 대체됨",
+  "full_view_reply": "답장"
 }

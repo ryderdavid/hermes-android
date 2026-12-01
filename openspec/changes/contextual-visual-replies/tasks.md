@@ -261,3 +261,40 @@ Design, the gateway helper or a live gateway.
 - 6.1–6.3, 7.3 manual parts: owner acceptance on the Fold8 after
   delivery (`hmy-c3c.1`).
 
+## Task log — client follow-up 2026-12-01 (branch `feat/gen60-view`)
+
+Base: `v2.1.31-you.60` (`0739eda0`); the you.41 client code is in its
+ancestry and kept unchanged apart from the fixes below. Fixture-only
+again (`test/contextual_visual_flows_test.dart`): no live gateway, Open
+Design or helper; nothing here counts toward G4/G5, and no device or
+emulator was used.
+
+- Fixed (D10): the referent's `head:` flag is re-read at send. A
+  revision that arrived while a draft was in progress used to leave the
+  snapshot saying `head: yes`, which would let a change silently
+  displace the newer revision. The referent revision itself stays the
+  snapshot (R8).
+- Fixed (D14, stale events): a second message sent from full view before
+  the first reply arrived blocked the in-place swap the first asked for;
+  and an earlier identical message's reply could show as the new reply
+  before the new message landed.
+- Fixed (D6, 4.3): choosing a sibling whose card is not built pages the
+  lazy transcript towards it (lower N is further up) instead of opening
+  full view; full view is only the fallback when it cannot be reached.
+- Fixed (6.2): full view of an unfetchable revision shows the localized
+  unavailable state with its own revision number, not the raw error.
+- 4.4: the nine strings now exist in every `app_*.arb` (gen-l10n,
+  analyze clean).
+- New chat-level tests: question vs edit in full view (full answer, no
+  swap, then swap; transcript order); r1 in full view with r2 present
+  sends `head: no` and shows the question without swapping; mid-draft
+  r2; visible-card precedence by scroll and dictation snapshot; inline
+  A2UI comparison with no tap, expanded over a briefing as the referent,
+  reply above the composer, system Back; Back from mid-transcript keeps
+  offset, draft, selection and focus; dictation started in full view
+  survives Back with its referent; sibling scroll; de locale; ordinary
+  HTML and a gateway without `ui.surfaces` send no referent.
+- Still unasserted: accessibility focus returning to the opening card
+  (semantics event, not observable in widget tests); goldens for "no new
+  chrome" (control parity is asserted instead). Device parts unchanged.
+

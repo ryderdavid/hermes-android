@@ -1697,38 +1697,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String design_artifact_revision(int n) {
-    return 'Revision $n';
+    return '修订版 $n';
   }
 
   @override
-  String get design_artifact_superseded => 'Superseded';
+  String get design_artifact_superseded => '已被取代';
 
   @override
-  String get design_artifact_latest => 'Latest';
+  String get design_artifact_latest => '最新';
 
   @override
-  String get design_artifact_current => 'Shown';
+  String get design_artifact_current => '当前显示';
 
   @override
-  String get design_artifact_revisions => 'Revisions';
+  String get design_artifact_revisions => '修订版';
 
   @override
   String design_artifact_based_on(int n) {
-    return 'Based on revision $n';
+    return '基于修订版 $n';
   }
 
   @override
   String design_artifact_card_semantics(String title, int n) {
-    return '$title, revision $n';
+    return '$title，修订版 $n';
   }
 
   @override
   String design_artifact_card_semantics_superseded(String title, int n) {
-    return '$title, revision $n, superseded';
+    return '$title，修订版 $n，已被取代';
   }
 
   @override
-  String get full_view_reply => 'Reply';
+  String get full_view_reply => '回复';
 
   @override
   String get still_loading_your_projects => '正在加载你的项目。';
@@ -5751,6 +5751,41 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get starting_hermes => '正在启动 Hermes…';
+
+  @override
+  String design_artifact_revision(int n) {
+    return '修订版 $n';
+  }
+
+  @override
+  String get design_artifact_superseded => '已被取代';
+
+  @override
+  String get design_artifact_latest => '最新';
+
+  @override
+  String get design_artifact_current => '当前显示';
+
+  @override
+  String get design_artifact_revisions => '修订版';
+
+  @override
+  String design_artifact_based_on(int n) {
+    return '基于修订版 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics(String title, int n) {
+    return '$title，修订版 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics_superseded(String title, int n) {
+    return '$title，修订版 $n，已被取代';
+  }
+
+  @override
+  String get full_view_reply => '回复';
 
   @override
   String get still_loading_your_projects => '正在加载你的项目。';

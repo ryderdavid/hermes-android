@@ -1709,38 +1709,38 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String design_artifact_revision(int n) {
-    return 'Revision $n';
+    return '리비전 $n';
   }
 
   @override
-  String get design_artifact_superseded => 'Superseded';
+  String get design_artifact_superseded => '대체됨';
 
   @override
-  String get design_artifact_latest => 'Latest';
+  String get design_artifact_latest => '최신';
 
   @override
-  String get design_artifact_current => 'Shown';
+  String get design_artifact_current => '표시 중';
 
   @override
-  String get design_artifact_revisions => 'Revisions';
+  String get design_artifact_revisions => '리비전';
 
   @override
   String design_artifact_based_on(int n) {
-    return 'Based on revision $n';
+    return '리비전 $n 기반';
   }
 
   @override
   String design_artifact_card_semantics(String title, int n) {
-    return '$title, revision $n';
+    return '$title, 리비전 $n';
   }
 
   @override
   String design_artifact_card_semantics_superseded(String title, int n) {
-    return '$title, revision $n, superseded';
+    return '$title, 리비전 $n, 대체됨';
   }
 
   @override
-  String get full_view_reply => 'Reply';
+  String get full_view_reply => '답장';
 
   @override
   String get still_loading_your_projects => '프로젝트를 불러오는 중입니다.';
