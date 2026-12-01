@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Golden tests render real Roboto, Material Icons and Cinzel so the images
-/// are reviewable, and compare with a small tolerance so anti-aliasing
+/// Golden tests render the bundled Google Sans Flex (UI text), real Roboto
+/// (its fallback), Material Icons and Cinzel so the images are reviewable, and compare with a small tolerance so anti-aliasing
 /// differences between macOS and Linux runners don't fail the build.
 ///
 /// Regenerate with `flutter test --update-goldens test/goldens`.
@@ -57,6 +57,7 @@ Future<void> _loadFonts() async {
     await _load('monospace', ['$dir/Roboto-Regular.ttf']);
   }
   await _load('Cinzel', ['assets/fonts/Cinzel-Variable.ttf']);
+  await _load('Google Sans Flex', ['assets/fonts/GoogleSansFlex-Variable.ttf']);
 }
 
 Future<void> _load(String family, List<String> paths) async {

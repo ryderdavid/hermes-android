@@ -54,7 +54,11 @@ Buttons SHALL use Material 3 sizes (40 dp default height, 48 dp minimum touch ta
 - **THEN** it shows an icon, title, supporting text and a single standard-height tonal or filled Retry button, not an oversized pill
 
 ### Requirement: System typography
-Body and UI text SHALL use the Material 3 type scale in the platform default sans-serif, honour the system font-size setting, and not use the Cinzel display face outside the app wordmark.
+Body and UI text SHALL use the Material 3 type scale (unchanged sizes, weights and line heights) in the bundled Google Sans Flex face, fall back to the platform default sans-serif and then the system fallback fonts for glyphs it does not cover, honour the system font-size setting, keep the monospace family for code, paths and terminal output, and not use the Cinzel display face outside the app wordmark.
+
+#### Scenario: Uncovered script
+- **WHEN** a message contains Cyrillic, Greek, CJK or Arabic text
+- **THEN** those glyphs render from the platform fallback fonts rather than as missing-glyph boxes, while Latin text stays in Google Sans Flex
 
 #### Scenario: Large font setting
 - **WHEN** the system font scale is 1.3

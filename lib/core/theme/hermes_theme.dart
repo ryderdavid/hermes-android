@@ -122,10 +122,13 @@ enum HermesStatus {
 
 /// The Hermes typography ramp: named aliases onto the Material 3 type scale.
 ///
-/// Every role is taken from [Typography.material2021] in the platform font
-/// (Roboto on Android), so text follows the M3 scale and the system font-size
-/// setting. [mono] owns code, file paths, and terminal output. The Cinzel
-/// display face is reserved for the wordmark ([HermesTypography.wordmark]).
+/// Every role is taken from [Typography.material2021], so text follows the M3
+/// scale (sizes, weights and line heights) and the system font-size setting.
+/// Native UI text is set in the bundled Google Sans Flex ([uiFamily]); glyphs
+/// it does not cover fall back to the platform font (Roboto on Android) and
+/// then the system fallback chain. [mono] owns code, file paths, and terminal
+/// output. The Cinzel display face is reserved for the wordmark
+/// ([HermesTypography.wordmarkFamily]).
 class HermesTypography {
   final TextStyle display;
   final TextStyle title;
@@ -158,16 +161,37 @@ class HermesTypography {
   /// The upstream wordmark face, for `HermesHeader` and onboarding only.
   static const String wordmarkFamily = 'Cinzel';
 
-  /// The M3 scale in the platform font, colorless and inheriting, so a
-  /// widget's text still takes its color from the surrounding theme.
-  static TextTheme _m3(Brightness brightness) {
+  /// The native UI face, bundled from `assets/fonts/` (SIL OFL 1.1).
+  ///
+  /// It is a single variable font. Flutter maps [FontWeight] onto its `wght`
+  /// axis, so do not set `fontVariations` on theme styles: an explicit
+  /// variation list replaces that mapping and every bold would render at
+  /// the regular weight. Italic is synthesized, as the family ships no
+  /// italic face. The other axes stay at their defaults (opsz 18).
+  static const String uiFamily = 'Google Sans Flex';
+
+  /// Families tried, in order, for glyphs [uiFamily] lacks (Cyrillic, Greek,
+  /// CJK, Arabic, ...): the platform font the app used before, then the
+  /// system fallback chain.
+  static List<String> uiFamilyFallback(Brightness brightness) {
     final typography = Typography.material2021(platform: defaultTargetPlatform);
-    final family =
+    final platform =
         (brightness == Brightness.dark ? typography.white : typography.black)
             .bodyMedium
             ?.fontFamily;
-    TextStyle? role(TextStyle? style) =>
-        style?.copyWith(inherit: true, fontFamily: family);
+    return [?platform];
+  }
+
+  /// The M3 scale in [uiFamily], colorless and inheriting, so a widget's
+  /// text still takes its color from the surrounding theme.
+  static TextTheme _m3(Brightness brightness) {
+    final typography = Typography.material2021(platform: defaultTargetPlatform);
+    final fallback = uiFamilyFallback(brightness);
+    TextStyle? role(TextStyle? style) => style?.copyWith(
+      inherit: true,
+      fontFamily: uiFamily,
+      fontFamilyFallback: fallback,
+    );
     final scale = typography.englishLike;
     return TextTheme(
       headlineSmall: role(scale.headlineSmall),
@@ -413,6 +437,8 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
     colorScheme: scheme,
     brightness: brightness,
     useMaterial3: true,
+    fontFamily: HermesTypography.uiFamily,
+    fontFamilyFallback: HermesTypography.uiFamilyFallback(brightness),
   );
 
   // Material 3 buttons: 40dp tall, 24dp side padding, fully rounded, inside a

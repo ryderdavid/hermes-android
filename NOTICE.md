@@ -37,3 +37,20 @@ icons), used under the ISC License:
 > WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 > ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 > IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+## Bundled fonts
+
+Native UI text uses Google Sans Flex
+(`assets/fonts/GoogleSansFlex-Variable.ttf`), Copyright 2025 The Google Sans
+Flex Project Authors (<https://github.com/googlefonts/googlesans-flex>). The
+file is the unmodified variable font from
+[google/fonts `ofl/googlesansflex`](https://github.com/google/fonts/tree/fa826bb2a3e26df8c1bee99351fc0d039aeed7d2/ofl/googlesansflex)
+at commit `fa826bb2a3e26df8c1bee99351fc0d039aeed7d2` (upstream release
+v5.000), licensed under the SIL Open Font License, Version 1.1; the license
+ships as `assets/fonts/GoogleSansFlex-OFL.txt`. "Google", "Google Sans" and
+"Google Sans Flex" are trademarks of Google LLC; this app is not affiliated
+with or endorsed by Google.
+
+The wordmark uses Cinzel (`assets/fonts/Cinzel-Variable.ttf`), Copyright 2020
+The Cinzel Project Authors, under the SIL Open Font License, Version 1.1
+(`assets/fonts/OFL.txt`).
