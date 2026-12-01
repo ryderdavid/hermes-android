@@ -78,12 +78,12 @@ const String _interp = r'(python3?(?:\.\d+)?|Rscript|R)';
 const String _flags = r'((?:[ \t]+-[A-Za-z0-9_.=-]*)*)';
 
 final RegExp _heredocDirect = RegExp(
-  '^$_lead$_interp$_flags'
+  '^[ \\t]*$_lead$_interp$_flags'
   r'''[ \t]+<<[ \t]*(['"])([A-Za-z_][A-Za-z0-9_]*)\3[ \t]*$''',
 );
 
 final RegExp _heredocCat = RegExp(
-  '^${_lead}cat'
+  '^[ \\t]*${_lead}cat'
   r'''[ \t]+<<[ \t]*(['"])([A-Za-z_][A-Za-z0-9_]*)\1[ \t]*\|[ \t]*'''
   '$_interp$_flags'
   r'[ \t]*$',

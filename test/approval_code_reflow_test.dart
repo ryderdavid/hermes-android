@@ -41,6 +41,14 @@ void main() {
       expect(_reflow(rMockOriginal, _r, 100), rMockOriginal);
     });
 
+    test('every width from 20 to 100 terminates and verifies', () {
+      // Includes R's trailing `, ]` index, which once recursed forever.
+      for (var w = 20; w <= 100; w++) {
+        expect(_reflow(pythonMockOriginal, _py, w), isNotNull, reason: '$w');
+        expect(_reflow(rMockOriginal, _r, w), isNotNull, reason: '$w');
+      }
+    });
+
     test('reflow is stable: formatting the result changes nothing', () {
       expect(_reflow(pythonMockFormatted, _py), pythonMockFormatted);
       expect(_reflow(rMockFormatted, _r), rMockFormatted);

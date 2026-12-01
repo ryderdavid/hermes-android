@@ -613,7 +613,10 @@ class _Reflower {
         for (final item in items)
           if (t[item.$1].kind == _Kind.op && t[item.$1].text == ',') item.$1,
       ];
-      if (commas.isNotEmpty) {
+      // A lone trailing comma is not a split point of its own: the element
+      // would be the whole range again.
+      if (commas.isNotEmpty &&
+          !(commas.length == 1 && commas.single == b - 1)) {
         final out = <String>[];
         var elementStart = a;
         for (final comma in commas) {
