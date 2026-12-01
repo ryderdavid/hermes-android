@@ -72,6 +72,10 @@ class MediaArtifactCard extends StatefulWidget {
   /// still opens the uncropped viewer; long press keeps the file sheet.
   final bool userThumbnail;
 
+  /// Whether a [userThumbnail] tile keeps its own vertical padding; false
+  /// inside a sent-image run, which spaces its tiles itself.
+  final bool userThumbnailPadded;
+
   const MediaArtifactCard({
     super.key,
     required this.ref,
@@ -80,6 +84,7 @@ class MediaArtifactCard extends StatefulWidget {
     this.previewBuilder,
     this.shareHandler,
     this.userThumbnail = false,
+    this.userThumbnailPadded = true,
   });
 
   @override
@@ -729,6 +734,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
           key: Key('media-card-image-${widget.ref.path}'),
           image: ResizeImage(MemoryImage(bytes), width: 1080),
           semanticLabel: l10n.user_image_open,
+          padded: widget.userThumbnailPadded,
           onTap: () => unawaited(_showImagePreview()),
           onLongPress: () => unawaited(_showActionsSheet()),
         ),

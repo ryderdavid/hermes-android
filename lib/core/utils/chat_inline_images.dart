@@ -51,6 +51,58 @@ class ChatImagePiece extends ChatDisplayPiece {
   final ChatInlineImage image;
 }
 
+/// One entry of a sent message's drawn content: a text piece, or a run of
+/// contiguous images that wraps as one group ([SentImageWrap]).
+sealed class SentMessageSegment {}
+
+class SentTextSegment extends SentMessageSegment {
+  SentTextSegment(this.piece);
+
+  final ChatTextPiece piece;
+}
+
+class SentImageRunSegment extends SentMessageSegment {
+  SentImageRunSegment(this.images, {required this.afterText});
+
+  /// The run's images, in attachment order.
+  final List<ChatInlineImage> images;
+
+  /// Whether drawn text precedes the run (caption clearance applies).
+  final bool afterText;
+}
+
+/// Groups [pieces] into text segments and runs of contiguous images, in
+/// order. Text that draws nothing ([isBlank]) neither splits a run nor counts
+/// as a caption.
+List<SentMessageSegment> groupSentImageRuns(
+  List<ChatDisplayPiece> pieces, {
+  required bool Function(ChatTextPiece piece) isBlank,
+}) {
+  final segments = <SentMessageSegment>[];
+  List<ChatInlineImage>? run;
+  for (final piece in pieces) {
+    switch (piece) {
+      case ChatTextPiece():
+        if (isBlank(piece)) continue;
+        run = null;
+        segments.add(SentTextSegment(piece));
+      case ChatImagePiece():
+        if (run == null) {
+          run = <ChatInlineImage>[];
+          segments.add(
+            SentImageRunSegment(
+              run,
+              afterText:
+                  segments.isNotEmpty && segments.last is SentTextSegment,
+            ),
+          );
+        }
+        run.add(piece.image);
+    }
+  }
+  return segments;
+}
+
 const _rasterExtensions = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'};
 
 final _dataRaster = RegExp(

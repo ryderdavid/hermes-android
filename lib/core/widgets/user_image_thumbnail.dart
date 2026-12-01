@@ -23,6 +23,7 @@ class UserImageThumbnail extends StatelessWidget {
     this.onLongPress,
     this.imageKey,
     this.pressKey,
+    this.padded = true,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class UserImageThumbnail extends StatelessWidget {
   /// Key of the gesture surface.
   final Key? pressKey;
 
+  /// Whether the tile carries its own 4 dp vertical padding. A tile inside a
+  /// [SentImageWrap] run is spaced by the run instead.
+  final bool padded;
+
   @override
   Widget build(BuildContext context) {
     final windowWidth = MediaQuery.sizeOf(context).width;
@@ -49,7 +54,9 @@ class UserImageThumbnail extends StatelessWidget {
               : windowWidth,
         );
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: padded
+              ? const EdgeInsets.symmetric(vertical: 4)
+              : EdgeInsets.zero,
           child: Semantics(
             button: true,
             image: true,

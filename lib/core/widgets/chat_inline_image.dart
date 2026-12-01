@@ -21,6 +21,7 @@ import 'user_image_thumbnail.dart';
 /// With [userAuthored] (an image the user attached to their own message)
 /// the raster is a rounded-square thumbnail ([UserImageThumbnail]) whose tap opens
 /// the uncropped original. Assistant images keep the full-width rendering.
+/// [inRun] marks a tile inside a [SentImageWrap] run.
 class ChatInlineImageView extends StatefulWidget {
   const ChatInlineImageView({
     super.key,
@@ -29,6 +30,7 @@ class ChatInlineImageView extends StatefulWidget {
     this.allowPreview = true,
     this.onLongPress,
     this.userAuthored = false,
+    this.inRun = false,
   });
 
   final ChatInlineImage image;
@@ -36,6 +38,10 @@ class ChatInlineImageView extends StatefulWidget {
   final bool allowPreview;
   final VoidCallback? onLongPress;
   final bool userAuthored;
+
+  /// Drawn as one tile of a [SentImageWrap] run: the run owns the spacing,
+  /// so a user thumbnail drops its own vertical padding.
+  final bool inRun;
 
   @override
   State<ChatInlineImageView> createState() => _ChatInlineImageViewState();
@@ -78,6 +84,7 @@ class _ChatInlineImageViewState extends State<ChatInlineImageView> {
         filesClient: widget.filesClient!,
         allowPreview: widget.allowPreview,
         userThumbnail: widget.userAuthored,
+        userThumbnailPadded: !widget.inRun,
       );
     }
     final memory = _memory;
@@ -88,6 +95,7 @@ class _ChatInlineImageViewState extends State<ChatInlineImageView> {
         imageKey: const Key('chat-inline-image'),
         pressKey: const Key('chat-inline-image-press'),
         semanticLabel: context.l10n.user_image_open,
+        padded: !widget.inRun,
         onTap: () =>
             unawaited(showRasterImageViewer(context, bytes: memory.bytes)),
         onLongPress: widget.onLongPress,

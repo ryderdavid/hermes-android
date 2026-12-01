@@ -103,6 +103,7 @@ import '../widgets/gateway_sensitive_prompt_dialog.dart';
 import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
 import '../widgets/message_selection_area.dart';
+import '../widgets/sent_image_wrap.dart';
 import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 
@@ -7612,6 +7613,37 @@ class MessageBubble extends StatelessWidget {
     }
 
     final pieces = chatDisplayPieces(metadata['content']);
+    if (isUser && pieces.any((piece) => piece is ChatImagePiece)) {
+      // Sent photos: each run of contiguous images wraps left to right at
+      // the bubble's width, in attachment order (design D9).
+      var runIndex = 0;
+      return [
+        for (final segment in groupSentImageRuns(
+          pieces,
+          isBlank: (piece) => _pieceText(piece).trim().isEmpty,
+        ))
+          if (segment is SentTextSegment)
+            ...renderText(_pieceText(segment.piece))
+          else if (segment is SentImageRunSegment)
+            SentImageWrap(
+              key: ValueKey(('sent-image-run', runIndex++)),
+              afterText: segment.afterText,
+              children: [
+                for (final image in segment.images)
+                  ChatInlineImageView(
+                    image: image,
+                    filesClient: mediaFilesClient,
+                    allowPreview: mediaReferencesFinal,
+                    userAuthored: true,
+                    inRun: true,
+                    // Caption prose owns the bubble's long press for
+                    // selection, so each image carries the message actions.
+                    onLongPress: () => unawaited(_showActions(context)),
+                  ),
+              ],
+            ),
+      ];
+    }
     if (pieces.any((piece) => piece is ChatImagePiece)) {
       return [
         for (final piece in pieces)
