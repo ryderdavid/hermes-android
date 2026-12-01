@@ -25,6 +25,8 @@ class _CanvasTouchCheckState extends State<CanvasTouchCheck> {
   final Map<String, int> _counts = {};
   String _last = '';
   String _status = 'loading';
+  final Set<int> _down = {};
+  int _maxDown = 0;
 
   @override
   void initState() {
@@ -65,11 +67,22 @@ class _CanvasTouchCheckState extends State<CanvasTouchCheck> {
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: TrustedHostView(controller: _controller)),
+            Expanded(
+              child: Listener(
+                // Diagnostic: how many pointers Flutter sees over the view.
+                onPointerDown: (e) => setState(() {
+                  _down.add(e.pointer);
+                  if (_down.length > _maxDown) _maxDown = _down.length;
+                }),
+                onPointerUp: (e) => setState(() => _down.remove(e.pointer)),
+                onPointerCancel: (e) => setState(() => _down.remove(e.pointer)),
+                child: TrustedHostView(controller: _controller),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(8),
               child: Text(
-                '$_status\nreceived $_counts dropped ${_controller.droppedMessages}\n$_last',
+                '$_status max pointers $_maxDown\nreceived $_counts dropped ${_controller.droppedMessages}\n$_last',
                 key: const Key('bridge-log'),
                 maxLines: 5,
               ),

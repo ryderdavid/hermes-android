@@ -156,6 +156,13 @@ have a bead on the gateway board.
 - [ ] 6.2 Load a minimal React Flow page through the chosen bridge on
   the Fold 8 and confirm drag, connect, pinch zoom and pan by touch.
   Verify with a screen recording saved under `docs/mockups/genui/`.
+  Emulator only so far (Nacre_Fold, real multi-pointer input through the
+  emulator's gRPC `sendTouch`): drag, connect, one- and two-finger pan,
+  pinch out and in all work through the bridge;
+  `docs/mockups/genui/evidence/C_touch_6_2_emulator.mp4`. That run found
+  that a pinch with a finger on any element did nothing (elements are
+  `nopan`); fixed in the page with a Playwright test. Still to do on the
+  Fold 8 itself.
 - [x] 6.3 Add `TrustedHostView`: asset origin, typed message set with
   schema validation and size limits, per-document channel id, lifecycle
   teardown. Verify with unit tests for message validation and a widget
