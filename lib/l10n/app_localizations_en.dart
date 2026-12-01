@@ -4195,4 +4195,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pending_approvals_review => 'Review';
+
+  @override
+  String get context_window_title => 'Context';
+
+  @override
+  String context_window_about_left(int percent) {
+    return 'About $percent% left';
+  }
+
+  @override
+  String context_window_low_about_left(int percent) {
+    return 'Low · about $percent% left';
+  }
+
+  @override
+  String get context_window_summarizing => 'Summarizing now';
+
+  @override
+  String get context_window_not_reported => 'Not reported';
+
+  @override
+  String get context_window_room_left =>
+      'Room left in this chat\'s model window';
+
+  @override
+  String get context_window_estimated_room_left =>
+      'Estimated room left in this chat\'s model window';
+
+  @override
+  String get context_window_summarizing_detail =>
+      'Remaining space shows again when Hermes reports it';
+
+  @override
+  String get context_window_not_reported_detail =>
+      'Hermes hasn\'t reported remaining context for this chat';
+
+  @override
+  String context_window_semantics_left(int percent) {
+    return 'Context: about $percent% left';
+  }
+
+  @override
+  String context_window_semantics_low(int percent) {
+    return 'Context: low, about $percent% left';
+  }
+
+  @override
+  String get context_window_semantics_summarizing =>
+      'Context: summarizing conversation';
+
+  @override
+  String get context_window_semantics_not_reported => 'Context: not reported';
 }

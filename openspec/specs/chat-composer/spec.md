@@ -62,6 +62,17 @@ The composer SHALL show the chat's model and, when known, its thinking effort in
 - **WHEN** the user taps the model pill
 - **THEN** the per-chat model and thinking-effort sheet opens
 
+### Requirement: Remaining-context ring in the model pill
+When the chat is served by the desktop gateway, the expanded model pill SHALL start with a small ring showing the share of the model's context window still free, read only from the gateway's nested `usage.context_used`/`usage.context_max` (session resume/create `info.usage`, `session.usage`, `message.complete.usage`). The ring SHALL add no tap target, SHALL be part of the pill's spoken value (e.g. "Context: about 64% left"), and SHALL NOT appear in the folded composer. Missing or invalid figures SHALL show a dotted "not reported" ring, never 0% or 100%. Low space SHALL add a "!" mark; compaction SHALL show a turning arc (static under reduced motion). A sample SHALL be discarded on a lost socket, rebind, compaction start or model change, and not replaced by an older one. The model sheet SHALL show the same state as a Context row with "About N% left" when known.
+
+#### Scenario: Context reported
+- **WHEN** the gateway reports 36,000 of 100,000 tokens used
+- **THEN** the ring shows about 64% left and the pill is announced with "Context: about 64% left"
+
+#### Scenario: Context not reported
+- **WHEN** a resume after a gateway restart carries usage counters without context figures
+- **THEN** the ring is dotted and announced as "Context: not reported"
+
 ### Requirement: Compact single row on short viewports
 When the space for the composer is below the regular card's minimum (for example landscape with the keyboard up), the composer SHALL fall back to one bottom-aligned row (attach, field, dictation, Send/Stop) with tighter margins, keeping the same TextField instance so focus, selection and draft survive the switch. While attachment drafts are present, the regular card's minimum SHALL include room for one draft row (56 dp), so the drafts tray never shrinks to a sliver.
 

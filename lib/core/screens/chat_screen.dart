@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
     show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
@@ -56,6 +57,7 @@ import '../utils/media_tags.dart';
 import '../utils/reply_quote.dart';
 import '../models/attachment_draft.dart';
 import '../models/chat_connection_status.dart';
+import '../models/context_window.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
 import '../models/connection_card_record.dart';
@@ -346,6 +348,11 @@ class ChatScreen extends StatefulWidget {
   @visibleForTesting
   final TestDesktopAsyncEventHook? testDesktopAsyncEventHook;
 
+  /// Test seam: the chat's remaining-context samples, in place of the
+  /// desktop gateway's tracker.
+  @visibleForTesting
+  final ValueListenable<ContextWindowSample?>? testContextWindow;
+
   /// Test hook: the clock the connection card's deadline is read against.
   final DateTime Function()? testConnectionClock;
 
@@ -425,6 +432,7 @@ class ChatScreen extends StatefulWidget {
     this.testDesktopConnectionHook,
     this.testChatConnectionStatus,
     this.testDesktopAsyncEventHook,
+    this.testContextWindow,
     this.testConnectionClock,
     this.testProjectOverviewLoader,
     this.testDesktopSessionEnsured,
@@ -550,7 +558,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _streaming = false;
   bool _preparingSend = false;
   GatewayTurnStatus? _gatewayTurnStatus;
-  bool _compacting = false;
+  bool _compactingValue = false;
+  bool get _compacting => _compactingValue;
+  set _compacting(bool value) {
+    if (_compactingValue == value) return;
+    _compactingValue = value;
+    _syncContextWindowView();
+  }
+
+  /// The gateway's remaining-context sample for this chat; null without a
+  /// desktop gateway, which hides the ring.
+  ValueListenable<ContextWindowSample?>? _contextSampleSource;
+  final ValueNotifier<ContextWindowView> _contextWindowView = ValueNotifier(
+    ContextWindowView.unavailable,
+  );
+  bool _contextWindowDisposed = false;
   _ResponseTransport _activeResponseTransport = _ResponseTransport.none;
   String? _activeClientTurnId;
   bool _recoveringTurn = false;
@@ -840,6 +862,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _handleDesktopAsyncEvent(widget.session.id, event);
       }
       ..sessionHandler = _handleDesktopAsyncEvent;
+    _watchContextWindow();
     // The experimental recovery-v2 session.open contract carries no cwd.
     // Project drafts must use stock session.create(cwd), or the server files
     // them as unassigned even when their header names a Project.
@@ -1539,6 +1562,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _clearPendingReattachResync();
     widget.testDesktopConnectionHook?.handler = null;
     widget.testDesktopAsyncEventHook?.handler = null;
+    _contextSampleSource?.removeListener(_onContextSample);
+    _contextWindowDisposed = true;
+    _contextWindowView.dispose();
     _savedGatewayNotices[_gatewayNoticeIdentity] = List.unmodifiable(
       _gatewayNotices,
     );
@@ -3745,6 +3771,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           profileDefaultText:
               'Profile default: ${modelInfo['model'] ?? 'unknown'}'
               '${modelInfo['provider'] == null ? '' : ' • ${modelInfo['provider']}'}',
+          contextWindow: _contextSampleSource == null
+              ? null
+              : _contextWindowView,
         ),
       );
       if (selection != null && mounted && !_pendingReattachResync) {
@@ -7237,6 +7266,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ? null
           : reasoningEffortShortLabel(context, _sessionReasoningEffort!),
       onModelTap: modelBlocked ? null : _showModelSelector,
+      contextWindow: _contextSampleSource == null
+          ? null
+          : _contextWindowView.value,
       replyQuote: _replyQuote,
       onRemoveReplyQuote: _removeReplyQuote,
     );
@@ -7636,6 +7668,34 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
         ),
       ),
+    );
+  }
+
+  /// Follows this chat's remaining-context samples: the gateway tracker
+  /// keyed by this chat's id (bound socket and runtime session only).
+  void _watchContextWindow() {
+    final next =
+        widget.testContextWindow ??
+        _desktopGateway?.contextWindowFor(widget.session.id);
+    if (identical(next, _contextSampleSource)) return;
+    _contextSampleSource?.removeListener(_onContextSample);
+    _contextSampleSource = next;
+    next?.addListener(_onContextSample);
+    _syncContextWindowView();
+  }
+
+  void _onContextSample() {
+    if (!mounted) return;
+    setState(_syncContextWindowView);
+  }
+
+  /// While the conversation is summarized the ring shows that instead of an
+  /// amount; the timeline's own row stays the place that says so.
+  void _syncContextWindowView() {
+    if (_contextWindowDisposed) return;
+    _contextWindowView.value = ContextWindowView(
+      sample: _contextSampleSource?.value,
+      compacting: _compactingValue,
     );
   }
 

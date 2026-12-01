@@ -1546,5 +1546,22 @@
   "@pending_approvals_waiting": {"placeholders": {"count": {"type": "int"}}},
   "pending_approvals_reconnecting": "Reconnecting",
   "pending_approvals_empty": "Nothing is waiting for approval",
-  "pending_approvals_review": "Review"
+  "pending_approvals_review": "Review",
+  "context_window_title": "Context",
+  "context_window_about_left": "About {percent}% left",
+  "@context_window_about_left": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_low_about_left": "Low · about {percent}% left",
+  "@context_window_low_about_left": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_summarizing": "Summarizing now",
+  "context_window_not_reported": "Not reported",
+  "context_window_room_left": "Room left in this chat's model window",
+  "context_window_estimated_room_left": "Estimated room left in this chat's model window",
+  "context_window_summarizing_detail": "Remaining space shows again when Hermes reports it",
+  "context_window_not_reported_detail": "Hermes hasn't reported remaining context for this chat",
+  "context_window_semantics_left": "Context: about {percent}% left",
+  "@context_window_semantics_left": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_semantics_low": "Context: low, about {percent}% left",
+  "@context_window_semantics_low": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_semantics_summarizing": "Context: summarizing conversation",
+  "context_window_semantics_not_reported": "Context: not reported"
 }

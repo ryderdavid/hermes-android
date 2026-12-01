@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import '../controllers/voice_composer_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/attachment_draft.dart';
+import '../models/context_window.dart';
 import '../utils/reply_quote.dart';
 import 'attachment_draft_tile.dart';
+import 'context_window_ring.dart';
 import 'floating_composer.dart';
 import 'reply_quote_view.dart';
 import 'voice_composer_controls.dart';
@@ -53,6 +55,7 @@ class ChatComposer extends StatefulWidget {
     this.modelLabel,
     this.effortLabel,
     this.onModelTap,
+    this.contextWindow,
     this.replyQuote,
     this.onRemoveReplyQuote,
     this.focusNode,
@@ -88,6 +91,11 @@ class ChatComposer extends StatefulWidget {
 
   /// Opens the model sheet; null disables the pill (a turn is running).
   final VoidCallback? onModelTap;
+
+  /// Remaining model-window space, drawn as a ring at the start of the
+  /// expanded model pill and spoken with it; null draws no ring. The ring
+  /// adds no tap target of its own and the folded row stays without it.
+  final ContextWindowView? contextWindow;
 
   /// The Hermes reply the next message answers, shown as a removable quote
   /// above the draft and separate from it; null shows none. It never enables
@@ -344,11 +352,15 @@ class _ChatComposerState extends State<ChatComposer> {
     final muted = enabled
         ? scheme.onSurfaceVariant
         : scheme.onSurface.withValues(alpha: 0.38);
+    final contextWindow = widget.contextWindow;
+    final modelValue = effort.isEmpty
+        ? widget.modelLabel
+        : '${widget.modelLabel}, $effort';
     return Semantics(
       label: context.l10n.model_and_effort,
-      value: effort.isEmpty
-          ? widget.modelLabel
-          : '${widget.modelLabel}, $effort',
+      value: contextWindow == null
+          ? modelValue
+          : '$modelValue. ${contextWindowSemantics(context, contextWindow)}',
       button: true,
       enabled: enabled,
       excludeSemantics: true,
@@ -369,10 +381,20 @@ class _ChatComposerState extends State<ChatComposer> {
                   minHeight: ChatComposer.controlSize,
                 ),
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 14, end: 8),
+                  padding: EdgeInsetsDirectional.only(
+                    start: contextWindow == null ? 14 : 10,
+                    end: 8,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (contextWindow != null) ...[
+                        ContextWindowRing(
+                          view: contextWindow,
+                          enabled: enabled,
+                        ),
+                        const SizedBox(width: 6),
+                      ],
                       Flexible(
                         child: Text.rich(
                           TextSpan(

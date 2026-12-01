@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
+import '../models/context_window.dart';
 import '../utils/model_picker_filter.dart';
+import 'context_window_ring.dart';
 
 /// What the model sheet returns on Apply.
 @immutable
@@ -36,7 +39,8 @@ String reasoningEffortShortLabel(BuildContext context, String effort) {
 
 /// The per-chat model and thinking-effort sheet.
 ///
-/// Top to bottom: title and profile default; a "Thinking effort" section
+/// Top to bottom: title and profile default; the chat's remaining context
+/// when [contextWindow] is given; a "Thinking effort" section
 /// title over a connected button group (hidden while the search field is
 /// focused or holds a query, so the list gets the room); a search bar;
 /// provider filter chips with counts; the model list under sticky provider
@@ -52,6 +56,7 @@ class ChatModelSheet extends StatefulWidget {
     this.profileDefaultText,
     this.providerChoiceRequired = false,
     this.recents = const [],
+    this.contextWindow,
     super.key,
   });
 
@@ -72,6 +77,14 @@ class ChatModelSheet extends StatefulWidget {
 
   /// Recently used models, when the app tracks them. Empty: no pinned group.
   final List<ModelChoice> recents;
+
+  /// The chat's remaining model-window space, shown as a Context row above
+  /// the effort control (and, like it, hidden while searching). Null: no
+  /// row.
+  final ValueListenable<ContextWindowView>? contextWindow;
+
+  /// Height the Context row takes from the controls.
+  static const double contextRowHeight = 64;
 
   static const searchFieldKey = Key('model-sheet-search');
   static const effortGroupKey = Key('model-sheet-effort-group');
@@ -286,7 +299,11 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
               // enlarged-text layouts they scroll with the list instead.
               final compact =
                   constraints.maxHeight <
-                  390 + 4 * (media.textScaler.scale(24) - 24);
+                  390 +
+                      (widget.contextWindow == null
+                          ? 0
+                          : ChatModelSheet.contextRowHeight) +
+                      4 * (media.textScaler.scale(24) - 24);
               _controlsScroll = compact;
               final controls = KeyedSubtree(
                 key: _controlsKey,
@@ -369,7 +386,20 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
           alignment: Alignment.topCenter,
           child: _searching
               ? const SizedBox(width: double.infinity)
-              : _buildEffortSection(context),
+              : widget.contextWindow == null
+              ? _buildEffortSection(context)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ValueListenableBuilder<ContextWindowView>(
+                      valueListenable: widget.contextWindow!,
+                      builder: (context, view, _) =>
+                          ContextWindowSummary(view: view),
+                    ),
+                    _buildEffortSection(context),
+                  ],
+                ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),

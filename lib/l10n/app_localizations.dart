@@ -6981,6 +6981,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get pending_approvals_review;
+
+  /// No description provided for @context_window_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get context_window_title;
+
+  /// No description provided for @context_window_about_left.
+  ///
+  /// In en, this message translates to:
+  /// **'About {percent}% left'**
+  String context_window_about_left(int percent);
+
+  /// No description provided for @context_window_low_about_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Low · about {percent}% left'**
+  String context_window_low_about_left(int percent);
+
+  /// No description provided for @context_window_summarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing now'**
+  String get context_window_summarizing;
+
+  /// No description provided for @context_window_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get context_window_not_reported;
+
+  /// No description provided for @context_window_room_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Room left in this chat\'s model window'**
+  String get context_window_room_left;
+
+  /// No description provided for @context_window_estimated_room_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated room left in this chat\'s model window'**
+  String get context_window_estimated_room_left;
+
+  /// No description provided for @context_window_summarizing_detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining space shows again when Hermes reports it'**
+  String get context_window_summarizing_detail;
+
+  /// No description provided for @context_window_not_reported_detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes hasn\'t reported remaining context for this chat'**
+  String get context_window_not_reported_detail;
+
+  /// No description provided for @context_window_semantics_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: about {percent}% left'**
+  String context_window_semantics_left(int percent);
+
+  /// No description provided for @context_window_semantics_low.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: low, about {percent}% left'**
+  String context_window_semantics_low(int percent);
+
+  /// No description provided for @context_window_semantics_summarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: summarizing conversation'**
+  String get context_window_semantics_summarizing;
+
+  /// No description provided for @context_window_semantics_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: not reported'**
+  String get context_window_semantics_not_reported;
 }
 
 class _AppLocalizationsDelegate

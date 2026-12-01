@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 
+import '../models/context_window.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
 import 'capability_registry.dart';
+import 'context_window_tracker.dart';
 import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
@@ -83,6 +86,7 @@ class DesktopGatewayClient {
   late final CapabilityRegistry _capabilities = CapabilityRegistry(
     memoryKey: '$_baseUrl|${_gatewayProfile ?? ''}',
   );
+  final ContextWindowTracker _contextWindows = ContextWindowTracker();
 
   static const _asyncEventTypes = {
     'background.complete',
@@ -265,7 +269,7 @@ class DesktopGatewayClient {
         workingDirectory: effectiveWorkingDirectory,
         createIfMissing: createIfMissing,
       );
-      _rememberBinding(mobileSessionId, binding);
+      _rememberBinding(mobileSessionId, binding, client: existing);
       return _DesktopGatewaySession(existing, binding.runtimeSessionId);
     }
 
@@ -276,7 +280,7 @@ class DesktopGatewayClient {
       workingDirectory: effectiveWorkingDirectory,
       createIfMissing: createIfMissing,
     );
-    _rememberBinding(mobileSessionId, binding);
+    _rememberBinding(mobileSessionId, binding, client: client);
     return _DesktopGatewaySession(client, binding.runtimeSessionId);
   }
 
@@ -458,7 +462,7 @@ class DesktopGatewayClient {
         );
         final after = _ws;
         if (_closed || (after != null && !identical(after, client))) return;
-        _rememberBinding(mobileId, binding);
+        _rememberBinding(mobileId, binding, client: client);
       } catch (_) {
         // Swallow: a later explicit action retries the same single-flight
         // resume path; a resume error must never escape the socket callback.
@@ -504,8 +508,9 @@ class DesktopGatewayClient {
 
   void _rememberBinding(
     String mobileSessionId,
-    _DesktopGatewayBinding binding,
-  ) {
+    _DesktopGatewayBinding binding, {
+    required WsClient client,
+  }) {
     final bindingChanged =
         _gatewaySessionIds[mobileSessionId] != binding.runtimeSessionId ||
         _storedSessionIds[mobileSessionId] != binding.storedSessionId;
@@ -514,6 +519,13 @@ class DesktopGatewayClient {
     // Learn the thread capabilities before the bound listener runs: it is
     // what seeds the roster and re-applies coordinator mode.
     _capabilities.ingestSessionInfo(binding.info);
+    // The bind's own snapshot replaces any earlier sample, even with none.
+    _contextWindows.bind(
+      mobileSessionId,
+      runtimeSessionId: binding.runtimeSessionId,
+      connection: client,
+      info: binding.info,
+    );
     if (bindingChanged) {
       _sessionBoundListener?.call(mobileSessionId, binding.storedSessionId);
     }
@@ -635,7 +647,7 @@ class DesktopGatewayClient {
         workingDirectory: _workingDirectories[mobileSessionId],
         createIfMissing: createIfMissing,
       );
-      _rememberBinding(mobileSessionId, binding);
+      _rememberBinding(mobileSessionId, binding, client: client);
       return call(_DesktopGatewaySession(client, binding.runtimeSessionId));
     }
   }
@@ -797,8 +809,14 @@ class DesktopGatewayClient {
       () => _nextServerRequestClientOrdinal++,
     );
     client.onServerRequest = (request) => _handleServerRequest(client, request);
-    client.onConnectionClosed = () => _forgetServerRequestsFrom(client);
+    client.onConnectionClosed = () {
+      _contextWindows.connectionLost(client);
+      _forgetServerRequestsFrom(client);
+    };
     client.onStreamEvent = (event) {
+      // Remaining context rides session.usage and terminal frames, own turn
+      // or not; the tracker keeps only this socket's bound sessions.
+      _contextWindows.observe(client, event);
       if (event.type == ThreadEventType.sessionInfo) {
         // session.info carries the thread and coordinator capability keys.
         // It only feeds the registry; panes listen to that, not the event.
@@ -1457,7 +1475,16 @@ class DesktopGatewayClient {
         model: model,
       ),
     );
+    // Another model can have another window: drop a sample measured for
+    // the old one until a frame reports the new one.
+    _contextWindows.modelChanged(sessionId, model);
   }
+
+  /// The chat's remaining-context sample from the gateway's `usage` view;
+  /// null while none is valid. See [ContextWindowTracker].
+  ValueListenable<ContextWindowSample?> contextWindowFor(
+    String mobileSessionId,
+  ) => _contextWindows.watch(mobileSessionId);
 
   Future<String> getSessionReasoning(String sessionId) {
     return _callSessionScoped(
@@ -1818,6 +1845,7 @@ class DesktopGatewayClient {
     _projects = null;
     _ws?.close();
     _ws = null;
+    _contextWindows.clear();
     _gatewaySessionIds.clear();
     _storedSessionIds.clear();
     _workingDirectories.clear();

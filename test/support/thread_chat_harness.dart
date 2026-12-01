@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:hermes_android/core/models/context_window.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -150,6 +152,7 @@ Future<ThreadChat> pumpThreadChat(
   void Function(BuildContext context, ReplyBranchResult branch)?
   openBranchedChat,
   GatewayTurnApplicationSession? turnApplicationSession,
+  ValueListenable<ContextWindowSample?>? contextWindow,
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -187,6 +190,7 @@ Future<ThreadChat> pumpThreadChat(
         testRemotePromptSubmit: remote.submit,
         testDesktopAsyncEventHook: events,
         testTurnApplicationSession: turnApplicationSession,
+        testContextWindow: contextWindow,
         testThreadsGateway: threadsGateway,
         testTurnNotifications: notifications,
         testChatConnectionStatus: connectionStatus,
