@@ -4035,6 +4035,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get approval_card_code_not_kept => '代码不会保存在此设备上';
+
+  @override
+  String get approval_card_card_only => 'Only a tap on this card answers it';
+
+  @override
+  String approval_card_expires_at(String time) {
+    return 'Expires $time';
+  }
+
+  @override
+  String get approval_card_reconnecting =>
+      'Reconnecting — Hermes is still waiting, nothing was sent';
+
+  @override
+  String get pending_approvals_title => 'Pending approvals';
+
+  @override
+  String pending_approvals_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count approvals waiting',
+      one: '1 approval waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pending_approvals_reconnecting => 'Reconnecting';
+
+  @override
+  String get pending_approvals_empty => 'Nothing is waiting for approval';
+
+  @override
+  String get pending_approvals_review => 'Review';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).

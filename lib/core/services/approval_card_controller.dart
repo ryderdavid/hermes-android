@@ -327,6 +327,8 @@ class ApprovalCardController {
     if (entry == null || entry.record.settled || entry.sending != null) {
       return false;
     }
+    // Card-only: an answer from outside the card never settles it.
+    if (entry.record.cardOnly) return false;
     if (!entry.record.offeredChoices.contains(choice)) return false;
     entry.error = null;
     entry.record = entry.record.withOutcome(
@@ -383,6 +385,39 @@ class ApprovalCardController {
         'resolved' => ApprovalOutcome.resolvedElsewhere,
         _ => ApprovalOutcome.unknown,
       };
+
+  /// Whether [key] is a card-only request: only a tap on it may answer.
+  bool isCardOnly(String key) => _cards[key]?.record.cardOnly ?? false;
+
+  /// Whether [key]'s transport went away and the card waits for the
+  /// gateway's replay of the same request (the request stays pending there).
+  bool isReconnecting(String key) {
+    final entry = _cards[key];
+    return entry != null &&
+        !entry.record.settled &&
+        (entry.detached || !entry.hasLiveFrame);
+  }
+
+  /// Settles every unsettled card whose gateway deadline has passed as
+  /// expired: the gateway stopped waiting, so nothing can still answer it.
+  /// Returns whether a card changed.
+  bool expireOverdue(DateTime now) {
+    var changed = false;
+    for (final entry in _cards.values) {
+      final expiresAt = entry.record.expiresAt;
+      if (entry.record.settled ||
+          entry.sending != null ||
+          expiresAt == null ||
+          expiresAt.isAfter(now)) {
+        continue;
+      }
+      entry
+        ..record = entry.record.withOutcome(ApprovalOutcome.expired, now)
+        ..error = null;
+      changed = true;
+    }
+    return changed;
+  }
 
   /// Adds cards read from device history. A restored card has no live frame,
   /// so it never offers controls; a card already shown live keeps its live

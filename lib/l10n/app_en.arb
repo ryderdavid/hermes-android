@@ -1536,5 +1536,15 @@
   "approval_card_inactive": "Not active here — no answer sent",
   "approval_card_lines": "{count, plural, =1{1 line} other{{count} lines}}",
   "@approval_card_lines": {"placeholders": {"count": {"type": "int"}}},
-  "approval_card_code_not_kept": "The code is not kept on this device"
+  "approval_card_code_not_kept": "The code is not kept on this device",
+  "approval_card_card_only": "Only a tap on this card answers it",
+  "approval_card_expires_at": "Expires {time}",
+  "@approval_card_expires_at": {"placeholders": {"time": {"type": "String"}}},
+  "approval_card_reconnecting": "Reconnecting — Hermes is still waiting, nothing was sent",
+  "pending_approvals_title": "Pending approvals",
+  "pending_approvals_waiting": "{count, plural, =1{1 approval waiting} other{{count} approvals waiting}}",
+  "@pending_approvals_waiting": {"placeholders": {"count": {"type": "int"}}},
+  "pending_approvals_reconnecting": "Reconnecting",
+  "pending_approvals_empty": "Nothing is waiting for approval",
+  "pending_approvals_review": "Review"
 }

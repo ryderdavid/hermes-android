@@ -82,6 +82,8 @@ class ApprovalCardRecord {
     this.isThread = false,
     this.outcome,
     this.decidedAt,
+    this.cardOnly = false,
+    this.expiresAt,
   });
 
   /// `(connection, session, request)` is the card key; the connection and
@@ -120,6 +122,13 @@ class ApprovalCardRecord {
   final ApprovalOutcome? outcome;
   final DateTime? decidedAt;
 
+  /// The gateway runs this request card-only: only this card answers it.
+  final bool cardOnly;
+
+  /// When the gateway stops waiting, if it said. Lets a card restored after
+  /// an app restart tell "expired" from "still waiting" without a frame.
+  final DateTime? expiresAt;
+
   bool get settled => outcome != null;
 
   static int countLines(String command) {
@@ -151,6 +160,8 @@ class ApprovalCardRecord {
     isThread: request.thread != null,
     threadName: request.thread?.goal,
     offeredChoices: request.choices,
+    cardOnly: request.cardOnly,
+    expiresAt: request.expiresAt,
   );
 
   /// The same card showing a newer frame of the same request: its display
@@ -172,6 +183,8 @@ class ApprovalCardRecord {
     offeredChoices: request.choices,
     outcome: outcome,
     decidedAt: decidedAt,
+    cardOnly: request.cardOnly,
+    expiresAt: request.expiresAt ?? expiresAt,
   );
 
   ApprovalCardRecord withOutcome(ApprovalOutcome next, DateTime at) =>
@@ -189,6 +202,8 @@ class ApprovalCardRecord {
         offeredChoices: offeredChoices,
         outcome: next,
         decidedAt: at,
+        cardOnly: cardOnly,
+        expiresAt: expiresAt,
       );
 
   /// The persisted shape. There is deliberately no command field.
@@ -206,6 +221,8 @@ class ApprovalCardRecord {
     'choices': [for (final choice in offeredChoices) choice.wireValue],
     'outcome': ?outcome?.wireValue,
     'decided_at': ?decidedAt?.toUtc().toIso8601String(),
+    if (cardOnly) 'card_only': true,
+    'expires_at': ?expiresAt?.toUtc().toIso8601String(),
   };
 
   static ApprovalCardRecord? fromJson(Object? raw) {
@@ -243,6 +260,8 @@ class ApprovalCardRecord {
       offeredChoices: List.unmodifiable(choices),
       outcome: ApprovalOutcome.fromWireValue(raw['outcome']),
       decidedAt: DateTime.tryParse(raw['decided_at']?.toString() ?? ''),
+      cardOnly: raw['card_only'] == true,
+      expiresAt: DateTime.tryParse(raw['expires_at']?.toString() ?? ''),
     );
   }
 }

@@ -639,12 +639,16 @@ class NotificationRoute {
   final String? gatewayRequestId;
   final String? actionId;
 
+  /// The approval is card-only: no notification action may answer it.
+  final bool cardOnly;
+
   const NotificationRoute({
     this.sessionId,
     this.connectionId,
     this.requestId,
     this.gatewayRequestId,
     this.actionId,
+    this.cardOnly = false,
   });
 
   static NotificationRoute fromResponse(NotificationResponse response) {
@@ -652,6 +656,7 @@ class NotificationRoute {
     String? connectionId;
     String? requestId;
     String? gatewayRequestId;
+    var cardOnly = false;
     final raw = response.payload;
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -661,6 +666,7 @@ class NotificationRoute {
           connectionId = decoded['connectionId']?.toString();
           requestId = decoded['requestId']?.toString();
           gatewayRequestId = decoded['gatewayRequestId']?.toString();
+          cardOnly = decoded['cardOnly'] == true;
         }
       } catch (_) {
         // A plain-string payload (older turns) carries only the turn id.
@@ -672,6 +678,7 @@ class NotificationRoute {
       requestId: requestId,
       gatewayRequestId: gatewayRequestId,
       actionId: response.actionId,
+      cardOnly: cardOnly,
     );
   }
 

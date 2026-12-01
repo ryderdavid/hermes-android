@@ -2003,7 +2003,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   ) {
     if (!_appInBackground || serverRequestId == null) return;
     final command = request.command.trim();
-    final body = command.isEmpty
+    // Card-only: the notification only points at the card. It carries no
+    // command text and no approve/deny actions; a tap opens the chat.
+    final body = command.isEmpty || request.cardOnly
         ? request.description.trim()
         : (command.length > 140 ? '${command.substring(0, 140)}…' : command);
     unawaited(
@@ -2018,15 +2020,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         eventId: serverRequestId,
         sessionId: widget.session.id,
         connectionId: widget.connection.id,
-        actions: [
-          TurnNotificationAction(id: 'approve', label: context.l10n.approve),
-          TurnNotificationAction(id: 'reject', label: context.l10n.deny),
-        ],
+        actions: request.cardOnly
+            ? const []
+            : [
+                TurnNotificationAction(
+                  id: 'approve',
+                  label: context.l10n.approve,
+                ),
+                TurnNotificationAction(id: 'reject', label: context.l10n.deny),
+              ],
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
           'requestId': serverRequestId,
           'gatewayRequestId': ?request.gatewayRequestId,
+          if (request.cardOnly) 'cardOnly': true,
         }),
       ),
     );
@@ -5299,7 +5307,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_answeringPendingApprovals.contains(key)) return;
     final choice = GatewayApprovalChoice.fromWireValue(approval.choice);
     final card = _approvalCards[approval.requestId];
-    if (choice == null || (card != null && card.record.settled)) {
+    if (choice == null ||
+        (card != null && (card.record.settled || card.record.cardOnly))) {
+      // Card-only requests are answered only by a tap on the card itself:
+      // a notification choice is dropped without sending anything.
       // Answered already (in the app, or the gateway ended it): a stale tap
       // sends nothing and is dropped.
       removePendingNotificationApproval(approval);
@@ -5820,7 +5831,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     if (stored.isNotEmpty) {
       final atEnd = _stickToEnd;
-      setState(() => _approvalCards.restore(stored));
+      setState(() {
+        _approvalCards.restore(stored);
+        // A card restored past its gateway deadline expired while the app
+        // was away; it must not read as still waiting.
+        _approvalCards.expireOverdue(_connectionClock());
+      });
       // A reader at the end stays there when restored cards join the list.
       _keepEndAfterApprovalCardChange(atEnd);
     }

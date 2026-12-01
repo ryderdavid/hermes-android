@@ -6933,6 +6933,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The code is not kept on this device'**
   String get approval_card_code_not_kept;
+
+  /// No description provided for @approval_card_card_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a tap on this card answers it'**
+  String get approval_card_card_only;
+
+  /// No description provided for @approval_card_expires_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {time}'**
+  String approval_card_expires_at(String time);
+
+  /// No description provided for @approval_card_reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting — Hermes is still waiting, nothing was sent'**
+  String get approval_card_reconnecting;
+
+  /// No description provided for @pending_approvals_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending approvals'**
+  String get pending_approvals_title;
+
+  /// No description provided for @pending_approvals_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 approval waiting} other{{count} approvals waiting}}'**
+  String pending_approvals_waiting(int count);
+
+  /// No description provided for @pending_approvals_reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get pending_approvals_reconnecting;
+
+  /// No description provided for @pending_approvals_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for approval'**
+  String get pending_approvals_empty;
+
+  /// No description provided for @pending_approvals_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get pending_approvals_review;
 }
 
 class _AppLocalizationsDelegate

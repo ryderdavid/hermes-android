@@ -51,6 +51,14 @@ class GatewayApprovalRequest {
   /// main agent's own approvals.
   final ThreadApprovalAttribution? thread;
 
+  /// The gateway runs this approval card-only (`approvals.card_only`): only
+  /// an explicit tap on this exact card (once or deny) answers it. No
+  /// notification action, slash command, text reply or blanket answer can.
+  final bool cardOnly;
+
+  /// When the gateway stops waiting (`expires_at`), if it said.
+  final DateTime? expiresAt;
+
   const GatewayApprovalRequest({
     required this.command,
     required this.description,
@@ -61,6 +69,8 @@ class GatewayApprovalRequest {
     this.gatewayRequestId,
     this.toolName,
     this.thread,
+    this.cardOnly = false,
+    this.expiresAt,
   });
 
   factory GatewayApprovalRequest.fromEventData(Map<String, dynamic> data) {
@@ -112,6 +122,22 @@ class GatewayApprovalRequest {
     if (!choices.contains(GatewayApprovalChoice.deny)) {
       choices.add(GatewayApprovalChoice.deny);
     }
+    final cardOnly = data['card_only'] == true;
+    if (cardOnly) {
+      // A card-only request is one exact decision: never a standing grant.
+      choices.removeWhere(
+        (choice) =>
+            choice != GatewayApprovalChoice.once &&
+            choice != GatewayApprovalChoice.deny,
+      );
+    }
+    final rawExpiry = data['expires_at'];
+    final expiresAt = rawExpiry is num && rawExpiry > 0
+        ? DateTime.fromMillisecondsSinceEpoch(
+            (rawExpiry * 1000).round(),
+            isUtc: true,
+          )
+        : null;
 
     return GatewayApprovalRequest(
       // Kept exactly as received: "Copy original" must reproduce the
@@ -119,13 +145,15 @@ class GatewayApprovalRequest {
       command: data['command']?.toString() ?? '',
       description:
           data['description']?.toString() ?? 'Hermes wants to run a command.',
-      allowPermanent: allowPermanent,
+      allowPermanent: allowPermanent && !cardOnly,
       smartDenied: smartDenied,
       choices: List.unmodifiable(choices),
       serverRequestId: _identity(data['server_request_id']),
       gatewayRequestId: _identity(data['request_id']),
       toolName: _identity(data['tool_name']),
       thread: ThreadApprovalAttribution.parse(data),
+      cardOnly: cardOnly,
+      expiresAt: expiresAt,
     );
   }
 

@@ -56,6 +56,7 @@ class TerminalApprovalCard extends StatefulWidget {
   static const errorKey = Key('approval-error');
   static const threadKey = Key('approval-thread');
   static const summaryKey = Key('approval-summary');
+  static const cardOnlyKey = Key('approval-card-only');
 
   static Key choiceKey(GatewayApprovalChoice choice) =>
       Key('approval-${choice.wireValue}');
@@ -209,7 +210,11 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
         widget.phase == ApprovalCardPhase.live ||
         widget.phase == ApprovalCardPhase.sending;
     final outcome = record.outcome;
-    final outcomeText = _outcomeText(outcome);
+    // A card-only request whose socket dropped is still pending on the
+    // gateway: say so instead of "not active here".
+    final outcomeText = outcome == null && record.cardOnly
+        ? l10n.approval_card_reconnecting
+        : _outcomeText(outcome);
     final outcomeColor = outcome == null
         ? scheme.onSurfaceVariant
         : outcome.isApproval
@@ -292,6 +297,24 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
               if (record.description.trim().isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(record.description, style: theme.textTheme.bodyMedium),
+              ],
+              if (record.cardOnly && !record.settled) ...[
+                const SizedBox(height: 6),
+                Text(
+                  [
+                    l10n.approval_card_card_only,
+                    if (record.expiresAt != null)
+                      l10n.approval_card_expires_at(
+                        TimeOfDay.fromDateTime(
+                          record.expiresAt!.toLocal(),
+                        ).format(context),
+                      ),
+                  ].join(' · '),
+                  key: TerminalApprovalCard.cardOnlyKey,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ],
               if (!restored && command.isNotEmpty) ...[
                 const SizedBox(height: 12),

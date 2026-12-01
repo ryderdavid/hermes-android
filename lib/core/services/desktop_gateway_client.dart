@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../models/gateway_activity.dart';
+import '../models/gateway_approval.dart';
 import 'capability_registry.dart';
 import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
+import 'pending_approval_inbox.dart';
 import 'projects_gateway_client.dart';
 import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
@@ -815,6 +817,11 @@ class DesktopGatewayClient {
         final wireRequestId = event.data['id']?.toString() ?? '';
         final requestId = _findServerRequestKey(client, wireRequestId);
         if (requestId != null) {
+          // The gateway ended it (answered, expired, withdrawn).
+          final gatewayId = _approvalGatewayId(requestId);
+          if (gatewayId != null) {
+            pendingApprovalInbox.remove(_connectionId, gatewayId);
+          }
           _forgetServerRequest(requestId);
           deliveredEvent = StreamEvent(
             type: event.type,
@@ -1051,6 +1058,12 @@ class DesktopGatewayClient {
     _serverRequestEvents[requestId] = event;
 
     if (request.method == 'approval') {
+      // App-wide inbox: points at the chat whose card answers this request.
+      pendingApprovalInbox.upsert(
+        connectionId: _connectionId,
+        sessionId: mobileSessionId ?? '',
+        request: GatewayApprovalRequest.fromEventData(data),
+      );
       final sessionKey = _serverRequestMobileSessionIds[requestId]!;
       final previous = _serverApprovalByMobileSession[sessionKey];
       if (previous != null && previous != requestId) {
@@ -1135,11 +1148,24 @@ class DesktopGatewayClient {
     }
   }
 
+  /// The gateway's own approval id behind server request [requestId].
+  String? _approvalGatewayId(String requestId) {
+    final request = _serverRequests[requestId];
+    if (request?.method != 'approval') return null;
+    final id = request!.params['request_id']?.toString().trim() ?? '';
+    return id.isEmpty ? null : id;
+  }
+
   void _forgetServerRequestsFrom(WsClient client) {
     final requestIds = _serverRequestClients.entries
         .where((entry) => identical(entry.value, client))
         .map((entry) => entry.key)
         .toList(growable: false);
+    // A dropped socket is not an answer: the gateway still holds these, and
+    // the reconnect replays them under the same gateway ids.
+    pendingApprovalInbox.markReconnecting(_connectionId, [
+      for (final requestId in requestIds) ?_approvalGatewayId(requestId),
+    ]);
     for (final requestId in requestIds) {
       final request = _serverRequests[requestId];
       final mobileSessionId = _serverRequestMobileSessionIds[requestId];
@@ -1231,10 +1257,22 @@ class DesktopGatewayClient {
         ? null
         : _serverRequests[effectiveRequestId];
     if (serverRequest != null) {
+      if (serverRequest.method == 'approval' &&
+          serverRequest.params['card_only'] == true &&
+          choice != 'once' &&
+          choice != 'deny') {
+        // Card-only requests take one exact decision; the gateway refuses
+        // anything else and would keep waiting.
+        throw StateError('This approval only accepts Approve once or Deny');
+      }
       if (!serverRequest.respond({'choice': choice})) {
         throw StateError('The server request socket is no longer connected');
       }
-      _forgetServerRequest(effectiveRequestId!);
+      final gatewayId = _approvalGatewayId(effectiveRequestId!);
+      if (gatewayId != null) {
+        pendingApprovalInbox.remove(_connectionId, gatewayId);
+      }
+      _forgetServerRequest(effectiveRequestId);
       return;
     }
     if (serverRequestId != null) {
