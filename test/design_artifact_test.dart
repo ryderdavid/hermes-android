@@ -297,6 +297,49 @@ void main() {
       expect(controller.fullViewReply.value, 'Softened the headline.');
     });
 
+    test('reopening an older revision after a swap keeps it on screen and '
+        'as the referent (no replayed swap)', () {
+      // Seen on the emulator against a real gateway: r1 -> r2 swapped in
+      // full view, then r1 reopened from its superseded card. The reopen
+      // reuses the artifact's workspace id, and the earlier send's swap
+      // was replayed onto the new view, so "soften the headline" went out
+      // as revision 2, head: yes, and the agent edited r2.
+      final referent = ArtifactReferent(r1, isHead: true);
+      final wire = attachReferentContext('soften the headline', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      final messages = transcript(
+        wire,
+        'Softened the headline.\nMEDIA:$r2Path',
+      );
+      controller.historyFor(messages);
+      expect(
+        controller.syncWithMessages(messages, openWorkspaceId: id),
+        isTrue,
+      );
+
+      controller.openFullView(
+        ArtifactFullView(
+          workspaceId: id,
+          ref: MediaTagRef(path: r1.path),
+          design: r1,
+        ),
+      );
+      expect(
+        controller.syncWithMessages(messages, openWorkspaceId: id),
+        isFalse,
+      );
+      expect(controller.fullView!.shown.value.path, r1.path);
+      expect(controller.fullView!.design, r1);
+      expect(
+        controller.fullViewReferent(id, (_) => null),
+        ArtifactReferent(r1, isHead: false),
+      );
+    });
+
     test('thanks: reply shown, no swap', () {
       final referent = ArtifactReferent(r1, isHead: true);
       final wire = attachReferentContext('thanks', referent);
