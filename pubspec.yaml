@@ -1,7 +1,7 @@
 name: hermes_android
 description: "Hermes Agent — chat with your Hermes Gateway API Server over LAN. SSE streaming, Bearer auth, session management."
 publish_to: 'none'
-version: 2.1.31-you.54+2217
+version: 2.1.31-you.55+2218
 
 environment:
   sdk: ^3.12.0

@@ -218,6 +218,16 @@ class _ThreadScreenState extends State<ThreadScreen>
       }
     }
     final task = _view.task;
+    final taskDetails = thread == null
+        ? ''
+        : threadMetaLine(
+            context,
+            thread,
+            now: widget.threads.now,
+            withModel: true,
+            withState: false,
+          );
+    final live = _view.isLive;
     final status = _view.historyStatus;
     final shown = [
       for (final item in items)
@@ -231,21 +241,14 @@ class _ThreadScreenState extends State<ThreadScreen>
       controller: _transcriptScroll,
       padding: EdgeInsets.only(top: 8, bottom: 8 + _composerOverlayHeight),
       children: [
-        // Reachable whenever there is an assignment or run metadata; with
-        // metadata only it opens to the details, without task text.
-        if (task != null || thread != null)
+        // Reachable whenever there is an assignment, run details or a live
+        // run; with no task it opens to the details, without task text. A
+        // sparse worker with none of them shows no empty disclosure.
+        if (task != null || taskDetails.isNotEmpty || live)
           ThreadTaskDisclosure(
             task: task,
-            details: thread == null
-                ? ''
-                : threadMetaLine(
-                    context,
-                    thread,
-                    now: widget.threads.now,
-                    withModel: true,
-                    withState: false,
-                  ),
-            live: _view.isLive,
+            details: taskDetails,
+            live: live,
             expanded: _taskExpanded,
             onToggle: () => setState(() => _taskExpanded = !_taskExpanded),
           ),

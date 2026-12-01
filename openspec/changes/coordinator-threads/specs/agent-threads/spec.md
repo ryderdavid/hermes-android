@@ -100,7 +100,8 @@ elapsed time and model, and Live only while the thread is live, without
 repeating the state. It SHALL have its own accessible label and expanded
 state, a target of at least 48dp, and keep its open state through live
 updates. With run metadata but no task, it SHALL open to the details without
-invented task text.
+invented task text. With no task, no run details and no live run, it SHALL
+not be shown.
 
 #### Scenario: Closed by default
 - **WHEN** the user opens a running thread
@@ -117,6 +118,10 @@ invented task text.
 #### Scenario: Metadata without a task
 - **WHEN** the gateway reports a thread's tools, elapsed time and model but no task text
 - **THEN** the disclosure still opens to those details and shows no task text
+
+#### Scenario: Sparse queued worker
+- **WHEN** the user opens a queued thread with no task text, tools, elapsed time, model or live run
+- **THEN** no task disclosure is shown
 
 ### Requirement: Steer and stop a running thread
 The thread view of a running thread SHALL offer a steer input and a Stop

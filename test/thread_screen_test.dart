@@ -647,6 +647,42 @@ void main() {
       expect(find.byKey(const Key('thread-live')), findsOneWidget);
     });
 
+    testWidgets('a queued worker with no task, details or live run shows no '
+        'empty disclosure', (tester) async {
+      final gateway = FakeThreadsGateway(support: ThreadSupport.full)
+        ..tailSnapshot = const ThreadTailSnapshot(available: true, text: '')
+        ..roster = const ThreadRosterSnapshot(
+          queued: [ThreadQueuedRow(subagentId: 'a', goal: '')],
+        );
+      final threads = AgentThreadsController(
+        gateway: gateway,
+        clock: () => _now,
+      );
+      addTearDown(threads.dispose);
+      await threads.seed();
+      expect(threads.thread('a')!.state, AgentThreadState.queued);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hermesTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ThreadScreen(
+            threads: threads,
+            threadId: 'a',
+            chatTitle: 'Release 3.2 planning',
+            loadHistory: (_, {required limit, required offset}) async =>
+                const [],
+          ),
+        ),
+      );
+      await threadFrames(tester);
+      addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+
+      expect(_headerState(tester), 'Queued');
+      expect(find.byKey(const Key('thread-task')), findsNothing);
+      expect(find.text('Task from the coordinator'), findsNothing);
+    });
+
     testWidgets('opens at once under reduced motion', (tester) async {
       await _pump(tester, reduceMotion: true);
 
