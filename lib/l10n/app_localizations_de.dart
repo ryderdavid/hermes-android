@@ -311,6 +311,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get code_copied => 'Code kopiert';
 
   @override
+  String approval_code_formatted(String language) {
+    return '$language formatiert';
+  }
+
+  @override
+  String get approval_code_original => 'Original';
+
+  @override
+  String get approval_code_copy_original => 'Original kopieren';
+
+  @override
+  String get approval_code_copied => 'Kopiert';
+
+  @override
+  String get approval_code_layout => 'Code-Layout';
+
+  @override
   String get coming_next => 'Demnächst';
 
   @override

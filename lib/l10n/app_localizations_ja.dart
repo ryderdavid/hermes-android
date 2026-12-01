@@ -301,6 +301,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get code_copied => 'コードをコピーしました';
 
   @override
+  String approval_code_formatted(String language) {
+    return '$language（整形済み）';
+  }
+
+  @override
+  String get approval_code_original => '元のコード';
+
+  @override
+  String get approval_code_copy_original => '元のコードをコピー';
+
+  @override
+  String get approval_code_copied => 'コピーしました';
+
+  @override
+  String get approval_code_layout => 'コードの表示';
+
+  @override
   String get coming_next => '近日対応';
 
   @override

@@ -311,6 +311,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get code_copied => 'Código copiado';
 
   @override
+  String approval_code_formatted(String language) {
+    return '$language formatado';
+  }
+
+  @override
+  String get approval_code_original => 'Original';
+
+  @override
+  String get approval_code_copy_original => 'Copiar original';
+
+  @override
+  String get approval_code_copied => 'Copiado';
+
+  @override
+  String get approval_code_layout => 'Disposição do código';
+
+  @override
   String get coming_next => 'Em breve';
 
   @override
@@ -4414,6 +4431,23 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get code_copied => 'Código copiado';
+
+  @override
+  String approval_code_formatted(String language) {
+    return '$language formatado';
+  }
+
+  @override
+  String get approval_code_original => 'Original';
+
+  @override
+  String get approval_code_copy_original => 'Copiar original';
+
+  @override
+  String get approval_code_copied => 'Copiado';
+
+  @override
+  String get approval_code_layout => 'Layout do código';
 
   @override
   String get coming_next => 'Em breve';

@@ -308,6 +308,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get code_copied => 'Код скопирован';
 
   @override
+  String approval_code_formatted(String language) {
+    return '$language: форматирование';
+  }
+
+  @override
+  String get approval_code_original => 'Оригинал';
+
+  @override
+  String get approval_code_copy_original => 'Копировать оригинал';
+
+  @override
+  String get approval_code_copied => 'Скопировано';
+
+  @override
+  String get approval_code_layout => 'Вид кода';
+
+  @override
   String get coming_next => 'Скоро';
 
   @override
