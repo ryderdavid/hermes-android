@@ -520,9 +520,12 @@ String? messageRowId(Map<String, dynamic> message) => _rowId(message);
 /// Bubbles are `Map<String, dynamic>` carrying `_display_content` (tool-result
 /// blocks stripped) and, for assistant replies, `_retry_prompt`. A
 /// `GatewaySubagentActivity` list is appended last. [GatewayNotice]s keep
-/// their chronological place: each is inserted right after the bubble of its
-/// [GatewayNotice.anchorMessageId]; unanchored or stale-anchored notices
-/// trail at the end.
+/// the slot they arrived in: each joins its turn right after the row its
+/// [GatewayNotice.anchorMessageId] names (a stored message, or a live or
+/// stored tool call), else at its [GatewayNotice.receivedAt] time. A folded
+/// turn still shows them, after its final answer when they came after it.
+/// One older than the loaded window waits for that history; only a notice
+/// with no slot yet (nothing stored to compare with) trails the chat.
 ///
 /// A user row the gateway wrote for a thread becomes a [ChatThreadReportItem]
 /// or a [ChatThreadMessageItem] instead of a bubble, and one it typed
@@ -647,9 +650,19 @@ List<dynamic> buildChatDisplayItems({
     }
   }
 
+  // Notices anchored to a live tool call, filled with the other notices
+  // below; each lands right after its call's row.
+  final noticesAtLiveCall = <String, List<GatewayNotice>>{};
   void addLive(GatewayToolActivity activity) {
     current.entries.add(liveEntry(activity));
     addConnectionsForCall(activity.toolId);
+    final callId = activity.toolId;
+    if (callId != null && callId.isNotEmpty) {
+      final pending = noticesAtLiveCall.remove(
+        GatewayNotice.callAnchor(callId),
+      );
+      if (pending != null) current.entries.addAll(pending);
+    }
   }
 
   // Unstored activities anchored at or before message [index] belong here.
@@ -778,7 +791,60 @@ List<dynamic> buildChatDisplayItems({
     });
   }
 
+  // Notices (Hermes reviews, background completions) keep the slot they
+  // arrived in: right after the row their anchor names, a stored message or
+  // a tool call (live or stored), else by their time. They join that turn,
+  // so a later turn never moves them and folding never hides them.
+  final noticeIndexByKey = <String, int>{};
+  for (final (i, msg) in messages.indexed) {
+    final rowId = _rowId(msg);
+    if (rowId != null) noticeIndexByKey[rowId] = i;
+    final callId = msg['tool_call_id'];
+    if (isToolResultMessage(msg) && callId is String && callId.isNotEmpty) {
+      noticeIndexByKey[GatewayNotice.callAnchor(callId)] = i;
+    }
+  }
+  final liveCallKeys = <String>{
+    for (final activity in live)
+      if (activity.toolId case final String id when id.isNotEmpty)
+        GatewayNotice.callAnchor(id),
+  };
+  final noticesAtIndex = <int, List<GatewayNotice>>{};
+  final trailingNotices = <GatewayNotice>[];
+  for (final notice in notices) {
+    final anchor = notice.anchorMessageId;
+    final anchorIndex = anchor == null ? null : noticeIndexByKey[anchor];
+    if (anchorIndex != null) {
+      noticesAtIndex.putIfAbsent(anchorIndex, () => []).add(notice);
+      continue;
+    }
+    if (anchor != null && liveCallKeys.contains(anchor)) {
+      noticesAtLiveCall.putIfAbsent(anchor, () => []).add(notice);
+      continue;
+    }
+    final at = notice.receivedAt;
+    var index = at == null ? null : indexAtTime(at);
+    // A row that is not loaded, with no time to place it by: it waits for
+    // that row rather than drop to the bottom of the chat.
+    if (index == null && anchor != null) continue;
+    if (index == -2) {
+      // Older than what is loaded: it belongs to history still to be read.
+      if (olderHistoryPending) continue;
+      index = -1;
+    }
+    if (index == null) {
+      trailingNotices.add(notice);
+    } else {
+      noticesAtIndex.putIfAbsent(index, () => []).add(notice);
+    }
+  }
+  void placeNoticesAt(int index) {
+    final pending = noticesAtIndex.remove(index);
+    if (pending != null) current.entries.addAll(pending);
+  }
+
   // A surface that is older than every message comes before the first.
+  placeNoticesAt(-1);
   placeLiveSurfacesUpTo(-1);
   placeConnectionsUpTo(-1);
   for (final (index, msg) in messages.indexed) {
@@ -808,6 +874,7 @@ List<dynamic> buildChatDisplayItems({
         addConnectionsForCall(activity.toolId);
       }
       addConnectionsForCall(msg['tool_call_id']);
+      placeNoticesAt(index);
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
       placeConnectionsUpTo(index);
@@ -816,6 +883,7 @@ List<dynamic> buildChatDisplayItems({
     if (liftsSurface) {
       // A display-only row: the surface stands in for its text.
       current.entries.add(surfaceItem());
+      placeNoticesAt(index);
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
       placeConnectionsUpTo(index);
@@ -829,6 +897,7 @@ List<dynamic> buildChatDisplayItems({
       if (!current.isEmpty) turns.add(current);
       lastUserPrompt = null;
       current = _Turn(index, rawUser: msg, user: process);
+      placeNoticesAt(index);
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);
       placeConnectionsUpTo(index);
@@ -885,6 +954,7 @@ List<dynamic> buildChatDisplayItems({
         }
       }
     }
+    placeNoticesAt(index);
     placeLiveUpTo(index);
     placeLiveSurfacesUpTo(index);
     placeConnectionsUpTo(index);
@@ -905,6 +975,13 @@ List<dynamic> buildChatDisplayItems({
       current.entries.add(ChatConnectionCardItem(opId: card.opId));
     }
   }
+  // A notice whose slot is unknown yet (no stable row and no stored time
+  // to compare with) is the newest thing in the chat; it gets a slot as
+  // soon as the history it arrived after is stored.
+  for (final pending in noticesAtLiveCall.values) {
+    current.entries.addAll(pending);
+  }
+  current.entries.addAll(trailingNotices);
   if (!current.isEmpty) turns.add(current);
 
   // Each thread belongs to the turn that was running when it started: the
@@ -1036,45 +1113,14 @@ List<dynamic> buildChatDisplayItems({
     displayItems.add(List<GatewaySubagentActivity>.from(subagentActivities));
   }
 
-  // Notices keep their chronological place: each lands right after the
-  // bubble of its anchor message. Notices with no anchor, or an anchor that
-  // is no longer in the history, trail at the end (previous behavior).
-  if (notices.isNotEmpty) {
-    final byAnchor = <String, List<GatewayNotice>>{};
-    final trailing = <GatewayNotice>[];
-    for (final notice in notices) {
-      final anchor = notice.anchorMessageId;
-      if (anchor == null) {
-        trailing.add(notice);
-      } else {
-        byAnchor.putIfAbsent(anchor, () => []).add(notice);
-      }
-    }
-    final merged = <dynamic>[];
-    for (final item in displayItems) {
-      merged.add(item);
-      if (item is Map<String, dynamic>) {
-        final pending = byAnchor[_rowId(item)];
-        if (pending != null && pending.isNotEmpty) {
-          merged.addAll(pending);
-          byAnchor.remove(_rowId(item));
-        }
-      }
-    }
-    // Anchors that matched no bubble plus unanchored notices go last.
-    for (final pending in byAnchor.values) {
-      merged.addAll(pending);
-    }
-    merged.addAll(trailing);
-    return merged;
-  }
-
   return displayItems;
 }
 
-/// Items a folded turn still shows: surfaces and connection cards.
+/// Items a folded turn still shows: surfaces, connection cards and notices.
 bool _staysUnfolded(Object? entry) =>
-    entry is ChatSurfaceItem || entry is ChatConnectionCardItem;
+    entry is ChatSurfaceItem ||
+    entry is ChatConnectionCardItem ||
+    entry is GatewayNotice;
 
 /// The message a chat list item draws as a bubble, or `null` when the item is
 /// not a message. The list builder draws nothing for `null`, so an item kind
