@@ -62,6 +62,20 @@ void main() {
       expect(_joined(tokens!), code);
     });
 
+    test('highlights R scripts and keeps every character', () {
+      const code =
+          '# Mean mileage\n'
+          'mileage <- aggregate(mpg ~ cyl, data = mtcars, FUN = mean)\n'
+          'print(r"(raw \\ path)", row.names = FALSE)\n';
+      expect(codeHighlightLanguage('r'), 'r');
+      expect(codeHighlightLanguage('R'), 'r');
+      final tokens = highlightCode(code, 'r');
+      expect(tokens, isNotNull);
+      expect(_joined(tokens!), code);
+      expect(tokens.any((t) => t.scopes.contains('comment')), isTrue);
+      expect(tokens.any((t) => t.scopes.contains('string')), isTrue);
+    });
+
     test('falls back to plain for unknown or unlabeled fences', () {
       expect(highlightCode('x = 1', null), isNull);
       expect(highlightCode('x = 1', 'klingon'), isNull);

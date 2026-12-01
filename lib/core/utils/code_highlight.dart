@@ -19,6 +19,7 @@ import 'package:highlight/languages/markdown.dart';
 import 'package:highlight/languages/php.dart';
 import 'package:highlight/languages/powershell.dart';
 import 'package:highlight/languages/python.dart';
+import 'package:highlight/languages/r.dart';
 import 'package:highlight/languages/ruby.dart';
 import 'package:highlight/languages/rust.dart';
 import 'package:highlight/languages/scss.dart';
@@ -69,6 +70,7 @@ final Map<String, Mode> _grammars = {
   'php': php,
   'powershell': powershell,
   'python': python,
+  'r': r,
   'ruby': ruby,
   'rust': rust,
   'scss': scss,
