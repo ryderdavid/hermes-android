@@ -3084,6 +3084,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get thread_no_activity_yet => 'このスレッドからはまだ何もありません。';
 
   @override
+  String get thread_live_unavailable =>
+      'このスレッドのライブ進捗は現在利用できません。完全な記録はスレッドの終了後に表示されます。';
+
+  @override
+  String get thread_live_failed => 'ライブ進捗を読み込めませんでした。自動的に再試行します。';
+
+  @override
   String get thread_queued_waiting => '空きスロットを待っています';
 
   @override

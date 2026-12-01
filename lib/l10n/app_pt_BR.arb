@@ -799,6 +799,8 @@
   "thread_history_partial": "As etapas anteriores não estão disponíveis.",
   "thread_live_tail_truncated": "Mostrando a atividade mais recente. As etapas anteriores aparecem quando a thread termina.",
   "thread_no_activity_yet": "Ainda não há nada desta thread.",
+  "thread_live_unavailable": "O progresso ao vivo desta thread não está disponível agora. A transcrição completa aparece quando a thread termina.",
+  "thread_live_failed": "Não foi possível carregar o progresso ao vivo. Tentando novamente automaticamente.",
   "thread_queued_waiting": "Aguardando uma vaga livre",
   "thread_queue_position": "Posição {position} na fila",
   "thread_steer_hint": "Orientar esta thread…",

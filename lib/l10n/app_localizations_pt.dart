@@ -3170,6 +3170,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thread_no_activity_yet => 'Ainda não há nada desta thread.';
 
   @override
+  String get thread_live_unavailable =>
+      'O progresso ao vivo desta thread não está disponível agora. A transcrição completa aparece quando a thread termina.';
+
+  @override
+  String get thread_live_failed =>
+      'Não foi possível carregar o progresso ao vivo. Tentando novamente automaticamente.';
+
+  @override
   String get thread_queued_waiting => 'Aguardando uma vaga livre';
 
   @override
@@ -7166,6 +7174,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get thread_no_activity_yet => 'Ainda não há nada desta thread.';
+
+  @override
+  String get thread_live_unavailable =>
+      'O progresso ao vivo desta thread não está disponível agora. A transcrição completa aparece quando a thread termina.';
+
+  @override
+  String get thread_live_failed =>
+      'Não foi possível carregar o progresso ao vivo. Tentando novamente automaticamente.';
 
   @override
   String get thread_queued_waiting => 'Aguardando uma vaga livre';

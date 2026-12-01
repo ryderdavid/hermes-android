@@ -799,6 +799,8 @@
   "thread_history_partial": "Les étapes précédentes ne sont pas disponibles.",
   "thread_live_tail_truncated": "Affichage de l’activité la plus récente. Les étapes précédentes apparaissent une fois le fil terminé.",
   "thread_no_activity_yet": "Rien pour l’instant dans ce fil.",
+  "thread_live_unavailable": "La progression en direct de ce fil n’est pas disponible pour le moment. La transcription complète apparaît une fois le fil terminé.",
+  "thread_live_failed": "Impossible de charger la progression en direct. Nouvel essai automatique.",
   "thread_queued_waiting": "En attente d’un emplacement libre",
   "thread_queue_position": "Position {position} dans la file",
   "thread_steer_hint": "Orienter ce fil…",

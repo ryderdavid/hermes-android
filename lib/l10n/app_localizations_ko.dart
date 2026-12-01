@@ -3084,6 +3084,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get thread_no_activity_yet => '이 스레드에는 아직 활동이 없습니다.';
 
   @override
+  String get thread_live_unavailable =>
+      '지금은 이 스레드의 실시간 진행 상황을 볼 수 없습니다. 전체 기록은 스레드가 끝나면 표시됩니다.';
+
+  @override
+  String get thread_live_failed => '실시간 진행 상황을 불러오지 못했습니다. 자동으로 다시 시도합니다.';
+
+  @override
   String get thread_queued_waiting => '빈 슬롯을 기다리는 중';
 
   @override

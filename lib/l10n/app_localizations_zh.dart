@@ -3059,6 +3059,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thread_no_activity_yet => '此线程暂无内容。';
 
   @override
+  String get thread_live_unavailable => '此线程的实时进度目前不可用。完整记录会在线程结束后显示。';
+
+  @override
+  String get thread_live_failed => '无法加载实时进度。将自动重试。';
+
+  @override
   String get thread_queued_waiting => '正在等待空闲槽位';
 
   @override
@@ -6895,6 +6901,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get thread_no_activity_yet => '此线程暂无内容。';
+
+  @override
+  String get thread_live_unavailable => '此线程的实时进度目前不可用。完整记录会在线程结束后显示。';
+
+  @override
+  String get thread_live_failed => '无法加载实时进度。将自动重试。';
 
   @override
   String get thread_queued_waiting => '正在等待空闲槽位';

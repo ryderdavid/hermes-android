@@ -247,6 +247,9 @@ class _ThreadScreenState extends State<ThreadScreen>
           );
     final live = _view.isLive;
     final status = _view.historyStatus;
+    // While the tail stands in for the transcript, say which of "nothing yet",
+    // "not available" and "failed" it is; they are different answers.
+    final liveStatus = live ? _view.liveStatus : null;
     final shown = [
       for (final item in items)
         if (!(item is Map<String, dynamic> &&
@@ -284,6 +287,26 @@ class _ThreadScreenState extends State<ThreadScreen>
             onRetry: _view.retryHistory,
           ),
         for (final item in shown) _buildItem(context, item, transcript),
+        if (liveStatus == ThreadLiveStatus.waiting && shown.isEmpty)
+          const Padding(
+            key: Key('thread-live-waiting'),
+            padding: EdgeInsets.all(16),
+            child: LinearProgressIndicator(),
+          ),
+        if (liveStatus == ThreadLiveStatus.unavailable)
+          _Note(
+            key: const Key('thread-live-unavailable'),
+            icon: Icons.visibility_off_outlined,
+            text: l10n.thread_live_unavailable,
+            onRetry: _view.retryLive,
+          ),
+        if (liveStatus == ThreadLiveStatus.failed)
+          _Note(
+            key: const Key('thread-live-failed'),
+            icon: Icons.cloud_off_outlined,
+            text: l10n.thread_live_failed,
+            onRetry: _view.retryLive,
+          ),
         if (status == ThreadHistoryStatus.loading)
           const Padding(
             padding: EdgeInsets.all(16),
@@ -297,6 +320,7 @@ class _ThreadScreenState extends State<ThreadScreen>
             onRetry: thread?.childSessionId == null ? null : _view.retryHistory,
           ),
         if (shown.isEmpty &&
+            (liveStatus == null || liveStatus == ThreadLiveStatus.available) &&
             status != ThreadHistoryStatus.loading &&
             status != ThreadHistoryStatus.unavailable)
           _Note(

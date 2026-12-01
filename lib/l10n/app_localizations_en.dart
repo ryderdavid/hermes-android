@@ -3148,6 +3148,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_no_activity_yet => 'Nothing from this thread yet.';
 
   @override
+  String get thread_live_unavailable =>
+      'Live progress isn\'t available for this thread right now. Its full transcript appears when it finishes.';
+
+  @override
+  String get thread_live_failed =>
+      'Couldn\'t load live progress. Trying again automatically.';
+
+  @override
   String get thread_queued_waiting => 'Waiting for a free slot';
 
   @override

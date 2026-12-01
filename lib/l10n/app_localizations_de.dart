@@ -3176,6 +3176,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get thread_no_activity_yet => 'Noch nichts von diesem Thread.';
 
   @override
+  String get thread_live_unavailable =>
+      'Der Live-Fortschritt dieses Threads ist gerade nicht verfügbar. Das vollständige Protokoll erscheint, sobald der Thread fertig ist.';
+
+  @override
+  String get thread_live_failed =>
+      'Der Live-Fortschritt konnte nicht geladen werden. Es wird automatisch erneut versucht.';
+
+  @override
   String get thread_queued_waiting => 'Wartet auf einen freien Platz';
 
   @override

@@ -3193,6 +3193,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get thread_no_activity_yet => 'В этом потоке пока ничего нет.';
 
   @override
+  String get thread_live_unavailable =>
+      'Ход выполнения этого потока сейчас недоступен. Полная запись появится, когда поток завершится.';
+
+  @override
+  String get thread_live_failed =>
+      'Не удалось загрузить ход выполнения. Повторная попытка будет автоматической.';
+
+  @override
   String get thread_queued_waiting => 'Ожидает свободный слот';
 
   @override

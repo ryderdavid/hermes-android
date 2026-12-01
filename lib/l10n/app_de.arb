@@ -799,6 +799,8 @@
   "thread_history_partial": "Frühere Schritte sind nicht verfügbar.",
   "thread_live_tail_truncated": "Es wird die neueste Aktivität angezeigt. Frühere Schritte erscheinen, sobald der Thread fertig ist.",
   "thread_no_activity_yet": "Noch nichts von diesem Thread.",
+  "thread_live_unavailable": "Der Live-Fortschritt dieses Threads ist gerade nicht verfügbar. Das vollständige Protokoll erscheint, sobald der Thread fertig ist.",
+  "thread_live_failed": "Der Live-Fortschritt konnte nicht geladen werden. Es wird automatisch erneut versucht.",
   "thread_queued_waiting": "Wartet auf einen freien Platz",
   "thread_queue_position": "Position {position} in der Warteschlange",
   "thread_steer_hint": "Diesen Thread lenken …",

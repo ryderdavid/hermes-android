@@ -799,6 +799,8 @@
   "thread_history_partial": "これより前の手順は利用できません。",
   "thread_live_tail_truncated": "最新のアクティビティを表示しています。以前の手順はスレッドの終了後に表示されます。",
   "thread_no_activity_yet": "このスレッドからはまだ何もありません。",
+  "thread_live_unavailable": "このスレッドのライブ進捗は現在利用できません。完全な記録はスレッドの終了後に表示されます。",
+  "thread_live_failed": "ライブ進捗を読み込めませんでした。自動的に再試行します。",
   "thread_queued_waiting": "空きスロットを待っています",
   "thread_queue_position": "待ち順 {position} 番目",
   "thread_steer_hint": "このスレッドに指示…",

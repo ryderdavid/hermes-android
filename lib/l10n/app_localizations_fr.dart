@@ -3178,6 +3178,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thread_no_activity_yet => 'Rien pour l’instant dans ce fil.';
 
   @override
+  String get thread_live_unavailable =>
+      'La progression en direct de ce fil n’est pas disponible pour le moment. La transcription complète apparaît une fois le fil terminé.';
+
+  @override
+  String get thread_live_failed =>
+      'Impossible de charger la progression en direct. Nouvel essai automatique.';
+
+  @override
   String get thread_queued_waiting => 'En attente d’un emplacement libre';
 
   @override

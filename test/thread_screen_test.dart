@@ -284,6 +284,97 @@ void main() {
     });
   });
 
+  // hmy-sjz.5: a running worker whose tail the gateway will not or cannot
+  // send must not read as "Nothing from this thread yet".
+  group('live progress status', () {
+    final unavailable = find.byKey(const Key('thread-live-unavailable'));
+    final failed = find.byKey(const Key('thread-live-failed'));
+    final empty = find.byKey(const Key('thread-empty'));
+
+    testWidgets('an unavailable tail says so, offers Retry and recovers', (
+      tester,
+    ) async {
+      final screen = await _pump(tester, tail: '');
+      expect(empty, findsOneWidget);
+
+      screen.gateway.tailSnapshot = const ThreadTailSnapshot(available: false);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(unavailable, findsOneWidget);
+      expect(empty, findsNothing);
+      expect(failed, findsNothing);
+      expect(
+        find.text(
+          "Live progress isn't available for this thread right now. Its "
+          'full transcript appears when it finishes.',
+        ),
+        findsOneWidget,
+      );
+
+      screen.gateway.tailSnapshot = const ThreadTailSnapshot(
+        available: true,
+        text: _tail,
+      );
+      final polls = screen.gateway.callCount('tail');
+      await tester.tap(
+        find.descendant(of: unavailable, matching: find.text('Retry')),
+      );
+      await tester.pump();
+      expect(screen.gateway.callCount('tail'), polls + 1);
+      expect(unavailable, findsNothing);
+      expect(find.byType(ActivityRow), findsNWidgets(2));
+    });
+
+    testWidgets('a failed tail request is not shown as an empty thread', (
+      tester,
+    ) async {
+      final fake = FakeThreadsGateway(support: ThreadSupport.full)
+        ..failures['tail'] = StateError('socket closed');
+      final screen = await _pump(tester, fake: fake);
+
+      expect(failed, findsOneWidget);
+      expect(empty, findsNothing);
+      expect(find.byType(ActivityRow), findsNothing);
+      expect(
+        find.text("Couldn't load live progress. Trying again automatically."),
+        findsOneWidget,
+      );
+
+      // The next tick recovers on its own.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(failed, findsNothing);
+      expect(find.byType(ActivityRow), findsNWidgets(2));
+      expect(screen.gateway.callCount('tail'), 2);
+    });
+
+    testWidgets('a failure after content keeps the rows and adds the note', (
+      tester,
+    ) async {
+      final screen = await _pump(tester);
+      expect(find.byType(ActivityRow), findsNWidgets(2));
+
+      screen.gateway.failures['tail'] = StateError('timeout');
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(find.byType(ActivityRow), findsNWidgets(2));
+      expect(failed, findsOneWidget);
+      expect(empty, findsNothing);
+    });
+
+    testWidgets('a successful empty tail is "Nothing from this thread yet"', (
+      tester,
+    ) async {
+      await _pump(tester, tail: '');
+
+      expect(empty, findsOneWidget);
+      expect(find.text('Nothing from this thread yet.'), findsOneWidget);
+      expect(unavailable, findsNothing);
+      expect(failed, findsNothing);
+    });
+  });
+
   group('finished thread', () {
     testWidgets('shows the stored transcript, marked done, with no live '
         'indicator', (tester) async {

@@ -799,6 +799,8 @@
   "thread_history_partial": "更早的步骤不可用。",
   "thread_live_tail_truncated": "正在显示最近的活动。更早的步骤会在线程结束后显示。",
   "thread_no_activity_yet": "此线程暂无内容。",
+  "thread_live_unavailable": "此线程的实时进度目前不可用。完整记录会在线程结束后显示。",
+  "thread_live_failed": "无法加载实时进度。将自动重试。",
   "thread_queued_waiting": "正在等待空闲槽位",
   "thread_queue_position": "排在第 {position} 位",
   "thread_steer_hint": "引导此线程…",

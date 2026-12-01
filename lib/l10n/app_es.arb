@@ -799,6 +799,8 @@
   "thread_history_partial": "Los pasos anteriores no están disponibles.",
   "thread_live_tail_truncated": "Se muestra la actividad más reciente. Los pasos anteriores aparecen cuando el hilo termina.",
   "thread_no_activity_yet": "Aún no hay nada de este hilo.",
+  "thread_live_unavailable": "El progreso en directo de este hilo no está disponible ahora. La transcripción completa aparece cuando el hilo termina.",
+  "thread_live_failed": "No se pudo cargar el progreso en directo. Se volverá a intentar automáticamente.",
   "thread_queued_waiting": "Esperando un espacio libre",
   "thread_queue_position": "Posición {position} en la cola",
   "thread_steer_hint": "Guiar este hilo…",

@@ -3169,6 +3169,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get thread_no_activity_yet => 'Aún no hay nada de este hilo.';
 
   @override
+  String get thread_live_unavailable =>
+      'El progreso en directo de este hilo no está disponible ahora. La transcripción completa aparece cuando el hilo termina.';
+
+  @override
+  String get thread_live_failed =>
+      'No se pudo cargar el progreso en directo. Se volverá a intentar automáticamente.';
+
+  @override
   String get thread_queued_waiting => 'Esperando un espacio libre';
 
   @override

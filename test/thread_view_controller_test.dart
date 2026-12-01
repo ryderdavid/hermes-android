@@ -190,7 +190,68 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
 
       expect(s.view.transcript.activities, hasLength(2));
+      expect(s.view.liveStatus, ThreadLiveStatus.unavailable);
       s.view.setVisible(false);
+    });
+
+    // hmy-sjz.5: unavailable, failed and empty are three different answers.
+    testWidgets('tells an unavailable tail from a successful empty one', (
+      tester,
+    ) async {
+      final s = _setUp();
+      expect(s.view.liveStatus, ThreadLiveStatus.waiting);
+      s.gateway.tailSnapshot = const ThreadTailSnapshot(available: false);
+      s.view.setVisible(true);
+      await tester.pump();
+      expect(s.view.liveStatus, ThreadLiveStatus.unavailable);
+      expect(s.view.transcript.isEmpty, isTrue);
+
+      s.gateway.tailSnapshot = const ThreadTailSnapshot(available: true);
+      await tester.pump(const Duration(seconds: 2));
+      expect(s.view.liveStatus, ThreadLiveStatus.available);
+      expect(s.view.transcript.isEmpty, isTrue);
+      s.view.setVisible(false);
+    });
+
+    testWidgets('a failed request is failed, and the next tick recovers', (
+      tester,
+    ) async {
+      final s = _setUp();
+      s.gateway.failures['tail'] = StateError('socket closed');
+      s.view.setVisible(true);
+      await tester.pump();
+      expect(s.view.liveStatus, ThreadLiveStatus.failed);
+      expect(s.view.isPolling, isTrue);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(s.view.liveStatus, ThreadLiveStatus.available);
+      expect(s.view.transcript.activities, hasLength(2));
+      s.view.setVisible(false);
+    });
+
+    testWidgets('retryLive asks again at once', (tester) async {
+      final s = _setUp();
+      s.gateway.tailSnapshot = const ThreadTailSnapshot(available: false);
+      s.view.setVisible(true);
+      await tester.pump();
+      expect(s.gateway.callCount('tail'), 1);
+
+      s.gateway.tailSnapshot = const ThreadTailSnapshot(
+        available: true,
+        text: _tail,
+      );
+      await s.view.retryLive();
+
+      expect(s.gateway.callCount('tail'), 2);
+      expect(s.view.liveStatus, ThreadLiveStatus.available);
+      expect(s.view.transcript.activities, hasLength(2));
+      s.view.setVisible(false);
+    });
+
+    testWidgets('retryLive does nothing for a hidden view', (tester) async {
+      final s = _setUp();
+      await s.view.retryLive();
+      expect(s.gateway.callCount('tail'), 0);
     });
 
     testWidgets('says when the tail no longer reaches the first steps', (

@@ -5236,6 +5236,18 @@ abstract class AppLocalizations {
   /// **'Nothing from this thread yet.'**
   String get thread_no_activity_yet;
 
+  /// No description provided for @thread_live_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live progress isn\'t available for this thread right now. Its full transcript appears when it finishes.'**
+  String get thread_live_unavailable;
+
+  /// No description provided for @thread_live_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load live progress. Trying again automatically.'**
+  String get thread_live_failed;
+
   /// No description provided for @thread_queued_waiting.
   ///
   /// In en, this message translates to:

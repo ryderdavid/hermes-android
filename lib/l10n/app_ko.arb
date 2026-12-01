@@ -799,6 +799,8 @@
   "thread_history_partial": "이전 단계는 불러올 수 없습니다.",
   "thread_live_tail_truncated": "최근 활동만 표시합니다. 이전 단계는 스레드가 끝나면 표시됩니다.",
   "thread_no_activity_yet": "이 스레드에는 아직 활동이 없습니다.",
+  "thread_live_unavailable": "지금은 이 스레드의 실시간 진행 상황을 볼 수 없습니다. 전체 기록은 스레드가 끝나면 표시됩니다.",
+  "thread_live_failed": "실시간 진행 상황을 불러오지 못했습니다. 자동으로 다시 시도합니다.",
   "thread_queued_waiting": "빈 슬롯을 기다리는 중",
   "thread_queue_position": "대기 순서 {position}번",
   "thread_steer_hint": "이 스레드에 방향 지시…",

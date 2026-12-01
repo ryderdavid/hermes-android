@@ -30,13 +30,35 @@ enum ThreadHistoryStatus {
   unavailable,
 }
 
+/// What the live tail of a running thread last told the view.
+///
+/// Kept apart from the transcript so "the gateway has nothing for us" and
+/// "the request failed" never read as "the thread has done nothing yet"
+/// (hmy-sjz.5).
+enum ThreadLiveStatus {
+  /// No tail reply yet since the view started polling (or since a retry).
+  waiting,
+
+  /// The gateway sent the thread's live transcript.
+  available,
+
+  /// The gateway answered, but has no live transcript for this thread: the
+  /// child's log is not open yet, or this connection may not read it.
+  unavailable,
+
+  /// The request failed: a dropped socket, a timeout or an RPC error.
+  failed,
+}
+
 /// The content of one thread view.
 ///
 /// While the thread runs and the view is visible, `subagent.tail` is polled
 /// every [pollInterval] and again whenever a thread event reports a new
-/// step. When the thread ends the view switches to the child session's
-/// stored transcript. If that cannot be read, or only partly, the view keeps
-/// what it has and says so; it never becomes an error screen.
+/// step. A tail that is unavailable or fails keeps what was shown, says so
+/// through [liveStatus], and recovers on the next tick or [retryLive]. When
+/// the thread ends the view switches to the child session's stored
+/// transcript. If that cannot be read, or only partly, the view keeps what
+/// it has and says so; it never becomes an error screen.
 class ThreadViewController extends ChangeNotifier {
   ThreadViewController({
     required this.threads,
@@ -70,6 +92,7 @@ class ThreadViewController extends ChangeNotifier {
 
   ThreadTranscript _live = ThreadTranscript.empty;
   bool _tailTruncated = false;
+  ThreadLiveStatus _liveStatus = ThreadLiveStatus.waiting;
   ThreadTranscript _history = ThreadTranscript.empty;
   ThreadHistoryStatus _historyStatus = ThreadHistoryStatus.idle;
 
@@ -82,6 +105,10 @@ class ThreadViewController extends ChangeNotifier {
   bool get isPolling => _timer != null;
 
   ThreadHistoryStatus get historyStatus => _historyStatus;
+
+  /// What the live tail last reported. Only meaningful while [isLive] and
+  /// before stored history replaces the tail.
+  ThreadLiveStatus get liveStatus => _liveStatus;
 
   /// The live tail no longer reaches back to the thread's first steps.
   bool get tailTruncated => _tailTruncated && !_showsHistory;
@@ -137,6 +164,7 @@ class ThreadViewController extends ChangeNotifier {
         _history = ThreadTranscript.empty;
         _historySessionId = null;
         _live = ThreadTranscript.empty;
+        _liveStatus = ThreadLiveStatus.waiting;
       }
       if (_timer == null) {
         _timer = Timer.periodic(pollInterval, (_) => unawaited(_poll()));
@@ -166,13 +194,21 @@ class ThreadViewController extends ChangeNotifier {
         try {
           tail = await threads.tail(threadId);
         } catch (_) {
-          // A dropped socket or a thread that just ended. The next tick, or
-          // the hand-over to stored history, covers it.
+          // A dropped socket or a thread that just ended. What was shown
+          // stays; the next tick, a retry or the hand-over to stored history
+          // covers it.
+          if (!_disposed && _timer != null) {
+            _setLiveStatus(ThreadLiveStatus.failed);
+          }
           break;
         }
         if (_disposed || _timer == null) break;
-        if (!tail.available) continue;
+        if (!tail.available) {
+          _setLiveStatus(ThreadLiveStatus.unavailable);
+          continue;
+        }
         _tailTruncated = tail.truncated;
+        _liveStatus = ThreadLiveStatus.available;
         _live = ThreadTranscript.fromTail(
           ThreadTailLine.parseAll(tail.text),
           fallbackTask: thread?.goal,
@@ -182,6 +218,20 @@ class ThreadViewController extends ChangeNotifier {
     } finally {
       _polling = false;
     }
+  }
+
+  void _setLiveStatus(ThreadLiveStatus status) {
+    if (_liveStatus == status) return;
+    _liveStatus = status;
+    _notify();
+  }
+
+  /// Asks for the live tail again now, after it was unavailable or failed.
+  /// Polling continues on its own; this only skips the wait.
+  Future<void> retryLive() {
+    if (_disposed || _timer == null) return Future.value();
+    _setLiveStatus(ThreadLiveStatus.waiting);
+    return _poll();
   }
 
   /// Reads the stored transcript again, after a failed or partial load.
