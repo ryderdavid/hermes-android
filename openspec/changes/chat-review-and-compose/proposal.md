@@ -10,7 +10,7 @@ the bubble's width.
 
 ## What Changes
 
-Three user-approved directions, kept as approved:
+Four user-approved directions:
 
 1. **Terminal command approval inline.** Each live `approval.request`
    appears as a native card in the chat transcript, in chronological
@@ -37,11 +37,14 @@ Three user-approved directions, kept as approved:
    left to right in rows beneath the caption, with slightly more space
    below the caption than between tiles.
 
+4. **Self-improvement activity.** A one-line `Improvement:` bubble aligned with tool icons expands in place. It belongs to the transcript at the time of the review, never to the composer footer.
+
 The approved references are in `assets/` (see `assets/README.md`).
 
 ## Capabilities
 
 ### New Capabilities
+- `improvement-activity`: expandable chronological review records.
 - `terminal-command-cards`: inline, chronological approval cards with safe
   code review, exact-source copy, scoped gateway decisions and safe history.
 - `sent-image-flow`: wrapping thumbnail rows inside sent user messages.

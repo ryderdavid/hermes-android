@@ -33,6 +33,11 @@ References: `assets/README.md` (approved mock states and superseded details), de
 - [ ] 4.1 Group contiguous image pieces in sent user messages into a `Wrap` at the bubble's content width (attachment order, 8 dp tile/row gap, 12 dp below a caption or text), for both raster and gateway-path thumbnails; assistant media and drafts unchanged. Verify with widget tests at 320/600/840 dp for one, two and overflowing images, runs split by text, order, and no horizontal overflow.
 - [ ] 4.2 Keep thumbnail behaviour. Verify with tests that tap opens that image's uncropped original, long press opens the message actions, semantics are one labelled button per image, history reload re-wraps at a new width, and a single image matches its previous golden.
 
+## 4b. Improvement activity (hmy-ksqj.7; required for integration)
+
+- [ ] Render the approved `assets/improvement-row-v1.html` disclosure as a native transcript item. Remove the separate above-composer copy. Describe only verified review outcomes.
+- [ ] Regression: interleave two reviews with messages and tool events, append a later turn, expand the older review, scroll away, reopen and replay. Assert original relative order and one row per review; no pinned footer.
+
 ## 5. Integration
 
 - [ ] 5.1 Re-check every delta against the shipped code, then update `review.md` (spec sync notes and archive order). Verify with `openspec validate chat-review-and-compose --strict` and `openspec validate --specs`.
