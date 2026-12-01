@@ -122,12 +122,19 @@ class ChatVisualController {
 
   /// Records that [view] is now open in the workspace.
   void openFullView(ArtifactFullView view) {
-    if (_fullView?.workspaceId != view.workspaceId) {
-      _fullView?.dispose();
+    final current = _fullView;
+    // Every revision of one artifact shares a workspace id, so reopening an
+    // older revision lands here too. Its sends stay only when the same
+    // revision is reopened: a swap that an earlier send asked for must never
+    // move a revision the owner has just chosen to look at, or the draft's
+    // referent silently becomes the head (D10, D14).
+    final sameRevision =
+        current?.workspaceId == view.workspaceId &&
+        current?.shown.value.path == view.shown.value.path;
+    current?.dispose();
+    if (!sameRevision) {
       _pendingSends.clear();
       fullViewReply.value = null;
-    } else {
-      _fullView?.dispose();
     }
     _fullView = view;
   }
