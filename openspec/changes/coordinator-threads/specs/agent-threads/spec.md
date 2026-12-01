@@ -74,6 +74,50 @@ state.
 - **WHEN** the user has an unsent draft in the parent chat, opens a thread, and returns
 - **THEN** the draft text and the parent scroll position are unchanged
 
+### Requirement: Compact worker header
+The thread view SHALL use a compact two-line header in the main chat
+header's type hierarchy (approved mock
+`mockups/thread-view-expressive-v2.html`, Proposed layout): the goal on line
+one; on line two the parent chat's name behind a branch glyph, then the
+thread's actual state word with its state mark (the Expressive loading mark
+while running, a still shape under reduced motion). There SHALL be no
+metadata strip under the header. The parent name SHALL ellipsize, then drop,
+before the state word does.
+
+#### Scenario: Running worker header
+- **WHEN** the user opens a running thread
+- **THEN** the header shows the goal, then the parent chat name and "Running" with the Expressive mark
+
+#### Scenario: Narrow screen with large text
+- **WHEN** a thread with a long goal and a long parent name is shown on a narrow screen with large text
+- **THEN** the goal and parent ellipsize and the state word stays fully visible
+
+### Requirement: Task from the coordinator disclosure
+The task text and run details SHALL sit in one tonal "Task from the
+coordinator" disclosure at the top of the transcript, collapsed by default.
+Opened, it SHALL show the exact selectable task text, then tool count,
+elapsed time and model, and Live only while the thread is live, without
+repeating the state. It SHALL have its own accessible label and expanded
+state, a target of at least 48dp, and keep its open state through live
+updates. With run metadata but no task, it SHALL open to the details without
+invented task text.
+
+#### Scenario: Closed by default
+- **WHEN** the user opens a running thread
+- **THEN** the task disclosure is closed
+
+#### Scenario: Opening the task disclosure
+- **WHEN** the user taps "Task from the coordinator" on a running thread
+- **THEN** it shows the task text, "7 tools · 2m 0s · claude-sonnet-5-5" and Live, and stays open as new activity arrives
+
+#### Scenario: Finished worker details
+- **WHEN** the user reopens a finished thread and opens the disclosure
+- **THEN** the header shows its final state and the disclosure shows the stored tool count, duration and model with no Live mark
+
+#### Scenario: Metadata without a task
+- **WHEN** the gateway reports a thread's tools, elapsed time and model but no task text
+- **THEN** the disclosure still opens to those details and shows no task text
+
 ### Requirement: Steer and stop a running thread
 The thread view of a running thread SHALL offer a steer input and a Stop
 control. Sent steer text SHALL be delivered to that thread only. The view

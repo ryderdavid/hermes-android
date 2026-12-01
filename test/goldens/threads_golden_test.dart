@@ -412,6 +412,50 @@ void main() {
       await _dispose(tester);
     });
 
+    // hmy-cjq0: the task disclosure opened, with the run details and Live.
+    testWidgets('thread view task open ${variant.name}', (tester) async {
+      final gateway = FakeThreadsGateway(support: ThreadSupport.full)
+        ..tailSnapshot = const ThreadTailSnapshot(
+          available: true,
+          text: '''
+14:32:01 user     | kickoff: List every runtime dependency with its licence. Flag anything copyleft. Exclude dev-only packages.
+14:32:02 start    | Audit dependency licences
+14:32:05 tool     | -> terminal({"command": "flutter pub deps --json"})
+14:32:08 result   | terminal ok 3.1s: {"packages": []}
+14:32:09 tool     | -> read_file({"path": "pubspec.lock"})
+14:32:09 result   | read_file ok 0.2s: sdks:
+14:32:20 assistant| 41 of 48 runtime packages are MIT/BSD/Apache. Two are AGPL-3.0; checking whether either ships in the release APK.
+14:32:21 tool     | -> terminal({"command": "rg -l AGPL ~/.pub-cache"})
+''',
+        );
+      final controller = await _seeded(gateway: gateway);
+      controller.applyEvent(ThreadEventType.question, {
+        'subagent_id': 'licences',
+        'question_id': 'q1',
+        'status': 'answered',
+        'answered_by': 'user',
+        'answer': 'Flag them for legal',
+      });
+      await pumpGolden(
+        tester,
+        ThreadScreen(
+          threads: controller,
+          threadId: 'licences',
+          chatTitle: 'Release 3.2 planning',
+          loadHistory: null,
+        ),
+        variant: variant,
+        settle: false,
+      );
+      await tester.tap(find.byKey(const Key('thread-task-toggle')));
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/thread_view_task_open_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
     testWidgets('thread report card ${variant.name}', (tester) async {
       final controller = await _seeded();
       await pumpGolden(

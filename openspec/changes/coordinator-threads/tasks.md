@@ -182,6 +182,13 @@ set on the board (`bd show hmy-6qr`).
   service tests for content and private modes.
 - [x] 9.6 Add every new string to all `app_*.arb` catalogues and run
   `flutter gen-l10n`. Verify with analyze and the colour lint.
+- [x] 9.7 Compact Expressive worker page (hmy-cjq0, mock
+  `mockups/thread-view-expressive-v2.html`): two-line header (goal; branch
+  glyph, parent, state with `ThreadStateIcon(expressiveRunning: true)`), no
+  metadata strip, and a collapsed tonal "Task from the coordinator"
+  disclosure for task, tools, elapsed, model and Live. Verify with
+  `test/thread_screen_test.dart` (layout, narrow/large text, reduced motion,
+  semantics, live and reopened details) and the `thread_view*` goldens.
 
 ## 10. End-to-end verification and release
 

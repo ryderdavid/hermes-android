@@ -111,15 +111,19 @@ String threadGoalLabel(BuildContext context, String? goal) {
 }
 
 /// "Running · 7 tools · 2m 4s", with [model] appended when [withModel].
+///
+/// Without [withState] the state word is left out ("7 tools · 2m 4s"), for
+/// a surface that already shows the state next to it.
 String threadMetaLine(
   BuildContext context,
   AgentThread thread, {
   required DateTime now,
   bool withModel = false,
+  bool withState = true,
 }) {
   final elapsed = thread.elapsed(now);
   return [
-    threadStateLabel(context, thread.state),
+    if (withState) threadStateLabel(context, thread.state),
     if (thread.toolCount > 0) context.l10n.thread_tools_count(thread.toolCount),
     if (elapsed != null && thread.state != AgentThreadState.queued)
       formatTurnDuration(context, elapsed),

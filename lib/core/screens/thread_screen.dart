@@ -14,6 +14,7 @@ import '../widgets/activity_row.dart';
 import '../widgets/floating_composer.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
+import '../widgets/thread_worker_header.dart';
 import '../widgets/turn_fold.dart';
 import 'chat_screen.dart' show MessageBubble;
 
@@ -84,6 +85,10 @@ class _ThreadScreenState extends State<ThreadScreen>
   /// transcript pads its end by it so the last row scrolls clear of it.
   double _composerOverlayHeight = 0;
 
+  /// Whether "Task from the coordinator" is open. Collapsed by default;
+  /// held here so live updates and transcript rebuilds keep it.
+  bool _taskExpanded = false;
+
   @override
   void initState() {
     super.initState();
@@ -142,75 +147,24 @@ class _ThreadScreenState extends State<ThreadScreen>
 
   Widget _build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final tokens = HermesTokens.of(context);
     final thread = _view.thread;
     final goal = threadGoalLabel(context, thread?.goal);
-    final live = _view.isLive;
 
     return Scaffold(
+      // Compact two-line header (approved mock thread-view-expressive-v2):
+      // the goal, then the parent chat and the thread's state. Run details
+      // live in the task disclosure at the top of the transcript.
       appBar: AppBar(
         leading: const BackButton(),
         titleSpacing: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(goal, maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(
-              l10n.thread_of_chat(
-                widget.chatTitle.trim().isEmpty
-                    ? l10n.untitled_chat
-                    : widget.chatTitle,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(color: tokens.muted),
-            ),
-          ],
+        toolbarHeight: ThreadWorkerTitle.toolbarHeightOf(context),
+        title: ThreadWorkerTitle(
+          goal: goal,
+          parent: widget.chatTitle.trim().isEmpty
+              ? l10n.untitled_chat
+              : widget.chatTitle,
+          state: thread?.state,
         ),
-        bottom: thread == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(40),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Row(
-                    children: [
-                      ThreadStateIcon(thread.state, size: 14),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          threadMetaLine(
-                            context,
-                            thread,
-                            now: widget.threads.now,
-                            withModel: true,
-                          ),
-                          key: const Key('thread-meta'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium,
-                        ),
-                      ),
-                      if (live) ...[
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.fiber_manual_record,
-                          size: 10,
-                          color: tokens.success,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.thread_live,
-                          key: const Key('thread-live'),
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
       ),
       // The steer / follow-up input floats over the transcript like the
       // chat composer; the transcript pads its end by the input's measured
@@ -277,15 +231,23 @@ class _ThreadScreenState extends State<ThreadScreen>
       controller: _transcriptScroll,
       padding: EdgeInsets.only(top: 8, bottom: 8 + _composerOverlayHeight),
       children: [
-        if (task != null)
-          Card(
-            key: const Key('thread-task'),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.assignment_outlined),
-              title: Text(l10n.thread_task_title),
-              subtitle: SelectionArea(child: Text(task)),
-            ),
+        // Reachable whenever there is an assignment or run metadata; with
+        // metadata only it opens to the details, without task text.
+        if (task != null || thread != null)
+          ThreadTaskDisclosure(
+            task: task,
+            details: thread == null
+                ? ''
+                : threadMetaLine(
+                    context,
+                    thread,
+                    now: widget.threads.now,
+                    withModel: true,
+                    withState: false,
+                  ),
+            live: _view.isLive,
+            expanded: _taskExpanded,
+            onToggle: () => setState(() => _taskExpanded = !_taskExpanded),
           ),
         if (_view.tailTruncated)
           _Note(

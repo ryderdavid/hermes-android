@@ -17,6 +17,13 @@ Symbols) and real widgets, in two of the golden variants: `dark_blue` and
 
 The roster chips and tool timestamps use fixed mock data.
 
+`thread-view-expressive-v2.html` is the approved HTML mock for the compact
+Expressive worker page (hmy-cjq0; use the **Proposed** layout): two-line
+header with goal, parent and state, and a collapsed "Task from the
+coordinator" disclosure holding the task, tools, elapsed time, model and
+Live. Its tool rows, report and composer are illustrative; the app keeps
+its native activity rows, report surfaces and shared steer bar.
+
 ## Re-render
 
 ```bash

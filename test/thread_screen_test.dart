@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
@@ -13,7 +14,9 @@ import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
+import 'package:hermes_android/core/widgets/thread_state.dart';
 import 'package:hermes_android/core/widgets/thread_steer_bar.dart';
+import 'package:hermes_android/core/widgets/thread_worker_header.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,16 +79,22 @@ Future<_Screen> _pump(
   bool finished = false,
   bool? acceptingSteer,
   FakeThreadsGateway? fake,
+  String goal = 'Audit dependency licences',
+  String chatTitle = 'Release 3.2 planning',
+  String model = 'claude-sonnet-5-5',
+  String tail = _tail,
+  bool reduceMotion = false,
+  double textScale = 1,
 }) async {
   final gateway = (fake ?? FakeThreadsGateway(support: support))
-    ..tailSnapshot = const ThreadTailSnapshot(available: true, text: _tail)
+    ..tailSnapshot = ThreadTailSnapshot(available: true, text: tail)
     ..roster = ThreadRosterSnapshot(
       threads: [
         rosterRow(
           'a',
-          goal: 'Audit dependency licences',
+          goal: goal,
           tools: 7,
-          model: 'claude-sonnet-5-5',
+          model: model,
           startedAt: _now.millisecondsSinceEpoch / 1000 - 120,
           childSessionId: 'child-a',
           acceptingSteer: acceptingSteer,
@@ -109,10 +118,17 @@ Future<_Screen> _pump(
       theme: hermesTheme(Brightness.light),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: reduceMotion,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: child!,
+      ),
       home: ThreadScreen(
         threads: threads,
         threadId: 'a',
-        chatTitle: 'Release 3.2 planning',
+        chatTitle: chatTitle,
         loadHistory: screen.load,
       ),
     ),
@@ -140,24 +156,49 @@ class _SlowSteerGateway extends FakeThreadsGateway {
 String _status(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('thread-steer-status'))).data!;
 
+String _headerState(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(ThreadWorkerTitle.stateKey)).data!;
+
+String _details(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(ThreadTaskDisclosure.detailsKey)).data!;
+
+/// Opens "Task from the coordinator".
+Future<void> _openTask(WidgetTester tester) async {
+  await tester.tap(find.byKey(ThreadTaskDisclosure.toggleKey));
+  await threadFrames(tester);
+}
+
 void main() {
   group('running thread', () {
-    testWidgets('shows the task, state, tools, time, model and a live '
-        'indicator', (tester) async {
+    testWidgets('header shows the goal, parent and state; the task, tools, '
+        'time, model and live indicator open from the task line', (
+      tester,
+    ) async {
       await _pump(tester);
 
       expect(find.text('Audit dependency licences'), findsOneWidget);
-      expect(find.text('Thread of Release 3.2 planning'), findsOneWidget);
       expect(
-        tester.widget<Text>(find.byKey(const Key('thread-meta'))).data,
-        'Running · 7 tools · 2m 0s · claude-sonnet-5-5',
+        tester.widget<Text>(find.byKey(ThreadWorkerTitle.parentKey)).data,
+        'Release 3.2 planning',
       );
-      expect(find.byKey(const Key('thread-live')), findsOneWidget);
+      expect(_headerState(tester), 'Running');
+      // No separate metadata strip under the header any more.
+      expect(find.byKey(const Key('thread-meta')), findsNothing);
+      expect(tester.widget<AppBar>(find.byType(AppBar)).bottom, isNull);
+
+      // Collapsed by default: the line, not its contents.
       expect(find.text('Task from the coordinator'), findsOneWidget);
+      expect(find.byKey(ThreadTaskDisclosure.taskKey), findsNothing);
+      expect(find.byKey(const Key('thread-live')), findsNothing);
+
+      await _openTask(tester);
       expect(
         find.text('List every runtime dependency with its licence.'),
         findsOneWidget,
       );
+      // The details leave the state to the header.
+      expect(_details(tester), '7 tools · 2m 0s · claude-sonnet-5-5');
+      expect(find.byKey(const Key('thread-live')), findsOneWidget);
     });
 
     testWidgets('draws tool activity and text with the chat\'s own rows', (
@@ -247,10 +288,9 @@ void main() {
         'indicator', (tester) async {
       await _pump(tester, finished: true);
 
-      expect(
-        tester.widget<Text>(find.byKey(const Key('thread-meta'))).data,
-        'Done · 9 tools · 2m 30s · claude-sonnet-5-5',
-      );
+      expect(_headerState(tester), 'Done');
+      await _openTask(tester);
+      expect(_details(tester), '9 tools · 2m 30s · claude-sonnet-5-5');
       expect(find.byKey(const Key('thread-live')), findsNothing);
       expect(find.text('List every runtime dependency.'), findsOneWidget);
       expect(find.byType(TurnFoldLine), findsOneWidget);
@@ -281,7 +321,12 @@ void main() {
       screen.event(ThreadEventType.complete, {'status': 'completed'});
       await threadFrames(tester);
 
-      expect(find.text('List every runtime dependency.'), findsOneWidget);
+      // The stored kickoff is the task, inside the disclosure.
+      await _openTask(tester);
+      expect(
+        tester.widget<Text>(find.byKey(ThreadTaskDisclosure.taskKey)).data,
+        'List every runtime dependency.',
+      );
       final row = find.byKey(
         const ValueKey<String>('process-complete:message:4'),
       );
@@ -309,10 +354,8 @@ void main() {
       screen.event(ThreadEventType.complete, {'status': 'error'});
       await threadFrames(tester);
 
-      expect(
-        tester.widget<Text>(find.byKey(const Key('thread-meta'))).data,
-        startsWith('Failed'),
-      );
+      expect(_headerState(tester), 'Failed');
+      await _openTask(tester);
       expect(find.byKey(const Key('thread-live')), findsNothing);
     });
 
@@ -345,6 +388,298 @@ void main() {
       await threadFrames(tester);
       expect(find.byKey(const Key('thread-history-unavailable')), findsNothing);
       expect(find.text('All 48 are permissive.'), findsOneWidget);
+    });
+  });
+
+  // hmy-cjq0, approved mock thread-view-expressive-v2.
+  group('compact worker header', () {
+    testWidgets('two lines: goal above, then branch glyph, parent and the '
+        'state with the Expressive running mark', (tester) async {
+      await _pump(tester);
+
+      final goal = tester.getRect(find.byKey(ThreadWorkerTitle.goalKey));
+      final branch = tester.getRect(find.byKey(ThreadWorkerTitle.branchKey));
+      final parent = tester.getRect(find.byKey(ThreadWorkerTitle.parentKey));
+      final mark = tester.getRect(find.byKey(ThreadWorkerTitle.stateIconKey));
+      final state = tester.getRect(find.byKey(ThreadWorkerTitle.stateKey));
+      final back = tester.getRect(find.byType(BackButton));
+
+      expect(branch.top, greaterThanOrEqualTo(goal.bottom));
+      expect(parent.center.dy, closeTo(branch.center.dy, 1));
+      expect(state.center.dy, closeTo(parent.center.dy, 1));
+      expect(branch.right, lessThanOrEqualTo(parent.left));
+      expect(mark.left, greaterThanOrEqualTo(parent.right));
+      expect(state.left, greaterThanOrEqualTo(mark.right));
+      expect(goal.left, greaterThanOrEqualTo(back.right));
+      // The whole title fits inside the header.
+      final bar = tester.getRect(find.byType(AppBar));
+      expect(state.bottom, lessThanOrEqualTo(bar.bottom));
+      expect(
+        find.descendant(
+          of: find.byKey(ThreadWorkerTitle.stateIconKey),
+          matching: find.byKey(ThreadRunningMark.markKey),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(ThreadRunningMark.staticKey), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(ThreadWorkerTitle.goalKey)).style,
+        ThreadWorkerTitle.goalStyle(
+          Theme.of(tester.element(find.byType(ThreadScreen))),
+        ),
+      );
+    });
+
+    testWidgets('reduced motion shows the still running shape; the state '
+        'word stays', (tester) async {
+      await _pump(tester, reduceMotion: true);
+
+      expect(find.byKey(ThreadRunningMark.staticKey), findsOneWidget);
+      expect(_headerState(tester), 'Running');
+    });
+
+    testWidgets('a finished state replaces the mark with its icon and '
+        'colour', (tester) async {
+      await _pump(tester, finished: true);
+
+      expect(find.byKey(ThreadRunningMark.markKey), findsNothing);
+      final icon = tester.widget<Icon>(
+        find.descendant(
+          of: find.byKey(ThreadWorkerTitle.stateIconKey),
+          matching: find.byType(Icon),
+        ),
+      );
+      expect(icon.icon, Icons.check_circle_outline);
+      final context = tester.element(find.byType(ThreadScreen));
+      expect(
+        tester
+            .widget<Text>(find.byKey(ThreadWorkerTitle.stateKey))
+            .style
+            ?.color,
+        HermesTokens.of(context).success,
+      );
+    });
+
+    testWidgets('one accessible header names goal, parent and state; Back '
+        'still pops', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+
+      expect(
+        find.bySemanticsLabel(
+          'Audit dependency licences, Thread of Release 3.2 planning, Running',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(BackButton), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('narrow width with large text: long parent and goal '
+        'ellipsize, the state never disappears', (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        textScale: 1.6,
+        goal:
+            'Audit every runtime dependency licence across all of the '
+            'release packages',
+        chatTitle: 'Release 3.2 planning with a very long coordinator name',
+      );
+
+      expect(tester.takeException(), isNull);
+      final state = tester.getRect(find.byKey(ThreadWorkerTitle.stateKey));
+      expect(state.width, greaterThan(0));
+      expect(state.right, lessThanOrEqualTo(320));
+      // The whole word, not an ellipsis; the long parent gives way instead.
+      expect(
+        tester
+            .renderObject<RenderParagraph>(
+              find.byKey(ThreadWorkerTitle.stateKey),
+            )
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expect(
+        tester
+            .renderObject<RenderParagraph>(
+              find.byKey(ThreadWorkerTitle.parentKey),
+            )
+            .didExceedMaxLines,
+        isTrue,
+      );
+      final bar = tester.getRect(find.byType(AppBar));
+      expect(state.bottom, lessThanOrEqualTo(bar.bottom));
+      expect(
+        tester.getRect(find.byKey(ThreadWorkerTitle.goalKey)).right,
+        lessThanOrEqualTo(320),
+      );
+    });
+
+    testWidgets('very large text on a narrow screen drops the parent before '
+        'the state', (tester) async {
+      tester.view.physicalSize = const Size(280, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, textScale: 2.4);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(ThreadWorkerTitle.stateKey), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(ThreadWorkerTitle.stateKey)).right,
+        lessThanOrEqualTo(280),
+      );
+    });
+  });
+
+  group('task from the coordinator', () {
+    testWidgets('collapsed by default; a tap opens and closes it, with a '
+        '48dp target', (tester) async {
+      await _pump(tester);
+
+      final toggle = find.byKey(ThreadTaskDisclosure.toggleKey);
+      expect(tester.getSize(toggle).height, greaterThanOrEqualTo(48));
+      expect(find.byKey(ThreadTaskDisclosure.contentKey), findsNothing);
+
+      await _openTask(tester);
+      expect(find.byKey(ThreadTaskDisclosure.contentKey), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byKey(ThreadTaskDisclosure.taskKey),
+          matching: find.byType(SelectionArea),
+        ),
+        findsOneWidget,
+      );
+
+      await _openTask(tester);
+      expect(find.byKey(ThreadTaskDisclosure.contentKey), findsNothing);
+    });
+
+    testWidgets('accessible as a distinct expandable button; the semantic '
+        'tap opens it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+
+      final node = find.bySemanticsLabel('Task from the coordinator');
+      expect(node, findsOneWidget);
+      expect(
+        tester.getSemantics(node),
+        matchesSemantics(
+          label: 'Task from the coordinator',
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: false,
+          hasTapAction: true,
+          onTapHint: 'Show details',
+        ),
+      );
+      final size = tester.getSemantics(node).rect.size;
+      expect(size.height, greaterThanOrEqualTo(48));
+
+      tester.semantics.tap(find.semantics.byLabel('Task from the coordinator'));
+      await threadFrames(tester);
+      expect(find.byKey(ThreadTaskDisclosure.contentKey), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Task from the coordinator')),
+        matchesSemantics(
+          label: 'Task from the coordinator',
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: true,
+          hasTapAction: true,
+          onTapHint: 'Hide details',
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('stays open through live updates, and its details follow '
+        'them', (tester) async {
+      final screen = await _pump(tester);
+      await _openTask(tester);
+      expect(_details(tester), '7 tools · 2m 0s · claude-sonnet-5-5');
+
+      screen.gateway.tailSnapshot = const ThreadTailSnapshot(
+        available: true,
+        text:
+            '$_tail'
+            '14:32:22 result   | read_file ok 0.2s: sdks\n'
+            '14:32:30 tool     | -> web_search({"query": "pdfx_core licence"})\n',
+      );
+      screen.event(ThreadEventType.tool, {
+        'tool_name': 'web_search',
+        'tool_count': 8,
+      });
+      await tester.pump(const Duration(seconds: 2));
+      await threadFrames(tester);
+
+      expect(find.text('Web search: pdfx_core licence'), findsOneWidget);
+      expect(find.byKey(ThreadTaskDisclosure.contentKey), findsOneWidget);
+      expect(_details(tester), startsWith('8 tools'));
+      expect(find.byKey(const Key('thread-live')), findsOneWidget);
+    });
+
+    testWidgets('a reopened finished thread opens to its stored details, '
+        'with no Live', (tester) async {
+      await _pump(tester, finished: true);
+      expect(find.byKey(ThreadTaskDisclosure.contentKey), findsNothing);
+
+      await _openTask(tester);
+      expect(_details(tester), '9 tools · 2m 30s · claude-sonnet-5-5');
+      expect(find.byKey(const Key('thread-live')), findsNothing);
+    });
+
+    testWidgets('metadata without an assignment still opens to the details, '
+        'with no invented task text', (tester) async {
+      await _pump(
+        tester,
+        goal: '',
+        tail:
+            '14:32:05 tool     | -> terminal({"command": "flutter pub deps"})\n',
+      );
+
+      expect(find.text('Task from the coordinator'), findsOneWidget);
+      await _openTask(tester);
+      expect(find.byKey(ThreadTaskDisclosure.taskKey), findsNothing);
+      expect(_details(tester), '7 tools · 2m 0s · claude-sonnet-5-5');
+      expect(find.byKey(const Key('thread-live')), findsOneWidget);
+    });
+
+    testWidgets('opens at once under reduced motion', (tester) async {
+      await _pump(tester, reduceMotion: true);
+
+      await tester.tap(find.byKey(ThreadTaskDisclosure.toggleKey));
+      await tester.pump();
+      final open = tester.getSize(find.byKey(const Key('thread-task'))).height;
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getSize(find.byKey(const Key('thread-task'))).height, open);
+      expect(
+        tester
+            .widget<AnimatedRotation>(
+              find.descendant(
+                of: find.byKey(ThreadTaskDisclosure.toggleKey),
+                matching: find.byType(AnimatedRotation),
+              ),
+            )
+            .duration,
+        Duration.zero,
+      );
+    });
+
+    testWidgets('opens with a short size animation otherwise', (tester) async {
+      await _pump(tester);
+
+      await tester.tap(find.byKey(ThreadTaskDisclosure.toggleKey));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final midway = tester
+          .getSize(find.byKey(const Key('thread-task')))
+          .height;
+      await threadFrames(tester);
+      final open = tester.getSize(find.byKey(const Key('thread-task'))).height;
+      expect(midway, lessThan(open));
     });
   });
 
@@ -501,6 +836,8 @@ void main() {
         contains('continue a|Make the summary shorter'),
       );
       expect(screen.threads.thread('a')!.state, AgentThreadState.running);
+      expect(_headerState(tester), 'Running');
+      await _openTask(tester);
       expect(find.byKey(const Key('thread-live')), findsOneWidget);
       // Running again: the bar steers and stops.
       expect(find.byKey(const Key('thread-stop')), findsOneWidget);
@@ -524,10 +861,7 @@ void main() {
       await threadFrames(tester);
 
       expect(screen.threads.thread('a')!.state, AgentThreadState.queued);
-      expect(
-        tester.widget<Text>(find.byKey(const Key('thread-meta'))).data,
-        startsWith('Queued'),
-      );
+      expect(_headerState(tester), 'Queued');
       expect(_status(tester), 'Follow-up queued. It starts when a slot frees.');
       expect(find.byKey(const Key('thread-steer-field')), findsNothing);
     });
