@@ -3,6 +3,7 @@ import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
+import 'package:hermes_android/core/utils/thread_worker_identity.dart';
 
 import 'support/fake_threads_gateway.dart';
 
@@ -181,6 +182,134 @@ void main() {
       expect(done.toolCount, 12);
       expect(done.elapsed(_now), const Duration(milliseconds: 184200));
       expect(finished.single.id, 'a');
+    });
+
+    // hmy-al2t integration: the gateway's existing `runtime` wire shape.
+    const agyRuntime = <String, dynamic>{
+      'kind': 'external',
+      'agent': 'antigravity',
+      'agent_version': '1.5.21',
+      'model': {
+        'requested': 'gemini-4-carbon',
+        'value': 'gemini-4-carbon',
+        'source': 'explicit',
+        'confirmed': true,
+      },
+      'effort': {
+        'requested': 'medium',
+        'value': 'medium',
+        'source': 'explicit',
+        'state': 'acknowledged',
+      },
+    };
+
+    test('a completion replayed into an empty controller keeps the worker '
+        'identity it carries', () {
+      final controller = _controller(FakeThreadsGateway());
+      final finished = <AgentThread>[];
+      controller.onThreadFinished = finished.add;
+
+      controller.applyEvent(
+        ThreadEventType.complete,
+        _event(
+          'a',
+          extra: {
+            'status': 'completed',
+            'model': 'claude-opus-5-5',
+            'runtime': agyRuntime,
+          },
+        ),
+      );
+      final done = controller.thread('a')!;
+      expect(done.state, AgentThreadState.done);
+      expect(done.runtime?.isExternal, isTrue);
+      final identity = threadWorkerIdentity(done)!;
+      expect(identity.agentName, 'Antigravity');
+      expect(identity.model, 'gemini-4-carbon');
+      expect(identity.modelProvenance, ThreadModelProvenance.confirmed);
+      expect(identity.effort, 'medium');
+      expect(finished.single.id, 'a');
+    });
+
+    test('only genuine worker updates change the identity: events without '
+        'runtime, or with one lacking a kind, keep it', () {
+      final controller = _controller(FakeThreadsGateway());
+      controller.applyEvent(
+        ThreadEventType.start,
+        _event('a', extra: {'runtime': agyRuntime}),
+      );
+      // Progress stamped with the coordinator's model and no runtime.
+      controller.applyEvent(
+        ThreadEventType.tool,
+        _event('a', extra: {'tool_name': 'x', 'model': 'claude-opus-5-5'}),
+      );
+      // A malformed runtime (no kind) is not an update.
+      controller.applyEvent(
+        ThreadEventType.tool,
+        _event(
+          'a',
+          extra: {
+            'tool_name': 'y',
+            'runtime': {
+              'model': {'value': 'other'},
+            },
+          },
+        ),
+      );
+      expect(
+        threadWorkerIdentity(controller.thread('a')!)!.model,
+        'gemini-4-carbon',
+      );
+
+      // A genuine update from the worker replaces it.
+      controller.applyEvent(
+        ThreadEventType.tool,
+        _event(
+          'a',
+          extra: {
+            'tool_name': 'z',
+            'runtime': {
+              ...agyRuntime,
+              'effort': {
+                'requested': 'medium',
+                'value': 'high',
+                'source': 'explicit',
+                'state': 'acknowledged',
+              },
+            },
+          },
+        ),
+      );
+      expect(threadWorkerIdentity(controller.thread('a')!)!.effort, 'high');
+
+      // Completion without runtime keeps the last reported one.
+      controller.applyEvent(
+        ThreadEventType.complete,
+        _event('a', extra: {'status': 'completed'}),
+      );
+      final done = controller.thread('a')!;
+      expect(done.state, AgentThreadState.done);
+      expect(threadWorkerIdentity(done)!.effort, 'high');
+      expect(threadWorkerIdentity(done)!.model, 'gemini-4-carbon');
+
+      // A stale progress event after completion changes nothing.
+      controller.applyEvent(
+        ThreadEventType.tool,
+        _event(
+          'a',
+          extra: {
+            'tool_name': 'late',
+            'runtime': {
+              ...agyRuntime,
+              'model': {'value': 'stale', 'confirmed': true},
+            },
+          },
+        ),
+      );
+      expect(
+        threadWorkerIdentity(controller.thread('a')!)!.model,
+        'gemini-4-carbon',
+      );
     });
 
     test('completion status decides done, failed or stopped', () {

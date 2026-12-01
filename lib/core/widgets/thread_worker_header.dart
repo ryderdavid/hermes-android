@@ -99,11 +99,10 @@ List<String> threadWorkerDetailLines(
 /// Two-line title of a worker page: [goal] on line one; [parent] (the
 /// parent chat's name) behind a branch glyph, then [state], on line two.
 ///
-/// When the gateway reports who runs the worker, [worker] (agent, model and
-/// effort, e.g. `Antigravity · gemini-4-carbon · high`) takes the parent's
-/// place behind a worker glyph: on a worker page that is the line people
-/// read to know what is doing the work. The parent stays in the accessible
-/// label, and the Back button returns to it (hmy-al2t).
+/// This is the approved parent header: line two always names the parent
+/// chat. Who runs the worker (agent, model, effort) is shown apart from it,
+/// in [ThreadWorkerIdentityRow] at the top of the transcript, so neither
+/// replaces the other (hmy-al2t integration).
 ///
 /// The state word never gives way to the parent name: as width runs out
 /// the parent ellipsizes first and then drops; the state ellipsizes only
@@ -113,15 +112,11 @@ class ThreadWorkerTitle extends StatelessWidget {
     required this.goal,
     required this.parent,
     required this.state,
-    this.worker,
     super.key,
   });
 
   final String goal;
   final String parent;
-
-  /// Who runs the worker, as one line; `null` when the gateway did not say.
-  final String? worker;
 
   /// Null while the gateway has not reported the thread.
   final AgentThreadState? state;
@@ -142,8 +137,6 @@ class ThreadWorkerTitle extends StatelessWidget {
   static const goalKey = Key('thread-header-goal');
   static const parentKey = Key('thread-header-parent');
   static const branchKey = Key('thread-header-branch');
-  static const workerKey = Key('thread-header-worker');
-  static const workerIconKey = Key('thread-header-worker-icon');
   static const stateKey = Key('thread-header-state');
   static const stateIconKey = Key('thread-header-state-icon');
 
@@ -227,10 +220,8 @@ class ThreadWorkerTitle extends StatelessWidget {
       return width;
     }
 
-    final worker = this.worker;
     final semantics = [
       goal,
-      ?worker,
       l10n.thread_of_chat(parent),
       ?stateLabel,
     ].join(', ');
@@ -264,10 +255,8 @@ class ThreadWorkerTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                worker == null
-                    ? Icons.fork_right_rounded
-                    : Icons.smart_toy_outlined,
-                key: worker == null ? branchKey : workerIconKey,
+                Icons.fork_right_rounded,
+                key: branchKey,
                 size: iconSize,
                 color: scheme.onSurfaceVariant,
               ),
@@ -275,8 +264,8 @@ class ThreadWorkerTitle extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: parentMax),
                 child: Text(
-                  worker ?? parent,
-                  key: worker == null ? parentKey : workerKey,
+                  parent,
+                  key: parentKey,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
@@ -349,6 +338,131 @@ class ThreadWorkerTitle extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Who runs the worker, as the gateway reported it (agent · model · effort),
+/// with the thread's state beside it. It sits at the top of the worker
+/// transcript, apart from the header, so the parent chat keeps its place in
+/// the approved two-line title. Tapping it opens the task disclosure, where
+/// each value says where it came from.
+///
+/// The identity wraps to two lines and then ellipsizes; the state word never
+/// truncates: on a narrow line it moves below the identity instead.
+class ThreadWorkerIdentityRow extends StatelessWidget {
+  const ThreadWorkerIdentityRow({
+    required this.identity,
+    required this.state,
+    required this.onTap,
+    super.key,
+  });
+
+  /// One line from [threadWorkerHeaderLine].
+  final String identity;
+
+  /// Null while the gateway has not reported the thread.
+  final AgentThreadState? state;
+  final VoidCallback onTap;
+
+  static const rowKey = Key('thread-worker-identity');
+  static const textKey = Key('thread-worker-identity-text');
+  static const iconKey = Key('thread-worker-identity-icon');
+  static const stateKey = Key('thread-worker-identity-state');
+
+  static const double _iconSize = 20;
+  static const double _innerInset = 12;
+  static const double _outerInset = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final state = this.state;
+    final stateLabel = state == null ? null : threadStateLabel(context, state);
+    final textStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurface,
+      fontWeight: FontWeight.w500,
+    );
+    final stateStyle = state == null
+        ? null
+        : theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: ThreadWorkerTitle.stateColor(context, state),
+          );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_outerInset, 0, _outerInset, 4),
+      child: Semantics(
+        key: rowKey,
+        container: true,
+        button: true,
+        excludeSemantics: true,
+        label: [identity, ?stateLabel].join(', '),
+        onTapHint: context.l10n.activity_show_details,
+        onTap: onTap,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ThreadTaskDisclosure.lineMinHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: _innerInset,
+                vertical: 6,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.smart_toy_outlined,
+                    key: iconKey,
+                    size: _iconSize,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: HermesSpacing.md),
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: HermesSpacing.md,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          identity,
+                          key: textKey,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle,
+                        ),
+                        if (state != null)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ThreadStateIcon(
+                                state,
+                                size: 14,
+                                expressiveRunning: true,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                stateLabel!,
+                                key: stateKey,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: stateStyle,
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

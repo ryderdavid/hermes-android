@@ -179,7 +179,6 @@ class _ThreadScreenState extends State<ThreadScreen>
               ? l10n.untitled_chat
               : widget.chatTitle,
           state: thread?.state,
-          worker: threadWorkerHeaderLine(context, identity),
         ),
       ),
       // The steer / follow-up input floats over the transcript like the
@@ -263,6 +262,7 @@ class _ThreadScreenState extends State<ThreadScreen>
             withState: false,
           );
     final workerDetails = threadWorkerDetailLines(context, identity);
+    final identityLine = threadWorkerHeaderLine(context, identity);
     final live = _view.isLive;
     final status = _view.historyStatus;
     // While the tail stands in for the transcript, say which of "nothing yet",
@@ -280,6 +280,13 @@ class _ThreadScreenState extends State<ThreadScreen>
       controller: _transcriptScroll,
       padding: EdgeInsets.only(top: 8, bottom: 8 + _composerOverlayHeight),
       children: [
+        // Who runs the worker, apart from the parent header line (hmy-al2t).
+        if (identityLine != null)
+          ThreadWorkerIdentityRow(
+            identity: identityLine,
+            state: thread?.state,
+            onTap: () => setState(() => _taskExpanded = true),
+          ),
         // Reachable whenever there is an assignment, run details or a live
         // run; with no task it opens to the details, without task text. A
         // sparse worker with none of them shows no empty disclosure.

@@ -165,6 +165,9 @@ String _status(WidgetTester tester) =>
 String _headerState(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(ThreadWorkerTitle.stateKey)).data!;
 
+String _identity(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(ThreadWorkerIdentityRow.textKey)).data!;
+
 String _details(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(ThreadTaskDisclosure.detailsKey)).data!;
 
@@ -1448,10 +1451,8 @@ void main() {
       },
     };
 
-    testWidgets('the header names agent, confirmed model and effort where '
-        'the parent was; the parent stays in the accessible label', (
-      tester,
-    ) async {
+    testWidgets('the header keeps the parent chat; agent, confirmed model '
+        'and effort show in their own row with the state', (tester) async {
       final semantics = tester.ensureSemantics();
       final screen = await _pump(
         tester,
@@ -1468,20 +1469,38 @@ void main() {
       });
       await threadFrames(tester);
 
+      expect(_identity(tester), 'Antigravity · gemini-4-carbon · medium');
+      expect(find.byKey(ThreadWorkerIdentityRow.iconKey), findsOneWidget);
+      // The approved parent line stays: branch glyph, parent chat, state.
       expect(
-        tester.widget<Text>(find.byKey(ThreadWorkerTitle.workerKey)).data,
-        'Antigravity · gemini-4-carbon · medium',
+        tester.widget<Text>(find.byKey(ThreadWorkerTitle.parentKey)).data,
+        'Release 3.2 planning',
       );
-      expect(find.byKey(ThreadWorkerTitle.workerIconKey), findsOneWidget);
-      expect(find.byKey(ThreadWorkerTitle.parentKey), findsNothing);
+      expect(find.byKey(ThreadWorkerTitle.branchKey), findsOneWidget);
       expect(_headerState(tester), 'Running');
+      expect(
+        tester.widget<Text>(find.byKey(ThreadWorkerIdentityRow.stateKey)).data,
+        'Running',
+      );
       expect(
         find.bySemanticsLabel(
           'cpu.7 · Implement pinned parallel worktree fan-out, '
-          'Antigravity · gemini-4-carbon · medium, '
           'Thread of Release 3.2 planning, Running',
         ),
         findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Antigravity · gemini-4-carbon · medium, Running',
+        ),
+        findsOneWidget,
+      );
+      // The identity row sits below the header, above the task line.
+      expect(
+        tester.getRect(find.byKey(ThreadWorkerIdentityRow.rowKey)).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(ThreadTaskDisclosure.toggleKey)).top,
+        ),
       );
       expect(find.textContaining('claude-opus-5-5'), findsNothing);
 
@@ -1530,10 +1549,8 @@ void main() {
         },
       );
 
-      expect(
-        tester.widget<Text>(find.byKey(ThreadWorkerTitle.workerKey)).data,
-        'Antigravity · gemini-4-neon (requested)',
-      );
+      expect(_identity(tester), 'Antigravity · gemini-4-neon (requested)');
+      expect(find.byKey(ThreadWorkerTitle.parentKey), findsOneWidget);
       await _openTask(tester);
       final lines = tester
           .widgetList<Text>(
@@ -1556,7 +1573,75 @@ void main() {
       tester,
     ) async {
       await _pump(tester);
-      expect(find.byKey(ThreadWorkerTitle.workerKey), findsNothing);
+      expect(find.byKey(ThreadWorkerIdentityRow.rowKey), findsNothing);
+      expect(find.byKey(ThreadWorkerTitle.parentKey), findsOneWidget);
+    });
+
+    testWidgets('narrow width with large text: parent and state stay in the '
+        'header; the identity row wraps without hiding its state', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        textScale: 1.6,
+        chatTitle: 'Release 3.2 planning with a very long coordinator name',
+        runtime: {
+          ...agyRuntime,
+          'model': {
+            'requested': 'gemini-4-carbon-preview-long-name',
+            'value': 'gemini-4-carbon-preview-long-name',
+            'source': 'explicit',
+            'confirmed': true,
+          },
+        },
+      );
+
+      expect(tester.takeException(), isNull);
+      final bar = tester.getRect(find.byType(AppBar));
+      final parent = find.byKey(ThreadWorkerTitle.parentKey);
+      expect(parent, findsOneWidget);
+      expect(tester.getRect(parent).right, lessThanOrEqualTo(320));
+      final headerState = find.byKey(ThreadWorkerTitle.stateKey);
+      expect(tester.getRect(headerState).bottom, lessThanOrEqualTo(bar.bottom));
+      expect(
+        tester.renderObject<RenderParagraph>(headerState).didExceedMaxLines,
+        isFalse,
+      );
+
+      final row = tester.getRect(find.byKey(ThreadWorkerIdentityRow.rowKey));
+      expect(row.top, greaterThanOrEqualTo(bar.bottom));
+      expect(row.right, lessThanOrEqualTo(320));
+      expect(row.height, greaterThanOrEqualTo(48));
+      final text = tester.getRect(find.byKey(ThreadWorkerIdentityRow.textKey));
+      expect(text.right, lessThanOrEqualTo(320));
+      final rowState = find.byKey(ThreadWorkerIdentityRow.stateKey);
+      expect(tester.getRect(rowState).right, lessThanOrEqualTo(320));
+      expect(
+        tester.renderObject<RenderParagraph>(rowState).didExceedMaxLines,
+        isFalse,
+      );
+
+      // A tap on the identity opens where each value came from.
+      await tester.tap(find.byKey(ThreadWorkerIdentityRow.textKey));
+      await threadFrames(tester);
+      expect(find.byKey(ThreadTaskDisclosure.workerKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a completion without runtime keeps the identity seen while '
+        'running', (tester) async {
+      final screen = await _pump(tester, runtime: agyRuntime);
+      screen.event(ThreadEventType.complete, {
+        'status': 'completed',
+        'tool_count': 9,
+        'duration_seconds': 150.0,
+      });
+      await threadFrames(tester);
+      expect(_headerState(tester), 'Done');
+      expect(_identity(tester), 'Antigravity · gemini-4-carbon · medium');
       expect(find.byKey(ThreadWorkerTitle.parentKey), findsOneWidget);
     });
 
@@ -1681,10 +1766,8 @@ void main() {
 
       expect(_headerState(tester), 'Done');
       // The identity seen while it ran stays after the roster drops it.
-      expect(
-        tester.widget<Text>(find.byKey(ThreadWorkerTitle.workerKey)).data,
-        'Antigravity · gemini-4-carbon · medium',
-      );
+      expect(_identity(tester), 'Antigravity · gemini-4-carbon · medium');
+      expect(find.byKey(ThreadWorkerTitle.parentKey), findsOneWidget);
       expect(find.text('2 tool calls'), findsNWidgets(2));
       expect(find.byType(ThreadCheckpointCard), findsOneWidget);
       expect(
