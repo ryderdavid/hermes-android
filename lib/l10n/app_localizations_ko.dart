@@ -12,8 +12,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get summarizing_conversation => '대화를 요약하는 중…';
 
   @override
-  String get a_one_off_question_archives_itself_after_72_hours_anything =>
-      '일회성 질문입니다. 72시간 후에 자동으로 보관 처리되며, 보관할 가치가 있는 내용은 기억에 유지됩니다.';
+  String get a_one_off_question_archives_itself_after_72_hours_anything => '일회성 질문입니다. 72시간 후에 자동으로 보관 처리되며, 보관할 가치가 있는 내용은 기억에 유지됩니다.';
 
   @override
   String get ai_full_text => 'AI + 전문 검색';
@@ -42,8 +41,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get activity => '활동';
 
   @override
-  String get activity_reads_the_durable_turn_journal_to_know_what_hermes =>
-      '활동 기능은 영구 턴 저널을 읽어 Hermes의 작업 내용을 파악합니다. 게이트웨이 연결 상태를 확인한 후 다시 시도하세요.';
+  String get activity_reads_the_durable_turn_journal_to_know_what_hermes => '활동 기능은 영구 턴 저널을 읽어 Hermes의 작업 내용을 파악합니다. 게이트웨이 연결 상태를 확인한 후 다시 시도하세요.';
 
   @override
   String get add => '추가';
@@ -58,8 +56,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get add_gateway_connection => '게이트웨이 연결 추가';
 
   @override
-  String get add_and_update_connections_from_the_backup_keep_the_rest =>
-      '백업에서 연결을 추가 및 업데이트하고 나머지는 유지합니다.';
+  String get add_and_update_connections_from_the_backup_keep_the_rest => '백업에서 연결을 추가 및 업데이트하고 나머지는 유지합니다.';
 
   @override
   String get add_attachment => '첨부 파일 추가';
@@ -80,8 +77,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get allow_for_this_session => '이번 세션 동안 허용';
 
   @override
-  String get allow_matching_commands_until_this_hermes_session_ends =>
-      '이 Hermes 세션이 끝날 때까지 일치하는 명령을 허용합니다.';
+  String get allow_matching_commands_until_this_hermes_session_ends => '이 Hermes 세션이 끝날 때까지 일치하는 명령을 허용합니다.';
 
   @override
   String get allow_once => '한 번 허용';
@@ -127,8 +123,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get archived_quick_chats => '보관된 빠른 채팅';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      '아티팩트, 첨부 파일, 생성된 미디어';
+  String get artifacts_attachments_and_generated_media => '아티팩트, 첨부 파일, 생성된 미디어';
 
   @override
   String get ask_ai_to_find_a_conversation => 'AI에게 대화 찾기 요청';
@@ -137,8 +132,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get assets => '에셋';
 
   @override
-  String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      '에셋을 프로젝트별로 표시하려면 Hermes 게이트웨이에 서버 권한 에셋 색인이 필요합니다.';
+  String get assets_need_a_server_authoritative_assets_index_in_the_hermes => '에셋을 프로젝트별로 표시하려면 Hermes 게이트웨이에 서버 권한 에셋 색인이 필요합니다.';
 
   @override
   String get assets_unavailable => '에셋을 사용할 수 없음';
@@ -167,8 +161,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get autonomous_agents => '자율 에이전트';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '백그라운드 복구를 사용할 수 없음 — 레거시 전송';
+  String get background_recovery_unavailable_legacy_transport => '백그라운드 복구를 사용할 수 없음 — 레거시 전송';
 
   @override
   String get background_task_completed => '백그라운드 작업 완료';
@@ -188,8 +181,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get base_url => '기본 URL';
 
   @override
-  String get binary_preview_is_unavailable_download_the_file_to_open_it =>
-      '이진 미리보기를 사용할 수 없습니다. 파일을 다운로드하여 여세요.';
+  String get binary_preview_is_unavailable_download_the_file_to_open_it => '이진 미리보기를 사용할 수 없습니다. 파일을 다운로드하여 여세요.';
 
   @override
   String get branch => '분기';
@@ -201,15 +193,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get branch_created_in_hermes_history => 'Hermes 기록에 분기가 생성되었습니다.';
 
   @override
-  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone =>
-      '휴대전화에서 Hermes Agent 세션을 탐색하고 관리하세요. 로컬 네트워크에서 실행 중인 Hermes 대시보드에 연결합니다.';
+  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone => '휴대전화에서 Hermes Agent 세션을 탐색하고 관리하세요. 로컬 네트워크에서 실행 중인 Hermes 대시보드에 연결합니다.';
 
   @override
   String get browse_server_files => '서버 파일 찾아보기';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      '프로젝트 뒤에 있는 miniserver 폴더 찾아보기';
+  String get browse_the_miniserver_folders_behind_your_projects => '프로젝트 뒤에 있는 miniserver 폴더 찾아보기';
 
   @override
   String get cancel => '취소';
@@ -242,27 +232,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chats => '채팅';
 
   @override
-  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays =>
-      '이 게이트웨이의 채팅은 아직 그룹화되지 않았습니다. 그룹화는 게이트웨이가 프로젝트를 호스팅할 수 있을 때까지 이 휴대전화에 유지됩니다.';
+  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays => '이 게이트웨이의 채팅은 아직 그룹화되지 않았습니다. 그룹화는 게이트웨이가 프로젝트를 호스팅할 수 있을 때까지 이 휴대전화에 유지됩니다.';
 
   @override
-  String get chats_in_this_project_will_show_their_state_and_last =>
-      '이 프로젝트의 채팅은 여기에 상태와 마지막 활동을 표시합니다.';
+  String get chats_in_this_project_will_show_their_state_and_last => '이 프로젝트의 채팅은 여기에 상태와 마지막 활동을 표시합니다.';
 
   @override
   String get chats_that_are_not_assigned_to_a_project => '프로젝트에 할당되지 않은 채팅';
 
   @override
-  String get chats_you_start_in_this_project_will_appear_here_on =>
-      '이 프로젝트에서 시작한 채팅은 이 Hermes에 로그인된 모든 기기에 여기에 표시됩니다.';
+  String get chats_you_start_in_this_project_will_appear_here_on => '이 프로젝트에서 시작한 채팅은 이 Hermes에 로그인된 모든 기기에 여기에 표시됩니다.';
 
   @override
-  String get check_that_the_gateway_is_running_and_reachable_then_try =>
-      '게이트웨이가 실행 중이고 도달 가능한지 확인한 후 다시 시도하세요.';
+  String get check_that_the_gateway_is_running_and_reachable_then_try => '게이트웨이가 실행 중이고 도달 가능한지 확인한 후 다시 시도하세요.';
 
   @override
-  String get check_the_dashboard_connection_and_try_again =>
-      '대시보드 연결을 확인하고 다시 시도하세요.';
+  String get check_the_dashboard_connection_and_try_again => '대시보드 연결을 확인하고 다시 시도하세요.';
 
   @override
   String get check_the_connection_and_try_again => '연결을 확인하고 다시 시도하세요.';
@@ -271,8 +256,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get choose_a_small_model_to_rewrite_queries => '쿼리를 재작성할 소형 모델을 선택하세요';
 
   @override
-  String get choose_an_ai_search_model_before_using_ai_search =>
-      'AI 검색을 사용하기 전에 AI 검색 모델을 선택하세요.';
+  String get choose_an_ai_search_model_before_using_ai_search => 'AI 검색을 사용하기 전에 AI 검색 모델을 선택하세요.';
 
   @override
   String get choose_an_active_project_next => '다음으로 활성 프로젝트 선택';
@@ -311,8 +295,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get compatibility_mode => '호환성 모드';
 
   @override
-  String get configure_a_valid_desktop_gateway_url_before_attaching_files =>
-      '파일을 첨부하기 전에 올바른 Desktop Gateway URL을 설정하세요.';
+  String get configure_a_valid_desktop_gateway_url_before_attaching_files => '파일을 첨부하기 전에 올바른 Desktop Gateway URL을 설정하세요.';
 
   @override
   String get confirm_always_allow => '항상 허용 확인';
@@ -329,9 +312,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get connection_issue => '연결 문제';
 
   @override
-  String
-  get connection_switched_the_running_reply_continues_on_the_server_and =>
-      '연결이 전환되었습니다. 실행 중인 응답은 서버에서 계속 진행되며 자동으로 다시 연결됩니다.';
+  String get connection_switched_the_running_reply_continues_on_the_server_and => '연결이 전환되었습니다. 실행 중인 응답은 서버에서 계속 진행되며 자동으로 다시 연결됩니다.';
 
   @override
   String get connection_appearance_and_device_preferences => '연결, 외관 및 기기 환경설정';
@@ -405,10 +386,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get could_not_reach_hermes => 'Hermes에 연결할 수 없습니다';
 
   @override
-  String could_not_reach_authenticate_the_dashboard_at_check_the_port(
-    Object dashboardPort,
-    Object host,
-  ) {
+  String could_not_reach_authenticate_the_dashboard_at_check_the_port(Object dashboardPort, Object host) {
     return '$host:$dashboardPort의 대시보드에 연결하거나 인증할 수 없습니다. 포트와 자격 증명을 확인하세요.';
   }
 
@@ -467,12 +445,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get create_a_project => '프로젝트 만들기';
 
   @override
-  String get create_a_project_first_then_chats_can_live_inside_it =>
-      '프로젝트를 먼저 만들면 그 안에 채팅을 보관할 수 있습니다.';
+  String get create_a_project_first_then_chats_can_live_inside_it => '프로젝트를 먼저 만들면 그 안에 채팅을 보관할 수 있습니다.';
 
   @override
-  String get create_a_space_to_separate_related_conversations =>
-      '관련 대화를 분리할 스페이스를 만드세요.';
+  String get create_a_space_to_separate_related_conversations => '관련 대화를 분리할 스페이스를 만드세요.';
 
   @override
   String get create_branch => '분기 만들기';
@@ -499,8 +475,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cron_run => 'Cron 실행';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '기기 간 정렬 및 되돌리기 가능한 일괄 정리';
+  String get cross_device_ordering_and_reversible_bulk_organization => '기기 간 정렬 및 되돌리기 가능한 일괄 정리';
 
   @override
   String get current_profile_default => '현재 프로필 기본값';
@@ -543,9 +518,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String delete_from_the_remote_hermes_history_this_cannot_be_undone(
-    Object title,
-  ) {
+  String delete_from_the_remote_hermes_history_this_cannot_be_undone(Object title) {
     return '원격 Hermes 기록에서 \"$title\"을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.';
   }
 
@@ -553,8 +526,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get delete_cron_job => 'Cron 작업 삭제';
 
   @override
-  String get delete_connections_that_are_not_in_the_backup =>
-      '백업에 없는 연결을 삭제합니다.';
+  String get delete_connections_that_are_not_in_the_backup => '백업에 없는 연결을 삭제합니다.';
 
   @override
   String delete_failed(Object error) {
@@ -578,15 +550,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get delivery_is_uncertain_recovering_without_resending =>
-      '전송 상태가 불확실합니다. 재전송하지 않고 복구하는 중…';
+  String get delivery_is_uncertain_recovering_without_resending => '전송 상태가 불확실합니다. 재전송하지 않고 복구하는 중…';
 
   @override
   String get desktop_gateway_url_optional => 'Desktop Gateway URL (선택 사항)';
 
   @override
-  String get desktop_gateway_is_not_configured_for_this_connection =>
-      '이 연결에는 Desktop Gateway가 구성되어 있지 않습니다.';
+  String get desktop_gateway_is_not_configured_for_this_connection => '이 연결에는 Desktop Gateway가 구성되어 있지 않습니다.';
 
   @override
   String get desktop_app => '데스크톱 앱';
@@ -604,8 +574,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get do_not_run_this_command => '이 명령을 실행하지 마세요.';
 
   @override
-  String get documents_archives_audio_video_or_data =>
-      '문서, 아카이브, 오디오, 비디오 또는 데이터';
+  String get documents_archives_audio_video_or_data => '문서, 아카이브, 오디오, 비디오 또는 데이터';
 
   @override
   String get download => '다운로드';
@@ -619,8 +588,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get durable_facts_hermes_keeps_about_you => 'Hermes가 기억하는 지속적인 정보';
 
   @override
-  String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
-      'Desktop과 공유되는 프로젝트 내의 지속적인 작업입니다.';
+  String get durable_work_inside_one_of_your_projects_shared_with_desktop => 'Desktop과 공유되는 프로젝트 내의 지속적인 작업입니다.';
 
   @override
   String get edit => '편집';
@@ -644,8 +612,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enable_notifications_description => '끄면 아래의 모든 알림이 비활성화됩니다.';
 
   @override
-  String get enables_file_attachments_through_the_desktop_remote_gateway =>
-      'Desktop 원격 게이트웨이를 통한 파일 첨부를 활성화합니다.';
+  String get enables_file_attachments_through_the_desktop_remote_gateway => 'Desktop 원격 게이트웨이를 통한 파일 첨부를 활성화합니다.';
 
   @override
   String get enter_a_name => '이름을 입력하세요';
@@ -657,12 +624,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enter_the_passphrase_for_this_backup => '이 백업의 패스프레이즈를 입력하세요.';
 
   @override
-  String get every_conversation_is_already_assigned_to_a_project =>
-      '모든 대화가 이미 프로젝트에 할당되어 있습니다.';
+  String get every_conversation_is_already_assigned_to_a_project => '모든 대화가 이미 프로젝트에 할당되어 있습니다.';
 
   @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      '아직 네이티브로 구현되지 않은 모든 기능은 인증된 웹 대시보드에서 확인하세요.';
+  String get everything_not_yet_native_in_the_authenticated_web_dashboard => '아직 네이티브로 구현되지 않은 모든 기능은 인증된 웹 대시보드에서 확인하세요.';
 
   @override
   String get explain_the_attached_content_clearly => '첨부된 내용을 명확하게 설명하세요.';
@@ -673,9 +638,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String
-  get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it =>
-      '직접 선택하여 Android 접근성 텍스트 크기를 조정하거나, 시스템 설정을 따르세요.';
+  String get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it => '직접 선택하여 Android 접근성 텍스트 크기를 조정하거나, 시스템 설정을 따르세요.';
 
   @override
   String get export_label => '내보내기';
@@ -693,15 +656,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get extract_tasks => '작업 추출';
 
   @override
-  String
-  get extract_the_decisions_deadlines_owners_and_actionable_action_items_from =>
-      '첨부된 내용에서 결정 사항, 마감 기한, 담당자 및 실행 가능한 작업 항목을 추출하세요.';
+  String get extract_the_decisions_deadlines_owners_and_actionable_action_items_from => '첨부된 내용에서 결정 사항, 마감 기한, 담당자 및 실행 가능한 작업 항목을 추출하세요.';
 
   @override
-  String
-  extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(
-    Object text,
-  ) {
+  String extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(Object text) {
     return '이 내용에서 결정 사항, 마감 기한, 담당자 및 실행 가능한 작업 항목을 추출하세요:\n\n$text';
   }
 
@@ -736,8 +694,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get file_attached_document_catalog_registration_is_pending =>
-      '파일이 첨부되었습니다. 문서 카탈로그 등록이 진행 중입니다.';
+  String get file_attached_document_catalog_registration_is_pending => '파일이 첨부되었습니다. 문서 카탈로그 등록이 진행 중입니다.';
 
   @override
   String get file_reference_added_to_chat => '채팅에 파일 참조가 추가되었습니다';
@@ -761,8 +718,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get gateway_api_access => '게이트웨이 API 액세스';
 
   @override
-  String get gateway_connected_but_the_dashboard_could_not_be_reached_or =>
-      '게이트웨이에 연결되었으나 대시보드에 도달할 수 없거나 인증되지 않았습니다. 대시보드 세부 정보를 확인하거나, 건너뛰려면 지우세요.';
+  String get gateway_connected_but_the_dashboard_could_not_be_reached_or => '게이트웨이에 연결되었으나 대시보드에 도달할 수 없거나 인증되지 않았습니다. 대시보드 세부 정보를 확인하거나, 건너뛰려면 지우세요.';
 
   @override
   String get gateway_path_prefix => '게이트웨이 경로 접두사';
@@ -777,16 +733,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hermes_agent_for_android => 'Android용 Hermes Agent';
 
   @override
-  String get hermes_could_not_accept_the_answer_please_try_again =>
-      'Hermes가 답변을 수락하지 못했습니다. 다시 시도해 주세요.';
+  String get hermes_could_not_accept_the_answer_please_try_again => 'Hermes가 답변을 수락하지 못했습니다. 다시 시도해 주세요.';
 
   @override
-  String get hermes_could_not_load_your_saved_connections =>
-      'Hermes가 저장된 연결을 불러올 수 없습니다';
+  String get hermes_could_not_load_your_saved_connections => 'Hermes가 저장된 연결을 불러올 수 없습니다';
 
   @override
-  String get hermes_did_not_accept_the_response_please_try_again =>
-      'Hermes가 응답을 수락하지 않았습니다. 다시 시도해 주세요.';
+  String get hermes_did_not_accept_the_response_please_try_again => 'Hermes가 응답을 수락하지 않았습니다. 다시 시도해 주세요.';
 
   @override
   String get hermes_is_responding => 'Hermes가 응답 중입니다…';
@@ -795,8 +748,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hermes_is_waiting_for_input => 'Hermes가 입력을 기다리는 중입니다…';
 
   @override
-  String get hermes_keeps_android_accessibility_text_scaling_active =>
-      'Hermes는 Android 접근성 텍스트 크기 조정을 활성 상태로 유지합니다.';
+  String get hermes_keeps_android_accessibility_text_scaling_active => 'Hermes는 Android 접근성 텍스트 크기 조정을 활성 상태로 유지합니다.';
 
   @override
   String get hermes_needs_your_input => 'Hermes에 입력이 필요합니다';
@@ -805,8 +757,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hermes_profile_optional => 'Hermes 프로필 (선택 사항)';
 
   @override
-  String get hermes_profile_must_be_a_plain_profile_name_such_as =>
-      'Hermes 프로필은 경로가 아닌 \"sol\"과 같은 일반적인 프로필 이름이어야 합니다.';
+  String get hermes_profile_must_be_a_plain_profile_name_such_as => 'Hermes 프로필은 경로가 아닌 \"sol\"과 같은 일반적인 프로필 이름이어야 합니다.';
 
   @override
   String hermes_recovery_is_unavailable(Object error) {
@@ -814,22 +765,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get hermes_stopped_recovery_safely_no_prompt_was_resent =>
-      'Hermes가 안전하게 복구를 중단했습니다. 프롬프트가 다시 전송되지 않았습니다.';
+  String get hermes_stopped_recovery_safely_no_prompt_was_resent => 'Hermes가 안전하게 복구를 중단했습니다. 프롬프트가 다시 전송되지 않았습니다.';
 
   @override
   String get hide_passphrase => '패스프레이즈 숨기기';
 
   @override
-  String get home_needs_your_recent_chats_to_know_what_deserves_your =>
-      '홈 화면에서 주의가 필요한 항목을 파악하려면 최근 채팅이 필요합니다. 게이트웨이에 연결할 수 있는지 확인한 후 다시 시도하세요.';
+  String get home_needs_your_recent_chats_to_know_what_deserves_your => '홈 화면에서 주의가 필요한 항목을 파악하려면 최근 채팅이 필요합니다. 게이트웨이에 연결할 수 있는지 확인한 후 다시 시도하세요.';
 
   @override
   String get host => '호스트';
 
   @override
-  String get image_selection_was_interrupted_try_again =>
-      '이미지 선택이 중단되었습니다. 다시 시도하세요.';
+  String get image_selection_was_interrupted_try_again => '이미지 선택이 중단되었습니다. 다시 시도하세요.';
 
   @override
   String get import_label => '가져오기';
@@ -875,8 +823,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get leave_blank_for_default_8642_443_with_https =>
-      '기본값(8642; https 사용 시 443)을 사용하려면 비워 두세요';
+  String get leave_blank_for_default_8642_443_with_https => '기본값(8642; https 사용 시 443)을 사용하려면 비워 두세요';
 
   @override
   String get leave_blank_for_default_9119 => '기본값(9119)을 사용하려면 비워 두세요';
@@ -904,8 +851,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get location => '위치';
 
   @override
-  String get make_sure_the_gateway_api_server_is_running_hermes_gateway =>
-      '게이트웨이 API 서버가 실행 중인지 확인하세요\n(hermes gateway status)';
+  String get make_sure_the_gateway_api_server_is_running_hermes_gateway => '게이트웨이 API 서버가 실행 중인지 확인하세요\n(hermes gateway status)';
 
   @override
   String matches(Object assigned, Object name) {
@@ -916,8 +862,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memory => '메모리';
 
   @override
-  String get memory_entries_are_cross_session_facts_the_agent_remembers_they =>
-      '메모리 항목은 에이전트가 기억하는 세션 간 정보입니다.\n~/.hermes/config.yaml에서 설정할 수 있습니다.';
+  String get memory_entries_are_cross_session_facts_the_agent_remembers_they => '메모리 항목은 에이전트가 기억하는 세션 간 정보입니다.\n~/.hermes/config.yaml에서 설정할 수 있습니다.';
 
   @override
   String get merge => '병합';
@@ -941,8 +886,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get migration_complete => '마이그레이션 완료';
 
   @override
-  String get migration_failed_local_spaces_were_kept_unchanged =>
-      '마이그레이션에 실패했습니다. 로컬 스페이스는 변경되지 않았습니다.';
+  String get migration_failed_local_spaces_were_kept_unchanged => '마이그레이션에 실패했습니다. 로컬 스페이스는 변경되지 않았습니다.';
 
   @override
   String get migration_incomplete => '마이그레이션이 완료되지 않았습니다';
@@ -1000,20 +944,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_projects => '프로젝트';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermes 게이트웨이에 수정 인식 파일링 계약이 필요합니다.';
+  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway => 'Hermes 게이트웨이에 수정 인식 파일링 계약이 필요합니다.';
 
   @override
-  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
-      '연결 가능한 Hermes 대시보드가 필요합니다. 이 연결의 호스트, 포트 및 자격 증명을 확인하세요.';
+  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and => '연결 가능한 Hermes 대시보드가 필요합니다. 이 연결의 호스트, 포트 및 자격 증명을 확인하세요.';
 
   @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermes 게이트웨이에 서버 권한 자산 인덱스가 필요합니다.';
+  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway => 'Hermes 게이트웨이에 서버 권한 자산 인덱스가 필요합니다.';
 
   @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermes 게이트웨이에 영구 고정 순서 지정, 일괄 변경 및 실행 취소 계약이 필요합니다.';
+  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in => 'Hermes 게이트웨이에 영구 고정 순서 지정, 일괄 변경 및 실행 취소 계약이 필요합니다.';
 
   @override
   String get needs_you => '확인 필요';
@@ -1044,12 +984,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get nginx_injects_auth_app_sends_clean_requests =>
-      'Nginx가 인증을 주입합니다 — 앱은 깔끔한 요청을 보냅니다';
+  String get nginx_injects_auth_app_sends_clean_requests => 'Nginx가 인증을 주입합니다 — 앱은 깔끔한 요청을 보냅니다';
 
   @override
-  String get no_tts_voices_found_ninstall_google_text_to_speech_and =>
-      '사용 가능한 TTS 음성이 없습니다.\nGoogle Text-to-Speech를 설치하고 음성 데이터를 다운로드하세요.';
+  String get no_tts_voices_found_ninstall_google_text_to_speech_and => '사용 가능한 TTS 음성이 없습니다.\nGoogle Text-to-Speech를 설치하고 음성 데이터를 다운로드하세요.';
 
   @override
   String get no_active_projects_on_this_gateway => '이 게이트웨이에 활성 프로젝트가 없습니다';
@@ -1058,8 +996,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get no_activity_yet => '아직 활동이 없습니다';
 
   @override
-  String get no_chat_is_blocked_running_or_waiting_to_be_resumed =>
-      '차단되었거나 실행 중이거나 재개 대기 중인 채팅이 없습니다. 준비되면 언제든 새 채팅을 시작하세요.';
+  String get no_chat_is_blocked_running_or_waiting_to_be_resumed => '차단되었거나 실행 중이거나 재개 대기 중인 채팅이 없습니다. 준비되면 언제든 새 채팅을 시작하세요.';
 
   @override
   String no_chats_in_this_project_match(Object searchQuery) {
@@ -1067,8 +1004,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get no_chats_in_this_space_yet_tap_to_start_one =>
-      '이 스페이스에 아직 채팅이 없습니다. +를 눌러 시작하세요.';
+  String get no_chats_in_this_space_yet_tap_to_start_one => '이 스페이스에 아직 채팅이 없습니다. +를 눌러 시작하세요.';
 
   @override
   String get no_chats_yet => '아직 채팅이 없습니다';
@@ -1086,8 +1022,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get no_folders_yet => '아직 폴더가 없습니다';
 
   @override
-  String get no_local_spaces_were_found_for_this_connection_so_projects =>
-      '이 연결에서 로컬 스페이스를 찾지 못했으므로 프로젝트가 이미 여기서 사용되는 유일한 정리 방식입니다.';
+  String get no_local_spaces_were_found_for_this_connection_so_projects => '이 연결에서 로컬 스페이스를 찾지 못했으므로 프로젝트가 이미 여기서 사용되는 유일한 정리 방식입니다.';
 
   @override
   String get no_matches => '일치하는 항목 없음';
@@ -1125,8 +1060,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get no_text_shared => '공유된 텍스트 없음';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '차단되었거나, 진행 중이거나, 최근에 완료된 턴이 없습니다. 작업을 시작하면 여기에 표시됩니다.';
+  String get no_turn_is_blocked_in_flight_or_recently_finished_work => '차단되었거나, 진행 중이거나, 최근에 완료된 턴이 없습니다. 작업을 시작하면 여기에 표시됩니다.';
 
   @override
   String get no_turn_needs_your_input_or_has_failed => '입력이 필요하거나 실패한 턴이 없습니다.';
@@ -1138,8 +1072,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nothing_changed_in_the_last_seven_days => '지난 7일 동안 변경된 내용이 없습니다.';
 
   @override
-  String get nothing_has_moved_yet_this_is_only_what_a_migration =>
-      '아직 이동된 항목이 없습니다 — 마이그레이션이 수행할 작업의 미리보기입니다.';
+  String get nothing_has_moved_yet_this_is_only_what_a_migration => '아직 이동된 항목이 없습니다 — 마이그레이션이 수행할 작업의 미리보기입니다.';
 
   @override
   String get nothing_here => '항목이 없습니다';
@@ -1157,23 +1090,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifications => '알림';
 
   @override
-  String get notifications_permission_denied =>
-      'OS 수준에서 알림이 차단되어 있습니다. Android 설정에서 이 앱의 알림을 허용하세요.';
+  String get notifications_permission_denied => 'OS 수준에서 알림이 차단되어 있습니다. Android 설정에서 이 앱의 알림을 허용하세요.';
 
   @override
   String get off_no_thinking => '끔 (추론 없음)';
 
   @override
-  String get offline_showing_the_last_known_activity =>
-      '오프라인 — 마지막으로 확인된 활동을 표시하는 중입니다.';
+  String get offline_showing_the_last_known_activity => '오프라인 — 마지막으로 확인된 활동을 표시하는 중입니다.';
 
   @override
-  String get offline_showing_the_last_known_chats =>
-      '오프라인 — 마지막으로 확인된 채팅을 표시하는 중입니다';
+  String get offline_showing_the_last_known_chats => '오프라인 — 마지막으로 확인된 채팅을 표시하는 중입니다';
 
   @override
-  String get offline_showing_the_last_known_projects =>
-      '오프라인 — 마지막으로 확인된 프로젝트를 표시합니다.';
+  String get offline_showing_the_last_known_projects => '오프라인 — 마지막으로 확인된 프로젝트를 표시합니다.';
 
   @override
   String get on_this_device => '이 기기';
@@ -1193,8 +1122,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get open_the_hermes_dashboard => 'Hermes 대시보드 열기';
 
   @override
-  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank =>
-      '선택 사항입니다. 메모리/Cron/스킬/설정 탭에 사용됩니다. 기본 대시보드 포트(9119)를 로그인 없이 사용하려면 비워 두세요.';
+  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank => '선택 사항입니다. 메모리/Cron/스킬/설정 탭에 사용됩니다. 기본 대시보드 포트(9119)를 로그인 없이 사용하려면 비워 두세요.';
 
   @override
   String get organization => '조직';
@@ -1221,8 +1149,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get plugin_notifications => '플러그인 알림';
 
   @override
-  String get plugin_notifications_description =>
-      '앱이 백그라운드일 때 게이트웨이가 알림을 보냈습니다.';
+  String get plugin_notifications_description => '앱이 백그라운드일 때 게이트웨이가 알림을 보냈습니다.';
 
   @override
   String get port => '포트';
@@ -1243,16 +1170,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_default_model => '프로필 기본 모델';
 
   @override
-  String profile_default_set_to_chats_with_their_own_model_keep(
-    Object selectedModel,
-  ) {
+  String profile_default_set_to_chats_with_their_own_model_keep(Object selectedModel) {
     return '프로필 기본값이 $selectedModel(으)로 설정되었습니다. 자체 모델을 사용하는 채팅은 해당 설정을 유지합니다.';
   }
 
   @override
-  String
-  get profile_this_connection_chats_as_when_the_dashboard_serves_several =>
-      '대시보드가 여러 프로필을 제공할 때 이 연결이 채팅할 프로필입니다. 프로필별로 분리된 대시보드를 사용하려면 비워 두세요.';
+  String get profile_this_connection_chats_as_when_the_dashboard_serves_several => '대시보드가 여러 프로필을 제공할 때 이 연결이 채팅할 프로필입니다. 프로필별로 분리된 대시보드를 사용하려면 비워 두세요.';
 
   @override
   String get project => '프로젝트';
@@ -1270,13 +1193,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projects => '프로젝트';
 
   @override
-  String get projects_group_related_chats_files_and_activity_and_stay_in =>
-      '프로젝트는 관련 채팅, 파일, 활동을 그룹화하며 컴퓨터의 Hermes와 동기화 상태를 유지합니다.';
+  String get projects_group_related_chats_files_and_activity_and_stay_in => '프로젝트는 관련 채팅, 파일, 활동을 그룹화하며 컴퓨터의 Hermes와 동기화 상태를 유지합니다.';
 
   @override
-  String
-  get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway =>
-      '프로젝트를 사용하려면 Desktop Gateway 연결이 필요합니다. 기기 간 채팅을 정리하려면 이 연결에 Desktop Gateway URL을 추가하세요.';
+  String get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway => '프로젝트를 사용하려면 Desktop Gateway 연결이 필요합니다. 기기 간 채팅을 정리하려면 이 연결에 Desktop Gateway URL을 추가하세요.';
 
   @override
   String get projects_unavailable => '프로젝트를 사용할 수 없습니다';
@@ -1297,22 +1217,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get provider => '제공자';
 
   @override
-  String get proxy_injects_auth_app_sends_clean_requests =>
-      '프록시가 인증을 주입하며, 앱은 정리된 요청을 보냅니다';
+  String get proxy_injects_auth_app_sends_clean_requests => '프록시가 인증을 주입하며, 앱은 정리된 요청을 보냅니다';
 
   @override
   String get quick_chat => '빠른 채팅';
 
   @override
-  String get quick_chats_appear_here_after_their_retention_period =>
-      '빠른 채팅은 보관 기간이 지나면 여기에 나타납니다.';
+  String get quick_chats_appear_here_after_their_retention_period => '빠른 채팅은 보관 기간이 지나면 여기에 나타납니다.';
 
   @override
   String get read_aloud => '소리 내어 읽기';
 
   @override
-  String get read_aloud_is_unavailable_on_this_device =>
-      '이 기기에서는 소리 내어 읽기를 사용할 수 없습니다';
+  String get read_aloud_is_unavailable_on_this_device => '이 기기에서는 소리 내어 읽기를 사용할 수 없습니다';
 
   @override
   String get reading_response_aloud => '응답을 소리 내어 읽는 중';
@@ -1370,14 +1287,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get repositories => '저장소';
 
   @override
-  String
-  get research_the_attached_content_verify_the_important_claims_and_cite =>
-      '첨부된 콘텐츠를 조사하고, 중요한 주장을 검증한 뒤 출처를 인용하세요.';
+  String get research_the_attached_content_verify_the_important_claims_and_cite => '첨부된 콘텐츠를 조사하고, 중요한 주장을 검증한 뒤 출처를 인용하세요.';
 
   @override
-  String research_this_content_verify_the_important_claims_and_cite_sources(
-    Object text,
-  ) {
+  String research_this_content_verify_the_important_claims_and_cite_sources(Object text) {
     return '이 콘텐츠를 조사하고, 중요한 주장을 검증한 뒤 출처를 인용하세요:\n\n$text';
   }
 
@@ -1398,8 +1311,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get response_closed_locally_no_active_gateway_turn_was_found =>
-      '로컬에서 응답이 종료되었습니다. 활성 게이트웨이 턴을 찾을 수 없습니다.';
+  String get response_closed_locally_no_active_gateway_turn_was_found => '로컬에서 응답이 종료되었습니다. 활성 게이트웨이 턴을 찾을 수 없습니다.';
 
   @override
   String get response_complete => '응답 완료';
@@ -1442,8 +1354,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get review_local_spaces => '로컬 스페이스 검토';
 
   @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '보존 기간이 지난 빠른 채팅을 검토하거나 승격하세요';
+  String get review_or_promote_quick_chats_past_their_retention_period => '보존 기간이 지난 빠른 채팅을 검토하거나 승격하세요';
 
   @override
   String get review_the_attached_content => '첨부된 콘텐츠를 검토하세요.';
@@ -1461,12 +1372,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get save_changes => '변경 사항 저장';
 
   @override
-  String get save_a_permanent_rule_in_the_hermes_configuration =>
-      'Hermes 구성에 영구 규칙을 저장하세요.';
+  String get save_a_permanent_rule_in_the_hermes_configuration => 'Hermes 구성에 영구 규칙을 저장하세요.';
 
   @override
-  String get save_the_durable_facts_from_the_attached_content_to_memory =>
-      '첨부된 콘텐츠에서 지속적인 사실을 메모리에 저장한 다음, 무엇이 보존되었는지 확인하세요.';
+  String get save_the_durable_facts_from_the_attached_content_to_memory => '첨부된 콘텐츠에서 지속적인 사실을 메모리에 저장한 다음, 무엇이 보존되었는지 확인하세요.';
 
   @override
   String save_the_durable_facts_from_this_content_to_memory_then(Object text) {
@@ -1474,8 +1383,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get save_your_connections_and_settings_to_an_encrypted_file_then =>
-      '연결 및 설정을 암호화된 파일로 저장한 후, 재설치 시 또는 다른 기기에서 복원하세요.';
+  String get save_your_connections_and_settings_to_an_encrypted_file_then => '연결 및 설정을 암호화된 파일로 저장한 후, 재설치 시 또는 다른 기기에서 복원하세요.';
 
   @override
   String save_2(Object filename) {
@@ -1516,12 +1424,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get search_mode => '검색 모드';
 
   @override
-  String get select_one_option_or_enter_another_answer =>
-      '옵션 중 하나를 선택하거나 다른 답변을 입력하세요.';
+  String get select_one_option_or_enter_another_answer => '옵션 중 하나를 선택하거나 다른 답변을 입력하세요.';
 
   @override
-  String get select_one_or_more_options_then_continue =>
-      '하나 이상의 옵션을 선택한 후 계속하세요.';
+  String get select_one_or_more_options_then_continue => '하나 이상의 옵션을 선택한 후 계속하세요.';
 
   @override
   String get select_text => '텍스트 선택';
@@ -1738,8 +1644,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get submitted_waiting_for_hermes => '전송됨, Hermes 대기 중';
 
   @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      '프로젝트 제안 및 수정 사항 학습';
+  String get suggest_projects_and_learn_from_your_corrections => '프로젝트 제안 및 수정 사항 학습';
 
   @override
   String get summarize_the_attached_content => '첨부된 콘텐츠 요약하기';
@@ -1759,8 +1664,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get take_photo => '사진 촬영';
 
   @override
-  String get tap_to_add_a_remote_hermes_gateway_api_server_port =>
-      '+를 눌러 원격 Hermes 게이트웨이 추가\n(API 서버, 포트 8642)';
+  String get tap_to_add_a_remote_hermes_gateway_api_server_port => '+를 눌러 원격 Hermes 게이트웨이 추가\n(API 서버, 포트 8642)';
 
   @override
   String get tap_the_button_to_start_a_new_chat => '+ 버튼을 눌러 새 채팅 시작하기';
@@ -1781,8 +1685,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get test_notification_title => 'Hermes 알림 테스트';
 
   @override
-  String get test_notification_unsupported =>
-      '알림을 보낼 수 없습니다. OS에서 알림이 허용되어 있는지 확인하세요.';
+  String get test_notification_unsupported => '알림을 보낼 수 없습니다. OS에서 알림이 허용되어 있는지 확인하세요.';
 
   @override
   String get text_size => '텍스트 크기';
@@ -1796,20 +1699,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get the_api_key_could_not_be_stored_securely =>
-      'API 키를 안전하게 저장할 수 없습니다.';
+  String get the_api_key_could_not_be_stored_securely => 'API 키를 안전하게 저장할 수 없습니다.';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files =>
-      '프로젝트가 \'보관됨\'으로 이동합니다. 채팅과 파일은 그대로 유지되며 언제든지 복원할 수 있습니다.';
+  String get the_project_will_move_to_archived_its_chats_and_files => '프로젝트가 \'보관됨\'으로 이동합니다. 채팅과 파일은 그대로 유지되며 언제든지 복원할 수 있습니다.';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files_2 =>
-      '프로젝트가 \'보관됨\'으로 이동합니다. 채팅과 파일은 그대로 유지되며 나중에 복원할 수 있습니다.';
+  String get the_project_will_move_to_archived_its_chats_and_files_2 => '프로젝트가 \'보관됨\'으로 이동합니다. 채팅과 파일은 그대로 유지되며 나중에 복원할 수 있습니다.';
 
   @override
-  String get the_active_profile_did_not_return_any_selectable_models =>
-      '활성 프로필에서 선택 가능한 모델을 찾을 수 없습니다.';
+  String get the_active_profile_did_not_return_any_selectable_models => '활성 프로필에서 선택 가능한 모델을 찾을 수 없습니다.';
 
   @override
   String get the_backup_could_not_be_exported => '백업을 내보낼 수 없습니다.';
@@ -1818,16 +1717,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get the_backup_could_not_be_restored => '백업을 복원할 수 없습니다.';
 
   @override
-  String get the_connection_could_not_be_deleted_safely =>
-      '연결을 안전하게 삭제할 수 없습니다.';
+  String get the_connection_could_not_be_deleted_safely => '연결을 안전하게 삭제할 수 없습니다.';
 
   @override
-  String get the_connection_could_not_be_stored_securely =>
-      '연결 정보를 안전하게 저장할 수 없습니다.';
+  String get the_connection_could_not_be_stored_securely => '연결 정보를 안전하게 저장할 수 없습니다.';
 
   @override
-  String get the_dashboard_credentials_could_not_be_stored_securely =>
-      '대시보드 자격 증명을 안전하게 저장할 수 없습니다.';
+  String get the_dashboard_credentials_could_not_be_stored_securely => '대시보드 자격 증명을 안전하게 저장할 수 없습니다.';
 
   @override
   String get the_detached_reply_failed => '분리된 응답에 실패했습니다.';
@@ -1838,26 +1734,21 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get the_file_contains_your_api_keys_and_dashboard_password_so =>
-      '이 파일에는 API 키와 대시보드 비밀번호가 포함되어 있어 암호화되어 있습니다. 이 패스프레이즈 없이는 백업을 복원할 수 없습니다.';
+  String get the_file_contains_your_api_keys_and_dashboard_password_so => '이 파일에는 API 키와 대시보드 비밀번호가 포함되어 있어 암호화되어 있습니다. 이 패스프레이즈 없이는 백업을 복원할 수 없습니다.';
 
   @override
   String get the_last_turn_failed => '마지막 턴이 실패했습니다';
 
   @override
-  String the_local_connection_store_looks_damaged_you_can_reset_the(
-    Object errorType,
-  ) {
+  String the_local_connection_store_looks_damaged_you_can_reset_the(Object errorType) {
     return '로컬 연결 저장소가 손상된 것으로 보입니다 ($errorType). 저장된 연결을 초기화하고 새로 시작할 수 있습니다. 게이트웨이의 채팅은 영향을 받지 않습니다.';
   }
 
   @override
-  String get the_model_only_rewrites_your_question_into_a_short_full =>
-      '모델이 질문을 짧은 전체 텍스트 쿼리로 다시 작성하기만 합니다. Hermes는 호스트에 이미 구성된 제공자 자격 증명을 사용합니다.';
+  String get the_model_only_rewrites_your_question_into_a_short_full => '모델이 질문을 짧은 전체 텍스트 쿼리로 다시 작성하기만 합니다. Hermes는 호스트에 이미 구성된 제공자 자격 증명을 사용합니다.';
 
   @override
-  String get the_server_has_not_reported_folders_for_this_project_yet =>
-      '서버가 아직 이 프로젝트의 폴더를 보고하지 않았습니다. \'더 보기\'에서 전체 파일을 계속 사용할 수 있습니다.';
+  String get the_server_has_not_reported_folders_for_this_project_yet => '서버가 아직 이 프로젝트의 폴더를 보고하지 않았습니다. \'더 보기\'에서 전체 파일을 계속 사용할 수 있습니다.';
 
   @override
   String get the_turn_failed => '턴이 실패했습니다';
@@ -1866,47 +1757,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get the_two_passphrases_do_not_match => '두 패스프레이즈가 일치하지 않습니다.';
 
   @override
-  String get the_value_is_sent_directly_to_the_active_hermes_gateway =>
-      '이 값은 활성 Hermes 게이트웨이로 직접 전송되며 이 Android 앱에는 저장되지 않습니다.';
+  String get the_value_is_sent_directly_to_the_active_hermes_gateway => '이 값은 활성 Hermes 게이트웨이로 직접 전송되며 이 Android 앱에는 저장되지 않습니다.';
 
   @override
-  String get there_are_no_visible_files_in_this_server_folder =>
-      '이 서버 폴더에 표시되는 파일이 없습니다.';
+  String get there_are_no_visible_files_in_this_server_folder => '이 서버 폴더에 표시되는 파일이 없습니다.';
 
   @override
   String get thinking_effort => '추론 수준';
 
   @override
-  String get this_hermes_gateway_does_not_support_opening_a_project_yet =>
-      '이 Hermes 게이트웨이는 아직 프로젝트 열기를 지원하지 않습니다. 휴대폰에서 프로젝트를 탐색하려면 서버의 Hermes를 업데이트하세요.';
+  String get this_hermes_gateway_does_not_support_opening_a_project_yet => '이 Hermes 게이트웨이는 아직 프로젝트 열기를 지원하지 않습니다. 휴대폰에서 프로젝트를 탐색하려면 서버의 Hermes를 업데이트하세요.';
 
   @override
-  String get this_hermes_gateway_is_older_than_server_side_projects_so =>
-      '이 Hermes 게이트웨이는 서버 측 프로젝트보다 구버전이므로 채팅이 이 기기에만 그룹화됩니다. 기기 간에 동일한 프로젝트를 공유하려면 Hermes를 업데이트하세요.';
+  String get this_hermes_gateway_is_older_than_server_side_projects_so => '이 Hermes 게이트웨이는 서버 측 프로젝트보다 구버전이므로 채팅이 이 기기에만 그룹화됩니다. 기기 간에 동일한 프로젝트를 공유하려면 Hermes를 업데이트하세요.';
 
   @override
-  String get this_project_has_no_folder_to_open_the_chat_in =>
-      '이 프로젝트에서 채팅을 시작하려면 폴더가 필요합니다. 폴더를 추가한 후 다시 시도하세요.';
+  String get this_project_has_no_folder_to_open_the_chat_in => '이 프로젝트에서 채팅을 시작하려면 폴더가 필요합니다. 폴더를 추가한 후 다시 시도하세요.';
 
   @override
-  String get this_chat_has_no_messages_available_in_the_desktop_session =>
-      '이 채팅에는 아직 Desktop 세션에서 사용할 수 있는 메시지가 없습니다.';
+  String get this_chat_has_no_messages_available_in_the_desktop_session => '이 채팅에는 아직 Desktop 세션에서 사용할 수 있는 메시지가 없습니다.';
 
   @override
-  String get this_creates_a_permanent_rule_in_hermes_review_the_full =>
-      '이 작업은 Hermes에 영구적인 규칙을 생성합니다. 확인하기 전에 전체 명령을 검토하세요.';
+  String get this_creates_a_permanent_rule_in_hermes_review_the_full => '이 작업은 Hermes에 영구적인 규칙을 생성합니다. 확인하기 전에 전체 명령을 검토하세요.';
 
   @override
-  String get this_gateway_does_not_host_projects_yet_update_the_gateway =>
-      '이 게이트웨이는 아직 프로젝트를 호스팅하지 않습니다. 기기 간에 채팅을 정리하려면 게이트웨이를 업데이트하세요.';
+  String get this_gateway_does_not_host_projects_yet_update_the_gateway => '이 게이트웨이는 아직 프로젝트를 호스팅하지 않습니다. 기기 간에 채팅을 정리하려면 게이트웨이를 업데이트하세요.';
 
   @override
-  String get this_permanently_deletes_the_project_chats_will_not_be_deleted =>
-      '이 프로젝트를 영구적으로 삭제합니다. 채팅은 삭제되지 않으며 미할당 상태로 돌아갑니다.';
+  String get this_permanently_deletes_the_project_chats_will_not_be_deleted => '이 프로젝트를 영구적으로 삭제합니다. 채팅은 삭제되지 않으며 미할당 상태로 돌아갑니다.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '이 서버는 백그라운드 복구를 제공하지 않습니다 — 채팅이 실시간으로 실행됩니다';
+  String get this_server_doesn_t_offer_background_recovery_chats_run_live => '이 서버는 백그라운드 복구를 제공하지 않습니다 — 채팅이 실시간으로 실행됩니다';
 
   @override
   String get this_week => '이번 주';
@@ -1930,12 +1811,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get turn_recovery_failed => '턴 복구 실패';
 
   @override
-  String get unable_to_prepare_this_file_try_another_one =>
-      '이 파일을 준비할 수 없습니다. 다른 파일을 시도하세요.';
+  String get unable_to_prepare_this_file_try_another_one => '이 파일을 준비할 수 없습니다. 다른 파일을 시도하세요.';
 
   @override
-  String get unable_to_prepare_this_image_try_another_one =>
-      '이 이미지를 준비할 수 없습니다. 다른 이미지를 시도하세요.';
+  String get unable_to_prepare_this_image_try_another_one => '이 이미지를 준비할 수 없습니다. 다른 이미지를 시도하세요.';
 
   @override
   String unable_to_prepare(Object name) {
@@ -1943,8 +1822,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get unable_to_read_the_selected_image_the_selection_was_kept =>
-      '선택한 이미지를 읽을 수 없습니다. 선택 항목은 유지되었습니다.';
+  String get unable_to_read_the_selected_image_the_selection_was_kept => '선택한 이미지를 읽을 수 없습니다. 선택 항목은 유지되었습니다.';
 
   @override
   String get unassigned => '미할당';
@@ -1985,19 +1863,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get use_on_device => '기기 내 사용';
 
   @override
-  String get use_the_attached_content_to_identify_and_fill_the_relevant =>
-      '첨부된 콘텐츠를 사용하여 관련 문서 또는 양식 필드를 식별하고 채우세요. 제출하기 전에 확인하세요.';
+  String get use_the_attached_content_to_identify_and_fill_the_relevant => '첨부된 콘텐츠를 사용하여 관련 문서 또는 양식 필드를 식별하고 채우세요. 제출하기 전에 확인하세요.';
 
   @override
-  String use_this_content_to_identify_and_fill_the_relevant_document(
-    Object text,
-  ) {
+  String use_this_content_to_identify_and_fill_the_relevant_document(Object text) {
     return '이 콘텐츠를 사용하여 관련 문서 또는 양식 필드를 식별하고 채우세요. 제출하기 전에 확인하세요:\n\n$text';
   }
 
   @override
-  String get used_for_hosted_path_prefixes_and_for_the_settings_memory =>
-      '호스팅된 경로 접두사와 설정, 메모리, 스킬 및 Cron 탭에 사용됩니다. 대시보드를 공개하려면 사용자 이름/비밀번호를 비워두거나, 리버스 프록시가 대시보드 인증을 주입할 때 프록시 모드를 활성화하세요.';
+  String get used_for_hosted_path_prefixes_and_for_the_settings_memory => '호스팅된 경로 접두사와 설정, 메모리, 스킬 및 Cron 탭에 사용됩니다. 대시보드를 공개하려면 사용자 이름/비밀번호를 비워두거나, 리버스 프록시가 대시보드 인증을 주입할 때 프록시 모드를 활성화하세요.';
 
   @override
   String get username_optional => '사용자 이름 (선택 사항)';
@@ -2051,8 +1925,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get e_g_dashboard => '예: /dashboard';
 
   @override
-  String get e_g_dashboard_proxy_path_before_api =>
-      '예: /dashboard (/api/ 이전의 프록시 경로)';
+  String get e_g_dashboard_proxy_path_before_api => '예: /dashboard (/api/ 이전의 프록시 경로)';
 
   @override
   String get e_g_profile_peter => '예: /profile/peter';
@@ -2077,12 +1950,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get example_host_hint =>
-      '192.168.1.50, 100.x.y.z 또는 hermes-machine.tailnet.ts.net';
+  String get example_host_hint => '192.168.1.50, 100.x.y.z 또는 hermes-machine.tailnet.ts.net';
 
   @override
-  String get example_profile_prefix_hint_full =>
-      '예: /profile/peter (/api/ 및 /v1/ 이전의 프록시 경로)';
+  String get example_profile_prefix_hint_full => '예: /profile/peter (/api/ 및 /v1/ 이전의 프록시 경로)';
 
   @override
   String and_more(Object count) {
@@ -2128,10 +1999,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String chats_migrated_projects_created(
-    Object createdProjects,
-    Object linkedSessions,
-  ) {
+  String chats_migrated_projects_created(Object createdProjects, Object linkedSessions) {
     return '채팅 $linkedSessions개 마이그레이션됨 · 프로젝트 $createdProjects개 생성됨';
   }
 
@@ -2247,8 +2115,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get text_size_extra_large => '아주 크게';
 
   @override
-  String get text_size_use_system_description =>
-      'Android 접근성 텍스트 크기를 그대로 사용합니다.';
+  String get text_size_use_system_description => 'Android 접근성 텍스트 크기를 그대로 사용합니다.';
 
   @override
   String text_size_percent_description(Object percent) {
@@ -2420,8 +2287,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_password_needed => '관리자 비밀번호 필요';
 
   @override
-  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command =>
-      '대기 중인 터미널 명령을 실행하려면 Hermes에 sudo 비밀번호가 필요합니다.';
+  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command => '대기 중인 터미널 명령을 실행하려면 Hermes에 sudo 비밀번호가 필요합니다.';
 
   @override
   String get sudo_password => 'sudo 비밀번호';
@@ -2430,8 +2296,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get secret_needed => '시크릿 필요';
 
   @override
-  String get hermes_needs_a_secret_for_the_pending_skill =>
-      'Hermes가 보류 중인 스킬을 위해 시크릿이 필요합니다.';
+  String get hermes_needs_a_secret_for_the_pending_skill => 'Hermes가 보류 중인 스킬을 위해 시크릿이 필요합니다.';
 
   @override
   String get secret_value => '시크릿 값';
@@ -2455,8 +2320,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get update_available => '업데이트 있음';
 
   @override
-  String get a_newer_hermes_android_build_is_available_on_github =>
-      'GitHub에 더 새로운 Hermes Android 빌드가 있습니다.';
+  String get a_newer_hermes_android_build_is_available_on_github => 'GitHub에 더 새로운 Hermes Android 빌드가 있습니다.';
 
   @override
   String get release_notes => '릴리스 노트';
@@ -2497,12 +2361,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chat_density_compact => '컴팩트';
 
   @override
-  String get chat_density_comfortable_description =>
-      '각 메시지 위에 발신자 라벨이 있는 넉넉한 말풍선.';
+  String get chat_density_comfortable_description => '각 메시지 위에 발신자 라벨이 있는 넉넉한 말풍선.';
 
   @override
-  String get chat_density_compact_description =>
-      '라벨이 없는 촘촘한 말풍선으로 더 많은 메시지를 볼 수 있습니다.';
+  String get chat_density_compact_description => '라벨이 없는 촘촘한 말풍선으로 더 많은 메시지를 볼 수 있습니다.';
 
   @override
   String chat_density_label_description(Object description, Object label) {
@@ -2510,9 +2372,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String
-  get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
-      '컴팩트는 You 및 Hermes 라벨을 없애고 말풍선 여백, 간격, 좌우 여백을 줄입니다.';
+  String get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins => '컴팩트는 You 및 Hermes 라벨을 없애고 말풍선 여백, 간격, 좌우 여백을 줄입니다.';
 
   @override
   String get material_you_fork_build => 'Material You 포크';
@@ -2595,12 +2455,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chat_icons_letter_blurb => '채팅 제목의 첫 글자를 모든 채팅에 같은 모양으로 표시합니다.';
 
   @override
-  String get chat_icons_on_device_blurb =>
-      '이 휴대전화에서 채팅 제목에 맞는 아이콘을 고릅니다. 즉시 표시되고 비공개이지만 흔한 주제만 알아봅니다.';
+  String get chat_icons_on_device_blurb => '이 휴대전화에서 채팅 제목에 맞는 아이콘을 고릅니다. 즉시 표시되고 비공개이지만 흔한 주제만 알아봅니다.';
 
   @override
-  String get chat_icons_hermes_blurb =>
-      'Hermes가 각 채팅 제목을 읽고 Material 아이콘 중에서 고릅니다. 새 채팅은 Hermes가 답할 때까지 기기에서 고른 아이콘을 표시합니다.';
+  String get chat_icons_hermes_blurb => 'Hermes가 각 채팅 제목을 읽고 Material 아이콘 중에서 고릅니다. 새 채팅은 Hermes가 답할 때까지 기기에서 고른 아이콘을 표시합니다.';
 
   @override
   String get chat_icons_mixed_shapes => '다양한 모양';
@@ -2625,8 +2483,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agent_sudo_credential_title => 'Agent SUDO password';
 
   @override
-  String get agent_sudo_credential_subtitle_saved =>
-      'Saved on this device (Keystore-protected). Never shown or logged.';
+  String get agent_sudo_credential_subtitle_saved => 'Saved on this device (Keystore-protected). Never shown or logged.';
 
   @override
   String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
@@ -2635,8 +2492,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agent_sudo_auto_answer => 'Answer sudo automatically';
 
   @override
-  String get agent_sudo_auto_answer_subtitle =>
-      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+  String get agent_sudo_auto_answer_subtitle => 'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
 
   @override
   String get agent_sudo_save => 'Save SUDO password';
@@ -2666,16 +2522,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agent_sudo_password_empty => 'Enter a password';
 
   @override
-  String get agent_sudo_biometric_reason =>
-      'Confirm to enable automatic sudo answers';
+  String get agent_sudo_biometric_reason => 'Confirm to enable automatic sudo answers';
 
   @override
-  String get agent_sudo_auto_answered_notice =>
-      'Sudo request answered automatically';
+  String get agent_sudo_auto_answered_notice => 'Sudo request answered automatically';
 
   @override
-  String get agent_sudo_clear_confirm =>
-      'Clear the saved SUDO password? Automatic answers stop immediately.';
+  String get agent_sudo_clear_confirm => 'Clear the saved SUDO password? Automatic answers stop immediately.';
 
   @override
   String get agent_sudo_saved_snackbar => 'SUDO password saved';
@@ -2687,8 +2540,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
 
   @override
-  String get agent_sudo_fetch_subtitle =>
-      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+  String get agent_sudo_fetch_subtitle => 'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
 
   @override
   String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
@@ -2700,12 +2552,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agent_sudo_audit_kind_auto => 'auto-answer';
 
   @override
-  String get agent_sudo_enable_cancelled =>
-      'Enable cancelled — the toggle stays off.';
+  String get agent_sudo_enable_cancelled => 'Enable cancelled — the toggle stays off.';
 
   @override
-  String get agent_sudo_enable_needs_password =>
-      'Save the SUDO password first to enable this.';
+  String get agent_sudo_enable_needs_password => 'Save the SUDO password first to enable this.';
 
   @override
   String agent_sudo_enable_biometric_error(String code) {
@@ -2736,6 +2586,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get activity_show_details => '세부정보 보기';
+
+  @override
+  String get improvement_label => '개선:';
+
+  @override
+  String get activity_hide_details => '세부정보 숨기기';
 
   @override
   String activity_completed_in(String duration) {
@@ -3018,12 +2874,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get threads_resume_new => '새 스레드 다시 허용';
 
   @override
-  String get threads_pause_gateway_wide =>
-      '이 게이트웨이의 모든 채팅에서 새 스레드를 일시 중지합니다. 실행 중인 스레드는 계속됩니다.';
+  String get threads_pause_gateway_wide => '이 게이트웨이의 모든 채팅에서 새 스레드를 일시 중지합니다. 실행 중인 스레드는 계속됩니다.';
 
   @override
-  String get threads_paused_gateway_wide =>
-      '이 게이트웨이의 모든 채팅에서 새 스레드가 일시 중지되었습니다.';
+  String get threads_paused_gateway_wide => '이 게이트웨이의 모든 채팅에서 새 스레드가 일시 중지되었습니다.';
 
   @override
   String threads_action_failed(String error) {
@@ -3051,8 +2905,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get thread_history_partial => '이전 단계는 불러올 수 없습니다.';
 
   @override
-  String get thread_live_tail_truncated =>
-      '최근 활동만 표시합니다. 이전 단계는 스레드가 끝나면 표시됩니다.';
+  String get thread_live_tail_truncated => '최근 활동만 표시합니다. 이전 단계는 스레드가 끝나면 표시됩니다.';
 
   @override
   String get thread_no_activity_yet => '이 스레드에는 아직 활동이 없습니다.';
@@ -3078,15 +2931,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get thread_steer_acknowledged => '스레드가 지시를 받았습니다.';
 
   @override
-  String get thread_steer_did_not_land =>
-      '지시가 전달되기 전에 스레드가 끝났습니다. 내용은 그대로 남아 있어 후속 요청으로 보낼 수 있습니다.';
+  String get thread_steer_did_not_land => '지시가 전달되기 전에 스레드가 끝났습니다. 내용은 그대로 남아 있어 후속 요청으로 보낼 수 있습니다.';
 
   @override
   String get thread_steer_unsupported => '이 스레드는 방향 지시를 받지 않습니다.';
 
   @override
-  String get thread_steer_unavailable_gateway =>
-      '이 게이트웨이는 스레드 방향 지시를 지원하지 않습니다.';
+  String get thread_steer_unavailable_gateway => '이 게이트웨이는 스레드 방향 지시를 지원하지 않습니다.';
 
   @override
   String thread_steer_failed(String error) {
@@ -3235,8 +3086,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coordinator_default_new_chats => '새 채팅에서 코디네이터 모드 사용';
 
   @override
-  String get coordinator_default_new_chats_subtitle =>
-      '메인 채팅이 오래 걸리는 작업을 백그라운드 스레드에 맡깁니다.';
+  String get coordinator_default_new_chats_subtitle => '메인 채팅이 오래 걸리는 작업을 백그라운드 스레드에 맡깁니다.';
 
   @override
   String coordinator_mode_failed(String error) {
@@ -3267,15 +3117,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notification_hide_content => '알림 내용 숨기기';
 
   @override
-  String get notification_hide_content_subtitle =>
-      '스레드 알림에는 스레드가 끝났거나 확인이 필요하다는 사실만 표시합니다.';
+  String get notification_hide_content_subtitle => '스레드 알림에는 스레드가 끝났거나 확인이 필요하다는 사실만 표시합니다.';
 
   @override
   String get surfaces_setting_title => 'Hermes가 대화형 카드를 표시하도록 허용';
 
   @override
-  String get surfaces_setting_subtitle =>
-      '답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다.';
+  String get surfaces_setting_subtitle => '답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다.';
 
   @override
   String get surface_untitled => '카드';
@@ -3445,8 +3293,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get canvas_note_action_unavailable =>
-      '이 게이트웨이는 아직 캔버스에서 이 작업을 받을 수 없습니다.';
+  String get canvas_note_action_unavailable => '이 게이트웨이는 아직 캔버스에서 이 작업을 받을 수 없습니다.';
 
   @override
   String get canvas_note_ref_unavailable => '열 수 없습니다.';
@@ -3483,8 +3330,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get canvas_selection_clear => '캔버스 선택 해제';
 
   @override
-  String get canvas_selection_not_sent =>
-      '이 게이트웨이는 아직 캔버스 선택을 받을 수 없습니다. 메시지는 선택 없이 전송됩니다.';
+  String get canvas_selection_not_sent => '이 게이트웨이는 아직 캔버스 선택을 받을 수 없습니다. 메시지는 선택 없이 전송됩니다.';
 
   @override
   String canvas_ref_last_read(Object time) {
@@ -3604,8 +3450,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_inspector_setting_title => '카드 검사기';
 
   @override
-  String get surface_inspector_setting_subtitle =>
-      '대화형 카드를 길게 눌러 ID, 리비전, 페이로드를 확인합니다. 디버깅용입니다.';
+  String get surface_inspector_setting_subtitle => '대화형 카드를 길게 눌러 ID, 리비전, 페이로드를 확인합니다. 디버깅용입니다.';
 
   @override
   String get surface_inspector_title => '카드 세부정보';
@@ -3669,8 +3514,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_form_closed => '이 양식은 답변 없이 닫혔습니다.';
 
   @override
-  String get canvas_note_ref_stale =>
-      'Hermes가 이 카드가 가리키는 대상을 읽지 못해 열 수 있는 것이 없습니다.';
+  String get canvas_note_ref_stale => 'Hermes가 이 카드가 가리키는 대상을 읽지 못해 열 수 있는 것이 없습니다.';
 
   @override
   String get canvas_note_action_sent => 'Hermes에 보냈습니다. 답변은 채팅에 표시됩니다.';
@@ -3736,8 +3580,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get folder_picker_empty_title => '폴더가 없습니다';
 
   @override
-  String get folder_picker_empty_message =>
-      '이 폴더에는 하위 폴더가 없습니다. 그래도 사용할 수 있습니다.';
+  String get folder_picker_empty_message => '이 폴더에는 하위 폴더가 없습니다. 그래도 사용할 수 있습니다.';
 
   @override
   String get folder_picker_error_title => '폴더를 불러올 수 없습니다';
@@ -3791,8 +3634,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_no_reported_subfolders => '보고된 하위 폴더가 없습니다';
 
   @override
-  String get project_no_reported_subfolders_message =>
-      '파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다.';
+  String get project_no_reported_subfolders_message => '파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다.';
 
   @override
   String get process_complete_kind => '백그라운드 프로세스';
@@ -3822,8 +3664,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reply_branch_refused => '이 답변에서는 분기할 수 없습니다';
 
   @override
-  String get reply_branch_uncertain =>
-      '분기를 확인하지 못했습니다. \'새 채팅으로 분기\'를 다시 탭하면 열립니다.';
+  String get reply_branch_uncertain => '분기를 확인하지 못했습니다. \'새 채팅으로 분기\'를 다시 탭하면 열립니다.';
 
   @override
   String get reply_to_message => '답장';
@@ -3917,20 +3758,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get connection_continue => 'Continue without connecting';
 
   @override
-  String get connection_unsupported_credentials =>
-      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+  String get connection_unsupported_credentials => 'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
 
   @override
-  String get connection_unsupported_sign_in =>
-      'Sign-in for this continues on the desktop. You can decline it here.';
+  String get connection_unsupported_sign_in => 'Sign-in for this continues on the desktop. You can decline it here.';
 
   @override
-  String get connection_unsupported_unknown =>
-      'Android cannot approve this kind of request. You can decline it here.';
+  String get connection_unsupported_unknown => 'Android cannot approve this kind of request. You can decline it here.';
 
   @override
-  String get connection_directory_unsupported =>
-      'The connections directory is not available on Android.';
+  String get connection_directory_unsupported => 'The connections directory is not available on Android.';
 
   @override
   String connection_deadline(int minutes) {
@@ -3958,8 +3795,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get connection_answered => 'Answered';
 
   @override
-  String get connection_waiting_gateway =>
-      'Not answerable here until the gateway resends it';
+  String get connection_waiting_gateway => 'Not answerable here until the gateway resends it';
 
   @override
   String get connection_state_unknown => 'Result not received';

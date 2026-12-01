@@ -12,8 +12,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get summarizing_conversation => '会話を要約しています…';
 
   @override
-  String get a_one_off_question_archives_itself_after_72_hours_anything =>
-      '単発の質問用。72時間後に自動アーカイブされますが、残す価値のある内容は記憶されます。';
+  String get a_one_off_question_archives_itself_after_72_hours_anything => '単発の質問用。72時間後に自動アーカイブされますが、残す価値のある内容は記憶されます。';
 
   @override
   String get ai_full_text => 'AI + 全文';
@@ -33,8 +32,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get api_key => 'APIキー';
 
   @override
-  String get api_server_key_from_hermes_env =>
-      '~/.hermes/.env の API_SERVER_KEY';
+  String get api_server_key_from_hermes_env => '~/.hermes/.env の API_SERVER_KEY';
 
   @override
   String get active => 'アクティブ';
@@ -43,8 +41,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get activity => 'アクティビティ';
 
   @override
-  String get activity_reads_the_durable_turn_journal_to_know_what_hermes =>
-      'アクティビティは永続的なターンジャーナルを読み取り、Hermesの動作を把握します。ゲートウェイに到達できることを確認して、もう一度お試しください。';
+  String get activity_reads_the_durable_turn_journal_to_know_what_hermes => 'アクティビティは永続的なターンジャーナルを読み取り、Hermesの動作を把握します。ゲートウェイに到達できることを確認して、もう一度お試しください。';
 
   @override
   String get add => '追加';
@@ -59,8 +56,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get add_gateway_connection => 'ゲートウェイ接続を追加';
 
   @override
-  String get add_and_update_connections_from_the_backup_keep_the_rest =>
-      'バックアップの接続を追加・更新し、それ以外はそのままにします。';
+  String get add_and_update_connections_from_the_backup_keep_the_rest => 'バックアップの接続を追加・更新し、それ以外はそのままにします。';
 
   @override
   String get add_attachment => '添付を追加';
@@ -81,8 +77,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allow_for_this_session => 'このセッション中は許可';
 
   @override
-  String get allow_matching_commands_until_this_hermes_session_ends =>
-      'このHermesセッションが終了するまで、一致するコマンドを許可します。';
+  String get allow_matching_commands_until_this_hermes_session_ends => 'このHermesセッションが終了するまで、一致するコマンドを許可します。';
 
   @override
   String get allow_once => '1回だけ許可';
@@ -137,8 +132,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get assets => 'アセット';
 
   @override
-  String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'プロジェクトごとに表示するには、Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。';
+  String get assets_need_a_server_authoritative_assets_index_in_the_hermes => 'プロジェクトごとに表示するには、Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。';
 
   @override
   String get assets_unavailable => 'アセットを利用できません';
@@ -167,15 +161,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autonomous_agents => '自律エージェント';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'バックグラウンド復旧は利用不可 — レガシー通信方式';
+  String get background_recovery_unavailable_legacy_transport => 'バックグラウンド復旧は利用不可 — レガシー通信方式';
 
   @override
   String get background_task_completed => 'バックグラウンドタスク完了';
 
   @override
-  String get background_task_completed_description =>
-      'バックグラウンドのターミナルコマンドが完了しました。';
+  String get background_task_completed_description => 'バックグラウンドのターミナルコマンドが完了しました。';
 
   @override
   String get backup_restore => 'バックアップと復元';
@@ -189,8 +181,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get base_url => 'ベースURL';
 
   @override
-  String get binary_preview_is_unavailable_download_the_file_to_open_it =>
-      'バイナリのプレビューはできません。ファイルをダウンロードして開いてください。';
+  String get binary_preview_is_unavailable_download_the_file_to_open_it => 'バイナリのプレビューはできません。ファイルをダウンロードして開いてください。';
 
   @override
   String get branch => 'ブランチ';
@@ -202,15 +193,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get branch_created_in_hermes_history => 'Hermes履歴にブランチを作成しました。';
 
   @override
-  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone =>
-      'スマホからHermes Agentのセッションを閲覧・管理できます。ローカルネットワーク上のHermesダッシュボードに接続します。';
+  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone => 'スマホからHermes Agentのセッションを閲覧・管理できます。ローカルネットワーク上のHermesダッシュボードに接続します。';
 
   @override
   String get browse_server_files => 'サーバーファイルを閲覧';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'プロジェクトの背後にあるminiserverフォルダを閲覧';
+  String get browse_the_miniserver_folders_behind_your_projects => 'プロジェクトの背後にあるminiserverフォルダを閲覧';
 
   @override
   String get cancel => 'キャンセル';
@@ -243,28 +232,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chats => 'チャット';
 
   @override
-  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays =>
-      'このゲートウェイのチャットはまだグループ化されていません。ゲートウェイがプロジェクトをホストできるようになるまで、グループ化はこの端末内のみです。';
+  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays => 'このゲートウェイのチャットはまだグループ化されていません。ゲートウェイがプロジェクトをホストできるようになるまで、グループ化はこの端末内のみです。';
 
   @override
-  String get chats_in_this_project_will_show_their_state_and_last =>
-      'このプロジェクトで開始したチャットは、ここに状態と最近のアクティビティを表示します。';
+  String get chats_in_this_project_will_show_their_state_and_last => 'このプロジェクトで開始したチャットは、ここに状態と最近のアクティビティを表示します。';
 
   @override
-  String get chats_that_are_not_assigned_to_a_project =>
-      'プロジェクトに割り当てられていないチャット';
+  String get chats_that_are_not_assigned_to_a_project => 'プロジェクトに割り当てられていないチャット';
 
   @override
-  String get chats_you_start_in_this_project_will_appear_here_on =>
-      'このプロジェクトで開始したチャットは、このHermesにサインインしているすべての端末でここに表示されます。';
+  String get chats_you_start_in_this_project_will_appear_here_on => 'このプロジェクトで開始したチャットは、このHermesにサインインしているすべての端末でここに表示されます。';
 
   @override
-  String get check_that_the_gateway_is_running_and_reachable_then_try =>
-      'ゲートウェイが起動していて到達可能か確認して、もう一度お試しください。';
+  String get check_that_the_gateway_is_running_and_reachable_then_try => 'ゲートウェイが起動していて到達可能か確認して、もう一度お試しください。';
 
   @override
-  String get check_the_dashboard_connection_and_try_again =>
-      'ダッシュボード接続を確認して、もう一度お試しください。';
+  String get check_the_dashboard_connection_and_try_again => 'ダッシュボード接続を確認して、もう一度お試しください。';
 
   @override
   String get check_the_connection_and_try_again => '接続を確認して、もう一度お試しください。';
@@ -273,8 +256,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get choose_a_small_model_to_rewrite_queries => 'クエリを書き換える小型モデルを選択';
 
   @override
-  String get choose_an_ai_search_model_before_using_ai_search =>
-      'AI検索を使う前に、AI検索モデルを選択してください。';
+  String get choose_an_ai_search_model_before_using_ai_search => 'AI検索を使う前に、AI検索モデルを選択してください。';
 
   @override
   String get choose_an_active_project_next => '次にアクティブなプロジェクトを選択';
@@ -313,8 +295,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get compatibility_mode => '互換モード';
 
   @override
-  String get configure_a_valid_desktop_gateway_url_before_attaching_files =>
-      'ファイルを添付する前に、有効なDesktop Gateway URLを設定してください。';
+  String get configure_a_valid_desktop_gateway_url_before_attaching_files => 'ファイルを添付する前に、有効なDesktop Gateway URLを設定してください。';
 
   @override
   String get confirm_always_allow => '常に許可を確認';
@@ -331,9 +312,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connection_issue => '接続の問題';
 
   @override
-  String
-  get connection_switched_the_running_reply_continues_on_the_server_and =>
-      '接続を切り替えました — 実行中の応答はサーバー側で継続し、自動的に再アタッチされます。';
+  String get connection_switched_the_running_reply_continues_on_the_server_and => '接続を切り替えました — 実行中の応答はサーバー側で継続し、自動的に再アタッチされます。';
 
   @override
   String get connection_appearance_and_device_preferences => '接続・外観・端末の設定';
@@ -407,10 +386,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get could_not_reach_hermes => 'Hermesに接続できませんでした';
 
   @override
-  String could_not_reach_authenticate_the_dashboard_at_check_the_port(
-    Object dashboardPort,
-    Object host,
-  ) {
+  String could_not_reach_authenticate_the_dashboard_at_check_the_port(Object dashboardPort, Object host) {
     return '$host:$dashboardPort のダッシュボードに到達できないか、認証に失敗しました。ポートと認証情報を確認してください。';
   }
 
@@ -469,12 +445,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get create_a_project => 'プロジェクトを作成';
 
   @override
-  String get create_a_project_first_then_chats_can_live_inside_it =>
-      'まずプロジェクトを作成すると、その中にチャットを置けます。';
+  String get create_a_project_first_then_chats_can_live_inside_it => 'まずプロジェクトを作成すると、その中にチャットを置けます。';
 
   @override
-  String get create_a_space_to_separate_related_conversations =>
-      '関連する会話を分けるスペースを作成します。';
+  String get create_a_space_to_separate_related_conversations => '関連する会話を分けるスペースを作成します。';
 
   @override
   String get create_branch => 'ブランチを作成';
@@ -501,8 +475,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cron_run => 'Cron実行';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '端末間の並び順と、取り消し可能な一括整理';
+  String get cross_device_ordering_and_reversible_bulk_organization => '端末間の並び順と、取り消し可能な一括整理';
 
   @override
   String get current_profile_default => '現在のプロファイルのデフォルト';
@@ -545,9 +518,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String delete_from_the_remote_hermes_history_this_cannot_be_undone(
-    Object title,
-  ) {
+  String delete_from_the_remote_hermes_history_this_cannot_be_undone(Object title) {
     return '「$title」をリモートのHermes履歴から削除しますか？この操作は取り消せません。';
   }
 
@@ -555,8 +526,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get delete_cron_job => 'Cronジョブを削除';
 
   @override
-  String get delete_connections_that_are_not_in_the_backup =>
-      'バックアップにない接続を削除します。';
+  String get delete_connections_that_are_not_in_the_backup => 'バックアップにない接続を削除します。';
 
   @override
   String delete_failed(Object error) {
@@ -580,15 +550,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get delivery_is_uncertain_recovering_without_resending =>
-      '配信状況が不明です。再送せずに復旧しています…';
+  String get delivery_is_uncertain_recovering_without_resending => '配信状況が不明です。再送せずに復旧しています…';
 
   @override
   String get desktop_gateway_url_optional => 'Desktop Gateway URL（任意）';
 
   @override
-  String get desktop_gateway_is_not_configured_for_this_connection =>
-      'この接続にはDesktop Gatewayが設定されていません。';
+  String get desktop_gateway_is_not_configured_for_this_connection => 'この接続にはDesktop Gatewayが設定されていません。';
 
   @override
   String get desktop_app => 'デスクトップアプリ';
@@ -606,8 +574,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get do_not_run_this_command => 'このコマンドを実行しない。';
 
   @override
-  String get documents_archives_audio_video_or_data =>
-      'ドキュメント、アーカイブ、音声、動画、データなど';
+  String get documents_archives_audio_video_or_data => 'ドキュメント、アーカイブ、音声、動画、データなど';
 
   @override
   String get download => 'ダウンロード';
@@ -621,8 +588,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get durable_facts_hermes_keeps_about_you => 'Hermesが記憶している永続的な情報';
 
   @override
-  String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
-      'プロジェクト内の永続的な作業。Desktopと共有されます。';
+  String get durable_work_inside_one_of_your_projects_shared_with_desktop => 'プロジェクト内の永続的な作業。Desktopと共有されます。';
 
   @override
   String get edit => '編集';
@@ -646,8 +612,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enable_notifications_description => 'オフで以下の通知をすべて無効にします。';
 
   @override
-  String get enables_file_attachments_through_the_desktop_remote_gateway =>
-      'Desktopリモートゲートウェイ経由のファイル添付を有効にします。';
+  String get enables_file_attachments_through_the_desktop_remote_gateway => 'Desktopリモートゲートウェイ経由のファイル添付を有効にします。';
 
   @override
   String get enter_a_name => '名前を入力';
@@ -656,16 +621,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enter_a_passphrase => 'パスフレーズを入力してください。';
 
   @override
-  String get enter_the_passphrase_for_this_backup =>
-      'このバックアップのパスフレーズを入力してください。';
+  String get enter_the_passphrase_for_this_backup => 'このバックアップのパスフレーズを入力してください。';
 
   @override
-  String get every_conversation_is_already_assigned_to_a_project =>
-      'すべての会話はすでにプロジェクトに割り当てられています。';
+  String get every_conversation_is_already_assigned_to_a_project => 'すべての会話はすでにプロジェクトに割り当てられています。';
 
   @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'まだネイティブ対応していないすべての機能（認証済みWebダッシュボード）';
+  String get everything_not_yet_native_in_the_authenticated_web_dashboard => 'まだネイティブ対応していないすべての機能（認証済みWebダッシュボード）';
 
   @override
   String get explain_the_attached_content_clearly => '添付コンテンツをわかりやすく説明して。';
@@ -676,9 +638,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String
-  get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it =>
-      '明示的に選ぶとAndroidのアクセシビリティ文字サイズを調整します。「システム」は変更しません。';
+  String get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it => '明示的に選ぶとAndroidのアクセシビリティ文字サイズを調整します。「システム」は変更しません。';
 
   @override
   String get export_label => 'エクスポート';
@@ -696,15 +656,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get extract_tasks => 'タスクを抽出';
 
   @override
-  String
-  get extract_the_decisions_deadlines_owners_and_actionable_action_items_from =>
-      '添付コンテンツから、決定事項・締め切り・担当者・実行可能なアクション項目を抽出して。';
+  String get extract_the_decisions_deadlines_owners_and_actionable_action_items_from => '添付コンテンツから、決定事項・締め切り・担当者・実行可能なアクション項目を抽出して。';
 
   @override
-  String
-  extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(
-    Object text,
-  ) {
+  String extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(Object text) {
     return 'この内容から、決定事項・締め切り・担当者・実行可能なアクション項目を抽出して:\n\n$text';
   }
 
@@ -739,8 +694,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get file_attached_document_catalog_registration_is_pending =>
-      'ファイルを添付しました。ドキュメントカタログへの登録は保留中です。';
+  String get file_attached_document_catalog_registration_is_pending => 'ファイルを添付しました。ドキュメントカタログへの登録は保留中です。';
 
   @override
   String get file_reference_added_to_chat => 'ファイル参照をチャットに追加しました';
@@ -764,8 +718,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gateway_api_access => 'ゲートウェイAPIアクセス';
 
   @override
-  String get gateway_connected_but_the_dashboard_could_not_be_reached_or =>
-      'ゲートウェイには接続しましたが、ダッシュボードに到達できないか認証に失敗しました。ダッシュボードの設定を確認するか、空にしてスキップしてください。';
+  String get gateway_connected_but_the_dashboard_could_not_be_reached_or => 'ゲートウェイには接続しましたが、ダッシュボードに到達できないか認証に失敗しました。ダッシュボードの設定を確認するか、空にしてスキップしてください。';
 
   @override
   String get gateway_path_prefix => 'ゲートウェイのパスプレフィックス';
@@ -780,16 +733,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hermes_agent_for_android => 'Hermes Agent for Android';
 
   @override
-  String get hermes_could_not_accept_the_answer_please_try_again =>
-      'Hermesが回答を受け付けられませんでした。もう一度お試しください。';
+  String get hermes_could_not_accept_the_answer_please_try_again => 'Hermesが回答を受け付けられませんでした。もう一度お試しください。';
 
   @override
-  String get hermes_could_not_load_your_saved_connections =>
-      '保存された接続を読み込めませんでした';
+  String get hermes_could_not_load_your_saved_connections => '保存された接続を読み込めませんでした';
 
   @override
-  String get hermes_did_not_accept_the_response_please_try_again =>
-      'Hermesが応答を受け付けませんでした。もう一度お試しください。';
+  String get hermes_did_not_accept_the_response_please_try_again => 'Hermesが応答を受け付けませんでした。もう一度お試しください。';
 
   @override
   String get hermes_is_responding => 'Hermesが応答中…';
@@ -798,8 +748,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hermes_is_waiting_for_input => 'Hermesが入力を待っています…';
 
   @override
-  String get hermes_keeps_android_accessibility_text_scaling_active =>
-      'HermesはAndroidのアクセシビリティ文字拡大を有効に保ちます。';
+  String get hermes_keeps_android_accessibility_text_scaling_active => 'HermesはAndroidのアクセシビリティ文字拡大を有効に保ちます。';
 
   @override
   String get hermes_needs_your_input => 'Hermesが入力を求めています';
@@ -808,8 +757,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hermes_profile_optional => 'Hermesプロファイル（任意）';
 
   @override
-  String get hermes_profile_must_be_a_plain_profile_name_such_as =>
-      'Hermesプロファイルは「sol」のような単純な名前で入力してください。パスは使えません。';
+  String get hermes_profile_must_be_a_plain_profile_name_such_as => 'Hermesプロファイルは「sol」のような単純な名前で入力してください。パスは使えません。';
 
   @override
   String hermes_recovery_is_unavailable(Object error) {
@@ -817,22 +765,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get hermes_stopped_recovery_safely_no_prompt_was_resent =>
-      'Hermesはプロンプトを再送せず、安全に復旧を停止しました。';
+  String get hermes_stopped_recovery_safely_no_prompt_was_resent => 'Hermesはプロンプトを再送せず、安全に復旧を停止しました。';
 
   @override
   String get hide_passphrase => 'パスフレーズを隠す';
 
   @override
-  String get home_needs_your_recent_chats_to_know_what_deserves_your =>
-      'ホームで最近のチャットを表示するには接続が必要です。ゲートウェイに到達できるか確認して、もう一度お試しください。';
+  String get home_needs_your_recent_chats_to_know_what_deserves_your => 'ホームで最近のチャットを表示するには接続が必要です。ゲートウェイに到達できるか確認して、もう一度お試しください。';
 
   @override
   String get host => 'ホスト';
 
   @override
-  String get image_selection_was_interrupted_try_again =>
-      '画像の選択が中断されました。もう一度お試しください。';
+  String get image_selection_was_interrupted_try_again => '画像の選択が中断されました。もう一度お試しください。';
 
   @override
   String get import_label => 'インポート';
@@ -878,8 +823,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get leave_blank_for_default_8642_443_with_https =>
-      '空欄でデフォルト（8642、https時は443）';
+  String get leave_blank_for_default_8642_443_with_https => '空欄でデフォルト（8642、https時は443）';
 
   @override
   String get leave_blank_for_default_9119 => '空欄でデフォルト（9119）';
@@ -907,8 +851,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get location => '場所';
 
   @override
-  String get make_sure_the_gateway_api_server_is_running_hermes_gateway =>
-      'ゲートウェイAPIサーバーが起動していることを確認してください\n（hermes gateway status）';
+  String get make_sure_the_gateway_api_server_is_running_hermes_gateway => 'ゲートウェイAPIサーバーが起動していることを確認してください\n（hermes gateway status）';
 
   @override
   String matches(Object assigned, Object name) {
@@ -919,8 +862,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memory => 'メモリ';
 
   @override
-  String get memory_entries_are_cross_session_facts_the_agent_remembers_they =>
-      'メモリは、エージェントが記憶するセッション横断の事実です。\n~/.hermes/config.yaml で設定します';
+  String get memory_entries_are_cross_session_facts_the_agent_remembers_they => 'メモリは、エージェントが記憶するセッション横断の事実です。\n~/.hermes/config.yaml で設定します';
 
   @override
   String get merge => 'マージ';
@@ -944,8 +886,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get migration_complete => '移行完了';
 
   @override
-  String get migration_failed_local_spaces_were_kept_unchanged =>
-      '移行に失敗しました。ローカルスペースは変更されていません。';
+  String get migration_failed_local_spaces_were_kept_unchanged => '移行に失敗しました。ローカルスペースは変更されていません。';
 
   @override
   String get migration_incomplete => '移行未完了';
@@ -1003,20 +944,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_projects => '案件';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermesゲートウェイに訂正対応の仕分けコントラクトが必要です。';
+  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway => 'Hermesゲートウェイに訂正対応の仕分けコントラクトが必要です。';
 
   @override
-  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
-      '到達可能なHermesダッシュボードが必要です。この接続のホスト・ポート・認証情報を確認してください。';
+  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and => '到達可能なHermesダッシュボードが必要です。この接続のホスト・ポート・認証情報を確認してください。';
 
   @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。';
+  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway => 'Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。';
 
   @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermesゲートウェイに永続的なピン順序・バッチ変更・取り消しのコントラクトが必要です。';
+  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in => 'Hermesゲートウェイに永続的なピン順序・バッチ変更・取り消しのコントラクトが必要です。';
 
   @override
   String get needs_you => '対応が必要';
@@ -1047,23 +984,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get nginx_injects_auth_app_sends_clean_requests =>
-      'Nginxが認証を付与 — アプリは素のリクエストを送信';
+  String get nginx_injects_auth_app_sends_clean_requests => 'Nginxが認証を付与 — アプリは素のリクエストを送信';
 
   @override
-  String get no_tts_voices_found_ninstall_google_text_to_speech_and =>
-      'TTS音声が見つかりません。\nGoogle Text-to-Speechをインストールして音声データをダウンロードしてください。';
+  String get no_tts_voices_found_ninstall_google_text_to_speech_and => 'TTS音声が見つかりません。\nGoogle Text-to-Speechをインストールして音声データをダウンロードしてください。';
 
   @override
-  String get no_active_projects_on_this_gateway =>
-      'このゲートウェイにアクティブなプロジェクトはありません';
+  String get no_active_projects_on_this_gateway => 'このゲートウェイにアクティブなプロジェクトはありません';
 
   @override
   String get no_activity_yet => 'まだアクティビティはありません';
 
   @override
-  String get no_chat_is_blocked_running_or_waiting_to_be_resumed =>
-      '対応が必要なチャットも、実行中・再開待ちのチャットもありません。準備ができたら新しいチャットを始めましょう。';
+  String get no_chat_is_blocked_running_or_waiting_to_be_resumed => '対応が必要なチャットも、実行中・再開待ちのチャットもありません。準備ができたら新しいチャットを始めましょう。';
 
   @override
   String no_chats_in_this_project_match(Object searchQuery) {
@@ -1071,8 +1004,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get no_chats_in_this_space_yet_tap_to_start_one =>
-      'このスペースにはまだチャットがありません。+ をタップして開始してください。';
+  String get no_chats_in_this_space_yet_tap_to_start_one => 'このスペースにはまだチャットがありません。+ をタップして開始してください。';
 
   @override
   String get no_chats_yet => 'まだチャットはありません';
@@ -1090,8 +1022,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get no_folders_yet => 'まだフォルダはありません';
 
   @override
-  String get no_local_spaces_were_found_for_this_connection_so_projects =>
-      'この接続にローカルスペースは見つかりませんでした。プロジェクトがすでに唯一の整理手段として使われています。';
+  String get no_local_spaces_were_found_for_this_connection_so_projects => 'この接続にローカルスペースは見つかりませんでした。プロジェクトがすでに唯一の整理手段として使われています。';
 
   @override
   String get no_matches => '一致なし';
@@ -1129,12 +1060,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get no_text_shared => '共有されたテキストはありません';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '保留中・実行中・最近完了したターンはありません。開始した作業はここに表示されます。';
+  String get no_turn_is_blocked_in_flight_or_recently_finished_work => '保留中・実行中・最近完了したターンはありません。開始した作業はここに表示されます。';
 
   @override
-  String get no_turn_needs_your_input_or_has_failed =>
-      '入力が必要なターンや失敗したターンはありません。';
+  String get no_turn_needs_your_input_or_has_failed => '入力が必要なターンや失敗したターンはありません。';
 
   @override
   String get no_unassigned_chats => '未割り当てのチャットはありません。';
@@ -1143,8 +1072,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nothing_changed_in_the_last_seven_days => '過去7日間に変更はありません。';
 
   @override
-  String get nothing_has_moved_yet_this_is_only_what_a_migration =>
-      'まだ何も移動していません — これは移行のプレビューです。';
+  String get nothing_has_moved_yet_this_is_only_what_a_migration => 'まだ何も移動していません — これは移行のプレビューです。';
 
   @override
   String get nothing_here => 'ここには何もありません';
@@ -1162,22 +1090,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notifications => '通知';
 
   @override
-  String get notifications_permission_denied =>
-      '通知がOS側で許可されていません。Androidの設定からこのアプリの通知を有効にしてください。';
+  String get notifications_permission_denied => '通知がOS側で許可されていません。Androidの設定からこのアプリの通知を有効にしてください。';
 
   @override
   String get off_no_thinking => 'オフ（思考なし）';
 
   @override
-  String get offline_showing_the_last_known_activity =>
-      'オフライン — 最後に確認できたアクティビティを表示中。';
+  String get offline_showing_the_last_known_activity => 'オフライン — 最後に確認できたアクティビティを表示中。';
 
   @override
   String get offline_showing_the_last_known_chats => 'オフライン — 最後に確認できたチャットを表示中';
 
   @override
-  String get offline_showing_the_last_known_projects =>
-      'オフライン — 最後に確認できたプロジェクトを表示中。';
+  String get offline_showing_the_last_known_projects => 'オフライン — 最後に確認できたプロジェクトを表示中。';
 
   @override
   String get on_this_device => 'この端末内';
@@ -1197,8 +1122,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get open_the_hermes_dashboard => 'Hermesダッシュボードを開く';
 
   @override
-  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank =>
-      '任意。メモリ/Cron/スキル/設定タブで使用します。空欄のままにすると、デフォルトのダッシュボードポート（9119）をログインなしで使用します。';
+  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank => '任意。メモリ/Cron/スキル/設定タブで使用します。空欄のままにすると、デフォルトのダッシュボードポート（9119）をログインなしで使用します。';
 
   @override
   String get organization => '整理';
@@ -1225,8 +1149,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plugin_notifications => 'プラグイン通知';
 
   @override
-  String get plugin_notifications_description =>
-      'アプリがバックグラウンドの間に、ゲートウェイから通知が届きました。';
+  String get plugin_notifications_description => 'アプリがバックグラウンドの間に、ゲートウェイから通知が届きました。';
 
   @override
   String get port => 'ポート';
@@ -1247,16 +1170,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profile_default_model => 'プロファイルのデフォルトモデル';
 
   @override
-  String profile_default_set_to_chats_with_their_own_model_keep(
-    Object selectedModel,
-  ) {
+  String profile_default_set_to_chats_with_their_own_model_keep(Object selectedModel) {
     return 'プロファイルのデフォルトを$selectedModelに設定しました。独自のモデルを使うチャットはそのまま維持されます。';
   }
 
   @override
-  String
-  get profile_this_connection_chats_as_when_the_dashboard_serves_several =>
-      'ダッシュボードが複数のプロファイルを提供する場合に、この接続がどのプロファイルとしてチャットするか。空欄にするとプロファイルごとに分離されたダッシュボードになります。';
+  String get profile_this_connection_chats_as_when_the_dashboard_serves_several => 'ダッシュボードが複数のプロファイルを提供する場合に、この接続がどのプロファイルとしてチャットするか。空欄にするとプロファイルごとに分離されたダッシュボードになります。';
 
   @override
   String get project => 'プロジェクト';
@@ -1274,13 +1193,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get projects => 'プロジェクト';
 
   @override
-  String get projects_group_related_chats_files_and_activity_and_stay_in =>
-      'プロジェクトは関連するチャット・ファイル・アクティビティをまとめ、お使いのPC上のHermesと同期します。';
+  String get projects_group_related_chats_files_and_activity_and_stay_in => 'プロジェクトは関連するチャット・ファイル・アクティビティをまとめ、お使いのPC上のHermesと同期します。';
 
   @override
-  String
-  get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway =>
-      'プロジェクトにはDesktop Gateway接続が必要です。この接続にDesktop Gateway URLを追加すると、端末間でチャットを整理できます。';
+  String get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway => 'プロジェクトにはDesktop Gateway接続が必要です。この接続にDesktop Gateway URLを追加すると、端末間でチャットを整理できます。';
 
   @override
   String get projects_unavailable => 'プロジェクトを利用できません';
@@ -1301,15 +1217,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get provider => 'プロバイダー';
 
   @override
-  String get proxy_injects_auth_app_sends_clean_requests =>
-      'プロキシが認証を付与; アプリは素のリクエストを送信';
+  String get proxy_injects_auth_app_sends_clean_requests => 'プロキシが認証を付与; アプリは素のリクエストを送信';
 
   @override
   String get quick_chat => 'クイックチャット';
 
   @override
-  String get quick_chats_appear_here_after_their_retention_period =>
-      'クイックチャットは保持期間を過ぎるとここに表示されます。';
+  String get quick_chats_appear_here_after_their_retention_period => 'クイックチャットは保持期間を過ぎるとここに表示されます。';
 
   @override
   String get read_aloud => '読み上げ';
@@ -1373,14 +1287,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get repositories => 'リポジトリ';
 
   @override
-  String
-  get research_the_attached_content_verify_the_important_claims_and_cite =>
-      '添付コンテンツを調査し、重要な主張を検証して、出典を引用して。';
+  String get research_the_attached_content_verify_the_important_claims_and_cite => '添付コンテンツを調査し、重要な主張を検証して、出典を引用して。';
 
   @override
-  String research_this_content_verify_the_important_claims_and_cite_sources(
-    Object text,
-  ) {
+  String research_this_content_verify_the_important_claims_and_cite_sources(Object text) {
     return 'この内容を調査し、重要な主張を検証して、出典を引用して:\n\n$text';
   }
 
@@ -1401,8 +1311,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get response_closed_locally_no_active_gateway_turn_was_found =>
-      '応答はローカルで終了しました。アクティブなゲートウェイターンは見つかりませんでした。';
+  String get response_closed_locally_no_active_gateway_turn_was_found => '応答はローカルで終了しました。アクティブなゲートウェイターンは見つかりませんでした。';
 
   @override
   String get response_complete => '応答完了';
@@ -1445,8 +1354,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get review_local_spaces => 'ローカルスペースを確認';
 
   @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '保持期間を過ぎたクイックチャットを確認または昇格';
+  String get review_or_promote_quick_chats_past_their_retention_period => '保持期間を過ぎたクイックチャットを確認または昇格';
 
   @override
   String get review_the_attached_content => '添付コンテンツを確認して。';
@@ -1464,12 +1372,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get save_changes => '変更を保存';
 
   @override
-  String get save_a_permanent_rule_in_the_hermes_configuration =>
-      'Hermes設定に永続的なルールを保存します。';
+  String get save_a_permanent_rule_in_the_hermes_configuration => 'Hermes設定に永続的なルールを保存します。';
 
   @override
-  String get save_the_durable_facts_from_the_attached_content_to_memory =>
-      '添付コンテンツの永続的な事実をメモリに保存し、保存された内容を確認して。';
+  String get save_the_durable_facts_from_the_attached_content_to_memory => '添付コンテンツの永続的な事実をメモリに保存し、保存された内容を確認して。';
 
   @override
   String save_the_durable_facts_from_this_content_to_memory_then(Object text) {
@@ -1477,8 +1383,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get save_your_connections_and_settings_to_an_encrypted_file_then =>
-      '接続と設定を暗号化ファイルに保存し、再インストール後や別の端末で復元できます。';
+  String get save_your_connections_and_settings_to_an_encrypted_file_then => '接続と設定を暗号化ファイルに保存し、再インストール後や別の端末で復元できます。';
 
   @override
   String save_2(Object filename) {
@@ -1519,8 +1424,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get search_mode => '検索モード';
 
   @override
-  String get select_one_option_or_enter_another_answer =>
-      '1つ選択するか、別の回答を入力してください。';
+  String get select_one_option_or_enter_another_answer => '1つ選択するか、別の回答を入力してください。';
 
   @override
   String get select_one_or_more_options_then_continue => '1つ以上選択して続行してください。';
@@ -1566,8 +1470,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get show_passphrase => 'パスフレーズを表示';
 
   @override
-  String get show_message_metadata_description =>
-      'デバッグ用: 各メッセージに保存されたフィールドを表示します';
+  String get show_message_metadata_description => 'デバッグ用: 各メッセージに保存されたフィールドを表示します';
 
   @override
   String get signal_messages => 'Signalのメッセージ';
@@ -1741,8 +1644,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get submitted_waiting_for_hermes => '送信済み、Hermesの応答待ち';
 
   @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'プロジェクトを提案し、あなたの修正から学習します';
+  String get suggest_projects_and_learn_from_your_corrections => 'プロジェクトを提案し、あなたの修正から学習します';
 
   @override
   String get summarize_the_attached_content => '添付コンテンツを要約して。';
@@ -1762,8 +1664,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get take_photo => '写真を撮る';
 
   @override
-  String get tap_to_add_a_remote_hermes_gateway_api_server_port =>
-      '+ をタップしてリモートHermesゲートウェイを追加\n（APIサーバー、ポート8642）';
+  String get tap_to_add_a_remote_hermes_gateway_api_server_port => '+ をタップしてリモートHermesゲートウェイを追加\n（APIサーバー、ポート8642）';
 
   @override
   String get tap_the_button_to_start_a_new_chat => '+ ボタンをタップして新しいチャットを開始';
@@ -1784,8 +1685,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get test_notification_title => 'Hermes 通知テスト';
 
   @override
-  String get test_notification_unsupported =>
-      '通知を送信できませんでした。OS側で通知が許可されているか確認してください。';
+  String get test_notification_unsupported => '通知を送信できませんでした。OS側で通知が許可されているか確認してください。';
 
   @override
   String get text_size => '文字サイズ';
@@ -1802,16 +1702,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get the_api_key_could_not_be_stored_securely => 'APIキーを安全に保存できませんでした。';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files =>
-      'プロジェクトはアーカイブ済みに移動します。チャットとファイルはそのまま残り、いつでも復元できます。';
+  String get the_project_will_move_to_archived_its_chats_and_files => 'プロジェクトはアーカイブ済みに移動します。チャットとファイルはそのまま残り、いつでも復元できます。';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files_2 =>
-      'プロジェクトはアーカイブ済みに移動します。チャットとファイルはそのまま残り、後で復元できます。';
+  String get the_project_will_move_to_archived_its_chats_and_files_2 => 'プロジェクトはアーカイブ済みに移動します。チャットとファイルはそのまま残り、後で復元できます。';
 
   @override
-  String get the_active_profile_did_not_return_any_selectable_models =>
-      'アクティブなプロファイルに選択可能なモデルがありません。';
+  String get the_active_profile_did_not_return_any_selectable_models => 'アクティブなプロファイルに選択可能なモデルがありません。';
 
   @override
   String get the_backup_could_not_be_exported => 'バックアップを書き出せませんでした。';
@@ -1826,8 +1723,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get the_connection_could_not_be_stored_securely => '接続を安全に保存できませんでした。';
 
   @override
-  String get the_dashboard_credentials_could_not_be_stored_securely =>
-      'ダッシュボードの認証情報を安全に保存できませんでした。';
+  String get the_dashboard_credentials_could_not_be_stored_securely => 'ダッシュボードの認証情報を安全に保存できませんでした。';
 
   @override
   String get the_detached_reply_failed => '切り離された応答が失敗しました。';
@@ -1838,26 +1734,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get the_file_contains_your_api_keys_and_dashboard_password_so =>
-      'このファイルにはAPIキーとダッシュボードのパスワードが含まれるため、暗号化されます。このパスフレーズがないとバックアップを復元できません。';
+  String get the_file_contains_your_api_keys_and_dashboard_password_so => 'このファイルにはAPIキーとダッシュボードのパスワードが含まれるため、暗号化されます。このパスフレーズがないとバックアップを復元できません。';
 
   @override
   String get the_last_turn_failed => '最後のターンが失敗しました';
 
   @override
-  String the_local_connection_store_looks_damaged_you_can_reset_the(
-    Object errorType,
-  ) {
+  String the_local_connection_store_looks_damaged_you_can_reset_the(Object errorType) {
     return 'ローカルの接続ストアが破損しているようです（$errorType）。保存された接続をリセットして最初からやり直せます。ゲートウェイ上のチャットは影響を受けません。';
   }
 
   @override
-  String get the_model_only_rewrites_your_question_into_a_short_full =>
-      'モデルは質問を短い全文検索クエリに書き換えるだけです。Hermesはホスト側に設定済みのプロバイダー認証情報を使用します。';
+  String get the_model_only_rewrites_your_question_into_a_short_full => 'モデルは質問を短い全文検索クエリに書き換えるだけです。Hermesはホスト側に設定済みのプロバイダー認証情報を使用します。';
 
   @override
-  String get the_server_has_not_reported_folders_for_this_project_yet =>
-      'サーバーはまだこのプロジェクトのフォルダを報告していません。グローバルなファイルは「その他」から引き続き利用できます。';
+  String get the_server_has_not_reported_folders_for_this_project_yet => 'サーバーはまだこのプロジェクトのフォルダを報告していません。グローバルなファイルは「その他」から引き続き利用できます。';
 
   @override
   String get the_turn_failed => 'ターンが失敗しました';
@@ -1866,47 +1757,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get the_two_passphrases_do_not_match => '2つのパスフレーズが一致しません。';
 
   @override
-  String get the_value_is_sent_directly_to_the_active_hermes_gateway =>
-      '入力した値はアクティブなHermesゲートウェイに直接送信され、このAndroidアプリには保存されません。';
+  String get the_value_is_sent_directly_to_the_active_hermes_gateway => '入力した値はアクティブなHermesゲートウェイに直接送信され、このAndroidアプリには保存されません。';
 
   @override
-  String get there_are_no_visible_files_in_this_server_folder =>
-      'このサーバーフォルダに見えるファイルはありません。';
+  String get there_are_no_visible_files_in_this_server_folder => 'このサーバーフォルダに見えるファイルはありません。';
 
   @override
   String get thinking_effort => '思考の強度';
 
   @override
-  String get this_hermes_gateway_does_not_support_opening_a_project_yet =>
-      'このHermesゲートウェイはまだプロジェクトを開く機能に対応していません。サーバー上のHermesを更新すると、スマホからプロジェクトを閲覧できます。';
+  String get this_hermes_gateway_does_not_support_opening_a_project_yet => 'このHermesゲートウェイはまだプロジェクトを開く機能に対応していません。サーバー上のHermesを更新すると、スマホからプロジェクトを閲覧できます。';
 
   @override
-  String get this_hermes_gateway_is_older_than_server_side_projects_so =>
-      'このHermesゲートウェイはサーバーサイドプロジェクトより古いため、チャットのグループ化はこの端末内のみになります。端末間で同じプロジェクトを共有するにはHermesを更新してください。';
+  String get this_hermes_gateway_is_older_than_server_side_projects_so => 'このHermesゲートウェイはサーバーサイドプロジェクトより古いため、チャットのグループ化はこの端末内のみになります。端末間で同じプロジェクトを共有するにはHermesを更新してください。';
 
   @override
-  String get this_project_has_no_folder_to_open_the_chat_in =>
-      'このプロジェクトでチャットを開始するにはフォルダが必要です。フォルダを追加してから再試行してください。';
+  String get this_project_has_no_folder_to_open_the_chat_in => 'このプロジェクトでチャットを開始するにはフォルダが必要です。フォルダを追加してから再試行してください。';
 
   @override
-  String get this_chat_has_no_messages_available_in_the_desktop_session =>
-      'このチャットには、まだDesktopセッションで利用できるメッセージがありません。';
+  String get this_chat_has_no_messages_available_in_the_desktop_session => 'このチャットには、まだDesktopセッションで利用できるメッセージがありません。';
 
   @override
-  String get this_creates_a_permanent_rule_in_hermes_review_the_full =>
-      'Hermesに永続的なルールを作成します。確認する前にコマンド全体を確認してください。';
+  String get this_creates_a_permanent_rule_in_hermes_review_the_full => 'Hermesに永続的なルールを作成します。確認する前にコマンド全体を確認してください。';
 
   @override
-  String get this_gateway_does_not_host_projects_yet_update_the_gateway =>
-      'このゲートウェイはまだプロジェクトをホストしていません。端末間でチャットを整理するにはゲートウェイを更新してください。';
+  String get this_gateway_does_not_host_projects_yet_update_the_gateway => 'このゲートウェイはまだプロジェクトをホストしていません。端末間でチャットを整理するにはゲートウェイを更新してください。';
 
   @override
-  String get this_permanently_deletes_the_project_chats_will_not_be_deleted =>
-      'プロジェクトを完全に削除します。チャットは削除されず、未割り当てに戻ります。';
+  String get this_permanently_deletes_the_project_chats_will_not_be_deleted => 'プロジェクトを完全に削除します。チャットは削除されず、未割り当てに戻ります。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'このサーバーはバックグラウンド復旧に対応していません — チャットはライブで実行されます';
+  String get this_server_doesn_t_offer_background_recovery_chats_run_live => 'このサーバーはバックグラウンド復旧に対応していません — チャットはライブで実行されます';
 
   @override
   String get this_week => '今週';
@@ -1930,12 +1811,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get turn_recovery_failed => 'ターンの復旧に失敗しました';
 
   @override
-  String get unable_to_prepare_this_file_try_another_one =>
-      'このファイルを準備できませんでした。別のファイルをお試しください。';
+  String get unable_to_prepare_this_file_try_another_one => 'このファイルを準備できませんでした。別のファイルをお試しください。';
 
   @override
-  String get unable_to_prepare_this_image_try_another_one =>
-      'この画像を準備できませんでした。別の画像をお試しください。';
+  String get unable_to_prepare_this_image_try_another_one => 'この画像を準備できませんでした。別の画像をお試しください。';
 
   @override
   String unable_to_prepare(Object name) {
@@ -1943,8 +1822,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get unable_to_read_the_selected_image_the_selection_was_kept =>
-      '選択した画像を読み込めませんでした。選択内容は保持されています。';
+  String get unable_to_read_the_selected_image_the_selection_was_kept => '選択した画像を読み込めませんでした。選択内容は保持されています。';
 
   @override
   String get unassigned => '未割り当て';
@@ -1985,19 +1863,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get use_on_device => '端末内で使用';
 
   @override
-  String get use_the_attached_content_to_identify_and_fill_the_relevant =>
-      '添付コンテンツを使って、関連する書類やフォームの項目を特定して記入して。送信する前には必ず確認して。';
+  String get use_the_attached_content_to_identify_and_fill_the_relevant => '添付コンテンツを使って、関連する書類やフォームの項目を特定して記入して。送信する前には必ず確認して。';
 
   @override
-  String use_this_content_to_identify_and_fill_the_relevant_document(
-    Object text,
-  ) {
+  String use_this_content_to_identify_and_fill_the_relevant_document(Object text) {
     return 'この内容を使って、関連する書類やフォームの項目を特定して記入して。送信する前には必ず確認して:\n\n$text';
   }
 
   @override
-  String get used_for_hosted_path_prefixes_and_for_the_settings_memory =>
-      'Settings・Memory・Skills・Cronタブや、ホスト型のパスプレフィックスで使用します。ユーザー名/パスワードが空欄の場合はオープンなダッシュボードとして扱われ、リバースプロキシがダッシュボード認証を付与する場合はプロキシモードを有効にしてください。';
+  String get used_for_hosted_path_prefixes_and_for_the_settings_memory => 'Settings・Memory・Skills・Cronタブや、ホスト型のパスプレフィックスで使用します。ユーザー名/パスワードが空欄の場合はオープンなダッシュボードとして扱われ、リバースプロキシがダッシュボード認証を付与する場合はプロキシモードを有効にしてください。';
 
   @override
   String get username_optional => 'ユーザー名（任意）';
@@ -2051,8 +1925,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get e_g_dashboard => '例: /dashboard';
 
   @override
-  String get e_g_dashboard_proxy_path_before_api =>
-      '例: /dashboard（/api/ より前のプロキシパス）';
+  String get e_g_dashboard_proxy_path_before_api => '例: /dashboard（/api/ より前のプロキシパス）';
 
   @override
   String get e_g_profile_peter => '例: /profile/peter';
@@ -2077,12 +1950,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get example_host_hint =>
-      '192.168.1.50、100.x.y.z、または hermes-machine.tailnet.ts.net';
+  String get example_host_hint => '192.168.1.50、100.x.y.z、または hermes-machine.tailnet.ts.net';
 
   @override
-  String get example_profile_prefix_hint_full =>
-      '例: /profile/peter（/api/ と /v1/ より前のプロキシパス）';
+  String get example_profile_prefix_hint_full => '例: /profile/peter（/api/ と /v1/ より前のプロキシパス）';
 
   @override
   String and_more(Object count) {
@@ -2128,10 +1999,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String chats_migrated_projects_created(
-    Object createdProjects,
-    Object linkedSessions,
-  ) {
+  String chats_migrated_projects_created(Object createdProjects, Object linkedSessions) {
     return '$linkedSessions件のチャットを移行 · $createdProjects件のプロジェクトを作成';
   }
 
@@ -2247,8 +2115,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get text_size_extra_large => '特大';
 
   @override
-  String get text_size_use_system_description =>
-      'Androidのアクセシビリティ文字サイズをそのまま使用します。';
+  String get text_size_use_system_description => 'Androidのアクセシビリティ文字サイズをそのまま使用します。';
 
   @override
   String text_size_percent_description(Object percent) {
@@ -2420,8 +2287,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get admin_password_needed => '管理者パスワードが必要です';
 
   @override
-  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command =>
-      '保留中のターミナルコマンドの実行にsudoパスワードが必要です。';
+  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command => '保留中のターミナルコマンドの実行にsudoパスワードが必要です。';
 
   @override
   String get sudo_password => 'sudoパスワード';
@@ -2430,8 +2296,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get secret_needed => 'シークレットが必要です';
 
   @override
-  String get hermes_needs_a_secret_for_the_pending_skill =>
-      '保留中のスキルの実行にシークレットが必要です。';
+  String get hermes_needs_a_secret_for_the_pending_skill => '保留中のスキルの実行にシークレットが必要です。';
 
   @override
   String get secret_value => 'シークレットの値';
@@ -2455,8 +2320,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get update_available => '更新があります';
 
   @override
-  String get a_newer_hermes_android_build_is_available_on_github =>
-      'GitHub で新しい Hermes Android ビルドが公開されています。';
+  String get a_newer_hermes_android_build_is_available_on_github => 'GitHub で新しい Hermes Android ビルドが公開されています。';
 
   @override
   String get release_notes => 'リリースノート';
@@ -2497,12 +2361,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chat_density_compact => 'コンパクト';
 
   @override
-  String get chat_density_comfortable_description =>
-      '各メッセージの上に送信者ラベルが付いた、ゆったりとした吹き出し。';
+  String get chat_density_comfortable_description => '各メッセージの上に送信者ラベルが付いた、ゆったりとした吹き出し。';
 
   @override
-  String get chat_density_compact_description =>
-      'ラベルなしの詰まった吹き出しで、より多くのメッセージを表示します。';
+  String get chat_density_compact_description => 'ラベルなしの詰まった吹き出しで、より多くのメッセージを表示します。';
 
   @override
   String chat_density_label_description(Object description, Object label) {
@@ -2510,9 +2372,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String
-  get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
-      'コンパクトでは「You」「Hermes」のラベルを外し、吹き出しの余白・間隔・左右のマージンを詰めます。';
+  String get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins => 'コンパクトでは「You」「Hermes」のラベルを外し、吹き出しの余白・間隔・左右のマージンを詰めます。';
 
   @override
   String get material_you_fork_build => 'Material You フォーク';
@@ -2595,12 +2455,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chat_icons_letter_blurb => 'チャットのタイトルの最初の文字を、すべて同じ形で表示します。';
 
   @override
-  String get chat_icons_on_device_blurb =>
-      'この端末でチャットのタイトルに合うアイコンを選びます。すぐに表示されプライベートですが、一般的な話題にしか対応しません。';
+  String get chat_icons_on_device_blurb => 'この端末でチャットのタイトルに合うアイコンを選びます。すぐに表示されプライベートですが、一般的な話題にしか対応しません。';
 
   @override
-  String get chat_icons_hermes_blurb =>
-      'Hermes が各チャットのタイトルを読み、Material のアイコンから選びます。新しいチャットは Hermes が答えるまで端末上の候補を表示します。';
+  String get chat_icons_hermes_blurb => 'Hermes が各チャットのタイトルを読み、Material のアイコンから選びます。新しいチャットは Hermes が答えるまで端末上の候補を表示します。';
 
   @override
   String get chat_icons_mixed_shapes => 'いろいろな形';
@@ -2625,8 +2483,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agent_sudo_credential_title => 'Agent SUDO password';
 
   @override
-  String get agent_sudo_credential_subtitle_saved =>
-      'Saved on this device (Keystore-protected). Never shown or logged.';
+  String get agent_sudo_credential_subtitle_saved => 'Saved on this device (Keystore-protected). Never shown or logged.';
 
   @override
   String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
@@ -2635,8 +2492,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agent_sudo_auto_answer => 'Answer sudo automatically';
 
   @override
-  String get agent_sudo_auto_answer_subtitle =>
-      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+  String get agent_sudo_auto_answer_subtitle => 'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
 
   @override
   String get agent_sudo_save => 'Save SUDO password';
@@ -2666,16 +2522,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agent_sudo_password_empty => 'Enter a password';
 
   @override
-  String get agent_sudo_biometric_reason =>
-      'Confirm to enable automatic sudo answers';
+  String get agent_sudo_biometric_reason => 'Confirm to enable automatic sudo answers';
 
   @override
-  String get agent_sudo_auto_answered_notice =>
-      'Sudo request answered automatically';
+  String get agent_sudo_auto_answered_notice => 'Sudo request answered automatically';
 
   @override
-  String get agent_sudo_clear_confirm =>
-      'Clear the saved SUDO password? Automatic answers stop immediately.';
+  String get agent_sudo_clear_confirm => 'Clear the saved SUDO password? Automatic answers stop immediately.';
 
   @override
   String get agent_sudo_saved_snackbar => 'SUDO password saved';
@@ -2687,8 +2540,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
 
   @override
-  String get agent_sudo_fetch_subtitle =>
-      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+  String get agent_sudo_fetch_subtitle => 'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
 
   @override
   String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
@@ -2700,12 +2552,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agent_sudo_audit_kind_auto => 'auto-answer';
 
   @override
-  String get agent_sudo_enable_cancelled =>
-      'Enable cancelled — the toggle stays off.';
+  String get agent_sudo_enable_cancelled => 'Enable cancelled — the toggle stays off.';
 
   @override
-  String get agent_sudo_enable_needs_password =>
-      'Save the SUDO password first to enable this.';
+  String get agent_sudo_enable_needs_password => 'Save the SUDO password first to enable this.';
 
   @override
   String agent_sudo_enable_biometric_error(String code) {
@@ -2736,6 +2586,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get activity_show_details => '詳細を表示';
+
+  @override
+  String get improvement_label => '改善:';
+
+  @override
+  String get activity_hide_details => '詳細を非表示';
 
   @override
   String activity_completed_in(String duration) {
@@ -3018,12 +2874,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get threads_resume_new => '新しいスレッドを再開';
 
   @override
-  String get threads_pause_gateway_wide =>
-      'このゲートウェイのすべてのチャットで新しいスレッドを一時停止します。実行中のスレッドは継続します。';
+  String get threads_pause_gateway_wide => 'このゲートウェイのすべてのチャットで新しいスレッドを一時停止します。実行中のスレッドは継続します。';
 
   @override
-  String get threads_paused_gateway_wide =>
-      'このゲートウェイのすべてのチャットで新しいスレッドが一時停止されています。';
+  String get threads_paused_gateway_wide => 'このゲートウェイのすべてのチャットで新しいスレッドが一時停止されています。';
 
   @override
   String threads_action_failed(String error) {
@@ -3051,8 +2905,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get thread_history_partial => 'これより前の手順は利用できません。';
 
   @override
-  String get thread_live_tail_truncated =>
-      '最新のアクティビティを表示しています。以前の手順はスレッドの終了後に表示されます。';
+  String get thread_live_tail_truncated => '最新のアクティビティを表示しています。以前の手順はスレッドの終了後に表示されます。';
 
   @override
   String get thread_no_activity_yet => 'このスレッドからはまだ何もありません。';
@@ -3078,8 +2931,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get thread_steer_acknowledged => 'スレッドが指示を受け取りました。';
 
   @override
-  String get thread_steer_did_not_land =>
-      '指示が届く前にスレッドが終了しました。テキストは残してあるので、フォローアップとして送信できます。';
+  String get thread_steer_did_not_land => '指示が届く前にスレッドが終了しました。テキストは残してあるので、フォローアップとして送信できます。';
 
   @override
   String get thread_steer_unsupported => 'このスレッドは指示を受け付けません。';
@@ -3234,8 +3086,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coordinator_default_new_chats => '新しいチャットでコーディネーターモードを使う';
 
   @override
-  String get coordinator_default_new_chats_subtitle =>
-      'メインチャットが時間のかかる作業をバックグラウンドのスレッドに任せます。';
+  String get coordinator_default_new_chats_subtitle => 'メインチャットが時間のかかる作業をバックグラウンドのスレッドに任せます。';
 
   @override
   String coordinator_mode_failed(String error) {
@@ -3266,15 +3117,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notification_hide_content => '通知の内容を隠す';
 
   @override
-  String get notification_hide_content_subtitle =>
-      'スレッドの通知には、終了したことや確認が必要なことだけを表示します。';
+  String get notification_hide_content_subtitle => 'スレッドの通知には、終了したことや確認が必要なことだけを表示します。';
 
   @override
   String get surfaces_setting_title => 'Hermes にインタラクティブなカードの表示を許可';
 
   @override
-  String get surfaces_setting_subtitle =>
-      '回答が操作できるカードとして届くことがあります。次回の接続から適用されます。';
+  String get surfaces_setting_subtitle => '回答が操作できるカードとして届くことがあります。次回の接続から適用されます。';
 
   @override
   String get surface_untitled => 'カード';
@@ -3444,8 +3293,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get canvas_note_action_unavailable =>
-      'このゲートウェイはキャンバスからの操作にまだ対応していません。';
+  String get canvas_note_action_unavailable => 'このゲートウェイはキャンバスからの操作にまだ対応していません。';
 
   @override
   String get canvas_note_ref_unavailable => '開けませんでした。';
@@ -3482,8 +3330,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get canvas_selection_clear => 'キャンバスの選択を解除';
 
   @override
-  String get canvas_selection_not_sent =>
-      'このゲートウェイはまだキャンバスの選択を受け取れません。メッセージは選択なしで送信されます。';
+  String get canvas_selection_not_sent => 'このゲートウェイはまだキャンバスの選択を受け取れません。メッセージは選択なしで送信されます。';
 
   @override
   String canvas_ref_last_read(Object time) {
@@ -3603,8 +3450,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_inspector_setting_title => 'カードインスペクター';
 
   @override
-  String get surface_inspector_setting_subtitle =>
-      'インタラクティブカードを長押しすると、ID、リビジョン、ペイロードを表示します。デバッグ用です。';
+  String get surface_inspector_setting_subtitle => 'インタラクティブカードを長押しすると、ID、リビジョン、ペイロードを表示します。デバッグ用です。';
 
   @override
   String get surface_inspector_title => 'カードの詳細';
@@ -3668,8 +3514,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_form_closed => 'このフォームは回答なしで閉じられました。';
 
   @override
-  String get canvas_note_ref_stale =>
-      'Hermes はこのカードの参照先を読み取れなかったため、開けるものがありません。';
+  String get canvas_note_ref_stale => 'Hermes はこのカードの参照先を読み取れなかったため、開けるものがありません。';
 
   @override
   String get canvas_note_action_sent => 'Hermes に送信しました。返信はチャットに表示されます。';
@@ -3735,8 +3580,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get folder_picker_empty_title => 'フォルダがありません';
 
   @override
-  String get folder_picker_empty_message =>
-      'このフォルダにはサブフォルダがありません。このまま使うこともできます。';
+  String get folder_picker_empty_message => 'このフォルダにはサブフォルダがありません。このまま使うこともできます。';
 
   @override
   String get folder_picker_error_title => 'フォルダを読み込めませんでした';
@@ -3790,8 +3634,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get project_no_reported_subfolders => '報告されたサブフォルダはありません';
 
   @override
-  String get project_no_reported_subfolders_message =>
-      'ファイルにはゲートウェイが報告したフォルダパスが表示されます。ホストのファイルシステムの内容ではありません。';
+  String get project_no_reported_subfolders_message => 'ファイルにはゲートウェイが報告したフォルダパスが表示されます。ホストのファイルシステムの内容ではありません。';
 
   @override
   String get process_complete_kind => 'バックグラウンドプロセス';
@@ -3821,8 +3664,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reply_branch_refused => 'この返信からは分岐できません';
 
   @override
-  String get reply_branch_uncertain =>
-      '分岐を確認できませんでした。もう一度「新しいチャットに分岐」をタップすると開きます。';
+  String get reply_branch_uncertain => '分岐を確認できませんでした。もう一度「新しいチャットに分岐」をタップすると開きます。';
 
   @override
   String get reply_to_message => '返信';
@@ -3916,20 +3758,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connection_continue => 'Continue without connecting';
 
   @override
-  String get connection_unsupported_credentials =>
-      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+  String get connection_unsupported_credentials => 'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
 
   @override
-  String get connection_unsupported_sign_in =>
-      'Sign-in for this continues on the desktop. You can decline it here.';
+  String get connection_unsupported_sign_in => 'Sign-in for this continues on the desktop. You can decline it here.';
 
   @override
-  String get connection_unsupported_unknown =>
-      'Android cannot approve this kind of request. You can decline it here.';
+  String get connection_unsupported_unknown => 'Android cannot approve this kind of request. You can decline it here.';
 
   @override
-  String get connection_directory_unsupported =>
-      'The connections directory is not available on Android.';
+  String get connection_directory_unsupported => 'The connections directory is not available on Android.';
 
   @override
   String connection_deadline(int minutes) {
@@ -3957,8 +3795,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connection_answered => 'Answered';
 
   @override
-  String get connection_waiting_gateway =>
-      'Not answerable here until the gateway resends it';
+  String get connection_waiting_gateway => 'Not answerable here until the gateway resends it';
 
   @override
   String get connection_state_unknown => 'Result not received';

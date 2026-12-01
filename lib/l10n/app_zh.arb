@@ -718,6 +718,8 @@
   "activity_state_completed": "已完成",
   "activity_state_failed": "失败",
   "activity_show_details": "显示详情",
+  "improvement_label": "改进：",
+  "activity_hide_details": "隐藏详情",
   "activity_completed_in": "用时 {duration} 完成",
   "activity_failed_after": "{duration} 后失败",
   "turn_fold_worked_for": "已工作 {duration}",

@@ -718,6 +718,8 @@
   "activity_state_completed": "完了",
   "activity_state_failed": "失敗",
   "activity_show_details": "詳細を表示",
+  "improvement_label": "改善:",
+  "activity_hide_details": "詳細を非表示",
   "activity_completed_in": "{duration}で完了",
   "activity_failed_after": "{duration}後に失敗",
   "turn_fold_worked_for": "{duration}作業しました",

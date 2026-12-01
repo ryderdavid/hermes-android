@@ -718,6 +718,8 @@
   "activity_state_completed": "Завершено",
   "activity_state_failed": "Ошибка",
   "activity_show_details": "Показать подробности",
+  "improvement_label": "Улучшение:",
+  "activity_hide_details": "Скрыть подробности",
   "activity_completed_in": "Завершено за {duration}",
   "activity_failed_after": "Ошибка через {duration}",
   "turn_fold_worked_for": "Работа заняла {duration}",

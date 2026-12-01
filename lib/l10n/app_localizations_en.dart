@@ -12,8 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summarizing_conversation => 'Summarizing conversation…';
 
   @override
-  String get a_one_off_question_archives_itself_after_72_hours_anything =>
-      'A one-off question. Archives itself after 72 hours; anything worth keeping is still remembered.';
+  String get a_one_off_question_archives_itself_after_72_hours_anything => 'A one-off question. Archives itself after 72 hours; anything worth keeping is still remembered.';
 
   @override
   String get ai_full_text => 'AI + full-text';
@@ -33,8 +32,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get api_key => 'API Key';
 
   @override
-  String get api_server_key_from_hermes_env =>
-      'API_SERVER_KEY from ~/.hermes/.env';
+  String get api_server_key_from_hermes_env => 'API_SERVER_KEY from ~/.hermes/.env';
 
   @override
   String get active => 'Active';
@@ -43,8 +41,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activity => 'Activity';
 
   @override
-  String get activity_reads_the_durable_turn_journal_to_know_what_hermes =>
-      'Activity reads the durable turn journal to know what Hermes is doing. Check that the gateway is reachable, then try again.';
+  String get activity_reads_the_durable_turn_journal_to_know_what_hermes => 'Activity reads the durable turn journal to know what Hermes is doing. Check that the gateway is reachable, then try again.';
 
   @override
   String get add => 'Add';
@@ -59,8 +56,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add_gateway_connection => 'Add Gateway Connection';
 
   @override
-  String get add_and_update_connections_from_the_backup_keep_the_rest =>
-      'Add and update connections from the backup, keep the rest.';
+  String get add_and_update_connections_from_the_backup_keep_the_rest => 'Add and update connections from the backup, keep the rest.';
 
   @override
   String get add_attachment => 'Add attachment';
@@ -81,8 +77,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allow_for_this_session => 'Allow for this session';
 
   @override
-  String get allow_matching_commands_until_this_hermes_session_ends =>
-      'Allow matching commands until this Hermes session ends.';
+  String get allow_matching_commands_until_this_hermes_session_ends => 'Allow matching commands until this Hermes session ends.';
 
   @override
   String get allow_once => 'Allow once';
@@ -97,8 +92,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approval_needed => 'Approval needed';
 
   @override
-  String get approval_needed_description =>
-      'A command is waiting for your approval or denial.';
+  String get approval_needed_description => 'A command is waiting for your approval or denial.';
 
   @override
   String get approve => 'Approve';
@@ -123,15 +117,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archived => 'Archived';
 
   @override
-  String get archived_conversations_appear_here =>
-      'Archived conversations appear here.';
+  String get archived_conversations_appear_here => 'Archived conversations appear here.';
 
   @override
   String get archived_quick_chats => 'Archived quick chats';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      'Artifacts, attachments, and generated media';
+  String get artifacts_attachments_and_generated_media => 'Artifacts, attachments, and generated media';
 
   @override
   String get ask_ai_to_find_a_conversation => 'Ask AI to find a conversation';
@@ -140,8 +132,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets => 'Assets';
 
   @override
-  String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Assets need a server-authoritative Assets index in the Hermes Gateway before they can be shown per project.';
+  String get assets_need_a_server_authoritative_assets_index_in_the_hermes => 'Assets need a server-authoritative Assets index in the Hermes Gateway before they can be shown per project.';
 
   @override
   String get assets_unavailable => 'Assets unavailable';
@@ -170,15 +161,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autonomous_agents => 'Autonomous agents';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Background recovery unavailable — legacy transport';
+  String get background_recovery_unavailable_legacy_transport => 'Background recovery unavailable — legacy transport';
 
   @override
   String get background_task_completed => 'Background task complete';
 
   @override
-  String get background_task_completed_description =>
-      'A background terminal command finished.';
+  String get background_task_completed_description => 'A background terminal command finished.';
 
   @override
   String get backup_restore => 'Backup & restore';
@@ -192,8 +181,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get base_url => 'Base URL';
 
   @override
-  String get binary_preview_is_unavailable_download_the_file_to_open_it =>
-      'Binary preview is unavailable. Download the file to open it.';
+  String get binary_preview_is_unavailable_download_the_file_to_open_it => 'Binary preview is unavailable. Download the file to open it.';
 
   @override
   String get branch => 'Branch';
@@ -202,19 +190,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get branch_chat => 'Branch chat';
 
   @override
-  String get branch_created_in_hermes_history =>
-      'Branch created in Hermes history.';
+  String get branch_created_in_hermes_history => 'Branch created in Hermes history.';
 
   @override
-  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone =>
-      'Browse and manage your Hermes Agent sessions from your phone. Connects to a Hermes dashboard running on your local network.';
+  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone => 'Browse and manage your Hermes Agent sessions from your phone. Connects to a Hermes dashboard running on your local network.';
 
   @override
   String get browse_server_files => 'Browse server files';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'Browse the miniserver folders behind your projects';
+  String get browse_the_miniserver_folders_behind_your_projects => 'Browse the miniserver folders behind your projects';
 
   @override
   String get cancel => 'Cancel';
@@ -247,40 +232,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chats => 'Chats';
 
   @override
-  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays =>
-      'Chats from this gateway are not grouped yet. Grouping stays on this phone until the gateway can host projects.';
+  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays => 'Chats from this gateway are not grouped yet. Grouping stays on this phone until the gateway can host projects.';
 
   @override
-  String get chats_in_this_project_will_show_their_state_and_last =>
-      'Chats in this project will show their state and last activity here.';
+  String get chats_in_this_project_will_show_their_state_and_last => 'Chats in this project will show their state and last activity here.';
 
   @override
-  String get chats_that_are_not_assigned_to_a_project =>
-      'Chats that are not assigned to a Project';
+  String get chats_that_are_not_assigned_to_a_project => 'Chats that are not assigned to a Project';
 
   @override
-  String get chats_you_start_in_this_project_will_appear_here_on =>
-      'Chats you start in this project will appear here, on every device signed in to this Hermes.';
+  String get chats_you_start_in_this_project_will_appear_here_on => 'Chats you start in this project will appear here, on every device signed in to this Hermes.';
 
   @override
-  String get check_that_the_gateway_is_running_and_reachable_then_try =>
-      'Check that the gateway is running and reachable, then try again.';
+  String get check_that_the_gateway_is_running_and_reachable_then_try => 'Check that the gateway is running and reachable, then try again.';
 
   @override
-  String get check_the_dashboard_connection_and_try_again =>
-      'Check the Dashboard connection and try again.';
+  String get check_the_dashboard_connection_and_try_again => 'Check the Dashboard connection and try again.';
 
   @override
-  String get check_the_connection_and_try_again =>
-      'Check the connection and try again.';
+  String get check_the_connection_and_try_again => 'Check the connection and try again.';
 
   @override
-  String get choose_a_small_model_to_rewrite_queries =>
-      'Choose a small model to rewrite queries';
+  String get choose_a_small_model_to_rewrite_queries => 'Choose a small model to rewrite queries';
 
   @override
-  String get choose_an_ai_search_model_before_using_ai_search =>
-      'Choose an AI search model before using AI search.';
+  String get choose_an_ai_search_model_before_using_ai_search => 'Choose an AI search model before using AI search.';
 
   @override
   String get choose_an_active_project_next => 'Choose an active Project next';
@@ -319,8 +295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compatibility_mode => 'Compatibility mode';
 
   @override
-  String get configure_a_valid_desktop_gateway_url_before_attaching_files =>
-      'Configure a valid Desktop Gateway URL before attaching files.';
+  String get configure_a_valid_desktop_gateway_url_before_attaching_files => 'Configure a valid Desktop Gateway URL before attaching files.';
 
   @override
   String get confirm_always_allow => 'Confirm always allow';
@@ -337,13 +312,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connection_issue => 'Connection issue';
 
   @override
-  String
-  get connection_switched_the_running_reply_continues_on_the_server_and =>
-      'Connection switched — the running reply continues on the server and will reattach automatically.';
+  String get connection_switched_the_running_reply_continues_on_the_server_and => 'Connection switched — the running reply continues on the server and will reattach automatically.';
 
   @override
-  String get connection_appearance_and_device_preferences =>
-      'Connection, appearance, and device preferences';
+  String get connection_appearance_and_device_preferences => 'Connection, appearance, and device preferences';
 
   @override
   String context_tokens(Object effectiveContextLength) {
@@ -402,8 +374,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get could_not_open_the_hermes_dashboard =>
-      'Could not open the Hermes dashboard.';
+  String get could_not_open_the_hermes_dashboard => 'Could not open the Hermes dashboard.';
 
   @override
   String get could_not_open_this_project => 'Could not open this project';
@@ -415,10 +386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get could_not_reach_hermes => 'Could not reach Hermes';
 
   @override
-  String could_not_reach_authenticate_the_dashboard_at_check_the_port(
-    Object dashboardPort,
-    Object host,
-  ) {
+  String could_not_reach_authenticate_the_dashboard_at_check_the_port(Object dashboardPort, Object host) {
     return 'Could not reach/authenticate the dashboard at $host:$dashboardPort. Check the port and credentials.';
   }
 
@@ -436,8 +404,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get could_not_skip_the_hermes_question =>
-      'Could not skip the Hermes question.';
+  String get could_not_skip_the_hermes_question => 'Could not skip the Hermes question.';
 
   @override
   String could_not_the_project(Object action, Object error) {
@@ -461,8 +428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldn_t_prepare_the_shared_files =>
-      'Couldn’t prepare the shared files.';
+  String get couldn_t_prepare_the_shared_files => 'Couldn’t prepare the shared files.';
 
   @override
   String get couldn_t_promote_conversation => 'Couldn’t promote conversation';
@@ -479,12 +445,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get create_a_project => 'Create a project';
 
   @override
-  String get create_a_project_first_then_chats_can_live_inside_it =>
-      'Create a project first, then chats can live inside it.';
+  String get create_a_project_first_then_chats_can_live_inside_it => 'Create a project first, then chats can live inside it.';
 
   @override
-  String get create_a_space_to_separate_related_conversations =>
-      'Create a space to separate related conversations.';
+  String get create_a_space_to_separate_related_conversations => 'Create a space to separate related conversations.';
 
   @override
   String get create_branch => 'Create branch';
@@ -493,8 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get credit_notifications => 'Credit notifications';
 
   @override
-  String get credit_notifications_description =>
-      'Credit usage was stopped or restored.';
+  String get credit_notifications_description => 'Credit usage was stopped or restored.';
 
   @override
   String get cron => 'Cron';
@@ -512,15 +475,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cron_run => 'Cron run';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      'Cross-device ordering and reversible bulk organization';
+  String get cross_device_ordering_and_reversible_bulk_organization => 'Cross-device ordering and reversible bulk organization';
 
   @override
   String get current_profile_default => 'Current profile default';
 
   @override
-  String get custom_proxy_and_dashboard_details =>
-      'Custom proxy and dashboard details';
+  String get custom_proxy_and_dashboard_details => 'Custom proxy and dashboard details';
 
   @override
   String get dark => 'Dark';
@@ -557,9 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String delete_from_the_remote_hermes_history_this_cannot_be_undone(
-    Object title,
-  ) {
+  String delete_from_the_remote_hermes_history_this_cannot_be_undone(Object title) {
     return 'Delete \"$title\" from the remote Hermes history? This cannot be undone.';
   }
 
@@ -567,8 +526,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete_cron_job => 'Delete Cron Job';
 
   @override
-  String get delete_connections_that_are_not_in_the_backup =>
-      'Delete connections that are not in the backup.';
+  String get delete_connections_that_are_not_in_the_backup => 'Delete connections that are not in the backup.';
 
   @override
   String delete_failed(Object error) {
@@ -592,15 +550,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get delivery_is_uncertain_recovering_without_resending =>
-      'Delivery is uncertain; recovering without resending…';
+  String get delivery_is_uncertain_recovering_without_resending => 'Delivery is uncertain; recovering without resending…';
 
   @override
   String get desktop_gateway_url_optional => 'Desktop Gateway URL (optional)';
 
   @override
-  String get desktop_gateway_is_not_configured_for_this_connection =>
-      'Desktop Gateway is not configured for this connection.';
+  String get desktop_gateway_is_not_configured_for_this_connection => 'Desktop Gateway is not configured for this connection.';
 
   @override
   String get desktop_app => 'Desktop app';
@@ -618,8 +574,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get do_not_run_this_command => 'Do not run this command.';
 
   @override
-  String get documents_archives_audio_video_or_data =>
-      'Documents, archives, audio, video, or data';
+  String get documents_archives_audio_video_or_data => 'Documents, archives, audio, video, or data';
 
   @override
   String get download => 'Download';
@@ -630,12 +585,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you =>
-      'Durable facts Hermes keeps about you';
+  String get durable_facts_hermes_keeps_about_you => 'Durable facts Hermes keeps about you';
 
   @override
-  String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
-      'Durable work inside one of your projects, shared with Desktop.';
+  String get durable_work_inside_one_of_your_projects_shared_with_desktop => 'Durable work inside one of your projects, shared with Desktop.';
 
   @override
   String get edit => 'Edit';
@@ -656,12 +609,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enable_notifications => 'Enable notifications';
 
   @override
-  String get enable_notifications_description =>
-      'Turning this off disables every notification below.';
+  String get enable_notifications_description => 'Turning this off disables every notification below.';
 
   @override
-  String get enables_file_attachments_through_the_desktop_remote_gateway =>
-      'Enables file attachments through the Desktop remote gateway.';
+  String get enables_file_attachments_through_the_desktop_remote_gateway => 'Enables file attachments through the Desktop remote gateway.';
 
   @override
   String get enter_a_name => 'Enter a name';
@@ -670,20 +621,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enter_a_passphrase => 'Enter a passphrase.';
 
   @override
-  String get enter_the_passphrase_for_this_backup =>
-      'Enter the passphrase for this backup.';
+  String get enter_the_passphrase_for_this_backup => 'Enter the passphrase for this backup.';
 
   @override
-  String get every_conversation_is_already_assigned_to_a_project =>
-      'Every conversation is already assigned to a Project.';
+  String get every_conversation_is_already_assigned_to_a_project => 'Every conversation is already assigned to a Project.';
 
   @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'Everything not yet native, in the authenticated web dashboard';
+  String get everything_not_yet_native_in_the_authenticated_web_dashboard => 'Everything not yet native, in the authenticated web dashboard';
 
   @override
-  String get explain_the_attached_content_clearly =>
-      'Explain the attached content clearly.';
+  String get explain_the_attached_content_clearly => 'Explain the attached content clearly.';
 
   @override
   String explain_this_content_clearly(Object text) {
@@ -691,9 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String
-  get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it =>
-      'Explicit choices adjust Android accessibility text size; System leaves it unchanged.';
+  String get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it => 'Explicit choices adjust Android accessibility text size; System leaves it unchanged.';
 
   @override
   String get export_label => 'Export';
@@ -711,15 +656,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extract_tasks => 'Extract tasks';
 
   @override
-  String
-  get extract_the_decisions_deadlines_owners_and_actionable_action_items_from =>
-      'Extract the decisions, deadlines, owners, and actionable action items from the attached content.';
+  String get extract_the_decisions_deadlines_owners_and_actionable_action_items_from => 'Extract the decisions, deadlines, owners, and actionable action items from the attached content.';
 
   @override
-  String
-  extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(
-    Object text,
-  ) {
+  String extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(Object text) {
     return 'Extract the decisions, deadlines, owners, and actionable action items from this content:\n\n$text';
   }
 
@@ -754,8 +694,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get file_attached_document_catalog_registration_is_pending =>
-      'File attached; document catalog registration is pending.';
+  String get file_attached_document_catalog_registration_is_pending => 'File attached; document catalog registration is pending.';
 
   @override
   String get file_reference_added_to_chat => 'File reference added to chat';
@@ -779,8 +718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gateway_api_access => 'Gateway API access';
 
   @override
-  String get gateway_connected_but_the_dashboard_could_not_be_reached_or =>
-      'Gateway connected, but the dashboard could not be reached or authenticated. Check the dashboard details, or clear them to skip.';
+  String get gateway_connected_but_the_dashboard_could_not_be_reached_or => 'Gateway connected, but the dashboard could not be reached or authenticated. Check the dashboard details, or clear them to skip.';
 
   @override
   String get gateway_path_prefix => 'Gateway path prefix';
@@ -795,16 +733,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hermes_agent_for_android => 'Hermes Agent for Android';
 
   @override
-  String get hermes_could_not_accept_the_answer_please_try_again =>
-      'Hermes could not accept the answer. Please try again.';
+  String get hermes_could_not_accept_the_answer_please_try_again => 'Hermes could not accept the answer. Please try again.';
 
   @override
-  String get hermes_could_not_load_your_saved_connections =>
-      'Hermes could not load your saved connections';
+  String get hermes_could_not_load_your_saved_connections => 'Hermes could not load your saved connections';
 
   @override
-  String get hermes_did_not_accept_the_response_please_try_again =>
-      'Hermes did not accept the response. Please try again.';
+  String get hermes_did_not_accept_the_response_please_try_again => 'Hermes did not accept the response. Please try again.';
 
   @override
   String get hermes_is_responding => 'Hermes is responding…';
@@ -813,8 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hermes_is_waiting_for_input => 'Hermes is waiting for input…';
 
   @override
-  String get hermes_keeps_android_accessibility_text_scaling_active =>
-      'Hermes keeps Android accessibility text scaling active.';
+  String get hermes_keeps_android_accessibility_text_scaling_active => 'Hermes keeps Android accessibility text scaling active.';
 
   @override
   String get hermes_needs_your_input => 'Hermes needs your input';
@@ -823,8 +757,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hermes_profile_optional => 'Hermes profile (optional)';
 
   @override
-  String get hermes_profile_must_be_a_plain_profile_name_such_as =>
-      'Hermes profile must be a plain profile name such as \"sol\", not a path.';
+  String get hermes_profile_must_be_a_plain_profile_name_such_as => 'Hermes profile must be a plain profile name such as \"sol\", not a path.';
 
   @override
   String hermes_recovery_is_unavailable(Object error) {
@@ -832,22 +765,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hermes_stopped_recovery_safely_no_prompt_was_resent =>
-      'Hermes stopped recovery safely. No prompt was resent.';
+  String get hermes_stopped_recovery_safely_no_prompt_was_resent => 'Hermes stopped recovery safely. No prompt was resent.';
 
   @override
   String get hide_passphrase => 'Hide passphrase';
 
   @override
-  String get home_needs_your_recent_chats_to_know_what_deserves_your =>
-      'Home needs your recent chats to know what deserves your attention. Check that the gateway is reachable, then try again.';
+  String get home_needs_your_recent_chats_to_know_what_deserves_your => 'Home needs your recent chats to know what deserves your attention. Check that the gateway is reachable, then try again.';
 
   @override
   String get host => 'Host';
 
   @override
-  String get image_selection_was_interrupted_try_again =>
-      'Image selection was interrupted. Try again.';
+  String get image_selection_was_interrupted_try_again => 'Image selection was interrupted. Try again.';
 
   @override
   String get import_label => 'Import';
@@ -862,12 +792,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get input_needed => 'Input needed';
 
   @override
-  String get input_needed_description =>
-      'Hermes asked a question or needs a password or secret.';
+  String get input_needed_description => 'Hermes asked a question or needs a password or secret.';
 
   @override
-  String get insert_a_remote_file_reference =>
-      'Insert a remote @file reference';
+  String get insert_a_remote_file_reference => 'Insert a remote @file reference';
 
   @override
   String get invalid_port_number => 'Invalid port number.';
@@ -895,8 +823,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get leave_blank_for_default_8642_443_with_https =>
-      'Leave blank for default (8642; 443 with https)';
+  String get leave_blank_for_default_8642_443_with_https => 'Leave blank for default (8642; 443 with https)';
 
   @override
   String get leave_blank_for_default_9119 => 'Leave blank for default (9119)';
@@ -924,8 +851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get make_sure_the_gateway_api_server_is_running_hermes_gateway =>
-      'Make sure the Gateway API Server is running\n(hermes gateway status)';
+  String get make_sure_the_gateway_api_server_is_running_hermes_gateway => 'Make sure the Gateway API Server is running\n(hermes gateway status)';
 
   @override
   String matches(Object assigned, Object name) {
@@ -936,8 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memory => 'Memory';
 
   @override
-  String get memory_entries_are_cross_session_facts_the_agent_remembers_they =>
-      'Memory entries are cross-session facts the agent remembers.\nThey are configured in ~/.hermes/config.yaml';
+  String get memory_entries_are_cross_session_facts_the_agent_remembers_they => 'Memory entries are cross-session facts the agent remembers.\nThey are configured in ~/.hermes/config.yaml';
 
   @override
   String get merge => 'Merge';
@@ -961,8 +886,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get migration_complete => 'Migration complete';
 
   @override
-  String get migration_failed_local_spaces_were_kept_unchanged =>
-      'Migration failed. Local Spaces were kept unchanged.';
+  String get migration_failed_local_spaces_were_kept_unchanged => 'Migration failed. Local Spaces were kept unchanged.';
 
   @override
   String get migration_incomplete => 'Migration incomplete';
@@ -974,8 +898,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get model => 'Model';
 
   @override
-  String get model_and_thinking_for_this_chat =>
-      'Model and thinking for this chat';
+  String get model_and_thinking_for_this_chat => 'Model and thinking for this chat';
 
   @override
   String model_was_not_changed(Object error) {
@@ -1012,8 +935,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get name_prompt_and_schedule_are_required =>
-      'Name, prompt, and schedule are required';
+  String get name_prompt_and_schedule_are_required => 'Name, prompt, and schedule are required';
 
   @override
   String get nav_activity => 'Activity';
@@ -1022,20 +944,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_projects => 'Projects';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Needs a correction-aware filing contract in the Hermes Gateway.';
+  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway => 'Needs a correction-aware filing contract in the Hermes Gateway.';
 
   @override
-  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
-      'Needs a reachable Hermes dashboard. Check the host, port, and credentials of this connection.';
+  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and => 'Needs a reachable Hermes dashboard. Check the host, port, and credentials of this connection.';
 
   @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Needs a server-authoritative Assets index in the Hermes Gateway.';
+  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway => 'Needs a server-authoritative Assets index in the Hermes Gateway.';
 
   @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Needs durable pin ordering, batch mutation, and undo contracts in the Hermes Gateway.';
+  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in => 'Needs durable pin ordering, batch mutation, and undo contracts in the Hermes Gateway.';
 
   @override
   String get needs_you => 'Needs you';
@@ -1066,23 +984,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nginx_injects_auth_app_sends_clean_requests =>
-      'Nginx injects auth — app sends clean requests';
+  String get nginx_injects_auth_app_sends_clean_requests => 'Nginx injects auth — app sends clean requests';
 
   @override
-  String get no_tts_voices_found_ninstall_google_text_to_speech_and =>
-      'No TTS voices found.\nInstall Google Text-to-Speech and download voice data.';
+  String get no_tts_voices_found_ninstall_google_text_to_speech_and => 'No TTS voices found.\nInstall Google Text-to-Speech and download voice data.';
 
   @override
-  String get no_active_projects_on_this_gateway =>
-      'No active Projects on this Gateway';
+  String get no_active_projects_on_this_gateway => 'No active Projects on this Gateway';
 
   @override
   String get no_activity_yet => 'No activity yet';
 
   @override
-  String get no_chat_is_blocked_running_or_waiting_to_be_resumed =>
-      'No chat is blocked, running, or waiting to be resumed. Start a new one whenever you are ready.';
+  String get no_chat_is_blocked_running_or_waiting_to_be_resumed => 'No chat is blocked, running, or waiting to be resumed. Start a new one whenever you are ready.';
 
   @override
   String no_chats_in_this_project_match(Object searchQuery) {
@@ -1090,8 +1004,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get no_chats_in_this_space_yet_tap_to_start_one =>
-      'No chats in this space yet. Tap + to start one.';
+  String get no_chats_in_this_space_yet_tap_to_start_one => 'No chats in this space yet. Tap + to start one.';
 
   @override
   String get no_chats_yet => 'No chats yet';
@@ -1100,8 +1013,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_connections => 'No connections';
 
   @override
-  String get no_conversation_matches_this_view =>
-      'No conversation matches this view.';
+  String get no_conversation_matches_this_view => 'No conversation matches this view.';
 
   @override
   String get no_cron_jobs => 'No cron jobs';
@@ -1110,8 +1022,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_folders_yet => 'No folders yet';
 
   @override
-  String get no_local_spaces_were_found_for_this_connection_so_projects =>
-      'No local spaces were found for this connection, so Projects are already the only organization in use here.';
+  String get no_local_spaces_were_found_for_this_connection_so_projects => 'No local spaces were found for this connection, so Projects are already the only organization in use here.';
 
   @override
   String get no_matches => 'No matches';
@@ -1149,23 +1060,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_text_shared => 'No text shared';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      'No turn is blocked, in flight, or recently finished. Work you start will show up here.';
+  String get no_turn_is_blocked_in_flight_or_recently_finished_work => 'No turn is blocked, in flight, or recently finished. Work you start will show up here.';
 
   @override
-  String get no_turn_needs_your_input_or_has_failed =>
-      'No turn needs your input or has failed.';
+  String get no_turn_needs_your_input_or_has_failed => 'No turn needs your input or has failed.';
 
   @override
   String get no_unassigned_chats => 'No unassigned chats.';
 
   @override
-  String get nothing_changed_in_the_last_seven_days =>
-      'Nothing changed in the last seven days.';
+  String get nothing_changed_in_the_last_seven_days => 'Nothing changed in the last seven days.';
 
   @override
-  String get nothing_has_moved_yet_this_is_only_what_a_migration =>
-      'Nothing has moved yet — this is only what a migration would do.';
+  String get nothing_has_moved_yet_this_is_only_what_a_migration => 'Nothing has moved yet — this is only what a migration would do.';
 
   @override
   String get nothing_here => 'Nothing here';
@@ -1183,23 +1090,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notifications';
 
   @override
-  String get notifications_permission_denied =>
-      'Notifications are blocked at the OS level. Enable them for this app in Android settings.';
+  String get notifications_permission_denied => 'Notifications are blocked at the OS level. Enable them for this app in Android settings.';
 
   @override
   String get off_no_thinking => 'Off (no thinking)';
 
   @override
-  String get offline_showing_the_last_known_activity =>
-      'Offline — showing the last known activity.';
+  String get offline_showing_the_last_known_activity => 'Offline — showing the last known activity.';
 
   @override
-  String get offline_showing_the_last_known_chats =>
-      'Offline — showing the last known chats';
+  String get offline_showing_the_last_known_chats => 'Offline — showing the last known chats';
 
   @override
-  String get offline_showing_the_last_known_projects =>
-      'Offline — showing the last known projects.';
+  String get offline_showing_the_last_known_projects => 'Offline — showing the last known projects.';
 
   @override
   String get on_this_device => 'On this device';
@@ -1219,8 +1122,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get open_the_hermes_dashboard => 'Open the Hermes dashboard';
 
   @override
-  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank =>
-      'Optional. For the Memory/Cron/Skills/Settings tabs. Leave blank to use the default dashboard port (9119) with no login.';
+  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank => 'Optional. For the Memory/Cron/Skills/Settings tabs. Leave blank to use the default dashboard port (9119) with no login.';
 
   @override
   String get organization => 'Organization';
@@ -1247,8 +1149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plugin_notifications => 'Plugin notifications';
 
   @override
-  String get plugin_notifications_description =>
-      'The gateway sent a notice while the app was in the background.';
+  String get plugin_notifications_description => 'The gateway sent a notice while the app was in the background.';
 
   @override
   String get port => 'Port';
@@ -1269,16 +1170,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_default_model => 'Profile default model';
 
   @override
-  String profile_default_set_to_chats_with_their_own_model_keep(
-    Object selectedModel,
-  ) {
+  String profile_default_set_to_chats_with_their_own_model_keep(Object selectedModel) {
     return 'Profile default set to $selectedModel. Chats with their own model keep that override.';
   }
 
   @override
-  String
-  get profile_this_connection_chats_as_when_the_dashboard_serves_several =>
-      'Profile this connection chats as when the dashboard serves several profiles. Leave blank for an isolated per-profile dashboard.';
+  String get profile_this_connection_chats_as_when_the_dashboard_serves_several => 'Profile this connection chats as when the dashboard serves several profiles. Leave blank for an isolated per-profile dashboard.';
 
   @override
   String get project => 'Project';
@@ -1296,20 +1193,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projects => 'Projects';
 
   @override
-  String get projects_group_related_chats_files_and_activity_and_stay_in =>
-      'Projects group related chats, files, and activity, and stay in sync with Hermes on your computer.';
+  String get projects_group_related_chats_files_and_activity_and_stay_in => 'Projects group related chats, files, and activity, and stay in sync with Hermes on your computer.';
 
   @override
-  String
-  get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway =>
-      'Projects need a Desktop Gateway connection. Add the Desktop Gateway URL to this connection to organize chats across your devices.';
+  String get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway => 'Projects need a Desktop Gateway connection. Add the Desktop Gateway URL to this connection to organize chats across your devices.';
 
   @override
   String get projects_unavailable => 'Projects unavailable';
 
   @override
-  String get projects_activity_new_navigation =>
-      'Projects, Activity — new navigation';
+  String get projects_activity_new_navigation => 'Projects, Activity — new navigation';
 
   @override
   String get promote_to_project => 'Promote to project';
@@ -1324,22 +1217,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get provider => 'Provider';
 
   @override
-  String get proxy_injects_auth_app_sends_clean_requests =>
-      'Proxy injects auth; app sends clean requests';
+  String get proxy_injects_auth_app_sends_clean_requests => 'Proxy injects auth; app sends clean requests';
 
   @override
   String get quick_chat => 'Quick chat';
 
   @override
-  String get quick_chats_appear_here_after_their_retention_period =>
-      'Quick chats appear here after their retention period.';
+  String get quick_chats_appear_here_after_their_retention_period => 'Quick chats appear here after their retention period.';
 
   @override
   String get read_aloud => 'Read aloud';
 
   @override
-  String get read_aloud_is_unavailable_on_this_device =>
-      'Read aloud is unavailable on this device';
+  String get read_aloud_is_unavailable_on_this_device => 'Read aloud is unavailable on this device';
 
   @override
   String get reading_response_aloud => 'Reading response aloud';
@@ -1397,14 +1287,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repositories => 'Repositories';
 
   @override
-  String
-  get research_the_attached_content_verify_the_important_claims_and_cite =>
-      'Research the attached content, verify the important claims, and cite sources.';
+  String get research_the_attached_content_verify_the_important_claims_and_cite => 'Research the attached content, verify the important claims, and cite sources.';
 
   @override
-  String research_this_content_verify_the_important_claims_and_cite_sources(
-    Object text,
-  ) {
+  String research_this_content_verify_the_important_claims_and_cite_sources(Object text) {
     return 'Research this content, verify the important claims, and cite sources:\n\n$text';
   }
 
@@ -1425,15 +1311,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get response_closed_locally_no_active_gateway_turn_was_found =>
-      'Response closed locally; no active gateway turn was found.';
+  String get response_closed_locally_no_active_gateway_turn_was_found => 'Response closed locally; no active gateway turn was found.';
 
   @override
   String get response_complete => 'Response complete';
 
   @override
-  String get response_complete_description =>
-      'A turn completed while the app was in the background.';
+  String get response_complete_description => 'A turn completed while the app was in the background.';
 
   @override
   String get response_ready => 'Response ready';
@@ -1470,8 +1354,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get review_local_spaces => 'Review local spaces';
 
   @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      'Review or promote quick chats past their retention period';
+  String get review_or_promote_quick_chats_past_their_retention_period => 'Review or promote quick chats past their retention period';
 
   @override
   String get review_the_attached_content => 'Review the attached content.';
@@ -1489,12 +1372,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save_changes => 'Save Changes';
 
   @override
-  String get save_a_permanent_rule_in_the_hermes_configuration =>
-      'Save a permanent rule in the Hermes configuration.';
+  String get save_a_permanent_rule_in_the_hermes_configuration => 'Save a permanent rule in the Hermes configuration.';
 
   @override
-  String get save_the_durable_facts_from_the_attached_content_to_memory =>
-      'Save the durable facts from the attached content to memory, then confirm what was retained.';
+  String get save_the_durable_facts_from_the_attached_content_to_memory => 'Save the durable facts from the attached content to memory, then confirm what was retained.';
 
   @override
   String save_the_durable_facts_from_this_content_to_memory_then(Object text) {
@@ -1502,8 +1383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get save_your_connections_and_settings_to_an_encrypted_file_then =>
-      'Save your connections and settings to an encrypted file, then restore them after reinstalling or on another device.';
+  String get save_your_connections_and_settings_to_an_encrypted_file_then => 'Save your connections and settings to an encrypted file, then restore them after reinstalling or on another device.';
 
   @override
   String save_2(Object filename) {
@@ -1514,8 +1394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get schedule => 'Schedule';
 
   @override
-  String get scheduled_jobs_and_their_last_runs =>
-      'Scheduled jobs and their last runs';
+  String get scheduled_jobs_and_their_last_runs => 'Scheduled jobs and their last runs';
 
   @override
   String get scheduled_tasks => 'Scheduled tasks';
@@ -1545,12 +1424,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search_mode => 'Search mode';
 
   @override
-  String get select_one_option_or_enter_another_answer =>
-      'Select one option, or enter another answer.';
+  String get select_one_option_or_enter_another_answer => 'Select one option, or enter another answer.';
 
   @override
-  String get select_one_or_more_options_then_continue =>
-      'Select one or more options, then continue.';
+  String get select_one_or_more_options_then_continue => 'Select one or more options, then continue.';
 
   @override
   String get select_text => 'Select text';
@@ -1573,8 +1450,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get session_sources => 'Session Sources';
 
   @override
-  String get session_deleted_from_remote_hermes =>
-      'Session deleted from remote Hermes.';
+  String get session_deleted_from_remote_hermes => 'Session deleted from remote Hermes.';
 
   @override
   String session_search_failed(Object error) {
@@ -1594,8 +1470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get show_passphrase => 'Show passphrase';
 
   @override
-  String get show_message_metadata_description =>
-      'For debugging: shows each message\'s stored fields';
+  String get show_message_metadata_description => 'For debugging: shows each message\'s stored fields';
 
   @override
   String get signal_messages => 'Signal messages';
@@ -1632,8 +1507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speak_to_hermes => 'Speak to Hermes';
 
   @override
-  String get speech_recognition_is_unavailable =>
-      'Speech recognition is unavailable';
+  String get speech_recognition_is_unavailable => 'Speech recognition is unavailable';
 
   @override
   String get spoken_replies => 'Spoken replies';
@@ -1770,12 +1644,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitted_waiting_for_hermes => 'Submitted, waiting for Hermes';
 
   @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'Suggest Projects and learn from your corrections';
+  String get suggest_projects_and_learn_from_your_corrections => 'Suggest Projects and learn from your corrections';
 
   @override
-  String get summarize_the_attached_content =>
-      'Summarize the attached content.';
+  String get summarize_the_attached_content => 'Summarize the attached content.';
 
   @override
   String summarize_this_content(Object text) {
@@ -1792,12 +1664,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get take_photo => 'Take photo';
 
   @override
-  String get tap_to_add_a_remote_hermes_gateway_api_server_port =>
-      'Tap + to add a remote Hermes Gateway\n(API Server, port 8642)';
+  String get tap_to_add_a_remote_hermes_gateway_api_server_port => 'Tap + to add a remote Hermes Gateway\n(API Server, port 8642)';
 
   @override
-  String get tap_the_button_to_start_a_new_chat =>
-      'Tap the + button to start a new chat';
+  String get tap_the_button_to_start_a_new_chat => 'Tap the + button to start a new chat';
 
   @override
   String get telegram_messages => 'Telegram messages';
@@ -1806,8 +1676,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminal_sessions => 'Terminal sessions';
 
   @override
-  String get test_notification_body =>
-      'If you can see this, native notifications are working.';
+  String get test_notification_body => 'If you can see this, native notifications are working.';
 
   @override
   String get test_notification_sent => 'Test notification sent.';
@@ -1816,8 +1685,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get test_notification_title => 'Hermes notification test';
 
   @override
-  String get test_notification_unsupported =>
-      'Could not send the notification — check that the OS allows notifications.';
+  String get test_notification_unsupported => 'Could not send the notification — check that the OS allows notifications.';
 
   @override
   String get text_size => 'Text size';
@@ -1831,40 +1699,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get the_api_key_could_not_be_stored_securely =>
-      'The API key could not be stored securely.';
+  String get the_api_key_could_not_be_stored_securely => 'The API key could not be stored securely.';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files =>
-      'The Project will move to Archived. Its chats and files stay intact, and you can restore it at any time.';
+  String get the_project_will_move_to_archived_its_chats_and_files => 'The Project will move to Archived. Its chats and files stay intact, and you can restore it at any time.';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files_2 =>
-      'The Project will move to Archived. Its chats and files stay intact, and you can restore it later.';
+  String get the_project_will_move_to_archived_its_chats_and_files_2 => 'The Project will move to Archived. Its chats and files stay intact, and you can restore it later.';
 
   @override
-  String get the_active_profile_did_not_return_any_selectable_models =>
-      'The active profile did not return any selectable models.';
+  String get the_active_profile_did_not_return_any_selectable_models => 'The active profile did not return any selectable models.';
 
   @override
-  String get the_backup_could_not_be_exported =>
-      'The backup could not be exported.';
+  String get the_backup_could_not_be_exported => 'The backup could not be exported.';
 
   @override
-  String get the_backup_could_not_be_restored =>
-      'The backup could not be restored.';
+  String get the_backup_could_not_be_restored => 'The backup could not be restored.';
 
   @override
-  String get the_connection_could_not_be_deleted_safely =>
-      'The connection could not be deleted safely.';
+  String get the_connection_could_not_be_deleted_safely => 'The connection could not be deleted safely.';
 
   @override
-  String get the_connection_could_not_be_stored_securely =>
-      'The connection could not be stored securely.';
+  String get the_connection_could_not_be_stored_securely => 'The connection could not be stored securely.';
 
   @override
-  String get the_dashboard_credentials_could_not_be_stored_securely =>
-      'The dashboard credentials could not be stored securely.';
+  String get the_dashboard_credentials_could_not_be_stored_securely => 'The dashboard credentials could not be stored securely.';
 
   @override
   String get the_detached_reply_failed => 'The detached reply failed.';
@@ -1875,76 +1734,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get the_file_contains_your_api_keys_and_dashboard_password_so =>
-      'The file contains your API keys and dashboard password, so it is encrypted. Without this passphrase the backup cannot be restored.';
+  String get the_file_contains_your_api_keys_and_dashboard_password_so => 'The file contains your API keys and dashboard password, so it is encrypted. Without this passphrase the backup cannot be restored.';
 
   @override
   String get the_last_turn_failed => 'The last turn failed';
 
   @override
-  String the_local_connection_store_looks_damaged_you_can_reset_the(
-    Object errorType,
-  ) {
+  String the_local_connection_store_looks_damaged_you_can_reset_the(Object errorType) {
     return 'The local connection store looks damaged ($errorType). You can reset the saved connections and start fresh. Chats on your gateway are not affected.';
   }
 
   @override
-  String get the_model_only_rewrites_your_question_into_a_short_full =>
-      'The model only rewrites your question into a short full-text query. Hermes uses the provider credentials already configured on the host.';
+  String get the_model_only_rewrites_your_question_into_a_short_full => 'The model only rewrites your question into a short full-text query. Hermes uses the provider credentials already configured on the host.';
 
   @override
-  String get the_server_has_not_reported_folders_for_this_project_yet =>
-      'The server has not reported folders for this project yet. Global Files stays available from More.';
+  String get the_server_has_not_reported_folders_for_this_project_yet => 'The server has not reported folders for this project yet. Global Files stays available from More.';
 
   @override
   String get the_turn_failed => 'The turn failed';
 
   @override
-  String get the_two_passphrases_do_not_match =>
-      'The two passphrases do not match.';
+  String get the_two_passphrases_do_not_match => 'The two passphrases do not match.';
 
   @override
-  String get the_value_is_sent_directly_to_the_active_hermes_gateway =>
-      'The value is sent directly to the active Hermes gateway and is not saved by this Android app.';
+  String get the_value_is_sent_directly_to_the_active_hermes_gateway => 'The value is sent directly to the active Hermes gateway and is not saved by this Android app.';
 
   @override
-  String get there_are_no_visible_files_in_this_server_folder =>
-      'There are no visible files in this server folder.';
+  String get there_are_no_visible_files_in_this_server_folder => 'There are no visible files in this server folder.';
 
   @override
   String get thinking_effort => 'Thinking effort';
 
   @override
-  String get this_hermes_gateway_does_not_support_opening_a_project_yet =>
-      'This Hermes gateway does not support opening a project yet. Update Hermes on the server to browse a project from your phone.';
+  String get this_hermes_gateway_does_not_support_opening_a_project_yet => 'This Hermes gateway does not support opening a project yet. Update Hermes on the server to browse a project from your phone.';
 
   @override
-  String get this_hermes_gateway_is_older_than_server_side_projects_so =>
-      'This Hermes gateway is older than server-side projects, so chats stay grouped on this device only. Update Hermes to share the same projects across your devices.';
+  String get this_hermes_gateway_is_older_than_server_side_projects_so => 'This Hermes gateway is older than server-side projects, so chats stay grouped on this device only. Update Hermes to share the same projects across your devices.';
 
   @override
-  String get this_project_has_no_folder_to_open_the_chat_in =>
-      'This Project needs a folder before you can start a chat in it. Add a folder and try again.';
+  String get this_project_has_no_folder_to_open_the_chat_in => 'This Project needs a folder before you can start a chat in it. Add a folder and try again.';
 
   @override
-  String get this_chat_has_no_messages_available_in_the_desktop_session =>
-      'This chat has no messages available in the Desktop session yet.';
+  String get this_chat_has_no_messages_available_in_the_desktop_session => 'This chat has no messages available in the Desktop session yet.';
 
   @override
-  String get this_creates_a_permanent_rule_in_hermes_review_the_full =>
-      'This creates a permanent rule in Hermes. Review the full command before confirming.';
+  String get this_creates_a_permanent_rule_in_hermes_review_the_full => 'This creates a permanent rule in Hermes. Review the full command before confirming.';
 
   @override
-  String get this_gateway_does_not_host_projects_yet_update_the_gateway =>
-      'This gateway does not host projects yet. Update the gateway to organize chats across your devices.';
+  String get this_gateway_does_not_host_projects_yet_update_the_gateway => 'This gateway does not host projects yet. Update the gateway to organize chats across your devices.';
 
   @override
-  String get this_permanently_deletes_the_project_chats_will_not_be_deleted =>
-      'This permanently deletes the Project. Chats will not be deleted; they’ll return to Unassigned.';
+  String get this_permanently_deletes_the_project_chats_will_not_be_deleted => 'This permanently deletes the Project. Chats will not be deleted; they’ll return to Unassigned.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'This server doesn\'t offer background recovery — chats run live';
+  String get this_server_doesn_t_offer_background_recovery_chats_run_live => 'This server doesn\'t offer background recovery — chats run live';
 
   @override
   String get this_week => 'This week';
@@ -1962,19 +1805,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turn_failed => 'Turn failed';
 
   @override
-  String get turn_failed_description =>
-      'A background turn ended with an error.';
+  String get turn_failed_description => 'A background turn ended with an error.';
 
   @override
   String get turn_recovery_failed => 'Turn recovery failed';
 
   @override
-  String get unable_to_prepare_this_file_try_another_one =>
-      'Unable to prepare this file. Try another one.';
+  String get unable_to_prepare_this_file_try_another_one => 'Unable to prepare this file. Try another one.';
 
   @override
-  String get unable_to_prepare_this_image_try_another_one =>
-      'Unable to prepare this image. Try another one.';
+  String get unable_to_prepare_this_image_try_another_one => 'Unable to prepare this image. Try another one.';
 
   @override
   String unable_to_prepare(Object name) {
@@ -1982,8 +1822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unable_to_read_the_selected_image_the_selection_was_kept =>
-      'Unable to read the selected image. The selection was kept.';
+  String get unable_to_read_the_selected_image_the_selection_was_kept => 'Unable to read the selected image. The selection was kept.';
 
   @override
   String get unassigned => 'Unassigned';
@@ -2018,26 +1857,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get use_at_least_8_characters => 'Use at least 8 characters.';
 
   @override
-  String get use_for_cron_jobs_backed_by_scripts =>
-      'Use for cron jobs backed by scripts.';
+  String get use_for_cron_jobs_backed_by_scripts => 'Use for cron jobs backed by scripts.';
 
   @override
   String get use_on_device => 'Use on-device';
 
   @override
-  String get use_the_attached_content_to_identify_and_fill_the_relevant =>
-      'Use the attached content to identify and fill the relevant document or form fields. Ask before submitting anything.';
+  String get use_the_attached_content_to_identify_and_fill_the_relevant => 'Use the attached content to identify and fill the relevant document or form fields. Ask before submitting anything.';
 
   @override
-  String use_this_content_to_identify_and_fill_the_relevant_document(
-    Object text,
-  ) {
+  String use_this_content_to_identify_and_fill_the_relevant_document(Object text) {
     return 'Use this content to identify and fill the relevant document or form fields. Ask before submitting anything:\n\n$text';
   }
 
   @override
-  String get used_for_hosted_path_prefixes_and_for_the_settings_memory =>
-      'Used for hosted path prefixes and for the Settings, Memory, Skills and Cron tabs. Leave username/password blank for an open dashboard, or enable proxied mode when your reverse proxy injects dashboard auth.';
+  String get used_for_hosted_path_prefixes_and_for_the_settings_memory => 'Used for hosted path prefixes and for the Settings, Memory, Skills and Cron tabs. Leave username/password blank for an open dashboard, or enable proxied mode when your reverse proxy injects dashboard auth.';
 
   @override
   String get username_optional => 'Username (optional)';
@@ -2091,8 +1925,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get e_g_dashboard => 'e.g. /dashboard';
 
   @override
-  String get e_g_dashboard_proxy_path_before_api =>
-      'e.g. /dashboard (proxy path before /api/)';
+  String get e_g_dashboard_proxy_path_before_api => 'e.g. /dashboard (proxy path before /api/)';
 
   @override
   String get e_g_profile_peter => 'e.g. /profile/peter';
@@ -2117,12 +1950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get example_host_hint =>
-      '192.168.1.50, 100.x.y.z, or hermes-machine.tailnet.ts.net';
+  String get example_host_hint => '192.168.1.50, 100.x.y.z, or hermes-machine.tailnet.ts.net';
 
   @override
-  String get example_profile_prefix_hint_full =>
-      'e.g. /profile/peter (proxy path before /api/ and /v1/)';
+  String get example_profile_prefix_hint_full => 'e.g. /profile/peter (proxy path before /api/ and /v1/)';
 
   @override
   String and_more(Object count) {
@@ -2171,10 +2002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String chats_migrated_projects_created(
-    Object createdProjects,
-    Object linkedSessions,
-  ) {
+  String chats_migrated_projects_created(Object createdProjects, Object linkedSessions) {
     return '$linkedSessions chats migrated · $createdProjects projects created';
   }
 
@@ -2291,8 +2119,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get text_size_extra_large => 'Extra large';
 
   @override
-  String get text_size_use_system_description =>
-      'Use Android accessibility text size exactly.';
+  String get text_size_use_system_description => 'Use Android accessibility text size exactly.';
 
   @override
   String text_size_percent_description(Object percent) {
@@ -2466,8 +2293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_password_needed => 'Administrator password needed';
 
   @override
-  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command =>
-      'Hermes needs a sudo password for the pending terminal command.';
+  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command => 'Hermes needs a sudo password for the pending terminal command.';
 
   @override
   String get sudo_password => 'Sudo password';
@@ -2476,8 +2302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secret_needed => 'Secret needed';
 
   @override
-  String get hermes_needs_a_secret_for_the_pending_skill =>
-      'Hermes needs a secret for the pending skill.';
+  String get hermes_needs_a_secret_for_the_pending_skill => 'Hermes needs a secret for the pending skill.';
 
   @override
   String get secret_value => 'Secret value';
@@ -2495,15 +2320,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinned_on_this_device => 'Pinned on this device';
 
   @override
-  String get could_not_save_chat_pin =>
-      'Could not save chat pin on this device';
+  String get could_not_save_chat_pin => 'Could not save chat pin on this device';
 
   @override
   String get update_available => 'Update available';
 
   @override
-  String get a_newer_hermes_android_build_is_available_on_github =>
-      'A newer Hermes Android build is available on GitHub.';
+  String get a_newer_hermes_android_build_is_available_on_github => 'A newer Hermes Android build is available on GitHub.';
 
   @override
   String get release_notes => 'Release notes';
@@ -2544,12 +2367,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chat_density_compact => 'Compact';
 
   @override
-  String get chat_density_comfortable_description =>
-      'Roomier bubbles with a sender label above each message.';
+  String get chat_density_comfortable_description => 'Roomier bubbles with a sender label above each message.';
 
   @override
-  String get chat_density_compact_description =>
-      'Tighter, unlabelled bubbles so more messages fit on screen.';
+  String get chat_density_compact_description => 'Tighter, unlabelled bubbles so more messages fit on screen.';
 
   @override
   String chat_density_label_description(Object description, Object label) {
@@ -2557,9 +2378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String
-  get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
-      'Compact removes the You and Hermes labels and trims bubble padding, spacing, and side margins.';
+  String get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins => 'Compact removes the You and Hermes labels and trims bubble padding, spacing, and side margins.';
 
   @override
   String get material_you_fork_build => 'Material You fork';
@@ -2595,8 +2414,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get color_wallpaper_description => 'Matches your wallpaper';
 
   @override
-  String get color_wallpaper_unavailable =>
-      'Wallpaper colors need Android 12 or later';
+  String get color_wallpaper_unavailable => 'Wallpaper colors need Android 12 or later';
 
   @override
   String get pure_black => 'Pure black';
@@ -2625,8 +2443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearance_preview_question => 'How will replies look?';
 
   @override
-  String get appearance_preview_answer =>
-      'Like this — your colors, your text size.';
+  String get appearance_preview_answer => 'Like this — your colors, your text size.';
 
   @override
   String get chat_icons => 'Chat icons';
@@ -2641,23 +2458,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chat_icons_by_hermes => 'By Hermes';
 
   @override
-  String get chat_icons_letter_blurb =>
-      'The first letter of the chat title, on the same shape for every chat.';
+  String get chat_icons_letter_blurb => 'The first letter of the chat title, on the same shape for every chat.';
 
   @override
-  String get chat_icons_on_device_blurb =>
-      'An icon matched to the chat title on this phone. Instant and private, but it only knows common topics.';
+  String get chat_icons_on_device_blurb => 'An icon matched to the chat title on this phone. Instant and private, but it only knows common topics.';
 
   @override
-  String get chat_icons_hermes_blurb =>
-      'Hermes reads each chat title and picks an icon from the Material set. A new chat shows the on-device match until Hermes answers.';
+  String get chat_icons_hermes_blurb => 'Hermes reads each chat title and picks an icon from the Material set. A new chat shows the on-device match until Hermes answers.';
 
   @override
   String get chat_icons_mixed_shapes => 'Mixed shapes';
 
   @override
-  String get chat_icons_mixed_shapes_description =>
-      'Each chat keeps a shape picked at random';
+  String get chat_icons_mixed_shapes_description => 'Each chat keeps a shape picked at random';
 
   @override
   String get chat_icons_relabel => 'Relabel all chats';
@@ -2676,8 +2489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agent_sudo_credential_title => 'Agent SUDO password';
 
   @override
-  String get agent_sudo_credential_subtitle_saved =>
-      'Saved on this device (Keystore-protected). Never shown or logged.';
+  String get agent_sudo_credential_subtitle_saved => 'Saved on this device (Keystore-protected). Never shown or logged.';
 
   @override
   String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
@@ -2686,8 +2498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agent_sudo_auto_answer => 'Answer sudo automatically';
 
   @override
-  String get agent_sudo_auto_answer_subtitle =>
-      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+  String get agent_sudo_auto_answer_subtitle => 'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
 
   @override
   String get agent_sudo_save => 'Save SUDO password';
@@ -2717,16 +2528,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agent_sudo_password_empty => 'Enter a password';
 
   @override
-  String get agent_sudo_biometric_reason =>
-      'Confirm to enable automatic sudo answers';
+  String get agent_sudo_biometric_reason => 'Confirm to enable automatic sudo answers';
 
   @override
-  String get agent_sudo_auto_answered_notice =>
-      'Sudo request answered automatically';
+  String get agent_sudo_auto_answered_notice => 'Sudo request answered automatically';
 
   @override
-  String get agent_sudo_clear_confirm =>
-      'Clear the saved SUDO password? Automatic answers stop immediately.';
+  String get agent_sudo_clear_confirm => 'Clear the saved SUDO password? Automatic answers stop immediately.';
 
   @override
   String get agent_sudo_saved_snackbar => 'SUDO password saved';
@@ -2738,8 +2546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
 
   @override
-  String get agent_sudo_fetch_subtitle =>
-      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+  String get agent_sudo_fetch_subtitle => 'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
 
   @override
   String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
@@ -2751,12 +2558,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agent_sudo_audit_kind_auto => 'auto-answer';
 
   @override
-  String get agent_sudo_enable_cancelled =>
-      'Enable cancelled — the toggle stays off.';
+  String get agent_sudo_enable_cancelled => 'Enable cancelled — the toggle stays off.';
 
   @override
-  String get agent_sudo_enable_needs_password =>
-      'Save the SUDO password first to enable this.';
+  String get agent_sudo_enable_needs_password => 'Save the SUDO password first to enable this.';
 
   @override
   String agent_sudo_enable_biometric_error(String code) {
@@ -2787,6 +2592,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activity_show_details => 'Show details';
+
+  @override
+  String get improvement_label => 'Improvement:';
+
+  @override
+  String get activity_hide_details => 'Hide details';
 
   @override
   String activity_completed_in(String duration) {
@@ -3005,8 +2816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kanban_no_run_yet => 'No run yet';
 
   @override
-  String get kanban_no_run_yet_body =>
-      'The task is queued. Activity will appear here when a worker starts.';
+  String get kanban_no_run_yet_body => 'The task is queued. Activity will appear here when a worker starts.';
 
   @override
   String get kanban_no_transcript => 'No transcript available for this run.';
@@ -3081,12 +2891,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get threads_resume_new => 'Resume new threads';
 
   @override
-  String get threads_pause_gateway_wide =>
-      'Pauses new threads for every chat on this gateway. Running threads keep going.';
+  String get threads_pause_gateway_wide => 'Pauses new threads for every chat on this gateway. Running threads keep going.';
 
   @override
-  String get threads_paused_gateway_wide =>
-      'New threads are paused for every chat on this gateway.';
+  String get threads_paused_gateway_wide => 'New threads are paused for every chat on this gateway.';
 
   @override
   String threads_action_failed(String error) {
@@ -3108,15 +2916,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_task_title => 'Task from the coordinator';
 
   @override
-  String get thread_history_unavailable =>
-      'The stored transcript could not be loaded.';
+  String get thread_history_unavailable => 'The stored transcript could not be loaded.';
 
   @override
   String get thread_history_partial => 'Earlier steps are unavailable.';
 
   @override
-  String get thread_live_tail_truncated =>
-      'Showing the most recent activity. Earlier steps appear when the thread finishes.';
+  String get thread_live_tail_truncated => 'Showing the most recent activity. Earlier steps appear when the thread finishes.';
 
   @override
   String get thread_no_activity_yet => 'Nothing from this thread yet.';
@@ -3142,16 +2948,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_steer_acknowledged => 'The thread picked up your steer.';
 
   @override
-  String get thread_steer_did_not_land =>
-      'The thread finished before your steer landed. The text is kept so you can send it as a follow-up.';
+  String get thread_steer_did_not_land => 'The thread finished before your steer landed. The text is kept so you can send it as a follow-up.';
 
   @override
-  String get thread_steer_unsupported =>
-      'This thread doesn\'t accept steering.';
+  String get thread_steer_unsupported => 'This thread doesn\'t accept steering.';
 
   @override
-  String get thread_steer_unavailable_gateway =>
-      'This gateway can\'t steer threads.';
+  String get thread_steer_unavailable_gateway => 'This gateway can\'t steer threads.';
 
   @override
   String thread_steer_failed(String error) {
@@ -3165,8 +2968,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_follow_up_send => 'Continue thread';
 
   @override
-  String get thread_continue_queued =>
-      'Follow-up queued. It starts when a slot frees.';
+  String get thread_continue_queued => 'Follow-up queued. It starts when a slot frees.';
 
   @override
   String get thread_continue_started => 'The thread is running again.';
@@ -3270,15 +3072,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_question_answered => 'Answered.';
 
   @override
-  String get thread_question_answered_coordinator_plain =>
-      'The coordinator answered.';
+  String get thread_question_answered_coordinator_plain => 'The coordinator answered.';
 
   @override
   String get thread_question_deciding => 'Asked the coordinator to decide…';
 
   @override
-  String get thread_question_expired =>
-      'Expired without an answer. The thread carried on.';
+  String get thread_question_expired => 'Expired without an answer. The thread carried on.';
 
   @override
   String get thread_question_cancelled => 'The thread stopped waiting.';
@@ -3304,8 +3104,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coordinator_default_new_chats => 'New chats use coordinator mode';
 
   @override
-  String get coordinator_default_new_chats_subtitle =>
-      'The main chat hands longer work to background threads.';
+  String get coordinator_default_new_chats_subtitle => 'The main chat hands longer work to background threads.';
 
   @override
   String coordinator_mode_failed(String error) {
@@ -3330,22 +3129,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thread_notification_private_finished => 'A thread finished.';
 
   @override
-  String get thread_notification_private_attention =>
-      'A thread needs your attention.';
+  String get thread_notification_private_attention => 'A thread needs your attention.';
 
   @override
   String get notification_hide_content => 'Hide content in notifications';
 
   @override
-  String get notification_hide_content_subtitle =>
-      'Thread notifications only say that a thread finished or needs attention.';
+  String get notification_hide_content_subtitle => 'Thread notifications only say that a thread finished or needs attention.';
 
   @override
   String get surfaces_setting_title => 'Let Hermes show interactive cards';
 
   @override
-  String get surfaces_setting_subtitle =>
-      'Answers can arrive as cards with controls. Applies from the next connection.';
+  String get surfaces_setting_subtitle => 'Answers can arrive as cards with controls. Applies from the next connection.';
 
   @override
   String get surface_untitled => 'Card';
@@ -3363,12 +3159,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_status_loading => 'Loading card…';
 
   @override
-  String get surface_note_unsupported =>
-      'Showing text: this app can\'t draw this card yet.';
+  String get surface_note_unsupported => 'Showing text: this app can\'t draw this card yet.';
 
   @override
-  String get surface_note_failed =>
-      'Showing text: this card couldn\'t be drawn.';
+  String get surface_note_failed => 'Showing text: this card couldn\'t be drawn.';
 
   @override
   String get surface_note_removed => 'This card was removed.';
@@ -3377,8 +3171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_note_error => 'Hermes couldn\'t finish this card.';
 
   @override
-  String get surface_note_unavailable =>
-      'Showing text: the card couldn\'t be loaded.';
+  String get surface_note_unavailable => 'Showing text: the card couldn\'t be loaded.';
 
   @override
   String get surface_action_failed => 'That didn\'t go through. Try again.';
@@ -3387,8 +3180,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_action_busy => 'Hermes is busy. Try again in a moment.';
 
   @override
-  String get surface_action_stale =>
-      'This card changed. Showing the latest version.';
+  String get surface_action_stale => 'This card changed. Showing the latest version.';
 
   @override
   String get surface_action_closed => 'This card no longer takes actions.';
@@ -3496,8 +3288,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvas_mode_read => 'Read only';
 
   @override
-  String get canvas_read_unsupported =>
-      'This gateway can\'t save canvas edits.';
+  String get canvas_read_unsupported => 'This gateway can\'t save canvas edits.';
 
   @override
   String get canvas_read_closed => 'This canvas is closed.';
@@ -3506,16 +3297,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvas_read_offline => 'Offline. Reconnect to keep editing.';
 
   @override
-  String get canvas_offline_queued =>
-      'Offline. Your edits will be saved when you reconnect.';
+  String get canvas_offline_queued => 'Offline. Your edits will be saved when you reconnect.';
 
   @override
-  String get canvas_note_edits_lost =>
-      'Some edits could not be saved. Showing the saved canvas.';
+  String get canvas_note_edits_lost => 'Some edits could not be saved. Showing the saved canvas.';
 
   @override
-  String get canvas_note_refused =>
-      'That edit was refused. Showing the saved canvas.';
+  String get canvas_note_refused => 'That edit was refused. Showing the saved canvas.';
 
   @override
   String canvas_note_limit(Object limit) {
@@ -3523,8 +3311,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get canvas_note_action_unavailable =>
-      'This gateway can\'t take that from a canvas yet.';
+  String get canvas_note_action_unavailable => 'This gateway can\'t take that from a canvas yet.';
 
   @override
   String get canvas_note_ref_unavailable => 'Couldn\'t open that.';
@@ -3561,8 +3348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvas_selection_clear => 'Clear canvas selection';
 
   @override
-  String get canvas_selection_not_sent =>
-      'This gateway can\'t receive a canvas selection yet. Your message is sent without it.';
+  String get canvas_selection_not_sent => 'This gateway can\'t receive a canvas selection yet. Your message is sent without it.';
 
   @override
   String canvas_ref_last_read(Object time) {
@@ -3668,12 +3454,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_a11y_file_artifact => 'Artifact';
 
   @override
-  String get surface_form_closed_interrupted =>
-      'This form was closed: the turn was stopped.';
+  String get surface_form_closed_interrupted => 'This form was closed: the turn was stopped.';
 
   @override
-  String get surface_form_closed_timeout =>
-      'This form was closed: it wasn\'t answered in time.';
+  String get surface_form_closed_timeout => 'This form was closed: it wasn\'t answered in time.';
 
   @override
   String surface_answer_receipt(Object answer) {
@@ -3684,8 +3468,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_inspector_setting_title => 'Surface inspector';
 
   @override
-  String get surface_inspector_setting_subtitle =>
-      'Long-press an interactive card to see its ID, revision and payload. For debugging.';
+  String get surface_inspector_setting_subtitle => 'Long-press an interactive card to see its ID, revision and payload. For debugging.';
 
   @override
   String get surface_inspector_title => 'Card details';
@@ -3723,8 +3506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_inspector_payload => 'Payload (JSON)';
 
   @override
-  String get surface_inspector_no_payload =>
-      'No payload is held for this card.';
+  String get surface_inspector_no_payload => 'No payload is held for this card.';
 
   @override
   String get surface_inspector_fallback_text => 'Fallback text';
@@ -3750,19 +3532,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_form_closed => 'This form was closed without an answer.';
 
   @override
-  String get canvas_note_ref_stale =>
-      'Hermes couldn\'t read what this card points to, so there\'s nothing to open.';
+  String get canvas_note_ref_stale => 'Hermes couldn\'t read what this card points to, so there\'s nothing to open.';
 
   @override
-  String get canvas_note_action_sent =>
-      'Sent to Hermes. The reply is in the chat.';
+  String get canvas_note_action_sent => 'Sent to Hermes. The reply is in the chat.';
 
   @override
   String get canvas_note_action_failed => 'That didn\'t go through. Try again.';
 
   @override
-  String get canvas_stopped =>
-      'The canvas stopped. Nothing is lost: reload it to keep working.';
+  String get canvas_stopped => 'The canvas stopped. Nothing is lost: reload it to keep working.';
 
   @override
   String get canvas_reload => 'Reload canvas';
@@ -3819,8 +3598,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folder_picker_empty_title => 'No folders here';
 
   @override
-  String get folder_picker_empty_message =>
-      'This folder has no subfolders. You can still use it.';
+  String get folder_picker_empty_message => 'This folder has no subfolders. You can still use it.';
 
   @override
   String get folder_picker_error_title => 'Could not load folders';
@@ -3874,8 +3652,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_no_reported_subfolders => 'No reported subfolders';
 
   @override
-  String get project_no_reported_subfolders_message =>
-      'Files shows the folder paths the gateway reports, not the contents of the host filesystem.';
+  String get project_no_reported_subfolders_message => 'Files shows the folder paths the gateway reports, not the contents of the host filesystem.';
 
   @override
   String get process_complete_kind => 'Background process';
@@ -3896,19 +3673,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reply_branch_new_chat => 'Branch in new chat';
 
   @override
-  String get reply_branch_unavailable =>
-      'This gateway cannot branch from a specific reply yet';
+  String get reply_branch_unavailable => 'This gateway cannot branch from a specific reply yet';
 
   @override
-  String get reply_branch_not_saved =>
-      'This reply is still being saved. Try again in a moment.';
+  String get reply_branch_not_saved => 'This reply is still being saved. Try again in a moment.';
 
   @override
   String get reply_branch_refused => 'This reply can\'t start a branch';
 
   @override
-  String get reply_branch_uncertain =>
-      'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.';
+  String get reply_branch_uncertain => 'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.';
 
   @override
   String get reply_to_message => 'Reply';
@@ -4002,20 +3776,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connection_continue => 'Continue without connecting';
 
   @override
-  String get connection_unsupported_credentials =>
-      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+  String get connection_unsupported_credentials => 'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
 
   @override
-  String get connection_unsupported_sign_in =>
-      'Sign-in for this continues on the desktop. You can decline it here.';
+  String get connection_unsupported_sign_in => 'Sign-in for this continues on the desktop. You can decline it here.';
 
   @override
-  String get connection_unsupported_unknown =>
-      'Android cannot approve this kind of request. You can decline it here.';
+  String get connection_unsupported_unknown => 'Android cannot approve this kind of request. You can decline it here.';
 
   @override
-  String get connection_directory_unsupported =>
-      'The connections directory is not available on Android.';
+  String get connection_directory_unsupported => 'The connections directory is not available on Android.';
 
   @override
   String connection_deadline(int minutes) {
@@ -4043,8 +3813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connection_answered => 'Answered';
 
   @override
-  String get connection_waiting_gateway =>
-      'Not answerable here until the gateway resends it';
+  String get connection_waiting_gateway => 'Not answerable here until the gateway resends it';
 
   @override
   String get connection_state_unknown => 'Result not received';

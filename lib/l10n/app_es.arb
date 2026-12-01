@@ -718,6 +718,8 @@
   "activity_state_completed": "Completado",
   "activity_state_failed": "Fallido",
   "activity_show_details": "Mostrar detalles",
+  "improvement_label": "Mejora:",
+  "activity_hide_details": "Ocultar detalles",
   "activity_completed_in": "Completado en {duration}",
   "activity_failed_after": "Falló tras {duration}",
   "turn_fold_worked_for": "Trabajó durante {duration}",

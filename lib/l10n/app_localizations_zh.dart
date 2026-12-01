@@ -12,8 +12,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get summarizing_conversation => '正在总结对话…';
 
   @override
-  String get a_one_off_question_archives_itself_after_72_hours_anything =>
-      '一次性问题。将在 72 小时后自动归档；任何值得保留的内容都会被记住。';
+  String get a_one_off_question_archives_itself_after_72_hours_anything => '一次性问题。将在 72 小时后自动归档；任何值得保留的内容都会被记住。';
 
   @override
   String get ai_full_text => 'AI + 全文';
@@ -33,8 +32,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get api_key => 'API 密钥';
 
   @override
-  String get api_server_key_from_hermes_env =>
-      '来自 ~/.hermes/.env 的 API_SERVER_KEY';
+  String get api_server_key_from_hermes_env => '来自 ~/.hermes/.env 的 API_SERVER_KEY';
 
   @override
   String get active => '活跃';
@@ -43,8 +41,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activity => '活动';
 
   @override
-  String get activity_reads_the_durable_turn_journal_to_know_what_hermes =>
-      '活动功能会读取持久化轮次日志以了解 Hermes 正在执行的操作。请检查网关是否可访问，然后重试。';
+  String get activity_reads_the_durable_turn_journal_to_know_what_hermes => '活动功能会读取持久化轮次日志以了解 Hermes 正在执行的操作。请检查网关是否可访问，然后重试。';
 
   @override
   String get add => '添加';
@@ -59,8 +56,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get add_gateway_connection => '添加网关连接';
 
   @override
-  String get add_and_update_connections_from_the_backup_keep_the_rest =>
-      '从备份中添加和更新连接，其余保持不变。';
+  String get add_and_update_connections_from_the_backup_keep_the_rest => '从备份中添加和更新连接，其余保持不变。';
 
   @override
   String get add_attachment => '添加附件';
@@ -81,8 +77,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allow_for_this_session => '本次会话允许';
 
   @override
-  String get allow_matching_commands_until_this_hermes_session_ends =>
-      '在此 Hermes 会话结束前允许匹配的命令。';
+  String get allow_matching_commands_until_this_hermes_session_ends => '在此 Hermes 会话结束前允许匹配的命令。';
 
   @override
   String get allow_once => '允许一次';
@@ -137,8 +132,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assets => '资产';
 
   @override
-  String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      '资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。';
+  String get assets_need_a_server_authoritative_assets_index_in_the_hermes => '资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。';
 
   @override
   String get assets_unavailable => '资产不可用';
@@ -167,8 +161,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autonomous_agents => '自主智能体';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '后台恢复不可用 — 旧版传输';
+  String get background_recovery_unavailable_legacy_transport => '后台恢复不可用 — 旧版传输';
 
   @override
   String get background_task_completed => '后台任务完成';
@@ -188,8 +181,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get base_url => '基础 URL';
 
   @override
-  String get binary_preview_is_unavailable_download_the_file_to_open_it =>
-      '二进制预览不可用。请下载文件后打开。';
+  String get binary_preview_is_unavailable_download_the_file_to_open_it => '二进制预览不可用。请下载文件后打开。';
 
   @override
   String get branch => '分支';
@@ -201,15 +193,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get branch_created_in_hermes_history => '已在 Hermes 历史记录中创建分支。';
 
   @override
-  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone =>
-      '通过手机浏览和管理你的 Hermes Agent 会话。连接至运行在本地网络上的 Hermes 仪表盘。';
+  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone => '通过手机浏览和管理你的 Hermes Agent 会话。连接至运行在本地网络上的 Hermes 仪表盘。';
 
   @override
   String get browse_server_files => '浏览服务器文件';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      '浏览项目背后的 miniserver 文件夹';
+  String get browse_the_miniserver_folders_behind_your_projects => '浏览项目背后的 miniserver 文件夹';
 
   @override
   String get cancel => '取消';
@@ -242,23 +232,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chats => '聊天';
 
   @override
-  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays =>
-      '此网关中的聊天尚未分组。分组状态将保留在此手机上，直到网关能够托管项目。';
+  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays => '此网关中的聊天尚未分组。分组状态将保留在此手机上，直到网关能够托管项目。';
 
   @override
-  String get chats_in_this_project_will_show_their_state_and_last =>
-      '此项目中的聊天将在此处显示其状态和最后活动。';
+  String get chats_in_this_project_will_show_their_state_and_last => '此项目中的聊天将在此处显示其状态和最后活动。';
 
   @override
   String get chats_that_are_not_assigned_to_a_project => '未分配至项目的聊天';
 
   @override
-  String get chats_you_start_in_this_project_will_appear_here_on =>
-      '你在此项目中发起的聊天将显示在此处，并同步到登录此 Hermes 的所有设备上。';
+  String get chats_you_start_in_this_project_will_appear_here_on => '你在此项目中发起的聊天将显示在此处，并同步到登录此 Hermes 的所有设备上。';
 
   @override
-  String get check_that_the_gateway_is_running_and_reachable_then_try =>
-      '请检查网关是否正在运行且可达，然后重试。';
+  String get check_that_the_gateway_is_running_and_reachable_then_try => '请检查网关是否正在运行且可达，然后重试。';
 
   @override
   String get check_the_dashboard_connection_and_try_again => '请检查仪表盘连接并重试。';
@@ -270,8 +256,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get choose_a_small_model_to_rewrite_queries => '选择一个小模型来重写查询';
 
   @override
-  String get choose_an_ai_search_model_before_using_ai_search =>
-      '请在使用 AI 搜索前选择一个 AI 搜索模型。';
+  String get choose_an_ai_search_model_before_using_ai_search => '请在使用 AI 搜索前选择一个 AI 搜索模型。';
 
   @override
   String get choose_an_active_project_next => '接下来选择一个活动项目';
@@ -310,8 +295,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get compatibility_mode => '兼容模式';
 
   @override
-  String get configure_a_valid_desktop_gateway_url_before_attaching_files =>
-      '在附加文件前，请先配置有效的 Desktop Gateway URL。';
+  String get configure_a_valid_desktop_gateway_url_before_attaching_files => '在附加文件前，请先配置有效的 Desktop Gateway URL。';
 
   @override
   String get confirm_always_allow => '确认始终允许';
@@ -328,9 +312,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connection_issue => '连接问题';
 
   @override
-  String
-  get connection_switched_the_running_reply_continues_on_the_server_and =>
-      '连接已切换 — 正在进行的回复将在服务器上继续，并会自动重新附加。';
+  String get connection_switched_the_running_reply_continues_on_the_server_and => '连接已切换 — 正在进行的回复将在服务器上继续，并会自动重新附加。';
 
   @override
   String get connection_appearance_and_device_preferences => '连接、外观和设备偏好设置';
@@ -404,10 +386,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get could_not_reach_hermes => '无法连接至 Hermes';
 
   @override
-  String could_not_reach_authenticate_the_dashboard_at_check_the_port(
-    Object dashboardPort,
-    Object host,
-  ) {
+  String could_not_reach_authenticate_the_dashboard_at_check_the_port(Object dashboardPort, Object host) {
     return '无法连接/验证位于 $host:$dashboardPort 的仪表盘。请检查端口和凭据。';
   }
 
@@ -466,12 +445,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get create_a_project => '创建项目';
 
   @override
-  String get create_a_project_first_then_chats_can_live_inside_it =>
-      '请先创建一个项目，聊天内容即可存放在其中。';
+  String get create_a_project_first_then_chats_can_live_inside_it => '请先创建一个项目，聊天内容即可存放在其中。';
 
   @override
-  String get create_a_space_to_separate_related_conversations =>
-      '创建一个空间以区分相关的聊天。';
+  String get create_a_space_to_separate_related_conversations => '创建一个空间以区分相关的聊天。';
 
   @override
   String get create_branch => '创建分支';
@@ -498,8 +475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cron_run => 'Cron 运行';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '跨设备排序与可撤销的批量整理';
+  String get cross_device_ordering_and_reversible_bulk_organization => '跨设备排序与可撤销的批量整理';
 
   @override
   String get current_profile_default => '当前配置档案默认值';
@@ -542,9 +518,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String delete_from_the_remote_hermes_history_this_cannot_be_undone(
-    Object title,
-  ) {
+  String delete_from_the_remote_hermes_history_this_cannot_be_undone(Object title) {
     return '从远程 Hermes 历史记录中删除“$title”？此操作不可撤销。';
   }
 
@@ -576,15 +550,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get delivery_is_uncertain_recovering_without_resending =>
-      '发送状态不确定；正在恢复且不重新发送……';
+  String get delivery_is_uncertain_recovering_without_resending => '发送状态不确定；正在恢复且不重新发送……';
 
   @override
   String get desktop_gateway_url_optional => 'Desktop Gateway URL（可选）';
 
   @override
-  String get desktop_gateway_is_not_configured_for_this_connection =>
-      '此连接未配置 Desktop Gateway。';
+  String get desktop_gateway_is_not_configured_for_this_connection => '此连接未配置 Desktop Gateway。';
 
   @override
   String get desktop_app => '桌面应用';
@@ -616,8 +588,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get durable_facts_hermes_keeps_about_you => 'Hermes 记录的关于你的持久事实';
 
   @override
-  String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
-      '项目内的持久工作内容，已与 Desktop 共享。';
+  String get durable_work_inside_one_of_your_projects_shared_with_desktop => '项目内的持久工作内容，已与 Desktop 共享。';
 
   @override
   String get edit => '编辑';
@@ -641,8 +612,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enable_notifications_description => '关闭后将禁用以下所有通知。';
 
   @override
-  String get enables_file_attachments_through_the_desktop_remote_gateway =>
-      '允许通过 Desktop 远程网关发送文件附件。';
+  String get enables_file_attachments_through_the_desktop_remote_gateway => '允许通过 Desktop 远程网关发送文件附件。';
 
   @override
   String get enter_a_name => '输入名称';
@@ -654,12 +624,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enter_the_passphrase_for_this_backup => '请输入此备份的密码短语。';
 
   @override
-  String get every_conversation_is_already_assigned_to_a_project =>
-      '所有对话均已分配至某个项目。';
+  String get every_conversation_is_already_assigned_to_a_project => '所有对话均已分配至某个项目。';
 
   @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      '所有尚未原生支持的功能，均可在已认证的 Web 仪表盘中查看';
+  String get everything_not_yet_native_in_the_authenticated_web_dashboard => '所有尚未原生支持的功能，均可在已认证的 Web 仪表盘中查看';
 
   @override
   String get explain_the_attached_content_clearly => '清晰解释附件内容。';
@@ -670,9 +638,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String
-  get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it =>
-      '显式选择将调整 Android 无障碍文字大小；选择“系统”则保持不变。';
+  String get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it => '显式选择将调整 Android 无障碍文字大小；选择“系统”则保持不变。';
 
   @override
   String get export_label => '导出';
@@ -690,15 +656,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get extract_tasks => '提取任务';
 
   @override
-  String
-  get extract_the_decisions_deadlines_owners_and_actionable_action_items_from =>
-      '从附件内容中提取决策、截止日期、负责人以及可执行的操作项。';
+  String get extract_the_decisions_deadlines_owners_and_actionable_action_items_from => '从附件内容中提取决策、截止日期、负责人以及可执行的操作项。';
 
   @override
-  String
-  extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(
-    Object text,
-  ) {
+  String extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(Object text) {
     return '从以下内容中提取决策、截止日期、负责人以及可执行的操作项：\n\n$text';
   }
 
@@ -733,8 +694,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get file_attached_document_catalog_registration_is_pending =>
-      '已添加文件附件；文档目录注册正在等待处理。';
+  String get file_attached_document_catalog_registration_is_pending => '已添加文件附件；文档目录注册正在等待处理。';
 
   @override
   String get file_reference_added_to_chat => '文件引用已添加至聊天';
@@ -758,8 +718,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gateway_api_access => '网关 API 访问';
 
   @override
-  String get gateway_connected_but_the_dashboard_could_not_be_reached_or =>
-      '网关已连接，但无法访问仪表盘或未能通过身份验证。请检查仪表盘详细信息，或清除它们以跳过。';
+  String get gateway_connected_but_the_dashboard_could_not_be_reached_or => '网关已连接，但无法访问仪表盘或未能通过身份验证。请检查仪表盘详细信息，或清除它们以跳过。';
 
   @override
   String get gateway_path_prefix => '网关路径前缀';
@@ -774,16 +733,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hermes_agent_for_android => 'Android 版 Hermes Agent';
 
   @override
-  String get hermes_could_not_accept_the_answer_please_try_again =>
-      'Hermes 无法接受此回答，请重试。';
+  String get hermes_could_not_accept_the_answer_please_try_again => 'Hermes 无法接受此回答，请重试。';
 
   @override
-  String get hermes_could_not_load_your_saved_connections =>
-      'Hermes 无法加载你保存的连接';
+  String get hermes_could_not_load_your_saved_connections => 'Hermes 无法加载你保存的连接';
 
   @override
-  String get hermes_did_not_accept_the_response_please_try_again =>
-      'Hermes 未能接受此响应，请重试。';
+  String get hermes_did_not_accept_the_response_please_try_again => 'Hermes 未能接受此响应，请重试。';
 
   @override
   String get hermes_is_responding => 'Hermes 正在响应…';
@@ -792,8 +748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hermes_is_waiting_for_input => 'Hermes 正在等待输入…';
 
   @override
-  String get hermes_keeps_android_accessibility_text_scaling_active =>
-      'Hermes 保持 Android 辅助功能文字缩放处于活动状态。';
+  String get hermes_keeps_android_accessibility_text_scaling_active => 'Hermes 保持 Android 辅助功能文字缩放处于活动状态。';
 
   @override
   String get hermes_needs_your_input => 'Hermes 需要你的输入';
@@ -802,8 +757,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hermes_profile_optional => 'Hermes 配置档案（可选）';
 
   @override
-  String get hermes_profile_must_be_a_plain_profile_name_such_as =>
-      'Hermes 配置档案必须是纯粹的档案名称（例如 “sol”），而不能是路径。';
+  String get hermes_profile_must_be_a_plain_profile_name_such_as => 'Hermes 配置档案必须是纯粹的档案名称（例如 “sol”），而不能是路径。';
 
   @override
   String hermes_recovery_is_unavailable(Object error) {
@@ -811,15 +765,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get hermes_stopped_recovery_safely_no_prompt_was_resent =>
-      'Hermes 已安全停止恢复。未重新发送任何提示词。';
+  String get hermes_stopped_recovery_safely_no_prompt_was_resent => 'Hermes 已安全停止恢复。未重新发送任何提示词。';
 
   @override
   String get hide_passphrase => '隐藏密码短语';
 
   @override
-  String get home_needs_your_recent_chats_to_know_what_deserves_your =>
-      '首页需要你最近的聊天记录来了解哪些内容值得你关注。请检查网关是否可达，然后重试。';
+  String get home_needs_your_recent_chats_to_know_what_deserves_your => '首页需要你最近的聊天记录来了解哪些内容值得你关注。请检查网关是否可达，然后重试。';
 
   @override
   String get host => '主机';
@@ -871,8 +823,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get leave_blank_for_default_8642_443_with_https =>
-      '留空则使用默认值（8642；使用 https 时为 443）';
+  String get leave_blank_for_default_8642_443_with_https => '留空则使用默认值（8642；使用 https 时为 443）';
 
   @override
   String get leave_blank_for_default_9119 => '留空则使用默认值 (9119)';
@@ -900,8 +851,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get location => '位置';
 
   @override
-  String get make_sure_the_gateway_api_server_is_running_hermes_gateway =>
-      '请确保网关 API Server 正在运行\n(hermes gateway status)';
+  String get make_sure_the_gateway_api_server_is_running_hermes_gateway => '请确保网关 API Server 正在运行\n(hermes gateway status)';
 
   @override
   String matches(Object assigned, Object name) {
@@ -912,8 +862,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memory => '记忆';
 
   @override
-  String get memory_entries_are_cross_session_facts_the_agent_remembers_they =>
-      '记忆条目是 Agent 跨会话记住的事实。\n它们在 ~/.hermes/config.yaml 中进行配置';
+  String get memory_entries_are_cross_session_facts_the_agent_remembers_they => '记忆条目是 Agent 跨会话记住的事实。\n它们在 ~/.hermes/config.yaml 中进行配置';
 
   @override
   String get merge => '合并';
@@ -937,8 +886,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migration_complete => '迁移完成';
 
   @override
-  String get migration_failed_local_spaces_were_kept_unchanged =>
-      '迁移失败。本地空间保持不变。';
+  String get migration_failed_local_spaces_were_kept_unchanged => '迁移失败。本地空间保持不变。';
 
   @override
   String get migration_incomplete => '迁移未完成';
@@ -996,20 +944,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_projects => '项目';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备支持纠错感知的文件归档契约。';
+  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway => 'Hermes 网关中需要具备支持纠错感知的文件归档契约。';
 
   @override
-  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
-      '需要可访问的 Hermes 仪表盘。请检查此连接的主机、端口和凭据。';
+  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and => '需要可访问的 Hermes 仪表盘。请检查此连接的主机、端口和凭据。';
 
   @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备服务端权威的资产索引。';
+  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway => 'Hermes 网关中需要具备服务端权威的资产索引。';
 
   @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermes 网关中需要具备持久化的置顶排序、批量变更和撤销契约。';
+  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in => 'Hermes 网关中需要具备持久化的置顶排序、批量变更和撤销契约。';
 
   @override
   String get needs_you => '需要你';
@@ -1040,12 +984,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get nginx_injects_auth_app_sends_clean_requests =>
-      'Nginx 注入认证 — 应用发送干净请求';
+  String get nginx_injects_auth_app_sends_clean_requests => 'Nginx 注入认证 — 应用发送干净请求';
 
   @override
-  String get no_tts_voices_found_ninstall_google_text_to_speech_and =>
-      '未找到 TTS 语音。\n请安装 Google Text-to-Speech 并下载语音数据。';
+  String get no_tts_voices_found_ninstall_google_text_to_speech_and => '未找到 TTS 语音。\n请安装 Google Text-to-Speech 并下载语音数据。';
 
   @override
   String get no_active_projects_on_this_gateway => '此网关上暂无活动项目';
@@ -1054,8 +996,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get no_activity_yet => '暂无活动';
 
   @override
-  String get no_chat_is_blocked_running_or_waiting_to_be_resumed =>
-      '没有被阻塞、运行中或等待恢复的聊天。准备好后随时可以开始新聊天。';
+  String get no_chat_is_blocked_running_or_waiting_to_be_resumed => '没有被阻塞、运行中或等待恢复的聊天。准备好后随时可以开始新聊天。';
 
   @override
   String no_chats_in_this_project_match(Object searchQuery) {
@@ -1063,8 +1004,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get no_chats_in_this_space_yet_tap_to_start_one =>
-      '此空间暂无聊天。轻点 + 开始聊天。';
+  String get no_chats_in_this_space_yet_tap_to_start_one => '此空间暂无聊天。轻点 + 开始聊天。';
 
   @override
   String get no_chats_yet => '暂无聊天';
@@ -1082,8 +1022,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get no_folders_yet => '暂无文件夹';
 
   @override
-  String get no_local_spaces_were_found_for_this_connection_so_projects =>
-      '在此连接中未找到本地空间，因此项目已是此处的唯一组织方式。';
+  String get no_local_spaces_were_found_for_this_connection_so_projects => '在此连接中未找到本地空间，因此项目已是此处的唯一组织方式。';
 
   @override
   String get no_matches => '无匹配项';
@@ -1121,8 +1060,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get no_text_shared => '未共享文本';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '没有被阻塞、进行中或最近完成的轮次。你开始的工作会显示在这里。';
+  String get no_turn_is_blocked_in_flight_or_recently_finished_work => '没有被阻塞、进行中或最近完成的轮次。你开始的工作会显示在这里。';
 
   @override
   String get no_turn_needs_your_input_or_has_failed => '没有需要你输入或失败的轮次。';
@@ -1134,8 +1072,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nothing_changed_in_the_last_seven_days => '最近七天无更改。';
 
   @override
-  String get nothing_has_moved_yet_this_is_only_what_a_migration =>
-      '尚未移动任何内容 — 这只是迁移将执行的操作。';
+  String get nothing_has_moved_yet_this_is_only_what_a_migration => '尚未移动任何内容 — 这只是迁移将执行的操作。';
 
   @override
   String get nothing_here => '这里什么也没有';
@@ -1153,8 +1090,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifications => '通知';
 
   @override
-  String get notifications_permission_denied =>
-      '系统已阻止通知。请在 Android 设置中允许此应用发送通知。';
+  String get notifications_permission_denied => '系统已阻止通知。请在 Android 设置中允许此应用发送通知。';
 
   @override
   String get off_no_thinking => '关闭（无思考）';
@@ -1186,8 +1122,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get open_the_hermes_dashboard => '打开 Hermes 仪表盘';
 
   @override
-  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank =>
-      '可选。用于“记忆”、“Cron”、“技能”、“设置”标签页。留空则使用默认仪表盘端口（9119）且无需登录。';
+  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank => '可选。用于“记忆”、“Cron”、“技能”、“设置”标签页。留空则使用默认仪表盘端口（9119）且无需登录。';
 
   @override
   String get organization => '组织';
@@ -1235,16 +1170,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_default_model => '配置档案默认模型';
 
   @override
-  String profile_default_set_to_chats_with_their_own_model_keep(
-    Object selectedModel,
-  ) {
+  String profile_default_set_to_chats_with_their_own_model_keep(Object selectedModel) {
     return '配置档案默认值已设为 $selectedModel。拥有独立模型的聊天将保留该覆盖设置。';
   }
 
   @override
-  String
-  get profile_this_connection_chats_as_when_the_dashboard_serves_several =>
-      '当仪表盘服务于多个配置档案时，为此连接的聊天指定配置档案。留空则使用独立的单配置档案仪表盘。';
+  String get profile_this_connection_chats_as_when_the_dashboard_serves_several => '当仪表盘服务于多个配置档案时，为此连接的聊天指定配置档案。留空则使用独立的单配置档案仪表盘。';
 
   @override
   String get project => '项目';
@@ -1262,13 +1193,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projects => '项目';
 
   @override
-  String get projects_group_related_chats_files_and_activity_and_stay_in =>
-      '项目将相关的聊天、文件和活动进行分组，并与你电脑上的 Hermes 保持同步。';
+  String get projects_group_related_chats_files_and_activity_and_stay_in => '项目将相关的聊天、文件和活动进行分组，并与你电脑上的 Hermes 保持同步。';
 
   @override
-  String
-  get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway =>
-      '项目需要 Desktop Gateway 连接。请将 Desktop Gateway URL 添加到此连接，以便跨设备管理聊天。';
+  String get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway => '项目需要 Desktop Gateway 连接。请将 Desktop Gateway URL 添加到此连接，以便跨设备管理聊天。';
 
   @override
   String get projects_unavailable => '项目不可用';
@@ -1295,8 +1223,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quick_chat => '快速聊天';
 
   @override
-  String get quick_chats_appear_here_after_their_retention_period =>
-      '快速聊天将在保留期过后显示在此处。';
+  String get quick_chats_appear_here_after_their_retention_period => '快速聊天将在保留期过后显示在此处。';
 
   @override
   String get read_aloud => '朗读';
@@ -1360,14 +1287,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repositories => '代码库';
 
   @override
-  String
-  get research_the_attached_content_verify_the_important_claims_and_cite =>
-      '研究附件内容，核实重要主张并引用来源。';
+  String get research_the_attached_content_verify_the_important_claims_and_cite => '研究附件内容，核实重要主张并引用来源。';
 
   @override
-  String research_this_content_verify_the_important_claims_and_cite_sources(
-    Object text,
-  ) {
+  String research_this_content_verify_the_important_claims_and_cite_sources(Object text) {
     return '研究此内容，核实重要主张并引用来源：\n\n$text';
   }
 
@@ -1388,8 +1311,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get response_closed_locally_no_active_gateway_turn_was_found =>
-      '响应已在本地关闭；未找到活动的网关轮次。';
+  String get response_closed_locally_no_active_gateway_turn_was_found => '响应已在本地关闭；未找到活动的网关轮次。';
 
   @override
   String get response_complete => '响应完成';
@@ -1432,8 +1354,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get review_local_spaces => '检查本地空间';
 
   @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '查看或提升超出保留期限的快速聊天';
+  String get review_or_promote_quick_chats_past_their_retention_period => '查看或提升超出保留期限的快速聊天';
 
   @override
   String get review_the_attached_content => '查看附件内容。';
@@ -1451,12 +1372,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get save_changes => '保存更改';
 
   @override
-  String get save_a_permanent_rule_in_the_hermes_configuration =>
-      '在 Hermes 配置中保存永久规则。';
+  String get save_a_permanent_rule_in_the_hermes_configuration => '在 Hermes 配置中保存永久规则。';
 
   @override
-  String get save_the_durable_facts_from_the_attached_content_to_memory =>
-      '将附件内容中的持久事实保存到记忆中，然后确认保留的内容。';
+  String get save_the_durable_facts_from_the_attached_content_to_memory => '将附件内容中的持久事实保存到记忆中，然后确认保留的内容。';
 
   @override
   String save_the_durable_facts_from_this_content_to_memory_then(Object text) {
@@ -1464,8 +1383,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get save_your_connections_and_settings_to_an_encrypted_file_then =>
-      '将连接与设置保存到加密文件中，以便在重新安装或在其他设备上时恢复它们。';
+  String get save_your_connections_and_settings_to_an_encrypted_file_then => '将连接与设置保存到加密文件中，以便在重新安装或在其他设备上时恢复它们。';
 
   @override
   String save_2(Object filename) {
@@ -1726,8 +1644,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get submitted_waiting_for_hermes => '已提交，等待 Hermes 响应';
 
   @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      '建议项目并从你的更正中学习';
+  String get suggest_projects_and_learn_from_your_corrections => '建议项目并从你的更正中学习';
 
   @override
   String get summarize_the_attached_content => '总结附件内容。';
@@ -1747,8 +1664,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get take_photo => '拍照';
 
   @override
-  String get tap_to_add_a_remote_hermes_gateway_api_server_port =>
-      '点击 + 添加远程 Hermes 网关\n(API Server，端口 8642)';
+  String get tap_to_add_a_remote_hermes_gateway_api_server_port => '点击 + 添加远程 Hermes 网关\n(API Server，端口 8642)';
 
   @override
   String get tap_the_button_to_start_a_new_chat => '点击 + 按钮开始新的聊天';
@@ -1786,16 +1702,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get the_api_key_could_not_be_stored_securely => '无法安全存储 API 密钥。';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files =>
-      '该项目将移至“已归档”。其聊天和文件将保持完整，你可以随时恢复它。';
+  String get the_project_will_move_to_archived_its_chats_and_files => '该项目将移至“已归档”。其聊天和文件将保持完整，你可以随时恢复它。';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files_2 =>
-      '该项目将移至“已归档”。其聊天和文件将保持完整，你可以稍后恢复它。';
+  String get the_project_will_move_to_archived_its_chats_and_files_2 => '该项目将移至“已归档”。其聊天和文件将保持完整，你可以稍后恢复它。';
 
   @override
-  String get the_active_profile_did_not_return_any_selectable_models =>
-      '当前配置档案未返回任何可选模型。';
+  String get the_active_profile_did_not_return_any_selectable_models => '当前配置档案未返回任何可选模型。';
 
   @override
   String get the_backup_could_not_be_exported => '无法导出备份。';
@@ -1810,8 +1723,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get the_connection_could_not_be_stored_securely => '无法安全存储连接。';
 
   @override
-  String get the_dashboard_credentials_could_not_be_stored_securely =>
-      '无法安全存储仪表盘凭据。';
+  String get the_dashboard_credentials_could_not_be_stored_securely => '无法安全存储仪表盘凭据。';
 
   @override
   String get the_detached_reply_failed => '已分离的回复失败。';
@@ -1822,26 +1734,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get the_file_contains_your_api_keys_and_dashboard_password_so =>
-      '该文件包含你的 API 密钥和仪表盘密码，因此已加密。没有此密码短语，备份将无法恢复。';
+  String get the_file_contains_your_api_keys_and_dashboard_password_so => '该文件包含你的 API 密钥和仪表盘密码，因此已加密。没有此密码短语，备份将无法恢复。';
 
   @override
   String get the_last_turn_failed => '上一轮对话失败';
 
   @override
-  String the_local_connection_store_looks_damaged_you_can_reset_the(
-    Object errorType,
-  ) {
+  String the_local_connection_store_looks_damaged_you_can_reset_the(Object errorType) {
     return '本地连接存储似乎已损坏 ($errorType)。你可以重置已保存的连接并重新开始。网关上的聊天记录不受影响。';
   }
 
   @override
-  String get the_model_only_rewrites_your_question_into_a_short_full =>
-      '该模型仅将你的问题重写为简短的全文查询。Hermes 使用已在主机上配置的提供方凭据。';
+  String get the_model_only_rewrites_your_question_into_a_short_full => '该模型仅将你的问题重写为简短的全文查询。Hermes 使用已在主机上配置的提供方凭据。';
 
   @override
-  String get the_server_has_not_reported_folders_for_this_project_yet =>
-      '服务器尚未报告此项目的文件夹。全局文件仍可在“更多”中查看。';
+  String get the_server_has_not_reported_folders_for_this_project_yet => '服务器尚未报告此项目的文件夹。全局文件仍可在“更多”中查看。';
 
   @override
   String get the_turn_failed => '本轮对话失败';
@@ -1850,47 +1757,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get the_two_passphrases_do_not_match => '两次输入的密码短语不匹配。';
 
   @override
-  String get the_value_is_sent_directly_to_the_active_hermes_gateway =>
-      '该值将直接发送至当前活动的 Hermes 网关，不会被此 Android 应用保存。';
+  String get the_value_is_sent_directly_to_the_active_hermes_gateway => '该值将直接发送至当前活动的 Hermes 网关，不会被此 Android 应用保存。';
 
   @override
-  String get there_are_no_visible_files_in_this_server_folder =>
-      '此服务器文件夹中没有可见文件。';
+  String get there_are_no_visible_files_in_this_server_folder => '此服务器文件夹中没有可见文件。';
 
   @override
   String get thinking_effort => '思考强度';
 
   @override
-  String get this_hermes_gateway_does_not_support_opening_a_project_yet =>
-      '此 Hermes 网关尚不支持打开项目。请更新服务器上的 Hermes 以在手机上浏览项目。';
+  String get this_hermes_gateway_does_not_support_opening_a_project_yet => '此 Hermes 网关尚不支持打开项目。请更新服务器上的 Hermes 以在手机上浏览项目。';
 
   @override
-  String get this_hermes_gateway_is_older_than_server_side_projects_so =>
-      '此 Hermes 网关版本旧于服务端项目功能，因此聊天仅在此设备上分组。请更新 Hermes 以在多台设备间共享相同项目。';
+  String get this_hermes_gateway_is_older_than_server_side_projects_so => '此 Hermes 网关版本旧于服务端项目功能，因此聊天仅在此设备上分组。请更新 Hermes 以在多台设备间共享相同项目。';
 
   @override
-  String get this_project_has_no_folder_to_open_the_chat_in =>
-      '此项目需要先添加文件夹才能在其中开始聊天。添加文件夹后请重试。';
+  String get this_project_has_no_folder_to_open_the_chat_in => '此项目需要先添加文件夹才能在其中开始聊天。添加文件夹后请重试。';
 
   @override
-  String get this_chat_has_no_messages_available_in_the_desktop_session =>
-      '此聊天在 Desktop 会话中暂无可用消息。';
+  String get this_chat_has_no_messages_available_in_the_desktop_session => '此聊天在 Desktop 会话中暂无可用消息。';
 
   @override
-  String get this_creates_a_permanent_rule_in_hermes_review_the_full =>
-      '这将在 Hermes 中创建永久规则。确认前请仔细检查完整命令。';
+  String get this_creates_a_permanent_rule_in_hermes_review_the_full => '这将在 Hermes 中创建永久规则。确认前请仔细检查完整命令。';
 
   @override
-  String get this_gateway_does_not_host_projects_yet_update_the_gateway =>
-      '此网关尚不支持托管项目。请更新网关以在各设备间整理聊天。';
+  String get this_gateway_does_not_host_projects_yet_update_the_gateway => '此网关尚不支持托管项目。请更新网关以在各设备间整理聊天。';
 
   @override
-  String get this_permanently_deletes_the_project_chats_will_not_be_deleted =>
-      '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
+  String get this_permanently_deletes_the_project_chats_will_not_be_deleted => '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '此服务器不提供后台恢复功能 —— 聊天实时运行';
+  String get this_server_doesn_t_offer_background_recovery_chats_run_live => '此服务器不提供后台恢复功能 —— 聊天实时运行';
 
   @override
   String get this_week => '本周';
@@ -1925,8 +1822,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get unable_to_read_the_selected_image_the_selection_was_kept =>
-      '无法读取所选图片，已保留当前选择。';
+  String get unable_to_read_the_selected_image_the_selection_was_kept => '无法读取所选图片，已保留当前选择。';
 
   @override
   String get unassigned => '未分配';
@@ -1967,19 +1863,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get use_on_device => '使用设备端';
 
   @override
-  String get use_the_attached_content_to_identify_and_fill_the_relevant =>
-      '使用附件内容识别并填写相关文档或表单字段。提交任何内容前请先询问。';
+  String get use_the_attached_content_to_identify_and_fill_the_relevant => '使用附件内容识别并填写相关文档或表单字段。提交任何内容前请先询问。';
 
   @override
-  String use_this_content_to_identify_and_fill_the_relevant_document(
-    Object text,
-  ) {
+  String use_this_content_to_identify_and_fill_the_relevant_document(Object text) {
     return '使用此内容识别并填写相关文档或表单字段。提交任何内容前请先询问：\n\n$text';
   }
 
   @override
-  String get used_for_hosted_path_prefixes_and_for_the_settings_memory =>
-      '用于托管路径前缀以及“设置”、“记忆”、“技能”和“Cron”标签页。若需开放仪表盘，可将用户名/密码留空；若反向代理已注入仪表盘认证，请启用代理模式。';
+  String get used_for_hosted_path_prefixes_and_for_the_settings_memory => '用于托管路径前缀以及“设置”、“记忆”、“技能”和“Cron”标签页。若需开放仪表盘，可将用户名/密码留空；若反向代理已注入仪表盘认证，请启用代理模式。';
 
   @override
   String get username_optional => '用户名（可选）';
@@ -2033,8 +1925,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get e_g_dashboard => '例如 /dashboard';
 
   @override
-  String get e_g_dashboard_proxy_path_before_api =>
-      '例如 /dashboard（/api/ 之前的代理路径）';
+  String get e_g_dashboard_proxy_path_before_api => '例如 /dashboard（/api/ 之前的代理路径）';
 
   @override
   String get e_g_profile_peter => '例如 /profile/peter';
@@ -2059,12 +1950,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get example_host_hint =>
-      '192.168.1.50、100.x.y.z 或 hermes-machine.tailnet.ts.net';
+  String get example_host_hint => '192.168.1.50、100.x.y.z 或 hermes-machine.tailnet.ts.net';
 
   @override
-  String get example_profile_prefix_hint_full =>
-      '例如 /profile/peter（/api/ 和 /v1/ 之前的代理路径）';
+  String get example_profile_prefix_hint_full => '例如 /profile/peter（/api/ 和 /v1/ 之前的代理路径）';
 
   @override
   String and_more(Object count) {
@@ -2110,10 +1999,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String chats_migrated_projects_created(
-    Object createdProjects,
-    Object linkedSessions,
-  ) {
+  String chats_migrated_projects_created(Object createdProjects, Object linkedSessions) {
     return '已迁移 $linkedSessions 个聊天 · 已创建 $createdProjects 个项目';
   }
 
@@ -2401,8 +2287,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_password_needed => '需要管理员密码';
 
   @override
-  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command =>
-      'Hermes 需要 sudo 密码来执行挂起的终端命令。';
+  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command => 'Hermes 需要 sudo 密码来执行挂起的终端命令。';
 
   @override
   String get sudo_password => 'sudo 密码';
@@ -2411,8 +2296,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get secret_needed => '需要密钥';
 
   @override
-  String get hermes_needs_a_secret_for_the_pending_skill =>
-      'Hermes 需要为待处理的技能提供一个密钥。';
+  String get hermes_needs_a_secret_for_the_pending_skill => 'Hermes 需要为待处理的技能提供一个密钥。';
 
   @override
   String get secret_value => '密钥值';
@@ -2436,8 +2320,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get update_available => '有可用更新';
 
   @override
-  String get a_newer_hermes_android_build_is_available_on_github =>
-      'GitHub 上已有更新的 Hermes Android 版本。';
+  String get a_newer_hermes_android_build_is_available_on_github => 'GitHub 上已有更新的 Hermes Android 版本。';
 
   @override
   String get release_notes => '发行说明';
@@ -2489,9 +2372,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String
-  get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
-      '紧凑模式会去掉 You 和 Hermes 标签，并缩小气泡内边距、间距和两侧边距。';
+  String get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins => '紧凑模式会去掉 You 和 Hermes 标签，并缩小气泡内边距、间距和两侧边距。';
 
   @override
   String get material_you_fork_build => 'Material You 分支版';
@@ -2577,8 +2458,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chat_icons_on_device_blurb => '在本机根据聊天标题匹配图标。即时且私密，但只认识常见话题。';
 
   @override
-  String get chat_icons_hermes_blurb =>
-      'Hermes 读取每个聊天标题，从 Material 图标中选择一个。在 Hermes 回复前，新聊天显示设备上匹配的图标。';
+  String get chat_icons_hermes_blurb => 'Hermes 读取每个聊天标题，从 Material 图标中选择一个。在 Hermes 回复前，新聊天显示设备上匹配的图标。';
 
   @override
   String get chat_icons_mixed_shapes => '多种形状';
@@ -2603,8 +2483,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agent_sudo_credential_title => 'Agent SUDO password';
 
   @override
-  String get agent_sudo_credential_subtitle_saved =>
-      'Saved on this device (Keystore-protected). Never shown or logged.';
+  String get agent_sudo_credential_subtitle_saved => 'Saved on this device (Keystore-protected). Never shown or logged.';
 
   @override
   String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
@@ -2613,8 +2492,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agent_sudo_auto_answer => 'Answer sudo automatically';
 
   @override
-  String get agent_sudo_auto_answer_subtitle =>
-      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+  String get agent_sudo_auto_answer_subtitle => 'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
 
   @override
   String get agent_sudo_save => 'Save SUDO password';
@@ -2644,16 +2522,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agent_sudo_password_empty => 'Enter a password';
 
   @override
-  String get agent_sudo_biometric_reason =>
-      'Confirm to enable automatic sudo answers';
+  String get agent_sudo_biometric_reason => 'Confirm to enable automatic sudo answers';
 
   @override
-  String get agent_sudo_auto_answered_notice =>
-      'Sudo request answered automatically';
+  String get agent_sudo_auto_answered_notice => 'Sudo request answered automatically';
 
   @override
-  String get agent_sudo_clear_confirm =>
-      'Clear the saved SUDO password? Automatic answers stop immediately.';
+  String get agent_sudo_clear_confirm => 'Clear the saved SUDO password? Automatic answers stop immediately.';
 
   @override
   String get agent_sudo_saved_snackbar => 'SUDO password saved';
@@ -2665,8 +2540,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
 
   @override
-  String get agent_sudo_fetch_subtitle =>
-      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+  String get agent_sudo_fetch_subtitle => 'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
 
   @override
   String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
@@ -2678,12 +2552,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agent_sudo_audit_kind_auto => 'auto-answer';
 
   @override
-  String get agent_sudo_enable_cancelled =>
-      'Enable cancelled — the toggle stays off.';
+  String get agent_sudo_enable_cancelled => 'Enable cancelled — the toggle stays off.';
 
   @override
-  String get agent_sudo_enable_needs_password =>
-      'Save the SUDO password first to enable this.';
+  String get agent_sudo_enable_needs_password => 'Save the SUDO password first to enable this.';
 
   @override
   String agent_sudo_enable_biometric_error(String code) {
@@ -2714,6 +2586,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activity_show_details => '显示详情';
+
+  @override
+  String get improvement_label => '改进：';
+
+  @override
+  String get activity_hide_details => '隐藏详情';
 
   @override
   String activity_completed_in(String duration) {
@@ -3572,8 +3450,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_inspector_setting_title => '卡片检查器';
 
   @override
-  String get surface_inspector_setting_subtitle =>
-      '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
+  String get surface_inspector_setting_subtitle => '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
 
   @override
   String get surface_inspector_title => '卡片详情';
@@ -3757,8 +3634,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_no_reported_subfolders => '没有已报告的子文件夹';
 
   @override
-  String get project_no_reported_subfolders_message =>
-      '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
+  String get project_no_reported_subfolders_message => '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
 
   @override
   String get process_complete_kind => '后台进程';
@@ -3882,20 +3758,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connection_continue => 'Continue without connecting';
 
   @override
-  String get connection_unsupported_credentials =>
-      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+  String get connection_unsupported_credentials => 'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
 
   @override
-  String get connection_unsupported_sign_in =>
-      'Sign-in for this continues on the desktop. You can decline it here.';
+  String get connection_unsupported_sign_in => 'Sign-in for this continues on the desktop. You can decline it here.';
 
   @override
-  String get connection_unsupported_unknown =>
-      'Android cannot approve this kind of request. You can decline it here.';
+  String get connection_unsupported_unknown => 'Android cannot approve this kind of request. You can decline it here.';
 
   @override
-  String get connection_directory_unsupported =>
-      'The connections directory is not available on Android.';
+  String get connection_directory_unsupported => 'The connections directory is not available on Android.';
 
   @override
   String connection_deadline(int minutes) {
@@ -3923,8 +3795,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connection_answered => 'Answered';
 
   @override
-  String get connection_waiting_gateway =>
-      'Not answerable here until the gateway resends it';
+  String get connection_waiting_gateway => 'Not answerable here until the gateway resends it';
 
   @override
   String get connection_state_unknown => 'Result not received';
@@ -3958,14 +3829,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
 class AppLocalizationsZhHans extends AppLocalizationsZh {
-  AppLocalizationsZhHans() : super('zh_Hans');
+  AppLocalizationsZhHans(): super('zh_Hans');
 
   @override
   String get summarizing_conversation => '正在总结对话…';
 
   @override
-  String get a_one_off_question_archives_itself_after_72_hours_anything =>
-      '一次性问题。将在 72 小时后自动归档；任何值得保留的内容都会被记住。';
+  String get a_one_off_question_archives_itself_after_72_hours_anything => '一次性问题。将在 72 小时后自动归档；任何值得保留的内容都会被记住。';
 
   @override
   String get ai_full_text => 'AI + 全文';
@@ -3985,8 +3855,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get api_key => 'API 密钥';
 
   @override
-  String get api_server_key_from_hermes_env =>
-      '来自 ~/.hermes/.env 的 API_SERVER_KEY';
+  String get api_server_key_from_hermes_env => '来自 ~/.hermes/.env 的 API_SERVER_KEY';
 
   @override
   String get active => '活跃';
@@ -3995,8 +3864,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get activity => '活动';
 
   @override
-  String get activity_reads_the_durable_turn_journal_to_know_what_hermes =>
-      '活动功能会读取持久化轮次日志以了解 Hermes 正在执行的操作。请检查网关是否可访问，然后重试。';
+  String get activity_reads_the_durable_turn_journal_to_know_what_hermes => '活动功能会读取持久化轮次日志以了解 Hermes 正在执行的操作。请检查网关是否可访问，然后重试。';
 
   @override
   String get add => '添加';
@@ -4011,8 +3879,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get add_gateway_connection => '添加网关连接';
 
   @override
-  String get add_and_update_connections_from_the_backup_keep_the_rest =>
-      '从备份中添加和更新连接，其余保持不变。';
+  String get add_and_update_connections_from_the_backup_keep_the_rest => '从备份中添加和更新连接，其余保持不变。';
 
   @override
   String get add_attachment => '添加附件';
@@ -4033,8 +3900,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get allow_for_this_session => '本次会话允许';
 
   @override
-  String get allow_matching_commands_until_this_hermes_session_ends =>
-      '在此 Hermes 会话结束前允许匹配的命令。';
+  String get allow_matching_commands_until_this_hermes_session_ends => '在此 Hermes 会话结束前允许匹配的命令。';
 
   @override
   String get allow_once => '允许一次';
@@ -4089,8 +3955,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get assets => '资产';
 
   @override
-  String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      '资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。';
+  String get assets_need_a_server_authoritative_assets_index_in_the_hermes => '资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。';
 
   @override
   String get assets_unavailable => '资产不可用';
@@ -4119,8 +3984,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get autonomous_agents => '自主智能体';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '后台恢复不可用 — 旧版传输';
+  String get background_recovery_unavailable_legacy_transport => '后台恢复不可用 — 旧版传输';
 
   @override
   String get background_task_completed => '后台任务完成';
@@ -4140,8 +4004,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get base_url => '基础 URL';
 
   @override
-  String get binary_preview_is_unavailable_download_the_file_to_open_it =>
-      '二进制预览不可用。请下载文件后打开。';
+  String get binary_preview_is_unavailable_download_the_file_to_open_it => '二进制预览不可用。请下载文件后打开。';
 
   @override
   String get branch => '分支';
@@ -4153,15 +4016,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get branch_created_in_hermes_history => '已在 Hermes 历史记录中创建分支。';
 
   @override
-  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone =>
-      '通过手机浏览和管理你的 Hermes Agent 会话。连接至运行在本地网络上的 Hermes 仪表盘。';
+  String get browse_and_manage_your_hermes_agent_sessions_from_your_phone => '通过手机浏览和管理你的 Hermes Agent 会话。连接至运行在本地网络上的 Hermes 仪表盘。';
 
   @override
   String get browse_server_files => '浏览服务器文件';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      '浏览项目背后的 miniserver 文件夹';
+  String get browse_the_miniserver_folders_behind_your_projects => '浏览项目背后的 miniserver 文件夹';
 
   @override
   String get cancel => '取消';
@@ -4194,23 +4055,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chats => '聊天';
 
   @override
-  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays =>
-      '此网关中的聊天尚未分组。分组状态将保留在此手机上，直到网关能够托管项目。';
+  String get chats_from_this_gateway_are_not_grouped_yet_grouping_stays => '此网关中的聊天尚未分组。分组状态将保留在此手机上，直到网关能够托管项目。';
 
   @override
-  String get chats_in_this_project_will_show_their_state_and_last =>
-      '此项目中的聊天将在此处显示其状态和最后活动。';
+  String get chats_in_this_project_will_show_their_state_and_last => '此项目中的聊天将在此处显示其状态和最后活动。';
 
   @override
   String get chats_that_are_not_assigned_to_a_project => '未分配至项目的聊天';
 
   @override
-  String get chats_you_start_in_this_project_will_appear_here_on =>
-      '你在此项目中发起的聊天将显示在此处，并同步到登录此 Hermes 的所有设备上。';
+  String get chats_you_start_in_this_project_will_appear_here_on => '你在此项目中发起的聊天将显示在此处，并同步到登录此 Hermes 的所有设备上。';
 
   @override
-  String get check_that_the_gateway_is_running_and_reachable_then_try =>
-      '请检查网关是否正在运行且可达，然后重试。';
+  String get check_that_the_gateway_is_running_and_reachable_then_try => '请检查网关是否正在运行且可达，然后重试。';
 
   @override
   String get check_the_dashboard_connection_and_try_again => '请检查仪表盘连接并重试。';
@@ -4222,8 +4079,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get choose_a_small_model_to_rewrite_queries => '选择一个小模型来重写查询';
 
   @override
-  String get choose_an_ai_search_model_before_using_ai_search =>
-      '请在使用 AI 搜索前选择一个 AI 搜索模型。';
+  String get choose_an_ai_search_model_before_using_ai_search => '请在使用 AI 搜索前选择一个 AI 搜索模型。';
 
   @override
   String get choose_an_active_project_next => '接下来选择一个活动项目';
@@ -4262,8 +4118,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get compatibility_mode => '兼容模式';
 
   @override
-  String get configure_a_valid_desktop_gateway_url_before_attaching_files =>
-      '在附加文件前，请先配置有效的 Desktop Gateway URL。';
+  String get configure_a_valid_desktop_gateway_url_before_attaching_files => '在附加文件前，请先配置有效的 Desktop Gateway URL。';
 
   @override
   String get confirm_always_allow => '确认始终允许';
@@ -4280,9 +4135,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get connection_issue => '连接问题';
 
   @override
-  String
-  get connection_switched_the_running_reply_continues_on_the_server_and =>
-      '连接已切换 — 正在进行的回复将在服务器上继续，并会自动重新附加。';
+  String get connection_switched_the_running_reply_continues_on_the_server_and => '连接已切换 — 正在进行的回复将在服务器上继续，并会自动重新附加。';
 
   @override
   String get connection_appearance_and_device_preferences => '连接、外观和设备偏好设置';
@@ -4356,10 +4209,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get could_not_reach_hermes => '无法连接至 Hermes';
 
   @override
-  String could_not_reach_authenticate_the_dashboard_at_check_the_port(
-    Object dashboardPort,
-    Object host,
-  ) {
+  String could_not_reach_authenticate_the_dashboard_at_check_the_port(Object dashboardPort, Object host) {
     return '无法连接/验证位于 $host:$dashboardPort 的仪表盘。请检查端口和凭据。';
   }
 
@@ -4418,12 +4268,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get create_a_project => '创建项目';
 
   @override
-  String get create_a_project_first_then_chats_can_live_inside_it =>
-      '请先创建一个项目，聊天内容即可存放在其中。';
+  String get create_a_project_first_then_chats_can_live_inside_it => '请先创建一个项目，聊天内容即可存放在其中。';
 
   @override
-  String get create_a_space_to_separate_related_conversations =>
-      '创建一个空间以区分相关的聊天。';
+  String get create_a_space_to_separate_related_conversations => '创建一个空间以区分相关的聊天。';
 
   @override
   String get create_branch => '创建分支';
@@ -4450,8 +4298,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cron_run => 'Cron 运行';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '跨设备排序与可撤销的批量整理';
+  String get cross_device_ordering_and_reversible_bulk_organization => '跨设备排序与可撤销的批量整理';
 
   @override
   String get current_profile_default => '当前配置档案默认值';
@@ -4494,9 +4341,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String delete_from_the_remote_hermes_history_this_cannot_be_undone(
-    Object title,
-  ) {
+  String delete_from_the_remote_hermes_history_this_cannot_be_undone(Object title) {
     return '从远程 Hermes 历史记录中删除“$title”？此操作不可撤销。';
   }
 
@@ -4528,15 +4373,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get delivery_is_uncertain_recovering_without_resending =>
-      '发送状态不确定；正在恢复且不重新发送……';
+  String get delivery_is_uncertain_recovering_without_resending => '发送状态不确定；正在恢复且不重新发送……';
 
   @override
   String get desktop_gateway_url_optional => 'Desktop Gateway URL（可选）';
 
   @override
-  String get desktop_gateway_is_not_configured_for_this_connection =>
-      '此连接未配置 Desktop Gateway。';
+  String get desktop_gateway_is_not_configured_for_this_connection => '此连接未配置 Desktop Gateway。';
 
   @override
   String get desktop_app => '桌面应用';
@@ -4568,8 +4411,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get durable_facts_hermes_keeps_about_you => 'Hermes 记录的关于你的持久事实';
 
   @override
-  String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
-      '项目内的持久工作内容，已与 Desktop 共享。';
+  String get durable_work_inside_one_of_your_projects_shared_with_desktop => '项目内的持久工作内容，已与 Desktop 共享。';
 
   @override
   String get edit => '编辑';
@@ -4593,8 +4435,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get enable_notifications_description => '关闭后将禁用以下所有通知。';
 
   @override
-  String get enables_file_attachments_through_the_desktop_remote_gateway =>
-      '允许通过 Desktop 远程网关发送文件附件。';
+  String get enables_file_attachments_through_the_desktop_remote_gateway => '允许通过 Desktop 远程网关发送文件附件。';
 
   @override
   String get enter_a_name => '输入名称';
@@ -4606,12 +4447,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get enter_the_passphrase_for_this_backup => '请输入此备份的密码短语。';
 
   @override
-  String get every_conversation_is_already_assigned_to_a_project =>
-      '所有对话均已分配至某个项目。';
+  String get every_conversation_is_already_assigned_to_a_project => '所有对话均已分配至某个项目。';
 
   @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      '所有尚未原生支持的功能，均可在已认证的 Web 仪表盘中查看';
+  String get everything_not_yet_native_in_the_authenticated_web_dashboard => '所有尚未原生支持的功能，均可在已认证的 Web 仪表盘中查看';
 
   @override
   String get explain_the_attached_content_clearly => '清晰解释附件内容。';
@@ -4622,9 +4461,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String
-  get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it =>
-      '显式选择将调整 Android 无障碍文字大小；选择“系统”则保持不变。';
+  String get explicit_choices_adjust_android_accessibility_text_size_system_leaves_it => '显式选择将调整 Android 无障碍文字大小；选择“系统”则保持不变。';
 
   @override
   String get export_label => '导出';
@@ -4642,15 +4479,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get extract_tasks => '提取任务';
 
   @override
-  String
-  get extract_the_decisions_deadlines_owners_and_actionable_action_items_from =>
-      '从附件内容中提取决策、截止日期、负责人以及可执行的操作项。';
+  String get extract_the_decisions_deadlines_owners_and_actionable_action_items_from => '从附件内容中提取决策、截止日期、负责人以及可执行的操作项。';
 
   @override
-  String
-  extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(
-    Object text,
-  ) {
+  String extract_the_decisions_deadlines_owners_and_actionable_action_items_from_2(Object text) {
     return '从以下内容中提取决策、截止日期、负责人以及可执行的操作项：\n\n$text';
   }
 
@@ -4685,8 +4517,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get file_attached_document_catalog_registration_is_pending =>
-      '已添加文件附件；文档目录注册正在等待处理。';
+  String get file_attached_document_catalog_registration_is_pending => '已添加文件附件；文档目录注册正在等待处理。';
 
   @override
   String get file_reference_added_to_chat => '文件引用已添加至聊天';
@@ -4710,8 +4541,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get gateway_api_access => '网关 API 访问';
 
   @override
-  String get gateway_connected_but_the_dashboard_could_not_be_reached_or =>
-      '网关已连接，但无法访问仪表盘或未能通过身份验证。请检查仪表盘详细信息，或清除它们以跳过。';
+  String get gateway_connected_but_the_dashboard_could_not_be_reached_or => '网关已连接，但无法访问仪表盘或未能通过身份验证。请检查仪表盘详细信息，或清除它们以跳过。';
 
   @override
   String get gateway_path_prefix => '网关路径前缀';
@@ -4726,16 +4556,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get hermes_agent_for_android => 'Android 版 Hermes Agent';
 
   @override
-  String get hermes_could_not_accept_the_answer_please_try_again =>
-      'Hermes 无法接受此回答，请重试。';
+  String get hermes_could_not_accept_the_answer_please_try_again => 'Hermes 无法接受此回答，请重试。';
 
   @override
-  String get hermes_could_not_load_your_saved_connections =>
-      'Hermes 无法加载你保存的连接';
+  String get hermes_could_not_load_your_saved_connections => 'Hermes 无法加载你保存的连接';
 
   @override
-  String get hermes_did_not_accept_the_response_please_try_again =>
-      'Hermes 未能接受此响应，请重试。';
+  String get hermes_did_not_accept_the_response_please_try_again => 'Hermes 未能接受此响应，请重试。';
 
   @override
   String get hermes_is_responding => 'Hermes 正在响应…';
@@ -4744,8 +4571,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get hermes_is_waiting_for_input => 'Hermes 正在等待输入…';
 
   @override
-  String get hermes_keeps_android_accessibility_text_scaling_active =>
-      'Hermes 保持 Android 辅助功能文字缩放处于活动状态。';
+  String get hermes_keeps_android_accessibility_text_scaling_active => 'Hermes 保持 Android 辅助功能文字缩放处于活动状态。';
 
   @override
   String get hermes_needs_your_input => 'Hermes 需要你的输入';
@@ -4754,8 +4580,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get hermes_profile_optional => 'Hermes 配置档案（可选）';
 
   @override
-  String get hermes_profile_must_be_a_plain_profile_name_such_as =>
-      'Hermes 配置档案必须是纯粹的档案名称（例如 “sol”），而不能是路径。';
+  String get hermes_profile_must_be_a_plain_profile_name_such_as => 'Hermes 配置档案必须是纯粹的档案名称（例如 “sol”），而不能是路径。';
 
   @override
   String hermes_recovery_is_unavailable(Object error) {
@@ -4763,15 +4588,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get hermes_stopped_recovery_safely_no_prompt_was_resent =>
-      'Hermes 已安全停止恢复。未重新发送任何提示词。';
+  String get hermes_stopped_recovery_safely_no_prompt_was_resent => 'Hermes 已安全停止恢复。未重新发送任何提示词。';
 
   @override
   String get hide_passphrase => '隐藏密码短语';
 
   @override
-  String get home_needs_your_recent_chats_to_know_what_deserves_your =>
-      '首页需要你最近的聊天记录来了解哪些内容值得你关注。请检查网关是否可达，然后重试。';
+  String get home_needs_your_recent_chats_to_know_what_deserves_your => '首页需要你最近的聊天记录来了解哪些内容值得你关注。请检查网关是否可达，然后重试。';
 
   @override
   String get host => '主机';
@@ -4823,8 +4646,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get leave_blank_for_default_8642_443_with_https =>
-      '留空则使用默认值（8642；使用 https 时为 443）';
+  String get leave_blank_for_default_8642_443_with_https => '留空则使用默认值（8642；使用 https 时为 443）';
 
   @override
   String get leave_blank_for_default_9119 => '留空则使用默认值 (9119)';
@@ -4852,8 +4674,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get location => '位置';
 
   @override
-  String get make_sure_the_gateway_api_server_is_running_hermes_gateway =>
-      '请确保网关 API Server 正在运行\n(hermes gateway status)';
+  String get make_sure_the_gateway_api_server_is_running_hermes_gateway => '请确保网关 API Server 正在运行\n(hermes gateway status)';
 
   @override
   String matches(Object assigned, Object name) {
@@ -4864,8 +4685,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memory => '记忆';
 
   @override
-  String get memory_entries_are_cross_session_facts_the_agent_remembers_they =>
-      '记忆条目是 Agent 跨会话记住的事实。\n它们在 ~/.hermes/config.yaml 中进行配置';
+  String get memory_entries_are_cross_session_facts_the_agent_remembers_they => '记忆条目是 Agent 跨会话记住的事实。\n它们在 ~/.hermes/config.yaml 中进行配置';
 
   @override
   String get merge => '合并';
@@ -4889,8 +4709,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get migration_complete => '迁移完成';
 
   @override
-  String get migration_failed_local_spaces_were_kept_unchanged =>
-      '迁移失败。本地空间保持不变。';
+  String get migration_failed_local_spaces_were_kept_unchanged => '迁移失败。本地空间保持不变。';
 
   @override
   String get migration_incomplete => '迁移未完成';
@@ -4948,20 +4767,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nav_projects => '项目';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备支持纠错感知的文件归档契约。';
+  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway => 'Hermes 网关中需要具备支持纠错感知的文件归档契约。';
 
   @override
-  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
-      '需要可访问的 Hermes 仪表盘。请检查此连接的主机、端口和凭据。';
+  String get needs_a_reachable_hermes_dashboard_check_the_host_port_and => '需要可访问的 Hermes 仪表盘。请检查此连接的主机、端口和凭据。';
 
   @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备服务端权威的资产索引。';
+  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway => 'Hermes 网关中需要具备服务端权威的资产索引。';
 
   @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermes 网关中需要具备持久化的置顶排序、批量变更和撤销契约。';
+  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in => 'Hermes 网关中需要具备持久化的置顶排序、批量变更和撤销契约。';
 
   @override
   String get needs_you => '需要你';
@@ -4992,12 +4807,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get nginx_injects_auth_app_sends_clean_requests =>
-      'Nginx 注入认证 — 应用发送干净请求';
+  String get nginx_injects_auth_app_sends_clean_requests => 'Nginx 注入认证 — 应用发送干净请求';
 
   @override
-  String get no_tts_voices_found_ninstall_google_text_to_speech_and =>
-      '未找到 TTS 语音。\n请安装 Google Text-to-Speech 并下载语音数据。';
+  String get no_tts_voices_found_ninstall_google_text_to_speech_and => '未找到 TTS 语音。\n请安装 Google Text-to-Speech 并下载语音数据。';
 
   @override
   String get no_active_projects_on_this_gateway => '此网关上暂无活动项目';
@@ -5006,8 +4819,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get no_activity_yet => '暂无活动';
 
   @override
-  String get no_chat_is_blocked_running_or_waiting_to_be_resumed =>
-      '没有被阻塞、运行中或等待恢复的聊天。准备好后随时可以开始新聊天。';
+  String get no_chat_is_blocked_running_or_waiting_to_be_resumed => '没有被阻塞、运行中或等待恢复的聊天。准备好后随时可以开始新聊天。';
 
   @override
   String no_chats_in_this_project_match(Object searchQuery) {
@@ -5015,8 +4827,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get no_chats_in_this_space_yet_tap_to_start_one =>
-      '此空间暂无聊天。轻点 + 开始聊天。';
+  String get no_chats_in_this_space_yet_tap_to_start_one => '此空间暂无聊天。轻点 + 开始聊天。';
 
   @override
   String get no_chats_yet => '暂无聊天';
@@ -5034,8 +4845,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get no_folders_yet => '暂无文件夹';
 
   @override
-  String get no_local_spaces_were_found_for_this_connection_so_projects =>
-      '在此连接中未找到本地空间，因此项目已是此处的唯一组织方式。';
+  String get no_local_spaces_were_found_for_this_connection_so_projects => '在此连接中未找到本地空间，因此项目已是此处的唯一组织方式。';
 
   @override
   String get no_matches => '无匹配项';
@@ -5073,8 +4883,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get no_text_shared => '未共享文本';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '没有被阻塞、进行中或最近完成的轮次。你开始的工作会显示在这里。';
+  String get no_turn_is_blocked_in_flight_or_recently_finished_work => '没有被阻塞、进行中或最近完成的轮次。你开始的工作会显示在这里。';
 
   @override
   String get no_turn_needs_your_input_or_has_failed => '没有需要你输入或失败的轮次。';
@@ -5086,8 +4895,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nothing_changed_in_the_last_seven_days => '最近七天无更改。';
 
   @override
-  String get nothing_has_moved_yet_this_is_only_what_a_migration =>
-      '尚未移动任何内容 — 这只是迁移将执行的操作。';
+  String get nothing_has_moved_yet_this_is_only_what_a_migration => '尚未移动任何内容 — 这只是迁移将执行的操作。';
 
   @override
   String get nothing_here => '这里什么也没有';
@@ -5105,8 +4913,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get notifications => '通知';
 
   @override
-  String get notifications_permission_denied =>
-      '系统已阻止通知。请在 Android 设置中允许此应用发送通知。';
+  String get notifications_permission_denied => '系统已阻止通知。请在 Android 设置中允许此应用发送通知。';
 
   @override
   String get off_no_thinking => '关闭（无思考）';
@@ -5138,8 +4945,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get open_the_hermes_dashboard => '打开 Hermes 仪表盘';
 
   @override
-  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank =>
-      '可选。用于“记忆”、“Cron”、“技能”、“设置”标签页。留空则使用默认仪表盘端口（9119）且无需登录。';
+  String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank => '可选。用于“记忆”、“Cron”、“技能”、“设置”标签页。留空则使用默认仪表盘端口（9119）且无需登录。';
 
   @override
   String get organization => '组织';
@@ -5187,16 +4993,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get profile_default_model => '配置档案默认模型';
 
   @override
-  String profile_default_set_to_chats_with_their_own_model_keep(
-    Object selectedModel,
-  ) {
+  String profile_default_set_to_chats_with_their_own_model_keep(Object selectedModel) {
     return '配置档案默认值已设为 $selectedModel。拥有独立模型的聊天将保留该覆盖设置。';
   }
 
   @override
-  String
-  get profile_this_connection_chats_as_when_the_dashboard_serves_several =>
-      '当仪表盘服务于多个配置档案时，为此连接的聊天指定配置档案。留空则使用独立的单配置档案仪表盘。';
+  String get profile_this_connection_chats_as_when_the_dashboard_serves_several => '当仪表盘服务于多个配置档案时，为此连接的聊天指定配置档案。留空则使用独立的单配置档案仪表盘。';
 
   @override
   String get project => '项目';
@@ -5214,13 +5016,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get projects => '项目';
 
   @override
-  String get projects_group_related_chats_files_and_activity_and_stay_in =>
-      '项目将相关的聊天、文件和活动进行分组，并与你电脑上的 Hermes 保持同步。';
+  String get projects_group_related_chats_files_and_activity_and_stay_in => '项目将相关的聊天、文件和活动进行分组，并与你电脑上的 Hermes 保持同步。';
 
   @override
-  String
-  get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway =>
-      '项目需要 Desktop Gateway 连接。请将 Desktop Gateway URL 添加到此连接，以便跨设备管理聊天。';
+  String get projects_need_a_desktop_gateway_connection_add_the_desktop_gateway => '项目需要 Desktop Gateway 连接。请将 Desktop Gateway URL 添加到此连接，以便跨设备管理聊天。';
 
   @override
   String get projects_unavailable => '项目不可用';
@@ -5247,8 +5046,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get quick_chat => '快速聊天';
 
   @override
-  String get quick_chats_appear_here_after_their_retention_period =>
-      '快速聊天将在保留期过后显示在此处。';
+  String get quick_chats_appear_here_after_their_retention_period => '快速聊天将在保留期过后显示在此处。';
 
   @override
   String get read_aloud => '朗读';
@@ -5312,14 +5110,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get repositories => '代码库';
 
   @override
-  String
-  get research_the_attached_content_verify_the_important_claims_and_cite =>
-      '研究附件内容，核实重要主张并引用来源。';
+  String get research_the_attached_content_verify_the_important_claims_and_cite => '研究附件内容，核实重要主张并引用来源。';
 
   @override
-  String research_this_content_verify_the_important_claims_and_cite_sources(
-    Object text,
-  ) {
+  String research_this_content_verify_the_important_claims_and_cite_sources(Object text) {
     return '研究此内容，核实重要主张并引用来源：\n\n$text';
   }
 
@@ -5340,8 +5134,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get response_closed_locally_no_active_gateway_turn_was_found =>
-      '响应已在本地关闭；未找到活动的网关轮次。';
+  String get response_closed_locally_no_active_gateway_turn_was_found => '响应已在本地关闭；未找到活动的网关轮次。';
 
   @override
   String get response_complete => '响应完成';
@@ -5384,8 +5177,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get review_local_spaces => '检查本地空间';
 
   @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '查看或提升超出保留期限的快速聊天';
+  String get review_or_promote_quick_chats_past_their_retention_period => '查看或提升超出保留期限的快速聊天';
 
   @override
   String get review_the_attached_content => '查看附件内容。';
@@ -5403,12 +5195,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get save_changes => '保存更改';
 
   @override
-  String get save_a_permanent_rule_in_the_hermes_configuration =>
-      '在 Hermes 配置中保存永久规则。';
+  String get save_a_permanent_rule_in_the_hermes_configuration => '在 Hermes 配置中保存永久规则。';
 
   @override
-  String get save_the_durable_facts_from_the_attached_content_to_memory =>
-      '将附件内容中的持久事实保存到记忆中，然后确认保留的内容。';
+  String get save_the_durable_facts_from_the_attached_content_to_memory => '将附件内容中的持久事实保存到记忆中，然后确认保留的内容。';
 
   @override
   String save_the_durable_facts_from_this_content_to_memory_then(Object text) {
@@ -5416,8 +5206,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get save_your_connections_and_settings_to_an_encrypted_file_then =>
-      '将连接与设置保存到加密文件中，以便在重新安装或在其他设备上时恢复它们。';
+  String get save_your_connections_and_settings_to_an_encrypted_file_then => '将连接与设置保存到加密文件中，以便在重新安装或在其他设备上时恢复它们。';
 
   @override
   String save_2(Object filename) {
@@ -5580,8 +5369,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get submitted_waiting_for_hermes => '已提交，等待 Hermes 响应';
 
   @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      '建议项目并从你的更正中学习';
+  String get suggest_projects_and_learn_from_your_corrections => '建议项目并从你的更正中学习';
 
   @override
   String get summarize_the_attached_content => '总结附件内容。';
@@ -5601,8 +5389,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get take_photo => '拍照';
 
   @override
-  String get tap_to_add_a_remote_hermes_gateway_api_server_port =>
-      '点击 + 添加远程 Hermes 网关\n(API Server，端口 8642)';
+  String get tap_to_add_a_remote_hermes_gateway_api_server_port => '点击 + 添加远程 Hermes 网关\n(API Server，端口 8642)';
 
   @override
   String get tap_the_button_to_start_a_new_chat => '点击 + 按钮开始新的聊天';
@@ -5640,16 +5427,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get the_api_key_could_not_be_stored_securely => '无法安全存储 API 密钥。';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files =>
-      '该项目将移至“已归档”。其聊天和文件将保持完整，你可以随时恢复它。';
+  String get the_project_will_move_to_archived_its_chats_and_files => '该项目将移至“已归档”。其聊天和文件将保持完整，你可以随时恢复它。';
 
   @override
-  String get the_project_will_move_to_archived_its_chats_and_files_2 =>
-      '该项目将移至“已归档”。其聊天和文件将保持完整，你可以稍后恢复它。';
+  String get the_project_will_move_to_archived_its_chats_and_files_2 => '该项目将移至“已归档”。其聊天和文件将保持完整，你可以稍后恢复它。';
 
   @override
-  String get the_active_profile_did_not_return_any_selectable_models =>
-      '当前配置档案未返回任何可选模型。';
+  String get the_active_profile_did_not_return_any_selectable_models => '当前配置档案未返回任何可选模型。';
 
   @override
   String get the_backup_could_not_be_exported => '无法导出备份。';
@@ -5664,8 +5448,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get the_connection_could_not_be_stored_securely => '无法安全存储连接。';
 
   @override
-  String get the_dashboard_credentials_could_not_be_stored_securely =>
-      '无法安全存储仪表盘凭据。';
+  String get the_dashboard_credentials_could_not_be_stored_securely => '无法安全存储仪表盘凭据。';
 
   @override
   String get the_detached_reply_failed => '已分离的回复失败。';
@@ -5676,26 +5459,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get the_file_contains_your_api_keys_and_dashboard_password_so =>
-      '该文件包含你的 API 密钥和仪表盘密码，因此已加密。没有此密码短语，备份将无法恢复。';
+  String get the_file_contains_your_api_keys_and_dashboard_password_so => '该文件包含你的 API 密钥和仪表盘密码，因此已加密。没有此密码短语，备份将无法恢复。';
 
   @override
   String get the_last_turn_failed => '上一轮对话失败';
 
   @override
-  String the_local_connection_store_looks_damaged_you_can_reset_the(
-    Object errorType,
-  ) {
+  String the_local_connection_store_looks_damaged_you_can_reset_the(Object errorType) {
     return '本地连接存储似乎已损坏 ($errorType)。你可以重置已保存的连接并重新开始。网关上的聊天记录不受影响。';
   }
 
   @override
-  String get the_model_only_rewrites_your_question_into_a_short_full =>
-      '该模型仅将你的问题重写为简短的全文查询。Hermes 使用已在主机上配置的提供方凭据。';
+  String get the_model_only_rewrites_your_question_into_a_short_full => '该模型仅将你的问题重写为简短的全文查询。Hermes 使用已在主机上配置的提供方凭据。';
 
   @override
-  String get the_server_has_not_reported_folders_for_this_project_yet =>
-      '服务器尚未报告此项目的文件夹。全局文件仍可在“更多”中查看。';
+  String get the_server_has_not_reported_folders_for_this_project_yet => '服务器尚未报告此项目的文件夹。全局文件仍可在“更多”中查看。';
 
   @override
   String get the_turn_failed => '本轮对话失败';
@@ -5704,47 +5482,37 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get the_two_passphrases_do_not_match => '两次输入的密码短语不匹配。';
 
   @override
-  String get the_value_is_sent_directly_to_the_active_hermes_gateway =>
-      '该值将直接发送至当前活动的 Hermes 网关，不会被此 Android 应用保存。';
+  String get the_value_is_sent_directly_to_the_active_hermes_gateway => '该值将直接发送至当前活动的 Hermes 网关，不会被此 Android 应用保存。';
 
   @override
-  String get there_are_no_visible_files_in_this_server_folder =>
-      '此服务器文件夹中没有可见文件。';
+  String get there_are_no_visible_files_in_this_server_folder => '此服务器文件夹中没有可见文件。';
 
   @override
   String get thinking_effort => '思考强度';
 
   @override
-  String get this_hermes_gateway_does_not_support_opening_a_project_yet =>
-      '此 Hermes 网关尚不支持打开项目。请更新服务器上的 Hermes 以在手机上浏览项目。';
+  String get this_hermes_gateway_does_not_support_opening_a_project_yet => '此 Hermes 网关尚不支持打开项目。请更新服务器上的 Hermes 以在手机上浏览项目。';
 
   @override
-  String get this_hermes_gateway_is_older_than_server_side_projects_so =>
-      '此 Hermes 网关版本旧于服务端项目功能，因此聊天仅在此设备上分组。请更新 Hermes 以在多台设备间共享相同项目。';
+  String get this_hermes_gateway_is_older_than_server_side_projects_so => '此 Hermes 网关版本旧于服务端项目功能，因此聊天仅在此设备上分组。请更新 Hermes 以在多台设备间共享相同项目。';
 
   @override
-  String get this_project_has_no_folder_to_open_the_chat_in =>
-      '此项目需要先添加文件夹才能在其中开始聊天。添加文件夹后请重试。';
+  String get this_project_has_no_folder_to_open_the_chat_in => '此项目需要先添加文件夹才能在其中开始聊天。添加文件夹后请重试。';
 
   @override
-  String get this_chat_has_no_messages_available_in_the_desktop_session =>
-      '此聊天在 Desktop 会话中暂无可用消息。';
+  String get this_chat_has_no_messages_available_in_the_desktop_session => '此聊天在 Desktop 会话中暂无可用消息。';
 
   @override
-  String get this_creates_a_permanent_rule_in_hermes_review_the_full =>
-      '这将在 Hermes 中创建永久规则。确认前请仔细检查完整命令。';
+  String get this_creates_a_permanent_rule_in_hermes_review_the_full => '这将在 Hermes 中创建永久规则。确认前请仔细检查完整命令。';
 
   @override
-  String get this_gateway_does_not_host_projects_yet_update_the_gateway =>
-      '此网关尚不支持托管项目。请更新网关以在各设备间整理聊天。';
+  String get this_gateway_does_not_host_projects_yet_update_the_gateway => '此网关尚不支持托管项目。请更新网关以在各设备间整理聊天。';
 
   @override
-  String get this_permanently_deletes_the_project_chats_will_not_be_deleted =>
-      '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
+  String get this_permanently_deletes_the_project_chats_will_not_be_deleted => '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '此服务器不提供后台恢复功能 —— 聊天实时运行';
+  String get this_server_doesn_t_offer_background_recovery_chats_run_live => '此服务器不提供后台恢复功能 —— 聊天实时运行';
 
   @override
   String get this_week => '本周';
@@ -5779,8 +5547,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get unable_to_read_the_selected_image_the_selection_was_kept =>
-      '无法读取所选图片，已保留当前选择。';
+  String get unable_to_read_the_selected_image_the_selection_was_kept => '无法读取所选图片，已保留当前选择。';
 
   @override
   String get unassigned => '未分配';
@@ -5821,19 +5588,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get use_on_device => '使用设备端';
 
   @override
-  String get use_the_attached_content_to_identify_and_fill_the_relevant =>
-      '使用附件内容识别并填写相关文档或表单字段。提交任何内容前请先询问。';
+  String get use_the_attached_content_to_identify_and_fill_the_relevant => '使用附件内容识别并填写相关文档或表单字段。提交任何内容前请先询问。';
 
   @override
-  String use_this_content_to_identify_and_fill_the_relevant_document(
-    Object text,
-  ) {
+  String use_this_content_to_identify_and_fill_the_relevant_document(Object text) {
     return '使用此内容识别并填写相关文档或表单字段。提交任何内容前请先询问：\n\n$text';
   }
 
   @override
-  String get used_for_hosted_path_prefixes_and_for_the_settings_memory =>
-      '用于托管路径前缀以及“设置”、“记忆”、“技能”和“Cron”标签页。若需开放仪表盘，可将用户名/密码留空；若反向代理已注入仪表盘认证，请启用代理模式。';
+  String get used_for_hosted_path_prefixes_and_for_the_settings_memory => '用于托管路径前缀以及“设置”、“记忆”、“技能”和“Cron”标签页。若需开放仪表盘，可将用户名/密码留空；若反向代理已注入仪表盘认证，请启用代理模式。';
 
   @override
   String get username_optional => '用户名（可选）';
@@ -5887,8 +5650,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get e_g_dashboard => '例如 /dashboard';
 
   @override
-  String get e_g_dashboard_proxy_path_before_api =>
-      '例如 /dashboard（/api/ 之前的代理路径）';
+  String get e_g_dashboard_proxy_path_before_api => '例如 /dashboard（/api/ 之前的代理路径）';
 
   @override
   String get e_g_profile_peter => '例如 /profile/peter';
@@ -5913,12 +5675,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get example_host_hint =>
-      '192.168.1.50、100.x.y.z 或 hermes-machine.tailnet.ts.net';
+  String get example_host_hint => '192.168.1.50、100.x.y.z 或 hermes-machine.tailnet.ts.net';
 
   @override
-  String get example_profile_prefix_hint_full =>
-      '例如 /profile/peter（/api/ 和 /v1/ 之前的代理路径）';
+  String get example_profile_prefix_hint_full => '例如 /profile/peter（/api/ 和 /v1/ 之前的代理路径）';
 
   @override
   String and_more(Object count) {
@@ -5964,10 +5724,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String chats_migrated_projects_created(
-    Object createdProjects,
-    Object linkedSessions,
-  ) {
+  String chats_migrated_projects_created(Object createdProjects, Object linkedSessions) {
     return '已迁移 $linkedSessions 个聊天 · 已创建 $createdProjects 个项目';
   }
 
@@ -6255,8 +6012,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get admin_password_needed => '需要管理员密码';
 
   @override
-  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command =>
-      'Hermes 需要 sudo 密码来执行挂起的终端命令。';
+  String get hermes_needs_a_sudo_password_for_the_pending_terminal_command => 'Hermes 需要 sudo 密码来执行挂起的终端命令。';
 
   @override
   String get sudo_password => 'sudo 密码';
@@ -6265,8 +6021,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get secret_needed => '需要密钥';
 
   @override
-  String get hermes_needs_a_secret_for_the_pending_skill =>
-      'Hermes 需要为待处理的技能提供一个密钥。';
+  String get hermes_needs_a_secret_for_the_pending_skill => 'Hermes 需要为待处理的技能提供一个密钥。';
 
   @override
   String get secret_value => '密钥值';
@@ -6290,8 +6045,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get update_available => '有可用更新';
 
   @override
-  String get a_newer_hermes_android_build_is_available_on_github =>
-      'GitHub 上已有更新的 Hermes Android 版本。';
+  String get a_newer_hermes_android_build_is_available_on_github => 'GitHub 上已有更新的 Hermes Android 版本。';
 
   @override
   String get release_notes => '发行说明';
@@ -6343,9 +6097,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String
-  get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
-      '紧凑模式会去掉 You 和 Hermes 标签，并缩小气泡内边距、间距和两侧边距。';
+  String get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins => '紧凑模式会去掉 You 和 Hermes 标签，并缩小气泡内边距、间距和两侧边距。';
 
   @override
   String get material_you_fork_build => 'Material You 分支版';
@@ -6431,8 +6183,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chat_icons_on_device_blurb => '在本机根据聊天标题匹配图标。即时且私密，但只认识常见话题。';
 
   @override
-  String get chat_icons_hermes_blurb =>
-      'Hermes 读取每个聊天标题，从 Material 图标中选择一个。在 Hermes 回复前，新聊天显示设备上匹配的图标。';
+  String get chat_icons_hermes_blurb => 'Hermes 读取每个聊天标题，从 Material 图标中选择一个。在 Hermes 回复前，新聊天显示设备上匹配的图标。';
 
   @override
   String get chat_icons_mixed_shapes => '多种形状';
@@ -6477,6 +6228,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get activity_show_details => '显示详情';
+
+  @override
+  String get improvement_label => '改进：';
+
+  @override
+  String get activity_hide_details => '隐藏详情';
 
   @override
   String activity_completed_in(String duration) {
@@ -7335,8 +7092,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get surface_inspector_setting_title => '卡片检查器';
 
   @override
-  String get surface_inspector_setting_subtitle =>
-      '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
+  String get surface_inspector_setting_subtitle => '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
 
   @override
   String get surface_inspector_title => '卡片详情';
@@ -7495,8 +7251,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get project_no_reported_subfolders => '没有已报告的子文件夹';
 
   @override
-  String get project_no_reported_subfolders_message =>
-      '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
+  String get project_no_reported_subfolders_message => '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
 
   @override
   String get process_complete_kind => '后台进程';

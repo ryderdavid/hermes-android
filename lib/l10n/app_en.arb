@@ -882,6 +882,11 @@
   "activity_state_completed": "Completed",
   "activity_state_failed": "Failed",
   "activity_show_details": "Show details",
+  "improvement_label": "Improvement:",
+  "@improvement_label": {
+    "description": "Leading word of a one-line Hermes self-improvement review in the chat, followed by what the review changed."
+  },
+  "activity_hide_details": "Hide details",
   "activity_completed_in": "Completed in {duration}",
   "@activity_completed_in": {
     "placeholders": {
