@@ -20,6 +20,9 @@ class AttachmentDraft {
 
   AttachmentDraftStatus status;
   String? refText;
+
+  /// Gateway-host path from this draft's own `file.attach` receipt.
+  String? gatewayPath;
   String? error;
   bool? atlasIntakeAccepted;
 

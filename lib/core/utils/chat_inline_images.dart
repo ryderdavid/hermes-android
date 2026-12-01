@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../surfaces/a2ui/hermes_image.dart';
 import 'message_content.dart';
+import 'posted_attachments.dart';
 
 /// Visible fallback when an image part cannot be decoded. Copy/select may
 /// still use this string; a bubble that has pixels must not show it.
@@ -303,7 +304,15 @@ void restorePostedImages(
     if (message['role'] != 'user') continue;
     if (chatContentHasInlineImage(message['content'])) return;
     final incomingText = messageContentToText(message['content']);
-    if (incomingText != sourceText) return;
+    // A turn with attachments goes out as caption + the gateway's `@file:`
+    // refs, and the gateway may store it expanded with its context footer.
+    // Match that against the exact prompt this row recorded at send, and
+    // show the typed caption rather than the model-only text.
+    final postedPrompt = source['_posted_prompt'];
+    final matchesPosted =
+        postedPrompt is String &&
+        postedPromptMatches(incomingText, postedPrompt);
+    if (incomingText != sourceText && !matchesPosted) return;
     final images = chatDisplayPieces(source['content'])
         .whereType<ChatImagePiece>()
         .map(
@@ -314,13 +323,14 @@ void restorePostedImages(
         )
         .toList();
     if (images.isEmpty) return;
-    final text = incomingText.trim();
+    final text = (matchesPosted ? sourceText : incomingText).trim();
     final index = incoming.indexOf(message);
     incoming[index] = Map<String, dynamic>.from(message)
       ..['content'] = [
         if (text.isNotEmpty) {'type': 'text', 'text': text},
         ...images,
       ];
+    if (matchesPosted) incoming[index]['_posted_prompt'] = postedPrompt;
     return;
   }
 }

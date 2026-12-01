@@ -50,9 +50,13 @@ class AttachmentUploadReceipt {
   final String refText;
   final bool? atlasIntakeAccepted;
 
+  /// The gateway-host `path` from this upload's own `file.attach` result.
+  final String? gatewayPath;
+
   const AttachmentUploadReceipt({
     required this.refText,
     this.atlasIntakeAccepted,
+    this.gatewayPath,
   });
 }
 
@@ -373,6 +377,7 @@ class AttachmentDraftService {
           AttachmentUploadReceipt(
             refText: draft.refText!,
             atlasIntakeAccepted: draft.atlasIntakeAccepted,
+            gatewayPath: draft.gatewayPath,
           ),
         );
         continue;
@@ -415,6 +420,7 @@ class AttachmentDraftService {
       draft
         ..status = AttachmentDraftStatus.attached
         ..refText = receipt.refText
+        ..gatewayPath = receipt.gatewayPath
         ..atlasIntakeAccepted = receipt.atlasIntakeAccepted;
       dataUrl = null;
       await removeCachedFile(draft);
