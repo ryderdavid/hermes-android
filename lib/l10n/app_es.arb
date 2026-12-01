@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "No se pudo confirmar la bifurcación. Vuelve a tocar «Bifurcar en un chat nuevo» para abrirla.",
   "reply_to_message": "Responder",
   "reply_quote_label": "Respondiendo a Hermes",
-  "reply_quote_remove": "Quitar cita"
+  "reply_quote_remove": "Quitar cita",
+  "approval_card_tool_terminal": "Terminal",
+  "approval_card_title": "¿Permitir este comando?",
+  "approval_card_title_action": "¿Permitir esta acción?",
+  "approval_outcome_once": "Permitido una vez",
+  "approval_outcome_session": "Permitido en esta sesión",
+  "approval_outcome_always": "Permitido siempre",
+  "approval_outcome_deny": "Denegado",
+  "approval_outcome_expired": "Caducado: no permitido",
+  "approval_outcome_withdrawn": "Retirado: no permitido",
+  "approval_card_inactive": "No está activo aquí: no se envió ninguna respuesta",
+  "approval_card_lines": "{count, plural, =1{1 línea} other{{count} líneas}}",
+  "approval_card_code_not_kept": "El código no se guarda en este dispositivo"
 }

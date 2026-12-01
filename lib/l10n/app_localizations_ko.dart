@@ -3989,4 +3989,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => '터미널';
+
+  @override
+  String get approval_card_title => '이 명령을 허용할까요?';
+
+  @override
+  String get approval_card_title_action => '이 작업을 허용할까요?';
+
+  @override
+  String get approval_outcome_once => '한 번 허용됨';
+
+  @override
+  String get approval_outcome_session => '이 세션 동안 허용됨';
+
+  @override
+  String get approval_outcome_always => '항상 허용됨';
+
+  @override
+  String get approval_outcome_deny => '거부됨';
+
+  @override
+  String get approval_outcome_expired => '만료됨 — 허용되지 않음';
+
+  @override
+  String get approval_outcome_withdrawn => '철회됨 — 허용되지 않음';
+
+  @override
+  String get approval_card_inactive => '여기서는 비활성 — 보낸 응답 없음';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count줄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => '코드는 이 기기에 저장되지 않습니다';
 }

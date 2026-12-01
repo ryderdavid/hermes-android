@@ -3988,4 +3988,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => 'ターミナル';
+
+  @override
+  String get approval_card_title => 'このコマンドを許可しますか？';
+
+  @override
+  String get approval_card_title_action => 'この操作を許可しますか？';
+
+  @override
+  String get approval_outcome_once => '1回だけ許可済み';
+
+  @override
+  String get approval_outcome_session => 'このセッションで許可済み';
+
+  @override
+  String get approval_outcome_always => '常に許可';
+
+  @override
+  String get approval_outcome_deny => '拒否済み';
+
+  @override
+  String get approval_outcome_expired => '期限切れ — 許可されていません';
+
+  @override
+  String get approval_outcome_withdrawn => '取り下げ — 許可されていません';
+
+  @override
+  String get approval_card_inactive => 'ここでは無効 — 応答は送信されていません';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => 'コードはこのデバイスに保存されません';
 }

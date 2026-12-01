@@ -1485,5 +1485,18 @@
   "connection_outcome_unanswered": "Not answered",
   "connection_outcome_elsewhere": "Not answered here",
   "connection_outcome_semantics": "{outcome}: {request}",
-  "@connection_outcome_semantics": {"placeholders": {"outcome": {"type": "String"}, "request": {"type": "String"}}}
+  "@connection_outcome_semantics": {"placeholders": {"outcome": {"type": "String"}, "request": {"type": "String"}}},
+  "approval_card_tool_terminal": "Terminal",
+  "approval_card_title": "Allow this command?",
+  "approval_card_title_action": "Allow this action?",
+  "approval_outcome_once": "Approved once",
+  "approval_outcome_session": "Approved for this session",
+  "approval_outcome_always": "Always allowed",
+  "approval_outcome_deny": "Denied",
+  "approval_outcome_expired": "Expired — not approved",
+  "approval_outcome_withdrawn": "Withdrawn — not approved",
+  "approval_card_inactive": "Not active here — no answer sent",
+  "approval_card_lines": "{count, plural, =1{1 line} other{{count} lines}}",
+  "@approval_card_lines": {"placeholders": {"count": {"type": "int"}}},
+  "approval_card_code_not_kept": "The code is not kept on this device"
 }

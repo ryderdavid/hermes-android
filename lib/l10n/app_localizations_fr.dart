@@ -4116,4 +4116,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => 'Terminal';
+
+  @override
+  String get approval_card_title => 'Autoriser cette commande ?';
+
+  @override
+  String get approval_card_title_action => 'Autoriser cette action ?';
+
+  @override
+  String get approval_outcome_once => 'Autorisé une fois';
+
+  @override
+  String get approval_outcome_session => 'Autorisé pour cette session';
+
+  @override
+  String get approval_outcome_always => 'Toujours autorisé';
+
+  @override
+  String get approval_outcome_deny => 'Refusé';
+
+  @override
+  String get approval_outcome_expired => 'Expiré — non autorisé';
+
+  @override
+  String get approval_outcome_withdrawn => 'Retiré — non autorisé';
+
+  @override
+  String get approval_card_inactive => 'Inactif ici — aucune réponse envoyée';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes',
+      one: '1 ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept =>
+      'Le code n\'est pas conservé sur cet appareil';
 }

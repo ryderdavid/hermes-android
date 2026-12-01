@@ -10,7 +10,7 @@ import 'package:hermes_android/core/services/gateway_turn_application_controller
 import 'package:hermes_android/core/services/gateway_turn_coordinator.dart';
 import 'package:hermes_android/core/services/gateway_turn_recovery.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
-import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
+import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -205,7 +205,7 @@ void main() {
     },
   );
 
-  testWidgets('an answered approval never opens its queued post-frame dialog', (
+  testWidgets('an approval answered elsewhere leaves its card inert', (
     WidgetTester tester,
   ) async {
     await pumpChat(tester);
@@ -224,12 +224,34 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(turnSession.approvalOwnershipChecks, 1);
-    expect(find.byType(GatewayApprovalDialog), findsNothing);
+    // No sheet, and the card offers nothing for a request it no longer owns.
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(TerminalApprovalCard), findsOneWidget);
+    expect(find.text('Not active here — no answer sent'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const Key('approval-once')),
+      warnIfMissed: false,
+    );
+    await tester.pump();
+    expect(turnSession.approvalResponses, [
+      ('notif-session', 'deny', 'req-stale'),
+    ]);
   });
 
+  /// Delivers [requestId] the way the route-local gateway replays an open
+  /// request when the owning chat mounts.
+  Future<void> deliverApproval(WidgetTester tester, String requestId) async {
+    turnSession.emitAsync('approval.request', {
+      'server_request_id': requestId,
+      'command': 'rm -rf build',
+      'description': 'Remove the build folder',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
   testWidgets(
-    'a pending notification approval is answered once the chat is up',
+    'a pending notification approval is answered once its card is live',
     (WidgetTester tester) async {
       addPendingNotificationApproval(
         PendingNotificationApproval(
@@ -243,11 +265,18 @@ void main() {
 
       await pumpChat(tester);
       await tester.pump(const Duration(milliseconds: 100));
+      // Cold start: the request has not reached the chat yet, so the tap
+      // waits rather than answering a request no card represents.
+      expect(turnSession.approvalResponses, isEmpty);
+      expect(pendingNotificationApprovals.value, hasLength(1));
+
+      await deliverApproval(tester, 'req-9');
 
       expect(turnSession.approvalResponses, [
         ('notif-session', 'once', 'req-9'),
       ]);
       expect(pendingNotificationApprovals.value, isEmpty);
+      expect(find.text('Approved once'), findsOneWidget);
     },
   );
 
@@ -255,6 +284,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpChat(tester);
+    await deliverApproval(tester, 'req-11');
 
     // The app-level controller did not own the request, so the handler left
     // it pending while the owning chat is already open — the mounted chat
@@ -280,6 +310,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpChat(tester);
+    await deliverApproval(tester, 'req-a');
+    await deliverApproval(tester, 'req-b');
 
     addPendingNotificationApproval(
       PendingNotificationApproval(
@@ -439,6 +471,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpChat(tester);
+    await deliverApproval(tester, 'req-14');
     turnSession.approvalShouldThrow = true;
 
     addPendingNotificationApproval(
@@ -460,6 +493,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpChat(tester);
+    await deliverApproval(tester, 'req-15');
     turnSession.approvalAnswer = false;
 
     addPendingNotificationApproval(

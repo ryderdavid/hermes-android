@@ -725,3 +725,32 @@ void removePendingNotificationApproval(PendingNotificationApproval approval) {
         item,
   ];
 }
+
+/// Notification answers the gateway acknowledged without a chat's help: the
+/// app-level turn controller owned the request and answered it directly.
+///
+/// The chat that shows the request's inline card moves the card to its
+/// outcome from here (hmy-ksqj.1, design D6), so the card never keeps
+/// offering controls for a request that was answered from the notification.
+/// Kept briefly and bounded: a chat that opens later reads what it missed.
+final ValueNotifier<List<PendingNotificationApproval>>
+answeredNotificationApprovals = ValueNotifier(const []);
+
+/// The most acknowledged notification answers kept for chats to read.
+const maxAnsweredNotificationApprovals = 32;
+
+/// Records that [approval] was acknowledged by the gateway.
+void recordAnsweredNotificationApproval(PendingNotificationApproval approval) {
+  final kept = [
+    for (final item in answeredNotificationApprovals.value)
+      if (item.connectionId != approval.connectionId ||
+          item.sessionId != approval.sessionId ||
+          item.requestId != approval.requestId)
+        item,
+    approval,
+  ];
+  answeredNotificationApprovals.value =
+      kept.length > maxAnsweredNotificationApprovals
+      ? kept.sublist(kept.length - maxAnsweredNotificationApprovals)
+      : kept;
+}

@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "Não foi possível confirmar a ramificação. Toque novamente em “Ramificar num novo chat” para a abrir.",
   "reply_to_message": "Responder",
   "reply_quote_label": "A responder ao Hermes",
-  "reply_quote_remove": "Remover citação"
+  "reply_quote_remove": "Remover citação",
+  "approval_card_tool_terminal": "Terminal",
+  "approval_card_title": "Permitir este comando?",
+  "approval_card_title_action": "Permitir esta ação?",
+  "approval_outcome_once": "Permitido uma vez",
+  "approval_outcome_session": "Permitido nesta sessão",
+  "approval_outcome_always": "Sempre permitido",
+  "approval_outcome_deny": "Negado",
+  "approval_outcome_expired": "Expirado — não permitido",
+  "approval_outcome_withdrawn": "Retirado — não permitido",
+  "approval_card_inactive": "Não está ativo aqui — nenhuma resposta enviada",
+  "approval_card_lines": "{count, plural, =1{1 linha} other{{count} linhas}}",
+  "approval_card_code_not_kept": "O código não é guardado neste dispositivo"
 }

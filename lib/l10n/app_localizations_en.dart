@@ -4074,4 +4074,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String connection_outcome_semantics(String outcome, String request) {
     return '$outcome: $request';
   }
+
+  @override
+  String get approval_card_tool_terminal => 'Terminal';
+
+  @override
+  String get approval_card_title => 'Allow this command?';
+
+  @override
+  String get approval_card_title_action => 'Allow this action?';
+
+  @override
+  String get approval_outcome_once => 'Approved once';
+
+  @override
+  String get approval_outcome_session => 'Approved for this session';
+
+  @override
+  String get approval_outcome_always => 'Always allowed';
+
+  @override
+  String get approval_outcome_deny => 'Denied';
+
+  @override
+  String get approval_outcome_expired => 'Expired — not approved';
+
+  @override
+  String get approval_outcome_withdrawn => 'Withdrawn — not approved';
+
+  @override
+  String get approval_card_inactive => 'Not active here — no answer sent';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept =>
+      'The code is not kept on this device';
 }

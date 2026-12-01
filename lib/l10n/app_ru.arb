@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "Не удалось подтвердить ответвление. Нажмите «Ответвить в новый чат» ещё раз, чтобы открыть его.",
   "reply_to_message": "Ответить",
   "reply_quote_label": "Ответ Hermes",
-  "reply_quote_remove": "Убрать цитату"
+  "reply_quote_remove": "Убрать цитату",
+  "approval_card_tool_terminal": "Терминал",
+  "approval_card_title": "Разрешить эту команду?",
+  "approval_card_title_action": "Разрешить это действие?",
+  "approval_outcome_once": "Разрешено один раз",
+  "approval_outcome_session": "Разрешено на этот сеанс",
+  "approval_outcome_always": "Разрешено всегда",
+  "approval_outcome_deny": "Отклонено",
+  "approval_outcome_expired": "Истекло — не разрешено",
+  "approval_outcome_withdrawn": "Отозвано — не разрешено",
+  "approval_card_inactive": "Здесь неактивно — ответ не отправлен",
+  "approval_card_lines": "{count, plural, =1{{count} строка} few{{count} строки} many{{count} строк} other{{count} строки}}",
+  "approval_card_code_not_kept": "Код не хранится на этом устройстве"
 }

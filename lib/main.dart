@@ -433,7 +433,12 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
               .then((answered) {
                 // The request belongs to an open chat's route-local gateway:
                 // leave it pending so that screen answers it normally.
-                if (!answered) addPendingNotificationApproval(approval);
+                if (!answered) {
+                  addPendingNotificationApproval(approval);
+                  return;
+                }
+                // Acknowledged: the chat's inline card shows the outcome.
+                recordAnsweredNotificationApproval(approval);
               })
               .catchError((_) {
                 // A throw is unresolved, not answered: keep the tap pending

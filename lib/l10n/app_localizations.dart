@@ -6789,6 +6789,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{outcome}: {request}'**
   String connection_outcome_semantics(String outcome, String request);
+
+  /// No description provided for @approval_card_tool_terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get approval_card_tool_terminal;
+
+  /// No description provided for @approval_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this command?'**
+  String get approval_card_title;
+
+  /// No description provided for @approval_card_title_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this action?'**
+  String get approval_card_title_action;
+
+  /// No description provided for @approval_outcome_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved once'**
+  String get approval_outcome_once;
+
+  /// No description provided for @approval_outcome_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved for this session'**
+  String get approval_outcome_session;
+
+  /// No description provided for @approval_outcome_always.
+  ///
+  /// In en, this message translates to:
+  /// **'Always allowed'**
+  String get approval_outcome_always;
+
+  /// No description provided for @approval_outcome_deny.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get approval_outcome_deny;
+
+  /// No description provided for @approval_outcome_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired — not approved'**
+  String get approval_outcome_expired;
+
+  /// No description provided for @approval_outcome_withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn — not approved'**
+  String get approval_outcome_withdrawn;
+
+  /// No description provided for @approval_card_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not active here — no answer sent'**
+  String get approval_card_inactive;
+
+  /// No description provided for @approval_card_lines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String approval_card_lines(int count);
+
+  /// No description provided for @approval_card_code_not_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is not kept on this device'**
+  String get approval_card_code_not_kept;
 }
 
 class _AppLocalizationsDelegate

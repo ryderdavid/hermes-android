@@ -1007,5 +1007,17 @@
   "reply_branch_uncertain": "分岐を確認できませんでした。もう一度「新しいチャットに分岐」をタップすると開きます。",
   "reply_to_message": "返信",
   "reply_quote_label": "Hermes への返信",
-  "reply_quote_remove": "引用を削除"
+  "reply_quote_remove": "引用を削除",
+  "approval_card_tool_terminal": "ターミナル",
+  "approval_card_title": "このコマンドを許可しますか？",
+  "approval_card_title_action": "この操作を許可しますか？",
+  "approval_outcome_once": "1回だけ許可済み",
+  "approval_outcome_session": "このセッションで許可済み",
+  "approval_outcome_always": "常に許可",
+  "approval_outcome_deny": "拒否済み",
+  "approval_outcome_expired": "期限切れ — 許可されていません",
+  "approval_outcome_withdrawn": "取り下げ — 許可されていません",
+  "approval_card_inactive": "ここでは無効 — 応答は送信されていません",
+  "approval_card_lines": "{count, plural, other{{count} 行}}",
+  "approval_card_code_not_kept": "コードはこのデバイスに保存されません"
 }
