@@ -1031,5 +1031,14 @@
   "approval_outcome_unknown": "Завершено — результат здесь неизвестен",
   "approval_card_inactive": "Здесь неактивно — ответ не отправлен",
   "approval_card_lines": "{count, plural, =1{{count} строка} few{{count} строки} many{{count} строк} other{{count} строки}}",
-  "approval_card_code_not_kept": "Код не хранится на этом устройстве"
+  "approval_card_code_not_kept": "Код не хранится на этом устройстве",
+  "design_artifact_revision": "Версия {n}",
+  "design_artifact_superseded": "Заменена",
+  "design_artifact_latest": "Последняя",
+  "design_artifact_current": "Показана",
+  "design_artifact_revisions": "Версии",
+  "design_artifact_based_on": "На основе версии {n}",
+  "design_artifact_card_semantics": "{title}, версия {n}",
+  "design_artifact_card_semantics_superseded": "{title}, версия {n}, заменена",
+  "full_view_reply": "Ответ"
 }

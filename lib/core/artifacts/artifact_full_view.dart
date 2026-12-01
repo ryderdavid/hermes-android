@@ -9,6 +9,7 @@ import '../services/remote_files_client.dart';
 import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import '../widgets/html_artifact_preview.dart';
+import 'design_artifact.dart';
 
 /// The document of an artifact open in full view (openspec
 /// `contextual-visual-replies`, D11, D14): the same sandboxed preview as the
@@ -84,6 +85,7 @@ class _ArtifactFullViewBodyState extends State<ArtifactFullViewBody> {
         if (!mounted || generation != _generation) return;
         setState(() => _bytes = bytes);
       } catch (error) {
+        debugPrint('full view download failed: $error');
         if (!mounted || generation != _generation) return;
         setState(() => _error = error);
       }
@@ -105,13 +107,34 @@ class _ArtifactFullViewBodyState extends State<ArtifactFullViewBody> {
             enableZoom: true,
           );
     } else if (_error != null || bytes != null) {
+      // The unavailable state names the file and, for a durable artifact,
+      // its own revision (never another revision's content). The raw error
+      // stays in the log, not on screen.
+      final design = DesignArtifactRef.fromPath(path);
+      final l10n = context.l10n;
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            _error?.toString() ?? MediaTagRef(path: path).filename,
+          child: Column(
             key: const Key('full-view-document-error'),
-            textAlign: TextAlign.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                bytes != null
+                    ? MediaTagRef(path: path).filename
+                    : l10n.could_not_preview_file,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                design == null
+                    ? MediaTagRef(path: path).filename
+                    : l10n.design_artifact_revision(design.n),
+                key: const Key('full-view-document-error-label'),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       );

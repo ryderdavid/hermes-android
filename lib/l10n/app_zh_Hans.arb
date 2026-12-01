@@ -1031,5 +1031,14 @@
   "approval_outcome_unknown": "已结束 — 此处结果未知",
   "approval_card_inactive": "此处未激活 — 未发送任何答复",
   "approval_card_lines": "{count, plural, other{{count} 行}}",
-  "approval_card_code_not_kept": "代码不会保存在此设备上"
+  "approval_card_code_not_kept": "代码不会保存在此设备上",
+  "design_artifact_revision": "修订版 {n}",
+  "design_artifact_superseded": "已被取代",
+  "design_artifact_latest": "最新",
+  "design_artifact_current": "当前显示",
+  "design_artifact_revisions": "修订版",
+  "design_artifact_based_on": "基于修订版 {n}",
+  "design_artifact_card_semantics": "{title}，修订版 {n}",
+  "design_artifact_card_semantics_superseded": "{title}，修订版 {n}，已被取代",
+  "full_view_reply": "回复"
 }

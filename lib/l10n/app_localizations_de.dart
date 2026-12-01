@@ -1764,34 +1764,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get design_artifact_superseded => 'Superseded';
+  String get design_artifact_superseded => 'Überholt';
 
   @override
-  String get design_artifact_latest => 'Latest';
+  String get design_artifact_latest => 'Neueste';
 
   @override
-  String get design_artifact_current => 'Shown';
+  String get design_artifact_current => 'Angezeigt';
 
   @override
-  String get design_artifact_revisions => 'Revisions';
+  String get design_artifact_revisions => 'Revisionen';
 
   @override
   String design_artifact_based_on(int n) {
-    return 'Based on revision $n';
+    return 'Basiert auf Revision $n';
   }
 
   @override
   String design_artifact_card_semantics(String title, int n) {
-    return '$title, revision $n';
+    return '$title, Revision $n';
   }
 
   @override
   String design_artifact_card_semantics_superseded(String title, int n) {
-    return '$title, revision $n, superseded';
+    return '$title, Revision $n, überholt';
   }
 
   @override
-  String get full_view_reply => 'Reply';
+  String get full_view_reply => 'Antwort';
 
   @override
   String get still_loading_your_projects =>

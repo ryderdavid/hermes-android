@@ -81,6 +81,14 @@ class VisibleSubjectRegistry {
     return null;
   }
 
+  /// The gateway paths of every mounted card.
+  Iterable<String> get builtPaths sync* {
+    for (final entry in _entries.values) {
+      final path = entry.path;
+      if (path != null && entry.context.mounted) yield path;
+    }
+  }
+
   /// The subject with the largest visible area inside [viewport] (global
   /// coordinates), or `null` when none is visible at all.
   ChatReferent? mostVisible(Rect viewport) {

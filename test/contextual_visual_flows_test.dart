@@ -1,0 +1,778 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/artifacts/artifact_full_view.dart';
+import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/remote_files_client.dart';
+import 'package:hermes_android/core/services/ws_client.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
+import 'package:hermes_android/core/utils/media_tags.dart';
+import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/catalog_payloads.dart';
+import 'support/fake_surfaces.dart';
+import 'support/fake_voice_composer_adapter.dart';
+
+// Chat-level flows of contextual visual replies on FIXTURE revision files
+// and a FIXTURE surfaces gateway (owner decision R13). The prompt transport
+// is the test seam: no live gateway, Open Design or design_artifact_export
+// helper is involved, so none of this counts toward gates G4/G5.
+const _root = '/h/.hermes/artifacts/design/proj-1/brief';
+String _path(int n) => '$_root/q3-briefing.r$n.html';
+
+List<int> _html(int n) => utf8.encode(
+  '<html><head><meta name="hermes-artifact" content="project=proj-1;'
+  'artifact=brief;revision=od$n;n=$n;title=Q3 briefing"></head>'
+  '<body><h1>Headline $n</h1></body></html>',
+);
+
+class _Files implements RemoteFilesDataSource {
+  _Files(this.files);
+  final Map<String, List<int>> files;
+
+  @override
+  Future<RemoteDirectory> defaultDirectory() async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<RemoteFileEntry>> listDirectory(String path) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<RemoteTextPreview> readText(String path) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<RemoteFileDownload> download(String path) async {
+    final bytes = files[path];
+    if (bytes == null) throw Exception('offline');
+    return RemoteFileDownload(filename: path.split('/').last, bytes: bytes);
+  }
+}
+
+class _HistoryClient extends http.BaseClient {
+  _HistoryClient(this.history);
+  final List<Map<String, dynamic>> history;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request.method == 'GET' && request.url.path.endsWith('/messages')) {
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(jsonEncode({'data': history}))),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.StreamedResponse(
+      Stream.value(utf8.encode('{}')),
+      200,
+      headers: {'content-type': 'application/json'},
+    );
+  }
+}
+
+class _Prompt {
+  final List<String> sent = [];
+  StreamCallback? _onEvent;
+  Completer<void>? _done;
+
+  Future<void> submit({
+    required String sessionId,
+    required String text,
+    required StreamCallback onEvent,
+    required void Function() onSent,
+  }) async {
+    sent.add(text);
+    onSent();
+    _onEvent = onEvent;
+    _done = Completer<void>();
+    await _done!.future;
+  }
+
+  void emit(String type, Map<String, dynamic> data) =>
+      _onEvent!(StreamEvent(type: type, data: data));
+
+  /// One whole assistant reply, then the turn ends.
+  void reply(String text) {
+    emit('message.start', {});
+    emit('message.delta', {'text': text});
+    emit('message.complete', {'rendered': text});
+    _done?.complete();
+  }
+}
+
+Future<_Prompt> _pumpChat(
+  WidgetTester tester, {
+  required List<Map<String, dynamic>> history,
+  Map<String, List<int>> files = const {},
+  FakeSurfacesGateway? surfaces,
+  FakeVoiceComposerAdapter? voice,
+  Locale? locale,
+}) async {
+  const picker = MethodChannel('plugins.flutter.io/image_picker');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(picker, (_) async => null);
+  addTearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(picker, null),
+  );
+  final prompt = _Prompt();
+  final filesClient = _Files(files);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: ChatScreen(
+        connection: SavedConnection(
+          id: 'visual-flows',
+          label: 'Fixture',
+          host: 'visual.fixture',
+          port: 8642,
+          apiKey: 'k',
+        ),
+        session: Session(
+          id: 'visual-flows-session',
+          title: 'Visual chat',
+          model: 'fixture-model',
+          source: 'test',
+          messageCount: history.length,
+          isActive: true,
+          preview: '',
+          startedAt: 1,
+        ),
+        testApiClient: ApiClient(
+          baseUrl: 'http://visual.fixture',
+          apiKey: 'k',
+          httpClient: _HistoryClient(history),
+        ),
+        testRemotePromptSubmit: prompt.submit,
+        testMediaFilesClient: (_) => filesClient,
+        testArtifactPreviewBuilder: (bytes) => SizedBox(
+          height: 200,
+          child: Text(
+            RegExp(r'Headline \d').firstMatch(utf8.decode(bytes))?.group(0) ??
+                'Plain document',
+          ),
+        ),
+        testVoiceComposerAdapter: voice ?? FakeVoiceComposerAdapter(),
+        testSurfacesGateway: surfaces,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return prompt;
+}
+
+void _phone(WidgetTester tester) {
+  // Folded Fold8 cover screen width, below the 840dp split breakpoint.
+  tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+Finder get _footer => find.byKey(const Key('workspace-footer'));
+Finder get _footerField =>
+    find.descendant(of: _footer, matching: find.byType(TextField));
+Finder get _chatField => find.byType(TextField).hitTestable();
+
+Future<void> _sendFromFooter(WidgetTester tester, String text) async {
+  await tester.enterText(_footerField, text);
+  await tester.tap(
+    find.descendant(of: _footer, matching: find.byTooltip('Send')),
+  );
+  await tester.pump();
+}
+
+ScrollController _transcript(WidgetTester tester) =>
+    tester.widget<ListView>(find.byType(ListView).first).controller!;
+
+String _filler(String tag) =>
+    List.generate(24, (i) => '$tag filler paragraph $i.').join('\n\n');
+
+Map<String, dynamic> _surfaceRow(int id) => {
+  'id': id,
+  'role': 'tool',
+  'tool_call_id': 'call_cmp',
+  'tool_name': 'ui_render',
+  'content': 'Surface shown.',
+  'display_kind': 'ui_surface',
+  'display_metadata': {
+    'surface_id': 's_compare',
+    'name': 'test_surface',
+    'renderer': 'a2ui',
+    'revision': 1,
+    'title': 'Storage plans',
+    'status': 'ready',
+    'fallback_text': 'Plan B is cheapest.',
+  },
+};
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'verbose_mode': false});
+  });
+
+  group('question vs edit in full view (D5, D11, D14)', () {
+    testWidgets('a question gets its full answer above the composer and the '
+        'document does not change; an edit then swaps in place', (
+      tester,
+    ) async {
+      _phone(tester);
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'user', 'content': 'make a one-page briefing'},
+          {'role': 'assistant', 'content': 'Here it is.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1), _path(2): _html(2)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+
+      await _sendFromFooter(tester, 'what does it say about the Q3 budget?');
+      // Same payload shape as a change request: the referent only.
+      expect(
+        prompt.sent.last,
+        'what does it say about the Q3 budget?\n\n[viewing artifact]\n'
+        'project: proj-1\nartifact: brief\nrevision: 1\nhead: yes',
+      );
+      expect(find.byKey(const Key('full-view-reply')), findsNothing);
+      const answer =
+          'The Q3 budget is flat at 1.2M, with travel cut by 10% and '
+          'hiring paused until October.';
+      prompt.reply(answer);
+      await tester.pumpAndSettle();
+      // The whole answer, not a teaser; the document is still r1.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('full-view-reply')),
+          matching: find.textContaining(answer),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(Key('full-view-document-${_path(1)}')), findsOneWidget);
+
+      await _sendFromFooter(tester, 'soften the headline');
+      // The previous answer is gone; nothing until the new reply has text.
+      expect(find.byKey(const Key('full-view-reply')), findsNothing);
+      prompt.reply('Softened.\nMEDIA:${_path(2)}');
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('full-view-document-${_path(2)}')), findsOneWidget);
+      expect(find.text('Headline 2'), findsOneWidget);
+
+      // Back: each message and reply once in the transcript, in order.
+      await tester.tap(find.byKey(const Key('workspace-close')));
+      await tester.pumpAndSettle();
+      final scroll = _transcript(tester);
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      double offsetOf(Finder finder) {
+        // Lay out lazily-built rows by walking down from the top.
+        while (finder.evaluate().isEmpty &&
+            scroll.position.pixels < scroll.position.maxScrollExtent) {
+          scroll.jumpTo(
+            (scroll.position.pixels + 200).clamp(
+              0,
+              scroll.position.maxScrollExtent,
+            ),
+          );
+          tester.binding.scheduleFrame();
+          tester.binding.handleBeginFrame(Duration.zero);
+          tester.binding.handleDrawFrame();
+        }
+        expect(finder, findsOneWidget);
+        return scroll.position.pixels + tester.getTopLeft(finder).dy;
+      }
+
+      final question = offsetOf(
+        find.text('what does it say about the Q3 budget?'),
+      );
+      final answerAt = offsetOf(find.textContaining('The Q3 budget is flat'));
+      final edit = offsetOf(find.text('soften the headline'));
+      expect(question, lessThan(answerAt));
+      expect(answerAt, lessThan(edit));
+    });
+  });
+
+  group('r1/r2 conflict (D10)', () {
+    testWidgets('r1 opened while r2 exists is sent as a non-head referent; '
+        'the agent\'s question shows and nothing swaps', (tester) async {
+      _phone(tester);
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Here it is.\nMEDIA:${_path(1)}'},
+          {'role': 'user', 'content': 'make it shorter'},
+          {'role': 'assistant', 'content': 'Shorter.\nMEDIA:${_path(2)}'},
+        ],
+        files: {_path(1): _html(1), _path(2): _html(2)},
+      );
+      expect(find.text('Superseded'), findsOneWidget);
+      _transcript(tester).jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('media-card-maximize')).first);
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('full-view-document-${_path(1)}')), findsOneWidget);
+      await _sendFromFooter(tester, 'soften the headline');
+      expect(prompt.sent.last, endsWith('revision: 1\nhead: no'));
+      prompt.reply(
+        'Revision 2 is the latest. Apply this to revision 2, or start '
+        'again from revision 1?',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('full-view-reply')),
+          matching: find.textContaining('Revision 2 is the latest'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(Key('full-view-document-${_path(1)}')), findsOneWidget);
+    });
+
+    testWidgets('a revision that arrives while a draft is in progress keeps '
+        'the referent revision but sends it as non-head', (tester) async {
+      _phone(tester);
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Here it is.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1), _path(2): _html(2)},
+      );
+      // A turn is running (the owner asked for something else).
+      await tester.enterText(_chatField, 'also make a shorter one');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(prompt.sent.last, endsWith('revision: 1\nhead: yes'));
+      // The owner starts the next draft with r1 on screen...
+      await tester.enterText(_chatField, 'soften the headline');
+      await tester.pump();
+      // ...and r2 lands mid-draft.
+      prompt.reply('Shorter.\nMEDIA:${_path(2)}');
+      await tester.pumpAndSettle();
+      expect(find.text('Superseded'), findsOneWidget);
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(
+        prompt.sent.last,
+        'soften the headline\n\n[viewing artifact]\nproject: proj-1\n'
+        'artifact: brief\nrevision: 1\nhead: no',
+      );
+      prompt.reply('Revision 2 is the latest. Which one?');
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('visible subject precedence (D5, R8)', () {
+    testWidgets('typing takes the most visible card; dictation started on r2 '
+        'keeps r2 after scrolling to r1; a cleared draft re-snapshots', (
+      tester,
+    ) async {
+      _phone(tester);
+      final voice = FakeVoiceComposerAdapter();
+      final prompt = await _pumpChat(
+        tester,
+        voice: voice,
+        history: [
+          {'role': 'assistant', 'content': 'First.\nMEDIA:${_path(1)}'},
+          {'role': 'user', 'content': 'shorter'},
+          {'role': 'assistant', 'content': _filler('a')},
+          {'role': 'assistant', 'content': 'Second.\nMEDIA:${_path(2)}'},
+        ],
+        files: {_path(1): _html(1), _path(2): _html(2)},
+      );
+      final scroll = _transcript(tester);
+      expect(scroll.position.pixels, scroll.position.maxScrollExtent);
+
+      // At the end r2 is the most visible card.
+      await tester.tap(find.bySemanticsLabel('Start voice input'));
+      await tester.pump();
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text('Headline 1'), findsOneWidget);
+      voice.emitFinal('soften the headline');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(prompt.sent.last, endsWith('revision: 2\nhead: yes'));
+      prompt.reply('Which part?');
+      await tester.pumpAndSettle();
+
+      // A new draft typed with r1 on screen takes r1; clearing it and
+      // typing again with r2 on screen takes r2.
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.enterText(_chatField, 'x');
+      await tester.pump();
+      await tester.enterText(_chatField, '');
+      await tester.pump();
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      await tester.enterText(_chatField, 'and the title');
+      await tester.pump();
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(prompt.sent.last, endsWith('revision: 2\nhead: yes'));
+      prompt.reply('Done.');
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('an inline comparison shows its content with no tap; '
+        'expanded over a briefing it is the referent, the briefing is not '
+        'attached, the reply shows above the composer and Back returns', (
+      tester,
+    ) async {
+      _phone(tester);
+      surfacesEnabled.value = true;
+      addTearDown(() => surfacesEnabled.value = false);
+      final gateway = FakeSurfacesGateway()
+        ..surfaces['s_compare'] = optionCompareSurface();
+      final prompt = await _pumpChat(
+        tester,
+        surfaces: gateway,
+        history: [
+          {'id': 1, 'role': 'user', 'content': 'compare storage plans'},
+          {
+            'id': 2,
+            'role': 'assistant',
+            'content': 'Comparing.',
+            'tool_calls': [
+              {
+                'id': 'call_cmp',
+                'type': 'function',
+                'function': {'name': 'ui_render', 'arguments': '{}'},
+              },
+            ],
+          },
+          _surfaceRow(3),
+          {
+            'id': 4,
+            'role': 'assistant',
+            'content': 'And the briefing.\nMEDIA:${_path(1)}',
+          },
+        ],
+        files: {_path(1): _html(1)},
+      );
+      // D12: the comparison's values are in the transcript with no tap.
+      final scroll = _transcript(tester);
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text('Plan A'), findsWidgets);
+      expect(find.text('40 GBP / month'), findsWidgets);
+
+      // The briefing is the most visible card at the end, but the
+      // expanded comparison covers it and wins.
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(find.text('Headline 1').hitTestable(), findsOneWidget);
+      final opened = scroll.position.pixels;
+      // Expand without scrolling, so the briefing stays the most visible
+      // card underneath the expanded view.
+      final expand = find.byKey(
+        const Key('surface-card-expand'),
+        skipOffstage: false,
+      );
+      tester.widget<TextButton>(expand).onPressed!();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('a2ui-workspace:s_compare')), findsOne);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('workspace-fullscreen')),
+          matching: find.text('40 GBP / month'),
+        ),
+        findsWidgets,
+      );
+      await _sendFromFooter(tester, 'which option is cheapest?');
+      expect(
+        prompt.sent.last,
+        'which option is cheapest?\n\n[viewing surface]\nsurface: s_compare\n'
+        'revision: 1',
+      );
+      expect(prompt.sent.last, isNot(contains('[viewing artifact]')));
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      expect(find.byKey(const Key('full-view-reply')), findsNothing);
+      prompt.reply('Plan A is cheapest at 40 GBP a month.');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('full-view-reply')),
+          matching: find.textContaining('Plan A is cheapest'),
+        ),
+        findsOneWidget,
+      );
+
+      // System Back closes the expanded view and the transcript is where
+      // it was when the view opened.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      // It opened at the end of the chat, and the end is where it returns:
+      // the exchange sent from full view is the newest thing in it.
+      expect(opened, greaterThan(0));
+      expect(scroll.position.pixels, scroll.position.maxScrollExtent);
+      expect(find.text('which option is cheapest?'), findsOneWidget);
+    });
+  });
+
+  group('Back restores the chat (D11, R10)', () {
+    testWidgets('system Back from mid-transcript: same scroll position, '
+        'draft and selection kept, composer keeps focus', (tester) async {
+      _phone(tester);
+      await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'First.\nMEDIA:${_path(1)}'},
+          {'role': 'user', 'content': 'thanks'},
+          {'role': 'assistant', 'content': _filler('b')},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      final scroll = _transcript(tester);
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      final before = scroll.position.pixels;
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_footerField, 'half a thought');
+      final controller = tester.widget<TextField>(_footerField).controller!;
+      controller.selection = const TextSelection(
+        baseOffset: 5,
+        extentOffset: 6,
+      );
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      expect(scroll.position.pixels, closeTo(before, 0.01));
+      final field = tester.widget<TextField>(_chatField);
+      expect(field.controller!.text, 'half a thought');
+      expect(
+        field.controller!.selection,
+        const TextSelection(baseOffset: 5, extentOffset: 6),
+      );
+      expect(field.focusNode?.hasFocus ?? false, isTrue);
+    });
+
+    testWidgets('dictation started in full view keeps listening and its '
+        'referent across Back', (tester) async {
+      _phone(tester);
+      final voice = FakeVoiceComposerAdapter();
+      final prompt = await _pumpChat(
+        tester,
+        voice: voice,
+        history: [
+          {'role': 'assistant', 'content': 'First.\nMEDIA:${_path(1)}'},
+        ],
+        files: {_path(1): _html(1)},
+      );
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: _footer,
+          matching: find.bySemanticsLabel('Start voice input'),
+        ),
+      );
+      await tester.pump();
+      voice.emitPartial('soften');
+      await tester.pump();
+      expect(tester.widget<TextField>(_footerField).controller!.text, 'soften');
+
+      await tester.tap(find.byKey(const Key('workspace-close')));
+      await tester.pumpAndSettle();
+      voice.emitFinal('soften the headline');
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(_chatField).controller!.text,
+        'soften the headline',
+      );
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(prompt.sent.last, endsWith('revision: 1\nhead: yes'));
+      prompt.reply('Softened.');
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('revision history (D6)', () {
+    testWidgets('choosing a sibling in the actions sheet scrolls to its card', (
+      tester,
+    ) async {
+      _phone(tester);
+      await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'First.\nMEDIA:${_path(1)}'},
+          {'role': 'user', 'content': 'shorter'},
+          {'role': 'assistant', 'content': _filler('c')},
+          {'role': 'assistant', 'content': 'Second.\nMEDIA:${_path(2)}'},
+        ],
+        files: {_path(1): _html(1), _path(2): _html(2)},
+      );
+      final scroll = _transcript(tester);
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text('Headline 2'), findsNothing);
+      await tester.longPress(find.text('Headline 1'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('media-card-menu-revision-2')), findsOne);
+      await tester.tap(find.byKey(const Key('media-card-menu-revision-2')));
+      await tester.pumpAndSettle();
+      // Scrolled to the r2 card; no full view was opened for it.
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      expect(find.text('Headline 2').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('offline with r1 never downloaded: label, superseded state '
+        'and siblings hold, and the sheet reaches r1\'s card', (tester) async {
+      _phone(tester);
+      await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'First.\nMEDIA:${_path(1)}'},
+          {'role': 'assistant', 'content': 'Second.\nMEDIA:${_path(2)}'},
+        ],
+        // r1 was never downloaded and the phone is offline for it.
+        files: {_path(2): _html(2)},
+      );
+      expect(find.text('Superseded'), findsOneWidget);
+      expect(find.text('Revision 1'), findsOneWidget);
+      await tester.longPress(find.text('Headline 2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('media-card-menu-revision-1')));
+      await tester.pumpAndSettle();
+      // Its card is built, so the sheet scrolls to it rather than opening.
+      expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+    });
+
+    testWidgets('an unfetchable revision in full view shows the unavailable '
+        'state with its own revision number, never other content', (
+      tester,
+    ) async {
+      final shown = ValueNotifier(MediaTagRef(path: _path(1)));
+      addTearDown(shown.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ArtifactFullViewBody(
+              shown: shown,
+              filesClient: () => _Files({_path(2): _html(2)}),
+              previewBuilder: (bytes) => Text(utf8.decode(bytes)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('full-view-document-error')), findsOne);
+      expect(find.text('Could not preview file'), findsOneWidget);
+      expect(find.text('Revision 1'), findsOneWidget);
+      expect(find.textContaining('offline'), findsNothing);
+      expect(find.textContaining('Headline'), findsNothing);
+      // The swap target loads normally.
+      shown.value = MediaTagRef(path: _path(2));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Headline 2'), findsOneWidget);
+    });
+  });
+
+  group('localization', () {
+    testWidgets('revision label and superseded state follow the locale', (
+      tester,
+    ) async {
+      _phone(tester);
+      await _pumpChat(
+        tester,
+        locale: const Locale('de'),
+        history: [
+          {'role': 'assistant', 'content': 'Eins.\nMEDIA:${_path(1)}'},
+          {'role': 'assistant', 'content': 'Zwei.\nMEDIA:${_path(2)}'},
+        ],
+        files: {_path(1): _html(1), _path(2): _html(2)},
+      );
+      expect(find.text('Überholt'), findsOneWidget);
+      expect(find.text('Superseded'), findsNothing);
+      expect(find.text('Revision 2'), findsOneWidget);
+    });
+  });
+
+  group('older gateway fallback', () {
+    testWidgets('an ordinary HTML file (no artifact identity) adds no '
+        'referent, in the transcript or in full view', (tester) async {
+      _phone(tester);
+      const plain = '/h/.hermes/cache/report.html';
+      final prompt = await _pumpChat(
+        tester,
+        history: [
+          {'role': 'assistant', 'content': 'Report.\nMEDIA:$plain'},
+        ],
+        files: {plain: utf8.encode('<html><body>Plain</body></html>')},
+      );
+      expect(find.text('Revision 1'), findsNothing);
+      await tester.enterText(_chatField, 'thanks');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(prompt.sent.last, 'thanks');
+      prompt.reply('Any time.');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('media-card-maximize')));
+      await tester.pumpAndSettle();
+      await _sendFromFooter(tester, 'what is in it?');
+      expect(prompt.sent.last, 'what is in it?');
+      prompt.reply('Numbers.');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+    });
+
+    testWidgets('a gateway without ui.surfaces: no surface card, no '
+        'surface referent', (tester) async {
+      _phone(tester);
+      surfacesEnabled.value = true;
+      addTearDown(() => surfacesEnabled.value = false);
+      final prompt = await _pumpChat(
+        tester,
+        surfaces: FakeSurfacesGateway(supported: false)
+          ..surfaces['s_compare'] = optionCompareSurface(),
+        history: [
+          {'id': 1, 'role': 'user', 'content': 'compare storage plans'},
+          {
+            'id': 2,
+            'role': 'assistant',
+            'content': 'Comparing.',
+            'tool_calls': [
+              {
+                'id': 'call_cmp',
+                'type': 'function',
+                'function': {'name': 'ui_render', 'arguments': '{}'},
+              },
+            ],
+          },
+          _surfaceRow(3),
+          {'id': 4, 'role': 'assistant', 'content': 'Plan B is cheapest.'},
+        ],
+      );
+      expect(find.byKey(const Key('surface-card-expand')), findsNothing);
+      await tester.enterText(_chatField, 'which is cheapest?');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(prompt.sent.last, 'which is cheapest?');
+      prompt.reply('B.');
+      await tester.pumpAndSettle();
+    });
+  });
+}

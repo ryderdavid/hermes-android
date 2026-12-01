@@ -364,6 +364,76 @@ test('real touch input: a finger drags a node, two fingers zoom, and only the dr
   expect((await received(page, 'viewport')).length).toBeGreaterThanOrEqual(1);
 });
 
+test('real touch input: two fingers zoom where they land on elements, move nothing, and report one viewport', async ({ page }) => {
+  // Found on the emulator with real two-finger input: elements are `nopan`
+  // so they can be dragged, and React Flow's own pinch ignored any finger
+  // that started on one. A canvas full of elements could not be zoomed.
+  const { frame } = await open(page);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: string, points: { x: number; y: number; id: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type: type as 'touchStart',
+      touchPoints: points.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), id: p.id })),
+    });
+  const zoomOf = () =>
+    frame.evaluate(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.react-flow__viewport') as Element).transform).a);
+  await page.waitForTimeout(500);
+  const viewportsBefore = (await received(page, 'viewport')).length;
+
+  // First finger on a node, second finger on the group around it.
+  const node = await frame.locator('.react-flow__node[data-id="n_check"]').boundingBox();
+  const group = await frame.locator('.react-flow__node[data-id="g_plan"]').boundingBox();
+  if (!node || !group) throw new Error('no node');
+  const a = { x: node.x + node.width / 2, y: node.y + node.height / 2 };
+  const b = { x: group.x + 12, y: group.y + group.height - 12 };
+  const zoomBefore = await zoomOf();
+  await touch('touchStart', [{ ...a, id: 1 }]);
+  await touch('touchStart', [{ ...a, id: 1 }, { ...b, id: 2 }]);
+  for (let i = 1; i <= 8; i++) {
+    const s = 1 + i * 0.12;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    await touch('touchMove', [
+      { x: mx + (a.x - mx) * s, y: my + (a.y - my) * s, id: 1 },
+      { x: mx + (b.x - mx) * s, y: my + (b.y - my) * s, id: 2 },
+    ]);
+  }
+  await touch('touchEnd', []);
+  await expect.poll(zoomOf).toBeGreaterThan(zoomBefore * 1.5);
+  await page.waitForTimeout(600);
+  // Neither element was dragged, and the pinch is one viewport report.
+  expect(await received(page, 'ops')).toHaveLength(0);
+  expect((await received(page, 'viewport')).length).toBe(viewportsBefore + 1);
+
+  // Pinch in with both fingers on the group: zooms out.
+  const g2 = await frame.locator('.react-flow__node[data-id="g_plan"]').boundingBox();
+  if (!g2) throw new Error('no group');
+  const cx = g2.x + Math.min(g2.width, 600) / 2;
+  const cy = g2.y + Math.min(g2.height, 400) / 2;
+  const zoomMid = await zoomOf();
+  await touch('touchStart', [{ x: cx - 120, y: cy, id: 3 }, { x: cx + 120, y: cy, id: 4 }]);
+  for (let i = 1; i <= 8; i++) {
+    await touch('touchMove', [{ x: cx - 120 + i * 12, y: cy, id: 3 }, { x: cx + 120 - i * 12, y: cy, id: 4 }]);
+  }
+  await touch('touchEnd', []);
+  await expect.poll(zoomOf).toBeLessThan(zoomMid * 0.8);
+  await page.waitForTimeout(600);
+  expect(await received(page, 'ops')).toHaveLength(0);
+
+  // One finger on empty canvas still pans afterwards (no stuck gesture).
+  const pane = await frame.locator('.react-flow__pane').boundingBox();
+  if (!pane) throw new Error('no pane');
+  const before = await frame.evaluate(() => getComputedStyle(document.querySelector('.react-flow__viewport') as Element).transform);
+  const px = pane.x + pane.width - 40;
+  const py = pane.y + 40;
+  await touch('touchStart', [{ x: px, y: py, id: 5 }]);
+  for (let i = 1; i <= 8; i++) await touch('touchMove', [{ x: px - i * 10, y: py + i * 6, id: 5 }]);
+  await touch('touchEnd', []);
+  await expect
+    .poll(() => frame.evaluate(() => getComputedStyle(document.querySelector('.react-flow__viewport') as Element).transform))
+    .not.toBe(before);
+});
+
 test('at 360 CSS pixels every toolbar and selection button is whole and can be tapped', async ({ page, request }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.addInitScript(() => {

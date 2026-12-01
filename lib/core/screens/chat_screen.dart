@@ -1005,8 +1005,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// Shows another revision from a card's actions sheet: scrolls to its
-  /// card, or opens it in full view when its card is not built.
-  void _openArtifactRevision(DesignArtifactRef ref) {
+  /// card, paging the transcript when it is not built yet.
+  void _openArtifactRevision(DesignArtifactRef ref) =>
+      _scrollToRevision(ref, _revisionScrollMaxSteps, null);
+
+  /// Pages through the lazily built transcript towards [ref]'s card (D6:
+  /// choosing a sibling scrolls to its card, even when it is far away and
+  /// not built yet). Revision numbers rise with time, so a lower number is
+  /// further up. Opens full view only when the card cannot be reached.
+  static const int _revisionScrollMaxSteps = 60;
+
+  void _scrollToRevision(DesignArtifactRef ref, int stepsLeft, bool? up) {
+    if (!mounted) return;
     final target = _visual.registry.contextForPath(ref.path);
     if (target != null) {
       final reduceMotion =
@@ -1022,7 +1032,45 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
       return;
     }
-    _openArtifactFullView(MediaTagRef(path: ref.path), ref, context);
+    final siblings = [
+      for (final path in _visual.registry.builtPaths)
+        if (DesignArtifactRef.fromPath(path) case final built?
+            when built.artifactKey == ref.artifactKey)
+          built.n,
+    ];
+    final direction = siblings.isEmpty
+        ? up
+        : siblings.every((n) => n > ref.n)
+        ? true
+        : siblings.every((n) => n < ref.n)
+        ? false
+        : null;
+    final position = _scrollController.hasClients
+        ? _scrollController.position
+        : null;
+    final atLimit =
+        position == null ||
+        direction == null ||
+        (direction && position.pixels <= position.minScrollExtent) ||
+        (!direction && position.pixels >= position.maxScrollExtent);
+    if (stepsLeft <= 0 || atLimit) {
+      _openArtifactFullView(MediaTagRef(path: ref.path), ref, context);
+      return;
+    }
+    // From here on the reader is looking at history, not the end.
+    _stickToEnd = false;
+    _initialEndFramesRemaining = 0;
+    final step = position.viewportDimension * 0.8;
+    position.jumpTo(
+      (position.pixels + (direction ? -step : step)).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToRevision(ref, stepsLeft - 1, direction),
+    );
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void _onWorkspaceChanged() {
@@ -3955,7 +4003,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // words, in the prompt text itself (see attachReplyQuote).
     final replyQuote = withComposerQuote ? _replyQuote : quote;
     // D5: attach what was on screen when this draft began, references only.
-    final referent = _visual.snapshot.take();
+    // The head flag is re-read now: a revision that arrived while the
+    // draft was in progress makes the snapshot a non-head referent (D10).
+    _visual.historyFor(_messages);
+    final referent = _visual.referentForSend(_visual.snapshot.take());
     final wireText = attachReplyQuote(
       text.isEmpty ? text : attachReferentContext(text, referent),
       replyQuote,
@@ -3966,6 +4017,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         workspaceId: openWorkspace,
         wireText: wireText,
         referent: referent,
+        messages: _messages,
       );
     }
 

@@ -327,7 +327,9 @@ class DesktopGatewayClient {
   Future<WsClient> _ensureSocket() {
     final existing = _ws;
     if (existing != null && existing.isConnected) {
-      return Future.value(existing);
+      // A socket that is open but has not yet been answered on its
+      // client.capabilities must not open sessions: see _openSocket.
+      return existing.waitForClientCapabilities().then((_) => existing);
     }
     final inFlight = _socketInFlight;
     if (inFlight != null) return inFlight;
@@ -404,6 +406,11 @@ class DesktopGatewayClient {
         throw StateError('DesktopGatewayClient is closed.');
       }
       _ws = client;
+      // connect() returns when the socket opens; client.capabilities goes
+      // out on gateway.ready. A session.resume sent before that builds an
+      // agent without the surface and canvas tools for the whole session.
+      await client.waitForClientCapabilities();
+      if (_closed) throw StateError('DesktopGatewayClient is closed.');
       return client;
     } catch (_) {
       client.close();
@@ -442,9 +449,10 @@ class DesktopGatewayClient {
   /// then single-flights with these resumes instead of racing them.
   Future<void> _rebindStoredSessions(WsClient client) async {
     // The connected callback fires inside WsClient.connect() before the
-    // await returns; hop off that frame so the socket's message pump is
-    // fully live before we issue session.resume over it.
-    await Future<void>.delayed(Duration.zero);
+    // await returns, and before gateway.ready: wait for the socket to have
+    // advertised its capabilities (which also hops off that frame), or the
+    // resumed agents are built without the surface and canvas tools.
+    await client.waitForClientCapabilities();
     // Snapshot: the map may mutate while resumes are in flight.
     final mobileIds = List<String>.from(_storedSessionIds.keys);
     for (final mobileId in mobileIds) {

@@ -1031,5 +1031,14 @@
   "approval_outcome_unknown": "終了 — ここでは結果は不明",
   "approval_card_inactive": "ここでは無効 — 応答は送信されていません",
   "approval_card_lines": "{count, plural, other{{count} 行}}",
-  "approval_card_code_not_kept": "コードはこのデバイスに保存されません"
+  "approval_card_code_not_kept": "コードはこのデバイスに保存されません",
+  "design_artifact_revision": "リビジョン {n}",
+  "design_artifact_superseded": "置き換え済み",
+  "design_artifact_latest": "最新",
+  "design_artifact_current": "表示中",
+  "design_artifact_revisions": "リビジョン",
+  "design_artifact_based_on": "リビジョン {n} に基づく",
+  "design_artifact_card_semantics": "{title}、リビジョン {n}",
+  "design_artifact_card_semantics_superseded": "{title}、リビジョン {n}、置き換え済み",
+  "full_view_reply": "返信"
 }

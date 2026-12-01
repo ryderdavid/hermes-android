@@ -378,5 +378,131 @@ void main() {
       );
       expect(controller.fullView!.shown.value.path, r3Path);
     });
+
+    test('a second message sent before the first reply does not block the '
+        'swap the first one asked for (stale/queued sends)', () {
+      final referent = ArtifactReferent(r1, isHead: true);
+      final edit = attachReferentContext('soften the headline', referent);
+      final thanks = attachReferentContext('and thanks', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: edit,
+        referent: referent,
+      );
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: thanks,
+        referent: referent,
+      );
+      final messages = [
+        {'role': 'assistant', 'content': 'Here.\nMEDIA:${r1.path}'},
+        {'role': 'user', 'content': edit},
+        {'role': 'assistant', 'content': 'Softened.\nMEDIA:$r2Path'},
+        {'role': 'user', 'content': thanks},
+        {'role': 'assistant', 'content': 'Any time.'},
+      ];
+      expect(
+        controller.syncWithMessages(messages, openWorkspaceId: id),
+        isTrue,
+      );
+      expect(controller.fullView!.shown.value.path, r2Path);
+      // The reply shown belongs to the newest message, not the first.
+      expect(controller.fullViewReply.value, 'Any time.');
+    });
+
+    test('an earlier identical message\'s reply is never shown as the new '
+        'reply before the new message lands (stale events)', () {
+      final referent = ArtifactReferent(r1, isHead: true);
+      final wire = attachReferentContext('thanks', referent);
+      final earlier = [
+        {'role': 'assistant', 'content': 'Here.\nMEDIA:${r1.path}'},
+        {'role': 'user', 'content': wire},
+        {'role': 'assistant', 'content': 'Old reply.'},
+      ];
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+        messages: earlier,
+      );
+      controller.syncWithMessages(earlier, openWorkspaceId: id);
+      expect(controller.fullViewReply.value, isNull);
+      final landed = [
+        ...earlier,
+        {'role': 'user', 'content': wire},
+      ];
+      controller.syncWithMessages(landed, openWorkspaceId: id);
+      expect(controller.fullViewReply.value, isNull);
+      controller.syncWithMessages([
+        ...landed,
+        {'role': 'assistant', 'content': 'New reply.'},
+      ], openWorkspaceId: id);
+      expect(controller.fullViewReply.value, 'New reply.');
+    });
+
+    test('a revision of another artifact, or an older one, never swaps', () {
+      final referent = ArtifactReferent(r1, isHead: true);
+      final wire = attachReferentContext('soften the headline', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      const other = '/h/.hermes/artifacts/design/proj-1/deck/deck.r2.html';
+      expect(
+        controller.syncWithMessages(
+          transcript(wire, 'Here is a deck.\nMEDIA:$other'),
+          openWorkspaceId: id,
+        ),
+        isFalse,
+      );
+      expect(controller.fullView!.shown.value.path, r1.path);
+    });
+
+    test('a surface referent never swaps an artifact view', () {
+      const referent = SurfaceReferent('s_cmp', revision: 3);
+      final wire = attachReferentContext('drop option C', referent);
+      controller.recordFullViewSend(
+        workspaceId: id,
+        wireText: wire,
+        referent: referent,
+      );
+      expect(
+        controller.syncWithMessages(
+          transcript(wire, 'Dropped.\nMEDIA:$r2Path'),
+          openWorkspaceId: id,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('referent head flag at send (D10 conflict)', () {
+    test('a revision that arrived mid-draft makes the snapshot non-head', () {
+      final controller = ChatVisualController();
+      addTearDown(controller.dispose);
+      final r1 = DesignArtifactRef.fromPath(_path(1))!;
+      controller.historyFor([
+        {'role': 'assistant', 'content': 'MEDIA:${r1.path}'},
+      ]);
+      final snapshot = ArtifactReferent(r1, isHead: true);
+      expect(controller.referentForSend(snapshot), snapshot);
+      controller.historyFor([
+        {'role': 'assistant', 'content': 'MEDIA:${r1.path}'},
+        {'role': 'assistant', 'content': 'MEDIA:${_path(2)}'},
+      ]);
+      final sent = controller.referentForSend(snapshot)! as ArtifactReferent;
+      expect(sent.ref, r1, reason: 'the referent revision never changes');
+      expect(sent.isHead, isFalse);
+      expect(sent.contextBlock, endsWith('revision: 1\nhead: no'));
+    });
+
+    test('surface referents and none pass through', () {
+      final controller = ChatVisualController();
+      addTearDown(controller.dispose);
+      const surface = SurfaceReferent('s_cmp', revision: 2);
+      expect(controller.referentForSend(surface), surface);
+      expect(controller.referentForSend(null), isNull);
+    });
   });
 }

@@ -15,6 +15,7 @@ import {
   ReactFlowProvider,
   applyNodeChanges,
   getViewportForBounds,
+  useReactFlow,
   useViewport,
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -107,6 +108,95 @@ function ZoomVariable({ target }: { target: { current: HTMLDivElement | null } }
   useEffect(() => {
     target.current?.style.setProperty('--hc-inv-zoom', String(Math.round((1 / (zoom || 1)) * 1000) / 1000));
   }, [target, zoom]);
+  return null;
+}
+
+/**
+ * Two fingers zoom wherever they land. Elements are `nopan` so that one
+ * finger can drag them, and React Flow's own pinch ignores every finger
+ * that starts on a `nopan` element, so on a canvas covered with elements a
+ * pinch did nothing. While two or more fingers are down this takes the
+ * gesture: React Flow sees neither the extra fingers nor any movement,
+ * only the lifts, so a pan or drag begun by the first finger ends where it
+ * was. One viewport report is sent when the last finger lifts.
+ */
+function PinchAnywhere({
+  target,
+  pinching,
+  onEnd,
+}: {
+  target: { current: HTMLDivElement | null };
+  pinching: { current: boolean };
+  onEnd: () => void;
+}) {
+  const flow = useReactFlow<FlowNode, FlowEdge>();
+  useEffect(() => {
+    const el = target.current;
+    if (!el) return undefined;
+    let start: { ids: [number, number]; d: number; mx: number; my: number; vp: { x: number; y: number; zoom: number } } | null = null;
+    const local = (t: Touch) => {
+      const rect = (el.querySelector('.react-flow') ?? el).getBoundingClientRect();
+      return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+    };
+    const find = (list: TouchList, id: number): Touch | null => {
+      for (let i = 0; i < list.length; i++) if (list[i]?.identifier === id) return list[i] ?? null;
+      return null;
+    };
+    const measure = (a: Touch, b: Touch) => {
+      const p = local(a);
+      const q = local(b);
+      return { d: Math.hypot(q.x - p.x, q.y - p.y), mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 };
+    };
+    const onStart = (e: TouchEvent) => {
+      if (!pinching.current && e.touches.length >= 2) {
+        const a = e.touches[0];
+        const b = e.touches[1];
+        if (!a || !b) return;
+        const m = measure(a, b);
+        if (m.d < 1) return;
+        pinching.current = true;
+        start = { ids: [a.identifier, b.identifier], ...m, vp: flow.getViewport() };
+      }
+      if (pinching.current) e.stopPropagation();
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!pinching.current) return;
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+      if (!start) return;
+      const a = find(e.touches, start.ids[0]);
+      const b = find(e.touches, start.ids[1]);
+      if (!a || !b) return;
+      const m = measure(a, b);
+      const zoom = Math.min(ZOOM.max, Math.max(ZOOM.min, start.vp.zoom * (m.d / start.d)));
+      // The canvas point under the fingers' first midpoint follows the midpoint.
+      const px = (start.mx - start.vp.x) / start.vp.zoom;
+      const py = (start.my - start.vp.y) / start.vp.zoom;
+      void flow.setViewport({ x: m.mx - px * zoom, y: m.my - py * zoom, zoom }, { duration: 0 });
+    };
+    const onLift = (e: TouchEvent) => {
+      // Lifts always reach React Flow, so whatever it began also ends.
+      if (!pinching.current) return;
+      if (start && (!find(e.touches, start.ids[0]) || !find(e.touches, start.ids[1]))) start = null;
+      if (e.touches.length === 0) {
+        pinching.current = false;
+        start = null;
+        onEnd();
+      }
+    };
+    const capture = { capture: true, passive: false } as const;
+    el.addEventListener('touchstart', onStart, capture);
+    el.addEventListener('touchmove', onMove, capture);
+    el.addEventListener('touchend', onLift, capture);
+    el.addEventListener('touchcancel', onLift, capture);
+    return () => {
+      el.removeEventListener('touchstart', onStart, capture);
+      el.removeEventListener('touchmove', onMove, capture);
+      el.removeEventListener('touchend', onLift, capture);
+      el.removeEventListener('touchcancel', onLift, capture);
+      pinching.current = false;
+    };
+  }, [flow, onEnd, pinching, target]);
   return null;
 }
 
@@ -232,18 +322,26 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
     [commitGeometry, host],
   );
 
+  const pinching = useRef(false);
+  const lastReported = useRef<Viewport | null>(null);
+  const same = (a: Viewport | null, b: Viewport) =>
+    a !== null && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.zoom - b.zoom) < 0.002;
+
   const reportMove = useCallback(
     (_event: unknown, flowViewport: { x: number; y: number; zoom: number }) => {
+      // A pinch reports once, when its last finger lifts.
+      if (pinching.current) return;
       const viewport = fromFlowViewport(flowViewport);
-      const hint = lastHint.current;
-      if (hint && Math.abs(hint.x - viewport.x) < 0.5 && Math.abs(hint.y - viewport.y) < 0.5 && Math.abs(hint.zoom - viewport.zoom) < 0.002) {
-        return;
-      }
+      if (same(lastHint.current, viewport)) return;
       lastHint.current = null;
+      if (same(lastReported.current, viewport)) return;
+      lastReported.current = viewport;
       host.viewport(viewport);
     },
     [host, lastHint],
   );
+  const { getViewport } = useReactFlow<FlowNode, FlowEdge>();
+  const pinchEnded = useCallback(() => reportMove(null, getViewport()), [getViewport, reportMove]);
 
   const menuElement = menuFor ? input.document.elements.find((el) => el.id === menuFor) : undefined;
   const menuName = menuElement ? own(input.facts, menuElement.id)?.title || labelOf(menuElement) || menuElement.id : '';
@@ -298,6 +396,7 @@ function FlowView({ model, host, onInstance, lastHint }: FlowViewProps) {
         >
           <Background gap={24} />
           <ZoomVariable target={wrapperRef} />
+          <PinchAnywhere target={wrapperRef} pinching={pinching} onEnd={pinchEnded} />
         </ReactFlow>
       </NodeActionsContext.Provider>
       {connecting ? (

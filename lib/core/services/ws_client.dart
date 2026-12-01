@@ -278,6 +278,10 @@ class WsClient {
   JsonRpcError? _gatewayReadyFailure;
   bool _serverRequestsAdvertised = false;
 
+  /// The answers to this socket's `client.capabilities` frames, once they
+  /// are sent (on `gateway.ready`); `null` before that or when none are.
+  Future<void>? _capabilitiesAnswered;
+
   /// The `surfaces` value to advertise in `client.capabilities`, or `null`
   /// to advertise none. Read once per socket, after `gateway.ready`.
   Map<String, dynamic>? Function() surfaceCapabilities =
@@ -340,6 +344,7 @@ class WsClient {
     _gatewayReadyCanonical = null;
     _gatewayReadyFailure = null;
     _serverRequestsAdvertised = false;
+    _capabilitiesAnswered = null;
     final readyCompleter = Completer<Map<String, dynamic>>();
     _gatewayReadyCompleter = readyCompleter;
     // A transport can close before a caller starts waiting for gateway.ready.
@@ -630,23 +635,43 @@ class WsClient {
     _serverRequestsAdvertised = true;
     // This method is connection-scoped, not profile-scoped. Older gateways
     // answer -32601; deliberately ignore that response so they keep working.
-    unawaited(
+    final answers = <Future<void>>[
       send('client.capabilities', const {
         'server_requests': true,
       }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
-    );
+    ];
     // UI surfaces, only while the owner's setting is on. A second frame, so
     // a gateway that rejects the unknown key keeps the first one's
     // server_requests. The value is read once per socket: a changed setting
     // takes effect on the next connection.
     final surfaces = surfaceCapabilities();
-    if (surfaces == null) return;
-    unawaited(
-      send('client.capabilities', {
-        'server_requests': true,
-        'surfaces': surfaces,
-      }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
-    );
+    if (surfaces != null) {
+      answers.add(
+        send('client.capabilities', {
+          'server_requests': true,
+          'surfaces': surfaces,
+        }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
+      );
+    }
+    _capabilitiesAnswered = Future.wait(answers).then<void>((_) {});
+  }
+
+  /// Waits until this socket has told the gateway what it can do: its
+  /// `gateway.ready` has arrived and the `client.capabilities` frames sent
+  /// then are answered. A session opened before that is built without
+  /// what the client advertises: the gateway gives an agent its surface
+  /// and canvas tools once, when it builds it, from the viewers' adverts.
+  /// Never throws; a gateway that sends no `gateway.ready` or never
+  /// answers costs at most [timeout] each.
+  Future<void> waitForClientCapabilities({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    try {
+      await waitForGatewayReady(timeout: timeout);
+      await _capabilitiesAnswered?.timeout(timeout);
+    } catch (_) {
+      // The caller goes on as before; at worst the session lacks the tools.
+    }
   }
 
   void _deliverServerRequest(
