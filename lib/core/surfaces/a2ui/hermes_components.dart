@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode, ResolvedBinding;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_flutter/basic_catalog.dart';
@@ -16,8 +18,10 @@ import 'hermes_surface_scope.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
 ///
-/// The basic catalog's builders are used as they are, apart from three that
-/// are restyled once for a chat column: `Card`, `Text` and `List`. The Hermes
+/// The basic catalog's builders are used as they are, apart from those that
+/// are restyled once for a chat column: `Card`, `Text` and `List`, and the
+/// inputs whose accessibility or motion needed work (`Slider`,
+/// `ChoicePicker`, `Tabs`, `TextField`, `Button`, `Row`, `Image`). The Hermes
 /// additions (`Metric`, `StatusRow`, `Progress`) are built here. Colours come
 /// only from the theme: a payload cannot set one.
 final Map<String, ComponentWidgetBuilder> hermesComponentBuilders =
@@ -50,13 +54,11 @@ final Map<String, ComponentWidgetBuilder> _builders = ({
   'Row': _buildRow,
   'Image': buildHermesImage,
   'TextField': _buildTextField,
-  for (final input in const [
-    'CheckBox',
-    'ChoicePicker',
-    'Slider',
-    'DateTimeInput',
-  ])
+  for (final input in const ['CheckBox', 'DateTimeInput'])
     input: _readOnlyAware(input),
+  'ChoicePicker': _readOnly(_buildChoicePicker),
+  'Slider': _readOnly(_buildSlider),
+  'Tabs': _buildTabs,
   'Text': _buildText,
   'List': _buildList,
   'Metric': _buildMetric,
@@ -190,16 +192,225 @@ Widget _buildRow(
 
 /// A basic input that takes no touch or focus on a read-only surface (an
 /// answered or closed form), and shows the value it holds.
-ComponentWidgetBuilder _readOnlyAware(String name) {
-  final builder = BasicComponents.all
-      .firstWhere((component) => component.name == name)
-      .builder;
-  return (context, node, props, buildChild) {
-    final built = builder(context, node, props, buildChild);
-    return HermesSurfaceScope.readOnlyOf(context)
-        ? IgnorePointer(child: ExcludeFocus(child: built))
-        : built;
+ComponentWidgetBuilder _readOnlyAware(String name) => _readOnly(
+  BasicComponents.all.firstWhere((component) => component.name == name).builder,
+);
+
+ComponentWidgetBuilder _readOnly(ComponentWidgetBuilder builder) =>
+    (context, node, props, buildChild) {
+      final built = builder(context, node, props, buildChild);
+      return HermesSurfaceScope.readOnlyOf(context)
+          ? IgnorePointer(child: ExcludeFocus(child: built))
+          : built;
+    };
+
+/// Basic `ChoicePicker`, drawn by the basic catalog, inside a group that a
+/// screen reader announces by the picker's label: the options are read as
+/// the group's members instead of the label floating loose in the card.
+Widget _buildChoicePicker(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final label = _nonEmpty(props.string('label'));
+  if (label == null) {
+    return BasicComponents.choicePicker.builder(
+      context,
+      node,
+      props,
+      buildChild,
+    );
+  }
+  final picker = BasicComponents.choicePicker.builder(
+    context,
+    node,
+    ComponentProps({...props, 'label': const ResolvedBinding<Object?>(null)}),
+    buildChild,
+  );
+  return Semantics(
+    container: true,
+    explicitChildNodes: true,
+    label: label,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The same heading the basic catalog draws; the group carries it.
+        ExcludeSemantics(
+          child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+        ),
+        picker,
+      ],
+    ),
+  );
+}
+
+/// Basic `Slider` as the basic catalog lays it out (label and value above
+/// the track, then a check's message), except that a screen reader hears
+/// the slider by its label with the value it shows, not a percentage of
+/// the range under the value as its name. The track has no value bubble:
+/// the value is always written beside the label.
+Widget _buildSlider(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final theme = Theme.of(context);
+  final min = hermesSafeNumber(props.number('min')) ?? 0;
+  final max = math.max(min, hermesSafeNumber(props.number('max')) ?? 100);
+  final range = max - min;
+  final steps = switch (props.number('steps')) {
+    final double n when n.isFinite && n >= 1 && range > 0 => n.floor(),
+    _ => null,
   };
+  final divisions =
+      steps ??
+      (range > 1 && range <= 1000 && (range - range.round()).abs() < 1e-9
+          ? range.round()
+          : null);
+  final raw = props.number('value') ?? min;
+  final value = raw.isFinite ? raw.clamp(min, max).toDouble() : min;
+  String text(double of) => ComponentProps.asString(of)!;
+  double snap(double moved) {
+    final stepped = steps != null
+        ? min + range * ((moved - min) / range * steps).round() / steps
+        : divisions != null
+        ? min + (moved - min).round()
+        : moved;
+    return stepped.clamp(min, max).toDouble();
+  }
+
+  final binding = props.writable('value');
+  final error = props.validationErrors.firstOrNull;
+  final hint = [
+    for (final result in props.validationResults)
+      if (result.severity == 'warning' || result.severity == 'info')
+        ?result.message,
+  ].firstOrNull;
+  final label = props.string('label') ?? '';
+  return LimitedBox(
+    maxWidth: MediaQuery.maybeSizeOf(context)?.width ?? 400,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              Expanded(child: Text(label, style: theme.textTheme.titleSmall)),
+              Text(text(value), style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ),
+        MergeSemantics(
+          child: Semantics(
+            label: label,
+            child: Slider(
+              key: const Key('surface-slider'),
+              value: value,
+              min: min,
+              max: max,
+              divisions: divisions,
+              semanticFormatterCallback: (moved) => text(snap(moved)),
+              onChanged: binding == null || range <= 0
+                  ? null
+                  : (moved) {
+                      final snapped = snap(moved);
+                      try {
+                        binding.set(
+                          snapped == snapped.roundToDouble() &&
+                                  snapped.abs() < _twoTo53
+                              ? snapped.toInt()
+                              : snapped,
+                        );
+                      } catch (_) {
+                        // The data model refused it: the slider stays put.
+                      }
+                    },
+            ),
+          ),
+        ),
+        if (error != null)
+          Text(
+            error,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          )
+        else if (hint != null)
+          Text(hint, style: theme.textTheme.bodySmall),
+      ],
+    ),
+  );
+}
+
+/// 2^53, above which a double does not hold every whole number.
+const double _twoTo53 = 9007199254740992;
+
+/// Basic `Tabs` as the basic catalog draws it (a scrollable header above
+/// the selected tab's child, the first until another is chosen), except
+/// that under reduced motion the indicator jumps to the chosen tab instead
+/// of sliding there: the tab controller is given no animation time.
+Widget _buildTabs(
+  BuildContext context,
+  ComponentNode<ComponentImplementation> node,
+  ComponentProps props,
+  ChildWidgetBuilder buildChild,
+) {
+  final tabs = [
+    for (final item in props.list('tabs'))
+      if (item is Map<String, Object?>)
+        (
+          title: ComponentProps.asString(item['title']) ?? '',
+          child: switch (item['child']) {
+            final ComponentNode<ComponentImplementation> child => child,
+            _ => null,
+          },
+        ),
+  ];
+  if (tabs.isEmpty) return const SizedBox.shrink();
+  return DefaultTabController(
+    length: tabs.length,
+    animationDuration: hermesReducedMotion(context) ? Duration.zero : null,
+    child: Builder(
+      builder: (context) {
+        final controller = DefaultTabController.of(context);
+        final selected = ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final child = tabs[controller.index].child;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: child == null ? null : buildChild(child),
+            );
+          },
+        );
+        return LayoutBuilder(
+          builder: (context, constraints) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: constraints.hasBoundedWidth
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [for (final tab in tabs) Tab(text: tab.title)],
+              ),
+              Flexible(
+                flex: constraints.hasBoundedHeight ? 1 : 0,
+                fit: FlexFit.tight,
+                child: selected,
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// Basic `TextField` with its label above the field instead of floating on

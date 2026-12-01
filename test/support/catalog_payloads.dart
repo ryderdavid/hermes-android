@@ -345,3 +345,87 @@ SurfaceEnvelope contentSurface() => catalogSurface(
   data: {'notify': true},
   actions: ['set_notify'],
 );
+
+/// The basic-catalog inputs a form can use, each labelled.
+SurfaceEnvelope inputsSurface() => catalogSurface(
+  's_inputs',
+  'Backup settings',
+  [
+    a2uiCard('root', 'col'),
+    a2uiColumn('col', ['name', 'keep', 'kind', 'extras', 'when', 'quiet']),
+    {
+      'id': 'name',
+      'component': 'TextField',
+      'label': 'Job name',
+      'value': a2uiPath('/name'),
+    },
+    {
+      'id': 'keep',
+      'component': 'Slider',
+      'label': 'Days to keep',
+      'min': 1,
+      'max': 30,
+      'steps': 29,
+      'value': a2uiPath('/keep'),
+    },
+    {
+      'id': 'kind',
+      'component': 'ChoicePicker',
+      'label': 'Destination',
+      'variant': 'mutuallyExclusive',
+      'options': [
+        {'label': 'B2', 'value': 'b2'},
+        {'label': 'NAS', 'value': 'nas'},
+      ],
+      'value': a2uiPath('/kind'),
+    },
+    {
+      'id': 'extras',
+      'component': 'ChoicePicker',
+      'label': 'Include',
+      'variant': 'multipleSelection',
+      'displayStyle': 'chips',
+      'options': [
+        {'label': 'Vault', 'value': 'vault'},
+        {'label': 'Photos', 'value': 'photos'},
+      ],
+      'value': a2uiPath('/extras'),
+    },
+    {
+      'id': 'when',
+      'component': 'DateTimeInput',
+      'label': 'Start',
+      'enableDate': true,
+      'enableTime': true,
+      'value': a2uiPath('/when'),
+    },
+    {
+      'id': 'quiet',
+      'component': 'CheckBox',
+      'label': 'Only tell me on failure',
+      'value': a2uiPath('/quiet'),
+    },
+  ],
+  data: {
+    'name': 'Nightly',
+    'keep': 7,
+    'kind': ['b2'],
+    'extras': ['vault'],
+    'when': '2026-12-01T02:30:00',
+    'quiet': true,
+  },
+);
+
+SurfaceEnvelope tabsSurface() => catalogSurface('s_tabs', 'Report', [
+  a2uiCard('root', 'tabs'),
+  {
+    'id': 'tabs',
+    'component': 'Tabs',
+    'tabs': [
+      {'title': 'Summary', 'child': 'one'},
+      {'title': 'Details', 'child': 'two'},
+    ],
+  },
+  a2uiText('one', 'All green.'),
+  a2uiText('two', 'Three suites ran.'),
+]);

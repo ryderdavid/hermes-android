@@ -34,6 +34,14 @@ final _pages = <String, (Size, List<SurfaceEnvelope> Function())>{
   'option_compare_wide': (const Size(900, 620), () => [optionCompareSurface()]),
   'decision_card': (goldenPhoneSize, () => [decisionCardSurface()]),
   'content': (goldenPhoneSize, () => [contentSurface()]),
+  'inputs': (goldenPhoneSize, () => [inputsSurface(), tabsSurface()]),
+};
+
+/// Pages drawn with the largest text size a phone offers, at a narrow
+/// phone's width: the surface must wrap, not overflow.
+final _largeText = <String, List<SurfaceEnvelope> Function()>{
+  'decision_card': () => [decisionCardSurface()],
+  'inputs': () => [inputsSurface()],
 };
 
 void main() {
@@ -51,6 +59,25 @@ void main() {
         await matchGolden(
           tester,
           'surfaces/catalog_${entry.key}_${variant.name}.png',
+        );
+      });
+    }
+    for (final entry in _largeText.entries) {
+      testWidgets('catalog ${entry.key} at 200% text ${variant.name}', (
+        tester,
+      ) async {
+        await pumpGolden(
+          tester,
+          _page(entry.value()),
+          variant: variant,
+          size: const Size(360, 1400),
+          textScale: 2,
+        );
+        expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+        expect(tester.takeException(), isNull);
+        await matchGolden(
+          tester,
+          'surfaces/catalog_${entry.key}_large_text_${variant.name}.png',
         );
       });
     }

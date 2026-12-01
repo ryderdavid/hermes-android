@@ -20,23 +20,43 @@ VoidCallback? _itemAction(BuildContext context, Object? action) {
 class _RecommendedBadge extends StatelessWidget {
   const _RecommendedBadge();
 
+  static const _padding = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
+
+  static TextStyle? _style(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onPrimaryContainer,
+      fontWeight: FontWeight.w600,
+    );
+  }
+
+  /// The width the badge takes on one line, at the current text size.
+  static double widthIn(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: context.l10n.surface_recommended,
+        style: _style(context),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width + _padding.horizontal;
+    painter.dispose();
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       key: const Key('surface-recommended'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: _padding,
       decoration: BoxDecoration(
         color: scheme.primaryContainer,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        context.l10n.surface_recommended,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: scheme.onPrimaryContainer,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      child: Text(context.l10n.surface_recommended, style: _style(context)),
     );
   }
 }
@@ -463,29 +483,53 @@ Widget buildHermesDecisionCard(
             final bad = tone == HermesTone.bad;
             final content = Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                children: [
-                  if (tone.icon case final icon? when !bad && !recommended)
-                    Padding(
-                      padding: const EdgeInsets.only(right: HermesSpacing.sm),
-                      child: Icon(icon, size: 18, color: tone.accent(context)),
-                    ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(label, style: theme.textTheme.labelLarge),
-                        if (detail != null)
-                          Text(detail, style: theme.textTheme.bodySmall),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // The badge sits at the end of the row while it takes at
+                  // most part of it; with large text it moves under the
+                  // label, whole, instead of pushing past the button's edge
+                  // or breaking its word.
+                  final under =
+                      recommended &&
+                      constraints.maxWidth.isFinite &&
+                      _RecommendedBadge.widthIn(context) >
+                          constraints.maxWidth * 0.45;
+                  return Row(
+                    children: [
+                      if (tone.icon case final icon? when !bad && !recommended)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            right: HermesSpacing.sm,
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 18,
+                            color: tone.accent(context),
+                          ),
+                        ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(label, style: theme.textTheme.labelLarge),
+                            if (detail != null)
+                              Text(detail, style: theme.textTheme.bodySmall),
+                            if (under)
+                              const Padding(
+                                padding: EdgeInsets.only(top: 4),
+                                child: _RecommendedBadge(),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (recommended && !under) ...[
+                        const SizedBox(width: HermesSpacing.sm),
+                        const _RecommendedBadge(),
                       ],
-                    ),
-                  ),
-                  if (recommended) ...[
-                    const SizedBox(width: HermesSpacing.sm),
-                    const _RecommendedBadge(),
-                  ],
-                ],
+                    ],
+                  );
+                },
               ),
             );
             const shape = RoundedRectangleBorder(
