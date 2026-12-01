@@ -59,3 +59,63 @@ can be worked in parallel.
 - `openspec validate chat-review-and-compose --strict`: see the commit that
   checkpoints this packet.
 - No application code was changed. Nothing was built or installed.
+
+## Integration results (hmy-ksqj.6)
+
+Branch `integrate/chat-review-and-compose` from `1e536f5e`. Each branch tip
+was merged with `--no-ff`, preserving its commits, in this order: approvals
+`0ae94a42`, code `c0afc41b`, composers `29b31383`, thumbnails `5118e526`,
+improvements `9f7f4d8e`; then integration commit `ff784479`.
+
+Conflicts and resolutions:
+
+- `threads_golden_test.dart` and the `approval_sheet_thread_*` goldens: the
+  inline approval card supersedes the composer branch's legacy sheet golden
+  (sheet PNGs removed; `threads/approval_card_thread_*` kept and asserted).
+- `chat_display_items.dart`: approval cards and notices both stay unfolded;
+  trailing pending cards are placed before slot-less notices.
+- `chat_screen.dart` init: approval card load + answered-notification
+  listener and notice load both kept.
+- l10n: the ARB catalogues merged by key with no duplicate or missing key
+  across all 11 locales; the improvements branch's reformatted generated
+  files were discarded by regenerating with `flutter gen-l10n`.
+
+Spec sync notes: `terminal-command-cards` gains *Truthful outcomes across
+devices* and a body-tap-after-later-messages scenario; *Expired or withdrawn
+requests* now says "not approved" only for reasons that prove no answer was
+committed. `improvement-activity` gains *Review identity* (gateway `seq`).
+Design D5/D6 amended in place. Archive order above is unchanged.
+
+Automated gates on `ff784479` (clean tree; logs kept under the Hermes
+scratch dir `crc-int/gates-ff784479/`):
+
+| Gate | Exit | Result |
+| --- | --- | --- |
+| `flutter analyze` | 0 | No issues found! |
+| `flutter test` | 0 | +3877, ~4 skipped, 0 failed |
+| `flutter test test/goldens` | 0 | +529, 0 failed |
+| `tools/check_no_hardcoded_colors.sh` | 0 | No hardcoded colors under lib |
+| `openspec validate chat-review-and-compose --strict` | 0 | valid (INFO: agent-threads delta waits for coordinator-threads archive) |
+| `openspec validate --specs` | 0 | 6 passed |
+
+Expanded composer and thread-steering goldens passed without regeneration
+on the combined head; only the approval card goldens (ApprovalCodeView now
+in the card) and the thread approval golden (folded composer) were
+regenerated and reviewed.
+
+Local test build: `flutter build apk --debug` from `ff784479` →
+`com.ryderdavid.hermes_you.dev` 2.1.31-you.52-dev (2215), Android debug
+signer. Not transferred, installed or published; the signed/private
+delivery build is a separate step.
+
+Known limits (tracked in `hmy-ksqj.8`, not hidden):
+
+- `review.summary` carries no event id. The app uses the frame's
+  per-session `seq`; unstamped frames fall back to wording + position, so
+  two identical unstamped reviews in one turn show once.
+- The gateway `seq` restarts with the gateway process; a stored review and a
+  new identical one with the same `seq` after a restart would merge.
+- `request.cancel` `resolved` does not say which choice another device
+  made, so the card reads "Answered elsewhere — choice not known here".
+
+Open: manual Fold8 acceptance (task 5.4) has not been done.
