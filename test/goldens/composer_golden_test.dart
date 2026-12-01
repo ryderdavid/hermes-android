@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hermes_android/core/utils/reply_quote.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 
 import '../support/composer_harness.dart';
 import 'golden_harness.dart';
@@ -47,6 +48,45 @@ void main() {
           size: const Size(412, 420),
           settle: entry.key != 'streaming',
         );
+        // These are the expanded composer, which must stay unchanged
+        // (chat-review-and-compose D7): focus the field, as a user does.
+        // Attachments and a reply quote keep it expanded on their own.
+        if (find
+            .byKey(ComposerTextField.foldedPreviewKey)
+            .evaluate()
+            .isNotEmpty) {
+          await expandComposer(tester);
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        await matchGolden(tester, 'composer/${entry.key}_${variant.name}.png');
+      });
+    }
+  }
+
+  // The folded idle composer (D7): one row of attach, the field at one line,
+  // then Stop while a turn runs, dictation and Send/Steer; no model pill.
+  final folded = <String, ComposerHost Function()>{
+    'folded_idle': ComposerHost.new,
+    'folded_draft': () => ComposerHost(
+      text: 'Summarise the build log and list every failing step\nThen stop',
+    ),
+    'folded_streaming': () => ComposerHost()..streaming = true,
+  };
+  for (final variant in goldenMatrix) {
+    for (final entry in folded.entries) {
+      testWidgets('composer ${entry.key} ${variant.name}', (tester) async {
+        await pumpGolden(
+          tester,
+          ComposerScaffold(
+            host: entry.value()
+              ..modelLabel = 'fable-5.2'
+              ..effortLabel = 'Medium',
+          ),
+          variant: variant,
+          size: const Size(412, 420),
+          settle: entry.key != 'folded_streaming',
+        );
+        expect(find.byKey(ComposerTextField.foldedPreviewKey), findsOneWidget);
         await matchGolden(tester, 'composer/${entry.key}_${variant.name}.png');
       });
     }

@@ -929,6 +929,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get message_hermes => 'Hermes에게 메시지 보내기…';
 
   @override
+  String get composer_tap_to_type => '탭하여 입력…';
+
+  @override
   String get message_actions => '메시지 작업';
 
   @override

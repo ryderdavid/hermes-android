@@ -962,6 +962,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get message_hermes => 'Enviar un mensaje a Hermes…';
 
   @override
+  String get composer_tap_to_type => 'Toca para escribir…';
+
+  @override
   String get message_actions => 'Acciones del mensaje';
 
   @override

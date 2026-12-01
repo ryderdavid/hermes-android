@@ -513,6 +513,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // Chat sending state
   final _textController = TextEditingController();
+
+  /// Focus of the chat composer's field. The composer folds to one row
+  /// while it does not have focus (chat-review-and-compose D7); a tap on
+  /// the transcript that no message control takes gives it up.
+  final _composerFocus = FocusNode();
   int _composerRevision = 0;
   int _clearedComposerRevision = 0;
   String? _pendingComposerPrompt;
@@ -1576,6 +1581,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     );
     _textController.dispose();
+    _composerFocus.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
@@ -6655,7 +6661,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     children: [
                       Positioned.fill(
                         key: const ValueKey<String>('chat-transcript-layer'),
-                        child: _buildBody(),
+                        // A tap on the transcript folds the composer. Any
+                        // control or selectable text in it wins the tap
+                        // first, and drags scroll as before.
+                        child: GestureDetector(
+                          key: const Key('chat-transcript-tap'),
+                          onTap: _composerFocus.unfocus,
+                          // Screen readers move focus themselves; no unlabelled action.
+                          excludeFromSemantics: true,
+                          child: _buildBody(),
+                        ),
                       ),
                       // The bottom navigation fade mirrored under the header
                       // (hmy-sjz.3): paint-only, below the app bar, and absent
@@ -6689,6 +6704,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               key: _chatComposerKey,
                               child: _buildInputBar(
                                 availableHeight: viewport.maxHeight,
+                                focusNode: _composerFocus,
                               ),
                             ),
                           ],
@@ -6729,7 +6745,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildInputBar({required double availableHeight}) {
+  Widget _buildInputBar({
+    required double availableHeight,
+    FocusNode? focusNode,
+  }) {
     final modelBlocked =
         _sending ||
         _streaming ||
@@ -6749,6 +6768,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _pendingReattachResync ||
         _voiceComposer.listening;
     return ChatComposer(
+      focusNode: focusNode,
       compacting: _compacting,
       availableHeight: availableHeight,
       textController: _textController,

@@ -932,6 +932,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get message_hermes => 'Hermesにメッセージ…';
 
   @override
+  String get composer_tap_to_type => 'タップして入力…';
+
+  @override
   String get message_actions => 'メッセージ操作';
 
   @override

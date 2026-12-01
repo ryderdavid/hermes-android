@@ -13,9 +13,16 @@ import 'voice_composer_controls.dart';
 
 /// The chat message input: a floating card detached from the screen edges.
 ///
-/// Stateless: every value and callback comes from `ChatScreen`, which keeps
-/// the draft, attachments, voice and turn state. A null callback disables
-/// its control.
+/// Every value and callback comes from `ChatScreen`, which keeps the draft,
+/// attachments, voice and turn state; the composer itself only tracks the
+/// field's focus. A null callback disables its control.
+///
+/// While the field does not have focus the composer folds to one row
+/// (chat-review-and-compose D7): attach, the field at one line ("Tap to
+/// type…" or the draft's first line), then Stop, dictation and Send/Steer,
+/// with no model pill. Focusing the field restores the layout below
+/// unchanged. Attachment drafts, a reply quote, dictation or compaction keep
+/// it expanded.
 ///
 /// Layout (design: floating composer, mock v2): the card sits
 /// [sideMargin] from the screen sides and [bottomMargin] above the keyboard
@@ -28,7 +35,7 @@ import 'voice_composer_controls.dart';
 /// The card, field, control styling and overlay layer are the shared
 /// primitives in `floating_composer.dart`, which the thread view's steer /
 /// follow-up input reuses.
-class ChatComposer extends StatelessWidget {
+class ChatComposer extends StatefulWidget {
   const ChatComposer({
     required this.availableHeight,
     required this.textController,
@@ -50,6 +57,7 @@ class ChatComposer extends StatelessWidget {
     this.onModelTap,
     this.replyQuote,
     this.onRemoveReplyQuote,
+    this.focusNode,
     super.key,
   });
 
@@ -90,6 +98,10 @@ class ChatComposer extends StatelessWidget {
   final ReplyQuote? replyQuote;
   final VoidCallback? onRemoveReplyQuote;
 
+  /// Focus of the message field; the composer makes its own when null.
+  /// While the field does not have focus the composer folds to one row.
+  final FocusNode? focusNode;
+
   /// Distance from the screen's side edges to the card.
   static const double sideMargin = FloatingComposerCard.sideMargin;
 
@@ -123,10 +135,58 @@ class ChatComposer extends StatelessWidget {
   /// The least height a reply quote keeps before the card goes compact.
   static const double minQuoteHeight = 56;
 
+  /// Height of the field at one line.
+  static const double fieldHeight = fieldMinHeight;
+
+  @override
+  State<ChatComposer> createState() => _ChatComposerState();
+}
+
+class _ChatComposerState extends State<ChatComposer> {
+  FocusNode? _ownFocus;
+
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(ChatComposer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _ownFocus)?.removeListener(_onFocusChanged);
+      _focus.addListener(_onFocusChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChanged);
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Folded (D7): the field does not have focus and nothing in progress
+  /// (attachment drafts, a reply quote, dictation, compaction) would be
+  /// hidden by the one-row shape.
+  bool get _folded =>
+      !_focus.hasFocus &&
+      widget.attachments.isEmpty &&
+      widget.replyQuote == null &&
+      !widget.voiceComposer.listening &&
+      !widget.compacting;
+
   @override
   Widget build(BuildContext context) {
     final composerMaxHeight = FloatingComposerCard.maxHeightFor(
-      availableHeight,
+      widget.availableHeight,
     );
     // A very short viewport (landscape with the keyboard up) cannot fit the
     // field above a controls row: fall back to one row (attach, field, mic,
@@ -136,15 +196,19 @@ class ChatComposer extends StatelessWidget {
     final compact = FloatingComposerCard.isCompact(
       composerMaxHeight,
       extraHeight:
-          (attachments.isEmpty ? 0 : minTrayHeight) +
-          (replyQuote == null ? 0 : minQuoteHeight) +
-          (compacting ? 32 : 0),
+          (widget.attachments.isEmpty ? 0 : ChatComposer.minTrayHeight) +
+          (widget.replyQuote == null ? 0 : ChatComposer.minQuoteHeight) +
+          (widget.compacting ? 32 : 0),
     );
+    // Idle (D7): one row inside the regular card margins, the same field at
+    // one line. Focusing the field restores the expanded composer below,
+    // unchanged; a short viewport's compact row still wins when focused.
+    final folded = _folded;
     // Leave some transcript visible when space permits. At very small
     // heights, the fixed controls take priority and extras scroll away.
     return FloatingComposerCard(
       key: const Key('chat-input-bar'),
-      cardKey: cardKey,
+      cardKey: ChatComposer.cardKey,
       maxHeight: composerMaxHeight,
       compact: compact,
       child: Column(
@@ -156,7 +220,7 @@ class ChatComposer extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (compacting)
+                  if (widget.compacting)
                     Semantics(
                       liveRegion: true,
                       child: Padding(
@@ -167,21 +231,22 @@ class ChatComposer extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (replyQuote case final quote?)
+                  if (widget.replyQuote case final quote?)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
                       child: ReplyQuoteView(
                         key: ReplyQuoteView.composerKey,
                         quote: quote,
-                        onRemove: onRemoveReplyQuote,
+                        onRemove: widget.onRemoveReplyQuote,
                       ),
                     ),
-                  if (attachments.isNotEmpty) _buildAttachmentTray(context),
-                  if (voiceComposer.listening)
+                  if (widget.attachments.isNotEmpty)
+                    _buildAttachmentTray(context),
+                  if (widget.voiceComposer.listening)
                     VoiceComposerIndicator(
-                      controller: voiceComposer,
-                      onStop: () => unawaited(voiceComposer.stop()),
-                      onCancel: () => unawaited(voiceComposer.cancel()),
+                      controller: widget.voiceComposer,
+                      onStop: () => unawaited(widget.voiceComposer.stop()),
+                      onCancel: () => unawaited(widget.voiceComposer.cancel()),
                     ),
                 ],
               ),
@@ -190,21 +255,25 @@ class ChatComposer extends StatelessWidget {
           // Regular: the field spans the card with attach, the model pill,
           // dictation, steer and Send/Stop on one row below. Compact: one
           // row (attach, field, mic, steer, Send/Stop).
+          // Folded: the same one row, with no model pill.
           ComposerFieldLayout(
             slotKey: const ValueKey<String>('chat-composer-field-slot'),
-            compact: compact,
+            compact: compact || folded,
             field: ComposerTextField(
               key: const Key('chat-composer-field'),
               textFieldKey: const Key('chat-message-composer'),
-              controller: textController,
+              controller: widget.textController,
               hintText: context.l10n.message_hermes,
               semanticsLabel: context.l10n.message,
-              availableHeight: availableHeight,
-              enabled: textEnabled,
-              minHeight: compact ? 48 : fieldMinHeight,
+              availableHeight: widget.availableHeight,
+              enabled: widget.textEnabled,
+              minHeight: compact || folded ? 48 : ChatComposer.fieldMinHeight,
+              focusNode: _focus,
+              folded: folded,
+              foldedHint: context.l10n.composer_tap_to_type,
             ),
             leading: [_buildAttachButton(context)],
-            middle: modelLabel == null ? null : _buildModelPill(context),
+            middle: widget.modelLabel == null ? null : _buildModelPill(context),
             trailing: _buildTrailingControls(context),
           ),
         ],
@@ -226,20 +295,24 @@ class ChatComposer extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             // Scaffold has already subtracted the keyboard and app bar.
-            maxHeight: availableHeight * 0.32,
+            maxHeight: widget.availableHeight * 0.32,
           ),
           child: ListView.builder(
             shrinkWrap: true,
-            itemCount: attachments.length,
+            itemCount: widget.attachments.length,
             itemBuilder: (context, index) => AttachmentDraftTile(
-              draft: attachments[index],
+              draft: widget.attachments[index],
               index: index,
-              total: attachments.length,
-              busy: attachmentsBusy,
-              onMovePrevious: () => onMoveAttachment(attachments[index], -1),
-              onMoveNext: () => onMoveAttachment(attachments[index], 1),
-              onRetry: () => onRetryAttachment(attachments[index]),
-              onRemove: () => onRemoveAttachment(attachments[index]),
+              total: widget.attachments.length,
+              busy: widget.attachmentsBusy,
+              onMovePrevious: () =>
+                  widget.onMoveAttachment(widget.attachments[index], -1),
+              onMoveNext: () =>
+                  widget.onMoveAttachment(widget.attachments[index], 1),
+              onRetry: () =>
+                  widget.onRetryAttachment(widget.attachments[index]),
+              onRemove: () =>
+                  widget.onRemoveAttachment(widget.attachments[index]),
             ),
           ),
         ),
@@ -252,12 +325,15 @@ class ChatComposer extends StatelessWidget {
   /// turns into Stop, so neither it nor Voice moves when a turn starts or
   /// ends.
   List<Widget> _buildTrailingControls(BuildContext context) => [
-    if (streaming) ...[_buildStopButton(context), const SizedBox(width: 2)],
-    if (!voiceComposer.listening) ...[
+    if (widget.streaming) ...[
+      _buildStopButton(context),
+      const SizedBox(width: 2),
+    ],
+    if (!widget.voiceComposer.listening) ...[
       VoiceComposerStartButton(
-        enabled: onStartVoice != null,
-        onPressed: onStartVoice ?? () {},
-        size: controlSize,
+        enabled: widget.onStartVoice != null,
+        onPressed: widget.onStartVoice ?? () {},
+        size: ChatComposer.controlSize,
         tonal: true,
       ),
       const SizedBox(width: 2),
@@ -267,7 +343,7 @@ class ChatComposer extends StatelessWidget {
 
   Widget _buildAttachButton(BuildContext context) => ComposerIconButton(
     icon: Icons.add,
-    onPressed: onAttach,
+    onPressed: widget.onAttach,
     semanticsLabel: context.l10n.add_attachment,
     tooltip: context.l10n.attach_image_or_file,
   );
@@ -276,8 +352,8 @@ class ChatComposer extends StatelessWidget {
   Widget _buildModelPill(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final enabled = onModelTap != null;
-    final effort = effortLabel?.trim() ?? '';
+    final enabled = widget.onModelTap != null;
+    final effort = widget.effortLabel?.trim() ?? '';
     final fg = enabled
         ? scheme.onSurface
         : scheme.onSurface.withValues(alpha: 0.38);
@@ -286,24 +362,28 @@ class ChatComposer extends StatelessWidget {
         : scheme.onSurface.withValues(alpha: 0.38);
     return Semantics(
       label: context.l10n.model_and_effort,
-      value: effort.isEmpty ? modelLabel : '$modelLabel, $effort',
+      value: effort.isEmpty
+          ? widget.modelLabel
+          : '${widget.modelLabel}, $effort',
       button: true,
       enabled: enabled,
       excludeSemantics: true,
-      onTap: onModelTap,
+      onTap: widget.onModelTap,
       child: SizedBox(
         height: 48,
         child: Center(
           widthFactor: 1,
           child: Material(
-            key: modelPillKey,
+            key: ChatComposer.modelPillKey,
             color: scheme.surfaceContainerHigh,
             shape: const StadiumBorder(),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: onModelTap,
+              onTap: widget.onModelTap,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: controlSize),
+                constraints: const BoxConstraints(
+                  minHeight: ChatComposer.controlSize,
+                ),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(start: 14, end: 8),
                   child: Row(
@@ -313,7 +393,7 @@ class ChatComposer extends StatelessWidget {
                         child: Text.rich(
                           TextSpan(
                             children: [
-                              TextSpan(text: modelLabel),
+                              TextSpan(text: widget.modelLabel),
                               if (effort.isNotEmpty)
                                 TextSpan(
                                   text: ' · $effort',
@@ -346,11 +426,11 @@ class ChatComposer extends StatelessWidget {
   }
 
   /// Stop as its own tonal rounded square in a 48dp target. It stops the
-  /// turn and leaves the draft and attachments alone.
+  /// turn and leaves the draft and widget.attachments alone.
   Widget _buildStopButton(BuildContext context) => IconButton.filledTonal(
-    key: stopKey,
+    key: ChatComposer.stopKey,
     icon: const Icon(Icons.stop_rounded),
-    onPressed: onStop,
+    onPressed: widget.onStop,
     tooltip: context.l10n.stop_response,
     style: composerControlStyle(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -361,13 +441,10 @@ class ChatComposer extends StatelessWidget {
   /// gateway's busy_input_mode decides whether the text interrupts, queues
   /// or lands mid-turn. It looks disabled while there is nothing to send.
   Widget _buildSendButton(BuildContext context) => ComposerSendButton(
-    textController: textController,
+    textController: widget.textController,
     // Empty sends are already a no-op in ChatScreen.
-    onSend: onSend,
-    buttonKey: streaming ? steerKey : null,
-    hasExtraContent: attachments.isNotEmpty,
+    onSend: widget.onSend,
+    buttonKey: widget.streaming ? ChatComposer.steerKey : null,
+    hasExtraContent: widget.attachments.isNotEmpty,
   );
-
-  /// Height of the field at one line.
-  static const double fieldHeight = fieldMinHeight;
 }

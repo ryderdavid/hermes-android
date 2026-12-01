@@ -524,6 +524,9 @@ void main() {
       await tester.tap(find.byKey(const Key('open')), warnIfMissed: false);
       await _frames(tester);
       await _frames(tester);
+      // The expanded composer used to cover the trigger, so the tap opened
+      // nothing; the fixture must show the sheet it is named for.
+      expect(find.text('Approval needed'), findsOneWidget);
       await matchGolden(
         tester,
         'screens/approval_sheet_thread_${variant.name}.png',

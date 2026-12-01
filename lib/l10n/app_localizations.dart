@@ -1690,6 +1690,12 @@ abstract class AppLocalizations {
   /// **'Message Hermes…'**
   String get message_hermes;
 
+  /// Hint in the folded, unfocused chat composer; tapping the field expands the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to type…'**
+  String get composer_tap_to_type;
+
   /// No description provided for @message_actions.
   ///
   /// In en, this message translates to:

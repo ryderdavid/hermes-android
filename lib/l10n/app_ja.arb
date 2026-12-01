@@ -261,6 +261,7 @@
   "merge": "マージ",
   "message": "メッセージ",
   "message_hermes": "Hermesにメッセージ…",
+  "composer_tap_to_type": "タップして入力…",
   "message_actions": "メッセージ操作",
   "message_copied": "メッセージをコピーしました",
   "migrating": "移行中…",

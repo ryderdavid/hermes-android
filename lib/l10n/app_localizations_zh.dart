@@ -925,6 +925,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get message_hermes => '给 Hermes 发消息…';
 
   @override
+  String get composer_tap_to_type => '点按即可输入…';
+
+  @override
   String get message_actions => '消息操作';
 
   @override
@@ -4875,6 +4878,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get message_hermes => '给 Hermes 发消息…';
+
+  @override
+  String get composer_tap_to_type => '点按即可输入…';
 
   @override
   String get message_actions => '消息操作';

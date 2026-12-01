@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/controllers/voice_composer_controller.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/utils/reply_quote.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 
 import 'fake_voice_composer_adapter.dart';
 
@@ -98,4 +100,18 @@ class ComposerScaffoldState extends State<ComposerScaffold> {
       ),
     );
   }
+}
+
+/// Taps the folded composer's field, as a user does, so it shows the
+/// expanded layout: the composer folds to one row while the field does not
+/// have focus (chat-review-and-compose D7).
+Future<void> expandComposer(WidgetTester tester) async {
+  expect(find.byKey(ComposerTextField.foldedPreviewKey), findsOneWidget);
+  await tester.tap(
+    find.descendant(
+      of: find.byType(ComposerTextField),
+      matching: find.byType(TextField),
+    ),
+  );
+  await tester.pump();
 }

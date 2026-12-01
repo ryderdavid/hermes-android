@@ -261,6 +261,7 @@
   "merge": "Mesclar",
   "message": "Mensagem",
   "message_hermes": "Enviar mensagem ao Hermes…",
+  "composer_tap_to_type": "Toque para escrever…",
   "message_actions": "Ações da mensagem",
   "message_copied": "Mensagem copiada",
   "migrating": "Migrando…",

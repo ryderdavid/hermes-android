@@ -122,6 +122,8 @@ void main() {
 
       final composer = find.byType(EditableText);
       await tester.enterText(composer, 'Use the selected model');
+      // The focused field unfolds the composer, which shows the pill.
+      await tester.pump();
       final editor = tester.state<EditableTextState>(composer);
       await tester.tap(find.byKey(ChatComposer.modelPillKey));
       // The picker button intentionally keeps a progress spinner active while
@@ -250,6 +252,9 @@ void main() {
         startedAt: 1,
       ),
     );
+    // The pill shows in the expanded composer: focus the field.
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
 
     await tester.tap(find.byKey(ChatComposer.modelPillKey));
     await tester.pump();
@@ -333,6 +338,9 @@ void main() {
         startedAt: 1,
       ),
     );
+    // The pill shows in the expanded composer: focus the field.
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
     final pill = find.byKey(ChatComposer.modelPillKey);
     await tester.tap(pill);
     await tester.pump();
@@ -415,6 +423,9 @@ void main() {
         startedAt: 1,
       ),
     );
+    // The pill shows in the expanded composer: focus the field.
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
 
     await tester.tap(find.byKey(ChatComposer.modelPillKey));
     await tester.pump();
