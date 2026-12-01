@@ -73,6 +73,37 @@ void main() {
     });
   });
 
+  test('a session is opened only after the surfaces advert is answered, '
+      'even when gateway.ready comes late', () async {
+    // Found on the emulator: the gateway gives an agent its surface and
+    // canvas tools once, when session.resume or session.create builds it.
+    // The socket opened, the chat resumed at once, and client.capabilities
+    // followed on gateway.ready, so the reopened chat had no canvas_edit.
+    surfacesEnabled.value = true;
+    final gateway = await FakeThreadGateway.start();
+    addTearDown(gateway.stop);
+    gateway.gatewayReadyDelay = const Duration(milliseconds: 300);
+    final client = DesktopGatewayClient.fromConnection(gateway.connection());
+    addTearDown(client.close);
+    await client.ensureSession(_mobileId);
+    await waitFor(() => gateway.requestsFor('session.create').isNotEmpty);
+
+    final order = [for (final r in gateway.requests) r['method']];
+    final advert = gateway.requests.lastIndexWhere(
+      (r) =>
+          r['method'] == 'client.capabilities' &&
+          (r['params'] as Map).containsKey('surfaces'),
+    );
+    expect(advert, isNonNegative, reason: '$order');
+    expect(
+      advert,
+      lessThan(order.indexOf('session.create')),
+      reason:
+          'surfaces must be advertised before the session is built: '
+          '$order',
+    );
+  });
+
   test('a gateway that rejects the surfaces key keeps working', () async {
     surfacesEnabled.value = true;
     final gateway = await FakeThreadGateway.start();

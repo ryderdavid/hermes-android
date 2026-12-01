@@ -984,6 +984,9 @@ class GatewayTurnCoordinator {
       await client.connect();
       _requireOperational();
       final readyFrame = await client.waitForGatewayReady();
+      // Sessions this socket opens are built from its advertised
+      // capabilities; let the gateway have them first.
+      await client.waitForClientCapabilities();
       final ready = GatewayTurnRecoveryCapability.fromGatewayReadyFrame(
         readyFrame,
       );

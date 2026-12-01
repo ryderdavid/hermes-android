@@ -37,6 +37,10 @@ class FakeThreadGateway {
   /// More fields for the session.resume result (`running`, `inflight`, …).
   Map<String, dynamic> resumeExtras = {};
 
+  /// How long after the upgrade `gateway.ready` is sent. A real gateway
+  /// greets after its own setup, so a client cannot assume it comes first.
+  Duration gatewayReadyDelay = Duration.zero;
+
   int connectionCount = 0;
   int _runtimeCounter = 0;
   String? lastRuntimeSessionId;
@@ -95,13 +99,20 @@ class FakeThreadGateway {
     final socket = await WebSocketTransformer.upgrade(request);
     _sockets.add(socket);
     connectionCount++;
-    socket.add(
-      jsonEncode({
-        'jsonrpc': '2.0',
-        'method': 'event',
-        'params': {'type': 'gateway.ready', 'payload': <String, dynamic>{}},
-      }),
-    );
+    final ready = jsonEncode({
+      'jsonrpc': '2.0',
+      'method': 'event',
+      'params': {'type': 'gateway.ready', 'payload': <String, dynamic>{}},
+    });
+    if (gatewayReadyDelay == Duration.zero) {
+      socket.add(ready);
+    } else {
+      unawaited(
+        Future<void>.delayed(gatewayReadyDelay, () {
+          if (_sockets.contains(socket)) socket.add(ready);
+        }),
+      );
+    }
     socket.listen((raw) {
       final frame = jsonDecode(raw as String) as Map<String, dynamic>;
       final id = frame['id'];
