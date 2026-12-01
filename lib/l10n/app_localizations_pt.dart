@@ -979,6 +979,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get message_hermes => 'Enviar mensagem ao Hermes…';
 
   @override
+  String get composer_tap_to_type => 'Toque para escrever…';
+
+  @override
   String get message_actions => 'Ações da mensagem';
 
   @override
@@ -5145,6 +5148,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get message_hermes => 'Enviar mensagem ao Hermes…';
+
+  @override
+  String get composer_tap_to_type => 'Toque para digitar…';
 
   @override
   String get message_actions => 'Ações da mensagem';

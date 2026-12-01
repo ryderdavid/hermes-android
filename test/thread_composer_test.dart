@@ -5,6 +5,7 @@ import 'package:hermes_android/core/screens/thread_screen.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/thread_steer_bar.dart';
@@ -30,6 +31,7 @@ const _tail = '''
 Future<FakeThreadsGateway> _pump(
   WidgetTester tester, {
   bool finished = false,
+  bool? acceptingSteer,
 }) async {
   final gateway = FakeThreadsGateway(support: ThreadSupport.full)
     ..tailSnapshot = const ThreadTailSnapshot(available: true, text: _tail)
@@ -42,6 +44,7 @@ Future<FakeThreadsGateway> _pump(
           model: 'claude-sonnet-5-5',
           startedAt: _now.millisecondsSinceEpoch / 1000 - 120,
           childSessionId: 'child-a',
+          acceptingSteer: acceptingSteer,
         ),
       ],
     );
@@ -81,6 +84,10 @@ Finder get _field => find.byKey(const Key('thread-steer-field'));
 Finder get _steer => find.byKey(const Key('thread-steer-send'));
 Finder get _continue => find.byKey(const Key('thread-continue-send'));
 Finder get _stop => find.byKey(const Key('thread-stop'));
+Finder get _preview => find.descendant(
+  of: _card,
+  matching: find.byKey(ComposerTextField.foldedPreviewKey),
+);
 
 Color? _buttonColor(WidgetTester tester, Finder button) => tester
     .widget<Material>(
@@ -99,6 +106,9 @@ void main() {
       'controls', (tester) async {
     _useView(tester, const Size(412, 892));
     await _pump(tester);
+    // The expanded bar: the field has focus.
+    await tester.tap(_field);
+    await tester.pump();
 
     // The same primitives as the chat composer, not a copy of its styling.
     expect(
@@ -324,5 +334,193 @@ void main() {
     expect(backdrop, findsOneWidget);
     expect(tester.getRect(backdrop).bottom, 1032);
     expect(tester.getRect(backdrop).top, greaterThan(card.top));
+  });
+
+  // chat-review-and-compose D8: while the steer field does not have focus
+  // the bar folds to one row; focusing it restores the expanded bar.
+  group('folded idle steering composer', () {
+    EditableTextState editable(WidgetTester tester) =>
+        tester.state<EditableTextState>(
+          find.descendant(of: _field, matching: find.byType(EditableText)),
+        );
+    bool focused(WidgetTester tester) =>
+        editable(tester).widget.focusNode.hasFocus;
+    Rect fieldRect(WidgetTester tester) => tester.getRect(
+      find.descendant(of: _card, matching: find.byType(ComposerTextField)),
+    );
+    String previewText(WidgetTester tester) => tester
+        .widget<RichText>(
+          find.descendant(of: _preview, matching: find.byType(RichText)),
+        )
+        .text
+        .toPlainText();
+
+    /// Taps blank transcript between the last row and the card.
+    Future<void> tapTranscript(WidgetTester tester) async {
+      final rows = find.byType(ActivityRow);
+      final lastBottom = rows.evaluate().isEmpty
+          ? tester.getRect(find.byKey(const Key('thread-transcript'))).top
+          : tester.getRect(rows.last).bottom;
+      final cardTop = tester.getRect(_card).top;
+      expect(cardTop - lastBottom, greaterThan(16));
+      await tester.tapAt(Offset(200, (lastBottom + cardTop) / 2));
+      await tester.pump();
+    }
+
+    void expectOneRow(WidgetTester tester, List<Finder> trailing) {
+      final card = tester.getRect(_card);
+      final field = fieldRect(tester);
+      expect(field.height, 48);
+      var left = field.right;
+      for (final finder in trailing) {
+        final rect = tester.getRect(finder);
+        expect(rect.left, greaterThanOrEqualTo(left - 0.01));
+        expect(rect.center.dy, moreOrLessEquals(field.center.dy, epsilon: 2));
+        expect(card.contains(rect.center), isTrue);
+        left = rect.right;
+      }
+      // Folding adds no attach, voice or model control.
+      expect(find.byTooltip('Attach image or file'), findsNothing);
+      expect(find.byTooltip('Speak to Hermes'), findsNothing);
+      expect(find.byKey(ChatComposer.modelPillKey), findsNothing);
+    }
+
+    testWidgets('a running worker: one row of the steer hint, Stop and a '
+        'disabled Steer, in the regular card margins', (tester) async {
+      _useView(tester, const Size(412, 892));
+      await _pump(tester);
+
+      expect(_preview, findsOneWidget);
+      expect(previewText(tester), 'Steer this thread…');
+      expectOneRow(tester, [_stop, _steer]);
+      expect(tester.widget<IconButton>(_steer).onPressed, isNull);
+      expect(find.byKey(const Key('thread-steer-status')), findsNothing);
+
+      final screen = tester.getRect(find.byType(Scaffold));
+      final region = tester.getRect(_region);
+      final card = tester.getRect(_card);
+      expect(card.left - screen.left, ChatComposer.sideMargin);
+      expect(screen.right - card.right, ChatComposer.sideMargin);
+      expect(region.bottom - card.bottom, ChatComposer.bottomMargin);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tapping the folded field restores the expanded bar with '
+        'the same field', (tester) async {
+      _useView(tester, const Size(412, 892));
+      await _pump(tester);
+      final before = editable(tester);
+
+      await tester.tap(_field);
+      await tester.pump();
+
+      expect(focused(tester), isTrue);
+      expect(editable(tester), same(before));
+      expect(_preview, findsNothing);
+      final field = fieldRect(tester);
+      expect(field.height, greaterThanOrEqualTo(ChatComposer.fieldMinHeight));
+      for (final control in [_stop, _steer]) {
+        expect(tester.getRect(control).top, greaterThanOrEqualTo(field.bottom));
+      }
+    });
+
+    testWidgets('a typing pause and a hidden keyboard keep it expanded', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.enterText(_field, 'Skip dev-only');
+      await tester.pump(const Duration(seconds: 30));
+      expect(focused(tester), isTrue);
+      expect(_preview, findsNothing);
+
+      tester.testTextInput.hide();
+      await tester.pump();
+      expect(focused(tester), isTrue);
+      expect(_preview, findsNothing);
+    });
+
+    testWidgets('an unsent steer folds to its first line with the same '
+        'field, cursor and selection', (tester) async {
+      _useView(tester, const Size(412, 892));
+      await _pump(tester);
+      await tester.tap(_field);
+      await tester.pump();
+      final field = editable(tester);
+      final text = tester.widget<TextField>(_field).controller!;
+      await tester.enterText(_field, 'Skip dev-only dependencies\nand docs');
+      const selection = TextSelection(baseOffset: 5, extentOffset: 8);
+      text.selection = selection;
+      await tester.pump();
+
+      await tapTranscript(tester);
+
+      expect(focused(tester), isFalse);
+      expect(previewText(tester), 'Skip dev-only dependencies…');
+      expect(fieldRect(tester).height, 48);
+      expect(tester.widget<IconButton>(_steer).onPressed, isNotNull);
+      expect(editable(tester), same(field));
+      expect(text.selection, selection);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(_field);
+      await tester.pump();
+      expect(focused(tester), isTrue);
+      expect(editable(tester), same(field));
+      expect(text.text, 'Skip dev-only dependencies\nand docs');
+      expect(text.selection, selection);
+    });
+
+    testWidgets('steering unsupported: folded with the field and Steer '
+        'disabled as expanded, and the reason above', (tester) async {
+      _useView(tester, const Size(412, 892));
+      await _pump(tester, acceptingSteer: false);
+
+      expect(_preview, findsOneWidget);
+      expectOneRow(tester, [_stop, _steer]);
+      expect(tester.widget<TextField>(_field).enabled, isFalse);
+      expect(tester.widget<IconButton>(_steer).onPressed, isNull);
+      expect(tester.widget<IconButton>(_stop).onPressed, isNotNull);
+      final status = tester.getRect(
+        find.byKey(const Key('thread-steer-status')),
+      );
+      expect(status.bottom, lessThanOrEqualTo(fieldRect(tester).top));
+      expect(find.text("This thread doesn't accept steering."), findsOneWidget);
+
+      // A disabled field cannot take focus, so it stays folded.
+      await tester.tap(_field, warnIfMissed: false);
+      await tester.pump();
+      expect(focused(tester), isFalse);
+      expect(_preview, findsOneWidget);
+    });
+
+    testWidgets('a finished thread that can be continued folds to the '
+        'follow-up hint and Continue, with no Stop', (tester) async {
+      _useView(tester, const Size(412, 892));
+      await _pump(tester, finished: true);
+
+      expect(_preview, findsOneWidget);
+      expect(previewText(tester), 'Send a follow-up…');
+      expectOneRow(tester, [_continue]);
+      expect(_stop, findsNothing);
+      expect(_steer, findsNothing);
+    });
+
+    testWidgets('a status-only bar is unchanged: no field, no fold', (
+      tester,
+    ) async {
+      final gateway = await _pump(tester, finished: true);
+      gateway.continueResult = const ThreadContinueResult(
+        status: ThreadContinueStatus.queued,
+        position: 2,
+      );
+      await tester.enterText(_field, 'Make the summary shorter');
+      await tester.pump();
+      await tester.tap(_continue);
+      await threadFrames(tester);
+
+      expect(_field, findsNothing);
+      expect(_preview, findsNothing);
+      expect(find.byKey(const Key('thread-steer-status')), findsOneWidget);
+    });
   });
 }

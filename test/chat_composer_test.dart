@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/utils/reply_quote.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -103,6 +104,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, ComposerHost());
+    await expandComposer(tester);
     final card = tester.getRect(_card);
     final field = tester.getRect(_field);
 
@@ -152,6 +154,7 @@ void main() {
       ..modelLabel = 'fable-5.2'
       ..effortLabel = 'Medium';
     final state = await _pump(tester, host);
+    await expandComposer(tester);
     final pill = find.byKey(ChatComposer.modelPillKey);
 
     expect(pill, findsOneWidget);
@@ -201,6 +204,7 @@ void main() {
         ..modelLabel = 'claude-opus-5-5'
         ..effortLabel = 'High';
       await _pump(tester, host);
+      await expandComposer(tester);
 
       final span = pillSpan(tester);
       expect(span.toPlainText(), 'claude-opus-5-5 · High');
@@ -218,6 +222,7 @@ void main() {
     testWidgets('a null effort shows the model only', (tester) async {
       final host = ComposerHost()..modelLabel = 'claude-opus-5-5';
       await _pump(tester, host);
+      await expandComposer(tester);
 
       expect(pillSpan(tester).toPlainText(), 'claude-opus-5-5');
     });
@@ -227,6 +232,7 @@ void main() {
         ..modelLabel = 'claude-opus-5-5'
         ..effortLabel = 'High';
       final state = await _pump(tester, host);
+      await expandComposer(tester);
       final pill = find.byKey(ChatComposer.modelPillKey);
 
       await tester.tap(pill);
@@ -260,6 +266,7 @@ void main() {
         text: List.generate(4, (i) => 'Line ${i + 1}').join('\n'),
       );
       await _pump(tester, host);
+      await expandComposer(tester);
 
       final field = tester.getRect(_field);
       expect(field.height, greaterThan(ChatComposer.fieldMinHeight));
@@ -336,6 +343,7 @@ void main() {
     // Without drafts the same height keeps the regular card.
     final plain = ComposerHost()..availableHeight = height;
     await _pump(tester, plain);
+    await expandComposer(tester);
     expect(
       tester.getRect(find.byTooltip('Attach image or file')).top,
       greaterThanOrEqualTo(tester.getRect(_field).bottom),
@@ -423,6 +431,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, ComposerHost());
+    await expandComposer(tester);
     final field = tester.widget<TextField>(
       find.byKey(const Key('chat-message-composer')),
     );
@@ -453,6 +462,7 @@ void main() {
         ),
       );
       await tester.pump();
+      await expandComposer(tester);
 
       final field = tester.getRect(_field);
       final text = tester.getRect(find.byType(EditableText));
@@ -568,4 +578,386 @@ void main() {
       }
     });
   }
+
+  // chat-review-and-compose D7: while the field does not have focus the
+  // composer folds to one row; focusing it restores the expanded composer.
+  group('folded idle composer', () {
+    Finder preview() => find.byKey(ComposerTextField.foldedPreviewKey);
+    EditableTextState editable(WidgetTester tester) =>
+        tester.state<EditableTextState>(find.byType(EditableText));
+    bool focused(WidgetTester tester) =>
+        editable(tester).widget.focusNode.hasFocus;
+    Rect fieldRect(WidgetTester tester) => tester.getRect(_field);
+
+    /// One row: attach, the field, then the trailing controls, all centred
+    /// on the field's row inside the card.
+    void expectOneRow(WidgetTester tester, List<Finder> trailing) {
+      final card = tester.getRect(_card);
+      final field = fieldRect(tester);
+      final attach = tester.getRect(find.byTooltip('Attach image or file'));
+      expect(field.height, 48);
+      expect(attach.right, lessThanOrEqualTo(field.left));
+      var left = field.right;
+      for (final finder in trailing) {
+        final rect = tester.getRect(finder);
+        expect(rect.left, greaterThanOrEqualTo(left - 0.01));
+        expect(rect.center.dy, moreOrLessEquals(field.center.dy, epsilon: 2));
+        expect(card.contains(rect.center), isTrue);
+        left = rect.right;
+      }
+    }
+
+    testWidgets('reading the chat: one row with "Tap to type…", mic and a '
+        'disabled Send; no model pill', (tester) async {
+      final host = ComposerHost()
+        ..modelLabel = 'fable-5.2'
+        ..effortLabel = 'Medium';
+      await _pump(tester, host);
+
+      expect(preview(), findsOneWidget);
+      expect(find.text('Tap to type…', findRichText: true), findsOneWidget);
+      expect(find.byKey(ChatComposer.modelPillKey), findsNothing);
+      expectOneRow(tester, [find.byTooltip('Speak to Hermes'), _send]);
+      final scheme = Theme.of(tester.element(_card)).colorScheme;
+      expect(_sendBackground(tester), isNot(scheme.primary));
+
+      // The regular card margins, not the short-viewport compact ones.
+      final screen = tester.getRect(find.byType(Scaffold));
+      final bar = tester.getRect(find.byKey(const Key('chat-input-bar')));
+      final card = tester.getRect(_card);
+      expect(card.left - screen.left, ChatComposer.sideMargin);
+      expect(screen.right - card.right, ChatComposer.sideMargin);
+      expect(bar.bottom - card.bottom, ChatComposer.bottomMargin);
+      expect(card.top - bar.top, ChatComposer.topMargin);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tapping the field focuses it and restores the expanded '
+        'composer with the model pill', (tester) async {
+      final host = ComposerHost()
+        ..modelLabel = 'fable-5.2'
+        ..effortLabel = 'Medium';
+      await _pump(tester, host);
+      final before = editable(tester);
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+
+      expect(focused(tester), isTrue);
+      expect(editable(tester), same(before));
+      expect(preview(), findsNothing);
+      expect(find.byKey(ChatComposer.modelPillKey), findsOneWidget);
+      final field = fieldRect(tester);
+      expect(field.height, greaterThanOrEqualTo(ChatComposer.fieldMinHeight));
+      for (final control in [
+        find.byTooltip('Attach image or file'),
+        find.byKey(ChatComposer.modelPillKey),
+        find.byTooltip('Speak to Hermes'),
+        _send,
+      ]) {
+        expect(tester.getRect(control).top, greaterThanOrEqualTo(field.bottom));
+      }
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).maxLines,
+        5,
+        reason: 'expanded keeps the field as it was',
+      );
+    });
+
+    testWidgets('a typing pause and a hidden keyboard keep it expanded', (
+      tester,
+    ) async {
+      final host = ComposerHost()..modelLabel = 'fable-5.2';
+      await _pump(tester, host);
+      await expandComposer(tester);
+      await tester.enterText(find.byType(TextField), 'Half a thou');
+      await tester.pump(const Duration(seconds: 30));
+      expect(focused(tester), isTrue);
+      expect(preview(), findsNothing);
+      expect(find.byKey(ChatComposer.modelPillKey), findsOneWidget);
+
+      // The keyboard goes away while the field keeps focus.
+      tester.testTextInput.hide();
+      await tester.pump();
+      expect(focused(tester), isTrue);
+      expect(preview(), findsNothing);
+      expect(find.byKey(ChatComposer.modelPillKey), findsOneWidget);
+    });
+
+    testWidgets('an unsent two-line draft folds to its first line with the '
+        'same field, cursor and selection', (tester) async {
+      final host = ComposerHost();
+      await _pump(tester, host);
+      await expandComposer(tester);
+      final field = editable(tester);
+      await tester.enterText(find.byType(TextField), 'First line\nsecond line');
+      const selection = TextSelection(baseOffset: 0, extentOffset: 5);
+      host.textController.selection = selection;
+      await tester.pump();
+
+      // The screen takes the focus away (ChatScreen does on a transcript
+      // tap; see chat_history_scroll_test).
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      expect(focused(tester), isFalse);
+      expect(preview(), findsOneWidget);
+      final previewText = tester.widget<RichText>(
+        find.text('First line…', findRichText: true),
+      );
+      expect(previewText.maxLines, 1);
+      expect(previewText.overflow, TextOverflow.ellipsis);
+      expect(fieldRect(tester).height, 48);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).maxLines,
+        5,
+        reason: 'folding never filters line breaks',
+      );
+      final scheme = Theme.of(tester.element(_card)).colorScheme;
+      expect(_sendBackground(tester), scheme.primary);
+      expect(editable(tester), same(field));
+      expect(host.textController.text, 'First line\nsecond line');
+      expect(host.textController.selection, selection);
+
+      // A single tap later (not a double tap, which selects a word) lands
+      // mid-draft, yet the field keeps the selection it had.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(focused(tester), isTrue);
+      expect(editable(tester), same(field));
+      expect(host.textController.text, 'First line\nsecond line');
+      expect(host.textController.selection, selection);
+      expect(fieldRect(tester).height, greaterThan(48));
+    });
+
+    testWidgets('taps on the card\'s own controls keep it expanded', (
+      tester,
+    ) async {
+      final host = ComposerHost()..modelLabel = 'fable-5.2';
+      await _pump(tester, host);
+      await expandComposer(tester);
+      await tester.enterText(find.byType(TextField), 'Hi');
+      await tester.pump();
+
+      await tester.tap(_send);
+      await tester.pump();
+      expect(host.sends, 1);
+      expect(focused(tester), isTrue);
+      expect(preview(), findsNothing);
+    });
+
+    testWidgets('a running turn folds to Stop, mic and Steer; Stop stops', (
+      tester,
+    ) async {
+      final host = ComposerHost(text: 'prefer sqlite')..streaming = true;
+      await _pump(tester, host);
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(preview(), findsOneWidget);
+      expectOneRow(tester, [
+        find.byKey(ChatComposer.stopKey),
+        find.byTooltip('Speak to Hermes'),
+        find.byKey(ChatComposer.steerKey),
+      ]);
+
+      await tester.tap(find.byKey(ChatComposer.stopKey));
+      expect(host.stops, 1);
+      expect(host.sends, 0);
+      await tester.tap(find.byKey(ChatComposer.steerKey));
+      expect(host.sends, 1);
+      expect(host.textController.text, 'prefer sqlite');
+    });
+
+    testWidgets('folded Send sends the draft, as expanded Send does', (
+      tester,
+    ) async {
+      final host = ComposerHost(text: 'Ship it');
+      await _pump(tester, host);
+      expect(preview(), findsOneWidget);
+      await tester.tap(_send);
+      expect(host.sends, 1);
+    });
+
+    testWidgets('attachments, a quote, compaction or dictation keep it '
+        'expanded without focus', (tester) async {
+      Future<void> expectExpanded(ComposerHost host, String reason) async {
+        await _pump(tester, host);
+        expect(focused(tester), isFalse, reason: reason);
+        expect(preview(), findsNothing, reason: reason);
+        expect(
+          tester.getRect(find.byTooltip('Attach image or file')).top,
+          greaterThanOrEqualTo(fieldRect(tester).bottom),
+          reason: reason,
+        );
+      }
+
+      await expectExpanded(
+        ComposerHost(
+          attachments: [ComposerHost.photo(0), ComposerHost.photo(1)],
+        ),
+        'attachments',
+      );
+      // The drafts tray keeps its move and remove controls.
+      expect(find.bySemanticsLabel('Attachment drafts'), findsOneWidget);
+      await expectExpanded(
+        ComposerHost(replyQuote: const ReplyQuote(text: 'The fade stops.')),
+        'quote',
+      );
+
+      final compacting = ComposerHost();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: hermesTheme(Brightness.light),
+          home: Scaffold(
+            body: Column(
+              children: [
+                const Expanded(child: SizedBox.shrink()),
+                ChatComposer(
+                  compacting: true,
+                  availableHeight: 600,
+                  textController: compacting.textController,
+                  textEnabled: true,
+                  attachments: const [],
+                  attachmentsBusy: false,
+                  onMoveAttachment: (_, _) {},
+                  onRetryAttachment: (_) {},
+                  onRemoveAttachment: (_) {},
+                  voiceComposer: compacting.voiceComposer,
+                  onStartVoice: () {},
+                  onAttach: () {},
+                  streaming: false,
+                  onSend: () {},
+                  onStop: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(preview(), findsNothing, reason: 'compaction');
+
+      final dictating = ComposerHost();
+      final state = await _pump(tester, dictating);
+      expect(preview(), findsOneWidget);
+      await tester.runAsync(() => dictating.voiceComposer.start());
+      state.update(() {});
+      await tester.pump();
+      expect(dictating.voiceComposer.listening, isTrue);
+      expect(preview(), findsNothing, reason: 'dictation');
+      await tester.runAsync(() => dictating.voiceComposer.cancel());
+      state.update(() {});
+      await tester.pump();
+      expect(preview(), findsOneWidget, reason: 'dictation ended');
+    });
+
+    testWidgets('folded controls are labelled buttons with 48dp targets and '
+        'the field still reads as the message field', (tester) async {
+      final host = ComposerHost(text: 'hi');
+      final state = await _pump(tester, host);
+      final semantics = tester.ensureSemantics();
+      for (final label in const [
+        'Add attachment',
+        'Start voice input',
+        'Send message',
+      ]) {
+        final node = tester.getSemantics(find.bySemanticsLabel(label));
+        expect(node.rect.width, greaterThanOrEqualTo(48), reason: label);
+        expect(node.rect.height, greaterThanOrEqualTo(48), reason: label);
+        // Voice only becomes tappable once speech is available.
+        if (label != 'Start voice input') {
+          expect(
+            node.getSemanticsData().hasAction(SemanticsAction.tap),
+            isTrue,
+            reason: label,
+          );
+        }
+      }
+      final field = tester.getSemantics(find.byType(EditableText));
+      expect(field.getSemanticsData().flagsCollection.isTextField, isTrue);
+      expect(field.getSemanticsData().value, 'hi');
+      // The preview text is not read a second time.
+      expect(find.bySemanticsLabel('hi'), findsNothing);
+
+      // A running turn adds Stop in its own 48dp target.
+      state.update(() => host.streaming = true);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        tester.getSize(find.byKey(ChatComposer.stopKey)),
+        const Size.square(48),
+      );
+      semantics.dispose();
+    });
+
+    for (final width in [320.0, 840.0]) {
+      testWidgets('folds without overflow at ${width.toInt()}dp', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 700);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _pump(
+          tester,
+          ComposerHost(
+            text: 'A long draft that cannot fit on one folded row ' * 4,
+          )..streaming = true,
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull);
+        expectOneRow(tester, [
+          find.byKey(ChatComposer.stopKey),
+          find.byTooltip('Speak to Hermes'),
+          find.byKey(ChatComposer.steerKey),
+        ]);
+        expect(
+          tester.getRect(_card).right,
+          lessThanOrEqualTo(width - ChatComposer.sideMargin),
+        );
+      });
+    }
+
+    testWidgets('a disabled field stays folded and cannot be focused', (
+      tester,
+    ) async {
+      final host = ComposerHost();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: hermesTheme(Brightness.light),
+          home: Scaffold(
+            body: Column(
+              children: [
+                const Expanded(child: SizedBox.shrink()),
+                ChatComposer(
+                  availableHeight: 600,
+                  textController: host.textController,
+                  textEnabled: false,
+                  attachments: const [],
+                  attachmentsBusy: false,
+                  onMoveAttachment: (_, _) {},
+                  onRetryAttachment: (_) {},
+                  onRemoveAttachment: (_) {},
+                  voiceComposer: host.voiceComposer,
+                  onStartVoice: null,
+                  onAttach: null,
+                  streaming: false,
+                  onSend: null,
+                  onStop: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(focused(tester), isFalse);
+      expect(preview(), findsOneWidget);
+    });
+  });
 }

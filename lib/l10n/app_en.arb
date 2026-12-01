@@ -280,6 +280,10 @@
   "merge": "Merge",
   "message": "Message",
   "message_hermes": "Message Hermes…",
+  "composer_tap_to_type": "Tap to type…",
+  "@composer_tap_to_type": {
+    "description": "Hint in the folded, unfocused chat composer; tapping the field expands the composer."
+  },
   "message_actions": "Message actions",
   "message_copied": "Message copied",
   "migrating": "Migrating…",

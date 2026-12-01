@@ -266,6 +266,7 @@
   "merge": "Zusammenführen",
   "message": "Nachricht",
   "message_hermes": "Nachricht an Hermes…",
+  "composer_tap_to_type": "Zum Schreiben tippen…",
   "message_actions": "Nachrichtenaktionen",
   "message_copied": "Nachricht kopiert",
   "migrating": "Migration läuft…",

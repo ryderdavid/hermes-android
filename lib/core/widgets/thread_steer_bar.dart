@@ -16,11 +16,18 @@ import 'floating_composer.dart';
 /// model picker. It is drawn with the chat composer's floating card, field
 /// and controls (`floating_composer.dart`), and floats over the transcript
 /// the same way (hmy-3hi).
+///
+/// While its field does not have focus the bar folds to one row
+/// (chat-review-and-compose D8): the field at one line (the steer or
+/// follow-up hint, or the draft's first line) and the controls the thread's
+/// state offers now, below any status line. Focusing the field restores the
+/// layout below unchanged. Every action still goes to [threadId] only.
 class ThreadSteerBar extends StatefulWidget {
   const ThreadSteerBar({
     required this.controller,
     required this.threadId,
     required this.availableHeight,
+    this.focusNode,
     super.key,
   });
 
@@ -30,12 +37,19 @@ class ThreadSteerBar extends StatefulWidget {
   /// Height the scaffold leaves for the transcript and this input together.
   final double availableHeight;
 
+  /// Focus of the steer field; the bar makes its own when null. While the
+  /// field does not have focus the bar folds to one row.
+  final FocusNode? focusNode;
+
   @override
   State<ThreadSteerBar> createState() => _ThreadSteerBarState();
 }
 
 class _ThreadSteerBarState extends State<ThreadSteerBar> {
   final _text = TextEditingController();
+  FocusNode? _ownFocus;
+
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
   bool _busy = false;
   String? _notice;
   bool _noticeIsError = false;
@@ -47,13 +61,25 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
   void initState() {
     super.initState();
     _text.addListener(_onTextChanged);
+    _focus.addListener(_onTextChanged);
     _controller.addListener(_onThreadsChanged);
     _lastSteerStatus = _controller.steerRecord(widget.threadId)?.status;
   }
 
   @override
+  void didUpdateWidget(ThreadSteerBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _ownFocus)?.removeListener(_onTextChanged);
+      _focus.addListener(_onTextChanged);
+    }
+  }
+
+  @override
   void dispose() {
     _controller.removeListener(_onThreadsChanged);
+    _focus.removeListener(_onTextChanged);
+    _ownFocus?.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -219,6 +245,10 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
     // Landscape with the keyboard up: one row (field, Stop, Send), as in the
     // chat composer.
     final compact = showField && FloatingComposerCard.isCompact(maxHeight);
+    // Idle (D8): one row inside the regular card margins. A disabled field
+    // cannot take focus, so it stays folded with its controls as disabled
+    // as the expanded bar would have them.
+    final folded = showField && !_focus.hasFocus;
 
     return FloatingComposerCard(
       key: const Key('thread-steer-bar'),
@@ -252,7 +282,7 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
             ComposerFieldLayout(
               key: const ValueKey<String>('thread-steer-field-layout'),
               slotKey: const ValueKey<String>('thread-steer-field-slot'),
-              compact: compact,
+              compact: compact || folded,
               field: ComposerTextField(
                 textFieldKey: const Key('thread-steer-field'),
                 controller: _text,
@@ -262,7 +292,11 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
                 semanticsLabel: l10n.message,
                 availableHeight: widget.availableHeight,
                 enabled: fieldEnabled && !_busy,
-                minHeight: compact ? 48 : FloatingComposerCard.fieldMinHeight,
+                minHeight: compact || folded
+                    ? 48
+                    : FloatingComposerCard.fieldMinHeight,
+                focusNode: _focus,
+                folded: folded,
               ),
               trailing: [
                 if (live && support.steer) ...[

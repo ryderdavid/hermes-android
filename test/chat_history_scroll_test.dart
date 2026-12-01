@@ -13,6 +13,7 @@ import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/utils/chat_history_scroll.dart';
 import 'package:hermes_android/core/widgets/chat_end_affordance.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/transcript_edge_fade.dart';
@@ -846,6 +847,115 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+    // chat-review-and-compose D7: the composer folds to one row while the
+    // field does not have focus; its height change keeps the end.
+    testWidgets(
+      'folding and expanding the composer at the end keep the transcript '
+      'at its end, just above the card',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(412, 892);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'fold-at-end',
+          sessionId: 'fold-at-end',
+        );
+        final controller = _chatListController(tester);
+        final preview = find.byKey(ComposerTextField.foldedPreviewKey);
+        final card = find.byKey(ChatComposer.cardKey);
+        final field = find.byKey(const Key('chat-message-composer'));
+        Rect lastBubble() =>
+            tester.getRect(find.byKey(const Key('message-bubble')).last);
+        double? endGap;
+        void expectAtEndAboveCard(String reason) {
+          expect(
+            controller.position.pixels,
+            moreOrLessEquals(controller.position.maxScrollExtent),
+            reason: reason,
+          );
+          // The last message keeps its place relative to the card (its
+          // reply footer sits between them).
+          final gap = tester.getRect(card).top - lastBubble().bottom;
+          expect(gap, greaterThanOrEqualTo(0), reason: reason);
+          endGap ??= gap;
+          expect(gap, moreOrLessEquals(endGap!, epsilon: 1), reason: reason);
+        }
+
+        expect(preview, findsOneWidget);
+        final foldedHeight = tester.getSize(card).height;
+        expectAtEndAboveCard('folded at open');
+
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        expect(preview, findsNothing);
+        expect(tester.getSize(card).height, greaterThan(foldedHeight));
+        expectAtEndAboveCard('expanded');
+
+        // A tap on blank transcript just above the card, clear of the reply
+        // footer's actions at the start of the row.
+        await tester.tapAt(Offset(380, tester.getRect(card).top - 12));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .state<EditableTextState>(find.byType(EditableText))
+              .widget
+              .focusNode
+              .hasFocus,
+          isFalse,
+        );
+        expect(preview, findsOneWidget);
+        expect(tester.getSize(card).height, foldedHeight);
+        expectAtEndAboveCard('folded again');
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('a tap between messages folds the composer; scrolling does '
+        'not', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(_longHistory()),
+        connectionId: 'fold-on-tap',
+        sessionId: 'fold-on-tap',
+      );
+      final preview = find.byKey(ComposerTextField.foldedPreviewKey);
+      bool focused() => tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus;
+
+      await tester.tap(find.byKey(const Key('chat-message-composer')));
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+
+      // A drag scrolls the transcript and keeps the field focused.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // A tap on the blank space between two messages gives it up. (Taps on
+      // selectable message text go to the selection first and keep it.)
+      final bubbles = find.byKey(const Key('message-bubble'));
+      final upper = tester.getRect(bubbles.at(1));
+      final lower = tester.getRect(bubbles.at(2));
+      expect(lower.top - upper.bottom, greaterThan(4));
+      await tester.tapAt(Offset(206, (upper.bottom + lower.top) / 2));
+      await tester.pumpAndSettle();
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+    });
+
     testWidgets(
       'opening the keyboard short of the end keeps the composer focused '
       '(hmy-j89)',

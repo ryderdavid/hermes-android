@@ -971,6 +971,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get message_hermes => 'Написать Hermes…';
 
   @override
+  String get composer_tap_to_type => 'Нажмите, чтобы ввести…';
+
+  @override
   String get message_actions => 'Действия с сообщением';
 
   @override

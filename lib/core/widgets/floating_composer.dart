@@ -222,7 +222,14 @@ class ComposerFieldLayout extends StatelessWidget {
 
 /// The borderless text area of a floating composer: 12dp inner padding,
 /// [minHeight] minimum and the one-line text vertically centred in it.
-class ComposerTextField extends StatelessWidget {
+///
+/// [folded] is the idle one-row composer (chat-review-and-compose D7/D8):
+/// the same TextField stays mounted, one line tall, under a one-line,
+/// ellipsized preview of the draft (or [foldedHint] when empty). A tap goes
+/// through the preview to the field, which takes focus; the cursor and
+/// selection it had are put back, so the composer expands with the draft
+/// exactly as it was left. Unfolded, the field renders as it always has.
+class ComposerTextField extends StatefulWidget {
   const ComposerTextField({
     required this.textFieldKey,
     required this.controller,
@@ -232,6 +239,9 @@ class ComposerTextField extends StatelessWidget {
     this.enabled = true,
     this.minHeight = FloatingComposerCard.fieldMinHeight,
     this.maxLines = 5,
+    this.focusNode,
+    this.folded = false,
+    this.foldedHint,
     super.key,
   });
 
@@ -249,29 +259,156 @@ class ComposerTextField extends StatelessWidget {
   final double minHeight;
   final int maxLines;
 
+  /// The field's focus; the composer folds while it does not have focus.
+  final FocusNode? focusNode;
+
+  /// Show the folded one-line preview over the field.
+  final bool folded;
+
+  /// Preview text while folded with an empty draft; defaults to [hintText].
+  final String? foldedHint;
+
+  /// Key of the folded one-line preview.
+  static const Key foldedPreviewKey = Key('composer-folded-preview');
+
+  /// What the folded row shows for [text]: its first non-blank line, with
+  /// an ellipsis when more lines follow; null for an empty draft.
+  static String? foldedPreviewText(String text) {
+    final lines = text
+        .split('\n')
+        .map((line) => line.trimRight())
+        .where((line) => line.trim().isNotEmpty)
+        .toList();
+    if (lines.isEmpty) return null;
+    return lines.length > 1 ? '${lines.first}…' : lines.first;
+  }
+
+  @override
+  State<ComposerTextField> createState() => _ComposerTextFieldState();
+}
+
+class _ComposerTextFieldState extends State<ComposerTextField> {
+  /// The selection when a tap on the folded field began; the tap would
+  /// otherwise move the cursor to where the finger landed.
+  TextSelection? _selectionBeforeTap;
+
+  void _onPointerDown(PointerDownEvent event) {
+    _selectionBeforeTap = widget.folded ? widget.controller.selection : null;
+  }
+
+  void _onTap() {
+    final selection = _selectionBeforeTap;
+    _selectionBeforeTap = null;
+    if (selection == null || !selection.isValid) return;
+    if (selection.end > widget.controller.text.length) return;
+    widget.controller.selection = selection;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final folded = widget.folded;
+    // The preview sits in the same Stack slot in both states, so folding
+    // never rebuilds the TextField: its draft, cursor and selection stay.
+    return Stack(
+      children: [
+        Opacity(
+          opacity: folded ? 0 : 1,
+          // The field keeps speaking for itself to a screen reader.
+          alwaysIncludeSemantics: true,
+          child: Listener(
+            onPointerDown: _onPointerDown,
+            child: _buildField(context),
+          ),
+        ),
+        if (folded)
+          Positioned.fill(
+            key: ComposerTextField.foldedPreviewKey,
+            // Taps reach the field below; the field is the accessible node.
+            child: IgnorePointer(
+              child: ExcludeSemantics(child: _buildPreview(context)),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPreview(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final controller = widget.controller;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final draft = ComposerTextField.foldedPreviewText(controller.text);
+        final color = draft == null
+            ? scheme.onSurfaceVariant
+            : scheme.onSurface.withValues(alpha: widget.enabled ? 1 : 0.38);
+        // A painted mirror of the field, not a second copy of the draft:
+        // a bare RichText, so finders for the draft's text find the field.
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RichText(
+              text: TextSpan(
+                text: draft ?? widget.foldedHint ?? widget.hintText,
+                style: DefaultTextStyle.of(
+                  context,
+                ).style.merge(theme.textTheme.bodyLarge).copyWith(color: color),
+              ),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Height of the folded field: [ComposerTextField.minHeight], or one line
+  /// of text with the field's vertical padding when larger text needs more.
+  double _foldedHeight(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge;
+    final line = MediaQuery.textScalerOf(
+      context,
+    ).scale((style?.fontSize ?? 16) * (style?.height ?? 1.5));
+    return line + 20 > widget.minHeight ? line + 20 : widget.minHeight;
+  }
+
+  Widget _buildField(BuildContext context) {
     const noBorder = InputBorder.none;
+    final folded = widget.folded;
+    // Folded, the field keeps its line limit (so typed or dictated line
+    // breaks are never filtered out) and is only held to one line's height
+    // under the preview.
+    final minHeight = folded ? _foldedHeight(context) : widget.minHeight;
+    final maxHeight = folded
+        ? minHeight
+        : (widget.availableHeight * 0.30).clamp(minHeight, 160.0);
     return Container(
       constraints: BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: MergeSemantics(
         child: Semantics(
-          label: semanticsLabel,
+          label: widget.semanticsLabel,
           textField: true,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: minHeight,
-              maxHeight: (availableHeight * 0.30).clamp(minHeight, 160.0),
+              maxHeight: maxHeight,
             ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
               child: TextField(
-                key: textFieldKey,
-                controller: controller,
+                key: widget.textFieldKey,
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                onTap: _onTap,
                 decoration: InputDecoration(
-                  hintText: hintText,
+                  hintText: widget.hintText,
                   filled: false,
                   border: noBorder,
                   enabledBorder: noBorder,
@@ -281,11 +418,11 @@ class ComposerTextField extends StatelessWidget {
                   isDense: true,
                 ),
                 minLines: 1,
-                maxLines: maxLines,
+                maxLines: widget.maxLines,
                 textCapitalization: TextCapitalization.sentences,
                 keyboardType: TextInputType.multiline,
                 textInputAction: TextInputAction.newline,
-                enabled: enabled,
+                enabled: widget.enabled,
               ),
             ),
           ),

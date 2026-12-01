@@ -266,6 +266,7 @@
   "merge": "병합",
   "message": "메시지",
   "message_hermes": "Hermes에게 메시지 보내기…",
+  "composer_tap_to_type": "탭하여 입력…",
   "message_actions": "메시지 작업",
   "message_copied": "메시지가 복사되었습니다",
   "migrating": "마이그레이션 중…",

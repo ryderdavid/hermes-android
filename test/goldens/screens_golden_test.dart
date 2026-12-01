@@ -8,6 +8,7 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/workspace_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -57,8 +58,11 @@ void main() {
   });
 
   for (final variant in goldenMatrix.take(2)) {
-    for (final keyboardOpen in [false, true]) {
-      final state = keyboardOpen ? 'keyboard_open' : 'keyboard_closed';
+    // keyboard_closed and keyboard_open are the expanded composer (field
+    // focused), unchanged by the fold; folded is the idle one-row composer
+    // (chat-review-and-compose D7).
+    for (final state in ['keyboard_closed', 'keyboard_open', 'folded']) {
+      final keyboardOpen = state == 'keyboard_open';
       testWidgets('transcript behind composer ${variant.name} $state', (
         tester,
       ) async {
@@ -85,8 +89,20 @@ void main() {
           variant: variant,
         );
         try {
-          if (keyboardOpen) {
+          if (state != 'folded') {
             await tester.showKeyboard(find.byType(TextField));
+            await tester.pumpAndSettle();
+            expect(
+              find.byKey(ComposerTextField.foldedPreviewKey),
+              findsNothing,
+            );
+          } else {
+            expect(
+              find.byKey(ComposerTextField.foldedPreviewKey),
+              findsOneWidget,
+            );
+          }
+          if (keyboardOpen) {
             tester.view.viewInsets = const FakeViewPadding(bottom: 320);
             await tester.pumpAndSettle();
           }
@@ -163,7 +179,28 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 250));
       }
+      // The expanded composer (field focused) is unchanged by the fold.
+      await tester.showKeyboard(find.byType(TextField));
+      for (var i = 0; i < 2; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(find.byKey(ComposerTextField.foldedPreviewKey), findsNothing);
       await matchGolden(tester, 'screens/chat_${variant.name}.png');
+    });
+
+    testWidgets('chat folded ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _chat(FixtureGateway()),
+        variant: variant,
+        settle: false,
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      // Reading the chat (D7): the idle one-row composer.
+      expect(find.byKey(ComposerTextField.foldedPreviewKey), findsOneWidget);
+      await matchGolden(tester, 'screens/chat_folded_${variant.name}.png');
     });
   }
 }

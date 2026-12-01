@@ -266,6 +266,7 @@
   "merge": "Объединить",
   "message": "Сообщение",
   "message_hermes": "Написать Hermes…",
+  "composer_tap_to_type": "Нажмите, чтобы ввести…",
   "message_actions": "Действия с сообщением",
   "message_copied": "Сообщение скопировано",
   "migrating": "Миграция…",
