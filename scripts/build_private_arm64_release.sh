@@ -2,28 +2,36 @@
 # Private, isolated signed ARM64 release recipe for Hermes Material You fork.
 #
 # Guarantees:
+# - Requires an exact 40-character lowercase git commit SHA matching HEAD and
+#   rejects dirty or untracked non-ignored inputs at entry, pre-build, and handoff.
 # - Never writes to the shared Flutter SDK, shared pub cache, or user $HOME.
 # - Clones the pinned Flutter SDK and pub cache (APFS copy-on-write on macOS)
 #   into gitignored .dart_tool/cpu4-sdk and .dart_tool/cpu4-state/.
 # - Verifies all toolchain, lockfile, and release-identity pins before building.
 # - Never reads, lists, copies, symlinks, or relocates signing credentials.
-#   Only builds a signed ARM64 release APK if repo-root key.properties is
-#   already provisioned; otherwise parks the signed build cleanly.
+#   Artifact mode (the default) requires repo-root key.properties and fails
+#   non-zero if missing; pass --check-only explicitly for non-build verification.
+# - Purges prior/unverified APK outputs, verifies fresh single-APK output, and
+#   explicitly validates native-code 'arm64-v8a' from aapt2 badging plus signer cert.
 #
 # Usage:
-#   scripts/build_private_arm64_release.sh [--check-only] [--require-signing]
+#   scripts/build_private_arm64_release.sh --expected-sha <40-hex-sha> [--check-only] [--require-signing]
+#   EXPECTED_GIT_SHA=<40-hex-sha> scripts/build_private_arm64_release.sh [--check-only] [--require-signing]
 #
 # Optional environment overrides (defaults match pinned build environment):
 #   SHARED_FLUTTER_SDK   (default: /Users/ryder/development/flutter)
 #   SHARED_PUB_CACHE     (default: /Users/ryder/.pub-cache)
 #   ANDROID_STUDIO_JBR   (default: /Applications/Android Studio.app/Contents/jbr/Contents/Home)
 #   ANDROID_SDK_ROOT_PIN (default: /Users/ryder/Library/Android/sdk)
-#   EXPECTED_GIT_SHA     (optional: if set, asserts git HEAD matches exactly)
+#   EXPECTED_GIT_SHA     (mandatory unless --expected-sha is passed: exact 40-hex HEAD SHA)
 
 set -euo pipefail
 
 CHECK_ONLY=false
 REQUIRE_SIGNING=false
+CLI_EXPECTED_SHA=""
+ENV_EXPECTED_SHA="${EXPECTED_GIT_SHA:-}"
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --check-only)
@@ -34,8 +42,24 @@ while [ $# -gt 0 ]; do
       REQUIRE_SIGNING=true
       shift
       ;;
+    --expected-sha)
+      if [ $# -lt 2 ] || [ -z "${2:-}" ]; then
+        echo "ERROR: --expected-sha requires a 40-character lowercase hex commit SHA" >&2
+        exit 2
+      fi
+      CLI_EXPECTED_SHA="$2"
+      shift 2
+      ;;
+    --expected-sha=*)
+      CLI_EXPECTED_SHA="${1#--expected-sha=}"
+      if [ -z "$CLI_EXPECTED_SHA" ]; then
+        echo "ERROR: --expected-sha requires a 40-character lowercase hex commit SHA" >&2
+        exit 2
+      fi
+      shift
+      ;;
     -h|--help)
-      sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -45,7 +69,19 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+if [ "$CHECK_ONLY" = true ] && [ "$REQUIRE_SIGNING" = true ]; then
+  echo "ERROR: --check-only and --require-signing cannot be combined" >&2
+  exit 2
+fi
+
+if [ -n "$CLI_EXPECTED_SHA" ] && [ -n "$ENV_EXPECTED_SHA" ] && [ "$CLI_EXPECTED_SHA" != "$ENV_EXPECTED_SHA" ]; then
+  echo "ERROR: Conflicting --expected-sha ($CLI_EXPECTED_SHA) and EXPECTED_GIT_SHA ($ENV_EXPECTED_SHA)" >&2
+  exit 2
+fi
+
+EXPECTED_GIT_SHA="${CLI_EXPECTED_SHA:-$ENV_EXPECTED_SHA}"
+
+REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$REPO_ROOT"
 
 # Pinned build contract
@@ -59,6 +95,7 @@ EXPECTED_PACKAGE="com.ryderdavid.hermes_you"
 EXPECTED_VERSION_NAME="2.1.31-you.64"
 EXPECTED_BASE_CODE="2227"
 EXPECTED_ARM64_CODE="22272"
+EXPECTED_ABI="arm64-v8a"
 EXPECTED_CERT_SHA256="e0d6ddb5d4098972dcf88dfd23df5e01552874614762413ee00bb98fa405bb24"
 
 SHARED_FLUTTER_SDK="${SHARED_FLUTTER_SDK:-/Users/ryder/development/flutter}"
@@ -77,9 +114,32 @@ PRIVATE_TMP="$PRIVATE_STATE/tmp"
 PRIVATE_PUB_CACHE="$PRIVATE_STATE/pub-cache"
 PRIVATE_GRADLE_HOME="$PRIVATE_STATE/gradle"
 
+APK_OUTPUT_DIR="$REPO_ROOT/build/app/outputs/flutter-apk"
+RAW_APK_OUTPUT_DIR="$REPO_ROOT/build/app/outputs/apk/release"
+LEGACY_RELEASE_DIR="$REPO_ROOT/android/app/release"
+APK_PATH="$APK_OUTPUT_DIR/app-arm64-v8a-release.apk"
+
+PURGE_ON_FAIL=false
+VERIFIED_GIT_SHA=""
+
+purge_apk_outputs() {
+  if [ -n "${REPO_ROOT:-}" ] && [ -d "$REPO_ROOT" ]; then
+    rm -rf "$APK_OUTPUT_DIR" "$RAW_APK_OUTPUT_DIR" "$LEGACY_RELEASE_DIR"
+  fi
+}
+
 fail() {
+  if [ "$PURGE_ON_FAIL" = true ]; then
+    purge_apk_outputs
+  fi
   echo "ERROR: $*" >&2
   exit 1
+}
+
+fail_no_signing() {
+  purge_apk_outputs
+  echo "ERROR: SIGNED_BUILD_BLOCKED: repo-root key.properties is not provisioned; artifact mode requires provisioned signing (pass --check-only for non-artifact verification). Refusing unsigned release build and not inspecting or relocating external credentials." >&2
+  exit 3
 }
 
 clone_tree() {
@@ -93,25 +153,68 @@ clone_tree() {
   cp -R "$src" "$dst"
 }
 
-echo "==> [1/6] Verifying source and toolchain pins"
+verify_clean_pinned_source() {
+  local phase="$1"
+  local top_level top_level_phys actual_sha dirty_status actual_lock_sha
 
-if [ -n "${EXPECTED_GIT_SHA:-}" ]; then
-  ACTUAL_GIT_SHA=$(git rev-parse HEAD)
-  [ "$ACTUAL_GIT_SHA" = "$EXPECTED_GIT_SHA" ] || \
-    fail "HEAD $ACTUAL_GIT_SHA != expected $EXPECTED_GIT_SHA"
-  echo "  git HEAD: $ACTUAL_GIT_SHA"
-else
-  echo "  git HEAD: $(git rev-parse HEAD)"
+  top_level=$(git -C "$REPO_ROOT" rev-parse --show-toplevel 2>/dev/null || true)
+  [ -n "$top_level" ] || fail "[$phase] $REPO_ROOT is not a git worktree"
+  top_level_phys=$(cd "$top_level" && pwd -P)
+  [ "$top_level_phys" = "$REPO_ROOT" ] || \
+    fail "[$phase] git toplevel ($top_level_phys) does not match REPO_ROOT ($REPO_ROOT)"
+
+  actual_sha=$(git -C "$REPO_ROOT" rev-parse --verify "HEAD^{commit}" 2>/dev/null || true)
+  [ -n "$actual_sha" ] || fail "[$phase] Unable to resolve git HEAD commit"
+  [ "$actual_sha" = "$EXPECTED_GIT_SHA" ] || \
+    fail "[$phase] git HEAD $actual_sha != expected $EXPECTED_GIT_SHA"
+
+  if ! git -C "$REPO_ROOT" diff --quiet --ignore-submodules=none 2>/dev/null; then
+    fail "[$phase] Tracked working tree changes detected"
+  fi
+  if ! git -C "$REPO_ROOT" diff --cached --quiet --ignore-submodules=none 2>/dev/null; then
+    fail "[$phase] Staged index changes detected"
+  fi
+
+  dirty_status=$(git -C "$REPO_ROOT" -c core.excludesFile=/dev/null status --porcelain=v1 --untracked-files=all 2>/dev/null) || \
+    fail "[$phase] git status check failed"
+  if [ -n "$dirty_status" ]; then
+    fail "[$phase] Dirty or untracked non-ignored inputs detected:
+$dirty_status"
+  fi
+
+  [ -f "$REPO_ROOT/pubspec.lock" ] || fail "[$phase] pubspec.lock missing"
+  actual_lock_sha=$(shasum -a 256 "$REPO_ROOT/pubspec.lock" | awk '{print $1}')
+  [ "$actual_lock_sha" = "$EXPECTED_PUBSPEC_LOCK_SHA256" ] || \
+    fail "[$phase] pubspec.lock sha256 $actual_lock_sha != expected $EXPECTED_PUBSPEC_LOCK_SHA256"
+
+  VERIFIED_GIT_SHA="$actual_sha"
+}
+
+if [ "$CHECK_ONLY" = false ]; then
+  PURGE_ON_FAIL=true
+  purge_apk_outputs
 fi
 
-ACTUAL_LOCK_SHA=$(shasum -a 256 pubspec.lock | awk '{print $1}')
-[ "$ACTUAL_LOCK_SHA" = "$EXPECTED_PUBSPEC_LOCK_SHA256" ] || \
-  fail "pubspec.lock sha256 $ACTUAL_LOCK_SHA != expected $EXPECTED_PUBSPEC_LOCK_SHA256"
-echo "  pubspec.lock sha256: $ACTUAL_LOCK_SHA"
+echo "==> [1/6] Verifying source and toolchain pins"
 
-grep -Eq "^version:[[:space:]]*${EXPECTED_VERSION_NAME}\+${EXPECTED_BASE_CODE}[[:space:]]*$" pubspec.yaml || \
+[ -n "$EXPECTED_GIT_SHA" ] || \
+  fail "Exact 40-character source SHA is mandatory (pass --expected-sha <40-hex-sha> or EXPECTED_GIT_SHA=<40-hex-sha>)"
+printf '%s' "$EXPECTED_GIT_SHA" | grep -Eq '^[0-9a-f]{40}$' || \
+  fail "Expected source SHA must be an exact 40-character lowercase hex commit SHA (got '$EXPECTED_GIT_SHA')"
+
+verify_clean_pinned_source "entry"
+echo "  source git SHA: $VERIFIED_GIT_SHA (clean worktree)"
+echo "  pubspec.lock sha256: $EXPECTED_PUBSPEC_LOCK_SHA256"
+
+grep -Eq "^version:[[:space:]]*${EXPECTED_VERSION_NAME}\+${EXPECTED_BASE_CODE}[[:space:]]*$" "$REPO_ROOT/pubspec.yaml" || \
   fail "pubspec.yaml version does not match ${EXPECTED_VERSION_NAME}+${EXPECTED_BASE_CODE}"
 echo "  pubspec.yaml version: ${EXPECTED_VERSION_NAME}+${EXPECTED_BASE_CODE} (ARM64 code ${EXPECTED_ARM64_CODE})"
+
+# In artifact mode, fail fast before SDK/build work if repo-root key.properties is absent.
+# Never read, list, copy, symlink, or relocate credentials.
+if [ "$CHECK_ONLY" = false ] && [ ! -f "$REPO_ROOT/key.properties" ]; then
+  fail_no_signing
+fi
 
 [ -d "$SHARED_FLUTTER_SDK" ] || fail "Shared Flutter SDK not found at $SHARED_FLUTTER_SDK"
 ACTUAL_FLUTTER_REV=$(git -C "$SHARED_FLUTTER_SDK" rev-parse HEAD)
@@ -195,7 +298,7 @@ printf '%s\n' "$VERSION_OUT" | grep -q "Flutter ${EXPECTED_FLUTTER_VERSION}" || 
 echo "==> [4/6] Resolving dependencies offline and running required analyze"
 "$FLUTTER_BIN" --suppress-analytics --no-version-check pub get --offline
 
-POST_LOCK_SHA=$(shasum -a 256 pubspec.lock | awk '{print $1}')
+POST_LOCK_SHA=$(shasum -a 256 "$REPO_ROOT/pubspec.lock" | awk '{print $1}')
 [ "$POST_LOCK_SHA" = "$EXPECTED_PUBSPEC_LOCK_SHA256" ] || \
   fail "pubspec.lock mutated after pub get ($POST_LOCK_SHA != $EXPECTED_PUBSPEC_LOCK_SHA256)"
 
@@ -205,19 +308,29 @@ echo "==> [5/6] Running focused test/release_identity_test.dart"
 "$FLUTTER_BIN" --suppress-analytics --no-version-check test --no-pub test/release_identity_test.dart
 
 if [ "$CHECK_ONLY" = true ]; then
-  echo "CHECKS_PASSED: --check-only requested; signed ARM64 build skipped."
+  verify_clean_pinned_source "handoff"
+  echo "CHECKS_PASSED:"
+  echo "  mode:        check-only"
+  echo "  sourceSha:   $VERIFIED_GIT_SHA"
+  echo "  package:     $EXPECTED_PACKAGE"
+  echo "  versionName: $EXPECTED_VERSION_NAME"
+  echo "  versionCode: $EXPECTED_ARM64_CODE"
   exit 0
 fi
 
 echo "==> [6/6] Checking provisioned signing and building signed ARM64 APK"
-# Only check presence of repo-root key.properties; never read, list, copy, or relocate credentials.
+verify_clean_pinned_source "pre-build"
+
+# Re-check presence of repo-root key.properties immediately before build;
+# never read, list, copy, symlink, or relocate credentials.
 if [ ! -f "$REPO_ROOT/key.properties" ]; then
-  echo "SIGNED_BUILD_PARKED: repo-root key.properties is not provisioned; refusing unsigned release build and not inspecting or relocating external credentials."
-  if [ "$REQUIRE_SIGNING" = true ]; then
-    exit 3
-  fi
-  exit 0
+  fail_no_signing
 fi
+
+purge_apk_outputs
+BUILD_START_MARKER="$PRIVATE_TMP/apk-build-start.$$"
+rm -f "$BUILD_START_MARKER"
+: > "$BUILD_START_MARKER"
 
 "$FLUTTER_BIN" --suppress-analytics --no-version-check build apk \
   --release \
@@ -225,16 +338,40 @@ fi
   --target-platform android-arm64 \
   --no-pub
 
-APK_PATH="$REPO_ROOT/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
 [ -f "$APK_PATH" ] || fail "Expected ARM64 APK not found at $APK_PATH"
+[ ! -L "$APK_PATH" ] || fail "Expected regular APK file at $APK_PATH, found symlink"
+[ -s "$APK_PATH" ] || fail "Expected non-empty ARM64 APK at $APK_PATH"
+if [ "$APK_PATH" -ot "$BUILD_START_MARKER" ]; then
+  rm -f "$BUILD_START_MARKER"
+  fail "APK at $APK_PATH predates current build start marker (stale output rejected)"
+fi
+rm -f "$BUILD_START_MARKER"
 
-BADGING=$("$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_PATH")
-printf '%s\n' "$BADGING" | grep -q "package: name='${EXPECTED_PACKAGE}'" || \
-  fail "APK package name mismatch (expected ${EXPECTED_PACKAGE})"
-printf '%s\n' "$BADGING" | grep -q "versionCode='${EXPECTED_ARM64_CODE}'" || \
-  fail "APK versionCode mismatch (expected ${EXPECTED_ARM64_CODE})"
-printf '%s\n' "$BADGING" | grep -q "versionName='${EXPECTED_VERSION_NAME}'" || \
-  fail "APK versionName mismatch (expected ${EXPECTED_VERSION_NAME})"
+FOUND_APKS=$(find "$APK_OUTPUT_DIR" -maxdepth 1 -name '*.apk' -print | sort)
+[ "$FOUND_APKS" = "$APK_PATH" ] || \
+  fail "Expected sole APK $APK_PATH in $APK_OUTPUT_DIR, found: ${FOUND_APKS:-<none>}"
+
+BADGING=$("$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_PATH" 2>&1) || \
+  fail "aapt2 dump badging failed for $APK_PATH"
+
+PACKAGE_LINE=$(printf '%s\n' "$BADGING" | grep -E '^package:' | head -n 1 || true)
+printf '%s\n' "$PACKAGE_LINE" | grep -Fq "name='${EXPECTED_PACKAGE}'" || \
+  fail "APK package name mismatch in badging (expected ${EXPECTED_PACKAGE}, got: ${PACKAGE_LINE:-<missing>})"
+printf '%s\n' "$PACKAGE_LINE" | grep -Fq "versionCode='${EXPECTED_ARM64_CODE}'" || \
+  fail "APK versionCode mismatch in badging (expected ${EXPECTED_ARM64_CODE}, got: ${PACKAGE_LINE:-<missing>})"
+printf '%s\n' "$PACKAGE_LINE" | grep -Fq "versionName='${EXPECTED_VERSION_NAME}'" || \
+  fail "APK versionName mismatch in badging (expected ${EXPECTED_VERSION_NAME}, got: ${PACKAGE_LINE:-<missing>})"
+
+NATIVE_CODE_LINES=$(printf '%s\n' "$BADGING" | grep -E '^native-code:' || true)
+NATIVE_CODE_COUNT=$(printf '%s\n' "$NATIVE_CODE_LINES" | sed '/^$/d' | wc -l | tr -d ' ')
+if [ "$NATIVE_CODE_COUNT" -ne 1 ] || ! printf '%s\n' "$NATIVE_CODE_LINES" | grep -Eq "^native-code:[[:space:]]*'${EXPECTED_ABI}'[[:space:]]*$"; then
+  fail "APK badging native-code mismatch (expected exclusively '${EXPECTED_ABI}', got: ${NATIVE_CODE_LINES:-<missing>})"
+fi
+
+ALT_NATIVE_LINES=$(printf '%s\n' "$BADGING" | grep -E '^alt-native-code:' || true)
+if [ -n "$ALT_NATIVE_LINES" ]; then
+  fail "APK badging unexpected alt-native-code present: $ALT_NATIVE_LINES"
+fi
 
 CERT_OUT=$("$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK_PATH" 2>&1) || \
   fail "apksigner verification failed for $APK_PATH"
@@ -242,10 +379,14 @@ CERT_SHA=$(printf '%s\n' "$CERT_OUT" | sed -n 's/.*certificate SHA-256 digest: *
 [ "$CERT_SHA" = "$EXPECTED_CERT_SHA256" ] || \
   fail "APK signer cert SHA-256 mismatch (got '${CERT_SHA}', expected '${EXPECTED_CERT_SHA256}')"
 
+verify_clean_pinned_source "handoff"
+
 APK_SHA256=$(shasum -a 256 "$APK_PATH" | awk '{print $1}')
 echo "SIGNED_ARM64_APK_VERIFIED:"
+echo "  sourceSha:   $VERIFIED_GIT_SHA"
 echo "  path:        $APK_PATH"
 echo "  sha256:      $APK_SHA256"
+echo "  abi:         $EXPECTED_ABI"
 echo "  package:     $EXPECTED_PACKAGE"
 echo "  versionName: $EXPECTED_VERSION_NAME"
 echo "  versionCode: $EXPECTED_ARM64_CODE"
