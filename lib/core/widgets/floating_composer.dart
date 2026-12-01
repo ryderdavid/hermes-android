@@ -593,6 +593,22 @@ class ComposerSendButton extends StatelessWidget {
   }
 }
 
+/// Whether [notification] is the start of the owner's own drag of the
+/// transcript itself: a vertical drag on the outermost list (depth zero,
+/// including a drag that starts on message text). A focused composer gives
+/// up its focus on it and folds, like a tap on the transcript
+/// (chat-review-and-compose D7/D8).
+///
+/// Programmatic movement (end alignment, streaming follow, Go to end,
+/// keyboard insets) starts without drag details, and a table, diagram or
+/// code block scrolling inside a card reports a deeper depth, so neither
+/// counts.
+bool isTranscriptDragStart(ScrollNotification notification) =>
+    notification is ScrollStartNotification &&
+    notification.depth == 0 &&
+    notification.dragDetails != null &&
+    notification.metrics.axis == Axis.vertical;
+
 /// The composer layer of a screen whose transcript scrolls under a floating
 /// composer: pinned to the bottom of a [Stack], reporting its height through
 /// [onSizeChanged] so the transcript can pad its end by it and the last

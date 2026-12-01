@@ -2283,6 +2283,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _handleScrollNotification(ScrollNotification notification) {
     // A table or diagram inside a card scrolls too; it is not the transcript.
     if (notification.depth != 0) return false;
+    // The owner went back to reading: a focused composer folds, as on a tap
+    // on the transcript. Only its own focus is given up.
+    if (isTranscriptDragStart(notification) && _composerFocus.hasFocus) {
+      _composerFocus.unfocus();
+    }
     final isDirectUserScroll =
         (notification is ScrollUpdateNotification &&
             notification.dragDetails != null) ||
@@ -7089,7 +7094,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         key: const ValueKey<String>('chat-transcript-layer'),
                         // A tap on the transcript folds the composer. Any
                         // control or selectable text in it wins the tap
-                        // first, and drags scroll as before.
+                        // first. A drag scrolls and folds it too (see
+                        // _handleScrollNotification).
                         child: GestureDetector(
                           key: const Key('chat-transcript-tap'),
                           onTap: _composerFocus.unfocus,

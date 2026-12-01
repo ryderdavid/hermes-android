@@ -914,8 +914,7 @@ void main() {
       },
     );
 
-    testWidgets('a tap between messages folds the composer; scrolling does '
-        'not', (tester) async {
+    testWidgets('a tap between messages folds the composer', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(412, 892);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -934,12 +933,10 @@ void main() {
           .focusNode
           .hasFocus;
 
-      await tester.tap(find.byKey(const Key('chat-message-composer')));
-      await tester.pumpAndSettle();
-      expect(focused(), isTrue);
-
-      // A drag scrolls the transcript and keeps the field focused.
+      // Away from the end, so two bubbles sit clear of the composer.
       await tester.drag(find.byType(ListView).first, const Offset(0, 300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chat-message-composer')));
       await tester.pumpAndSettle();
       expect(focused(), isTrue);
       expect(preview, findsNothing);
@@ -954,6 +951,116 @@ void main() {
       await tester.pumpAndSettle();
       expect(focused(), isFalse);
       expect(preview, findsOneWidget);
+    });
+
+    testWidgets('dragging the transcript folds the composer; automatic '
+        'movement does not, and a tap opens it again (hmy-x1qy)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
+
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(_longHistory()),
+        connectionId: 'fold-on-drag',
+        sessionId: 'fold-on-drag',
+        viewInsets: null,
+      );
+      final preview = find.byKey(ComposerTextField.foldedPreviewKey);
+      final field = find.byKey(const Key('chat-message-composer'));
+      final card = find.byKey(ChatComposer.cardKey);
+      bool focused() => tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus;
+      TextEditingController text() =>
+          tester.widget<TextField>(find.byType(TextField)).controller!;
+      final controller = _chatListController(tester);
+      expect(controller.position.maxScrollExtent, greaterThan(600));
+
+      /// A point on message text that is clear of the composer card.
+      Offset onMessageText() {
+        for (var index = 23; index >= 0; index--) {
+          final words = find.textContaining(
+            'message $index',
+            findRichText: true,
+          );
+          if (words.evaluate().isEmpty) continue;
+          final center = tester.getCenter(words.first);
+          if (center.dy > 150 && center.dy < tester.getRect(card).top - 40) {
+            return center;
+          }
+        }
+        fail('no message text on screen');
+      }
+
+      // An empty draft opens folded.
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+
+      // An explicit tap opens it before anything is typed.
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // Movement the owner did not make keeps it open: jumps, the end
+      // alignment's animation, and the keyboard coming and going.
+      controller.jumpTo(controller.position.maxScrollExtent - 400);
+      await tester.pumpAndSettle();
+      unawaited(
+        controller.animateTo(
+          controller.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
+      );
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // The owner's own drag, starting on message text, folds it.
+      final before = controller.position.pixels;
+      await tester.dragFrom(onMessageText(), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(controller.position.pixels, lessThan(before));
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+
+      // The next tap opens it again.
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // A draft folds to its first line and keeps text and selection.
+      await tester.enterText(field, 'First line\nsecond line');
+      const selection = TextSelection(baseOffset: 0, extentOffset: 5);
+      text().selection = selection;
+      await tester.pump();
+      await tester.dragFrom(onMessageText(), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(focused(), isFalse);
+      expect(find.text('First line…', findRichText: true), findsOneWidget);
+      expect(text().text, 'First line\nsecond line');
+      expect(text().selection, selection);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(text().text, 'First line\nsecond line');
+      expect(text().selection, selection);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(

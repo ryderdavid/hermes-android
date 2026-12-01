@@ -17,6 +17,10 @@ On a thread worker's page, while the steering field does not have focus, the ste
 - **WHEN** the user stops typing while the steering field keeps focus, or the keyboard is hidden while it keeps focus
 - **THEN** the steering composer stays expanded
 
+#### Scenario: Back to scrolling the worker transcript
+- **WHEN** the steering field has focus and the user drags the worker transcript vertically, including from message text
+- **THEN** the field gives up its focus and the steering composer folds, keeping any draft and selection, while automatic or nested scrolling leaves it expanded; the next tap on the field expands it again
+
 #### Scenario: Finished thread that can be continued
 - **WHEN** a finished thread that the gateway can continue is open and the field is not focused
 - **THEN** the folded row shows the follow-up hint and Continue, and no Stop

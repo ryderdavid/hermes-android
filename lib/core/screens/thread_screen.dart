@@ -137,6 +137,15 @@ class _ThreadScreenState extends State<ThreadScreen>
     }
   }
 
+  /// A drag of the transcript folds a focused steer bar, as a tap does;
+  /// automatic and nested scrolling leave it alone.
+  bool _onTranscriptScrollStart(ScrollStartNotification notification) {
+    if (isTranscriptDragStart(notification) && _steerFocus.hasFocus) {
+      _steerFocus.unfocus();
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -176,13 +185,17 @@ class _ThreadScreenState extends State<ThreadScreen>
             Positioned.fill(
               key: const ValueKey<String>('thread-transcript-layer'),
               // A tap on the transcript folds the steer bar; rows and
-              // selectable text win the tap first, and drags scroll.
+              // selectable text win the tap first. The owner's own drag of
+              // the transcript folds it too.
               child: GestureDetector(
                 key: const Key('thread-transcript-tap'),
                 onTap: _steerFocus.unfocus,
                 // Screen readers move focus themselves; no unlabelled action.
                 excludeFromSemantics: true,
-                child: _buildTranscript(context, thread),
+                child: NotificationListener<ScrollStartNotification>(
+                  onNotification: _onTranscriptScrollStart,
+                  child: _buildTranscript(context, thread),
+                ),
               ),
             ),
             FloatingComposerLayer(

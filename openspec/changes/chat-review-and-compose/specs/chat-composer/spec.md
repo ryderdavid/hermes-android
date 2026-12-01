@@ -21,6 +21,14 @@ While the message field does not have focus, the composer SHALL fold into one ro
 - **WHEN** the keyboard is hidden but the field keeps focus
 - **THEN** the composer stays expanded
 
+#### Scenario: Back to scrolling the transcript
+- **WHEN** the field has focus and the user drags the transcript vertically, including from message text
+- **THEN** the field gives up its focus and the composer folds, keeping any draft, cursor and selection, and the next tap on the field expands it again
+
+#### Scenario: Automatic transcript movement
+- **WHEN** the field has focus and the transcript moves without the user dragging it (end alignment, streaming follow, Go to end, keyboard insets) or a scrollable inside a message scrolls
+- **THEN** the field keeps focus and the composer stays expanded
+
 ### Requirement: Folding preserves the draft and actions
 Folding and expanding SHALL keep the same TextField instance, its draft, cursor and selection, and SHALL NOT change send eligibility, Stop, Steer or dictation behaviour. A folded non-empty draft SHALL show as one ellipsized line.
 

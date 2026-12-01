@@ -1014,6 +1014,91 @@ void main() {
       expect(preview, findsOneWidget);
     }
 
+    testWidgets('dragging the worker transcript folds the steer bar; '
+        'automatic movement does not, and a tap opens it again (hmy-x1qy)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
+      final tail = StringBuffer();
+      for (var step = 0; step < 40; step++) {
+        tail.writeln(
+          '14:32:${(step + 10).toString().padLeft(2, '0')} assistant| '
+          'Finding $step: package $step is permissive.',
+        );
+      }
+      await _pump(tester, tail: tail.toString());
+      final list = find.byKey(const Key('thread-transcript'));
+      final controller = tester.widget<ListView>(list).controller!;
+      bool focused() => tester.widget<TextField>(field).focusNode!.hasFocus;
+      TextEditingController text() =>
+          tester.widget<TextField>(field).controller!;
+      expect(controller.position.maxScrollExtent, greaterThan(600));
+
+      /// A point on message text clear of the steer card.
+      Offset onMessageText() {
+        final cardTop = tester
+            .getRect(find.byKey(const Key('thread-steer-card')))
+            .top;
+        for (var step = 39; step >= 0; step--) {
+          final words = find.textContaining(
+            'Finding $step:',
+            findRichText: true,
+          );
+          if (words.evaluate().isEmpty) continue;
+          final center = tester.getCenter(words.first);
+          if (center.dy > 150 && center.dy < cardTop - 40) return center;
+        }
+        fail('no message text on screen');
+      }
+
+      // Opens folded; an explicit tap opens it before anything is typed.
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+      await tester.tap(field);
+      await threadFrames(tester);
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // Programmatic scrolling and the keyboard keep it open.
+      controller.jumpTo(controller.position.maxScrollExtent / 2);
+      await threadFrames(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      await threadFrames(tester);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await threadFrames(tester);
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // The owner's drag, starting on message text, folds it.
+      final before = controller.position.pixels;
+      await tester.dragFrom(onMessageText(), const Offset(0, 300));
+      await threadFrames(tester);
+      expect(controller.position.pixels, lessThan(before));
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+
+      // The next tap opens it; a steer draft folds keeping its selection.
+      await tester.tap(field);
+      await threadFrames(tester);
+      expect(focused(), isTrue);
+      await tester.enterText(field, 'Skip dev-only\ndependencies');
+      const selection = TextSelection(baseOffset: 0, extentOffset: 4);
+      text().selection = selection;
+      await tester.pump();
+      await tester.dragFrom(onMessageText(), const Offset(0, -200));
+      await threadFrames(tester);
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+      expect(text().text, 'Skip dev-only\ndependencies');
+      expect(text().selection, selection);
+      expect(button(tester, steerSend).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('folded Steer goes to this thread only; while it is in '
         'flight the row is disabled like the expanded bar', (tester) async {
       final gateway = _SlowSteerGateway();
