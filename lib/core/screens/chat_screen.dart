@@ -4695,6 +4695,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             : null);
     if (compacting != null && compacting != _compacting) {
       setState(() => _compacting = compacting);
+      if (compacting && _stickToEnd) _startEndAlignment();
     }
   }
 
@@ -7217,7 +7218,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _voiceComposer.listening;
     return ChatComposer(
       focusNode: focusNode,
-      compacting: _compacting,
       availableHeight: availableHeight,
       textController: _textController,
       textEnabled: !_transcriptLoadBlocksComposer,
@@ -7291,7 +7291,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
     }
 
-    _displayIndexOffset = _historyWindow.hasOlder ? 1 : 0;
+    final historyOffset = _historyWindow.hasOlder ? 1 : 0;
+    final transcriptEnd = historyOffset + displayMessages.length;
+    _displayIndexOffset = historyOffset;
     _displayItemIds = [
       for (final item in displayMessages) _displayItemId(item),
     ];
@@ -7306,9 +7308,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           padding: EdgeInsets.only(
             bottom: _composerOverlayHeight + _chatDensity.listEndPadding,
           ),
-          itemCount: displayMessages.length + (_historyWindow.hasOlder ? 1 : 0),
+          itemCount: transcriptEnd + (_compacting ? 1 : 0),
           itemBuilder: (context, index) {
-            if (_historyWindow.hasOlder && index == 0) {
+            if (index == transcriptEnd) return const CompactionStatusRow();
+            if (historyOffset != 0 && index == 0) {
               return Center(
                 child: TextButton(
                   key: const Key('chat-load-older'),
@@ -7321,8 +7324,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               );
             }
-            final item =
-                displayMessages[index - (_historyWindow.hasOlder ? 1 : 0)];
+            final item = displayMessages[index - historyOffset];
 
             if (item is ChatTurnFold) {
               return TurnFoldLine(

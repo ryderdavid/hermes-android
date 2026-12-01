@@ -41,7 +41,9 @@ Folding and expanding SHALL keep the same TextField instance, its draft, cursor 
 - **THEN** the folded row shows Stop, dictation and Send/Steer, and Stop stops the turn as before
 
 ### Requirement: In-progress composer content stays expanded
-While attachment drafts, a reply quote, active dictation or the compaction notice are present, the composer SHALL stay expanded even when the field is not focused.
+While attachment drafts, a reply quote or active dictation are present, the composer SHALL stay expanded even when the field is not focused.
+
+Compaction SHALL appear as a live status row at the end of the transcript. Starting compaction SHALL preserve composer focus and folding state.
 
 #### Scenario: Attachments while reading
 - **WHEN** two photos are attached and the user taps the transcript
