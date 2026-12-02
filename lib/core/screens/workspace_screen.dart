@@ -1559,7 +1559,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         pinStore: _pinStore,
         refreshInterval: widget.sessionsRefreshInterval,
         load: _loadWorkspaceSessionsData,
-        onOpenSession: (session) => unawaited(_openSession(session)),
+        // The chat may leave or join a Project while it is open
+        // (hmy-s90m); re-read this list when it closes.
+        onOpenSession: (session) => unawaited(
+          _openSession(session).then((_) => key.currentState?.refresh()),
+        ),
         onRename: _renameSession,
         onPromote: (session) =>
             _moveChatToProject(session, sourceContext: key.currentContext),

@@ -100,7 +100,7 @@ Future<void> _pump(
   required Future<ProjectSessionsView> Function({required bool refresh}) load,
   String projectId = 'p1',
   String projectName = 'Hermes Android',
-  ValueChanged<Session>? onOpenSession,
+  FutureOr<void> Function(Session session)? onOpenSession,
   Future<void> Function()? onNewChat,
   List<HermesProject> projects = const [],
   ProjectSessionMover? onMoveSession,
@@ -503,6 +503,41 @@ void main() {
 
     expect(opened, isNotNull);
     expect(opened!.id, 's-42');
+  });
+
+  testWidgets('re-reads the chats when an opened chat closes (hmy-s90m)', (
+    tester,
+  ) async {
+    // The chat was moved out of this Project while it was open.
+    final refreshes = <bool>[];
+    final chatClosed = Completer<void>();
+    await _pump(
+      tester,
+      load: ({required refresh}) async {
+        refreshes.add(refresh);
+        final sessions = refreshes.length == 1
+            ? [_session(id: 's-42')]
+            : <Session>[];
+        return ProjectSessionsView(
+          projectId: 'p1',
+          tree: _tree(sessions: sessions),
+          sessions: sessions,
+          support: ProjectsSupport.native,
+        );
+      },
+      onOpenSession: (_) => chatClosed.future,
+    );
+    await settle(tester);
+    expect(find.text('Ship the Files browser'), findsOneWidget);
+
+    await tester.tap(find.text('Ship the Files browser'));
+    await settle(tester);
+    expect(refreshes, [false]);
+
+    chatClosed.complete();
+    await settle(tester);
+    expect(refreshes, [false, true]);
+    expect(find.text('Ship the Files browser'), findsNothing);
   });
 
   testWidgets('moves a chat to another Project and refreshes the list', (

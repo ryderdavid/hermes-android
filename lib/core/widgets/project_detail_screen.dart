@@ -26,6 +26,7 @@
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md` (Phase 1).
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -106,8 +107,10 @@ class ProjectDetailScreen extends StatefulWidget {
   final ProjectSessionsLoader loadSessions;
 
   /// Opens one chat. When null the rows are drawn inert rather than
-  /// fake-tappable.
-  final ValueChanged<Session>? onOpenSession;
+  /// fake-tappable. When it returns a Future that completes as the chat
+  /// closes, the screen re-reads its chats then: the chat may have left or
+  /// joined this Project while it was open (hmy-s90m).
+  final FutureOr<void> Function(Session session)? onOpenSession;
 
   /// Starts a chat already scoped to this Project.
   final Future<void> Function()? onNewChat;
@@ -313,6 +316,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _openSession(Session session) async {
+    final opened = widget.onOpenSession?.call(session);
+    if (opened is! Future) return;
+    await opened;
+    if (mounted) await _load(refresh: true);
   }
 
   Future<void> _chooseMoveDestination(Session session) async {
@@ -1006,7 +1016,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                         now: now,
                         onTap: widget.onOpenSession == null
                             ? null
-                            : () => widget.onOpenSession!(session),
+                            : () => _openSession(session),
                         onMove: widget.onMoveSession == null
                             ? null
                             : () => _chooseMoveDestination(session),
@@ -1256,7 +1266,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   last: i == sessions.length - 1,
                   onTap: widget.onOpenSession == null
                       ? null
-                      : () => widget.onOpenSession!(sessions[i]),
+                      : () => _openSession(sessions[i]),
                 ),
               ),
         ],

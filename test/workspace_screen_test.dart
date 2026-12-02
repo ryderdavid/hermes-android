@@ -1143,6 +1143,80 @@ void main() {
     expect(find.text('Filed chat'), findsNothing);
   });
 
+  testWidgets('Unassigned chats re-reads when an opened chat closes '
+      '(hmy-s90m)', (tester) async {
+    // The chat was filed under a Project (desktop_project) while it was open.
+    var filed = false;
+    final repository = ProjectsRepository(
+      client: ProjectsGatewayClient((method, params) async {
+        if (method == 'projects.tree') {
+          return {
+            'jsonrpc': '2.0',
+            'id': 1,
+            'result': {
+              'projects': [
+                {
+                  'id': '__no_project__',
+                  'label': 'Home',
+                  'isNoProject': true,
+                  'sessionCount': filed ? 0 : 1,
+                  'sessionIds': [if (!filed) 's_home'],
+                  'previewSessions': const [],
+                },
+                {
+                  'id': 'p1',
+                  'label': 'Hermes Android',
+                  'isNoProject': false,
+                  'sessionCount': filed ? 1 : 0,
+                  'sessionIds': [if (filed) 's_home'],
+                  'previewSessions': const [],
+                },
+              ],
+              'active_id': null,
+              'scoped_session_ids': ['s_home'],
+            },
+          };
+        }
+        if (method == 'projects.list') {
+          return {
+            'jsonrpc': '2.0',
+            'id': 1,
+            'result': const {'projects': [], 'active_id': null},
+          };
+        }
+        return {'jsonrpc': '2.0', 'id': 1, 'result': const {}};
+      }),
+      preferences: await SharedPreferences.getInstance(),
+      connectionId: 'conn-1',
+    );
+    await _pump(
+      tester,
+      connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+      repository: repository,
+      sessions: [_session(id: 's_home', title: 'Loose chat')],
+      sessionScreenBuilder: (session) =>
+          Scaffold(body: Text('chat:${session.id}')),
+    );
+    await settle(tester);
+
+    await tester.tap(find.text(HermesDestination.more.label(l10n)).last);
+    await settle(tester);
+    await tester.tap(find.text('Unassigned chats'));
+    await settle(tester);
+    expect(find.text('Loose chat'), findsOneWidget);
+
+    await tester.tap(find.text('Loose chat'));
+    await settle(tester);
+    expect(find.text('chat:s_home'), findsOneWidget);
+
+    filed = true;
+    Navigator.of(tester.element(find.text('chat:s_home'))).pop();
+    await settle(tester);
+
+    expect(find.byType(WorkspaceSessionsScreen), findsOneWidget);
+    expect(find.text('Loose chat'), findsNothing);
+  });
+
   testWidgets('More opens the native Files screen', (tester) async {
     await _pump(
       tester,
