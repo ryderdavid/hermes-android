@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -129,7 +130,7 @@ void main() {
         byteLength: 68,
         mediaType: 'image/png',
         kind: AttachmentDraftKind.image,
-      sanitized: true,
+        sanitized: true,
       );
       await _pumpChat(
         tester,
@@ -151,9 +152,9 @@ void main() {
       await tester.tap(find.byTooltip('Send'));
       await tester.pump();
       for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(
         find.textContaining('Attached file', findRichText: true),
         findsNothing,
       );
@@ -161,7 +162,7 @@ void main() {
     },
   );
 
-  testWidgets('Enter inserts a newline; only the send button submits', (
+  testWidgets('software keyboard Return inserts a newline without sending', (
     tester,
   ) async {
     final submitted = <String>[];
@@ -207,6 +208,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(submitted, ['First paragraph\nSecond paragraph']);
     expect(_draft(tester), isEmpty);
+  });
+
+  testWidgets('physical Shift+Return inserts a newline; Enter sends once', (
+    tester,
+  ) async {
+    final submitted = <String>[];
+    final pending = Completer<void>();
+    await _pumpChat(
+      tester,
+      remoteSubmit:
+          ({
+            required sessionId,
+            required text,
+            required onEvent,
+            required onSent,
+          }) async {
+            onSent();
+            submitted.add(text);
+            await pending.future;
+          },
+    );
+    final composer = find.byKey(_composerKey);
+    await tester.enterText(composer, 'FirstSecond');
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'FirstSecond',
+        selection: TextSelection.collapsed(offset: 5),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(_draft(tester), 'First\nSecond');
+    expect(submitted, isEmpty);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.pump();
+    await tester.enterText(composer, 'Another draft');
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.numpadEnter);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(submitted, ['First\nSecond']);
+    expect(_draft(tester), 'Another draft');
   });
 
   testWidgets(

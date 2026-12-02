@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../controllers/voice_composer_controller.dart';
 import '../l10n/l10n.dart';
@@ -178,6 +179,38 @@ class _ChatComposerState extends State<ChatComposer> {
     if (mounted) setState(() {});
   }
 
+  KeyEventResult _onComposerKey(FocusNode node, KeyEvent event) {
+    if (!_focus.hasFocus || !widget.textEnabled) return KeyEventResult.ignored;
+    if (event.logicalKey != LogicalKeyboardKey.enter &&
+        event.logicalKey != LogicalKeyboardKey.numpadEnter) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    final editing = widget.textController.value;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed ||
+        (editing.isComposingRangeValid && !editing.composing.isCollapsed)) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (keyboard.isShiftPressed) {
+      final selection = editing.selection.isValid
+          ? editing.selection
+          : TextSelection.collapsed(offset: editing.text.length);
+      widget.textController.value = editing
+          .replaced(selection, '\n')
+          .copyWith(
+            selection: TextSelection.collapsed(offset: selection.start + 1),
+          );
+    } else if (editing.text.trim().isNotEmpty ||
+        widget.attachments.isNotEmpty) {
+      widget.onSend?.call();
+    }
+    return KeyEventResult.handled;
+  }
+
   /// Folded (D7): the field does not have focus and nothing in progress
   /// (attachment drafts, a reply quote, dictation) would be
   /// hidden by the one-row shape.
@@ -251,18 +284,23 @@ class _ChatComposerState extends State<ChatComposer> {
           ComposerFieldLayout(
             slotKey: const ValueKey<String>('chat-composer-field-slot'),
             compact: compact || folded,
-            field: ComposerTextField(
-              key: const Key('chat-composer-field'),
-              textFieldKey: const Key('chat-message-composer'),
-              controller: widget.textController,
-              hintText: context.l10n.message_hermes,
-              semanticsLabel: context.l10n.message,
-              availableHeight: widget.availableHeight,
-              enabled: widget.textEnabled,
-              minHeight: compact || folded ? 48 : ChatComposer.fieldMinHeight,
-              focusNode: _focus,
-              folded: folded,
-              foldedHint: context.l10n.composer_tap_to_type,
+            field: Focus(
+              canRequestFocus: false,
+              includeSemantics: false,
+              onKeyEvent: _onComposerKey,
+              child: ComposerTextField(
+                key: const Key('chat-composer-field'),
+                textFieldKey: const Key('chat-message-composer'),
+                controller: widget.textController,
+                hintText: context.l10n.message_hermes,
+                semanticsLabel: context.l10n.message,
+                availableHeight: widget.availableHeight,
+                enabled: widget.textEnabled,
+                minHeight: compact || folded ? 48 : ChatComposer.fieldMinHeight,
+                focusNode: _focus,
+                folded: folded,
+                foldedHint: context.l10n.composer_tap_to_type,
+              ),
             ),
             leading: [_buildAttachButton(context)],
             middle: widget.modelLabel == null ? null : _buildModelPill(context),
