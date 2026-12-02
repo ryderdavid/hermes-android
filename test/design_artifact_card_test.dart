@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/chat_visual_scope.dart';
 import 'package:hermes_android/core/artifacts/design_artifact.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
+import 'package:hermes_android/core/surfaces/surface_file_ref.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/media_tags.dart';
 import 'package:hermes_android/core/widgets/media_artifact_card.dart';
@@ -59,6 +60,7 @@ Future<_ScopeLog> _pump(
   required List<String> cards,
   required _Files files,
   double textScale = 1,
+  bool surfaceFile = false,
 }) async {
   final log = _ScopeLog();
   final history = DesignArtifactHistory(
@@ -91,12 +93,18 @@ Future<_ScopeLog> _pump(
               for (final path in cards)
                 SizedBox(
                   width: 360,
-                  child: MediaArtifactCard(
-                    key: ValueKey(path),
-                    ref: MediaTagRef(path: path),
-                    filesClient: () => files,
-                    allowPreview: true,
-                  ),
+                  child: surfaceFile
+                      ? Builder(
+                          builder: (context) => mediaFileRefBuilder(
+                            () => files,
+                          )(context, path, 'artifact', 'Worker preview')!,
+                        )
+                      : MediaArtifactCard(
+                          key: ValueKey(path),
+                          ref: MediaTagRef(path: path),
+                          filesClient: () => files,
+                          allowPreview: true,
+                        ),
                 ),
             ],
           ),
@@ -109,6 +117,26 @@ Future<_ScopeLog> _pump(
 }
 
 void main() {
+  testWidgets('a published worker file opens the exact revision in chat', (
+    tester,
+  ) async {
+    final files = _Files({_path(2): _html(2)});
+    final log = await _pump(
+      tester,
+      transcriptPaths: [_path(1), _path(2)],
+      cards: [_path(2)],
+      files: files,
+      surfaceFile: true,
+    );
+    expect(files.requested, [_path(2)]);
+    expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+    expect(find.text('Revision 2'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('media-card-maximize')));
+    await tester.pumpAndSettle();
+    expect(log.opened.single.$1.path, _path(2));
+    expect(log.opened.single.$2?.n, 2);
+  });
+
   testWidgets('head revision shows its preview inline with no tap (D12)', (
     tester,
   ) async {

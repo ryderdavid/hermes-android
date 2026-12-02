@@ -18,4 +18,5 @@ SurfaceFileRefBuilder mediaFileRefBuilder(
         key: ValueKey<String>('surface-file:$path'),
         ref: MediaTagRef(path: path.trim()),
         filesClient: filesClient,
+        allowPreview: kind == 'artifact' || kind == 'image',
       );
