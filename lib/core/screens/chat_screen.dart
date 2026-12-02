@@ -2050,6 +2050,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.resumed) {
       _appInBackground = false;
       unawaited(_turnNotifications.cancelAll());
+      unawaited(_threads.threads.seed());
       if (_pendingReattachResync) {
         // The transport's autonomous loop is normally enough, but an app
         // resume is also an explicit recovery signal. Force the session path
