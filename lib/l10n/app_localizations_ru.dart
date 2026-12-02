@@ -4308,4 +4308,50 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Инструмент: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Терминал';
+
+  @override
+  String get tool_name_read_file => 'Чтение файла';
+
+  @override
+  String get tool_name_write_file => 'Запись файла';
+
+  @override
+  String get tool_name_edit_file => 'Правка файла';
+
+  @override
+  String get tool_name_search_files => 'Поиск по файлам';
+
+  @override
+  String get tool_name_session_search => 'Поиск по прошлым чатам';
+
+  @override
+  String get tool_name_web_search => 'Веб-поиск';
+
+  @override
+  String get tool_name_web_page => 'Веб-страница';
+
+  @override
+  String get tool_name_browser => 'Браузер';
+
+  @override
+  String get tool_name_code => 'Код';
+
+  @override
+  String get tool_name_read_skill => 'Чтение навыка';
+
+  @override
+  String get tool_name_inspect_image => 'Анализ изображения';
 }

@@ -4301,4 +4301,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Werkzeug: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Terminal';
+
+  @override
+  String get tool_name_read_file => 'Datei lesen';
+
+  @override
+  String get tool_name_write_file => 'Datei schreiben';
+
+  @override
+  String get tool_name_edit_file => 'Datei bearbeiten';
+
+  @override
+  String get tool_name_search_files => 'Dateien durchsuchen';
+
+  @override
+  String get tool_name_session_search => 'Frühere Chats durchsuchen';
+
+  @override
+  String get tool_name_web_search => 'Websuche';
+
+  @override
+  String get tool_name_web_page => 'Webseite';
+
+  @override
+  String get tool_name_browser => 'Browser';
+
+  @override
+  String get tool_name_code => 'Code';
+
+  @override
+  String get tool_name_read_skill => 'Skill lesen';
+
+  @override
+  String get tool_name_inspect_image => 'Bild prüfen';
 }

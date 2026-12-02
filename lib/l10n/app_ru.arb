@@ -1041,5 +1041,19 @@
   "design_artifact_card_semantics": "{title}, версия {n}",
   "design_artifact_card_semantics_superseded": "{title}, версия {n}, заменена",
   "full_view_reply": "Ответ",
-  "design_artifact_open_full_view": "Открыть в полном виде"
+  "design_artifact_open_full_view": "Открыть в полном виде",
+  "activity_tool_suffix": "({tool})",
+  "activity_sheet_tool_id": "Инструмент: {tool}",
+  "tool_name_terminal": "Терминал",
+  "tool_name_read_file": "Чтение файла",
+  "tool_name_write_file": "Запись файла",
+  "tool_name_edit_file": "Правка файла",
+  "tool_name_search_files": "Поиск по файлам",
+  "tool_name_session_search": "Поиск по прошлым чатам",
+  "tool_name_web_search": "Веб-поиск",
+  "tool_name_web_page": "Веб-страница",
+  "tool_name_browser": "Браузер",
+  "tool_name_code": "Код",
+  "tool_name_read_skill": "Чтение навыка",
+  "tool_name_inspect_image": "Анализ изображения"
 }

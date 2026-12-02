@@ -1041,5 +1041,19 @@
   "design_artifact_card_semantics": "{title}, revisão {n}",
   "design_artifact_card_semantics_superseded": "{title}, revisão {n}, substituída",
   "full_view_reply": "Resposta",
-  "design_artifact_open_full_view": "Abrir em vista completa"
+  "design_artifact_open_full_view": "Abrir em vista completa",
+  "activity_tool_suffix": "({tool})",
+  "activity_sheet_tool_id": "Ferramenta: {tool}",
+  "tool_name_terminal": "Terminal",
+  "tool_name_read_file": "Ler ficheiro",
+  "tool_name_write_file": "Escrever ficheiro",
+  "tool_name_edit_file": "Editar ficheiro",
+  "tool_name_search_files": "Pesquisar ficheiros",
+  "tool_name_session_search": "Pesquisar conversas anteriores",
+  "tool_name_web_search": "Pesquisa web",
+  "tool_name_web_page": "Página web",
+  "tool_name_browser": "Navegador",
+  "tool_name_code": "Código",
+  "tool_name_read_skill": "Ler skill",
+  "tool_name_inspect_image": "Examinar imagem"
 }

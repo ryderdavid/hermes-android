@@ -38,6 +38,66 @@ ActivityKind activityKindOf(String toolName) {
   return ActivityKind.other;
 }
 
+/// The leading glyph of a single tool call: its action's icon when the
+/// action is known (the gateway's allowlisted category, or a tool whose action
+/// is unambiguous), else the tool-class icon of [activityIconFor].
+IconData activityIconForCall(GatewayToolActivity activity) =>
+    actionCategoryIcon(activity.effectiveActionCategory) ??
+    activityIconFor(activity.name);
+
+/// The icon allowlist for gateway action categories. `other` and an absent
+/// category have none, so the row keeps its tool-class icon.
+IconData? actionCategoryIcon(ToolActionCategory? category) =>
+    switch (category) {
+      ToolActionCategory.readSkill => Icons.menu_book_outlined,
+      ToolActionCategory.inspectImage => Icons.image_search_outlined,
+      ToolActionCategory.search => Icons.manage_search,
+      ToolActionCategory.fileBug => Icons.bug_report_outlined,
+      ToolActionCategory.command => Icons.terminal,
+      ToolActionCategory.read => Icons.description_outlined,
+      ToolActionCategory.edit => Icons.edit_note,
+      ToolActionCategory.web => Icons.travel_explore,
+      ToolActionCategory.browser => Icons.public,
+      ToolActionCategory.code => Icons.code,
+      ToolActionCategory.other || null => null,
+    };
+
+/// A tool's friendly, localized name ("Terminal", "Read skill"), shown in
+/// muted parentheses after a call's purpose. Tools without one read as their
+/// raw name in words; the exact identifier stays in the detail sheet.
+String friendlyToolName(BuildContext context, String toolName) {
+  final l10n = context.l10n;
+  final name = toolName.toLowerCase();
+  if (name.startsWith('browser')) return l10n.tool_name_browser;
+  return switch (name) {
+    'terminal' || 'shell' || 'execute' => l10n.tool_name_terminal,
+    'read_file' || 'read' => l10n.tool_name_read_file,
+    'write_file' || 'write' => l10n.tool_name_write_file,
+    'patch' => l10n.tool_name_edit_file,
+    'search_files' || 'search' => l10n.tool_name_search_files,
+    'session_search' => l10n.tool_name_session_search,
+    'web_search' || 'google_search' => l10n.tool_name_web_search,
+    'web_extract' => l10n.tool_name_web_page,
+    'execute_code' => l10n.tool_name_code,
+    'skill_view' => l10n.tool_name_read_skill,
+    'vision_analyze' => l10n.tool_name_inspect_image,
+    _ => GatewayToolActivity.displayNameOf(toolName),
+  };
+}
+
+/// Tools whose raw name misdescribes the action (`skill_view` opens a saved
+/// runbook to read, it does not run or merely "view" a skill), so even a
+/// row without a gateway purpose uses the friendly name.
+const _renamedTools = {'skill_view', 'vision_analyze'};
+
+/// A call's purpose as the row shows it: the gateway's wording with its first
+/// letter capitalized, or `null` when the gateway sent none.
+String? activityPurposeLine(GatewayToolActivity activity) {
+  final purpose = activity.purpose;
+  if (purpose == null || purpose.isEmpty) return null;
+  return purpose[0].toUpperCase() + purpose.substring(1);
+}
+
 IconData activityIconFor(String toolName) => switch (activityKindOf(toolName)) {
   ActivityKind.command => Icons.terminal,
   ActivityKind.read => Icons.description_outlined,
@@ -71,14 +131,34 @@ const _sentenceSummaryTools = {
   'clarify',
 };
 
-/// What a tool call did, in one plain line, without its state.
-String activitySummaryLine(GatewayToolActivity activity) {
+/// What a tool call did, in one plain line, without its state, phrased
+/// from its arguments: the line of a row whose gateway sent no purpose.
+/// [toolName] replaces the raw name in words (see [friendlyToolName]).
+String activitySummaryLine(GatewayToolActivity activity, {String? toolName}) {
+  final name = toolName ?? activity.displayName;
   final summary = activity.summary;
-  if (summary == null || summary.isEmpty) return activity.displayName;
+  if (summary == null || summary.isEmpty) return name;
   if (!_sentenceSummaryTools.contains(activity.name.toLowerCase())) {
-    return activity.displayTitle;
+    return '$name: $summary';
   }
   return summary[0].toUpperCase() + summary.substring(1);
+}
+
+/// The plain line of a single call's row, as a screen reader and the detail
+/// sheet read it: `<purpose> (<friendly tool>)` when the gateway sent a
+/// purpose, else the argument-phrased [activitySummaryLine].
+String activityRowLine(BuildContext context, GatewayToolActivity activity) {
+  final friendly = friendlyToolName(context, activity.name);
+  final purpose = activityPurposeLine(activity);
+  if (purpose != null) {
+    return '$purpose ${context.l10n.activity_tool_suffix(friendly)}';
+  }
+  return activitySummaryLine(
+    activity,
+    toolName: _renamedTools.contains(activity.name.toLowerCase())
+        ? friendly
+        : null,
+  );
 }
 
 /// The label of a row that stands for [count] calls to [toolName].
@@ -266,6 +346,8 @@ class ActivityRow extends StatelessWidget {
     final IconData rowIcon;
     final String rowKind;
     final String summary;
+    // The muted "(Terminal)" after a gateway purpose, or null.
+    String? toolSuffix;
     var rowState = state;
     if (_reasoning) {
       rowIcon = activityReasoningIcon;
@@ -276,9 +358,19 @@ class ActivityRow extends StatelessWidget {
       rowKind = activity.displayName;
       summary = activityGroupLabel(context, activity.name, _groupCount);
     } else if (activity != null) {
-      rowIcon = activityIconFor(activity.name);
-      rowKind = activity.displayName;
-      summary = activitySummaryLine(activity);
+      rowIcon = activityIconForCall(activity);
+      final friendly = friendlyToolName(context, activity.name);
+      final purpose = activityPurposeLine(activity);
+      if (purpose != null) {
+        rowKind = friendly;
+        summary = purpose;
+        toolSuffix = l10n.activity_tool_suffix(friendly);
+      } else {
+        rowKind = _renamedTools.contains(activity.name.toLowerCase())
+            ? friendly
+            : activity.displayName;
+        summary = activityRowLine(context, activity);
+      }
       rowState = activity.isFailed
           ? ActivityRowState.failed
           : activity.isTerminal
@@ -316,11 +408,15 @@ class ActivityRow extends StatelessWidget {
       container: true,
       button: true,
       excludeSemantics: true,
-      label: [
-        if (rowKind.isNotEmpty && rowKind != summary) rowKind,
-        summary,
-        stateLabel,
-      ].join(', '),
+      // A gateway purpose leads, then the tool it used; otherwise the kind
+      // of activity is announced before the line.
+      label: toolSuffix != null
+          ? [summary, rowKind, stateLabel].join(', ')
+          : [
+              if (rowKind.isNotEmpty && rowKind != summary) rowKind,
+              summary,
+              stateLabel,
+            ].join(', '),
       onTap: onTap,
       onTapHint: onTap == null ? null : l10n.activity_show_details,
       child: InkWell(
@@ -350,12 +446,31 @@ class ActivityRow extends StatelessWidget {
                 ),
                 const SizedBox(width: HermesSpacing.md),
                 Expanded(
-                  child: Text(
-                    text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: color),
-                  ),
+                  child: toolSuffix == null
+                      ? Text(
+                          text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: color,
+                          ),
+                        )
+                      : Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: text),
+                              TextSpan(
+                                text: ' $toolSuffix',
+                                style: TextStyle(color: tokens.muted),
+                              ),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: color,
+                          ),
+                        ),
                 ),
               ],
             ),

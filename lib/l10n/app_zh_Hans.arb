@@ -1041,5 +1041,19 @@
   "design_artifact_card_semantics": "{title}，修订版 {n}",
   "design_artifact_card_semantics_superseded": "{title}，修订版 {n}，已被取代",
   "full_view_reply": "回复",
-  "design_artifact_open_full_view": "在完整视图中打开"
+  "design_artifact_open_full_view": "在完整视图中打开",
+  "activity_tool_suffix": "（{tool}）",
+  "activity_sheet_tool_id": "工具：{tool}",
+  "tool_name_terminal": "终端",
+  "tool_name_read_file": "读取文件",
+  "tool_name_write_file": "写入文件",
+  "tool_name_edit_file": "编辑文件",
+  "tool_name_search_files": "搜索文件",
+  "tool_name_session_search": "搜索历史对话",
+  "tool_name_web_search": "网页搜索",
+  "tool_name_web_page": "网页",
+  "tool_name_browser": "浏览器",
+  "tool_name_code": "代码",
+  "tool_name_read_skill": "读取技能",
+  "tool_name_inspect_image": "检查图片"
 }

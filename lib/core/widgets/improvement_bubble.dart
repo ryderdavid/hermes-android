@@ -9,11 +9,14 @@ import '../theme/hermes_theme.dart';
 /// what the review changed, whose icon and text line up with the tool rows
 /// around it. Tapping the line opens or closes the details in place.
 ///
-/// Everything it says comes from the gateway's `review.summary` text: the
-/// line is the summary after the gateway's label, the details list each
-/// outcome the gateway joined with `" · "` and end with that label. The
-/// gateway only reports successful memory and skill writes there, so the
-/// bubble adds no claims of its own. Opening it runs nothing.
+/// Everything it says comes from the gateway's `review.summary` frame. A
+/// gateway that describes the lesson sends a `headline` (the line) and an
+/// `explanation` (one or two sentences in the details), grounded in the
+/// applied change; the verified receipt then follows, secondary. Without
+/// them the line is the receipt after the gateway's label, and the details
+/// list each outcome the gateway joined with `" · "` and end with that
+/// label. The gateway only reports successful memory and skill writes, so
+/// the bubble adds no claims of its own. Opening it runs nothing.
 ///
 /// The bubble keeps no state: the chat owns [expanded], so a bubble that
 /// scrolls out of view and back keeps it.
@@ -47,9 +50,16 @@ class ImprovementBubble extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tokens = HermesTokens.of(context);
-    final summary = notice.reviewSummary.replaceAll('\n', ' ');
+    // A gateway headline leads when there is one; otherwise the verified
+    // receipt does, as on older gateways.
+    final headline = notice.headline;
+    final explanation = notice.explanation;
+    final summary = (headline ?? notice.reviewSummary).replaceAll('\n', ' ');
     final label = notice.reviewLabel;
     final outcomes = notice.reviewOutcomes;
+    // With a headline or explanation the receipt is secondary: the skill or
+    // memory outcomes in small muted text under the explanation.
+    final described = headline != null || explanation != null;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     final line = Semantics(
@@ -121,14 +131,29 @@ class ImprovementBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final outcome in outcomes)
+          if (explanation != null)
             Padding(
+              key: const ValueKey('improvement-explanation'),
               padding: const EdgeInsets.only(bottom: HermesSpacing.sm),
               child: Text(
-                outcome,
+                explanation,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
+              ),
+            ),
+          for (final outcome in outcomes)
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: described ? HermesSpacing.xs : HermesSpacing.sm,
+              ),
+              child: Text(
+                outcome,
+                style: described
+                    ? theme.textTheme.bodySmall?.copyWith(color: tokens.muted)
+                    : theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurface,
+                      ),
               ),
             ),
           if (label != null)

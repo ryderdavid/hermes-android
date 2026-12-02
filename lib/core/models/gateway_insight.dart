@@ -113,6 +113,22 @@ class GatewayNotice {
   /// it; see `_isNoticeReplay` in chat_screen.dart for that fallback.
   final int? gatewaySeq;
 
+  /// The review's stable id (`review_id` on a `review.summary` frame from a
+  /// gateway that persists reviews). When present it is the notice's whole
+  /// [identity]: a replay, a reconnect or a reopened chat with the same id is
+  /// the same review, and two reviews with identical wording stay two.
+  final String? reviewId;
+
+  /// A short headline of what Hermes learned ("Name your fork as the merge
+  /// destination"), grounded by the gateway in the applied change. `null`
+  /// from older gateways or when no grounded lesson is available; the card
+  /// then leads with the verified receipt ([reviewSummary]) instead.
+  final String? headline;
+
+  /// One or two sentences on what changed and why, shown when the card is
+  /// opened, above the receipt. `null` when the gateway has none.
+  final String? explanation;
+
   const GatewayNotice({
     required this.kind,
     required this.text,
@@ -120,7 +136,14 @@ class GatewayNotice {
     this.anchorMessageId,
     this.receivedAt,
     this.gatewaySeq,
+    this.reviewId,
+    this.headline,
+    this.explanation,
   });
+
+  static const _maxReviewIdLength = 120;
+  static const _maxHeadlineLength = 160;
+  static const _maxExplanationLength = 600;
 
   /// The anchor key of the tool call [toolCallId].
   static String callAnchor(String toolCallId) => 'call:$toolCallId';
@@ -132,6 +155,9 @@ class GatewayNotice {
     anchorMessageId: anchor,
     receivedAt: receivedAt,
     gatewaySeq: gatewaySeq,
+    reviewId: reviewId,
+    headline: headline,
+    explanation: explanation,
   );
 
   GatewayNotice withReceivedAt(DateTime at) => GatewayNotice(
@@ -141,6 +167,9 @@ class GatewayNotice {
     anchorMessageId: anchorMessageId,
     receivedAt: at,
     gatewaySeq: gatewaySeq,
+    reviewId: reviewId,
+    headline: headline,
+    explanation: explanation,
   );
 
   GatewayNotice withGatewaySeq(int? seq) => GatewayNotice(
@@ -150,6 +179,9 @@ class GatewayNotice {
     anchorMessageId: anchorMessageId,
     receivedAt: receivedAt,
     gatewaySeq: seq,
+    reviewId: reviewId,
+    headline: headline,
+    explanation: explanation,
   );
 
   /// Same kind, task and raw gateway text.
@@ -164,11 +196,20 @@ class GatewayNotice {
   /// The gateway's [gatewaySeq], when present, is part of it too: two
   /// review events with identical wording at the same place stay two rows
   /// (and two keys) instead of collapsing into one.
-  String get identity => [
-    '${kind.name}|${taskId ?? ''}|$text',
-    if (anchorMessageId != null) '@$anchorMessageId',
-    if (gatewaySeq != null) '#$gatewaySeq',
-  ].join('|');
+  ///
+  /// A gateway [reviewId] replaces all of that: it is the review's identity
+  /// wherever and however often it is delivered.
+  String get identity => reviewId != null
+      ? '${kind.name}|id:$reviewId'
+      : [
+          '${kind.name}|${taskId ?? ''}|$text',
+          if (anchorMessageId != null) '@$anchorMessageId',
+          if (gatewaySeq != null) '#$gatewaySeq',
+        ].join('|');
+
+  /// Whether both notices carry a gateway [reviewId] and it is the same.
+  bool sameReview(GatewayNotice other) =>
+      reviewId != null && reviewId == other.reviewId;
 
   /// The leading marker the gateway writes on every review summary: the
   /// agent's `display.review.summary_callback` string is
@@ -229,18 +270,41 @@ class GatewayNotice {
     if (eventType != 'background.complete' && eventType != 'review.summary') {
       return null;
     }
-    final text = safeLine(data['text']?.toString(), _maxTextLength);
+    final review = eventType == 'review.summary';
+    final headline = review
+        ? _oneLine(data['headline'], _maxHeadlineLength)
+        : null;
+    // `text` is the verified receipt every gateway sends; a review frame
+    // that carries only a headline still renders, as that headline.
+    final text = safeLine(data['text']?.toString(), _maxTextLength) ?? headline;
     if (text == null) return null;
     return GatewayNotice(
-      kind: eventType == 'background.complete'
-          ? GatewayNoticeKind.background
-          : GatewayNoticeKind.review,
+      kind: review ? GatewayNoticeKind.review : GatewayNoticeKind.background,
       text: text,
-      taskId: eventType == 'background.complete'
-          ? safeLine(data['task_id']?.toString(), _maxTaskIdLength)
+      taskId: review
+          ? null
+          : safeLine(data['task_id']?.toString(), _maxTaskIdLength),
+      reviewId: review ? _oneLine(data['review_id'], _maxReviewIdLength) : null,
+      headline: headline,
+      explanation: review
+          ? safeLine(_string(data['explanation']), _maxExplanationLength)
           : null,
     );
   }
+
+  /// The gateway's own transcript anchor for a review (`anchor_message_id`),
+  /// as a chat row id (`message:<id>`, see `messageRowId`), or `null`.
+  static String? gatewayAnchorOf(Map<String, dynamic> data) {
+    final raw = data['anchor_message_id'];
+    if (raw is num) return 'message:$raw';
+    final id = _oneLine(raw, _maxReviewIdLength);
+    return id == null ? null : 'message:$id';
+  }
+
+  static String? _string(Object? raw) => raw is String ? raw : null;
+
+  static String? _oneLine(Object? raw, int maxLength) =>
+      safeLine(_string(raw)?.replaceAll(RegExp(r'\s+'), ' '), maxLength);
 
   Map<String, Object?> toJson() => {
     'kind': kind.name,
@@ -249,6 +313,9 @@ class GatewayNotice {
     'anchor': ?anchorMessageId,
     'received_at': ?receivedAt?.toUtc().toIso8601String(),
     'seq': ?gatewaySeq,
+    'review_id': ?reviewId,
+    'headline': ?headline,
+    'explanation': ?explanation,
   };
 
   /// A saved notice, or `null` for an entry this build cannot read.
@@ -273,6 +340,15 @@ class GatewayNotice {
           ? DateTime.tryParse(receivedAt)?.toLocal()
           : null,
       gatewaySeq: seq is int && seq > 0 ? seq : null,
+      reviewId: kind == GatewayNoticeKind.review
+          ? _oneLine(json['review_id'], _maxReviewIdLength)
+          : null,
+      headline: kind == GatewayNoticeKind.review
+          ? _oneLine(json['headline'], _maxHeadlineLength)
+          : null,
+      explanation: kind == GatewayNoticeKind.review
+          ? safeLine(_string(json['explanation']), _maxExplanationLength)
+          : null,
     );
   }
 

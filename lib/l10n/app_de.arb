@@ -1041,5 +1041,19 @@
   "design_artifact_card_semantics": "{title}, Revision {n}",
   "design_artifact_card_semantics_superseded": "{title}, Revision {n}, überholt",
   "full_view_reply": "Antwort",
-  "design_artifact_open_full_view": "In Vollansicht öffnen"
+  "design_artifact_open_full_view": "In Vollansicht öffnen",
+  "activity_tool_suffix": "({tool})",
+  "activity_sheet_tool_id": "Werkzeug: {tool}",
+  "tool_name_terminal": "Terminal",
+  "tool_name_read_file": "Datei lesen",
+  "tool_name_write_file": "Datei schreiben",
+  "tool_name_edit_file": "Datei bearbeiten",
+  "tool_name_search_files": "Dateien durchsuchen",
+  "tool_name_session_search": "Frühere Chats durchsuchen",
+  "tool_name_web_search": "Websuche",
+  "tool_name_web_page": "Webseite",
+  "tool_name_browser": "Browser",
+  "tool_name_code": "Code",
+  "tool_name_read_skill": "Skill lesen",
+  "tool_name_inspect_image": "Bild prüfen"
 }

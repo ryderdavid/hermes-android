@@ -4292,4 +4292,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Outil : $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Terminal';
+
+  @override
+  String get tool_name_read_file => 'Lire un fichier';
+
+  @override
+  String get tool_name_write_file => 'Écrire un fichier';
+
+  @override
+  String get tool_name_edit_file => 'Modifier un fichier';
+
+  @override
+  String get tool_name_search_files => 'Rechercher des fichiers';
+
+  @override
+  String get tool_name_session_search => 'Rechercher dans les discussions';
+
+  @override
+  String get tool_name_web_search => 'Recherche web';
+
+  @override
+  String get tool_name_web_page => 'Page web';
+
+  @override
+  String get tool_name_browser => 'Navigateur';
+
+  @override
+  String get tool_name_code => 'Code';
+
+  @override
+  String get tool_name_read_skill => 'Lire une compétence';
+
+  @override
+  String get tool_name_inspect_image => 'Examiner une image';
 }
