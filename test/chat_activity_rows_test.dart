@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1197,13 +1198,13 @@ void main() {
       );
       // A late display-only frame refines the wording in place and never
       // moves the finished call back to running.
-      remote.emit('tool.display', {
+      remote.emit('tool.purpose', {
         'tool_id': 'call-1',
         'name': 'terminal',
         'purpose': 'checking for an existing bug report',
       });
       // A display-only frame for an unknown call adds nothing.
-      remote.emit('tool.display', {
+      remote.emit('tool.purpose', {
         'tool_id': 'call-unknown',
         'name': 'terminal',
         'purpose': 'ghost',
@@ -1623,6 +1624,381 @@ void main() {
         'bot:Reply two',
         'improvement:Memory updated',
       ]);
+    });
+  });
+
+  group('backend contract (tool.purpose, review_summary rows)', () {
+    const receipt =
+        "💾 Self-improvement review: Skill 'repo-agent-workflow' patched";
+    const headline = 'Name your fork as the merge destination';
+    const explanation =
+        'Handoffs now name ryderdavid/hermes-android and its target branch. '
+        'Naming upstream sent a merge to the wrong repository.';
+    const refined = 'Checking the test suite status (Terminal)';
+
+    // The record exactly as agent/review_lesson.py builds it: the live
+    // review.summary payload and the stored row's display_metadata.
+    Map<String, dynamic> record(String id) => {
+      'review_id': id,
+      'text': receipt,
+      'receipt': ["Skill 'repo-agent-workflow' patched"],
+      'headline': headline,
+      'explanation': explanation,
+    };
+
+    void liveReview(TestDesktopAsyncEventHook events, String id, int seq) =>
+        events.handler!(
+          StreamEvent(type: 'review.summary', data: record(id), seq: seq),
+        );
+
+    // A raw REST /api/sessions/{id}/messages page: the tool row carries the
+    // persisted enrichment only under display_metadata.tool_activity, and
+    // the review is a display-only assistant row whose metadata is JSON text.
+    List<Map<String, dynamic>> history({
+      required bool enriched,
+      bool review = true,
+      bool legacyReview = false,
+    }) => [
+      {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 1792544000},
+      {
+        'id': 2,
+        'role': 'assistant',
+        'content': '',
+        'tool_calls': [
+          {
+            'id': 'call-1',
+            'function': {
+              'name': 'terminal',
+              'arguments': jsonEncode({'command': 'flutter test'}),
+            },
+          },
+        ],
+      },
+      {
+        ..._storedTool(3, 'call-1', 'terminal'),
+        if (enriched)
+          'display_metadata': {
+            'tool_activity': {
+              'purpose': 'Checking the test suite status',
+              'action_category': 'search',
+            },
+          },
+      },
+      {
+        'id': 4,
+        'role': 'assistant',
+        'content': 'All done',
+        'timestamp': 1792544144,
+      },
+      if (review)
+        {
+          'id': 5,
+          'role': 'assistant',
+          'content': receipt,
+          'timestamp': 1792544200,
+          'display_kind': 'review_summary',
+          if (!legacyReview) 'display_metadata': jsonEncode(record('rev-1')),
+        },
+    ];
+
+    Finder rowWith(String text) => find.ancestor(
+      of: find.text(text, findRichText: true),
+      matching: find.byType(ActivityRow),
+    );
+
+    testWidgets('a tool.purpose after message.complete arrives on the async '
+        'channel only and still updates the row; the stored review row is one '
+        'card, never a reply, through refresh, reconnect replay and a fresh '
+        'client', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final client = _ControlledChatHttpClient(const []);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'contract-live',
+        client: client,
+        asyncEvents: events,
+      );
+      // tool.start / tool.complete as tui_gateway/tool_progress.py sends
+      // them for an ambiguous command: a category, no purpose yet.
+      remote.emit('tool.start', {
+        ..._terminal('call-1'),
+        'action_category': 'command',
+      });
+      remote.emit('tool.complete', {
+        ..._terminal('call-1'),
+        'action_category': 'command',
+      });
+      remote.emit('message.delta', {'text': 'All done'});
+      remote.emit('message.complete', {'text': 'All done'});
+      client.serverMessages = history(enriched: false, review: false);
+      remote.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivityRow), findsOneWidget);
+      expect(rowWith(refined), findsNothing);
+
+      // The refinement lands after the turn: no prompt listener is left, so
+      // only the async copy reaches the chat.
+      final purpose = StreamEvent(
+        type: 'tool.purpose',
+        data: {
+          'tool_id': 'call-1',
+          'name': 'terminal',
+          'purpose': 'Checking the test suite status',
+          'action_category': 'search',
+        },
+      );
+      events.handler!(purpose);
+      events.handler!(purpose);
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivityRow), findsOneWidget);
+      expect(rowWith(refined), findsOneWidget);
+      expect(
+        find.descendant(
+          of: rowWith(refined),
+          matching: find.byIcon(Icons.manage_search),
+        ),
+        findsOneWidget,
+      );
+
+      // The background review follows, live.
+      liveReview(events, 'rev-1', 40);
+      await tester.pumpAndSettle();
+      final expected = [
+        'user:go',
+        'fold',
+        'row',
+        'bot:All done',
+        "improvement:Skill 'repo-agent-workflow' patched",
+      ];
+      expect(_transcript(tester), expected);
+
+      // History now holds the enrichment and the stored review row: the
+      // row keeps its wording, the review stays one card in the same slot,
+      // and the receipt never becomes a reply bubble.
+      client.serverMessages = history(enriched: true);
+      await _refresh(tester);
+      expect(_transcript(tester), expected);
+      expect(rowWith(refined), findsOneWidget);
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+
+      // A reconnect replays the frame (new seq): still one, no reply.
+      liveReview(events, 'rev-1', 41);
+      await tester.pumpAndSettle();
+      expect(_transcript(tester), expected);
+
+      // A fresh client with no phone cache: history alone.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(history(enriched: true)),
+        id: 'contract-fresh',
+        asyncEvents: events,
+      );
+      expect(_transcript(tester), [
+        'user:go',
+        'fold',
+        'bot:All done',
+        "improvement:Skill 'repo-agent-workflow' patched",
+      ]);
+      expect(
+        find.text('Improvement: $headline', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(ImprovementBubble));
+      await tester.pumpAndSettle();
+      expect(find.text(explanation), findsOneWidget);
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(rowWith(refined), findsOneWidget);
+      // The replay the fresh socket gets adds nothing.
+      liveReview(events, 'rev-1', 42);
+      await tester.pumpAndSettle();
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      expect(find.textContaining('💾', findRichText: true), findsNothing);
+    });
+
+    testWidgets('a legacy review_summary row without metadata renders its '
+        'receipt as the card', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(
+          history(enriched: false, legacyReview: true),
+        ),
+        id: 'contract-legacy',
+      );
+      expect(_transcript(tester), [
+        'user:go',
+        'fold',
+        'bot:All done',
+        "improvement:Skill 'repo-agent-workflow' patched",
+      ]);
+      expect(
+        find.text(
+          "Improvement: Skill 'repo-agent-workflow' patched",
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  // Recorded from the real backend by scripts/semantic_activity_contract.py:
+  // the TUI gateway's own frames (tool.purpose after message.complete, the
+  // real review.summary) and every history read of the same stored chat.
+  group('recorded backend contract', () {
+    final contract =
+        jsonDecode(
+              File(
+                'test/fixtures/semantic_activity_contract.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    List<Map<String, dynamic>> rows(String key) => [
+      for (final row in contract[key] as List) Map<String, dynamic>.from(row),
+    ];
+    final frames = [
+      for (final frame in contract['frames'] as List)
+        (
+          frame['type'] as String,
+          Map<String, dynamic>.from(frame['data'] as Map),
+        ),
+    ];
+    Map<String, dynamic> frame(String type) =>
+        frames.firstWhere((f) => f.$1 == type).$2;
+    final review = frame('review.summary');
+    final headline = review['headline'] as String;
+    final reply = frame('message.complete')['text'] as String;
+    const refined = 'Checking for an existing bug report (Terminal)';
+    final card = 'improvement:${(review['receipt'] as List).single}';
+
+    Finder rowWith(String text) => find.ancestor(
+      of: find.text(text, findRichText: true),
+      matching: find.byType(ActivityRow),
+    );
+
+    void async(TestDesktopAsyncEventHook events, String type, {int? seq}) =>
+        events.handler!(StreamEvent(type: type, data: frame(type), seq: seq));
+
+    testWidgets('live frames, then each history read Android may get, then '
+        'fresh clients: one row with the refined purpose, one card, never a '
+        'receipt reply', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final client = _ControlledChatHttpClient(const []);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'recorded-live',
+        client: client,
+        asyncEvents: events,
+      );
+      remote.emit('tool.start', frame('tool.start'));
+      remote.emit('tool.complete', frame('tool.complete'));
+      remote.emit('message.delta', {'text': reply});
+      remote.emit('message.complete', frame('message.complete'));
+      client.serverMessages = rows('api_before_refinement');
+      remote.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(rowWith(refined), findsNothing);
+
+      // After message.complete only the async channel is left.
+      async(events, 'tool.purpose');
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivityRow), findsOneWidget);
+      expect(rowWith(refined), findsOneWidget);
+
+      async(events, 'review.summary', seq: 7);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Improvement: $headline', findRichText: true),
+        findsOneWidget,
+      );
+      final expected = ['fold', 'row', 'bot:$reply', card];
+      List<String> order() => [
+        for (final entry in _transcript(tester))
+          if (!entry.startsWith('user:')) entry,
+      ];
+      expect(order(), expected);
+
+      // Android's history read (API server, default page): neither the
+      // enrichment nor the review row is in it; what was seen live stays.
+      client.serverMessages = rows('api');
+      await _refresh(tester);
+      expect(order(), expected);
+      expect(rowWith(refined), findsOneWidget);
+
+      // With compacted display rows the review row arrives without its
+      // metadata: it takes the live copy's place, still one card.
+      client.serverMessages = rows('api_include_compacted');
+      await _refresh(tester);
+      expect(order(), expected);
+      async(events, 'review.summary', seq: 8);
+      await tester.pumpAndSettle();
+      expect(order(), expected);
+      expect(find.textContaining('💾', findRichText: true), findsNothing);
+
+      // Fresh clients, no phone cache.
+      Future<List<String>> fresh(String key, String id) async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(rows(key)),
+          id: id,
+          asyncEvents: events,
+        );
+        expect(find.textContaining('💾', findRichText: true), findsNothing);
+        return order();
+      }
+
+      // The API server default page has no review row (release gate).
+      expect(await fresh('api', 'recorded-fresh-api'), ['fold', 'bot:$reply']);
+      expect(await fresh('api_include_compacted', 'recorded-fresh-compacted'), [
+        'fold',
+        'bot:$reply',
+        card,
+      ]);
+      // The dashboard read carries the full record and the enrichment.
+      expect(await fresh('dashboard', 'recorded-fresh-dashboard'), [
+        'fold',
+        'bot:$reply',
+        card,
+      ]);
+      expect(
+        find.text('Improvement: $headline', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(rowWith(refined), findsOneWidget);
+      async(events, 'review.summary', seq: 9);
+      await tester.pumpAndSettle();
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+    });
+
+    test('the session.resume projection reads the same purpose and review', () {
+      final resume = rows('resume');
+      final display = toolCallDisplayById(resume)['call-1']!;
+      expect(display.purpose, 'Checking for an existing bug report');
+      expect(display.category, ToolActionCategory.search);
+      final stored = resume
+          .map(GatewayNotice.fromStoredReviewRow)
+          .whereType<GatewayNotice>()
+          .single;
+      final live = GatewayNotice.fromGatewayEvent('review.summary', review)!;
+      expect(stored.identity, live.identity);
+      expect(stored.headline, live.headline);
+      expect(stored.explanation, live.explanation);
     });
   });
 }

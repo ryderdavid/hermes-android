@@ -60,13 +60,39 @@ class ToolCallDisplay {
 
   /// The display fields of a tool event, tool-result row or `tool_calls`
   /// entry, or `null` when it carries none this build can use.
+  ///
+  /// A stored tool-result row may also carry the gateway's accepted
+  /// enrichment under `display_metadata.tool_activity` (a map, or JSON text):
+  /// the raw REST history read ships only that, while `session.resume`
+  /// flattens it into `purpose` / `action_category`. The stored enrichment
+  /// wins over flat fields, as it does in the gateway's own projection.
   static ToolCallDisplay? fromMap(Map<dynamic, dynamic>? data) {
     if (data == null) return null;
+    final stored = _storedEnrichment(data['display_metadata']);
+    final storedPurpose = cleanPurpose(stored?['purpose']);
+    final storedCategory = ToolActionCategory.parse(stored?['action_category']);
     final display = ToolCallDisplay(
-      purpose: cleanPurpose(data['purpose']),
-      category: ToolActionCategory.parse(data['action_category']),
+      purpose: storedPurpose ?? cleanPurpose(data['purpose']),
+      category:
+          storedCategory ?? ToolActionCategory.parse(data['action_category']),
     );
     return display.isEmpty ? null : display;
+  }
+
+  /// `display_metadata.tool_activity` of a stored row (gateway
+  /// `agent/tool_activity.py` `METADATA_KEY`), or `null`.
+  static Map<dynamic, dynamic>? _storedEnrichment(Object? metadata) {
+    Object? map = metadata;
+    if (metadata is String && metadata.trimLeft().startsWith('{')) {
+      try {
+        map = jsonDecode(metadata);
+      } on FormatException {
+        return null;
+      }
+    }
+    if (map is! Map) return null;
+    final stored = map['tool_activity'];
+    return stored is Map ? stored : null;
   }
 
   /// A one-line purpose: control characters removed, whitespace collapsed,

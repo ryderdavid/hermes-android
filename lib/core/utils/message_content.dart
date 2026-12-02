@@ -88,6 +88,21 @@ bool isProcessCompleteRow(Map<String, dynamic> message) =>
     message['role'] == 'user' &&
     message['display_kind'] == ProcessDisplayKind.complete;
 
+/// `display_kind` of the display-only assistant row the gateway stores for a
+/// finished background self-improvement review (`agent/review_lesson.py`
+/// `REVIEW_DISPLAY_KIND`). Its `display_metadata` is the same record the live
+/// `review.summary` frame carried (`review_id`, `text`, `receipt`, optional
+/// `headline` / `explanation`); its content is the legacy receipt.
+abstract final class ReviewDisplayKind {
+  static const summary = 'review_summary';
+}
+
+/// True when the gateway typed [message] as a stored review record. It is an
+/// improvement card, never an assistant reply. Only the annotation counts.
+bool isReviewSummaryRow(Map<String, dynamic> message) =>
+    (message['role'] == 'assistant' || message['role'] == 'agent') &&
+    message['display_kind'] == ReviewDisplayKind.summary;
+
 /// True when message text contains Hermes' raw tool-result wrapper.
 bool looksLikeToolResultText(String text) {
   final trimmed = text.trimLeft();

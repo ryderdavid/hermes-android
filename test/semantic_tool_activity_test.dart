@@ -147,7 +147,7 @@ void main() {
       expect(done.actionCategory, ToolActionCategory.search);
 
       // A display-only frame (enrichment that arrives after the call).
-      const type = 'tool.display';
+      const type = 'tool.purpose';
       final enrichment = {
         'tool_id': 'call-1',
         'name': 'terminal',
@@ -918,6 +918,150 @@ void main() {
         tester.widget<Text>(outcome).style!.color,
         Theme.of(context).colorScheme.onSurface,
       );
+    });
+  });
+
+  group('backend history shapes', () {
+    test('the raw REST tool row carries the enrichment only under '
+        'display_metadata.tool_activity (map or JSON text); it wins over flat '
+        'deterministic fields', () {
+      final byId = toolCallDisplayById([
+        {
+          'role': 'tool',
+          'tool_call_id': 'call-1',
+          'name': 'terminal',
+          'display_metadata': {
+            'tool_activity': {
+              'purpose': 'Checking the test suite status',
+              'action_category': 'search',
+            },
+          },
+        },
+        {
+          'role': 'tool',
+          'tool_call_id': 'call-2',
+          'name': 'terminal',
+          'action_category': 'command',
+          'display_metadata': jsonEncode({
+            'tool_activity': {'purpose': 'Filing an issue'},
+          }),
+        },
+        {
+          'role': 'tool',
+          'tool_call_id': 'call-3',
+          'name': 'terminal',
+          'purpose': 'Reading a file',
+          'action_category': 'read',
+          'display_metadata': '{not json',
+        },
+      ]);
+      expect(byId['call-1']!.purpose, 'Checking the test suite status');
+      expect(byId['call-1']!.category, ToolActionCategory.search);
+      expect(byId['call-2']!.purpose, 'Filing an issue');
+      expect(byId['call-2']!.category, ToolActionCategory.command);
+      expect(byId['call-3']!.purpose, 'Reading a file');
+      expect(byId['call-3']!.category, ToolActionCategory.read);
+    });
+
+    Map<String, dynamic> reviewRow(Object? metadata, {Object id = 7}) => {
+      'id': id,
+      'role': 'assistant',
+      'content':
+          "💾 Self-improvement review: Skill 'repo-agent-workflow' patched",
+      'display_kind': 'review_summary',
+      'display_metadata': ?metadata,
+      'timestamp': 1792544200,
+    };
+    final record = {
+      'review_id': 'rev-1',
+      'text': "💾 Self-improvement review: Skill 'repo-agent-workflow' patched",
+      'receipt': ["Skill 'repo-agent-workflow' patched"],
+      'headline': 'Name your fork as the merge destination',
+      'explanation': 'Handoffs now name the fork.',
+    };
+
+    test('a stored review_summary row is the same review the live frame '
+        'was; other rows are not reviews', () {
+      final live = GatewayNotice.fromGatewayEvent('review.summary', record)!;
+      for (final metadata in [record, jsonEncode(record)]) {
+        final stored = GatewayNotice.fromStoredReviewRow(reviewRow(metadata))!;
+        expect(stored.identity, live.identity);
+        expect(stored.headline, record['headline']);
+        expect(stored.explanation, record['explanation']);
+        expect(stored.receivedAt, isNotNull);
+      }
+      final legacy = GatewayNotice.fromStoredReviewRow(reviewRow(null))!;
+      expect(legacy.reviewId, isNull);
+      expect(legacy.reviewSummary, "Skill 'repo-agent-workflow' patched");
+      expect(
+        GatewayNotice.fromStoredReviewRow({
+          ...reviewRow(record),
+          'display_kind': null,
+        }),
+        isNull,
+      );
+      expect(
+        GatewayNotice.fromStoredReviewRow({
+          ...reviewRow(record),
+          'role': 'user',
+        }),
+        isNull,
+      );
+    });
+
+    test('the stored row draws once, as a notice at its place; a live copy '
+        'with the same id is not drawn again; a different id still is; '
+        'export quotes it instead of a Hermes reply', () {
+      final messages = <Map<String, dynamic>>[
+        {'id': 1, 'role': 'user', 'content': 'go'},
+        {'id': 2, 'role': 'assistant', 'content': 'All done'},
+        reviewRow(record, id: 3),
+        {'id': 4, 'role': 'user', 'content': 'next'},
+        {'id': 5, 'role': 'assistant', 'content': 'Sure'},
+      ];
+      final live = GatewayNotice.fromGatewayEvent(
+        'review.summary',
+        record,
+      )!.withAnchor('message:5');
+      final other = GatewayNotice.fromGatewayEvent('review.summary', {
+        ...record,
+        'review_id': 'rev-2',
+      })!.withAnchor('message:5');
+      final items = buildChatDisplayItems(
+        messages: messages,
+        notices: [live, other],
+      );
+      expect(
+        [
+          for (final item in items)
+            if (item is GatewayNotice)
+              'notice:${item.reviewId}'
+            else if (item is Map<String, dynamic>)
+              '${item['role']}:${item['_display_content']}',
+        ],
+        [
+          'user:go',
+          'assistant:All done',
+          'notice:rev-1',
+          'user:next',
+          'assistant:Sure',
+          'notice:rev-2',
+        ],
+      );
+      // The reply after the review keeps the user's prompt for retry.
+      final sure = items.whereType<Map<String, dynamic>>().last;
+      expect(sure['_retry_prompt'], 'next');
+
+      final text = conversationExportText(
+        title: 'T',
+        messages: messages,
+        youHeading: 'You',
+        hermesHeading: 'Hermes',
+        processFallback: 'Process',
+      );
+      expect(text, contains('> Name your fork as the merge destination'));
+      expect('Hermes'.allMatches(text).length, 2);
+      expect(text, isNot(contains('💾')));
     });
   });
 }

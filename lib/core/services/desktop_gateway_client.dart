@@ -121,6 +121,9 @@ class DesktopGatewayClient {
     // created (hmy-942), also in a turn it did not submit. ChatScreen reads
     // nothing else from this copy.
     'tool.complete',
+    // A refined purpose label for a call already drawn (same tool_id). It
+    // can land after the turn's message.complete closed the prompt listener.
+    'tool.purpose',
     // Canvas facts and hints. Async only, like the surface updates.
     ...CanvasEventType.all,
     // The gateway's automatic title for a bound session (stored key in the
