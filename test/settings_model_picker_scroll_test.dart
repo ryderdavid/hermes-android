@@ -52,6 +52,15 @@ void main() {
           await tester.pump(const Duration(milliseconds: 200));
         }
 
+        // The TTS voice spinner keeps the frame scheduler busy, so pumpAndSettle
+        // never returns on this screen; pump long enough for menu and scroll
+        // animations instead.
+        Future<void> settle() async {
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        }
+
         final modelLabel = find.text('Model');
         await tester.scrollUntilVisible(
           modelLabel,
@@ -68,9 +77,9 @@ void main() {
           matching: find.byType(DropdownButtonFormField<String>),
         );
         await tester.ensureVisible(modelPicker);
-        await tester.pumpAndSettle();
+        await settle();
         await tester.tap(modelPicker);
-        await tester.pumpAndSettle();
+        await settle();
 
         final menu = find.byType(ListView).last;
         final menuScrollable = find.descendant(
@@ -81,18 +90,18 @@ void main() {
         expect(position.pixels, 0);
 
         await tester.drag(menu, const Offset(0, -400));
-        await tester.pumpAndSettle();
+        await settle();
         expect(position.pixels, greaterThan(0));
 
         final lastModel = find.text(models.last);
         for (var attempt = 0; attempt < 10; attempt++) {
           if (lastModel.hitTestable().evaluate().isNotEmpty) break;
           await tester.drag(menu, const Offset(0, -400));
-          await tester.pumpAndSettle();
+          await settle();
         }
         expect(lastModel.hitTestable(), findsOneWidget);
         await tester.tap(lastModel);
-        await tester.pumpAndSettle();
+        await settle();
 
         expect(
           find.widgetWithText(DropdownButtonFormField<String>, models.last),
