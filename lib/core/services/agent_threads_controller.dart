@@ -306,6 +306,8 @@ class AgentThreadsController extends ChangeNotifier {
   int _kanbanGeneration = 0;
   Timer? _kanbanPoll;
   Future<void>? _seeding;
+  Timer? _rosterRetry;
+  int _rosterFailures = 0;
   bool _disposed = false;
   bool _paused = false;
   int? _slotsInUse;
@@ -430,9 +432,23 @@ class AgentThreadsController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// How long after a failed roster read the controller reads it again, by
+  /// how many reads in a row have failed. The last delay repeats.
+  static const rosterRetryDelays = [
+    Duration(seconds: 5),
+    Duration(seconds: 15),
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+  ];
+
+  /// The last roster read failed: the rows shown may be stale. Cleared by
+  /// the next read that answers.
+  bool get rosterStale => _rosterFailures > 0;
+
   /// Loads the roster and slot status. Called when the chat binds its
-  /// gateway session and after every reconnect. Concurrent calls share one
-  /// run; a failure leaves the current roster in place.
+  /// gateway session, after every reconnect and on app resume. Concurrent
+  /// calls share one run; a failure leaves the current roster in place and
+  /// schedules another read ([rosterRetryDelays]).
   Future<void> seed() {
     final running = _seeding;
     if (running != null) return running;
@@ -464,11 +480,28 @@ class AgentThreadsController extends ChangeNotifier {
       final roster = await gateway.listThreads();
       if (_disposed) return;
       _mergeRoster(roster, beforeList);
+      _rosterFailures = 0;
+      _rosterRetry?.cancel();
+      _rosterRetry = null;
     } catch (_) {
-      // Keep what the events built. The next bind seeds again.
+      // Keep what the events built, never a blank list (a gateway error or
+      // a timeout says nothing about the workers). Read again soon; resume
+      // and a checkpoint also read again before then.
+      if (_disposed) return;
+      _rosterFailures += 1;
+      _scheduleRosterRetry();
     }
     await refreshStatus();
     _notify();
+  }
+
+  void _scheduleRosterRetry() {
+    _rosterRetry?.cancel();
+    final step = (_rosterFailures - 1).clamp(0, rosterRetryDelays.length - 1);
+    _rosterRetry = Timer(rosterRetryDelays[step], () {
+      _rosterRetry = null;
+      if (!_disposed && rosterStale) unawaited(seed());
+    });
   }
 
   // ── Kanban cards (hmy-sjz.4) ────────────────────────────────────────────
@@ -626,7 +659,10 @@ class AgentThreadsController extends ChangeNotifier {
       // children stay inside it.
       if ((row.depth ?? 0) > 0) continue;
       liveIds.add(row.subagentId);
-      if (changedSinceRequest(row.subagentId)) continue;
+      if (changedSinceRequest(row.subagentId)) {
+        _adoptGatewayStart(row, beforeList[row.subagentId]);
+        continue;
+      }
       final question = _question(row.pendingQuestion);
       final existing = _threads[row.subagentId];
       final state = question != null
@@ -643,6 +679,7 @@ class AgentThreadsController extends ChangeNotifier {
               .copyWith(
                 goal: row.goal,
                 state: state,
+                spawnedAt: _earliest(existing?.spawnedAt, row.startedAt),
                 delegationId: row.delegationId,
                 model: row.model,
                 toolCount: row.toolCount,
@@ -683,6 +720,17 @@ class AgentThreadsController extends ChangeNotifier {
       _queuePositions[row.subagentId] = index + 1;
     }
 
+    // Workers that ended, from the gateway's stored delegations (hmy-7djd).
+    // A worker running again is live, not finished.
+    final finishedRows = <String, ThreadFinishedRow>{};
+    for (final row in roster.finished) {
+      if (liveIds.contains(row.subagentId) ||
+          queuedIds.contains(row.subagentId)) {
+        continue;
+      }
+      finishedRows.putIfAbsent(row.subagentId, () => row);
+    }
+
     // A thread this device still shows as active, but the gateway no longer
     // lists, ended while no event could arrive.
     for (final thread in _threads.values.toList()) {
@@ -692,9 +740,28 @@ class AgentThreadsController extends ChangeNotifier {
           queuedIds.contains(thread.id)) {
         continue;
       }
-      final failure = roster.failed
-          .where((row) => row.delegationId == thread.delegationId)
-          .firstOrNull;
+      final record = finishedRows[thread.id];
+      if (record != null) {
+        _threads[thread.id] = thread.copyWith(
+          state: _finishedState(record.status),
+          endedAt: record.completedAt ?? now,
+          durationSeconds: record.durationSeconds,
+          toolCount: record.toolCount,
+          childSessionId: record.childSessionId,
+          pendingQuestion: null,
+          outcome: record.status,
+        );
+        _queuePositions.remove(thread.id);
+        _steerMissed(thread.id);
+        continue;
+      }
+      final failure =
+          roster.failed
+              .where((row) => row.subagentId == thread.id)
+              .firstOrNull ??
+          roster.failed
+              .where((row) => row.delegationId == thread.delegationId)
+              .firstOrNull;
       _threads[thread.id] = thread.copyWith(
         state: failure == null
             ? AgentThreadState.done
@@ -708,8 +775,45 @@ class AgentThreadsController extends ChangeNotifier {
       _steerMissed(thread.id);
     }
 
+    // Ended workers this device never saw finish, or never saw at all: one
+    // finished row each, which opens the stored transcript. What an event
+    // already said about a worker wins; the record only fills gaps.
+    for (final row in finishedRows.values) {
+      if (changedSinceRequest(row.subagentId)) continue;
+      final existing = _threads[row.subagentId];
+      if (existing != null && existing.state.isActive) continue;
+      _threads[row.subagentId] = existing == null
+          ? AgentThread(
+              id: row.subagentId,
+              goal: row.goal ?? '',
+              state: _finishedState(row.status),
+              delegationId: row.delegationId,
+              model: row.model,
+              toolCount: row.toolCount ?? 0,
+              spawnedAt: row.startedAt,
+              startedAt: row.startedAt,
+              endedAt: row.completedAt,
+              durationSeconds: row.durationSeconds,
+              childSessionId: row.childSessionId,
+              outcome: row.status,
+            )
+          : existing.copyWith(
+              goal: existing.goal.isEmpty ? row.goal : null,
+              delegationId: existing.delegationId ?? row.delegationId,
+              model: existing.model ?? row.model,
+              spawnedAt: _earliest(existing.spawnedAt, row.startedAt),
+              startedAt: existing.startedAt ?? row.startedAt,
+              endedAt: existing.endedAt ?? row.completedAt,
+              durationSeconds: existing.durationSeconds ?? row.durationSeconds,
+              childSessionId: existing.childSessionId ?? row.childSessionId,
+              outcome: existing.outcome ?? row.status,
+            );
+    }
+
     // Recent failures of threads this device never saw run.
     for (final row in roster.failed) {
+      final subagentId = row.subagentId;
+      if (subagentId != null && _threads.containsKey(subagentId)) continue;
       final known = _threads.values.any(
         (thread) =>
             thread.delegationId == row.delegationId &&
@@ -743,6 +847,36 @@ class AgentThreadsController extends ChangeNotifier {
       }
     }
   }
+
+  /// A snapshot answered after an event changed this thread, so the event
+  /// wins. The gateway's start time is still the truth for the run the event
+  /// belongs to, unless that event restarted the run.
+  void _adoptGatewayStart(ThreadRosterRow row, AgentThread? before) {
+    final current = _threads[row.subagentId];
+    final start = row.startedAt;
+    if (current == null || start == null) return;
+    final beforeStart = before?.startedAt;
+    if (beforeStart != null && beforeStart != current.startedAt) return;
+    _threads[row.subagentId] = current.copyWith(
+      startedAt: start,
+      spawnedAt: _earliest(current.spawnedAt, start),
+    );
+  }
+
+  /// The earlier of two times; a device-seen first sighting gives way to the
+  /// gateway's own start.
+  static DateTime? _earliest(DateTime? a, DateTime? b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return b.isBefore(a) ? b : a;
+  }
+
+  static AgentThreadState _finishedState(String? status) =>
+      ThreadOutcome.succeeded(status)
+      ? AgentThreadState.done
+      : ThreadOutcome.stopped(status)
+      ? AgentThreadState.stopped
+      : AgentThreadState.failed;
 
   static AgentThreadQuestion? _question(ThreadQuestionWire? wire) =>
       wire == null
@@ -982,7 +1116,10 @@ class AgentThreadsController extends ChangeNotifier {
     // A checkpoint can reach a chat that missed the worker's start event.
     // Ask the roster whether it is still running rather than inferring that
     // from a message (which could be replayed after the worker finished).
-    if (!_threads.containsKey(message.subagentId)) unawaited(seed());
+    // After a failed read, any checkpoint is a reason to read again.
+    if (!_threads.containsKey(message.subagentId) || rosterStale) {
+      unawaited(seed());
+    }
     final questionId = message.questionId;
     if (message.isQuestion &&
         questionId != null &&
@@ -1228,7 +1365,8 @@ class AgentThreadsController extends ChangeNotifier {
   }
 
   /// Makes a finished thread known by what its report card says, so the
-  /// card can open it. A thread the roster already has is left as it is.
+  /// card can open it. A thread the roster already has keeps what it says,
+  /// and only gains the transcript locator when it had none.
   void rememberFinished({
     required String id,
     String? goal,
@@ -1236,8 +1374,16 @@ class AgentThreadsController extends ChangeNotifier {
     int? toolCount,
     double? durationSeconds,
     String? summary,
+    String? childSessionId,
   }) {
-    if (_threads.containsKey(id)) return;
+    final existing = _threads[id];
+    if (existing != null) {
+      if (existing.childSessionId == null && childSessionId != null) {
+        _threads[id] = existing.copyWith(childSessionId: childSessionId);
+        _notify();
+      }
+      return;
+    }
     _threads[id] = AgentThread(
       id: id,
       goal: goal ?? '',
@@ -1248,6 +1394,7 @@ class AgentThreadsController extends ChangeNotifier {
           : AgentThreadState.failed,
       toolCount: toolCount ?? 0,
       durationSeconds: durationSeconds,
+      childSessionId: childSessionId,
       summary: summary,
       outcome: status,
     );
@@ -1258,6 +1405,7 @@ class AgentThreadsController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _kanbanPoll?.cancel();
+    _rosterRetry?.cancel();
     _gateway?.supportChanges?.removeListener(_onSupportChanged);
     super.dispose();
   }

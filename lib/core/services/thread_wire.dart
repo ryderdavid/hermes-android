@@ -264,6 +264,8 @@ class ThreadFailedDelegation {
     this.goal,
     this.error,
     this.completedAt,
+    this.subagentId,
+    this.childSessionId,
   });
 
   final String delegationId;
@@ -272,6 +274,11 @@ class ThreadFailedDelegation {
   final String? goal;
   final String? error;
   final DateTime? completedAt;
+
+  /// The worker, when the stored result names it (hmy-7djd). Absent on an
+  /// older gateway and for a task that failed before it had one.
+  final String? subagentId;
+  final String? childSessionId;
 
   static ThreadFailedDelegation? parse(Object? value) {
     final map = _map(value);
@@ -284,6 +291,61 @@ class ThreadFailedDelegation {
       goal: _text(map['goal'], max: 500),
       error: _text(map['error'], max: 1000),
       completedAt: _epoch(map['completed_at']),
+      subagentId: _text(map['subagent_id'], max: 200),
+      childSessionId: _text(map['child_session_id'], max: 200),
+    );
+  }
+}
+
+/// One row of `subagent.list` → `finished`: a worker of this chat that has
+/// ended, read from the gateway's stored delegations (hmy-7djd). Absent on
+/// an older gateway.
+class ThreadFinishedRow {
+  const ThreadFinishedRow({
+    required this.subagentId,
+    required this.status,
+    this.delegationId,
+    this.goal,
+    this.toolCount,
+    this.durationSeconds,
+    this.model,
+    this.startedAt,
+    this.completedAt,
+    this.childSessionId,
+  });
+
+  final String subagentId;
+
+  /// `completed`, `failed`, `interrupted`, `error`, `timeout`, ...
+  final String status;
+  final String? delegationId;
+  final String? goal;
+  final int? toolCount;
+  final double? durationSeconds;
+  final String? model;
+
+  /// When the gateway dispatched the worker's last run.
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+
+  /// The stored session holding the worker's transcript.
+  final String? childSessionId;
+
+  static ThreadFinishedRow? parse(Object? value) {
+    final map = _map(value);
+    final id = _text(map?['subagent_id'], max: 200);
+    if (map == null || id == null) return null;
+    return ThreadFinishedRow(
+      subagentId: id,
+      status: _text(map['status'], max: 40)?.toLowerCase() ?? 'completed',
+      delegationId: _text(map['delegation_id'], max: 200),
+      goal: _text(map['goal'], max: 500),
+      toolCount: _int(map['tool_count']),
+      durationSeconds: _double(map['duration_seconds']),
+      model: _text(map['model'], max: 200),
+      startedAt: _epoch(map['started_at']),
+      completedAt: _epoch(map['completed_at']),
+      childSessionId: _text(map['child_session_id'], max: 200),
     );
   }
 }
@@ -314,11 +376,15 @@ class ThreadRosterSnapshot {
     this.threads = const [],
     this.failed = const [],
     this.queued = const [],
+    this.finished = const [],
   });
 
   final List<ThreadRosterRow> threads;
   final List<ThreadFailedDelegation> failed;
   final List<ThreadQueuedRow> queued;
+
+  /// Workers of this chat that have ended, newest first.
+  final List<ThreadFinishedRow> finished;
 
   factory ThreadRosterSnapshot.parse(
     Map<String, dynamic> result,
@@ -332,6 +398,10 @@ class ThreadRosterSnapshot {
     ],
     queued: [
       for (final row in _maps(result['queued'])) ?ThreadQueuedRow.parse(row),
+    ],
+    finished: [
+      for (final row in _maps(result['finished']))
+        ?ThreadFinishedRow.parse(row),
     ],
   );
 }
@@ -864,6 +934,7 @@ class ThreadReportEntry {
     this.toolCount,
     this.durationSeconds,
     this.summary,
+    this.childSessionId,
   });
 
   /// Absent on a legacy completion; needed for Open thread and Continue.
@@ -880,7 +951,12 @@ class ThreadReportEntry {
   /// carries none.
   final String? summary;
 
+  /// The stored session holding the thread's transcript (hmy-7djd). Absent
+  /// on an older gateway.
+  final String? childSessionId;
+
   ThreadReportEntry withFallback(ThreadReportEntry other) => ThreadReportEntry(
+    childSessionId: childSessionId ?? other.childSessionId,
     subagentId: subagentId ?? other.subagentId,
     taskIndex: taskIndex ?? other.taskIndex,
     goal: goal ?? other.goal,
@@ -961,6 +1037,7 @@ class ThreadReportAnnotation {
           status: _text(row['status'], max: 40)?.toLowerCase(),
           toolCount: _int(row['tool_count']),
           durationSeconds: _double(row['duration_seconds']),
+          childSessionId: _text(row['child_session_id'], max: 200),
         ),
     ];
 
