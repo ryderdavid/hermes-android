@@ -1057,5 +1057,6 @@
   "canvas_chat_show_less": "채팅 줄이기",
   "canvas_chat_new_divider": "새 메시지",
   "canvas_chat_replied": "Hermes가 답장했습니다. {status}",
-  "canvas_chat_replied_read": "Hermes가 답장했습니다."
+  "canvas_chat_replied_read": "Hermes가 답장했습니다.",
+  "canvas_chat_asked": "{label}에 대해 Hermes에게 물었습니다. 답장을 기다리는 중입니다."
 }

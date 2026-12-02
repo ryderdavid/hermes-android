@@ -1584,5 +1584,7 @@
   "canvas_chat_new_divider": "New",
   "canvas_chat_replied": "Hermes replied. {status}",
   "@canvas_chat_replied": {"placeholders": {"status": {"type": "String"}}},
-  "canvas_chat_replied_read": "Hermes replied."
+  "canvas_chat_replied_read": "Hermes replied.",
+  "canvas_chat_asked": "Asked Hermes about {label}. Waiting for a reply.",
+  "@canvas_chat_asked": {"placeholders": {"label": {"type": "String"}}}
 }

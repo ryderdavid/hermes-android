@@ -1057,5 +1057,6 @@
   "canvas_chat_show_less": "Уменьшить чат",
   "canvas_chat_new_divider": "Новое",
   "canvas_chat_replied": "Hermes ответил. {status}",
-  "canvas_chat_replied_read": "Hermes ответил."
+  "canvas_chat_replied_read": "Hermes ответил.",
+  "canvas_chat_asked": "Вопрос Hermes о «{label}» отправлен. Ожидание ответа."
 }

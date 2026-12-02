@@ -276,6 +276,8 @@ export const INBOUND_TYPES = [
   'image',
   'export_request',
   'ref_options',
+  'insets',
+  'back',
 ] as const;
 
 /** Validates the body of a message whose envelope has already been checked. */
@@ -385,6 +387,18 @@ export function validateInbound(msg: Record<string, unknown>): Validated<Inbound
       }
       return pass({ type: 'ref_options', id: msg.id, options });
     }
+    case 'insets': {
+      const sides = ['top', 'right', 'bottom', 'left'] as const;
+      const out = { type: 'insets' as const, top: 0, right: 0, bottom: 0, left: 0 };
+      for (const side of sides) {
+        const value = msg[side];
+        if (!isFiniteNumber(value) || value < 0 || value > 10000) return fail(`insets ${side} is not a size`);
+        out[side] = value;
+      }
+      return pass(out);
+    }
+    case 'back':
+      return pass({ type: 'back' });
     default:
       return fail('unknown type');
   }

@@ -22,6 +22,8 @@ import {
   type DocOp,
   type Facts,
   type Mode,
+  type Insets,
+  NO_INSETS,
   type Theme,
   type Viewport,
   isHintOp,
@@ -59,6 +61,8 @@ export interface CanvasState {
    * newest request has arrived.
    */
   refOptions: RefOption[] | null;
+  /** What the app's chrome and chat drawer cover (`insets`). */
+  insets: Insets;
 }
 
 export type DocumentCause = 'init' | 'local' | 'remote' | 'reject';
@@ -74,7 +78,9 @@ export type StoreEvent =
   | { type: 'sync' }
   | { type: 'viewport_hint'; viewport: Viewport }
   | { type: 'export_request'; id: string }
-  | { type: 'ref_options' };
+  | { type: 'ref_options' }
+  | { type: 'insets' }
+  | { type: 'back' };
 
 export interface StoreOptions {
   send: (message: OutboundMessage) => boolean;
@@ -121,6 +127,7 @@ export class CanvasStore {
     notice: null,
     unsaved: 0,
     refOptions: null,
+    insets: NO_INSETS,
   };
   private listeners = new Set<Listener>();
   private queue: DocOp[] = [];
@@ -156,7 +163,9 @@ export class CanvasStore {
   // ---- inbound -----------------------------------------------------------
 
   handle(message: InboundMessage): void {
-    if (message.type !== 'init' && message.type !== 'theme' && !this.state.initialized) return;
+    if (message.type !== 'init' && message.type !== 'theme' && message.type !== 'insets' && !this.state.initialized) {
+      return;
+    }
     switch (message.type) {
       case 'init': {
         this.queue = [];
@@ -230,6 +239,16 @@ export class CanvasStore {
         return;
       case 'export_request':
         this.emit({ type: 'export_request', id: message.id });
+        return;
+      case 'insets': {
+        const { top, right, bottom, left } = message;
+        this.set({ insets: { top, right, bottom, left } });
+        this.emit({ type: 'insets' });
+        return;
+      }
+      case 'back':
+        // System Back in the app: an open dialog closes (CONTRACT section 3).
+        this.emit({ type: 'back' });
         return;
       case 'ref_options':
         // Only the answer to the newest request is used.

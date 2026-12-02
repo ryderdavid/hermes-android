@@ -66,10 +66,13 @@ describe('start-up', () => {
 });
 
 describe('modes', () => {
-  it('shows Editing with the tools in edit mode', () => {
+  it('leaves the one mode chip to the app, and shows the tools in edit mode', () => {
     const { transport } = open();
     init(transport);
-    expect(screen.getByTestId('mode-badge').textContent).toBe('Editing');
+    // openspec android-canvas-chat-drawer: no second, in-page mode badge.
+    expect(screen.queryByTestId('mode-badge')).toBeNull();
+    expect(document.querySelector('.hc-app')?.getAttribute('data-editing')).toBe('true');
+    expect(screen.getByTestId('summary').textContent).toMatch(/^Canvas, editing\./);
     for (const name of ['Add node', 'Add note', 'Add group', 'Add live card', /Place an image/]) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
@@ -78,7 +81,7 @@ describe('modes', () => {
   it('shows a Read only badge and no editing controls in read mode', () => {
     const { transport, controller } = open();
     init(transport, { mode: 'read' });
-    expect(screen.getByTestId('mode-badge').textContent).toBe('Read only');
+    expect(document.querySelector('.hc-app')?.getAttribute('data-editing')).toBe('false');
     expect(screen.queryByRole('button', { name: 'Add node' })).toBeNull();
     act(() => controller.store.select(['n_start']));
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
@@ -95,7 +98,7 @@ describe('modes', () => {
     const { transport } = open();
     init(transport);
     transport.deliver({ type: 'set_mode', mode: 'read' });
-    expect(screen.getByTestId('mode-badge').textContent).toBe('Read only');
+    expect(document.querySelector('.hc-app')?.getAttribute('data-editing')).toBe('false');
     expect(screen.queryByRole('button', { name: 'Add node' })).toBeNull();
     transport.deliver({ type: 'set_mode', mode: 'edit' });
     expect(screen.getByRole('button', { name: 'Add node' })).toBeTruthy();
@@ -105,7 +108,7 @@ describe('modes', () => {
     const { transport } = open({ list: true });
     init(transport);
     expect(transport.ofType('ready')[0]).toMatchObject({ engine: 'list', engine_version: '1' });
-    expect(screen.getByTestId('mode-badge').textContent).toBe('Read only');
+    expect(document.querySelector('.hc-app')?.getAttribute('data-editing')).toBe('false');
     expect(screen.getByTestId('list-engine')).toBeTruthy();
   });
 });
@@ -114,8 +117,11 @@ describe('editing from the toolbar', () => {
   it('adds a node, a note and a group as create operations in one debounced batch', () => {
     const { transport, controller } = open();
     init(transport);
+    // A new element is selected, which turns the tools into its actions.
     tap('Add node');
+    tap('Clear selection');
     tap('Add note');
+    tap('Clear selection');
     tap('Add group');
     expect(elements(controller)).toHaveLength(19);
     expect(transport.ofType('ops')).toEqual([]);
@@ -193,7 +199,10 @@ describe('editing from the toolbar', () => {
     const { transport, controller } = open();
     init(transport);
     const before = elements(controller).length;
-    for (let i = 0; i < 6; i += 1) tap(i % 2 === 0 ? 'Add node' : 'Add note');
+    for (let i = 0; i < 6; i += 1) {
+      tap(i % 2 === 0 ? 'Add node' : 'Add note');
+      tap('Clear selection');
+    }
     const all = elements(controller).filter((el) => el.kind !== 'edge' && el.kind !== 'group');
     expect(elements(controller)).toHaveLength(before + 6);
     const box = (el: CanvasElement) => ({ x: el.x as number, y: el.y as number, w: el.w as number, h: el.h as number });
@@ -222,6 +231,75 @@ describe('editing from the toolbar', () => {
     const edge = elements(controller).find((el) => el.kind === 'edge');
     act(() => controller.store.select([edge?.id ?? '']));
     expect(screen.queryByRole('button', { name: 'Ask about this' })).toBeNull();
+  });
+
+  it('floats the create tools, and turns them into a selection action mode', () => {
+    const { transport, controller } = open();
+    init(transport);
+    const tools = screen.getByRole('toolbar', { name: 'Canvas tools' });
+    expect(tools.className).toContain('hc-float');
+    // Node, Note, Group, Card, Image, then Select more after a divider.
+    const names = Array.from(tools.querySelectorAll('button')).map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Add node', 'Add note', 'Add group', 'Add live card', 'Place an image, 0 waiting', 'Select more than one']);
+    expect(tools.querySelector('.hc-vdiv')).not.toBeNull();
+    expect(screen.queryByRole('toolbar', { name: 'Selection' })).toBeNull();
+
+    act(() => controller.store.select(['n_start']));
+    // The create tools give way to the selection's actions.
+    expect(screen.queryByRole('toolbar', { name: 'Canvas tools' })).toBeNull();
+    const bar = screen.getByRole('toolbar', { name: 'Selection' });
+    expect(bar.querySelector('.hc-selname')?.textContent).toBe('Start');
+    const ask = screen.getByRole('button', { name: 'Ask about this' });
+    expect(ask.className).toContain('hc-tonal');
+    expect(ask.textContent).toBe('Ask');
+    for (const name of ['Start a thread from this', 'Edit', 'Delete', 'Clear selection', 'Select more than one']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+    // Fit stays.
+    expect(screen.getByRole('button', { name: 'Show the whole canvas' })).toBeTruthy();
+    tap('Clear selection');
+    expect(screen.getByRole('toolbar', { name: 'Canvas tools' })).toBeTruthy();
+  });
+
+  it('keeps Select more in the selection mode, pressed when on', () => {
+    const { transport, controller } = open();
+    init(transport);
+    tap('Select more than one');
+    act(() => controller.store.select(['n_fix', 'c_thread']));
+    const toggle = screen.getByRole('button', { name: 'Select more than one' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('toolbar', { name: 'Selection' }).querySelector('.hc-selname')?.textContent).toBe('2 selected');
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ask about this' })).toBeNull();
+  });
+
+  it('keeps the floating controls clear of what the app covers', () => {
+    const { transport, controller } = open();
+    init(transport);
+    const setInsets = vi.spyOn(controller.engine, 'setInsets');
+    transport.deliver({ type: 'insets', top: 56, right: 0, bottom: 240, left: 0 });
+    expect(controller.store.getState().insets).toEqual({ top: 56, right: 0, bottom: 240, left: 0 });
+    expect(setInsets).toHaveBeenLastCalledWith({ top: 56, right: 0, bottom: 240, left: 0 });
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--inset-bottom')).toBe('240px');
+    expect(root.style.getPropertyValue('--inset-top')).toBe('56px');
+    // A malformed one is refused and reported.
+    transport.deliver({ type: 'insets', top: -1, right: 0, bottom: 0, left: 0 });
+    expect(transport.ofType('error').at(-1)?.message).toMatch(/insets top/);
+    expect(controller.store.getState().insets.top).toBe(56);
+  });
+
+  it('tells the app while a dialog is open, and closes it on back', () => {
+    const { transport } = open();
+    init(transport);
+    tap('Add live card');
+    expect(transport.ofType('ui_state')).toEqual([{ v: 1, channel: CHANNEL, type: 'ui_state', dialog: true }]);
+    transport.deliver({ type: 'back' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(transport.ofType('ui_state').at(-1)).toMatchObject({ dialog: false });
+    // Back with nothing open changes nothing.
+    transport.deliver({ type: 'back' });
+    expect(transport.ofType('ui_state')).toHaveLength(2);
   });
 
   it('keeps Fit outside the scrolling tools', () => {
@@ -397,15 +475,19 @@ describe('theme and accessibility', () => {
   it('gives every control an accessible name', () => {
     const { transport, controller } = open();
     init(transport);
+    const check = (atLeast: number) => {
+      const controls = document.querySelectorAll('button, input, select, textarea, progress');
+      expect(controls.length).toBeGreaterThan(atLeast);
+      for (const control of controls) {
+        const name =
+          control.getAttribute('aria-label') ||
+          control.textContent?.trim() ||
+          (control.closest('label')?.textContent ?? '').trim();
+        expect(name, control.outerHTML.slice(0, 120)).not.toBe('');
+      }
+    };
+    check(6);
     act(() => controller.store.select(['c_thread']));
-    const controls = document.querySelectorAll('button, input, select, textarea, progress');
-    expect(controls.length).toBeGreaterThan(15);
-    for (const control of controls) {
-      const name =
-        control.getAttribute('aria-label') ||
-        control.textContent?.trim() ||
-        (control.closest('label')?.textContent ?? '').trim();
-      expect(name, control.outerHTML.slice(0, 120)).not.toBe('');
-    }
+    check(6);
   });
 });

@@ -134,8 +134,25 @@ export const THEME_COLOR_KEYS = [
   'warn',
   'bad',
   'info',
+  // Tonal surfaces for the floating toolbars (optional; older apps omit
+  // them and the page falls back to the colours above).
+  'surface_container_high',
+  'primary_container',
+  'on_primary_container',
+  'secondary_container',
+  'on_secondary_container',
 ] as const;
 export type ThemeColorKey = (typeof THEME_COLOR_KEYS)[number];
+
+/** What the app's own chrome and chat drawer cover of the page, in CSS px. */
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export interface Theme {
   dark: boolean;

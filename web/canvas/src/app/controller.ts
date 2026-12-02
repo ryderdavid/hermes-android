@@ -11,7 +11,7 @@ import { newElementId } from '../model/ids';
 import { applyOps } from '../model/ops';
 import type { CanvasElement, DocOp } from '../model/types';
 import { CanvasStore } from '../sync/store';
-import { applyTheme } from '../ui/theme';
+import { applyInsets, applyTheme } from '../ui/theme';
 
 export const EXPORT_MAX_SIDE = 2048;
 
@@ -135,6 +135,10 @@ export class Controller {
           break;
         case 'export_request':
           void this.exportPng(event.id);
+          break;
+        case 'insets':
+          applyInsets(this.win.document.documentElement, now.insets);
+          this.engine.setInsets(now.insets);
           break;
         default:
           break;

@@ -4380,4 +4380,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get canvas_chat_replied_read => 'Hermes ответил.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Вопрос Hermes о «$label» отправлен. Ожидание ответа.';
+  }
 }

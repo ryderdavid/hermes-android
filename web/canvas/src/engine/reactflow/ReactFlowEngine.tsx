@@ -23,7 +23,7 @@ import { type Root, createRoot } from 'react-dom/client';
 import { rasterizeDocument } from '../../export/raster';
 import { boundsOf, centerOf, labelOf } from '../../model/geometry';
 import { own } from '../../model/safe';
-import type { CanvasDocument, Facts, Mode, Theme, Viewport } from '../../model/types';
+import { type CanvasDocument, type Facts, type Insets, type Mode, NO_INSETS, type Theme, type Viewport } from '../../model/types';
 import { ErrorBoundary } from '../../ui/ErrorBoundary';
 import type { CanvasEngine, DocumentChange, EngineHost, EngineInput } from '../types';
 import { FloatingEdge } from './FloatingEdge';
@@ -456,6 +456,23 @@ export class ReactFlowEngine implements CanvasEngine {
   private pendingFit: 'readable' | 'whole' | null = null;
   private resizeWatch: ResizeObserver | null = null;
   private hostRef: EngineHost | null = null;
+  private insets: Insets = NO_INSETS;
+
+  setInsets(insets: Insets): void {
+    this.insets = insets;
+  }
+
+  /** The part of the view the app does not cover, in client coordinates. */
+  private visibleRect(): { left: number; top: number; width: number; height: number } | null {
+    const rect = this.container?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return null;
+    const { top, right, bottom, left } = this.insets;
+    const width = rect.width - left - right;
+    const height = rect.height - top - bottom;
+    // Too little left uncovered: use the whole view rather than nothing.
+    if (width < 80 || height < 80) return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+    return { left: rect.left + left, top: rect.top + top, width, height };
+  }
 
   mount(container: HTMLElement, host: EngineHost, input: EngineInput): void {
     this.hostRef = host;
@@ -547,8 +564,8 @@ export class ReactFlowEngine implements CanvasEngine {
 
   getViewCenter(): { x: number; y: number } {
     if (this.instance && this.container) {
-      const rect = this.container.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
+      const rect = this.visibleRect();
+      if (rect) {
         return this.instance.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
       }
     }
@@ -568,14 +585,15 @@ export class ReactFlowEngine implements CanvasEngine {
   private fit(how: 'readable' | 'whole'): void {
     if (!this.model) return;
     const bounds = boundsOf(this.model.get().input.document);
-    const rect = this.container?.getBoundingClientRect();
-    if (!this.instance || !rect || rect.width === 0 || rect.height === 0) {
+    const whole = this.container?.getBoundingClientRect();
+    const rect = this.visibleRect();
+    if (!this.instance || !whole || !rect) {
       this.pendingFit = how;
       return;
     }
     this.pendingFit = null;
     if (!bounds) return;
-    const viewport = getViewportForBounds(
+    const fitted = getViewportForBounds(
       { x: bounds.x, y: bounds.y, width: bounds.w, height: bounds.h },
       rect.width,
       rect.height,
@@ -583,6 +601,12 @@ export class ReactFlowEngine implements CanvasEngine {
       FIT.maxZoom,
       FIT.padding,
     );
+    // Framed in the uncovered part of the view.
+    const viewport = {
+      x: fitted.x + (rect.left - whole.left),
+      y: fitted.y + (rect.top - whole.top),
+      zoom: fitted.zoom,
+    };
     // The owner moved the view on purpose: this is not a hint to swallow.
     this.lastHint.current = null;
     void this.instance.setViewport(viewport, { duration: 0 });

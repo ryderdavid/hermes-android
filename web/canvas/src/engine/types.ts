@@ -9,6 +9,7 @@
  * resulting document (or the unchanged one if the edit was refused).
  */
 import type {
+  Insets,
   ActionName,
   CanvasDocument,
   DocOp,
@@ -81,6 +82,11 @@ export interface CanvasEngine {
    * document fits it too, but never below a readable zoom.)
    */
   fitView(): void;
+  /**
+   * What the app covers of the page: fitting and the view's middle use only
+   * the part that stays visible.
+   */
+  setInsets(insets: Insets): void;
 
   /** A PNG data URL of the whole document, at most `maxSide` pixels long. */
   exportPng(maxSide: number): Promise<string>;

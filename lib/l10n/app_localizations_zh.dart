@@ -4191,6 +4191,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get canvas_chat_replied_read => 'Hermes 已回复。';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return '已就 $label 询问 Hermes。正在等待回复。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7958,4 +7963,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get canvas_chat_replied_read => 'Hermes 已回复。';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return '已就 $label 询问 Hermes。正在等待回复。';
+  }
 }

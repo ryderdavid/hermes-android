@@ -1057,5 +1057,6 @@
   "canvas_chat_show_less": "缩小聊天",
   "canvas_chat_new_divider": "新",
   "canvas_chat_replied": "Hermes 已回复。{status}",
-  "canvas_chat_replied_read": "Hermes 已回复。"
+  "canvas_chat_replied_read": "Hermes 已回复。",
+  "canvas_chat_asked": "已就 {label} 询问 Hermes。正在等待回复。"
 }

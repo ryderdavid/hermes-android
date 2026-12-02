@@ -89,6 +89,30 @@ class CanvasReplyTracker {
     return all.isEmpty ? null : all.first;
   }
 
+  /// Where the oldest unread reply is among the replies after the anchor.
+  int? get firstUnreadIndex {
+    for (var i = 0; i < _arrived; i++) {
+      if (!_read.contains(i)) return i;
+    }
+    return null;
+  }
+
+  /// The reply at [index] after the anchor in [messages] as they are now:
+  /// a reply keeps its place when its live row is replaced by the stored
+  /// one (design D6).
+  Map<String, dynamic>? replyAt(
+    List<Map<String, dynamic>> messages, {
+    required bool busy,
+    required int index,
+  }) {
+    if (!_active) return null;
+    final replies = canvasConversationReplies(messages, busy: busy);
+    final start = _anchorPosition(replies);
+    if (start == null) return null;
+    final at = start + index;
+    return at >= 0 && at < replies.length ? replies[at] : null;
+  }
+
   bool get _outstanding => _awaiting || unread > 0;
 
   /// The owner asked (a canvas Ask was accepted, or a message was sent from

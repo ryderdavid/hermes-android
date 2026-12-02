@@ -4,6 +4,7 @@ import type {
   CanvasDocument,
   DocOp,
   Facts,
+  Insets,
   Mode,
   Theme,
   Viewport,
@@ -38,7 +39,9 @@ export type InboundMessage =
   | { type: 'theme'; theme: Theme }
   | { type: 'image'; image_id: string; data_url: string }
   | { type: 'export_request'; id: string }
-  | { type: 'ref_options'; id: string; options: RefOption[] };
+  | { type: 'ref_options'; id: string; options: RefOption[] }
+  | ({ type: 'insets' } & Insets)
+  | { type: 'back' };
 
 export type InboundType = InboundMessage['type'];
 
@@ -51,4 +54,5 @@ export type OutboundMessage =
   | { type: 'viewport'; x: number; y: number; zoom: number }
   | { type: 'export_result'; id: string; png_data_url: string }
   | { type: 'ref_options_request'; id: string }
+  | { type: 'ui_state'; dialog: boolean }
   | { type: 'error'; message: string };

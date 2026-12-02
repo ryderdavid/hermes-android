@@ -4360,4 +4360,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get canvas_chat_replied_read => 'Hermes a répondu.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Question posée à Hermes sur $label. En attente d’une réponse.';
+  }
 }

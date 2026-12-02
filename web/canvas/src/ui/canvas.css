@@ -14,8 +14,19 @@
   --c-warn: #4a4a4a;
   --c-bad: #4a4a4a;
   --c-info: #4a4a4a;
+  --c-surface-container-high: #e6e6e6;
+  --c-primary-container: #dedede;
+  --c-on-primary-container: #1c1c1c;
+  --c-secondary-container: #e0e0e0;
+  --c-on-secondary-container: #1c1c1c;
+  /* What the app's chrome and chat drawer cover (the insets message). */
+  --inset-top: 0px;
+  --inset-right: 0px;
+  --inset-bottom: 0px;
+  --inset-left: 0px;
   --text-scale: 1;
-  --touch: 44px;
+  --touch: 48px;
+  --emph: cubic-bezier(0.2, 0, 0, 1);
   font-size: calc(16px * var(--text-scale));
 }
 
@@ -112,53 +123,213 @@ body {
   color: var(--c-on-surface-variant);
 }
 
-.hc-bar {
+/* ---- floating controls (openspec android-canvas-chat-drawer) -------- */
+
+.hc-fit-slot {
+  position: absolute;
+  top: calc(var(--inset-top) + 4px);
+  right: calc(var(--inset-right) + 6px);
+  z-index: 25;
   display: flex;
-  flex: 0 0 auto;
-  /* A bar wider than the page wraps onto another row: every button stays
-     in reach on a narrow phone, with nothing cut off at the edge. */
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  max-height: 45vh;
-  padding: 6px 8px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  border-top: 1px solid var(--c-outline);
-  background: var(--c-surface-container);
+  gap: 4px;
 }
 
-.hc-toolbar {
-  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-  /* The tools wrap beside what is pinned after them (Fit), which is always
-     in view. */
-  flex-wrap: nowrap;
-  align-items: flex-end;
+.hc-fit::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 20px;
+  background: var(--c-surface-container-high);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.24);
+}
+
+.hc-float {
+  position: absolute;
+  bottom: calc(var(--inset-bottom) + 12px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  background: var(--c-surface-container-high);
+  color: var(--c-on-surface);
+  box-shadow:
+    0 3px 10px rgb(0 0 0 / 0.18),
+    0 1px 3px rgb(0 0 0 / 0.24);
+  transition: bottom 0.32s var(--emph);
 }
 
 .hc-tools {
+  left: calc(var(--inset-left) + (100% - var(--inset-left) - var(--inset-right)) / 2);
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  max-width: calc(100% - var(--inset-left) - var(--inset-right) - 16px);
+  min-height: 64px;
+  padding: 0 8px;
+  overflow-x: auto;
+  border-radius: 32px;
+  transform: translateX(-50%);
+  scrollbar-width: none;
+}
+
+.hc-vdiv {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: var(--c-outline);
+  opacity: 0.5;
+}
+
+.hc-selbar {
+  right: calc(var(--inset-right) + 8px);
+  left: calc(var(--inset-left) + 8px);
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 2px 4px 4px 16px;
+  border-radius: 24px;
+}
+
+.hc-selhead {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+}
+
+.hc-selname {
+  flex: 1;
   min-width: 0;
-}
-
-.hc-tool-pinned {
-  flex: 0 0 auto;
-  border-color: var(--c-primary);
-}
-
-.hc-bar-text {
-  /* Shares its row with the buttons, however long the label is. */
-  flex: 1 1 4rem;
-  min-width: 4rem;
   overflow: hidden;
-  color: var(--c-on-surface);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.hc-selacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: -8px;
+}
+
+.hc-spacer {
+  flex: 1;
+}
+
+.hc-ib {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--c-on-surface);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+
+.hc-ib .hc-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.hc-ib-label,
+.hc-ib-badge,
+.hc-tonal .hc-icon {
+  pointer-events: none;
+}
+
+.hc-ib-label {
+  display: none;
+  position: relative;
+}
+
+.hc-labels .hc-ib {
+  padding: 0 12px 0 10px;
+}
+
+.hc-labels .hc-ib-label {
+  display: inline;
+}
+
+.hc-ib[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 14px;
+  background: var(--c-secondary-container);
+}
+
+.hc-ib[aria-pressed='true'] {
+  color: var(--c-on-secondary-container);
+}
+
+.hc-ib-danger {
+  color: var(--c-bad);
+}
+
+.hc-ib-badge {
+  position: absolute;
+  top: 7px;
+  right: 5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.hc-labels .hc-ib-badge {
+  position: relative;
+  top: auto;
+  right: auto;
+}
+
+.hc-tonal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  margin-right: 4px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--c-secondary-container);
+  color: var(--c-on-secondary-container);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+
+.hc-tonal .hc-icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.hc-ib:focus-visible,
+.hc-tonal:focus-visible {
+  outline: 3px solid var(--c-primary);
+  outline-offset: 2px;
 }
 
 .hc-btn {
@@ -221,7 +392,7 @@ body {
 
 .hc-notice-slot {
   position: absolute;
-  top: 48px;
+  top: calc(var(--inset-top) + 56px);
   right: 8px;
   left: 8px;
   z-index: 30;
@@ -248,15 +419,15 @@ body {
   /* At the top of the page: the on-screen keyboard covers the bottom, and
      in the app's side-by-side layout the page is not resized for it. */
   position: absolute;
-  top: 48px;
-  right: 8px;
-  left: 8px;
+  top: calc(var(--inset-top) + 56px);
+  right: calc(var(--inset-right) + 8px);
+  left: calc(var(--inset-left) + 8px);
   z-index: 40;
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-width: 28rem;
-  max-height: min(50%, calc(100% - 56px));
+  max-height: min(50%, calc(100% - var(--inset-top) - var(--inset-bottom) - 64px));
   margin: 0 auto;
   padding: 14px 14px 0;
   overflow-y: auto;

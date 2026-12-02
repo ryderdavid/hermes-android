@@ -269,11 +269,91 @@ function NoticeBar({ controller, state }: { controller: Controller; state: Canva
   );
 }
 
+/** Material Symbols paths for the floating controls (24-unit view box). */
+const ICON = {
+  fit: 'M17 4h3c1.1 0 2 .9 2 2v2h-2V6h-3V4zM4 8V6h3V4H4c-1.1 0-2 .9-2 2v2h2zm16 8v2h-3v2h3c1.1 0 2-.9 2-2v-2h-2zM7 18H4v-2H2v2c0 1.1.9 2 2 2h3v-2zM16 8H8v8h8V8z',
+  node: 'M18 4H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H6V6h12v12z',
+  note: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10l6-6V5c0-1.1-.9-2-2-2zM5 19V5h14v9h-5v5H5zm2-12h10v2H7zm0 4h6v2H7z',
+  group:
+    'M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2z',
+  card: 'M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H5V8h14v10z',
+  image:
+    'M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4.86 8.86-3 3.87L9 13.14 6 17h12l-3.86-5.14z',
+  multi:
+    'M20 4v12H8V4h12m0-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7.53 12L9 10.5l1.4-1.41 2.07 2.08L17.6 6 19 7.41 12.47 14zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z',
+  chat: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z',
+  thread:
+    'M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z',
+  edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM5.92 19H5v-.92l9.06-9.06.92.92L5.92 19zM20.71 5.63l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83a1 1 0 0 0 0-1.41z',
+  link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+  del: 'M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z',
+  open: 'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+  close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+} as const;
+
+function Icon({ name }: { name: keyof typeof ICON }) {
+  return (
+    <svg className="hc-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={ICON[name]} />
+    </svg>
+  );
+}
+
+/** A 48px icon button; its label shows beside the icon when there is room. */
+function ToolButton({
+  icon,
+  label,
+  name,
+  onClick,
+  pressed,
+  danger,
+  badge,
+}: {
+  icon: keyof typeof ICON;
+  label: string;
+  name: string;
+  onClick: () => void;
+  pressed?: boolean;
+  danger?: boolean;
+  badge?: number;
+}) {
+  return (
+    <button
+      type="button"
+      className={`hc-ib${danger ? ' hc-ib-danger' : ''}`}
+      aria-label={name}
+      aria-pressed={pressed}
+      title={label}
+      onClick={onClick}
+    >
+      <Icon name={icon} />
+      <span className="hc-ib-label">{label}</span>
+      {badge ? (
+        <span className="hc-ib-badge" aria-hidden="true">
+          {badge}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/** Room for labels in the floating toolbar, beside what the app covers. */
+function useToolLabels(state: CanvasState): boolean {
+  const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 0 : window.innerWidth));
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return width - state.insets.left - state.insets.right >= 560;
+}
+
 export function App({ controller }: { controller: Controller }) {
   const state = useCanvasState(controller);
   const engineRef = useRef<HTMLDivElement | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [selectMore, setSelectMore] = useState(false);
+  const labels = useToolLabels(state);
 
   useEffect(() => {
     if (engineRef.current) controller.mount(engineRef.current);
@@ -288,32 +368,58 @@ export function App({ controller }: { controller: Controller }) {
     if (!canEdit) setDialog(null);
   }, [canEdit]);
 
+  // System Back in the app closes an open dialog first (CONTRACT section 3).
+  useEffect(
+    () =>
+      controller.store.subscribe((event) => {
+        if (event.type === 'back') setDialog(null);
+      }),
+    [controller],
+  );
+
   const byId = new Map(state.document.elements.map((el) => [el.id, el] as const));
+  const editing = dialog?.kind === 'edit' ? byId.get(dialog.id) : undefined;
+  const dialogOpen = canEdit && (editing !== undefined || dialog?.kind === 'card' || dialog?.kind === 'images');
+
+  // The app is told while a dialog is open, so Back closes it before the
+  // chat drawer or the workspace.
+  const sentDialog = useRef(false);
+  useEffect(() => {
+    if (sentDialog.current === dialogOpen) return;
+    sentDialog.current = dialogOpen;
+    controller.bridge?.send({ type: 'ui_state', dialog: dialogOpen });
+  }, [controller, dialogOpen]);
+
   const selected = state.selection.map((id) => byId.get(id)).filter((el): el is CanvasElement => !!el);
   const single = selected.length === 1 ? selected[0] : undefined;
   const connectable = selected.filter((el) => el.kind !== 'edge');
-  const editing = dialog?.kind === 'edit' ? byId.get(dialog.id) : undefined;
   const unplaced = controller.unplacedImages().length;
-  const readOnly = state.initialized && !canEdit;
+  const selectMoreButton = (
+    <ToolButton
+      icon="multi"
+      label="Select more"
+      name="Select more than one"
+      pressed={selectMore}
+      onClick={() => setSelectMore((on) => !on)}
+    />
+  );
 
   return (
-    <div className="hc-app" data-mode={state.mode} data-engine={controller.engine.name}>
-      <header className="hc-status">
-        {!controller.channel ? (
+    <div
+      className="hc-app"
+      data-mode={state.mode}
+      data-engine={controller.engine.name}
+      data-editing={state.initialized && canEdit ? 'true' : 'false'}
+    >
+      {!controller.channel ? (
+        <header className="hc-status">
           <span className="hc-badge">Open this canvas from the Hermes app</span>
-        ) : !state.initialized ? (
+        </header>
+      ) : !state.initialized ? (
+        <header className="hc-status">
           <span className="hc-badge">Loading</span>
-        ) : readOnly ? (
-          <span className="hc-badge hc-badge-read" data-testid="mode-badge">
-            Read only
-          </span>
-        ) : (
-          <span className="hc-badge hc-badge-edit" data-testid="mode-badge">
-            Editing
-          </span>
-        )}
-        {state.unsaved > 0 ? <span className="hc-badge hc-badge-quiet">Saving</span> : null}
-      </header>
+        </header>
+      ) : null}
 
       <div className="hc-engine" ref={engineRef} />
 
@@ -333,107 +439,101 @@ export function App({ controller }: { controller: Controller }) {
         <ImagesDialog controller={controller} state={state} close={() => setDialog(null)} />
       ) : null}
 
-      {state.initialized && selected.length > 0 ? (
-        <div className="hc-bar hc-selection-bar" role="toolbar" aria-label="Selection">
-          <span className="hc-bar-text">
-            {selected.length === 1 ? controller.store.labelOf(selected[0]?.id ?? '') || selected[0]?.id : `${selected.length} selected`}
-          </span>
-          {single?.kind === 'card' ? (
-            <button type="button" className="hc-btn" aria-label="Open what this card shows" onClick={() => controller.store.action('open_ref', single.id)}>
-              Open
-            </button>
-          ) : null}
-          {single && single.kind !== 'edge' ? (
-            <>
-              <button
-                type="button"
-                className="hc-btn"
-                aria-label={single.kind === 'card' ? 'Ask about this card' : 'Ask about this'}
-                onClick={() => controller.store.action('ask_about', single.id)}
-              >
-                Ask
-              </button>
-              <button
-                type="button"
-                className="hc-btn"
-                aria-label={single.kind === 'card' ? 'Start a thread from this card' : 'Start a thread from this'}
-                onClick={() => controller.store.action('start_thread', single.id)}
-              >
-                Thread
-              </button>
-            </>
-          ) : null}
-          {canEdit && single ? (
-            <button type="button" className="hc-btn" onClick={() => setDialog({ kind: 'edit', id: single.id })}>
-              Edit
-            </button>
-          ) : null}
-          {canEdit && connectable.length === 2 && selected.length === 2 ? (
-            <button type="button" className="hc-btn" onClick={() => controller.connectSelection()}>
-              Connect
-            </button>
-          ) : null}
-          {canEdit && single?.kind === 'image' ? (
-            <button type="button" className="hc-btn" aria-label="Attach a note to this image" onClick={() => controller.attachNote(single.id)}>
-              Attach note
-            </button>
-          ) : null}
-          {canEdit ? (
-            <button type="button" className="hc-btn hc-btn-danger" onClick={() => controller.deleteSelection()}>
-              Delete
-            </button>
-          ) : null}
-          <button type="button" className="hc-btn" aria-label="Clear selection" onClick={() => controller.store.select([])}>
-            Clear
+      {state.initialized ? (
+        <div className="hc-fit-slot">
+          <button
+            type="button"
+            className="hc-ib hc-fit"
+            aria-label="Show the whole canvas"
+            title="Show the whole canvas"
+            onClick={() => controller.engine.fitView()}
+          >
+            <Icon name="fit" />
           </button>
+          {state.unsaved > 0 ? <span className="hc-badge hc-badge-quiet">Saving</span> : null}
         </div>
       ) : null}
 
-      {state.initialized ? (
-        <div className="hc-bar hc-toolbar" role="toolbar" aria-label="Canvas tools">
-          <div className="hc-tools">
+      {state.initialized && selected.length > 0 ? (
+        <div className="hc-float hc-selbar" role="toolbar" aria-label="Selection">
+          <div className="hc-selhead">
+            <span className="hc-selname">
+              {selected.length === 1
+                ? controller.store.labelOf(selected[0]?.id ?? '') || selected[0]?.id
+                : `${selected.length} selected`}
+            </span>
+            {selectMoreButton}
+            <ToolButton icon="close" label="Clear" name="Clear selection" onClick={() => controller.store.select([])} />
+          </div>
+          <div className="hc-selacts">
+            {single?.kind === 'card' ? (
+              <ToolButton
+                icon="open"
+                label="Open"
+                name="Open what this card shows"
+                onClick={() => controller.store.action('open_ref', single.id)}
+              />
+            ) : null}
+            {single && single.kind !== 'edge' ? (
+              <>
+                <button
+                  type="button"
+                  className="hc-tonal"
+                  aria-label={single.kind === 'card' ? 'Ask about this card' : 'Ask about this'}
+                  onClick={() => controller.store.action('ask_about', single.id)}
+                >
+                  <Icon name="chat" />
+                  Ask
+                </button>
+                <ToolButton
+                  icon="thread"
+                  label="Thread"
+                  name={single.kind === 'card' ? 'Start a thread from this card' : 'Start a thread from this'}
+                  onClick={() => controller.store.action('start_thread', single.id)}
+                />
+              </>
+            ) : null}
+            {canEdit && single ? (
+              <ToolButton icon="edit" label="Edit" name="Edit" onClick={() => setDialog({ kind: 'edit', id: single.id })} />
+            ) : null}
+            {canEdit && connectable.length === 2 && selected.length === 2 ? (
+              <ToolButton icon="link" label="Connect" name="Connect" onClick={() => controller.connectSelection()} />
+            ) : null}
+            {canEdit && single?.kind === 'image' ? (
+              <ToolButton
+                icon="note"
+                label="Attach note"
+                name="Attach a note to this image"
+                onClick={() => controller.attachNote(single.id)}
+              />
+            ) : null}
+            <span className="hc-spacer" />
+            {canEdit ? (
+              <ToolButton icon="del" label="Delete" name="Delete" danger onClick={() => controller.deleteSelection()} />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {state.initialized && selected.length === 0 ? (
+        <div className={`hc-float hc-tools${labels ? ' hc-labels' : ''}`} role="toolbar" aria-label="Canvas tools">
           {canEdit ? (
             <>
-              <button type="button" className="hc-btn" aria-label="Add node" onClick={() => controller.addNode()}>
-                Node
-              </button>
-              <button type="button" className="hc-btn" aria-label="Add note" onClick={() => controller.addNote()}>
-                Note
-              </button>
-              <button type="button" className="hc-btn" aria-label="Add group" onClick={() => controller.addGroup()}>
-                Group
-              </button>
-              <button type="button" className="hc-btn" aria-label="Add live card" onClick={() => setDialog({ kind: 'card' })}>
-                Card
-              </button>
-              <button
-                type="button"
-                className="hc-btn"
-                aria-label={`Place an image, ${unplaced} waiting`}
+              <ToolButton icon="node" label="Node" name="Add node" onClick={() => controller.addNode()} />
+              <ToolButton icon="note" label="Note" name="Add note" onClick={() => controller.addNote()} />
+              <ToolButton icon="group" label="Group" name="Add group" onClick={() => controller.addGroup()} />
+              <ToolButton icon="card" label="Card" name="Add live card" onClick={() => setDialog({ kind: 'card' })} />
+              <ToolButton
+                icon="image"
+                label="Image"
+                name={`Place an image, ${unplaced} waiting`}
+                badge={unplaced}
                 onClick={() => setDialog({ kind: 'images' })}
-              >
-                Image{unplaced > 0 ? ` (${unplaced})` : ''}
-              </button>
+              />
+              <span className="hc-vdiv" aria-hidden="true" />
             </>
           ) : null}
-          <button
-            type="button"
-            className={`hc-btn${selectMore ? ' is-on' : ''}`}
-            aria-pressed={selectMore}
-            aria-label="Select more than one"
-            onClick={() => setSelectMore((on) => !on)}
-          >
-            Select more
-          </button>
-          </div>
-          <button
-            type="button"
-            className="hc-btn hc-tool-pinned"
-            aria-label="Show the whole canvas"
-            onClick={() => controller.engine.fitView()}
-          >
-            Fit
-          </button>
+          {selectMoreButton}
         </div>
       ) : null}
     </div>

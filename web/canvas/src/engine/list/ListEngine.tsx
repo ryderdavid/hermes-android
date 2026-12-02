@@ -180,6 +180,7 @@ export class ListEngine implements CanvasEngine {
     return bounds ? centerOf(bounds) : { x: 0, y: 0 };
   }
   fitView(): void {}
+  setInsets(): void {}
 
   exportPng(maxSide: number): Promise<string> {
     if (!this.model) return Promise.reject(new Error('The canvas is not open'));

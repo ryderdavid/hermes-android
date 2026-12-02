@@ -166,8 +166,10 @@ void main() {
     await tester.tap(find.byKey(const Key('canvas-new-create')));
     await tester.pump();
     await settle(() => gateway.requestsFor(CanvasRpc.create).isNotEmpty);
+    // A canvas opens with the chat in a drawer over it, at every width
+    // (openspec android-canvas-chat-drawer).
     await settle(
-      () => find.byKey(const Key('workspace-pane')).evaluate().isNotEmpty,
+      () => find.byKey(const Key('canvas-chat-drawer')).evaluate().isNotEmpty,
     );
     expect(tester.takeException(), isNull);
     // The session the canvas belongs to was made first.
@@ -177,7 +179,7 @@ void main() {
       lessThan(methods.indexOf(CanvasRpc.create)),
     );
     expect(methods.where((m) => m == 'session.create'), hasLength(1));
-    expect(find.byKey(const Key('workspace-pane')), findsOneWidget);
+    expect(find.byKey(const Key('canvas-chat-drawer')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 11));

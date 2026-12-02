@@ -30,7 +30,7 @@ test('reaches ready and draws the sample document with no CSP or script errors',
   const ready = await received(page, 'ready');
   expect(ready).toHaveLength(1);
   expect(ready[0]?.engine).toBe('reactflow');
-  await expect(frame.getByTestId('mode-badge')).toHaveText('Editing');
+  await expect(frame.locator('.hc-app[data-editing="true"]')).toHaveCount(1);
   await expect(frame.locator('.react-flow__node')).toHaveCount(12);
   await expect(frame.locator('.react-flow__edge')).toHaveCount(4);
   await expect(frame.getByText('unknown: stroke')).toBeVisible();
@@ -68,9 +68,9 @@ test('dragging a node sends one update at the end', async ({ page }) => {
   expect(batch[0]?.patch.x).toBeGreaterThan(600);
 });
 
-test('read mode shows the badge and hides editing', async ({ page }) => {
+test('read mode hides editing', async ({ page }) => {
   const { frame } = await open(page, '&mode=read');
-  await expect(frame.getByTestId('mode-badge')).toHaveText('Read only');
+  await expect(frame.locator('.hc-app[data-editing="false"]')).toHaveCount(1);
   await expect(frame.getByRole('button', { name: 'Add node' })).toHaveCount(0);
   const node = frame.locator('.react-flow__node[data-id="t_reminder"]');
   const box = await node.boundingBox();
@@ -128,7 +128,7 @@ test('the list engine draws the same document', async ({ page }) => {
   await expect(frame.getByTestId('list-engine')).toBeVisible();
   await expect(frame.locator('ul[aria-label="Elements"] > li')).toHaveCount(12);
   await expect(frame.locator('ul[aria-label="Connections"] > li')).toHaveCount(4);
-  await expect(frame.getByTestId('mode-badge')).toHaveText('Read only');
+  await expect(frame.locator('.hc-app[data-editing="false"]')).toHaveCount(1);
   expect(problems).toEqual([]);
 });
 
@@ -138,7 +138,7 @@ test('messages for another channel, version or type change nothing', async ({ pa
   await page.getByRole('button', { name: 'wrong v' }).click();
   await page.getByRole('button', { name: 'unknown type' }).click();
   await page.waitForTimeout(300);
-  await expect(frame.getByTestId('mode-badge')).toHaveText('Editing');
+  await expect(frame.locator('.hc-app[data-editing="true"]')).toHaveCount(1);
 });
 
 test('tapping a connect handle and then another element creates one edge', async ({ page }) => {
@@ -203,12 +203,13 @@ test('touch targets are at least 44 CSS pixels at the opening zoom', async ({ pa
     const after = handle ? getComputedStyle(handle, '::after') : null;
     const zoom = Number(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.react-flow__viewport') as Element).transform).a);
     return {
-      bars: [...document.querySelectorAll('.hc-bar button')].map(box),
+      bars: [...document.querySelectorAll('.hc-float button, .hc-fit-slot button')].map(box),
       handle: after ? [parseFloat(after.width) * zoom, parseFloat(after.height) * zoom] : [0, 0],
       zoom,
     };
   });
-  expect(sizes.bars.length).toBeGreaterThanOrEqual(10);
+  // A live card selected: its action mode (openspec android-canvas-chat-drawer).
+  expect(sizes.bars.length).toBeGreaterThanOrEqual(8);
   for (const [name, w, h] of sizes.bars) {
     expect(w, name).toBeGreaterThanOrEqual(44);
     expect(h, name).toBeGreaterThanOrEqual(44);
@@ -251,9 +252,9 @@ test('works top-level through an injected hermesCanvasHost object, with no CSP v
     );
   const init = { type: 'init', document: document_, facts, revision: 4, mode: 'edit', theme: theme.dark, images: { img_shot_1: images.img_shot_1 } };
   await send(init, 'chan-OTHER');
-  await expect(page.getByTestId('mode-badge')).toHaveCount(0);
+  await expect(page.locator('.hc-app[data-editing="true"]')).toHaveCount(0);
   await send(init);
-  await expect(page.getByTestId('mode-badge')).toHaveText('Editing');
+  await expect(page.locator('.hc-app[data-editing="true"]')).toHaveCount(1);
   await expect(page.locator('.react-flow__node')).toHaveCount(12);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-primary'))).toBe('#cfbdfe');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
@@ -424,8 +425,9 @@ test('real touch input: two fingers zoom where they land on elements, move nothi
   const pane = await frame.locator('.react-flow__pane').boundingBox();
   if (!pane) throw new Error('no pane');
   const before = await frame.evaluate(() => getComputedStyle(document.querySelector('.react-flow__viewport') as Element).transform);
+  // Below Fit, which floats at the top end.
   const px = pane.x + pane.width - 40;
-  const py = pane.y + 40;
+  const py = pane.y + 90;
   await touch('touchStart', [{ x: px, y: py, id: 5 }]);
   for (let i = 1; i <= 8; i++) await touch('touchMove', [{ x: px - i * 10, y: py + i * 6, id: 5 }]);
   await touch('touchEnd', []);
@@ -453,13 +455,13 @@ test('at 360 CSS pixels every toolbar and selection button is whole and can be t
       JSON.stringify({ v: 1, channel: 'chan-A1', ...body }),
     );
   await send({ type: 'init', document: document_, facts, revision: 4, mode: 'edit', theme: theme.dark, images: {} });
-  await expect(page.getByTestId('mode-badge')).toHaveText('Editing');
+  await expect(page.locator('.hc-app[data-editing="true"]')).toHaveCount(1);
   // A live card selected: the selection bar is at its longest.
   await send({ type: 'hint', select: ['c_thread'] });
   await expect(page.getByRole('button', { name: 'Clear selection' })).toBeVisible();
   const report = await page.evaluate(() => {
     const width = window.innerWidth;
-    return [...document.querySelectorAll('.hc-bar button')].map((el) => {
+    return [...document.querySelectorAll('.hc-float button, .hc-fit-slot button')].map((el) => {
       const r = el.getBoundingClientRect();
       const at = (x: number, y: number) => document.elementFromPoint(x, y);
       return {
@@ -469,7 +471,7 @@ test('at 360 CSS pixels every toolbar and selection button is whole and can be t
       };
     });
   });
-  expect(report.length).toBeGreaterThanOrEqual(10);
+  expect(report.length).toBeGreaterThanOrEqual(8);
   expect(report.map((b) => b.name)).toEqual(expect.arrayContaining(['Clear selection', 'Select more than one', 'Show the whole canvas']));
   for (const button of report) {
     expect(button.inside, `${button.name} is inside the page`).toBe(true);

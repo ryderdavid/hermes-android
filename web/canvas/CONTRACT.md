@@ -184,6 +184,8 @@ App to page:
 | `image` | `image_id`, `data_url` |
 | `export_request` | `id` |
 | `ref_options` | `id` (the request's), `options`: `[{"kind", "id", "title"}]` — the answer to `ref_options_request` |
+| `insets` | `top`, `right`, `bottom`, `left` — CSS px of the page the app's chrome and chat drawer cover (0 to 10000 each) |
+| `back` | none — system Back while the page said a dialog is open: close it |
 
 Page to app:
 
@@ -196,7 +198,25 @@ Page to app:
 | `viewport` | `x`, `y`, `zoom` (debounced; view state only) |
 | `export_result` | `id`, `png_data_url` |
 | `ref_options_request` | `id` — asks what of this chat a new live card can show |
+| `ui_state` | `dialog` (boolean) — whether one of the page's dialogs is open |
 | `error` | `message` |
+
+### Covered edges and Back (`insets`, `back`, `ui_state`)
+
+Added 2026-12-02 (openspec `android-canvas-chat-drawer`). The app lays the
+page out once at full size and draws its title bar, mode chip and chat
+drawer over it; the page is never resized for them. The app sends
+`insets` whenever what it covers changes (the drawer moving, the keyboard,
+rotation). The page keeps Fit, its floating toolbars, notices and dialogs
+inside the uncovered part, fits the document into it, and places new
+elements in its middle. An app that predates the pair sends no `insets`
+(all zero). `insets` may arrive before `init`.
+
+While one of its dialogs is open the page sends `ui_state` with
+`dialog: true`, and `dialog: false` when it closes. On system Back the app
+first closes the keyboard, then (if the page said a dialog is open) sends
+`back`, and the page closes the dialog; only then the chat drawer, and
+last the canvas. Neither message touches the document.
 
 ### The live card picker (`ref_options_request`, `ref_options`)
 
@@ -238,10 +258,15 @@ a raw id, the page asks the app what this chat has:
  "colors": {"surface": "#...", "surface_container": "#...",
             "on_surface": "#...", "on_surface_variant": "#...",
             "outline": "#...", "primary": "#...", "on_primary": "#...",
-            "ok": "#...", "warn": "#...", "bad": "#...", "info": "#..."}}
+            "ok": "#...", "warn": "#...", "bad": "#...", "info": "#...",
+            "surface_container_high": "#...", "primary_container": "#...",
+            "on_primary_container": "#...", "secondary_container": "#...",
+            "on_secondary_container": "#..."}}
 ```
 
-The page maps these to CSS variables.
+The page maps these to CSS variables. The last five (the floating
+toolbars' tonal surfaces, added 2026-12-02) are optional; without them the
+page uses neutral greys.
 
 ## 5. Rules for every party
 

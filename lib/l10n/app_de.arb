@@ -1057,5 +1057,6 @@
   "canvas_chat_show_less": "Weniger vom Chat zeigen",
   "canvas_chat_new_divider": "Neu",
   "canvas_chat_replied": "Hermes hat geantwortet. {status}",
-  "canvas_chat_replied_read": "Hermes hat geantwortet."
+  "canvas_chat_replied_read": "Hermes hat geantwortet.",
+  "canvas_chat_asked": "Hermes nach {label} gefragt. Warte auf eine Antwort."
 }

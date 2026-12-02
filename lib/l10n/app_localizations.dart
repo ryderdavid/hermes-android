@@ -7161,6 +7161,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hermes replied.'**
   String get canvas_chat_replied_read;
+
+  /// No description provided for @canvas_chat_asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked Hermes about {label}. Waiting for a reply.'**
+  String canvas_chat_asked(String label);
 }
 
 class _AppLocalizationsDelegate

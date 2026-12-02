@@ -503,7 +503,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _canvasDrawerWasOpen = false;
   bool _canvasReadCheckScheduled = false;
   bool _canvasScrollToEndOnOpen = false;
-  Map<String, dynamic>? _canvasNewDividerFor;
+
+  /// The reply the "New" line is above, by its place after the ask.
+  int? _canvasNewDividerIndex;
   Timer? _canvasSettleTimer;
   late final Listenable _threadsChanges;
   Timer? _threadHistoryRefreshTimer;
@@ -1111,7 +1113,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _lastCanvasDrawerShown = drawer;
       if (!drawer) {
         _canvasReplies.reset();
-        _canvasNewDividerFor = null;
+        _canvasNewDividerIndex = null;
         _canvasDrawer.setStatus(pending: false, unread: 0);
       }
       // The transcript moves between the chat and the drawer in the same
@@ -1288,11 +1290,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// The gateway accepted Ask on a canvas element: the reply is awaited
   /// and the drawer opens to peek with the end of the transcript in view.
-  void _onCanvasActionAccepted(String surfaceId, String action) {
-    if (!mounted || action != CanvasAction.askAbout) return;
-    if (!_canvasDrawerShown || _workspace.current?.id != surfaceId) return;
+  ///
+  /// Returns whether the drawer shows it, so the canvas adds no note.
+  bool _onCanvasActionAccepted(String surfaceId, String action) {
+    if (!mounted || action != CanvasAction.askAbout) return false;
+    if (!_canvasDrawerShown || _workspace.current?.id != surfaceId) {
+      return false;
+    }
     _canvasReplies.expect(_messages, busy: _canvasReplyBusy);
     _openCanvasDrawerAtEnd();
+    final session = _surfaces.canvas.session(surfaceId);
+    final labels = session?.selectionLabels ?? const <String>[];
+    final label = labels.isEmpty ? '' : labels.first;
+    _announceCanvas(
+      label.isEmpty
+          ? context.l10n.canvas_chat_waiting
+          : context.l10n.canvas_chat_asked(label),
+    );
+    return true;
   }
 
   /// A message is being sent from the drawer's composer.
@@ -1328,27 +1343,38 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _canvasSettleTimer?.cancel();
     if (!open) {
       _canvasScrollToEndOnOpen = false;
-      if (_canvasNewDividerFor != null) {
-        setState(() => _canvasNewDividerFor = null);
+      if (_canvasNewDividerIndex != null) {
+        setState(() => _canvasNewDividerIndex = null);
       }
       return;
     }
-    final first = _canvasReplies.firstUnread;
+    final first = _canvasReplies.firstUnreadIndex;
+    // The row as it is when placing: a live reply may have been replaced
+    // by its stored row in the meantime.
+    Map<String, dynamic>? firstRow() => first == null
+        ? null
+        : _canvasReplies.replyAt(
+            _messages,
+            busy: _canvasReplyBusy,
+            index: first,
+          );
     final toEnd = _canvasScrollToEndOnOpen;
     _canvasScrollToEndOnOpen = false;
     void place() {
       if (!mounted || !_canvasDrawer.isOpen) return;
       if (first != null) {
         _stickToEnd = false;
-        final probe = _canvasReplyProbes[first];
+        final row = firstRow();
+        final probe = row == null ? null : _canvasReplyProbes[row];
         if (probe != null && probe.mounted) {
           Scrollable.ensureVisible(probe, alignment: 0.0);
         } else if (_scrollController.hasClients) {
           _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            final again = _canvasReplyProbes[first];
-            if (mounted && again != null && again.mounted) {
-              Scrollable.ensureVisible(again, alignment: 0.0);
+            final again = firstRow();
+            final againProbe = again == null ? null : _canvasReplyProbes[again];
+            if (mounted && againProbe != null && againProbe.mounted) {
+              Scrollable.ensureVisible(againProbe, alignment: 0.0);
             }
           });
         }
@@ -1359,7 +1385,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _scheduleCanvasReadCheck();
     }
 
-    if (first != null) setState(() => _canvasNewDividerFor = first);
+    if (first != null) setState(() => _canvasNewDividerIndex = first);
     WidgetsBinding.instance.addPostFrameCallback((_) => place());
     // Once the drawer has finished moving.
     _canvasSettleTimer = Timer(const Duration(milliseconds: 320), place);
@@ -7724,6 +7750,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // rows themselves. A copy shares its row's content object (as the
     // reply footer relies on), which leads back to the row.
     final HashMap<Object?, Map<String, dynamic>>? replyRows;
+    final dividerIndex = _canvasNewDividerIndex;
+    final dividerRow = _canvasDrawerShown && dividerIndex != null
+        ? _canvasReplies.replyAt(
+            _messages,
+            busy: _canvasReplyBusy,
+            index: dividerIndex,
+          )
+        : null;
     if (_canvasDrawerShown) {
       replyRows = HashMap(equals: identical, hashCode: identityHashCode);
       for (final row in _messages) {
@@ -7917,7 +7951,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               probes: _canvasReplyProbes,
               newDivider:
                   _canvasDrawerShown &&
-                  identical(replyRows?[msg['content']], _canvasNewDividerFor),
+                  dividerRow != null &&
+                  identical(replyRows?[msg['content']], dividerRow),
               child: bubble,
             );
           },

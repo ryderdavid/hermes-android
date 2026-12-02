@@ -2,7 +2,7 @@
  * Maps the app's theme to CSS variables. Before `init` the page only has
  * neutral greys; every brand colour comes from the `theme` message.
  */
-import { THEME_COLOR_KEYS, type Theme, type ThemeColorKey } from '../model/types';
+import { type Insets, THEME_COLOR_KEYS, type Theme, type ThemeColorKey } from '../model/types';
 
 export type ResolvedColors = Record<ThemeColorKey, string>;
 
@@ -18,6 +18,11 @@ const NEUTRAL_LIGHT: ResolvedColors = {
   warn: '#4a4a4a',
   bad: '#4a4a4a',
   info: '#4a4a4a',
+  surface_container_high: '#e6e6e6',
+  primary_container: '#dedede',
+  on_primary_container: '#1c1c1c',
+  secondary_container: '#e0e0e0',
+  on_secondary_container: '#1c1c1c',
 };
 
 const NEUTRAL_DARK: ResolvedColors = {
@@ -32,6 +37,11 @@ const NEUTRAL_DARK: ResolvedColors = {
   warn: '#bdbdbd',
   bad: '#bdbdbd',
   info: '#bdbdbd',
+  surface_container_high: '#2e2e2e',
+  primary_container: '#3a3a3a',
+  on_primary_container: '#ececec',
+  secondary_container: '#383838',
+  on_secondary_container: '#ececec',
 };
 
 export function resolveColors(theme: Theme): ResolvedColors {
@@ -46,6 +56,17 @@ export function resolveColors(theme: Theme): ResolvedColors {
 
 export function cssVariableName(key: ThemeColorKey): string {
   return `--c-${key.replace(/_/g, '-')}`;
+}
+
+/**
+ * What the app covers of the page, as CSS variables for the floating
+ * toolbars and Fit (`insets`, openspec android-canvas-chat-drawer).
+ */
+export function applyInsets(root: HTMLElement, insets: Insets): void {
+  root.style.setProperty('--inset-top', `${insets.top}px`);
+  root.style.setProperty('--inset-right', `${insets.right}px`);
+  root.style.setProperty('--inset-bottom', `${insets.bottom}px`);
+  root.style.setProperty('--inset-left', `${insets.left}px`);
 }
 
 /** Writes the theme onto the root element through the CSS object model. */

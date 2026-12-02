@@ -232,7 +232,7 @@ class ChatCanvasBinding extends ChangeNotifier {
 
   /// The gateway accepted [action] (`ask_about`, `start_thread`) on a
   /// canvas: a reply is on its way in the chat. Set by the screen.
-  void Function(String surfaceId, String action)? onActionAccepted;
+  bool Function(String surfaceId, String action)? onActionAccepted;
 
   /// Native navigation for `open_ref`.
   CanvasRefOpeners openers = const CanvasRefOpeners();
@@ -1291,7 +1291,11 @@ class CanvasSession extends ChangeNotifier {
       CanvasAction.context(elementId: element.id, label: element.label),
     );
     if (_disposed) return;
-    if (accepted) _binding.onActionAccepted?.call(surfaceId, name);
+    // The chat drawer shows an Ask and its reply itself (openspec
+    // android-canvas-chat-drawer): no note then.
+    final shown =
+        accepted && (_binding.onActionAccepted?.call(surfaceId, name) ?? false);
+    if (shown) return;
     // The reply comes in the chat, which a full-screen workspace covers.
     _setNote(
       CanvasNote(

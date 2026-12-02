@@ -30,6 +30,7 @@ final Map<String, Map<String, dynamic>> _valid = {
   'viewport': {'x': -12.5, 'y': 0, 'zoom': 1.25},
   'export_result': {'id': 'e1', 'png_data_url': 'data:image/png;base64,AAAA'},
   'ref_options_request': {'id': 'r1'},
+  'ui_state': {'dialog': true},
   'error': {'message': 'something broke'},
 };
 
@@ -110,6 +111,11 @@ final Map<String, List<Map<String, dynamic>>> _broken = {
     {'id': null},
     {'id': ''},
     {'id': 7},
+  ],
+  'ui_state': [
+    {'dialog': null},
+    {'dialog': 'yes'},
+    {'dialog': 1},
   ],
   'error': [
     {'message': null},

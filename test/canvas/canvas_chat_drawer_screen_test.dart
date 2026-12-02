@@ -291,6 +291,12 @@ void main() {
       );
       expect(_transcriptHeight(tester), greaterThan(100), reason: 'peek');
       expect(find.text('Waiting for Hermes…'), findsOneWidget);
+      // The drawer says it: no "sent" note over the canvas, one
+      // announcement.
+      expect(find.byKey(const Key('canvas-note')), findsNothing);
+      expect(announcements, [
+        'Asked Hermes about Fix the build. Waiting for a reply.',
+      ]);
       expect(_handleLabel(tester), contains('Waiting for Hermes'));
 
       // The owner tucks the chat away while Hermes replies.
@@ -368,12 +374,62 @@ void main() {
       expect(_count, findsNothing);
       expect(find.text('1 new reply'), findsNothing);
       expect(_handleLabel(tester), contains('No unread replies'));
+      // The "New" line stays while the drawer is open, through a stored
+      // history read and expanding, and goes once it is collapsed.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      if (!trailing) {
+        // (On the trailing drawer the chevron hides it.)
+        await tester.tap(find.byKey(const Key('canvas-chat-expand')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(const Key('canvas-chat-new-divider')), findsOneWidget);
+      if (!trailing) {
+        await tester.tap(_handle);
+        await tester.pumpAndSettle();
+        await tester.tap(_handle);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('canvas-chat-new-divider')), findsNothing);
+      }
       expect(tester.getSize(_canvas), canvasSize);
       expect(tester.element(_canvas), same(canvasElement));
       expect(tester.takeException(), isNull);
       semantics.dispose();
     });
   }
+
+  testWidgets('reopening right after the reply, before the stored history is '
+      'read, shows the New line above it and reads it', (tester) async {
+    final chat = await _pumpChat(tester);
+    await _openCanvas(tester, chat);
+    chat.page.say('selection', {
+      'ids': ['n_fix'],
+      'labels': ['Fix the build'],
+    });
+    await tester.pumpAndSettle();
+    chat.page.say('action', {'name': 'ask_about', 'element_id': 'n_fix'});
+    await settle(tester);
+    await tester.tap(_handle);
+    await settle(tester);
+    await _deliverReply(tester, chat);
+    expect(find.text('1 new reply'), findsOneWidget);
+    await tester.tap(_handle);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('canvas-chat-new-divider')), findsOneWidget);
+    expect(find.text('1 new reply'), findsNothing);
+    // The stored history replaces the live row: still one line, one reply.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('canvas-chat-new-divider')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _transcript,
+        matching: find.textContaining(_replyText),
+      ),
+      findsOneWidget,
+    );
+    expect(_count, findsNothing);
+  });
 
   testWidgets('the drawer holds the chat\'s own transcript and draft; Back '
       'collapses, then closes; the transcript returns with its scroll', (
@@ -558,6 +614,21 @@ void main() {
     final chat = await _pumpChat(tester);
     await _openCanvas(tester, chat);
     final canvasSize = tester.getSize(_canvas);
+    // The page is told what the title bar and the drawer cover, and again
+    // when the drawer opens.
+    final collapsed = chat.page.of('insets').last;
+    expect(collapsed['top'] as num, greaterThan(40));
+    expect(collapsed['bottom'] as num, greaterThan(60));
+    await tester.tap(_handle);
+    await tester.pumpAndSettle();
+    expect(
+      chat.page.of('insets').last['bottom'] as num,
+      greaterThan((collapsed['bottom'] as num) + 100),
+    );
+    await tester.tap(_handle);
+    await tester.pumpAndSettle();
+    expect(chat.page.of('insets').last['bottom'], collapsed['bottom']);
+    expect(tester.getSize(_canvas), canvasSize);
     final composer = find.byKey(const Key('canvas-chat-composer'));
     final composerBottom = tester.getBottomLeft(composer).dy;
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);

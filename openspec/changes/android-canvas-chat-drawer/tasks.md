@@ -22,16 +22,16 @@ on a device.
 ## 3. Workspace and editor toolbar alignment (stage 3)
 
 - [x] 3.1 Move Add image, Share and Ask about selection to the title bar and float the single mode chip, detail and note over the canvas, keeping keys and conditions; verify with `test/canvas/canvas_workspace_test.dart`.
-- [ ] 3.2 Page: drop the hosted mode badge, floating create toolbar with icons and labels, Fit at top end, selection action mode with emphasized Ask and all conditional actions, `insets`/`back`/`ui_state` messages; verify with `npx vitest run` and `npx tsc --noEmit` in `web/canvas`.
-- [ ] 3.3 Rebuild `assets/canvas/` with `web/canvas/build.sh` and verify the bundle check passes and the committed bundle matches the source build.
-- [ ] 3.4 App sends `insets` as the drawer and overlay move and reacts to `ui_state`; verify with `test/canvas/canvas_workspace_test.dart` (messages posted to the fake host).
+- [x] 3.2 Page: drop the hosted mode badge, floating create toolbar with icons and labels, Fit at top end, selection action mode with emphasized Ask and all conditional actions, `insets`/`back`/`ui_state` messages; verify with `npx vitest run` and `npx tsc --noEmit` in `web/canvas` (and the Playwright harness, `npx playwright test`).
+- [x] 3.3 Rebuild `assets/canvas/` with `web/canvas/build.sh` and verify the bundle check passes and the committed bundle matches the source build.
+- [x] 3.4 App sends `insets` as the drawer and overlay move and reacts to `ui_state`; verify with `test/canvas/canvas_chat_drawer_screen_test.dart` (insets posted to the fake page on drawer and keyboard moves; `back` sent for an open page dialog) and `test/trusted_host/trusted_host_messages_test.dart` (`ui_state` schema).
 - [x] 3.5 Add l10n strings to every `lib/l10n/app_*.arb`, run `flutter gen-l10n`, and verify `flutter analyze` is clean.
 
 ## 4. Fidelity and gates
 
 - [ ] 4.1 Fixture-state goldens for the drawer (cover collapsed with unread, cover peek, cover expanded, unfolded trailing open, unfolded half-open hinge, light and dark) and inspect them against r1; verify with `flutter test test/goldens`.
 - [ ] 4.2 Run `flutter analyze` (no issues) and the full `flutter test`, recording any pre-existing failure separately with its exact name and output.
-- [ ] 4.3 Run `openspec validate android-canvas-chat-drawer --strict` and `openspec validate --specs` and verify both pass.
+- [x] 4.3 Run `openspec validate android-canvas-chat-drawer --strict` and `openspec validate --specs` and verify both pass.
 - [ ] 4.4 `needs-device-check`: on a Fold8, verify cover and unfolded drawer, a half-open hinge, IME Back order, TalkBack handle announcement and 200% text.
 
 ## Workflow follow-up

@@ -4353,6 +4353,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get canvas_chat_replied_read => 'O Hermes respondeu.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Perguntou ao Hermes sobre $label. A aguardar resposta.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8284,4 +8289,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get canvas_chat_replied_read => 'O Hermes respondeu.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Você perguntou ao Hermes sobre $label. Aguardando resposta.';
+  }
 }

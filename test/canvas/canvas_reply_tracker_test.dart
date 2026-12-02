@@ -102,6 +102,26 @@ void main() {
     expect(sync.any, isFalse, reason: 'not a second arrival');
     expect(tracker.unread, 1);
     expect(tracker.firstUnread, same(stored.last));
+    expect(tracker.firstUnreadIndex, 0);
+  });
+
+  test('replyAt finds a reply by its place in the transcript as it is now', () {
+    final live = [_user('Q1'), _reply('A1', id: 4)];
+    final tracker = CanvasReplyTracker()..expect(live, busy: false);
+    live
+      ..add(_hidden())
+      ..add(_reply('About 04A'));
+    tracker.sync(live, busy: false, visible: _never);
+    // Replaced before the tracker read it again.
+    final stored = [
+      _user('Q1'),
+      _reply('A1', id: 4),
+      _hidden(),
+      _reply('About 04A', id: 9),
+    ];
+    expect(tracker.replyAt(stored, busy: false, index: 0), same(stored.last));
+    expect(tracker.replyAt(stored, busy: false, index: 1), isNull);
+    expect(CanvasReplyTracker().replyAt(stored, busy: false, index: 0), isNull);
   });
 
   test('older history put in front keeps the identities', () {

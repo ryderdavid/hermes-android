@@ -4351,4 +4351,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get canvas_chat_replied_read => 'Hermes respondió.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Preguntaste a Hermes por $label. Esperando respuesta.';
+  }
 }

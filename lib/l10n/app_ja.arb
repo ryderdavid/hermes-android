@@ -1057,5 +1057,6 @@
   "canvas_chat_show_less": "チャットを小さくする",
   "canvas_chat_new_divider": "新着",
   "canvas_chat_replied": "Hermes が返信しました。{status}",
-  "canvas_chat_replied_read": "Hermes が返信しました。"
+  "canvas_chat_replied_read": "Hermes が返信しました。",
+  "canvas_chat_asked": "{label} について Hermes に質問しました。返信を待っています。"
 }

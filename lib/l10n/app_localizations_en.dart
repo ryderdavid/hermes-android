@@ -4318,4 +4318,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get canvas_chat_replied_read => 'Hermes replied.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Asked Hermes about $label. Waiting for a reply.';
+  }
 }
