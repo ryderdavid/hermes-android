@@ -1,5 +1,7 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -589,6 +591,156 @@ void main() {
       );
       expect(find.byType(ReplyFooter), findsNothing);
     });
+  });
+  group('press glow sits on its glyph (hermes-agent-4x0)', () {
+    Widget footer(TextDirection direction) => _app(
+      Directionality(
+        textDirection: direction,
+        child: ReplyFooter(
+          onCopy: () {},
+          onBranch: () {},
+          onReply: () {},
+          timestamp: DateTime(2026, 11, 29, 9, 30),
+          now: () => DateTime(2026, 11, 29, 12),
+        ),
+      ),
+    );
+    final glyphs = {
+      ReplyFooter.copyKey: find.byIcon(Icons.content_copy_rounded),
+      ReplyFooter.branchKey: find.byIcon(Icons.call_split_rounded),
+      ReplyFooter.replyKey: find.byType(ReplyLineIcon),
+    };
+
+    // Recorded from the approved placement (12809ca1) before the glow fix;
+    // the fix must not move a glyph, a target or the time.
+    const baseline = {
+      TextDirection.ltr: (
+        glyphs: [Offset(24, 22), Offset(65, 22), Offset(106, 22)],
+        targets: [
+          Rect.fromLTRB(0, 0, 48, 48),
+          Rect.fromLTRB(48, 0, 96, 48),
+          Rect.fromLTRB(96, 0, 144, 48),
+        ],
+        time: Rect.fromLTRB(148, 14, 225.9, 30),
+      ),
+      TextDirection.rtl: (
+        glyphs: [Offset(776, 22), Offset(721, 22), Offset(666, 22)],
+        targets: [
+          Rect.fromLTRB(752, 0, 800, 48),
+          Rect.fromLTRB(704, 0, 752, 48),
+          Rect.fromLTRB(656, 0, 704, 48),
+        ],
+        time: Rect.fromLTRB(574.1, 14, 652, 30),
+      ),
+    };
+
+    for (final direction in TextDirection.values) {
+      testWidgets('${direction.name}: glyphs, targets and time keep their '
+          'approved placement', (tester) async {
+        await tester.pumpWidget(footer(direction));
+        final expected = baseline[direction]!;
+        final keys = glyphs.keys.toList();
+        for (var i = 0; i < keys.length; i++) {
+          expect(tester.getCenter(glyphs[keys[i]]!), expected.glyphs[i]);
+          expect(tester.getRect(find.byKey(keys[i])), expected.targets[i]);
+        }
+        final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
+        expect(time.left, closeTo(expected.time.left, 0.05));
+        expect(time.top, expected.time.top);
+        expect(time.right, closeTo(expected.time.right, 0.05));
+        expect(time.bottom, expected.time.bottom);
+      });
+
+      testWidgets(
+        '${direction.name}: each press glow (highlight and splash) is a '
+        'circle centred on its own glyph and bounded clear of its neighbours',
+        (tester) async {
+          await tester.pumpWidget(footer(direction));
+          for (final MapEntry(key: key, value: glyph) in glyphs.entries) {
+            final target = find.byKey(key);
+            final ink = find.descendant(
+              of: target,
+              matching: find.byWidgetPredicate((widget) => widget is InkWell),
+            );
+            // Ink paints on, and is clipped to, the nearest Material.
+            final host = find
+                .ancestor(of: ink, matching: find.byType(Material))
+                .first;
+            final glyphCenter = tester.getCenter(glyph);
+
+            // Press at the target's centre and hold. Tap-down waits out the
+            // press timeout; then the highlight fades in and the splash grows.
+            final gesture = await tester.startGesture(tester.getCenter(target));
+            await tester.pump(kPressTimeout);
+            await tester.pump(const Duration(milliseconds: 300));
+            // Every ink fill (the translucent highlight and the sparkle): a
+            // filled path, or a rect drawn under a clip path; the clip and
+            // the rect both bound what shows. Ink features record in
+            // different frames, so follow the canvas translation; fills are
+            // collected in the host's coordinates.
+            final fills = <Rect>[];
+            var origin = Offset.zero;
+            Rect? clip;
+            final saved = <(Offset, Rect?)>[];
+            expect(
+              tester.renderObject(host),
+              paints..everything((method, args) {
+                switch (method) {
+                  case #save || #saveLayer:
+                    saved.add((origin, clip));
+                  case #restore:
+                    (origin, clip) = saved.removeLast();
+                  case #translate:
+                    origin += Offset(args[0] as double, args[1] as double);
+                  case #transform:
+                    final shift = MatrixUtils.getAsTranslation(
+                      Matrix4.fromFloat64List(args[0] as Float64List),
+                    );
+                    // Only the mirrored RTL glyph scales; ink only moves.
+                    origin += shift ?? Offset.zero;
+                  case #clipPath:
+                    clip = (args[0] as Path).getBounds().shift(origin);
+                  case #drawRect || #drawPath:
+                    final paint = args[1] as Paint;
+                    final translucent =
+                        paint.style == PaintingStyle.fill &&
+                        paint.color.a > 0 &&
+                        paint.color.a < 1;
+                    if (method == #drawPath && translucent) {
+                      fills.add((args[0] as Path).getBounds().shift(origin));
+                    } else if (method == #drawRect &&
+                        clip != null &&
+                        (translucent || paint.shader != null)) {
+                      fills.add(
+                        clip!.intersect((args[0] as Rect).shift(origin)),
+                      );
+                    }
+                }
+                return true;
+              }),
+            );
+            await gesture.up();
+            await tester.pumpAndSettle();
+            expect(fills, isNotEmpty, reason: '$key painted no ink');
+            final hostRect = tester.getRect(host);
+            for (final fill in fills.map((f) => f.shift(hostRect.topLeft))) {
+              expect(fill.center, glyphCenter, reason: '$key ink centre');
+              expect(fill.width, fill.height, reason: '$key ink is round');
+              // Wider than the glyph, narrower than the 41dp pitch, so it
+              // never reaches the next glyph's glow.
+              expect(fill.width, greaterThan(18));
+              expect(fill.width, lessThan(ReplyFooter.glyphPitch));
+              // Not cut off by the Material that hosts the ink.
+              expect(
+                hostRect.intersect(fill),
+                fill,
+                reason: '$key ink clipped by its host',
+              );
+            }
+          }
+        },
+      );
+    }
   });
 }
 
