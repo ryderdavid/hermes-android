@@ -131,6 +131,9 @@ class DesktopGatewayClient {
     // write, including an external rename.
     'session.title',
     'sessions.changed',
+    // projects.db moved (a Project created, renamed, deleted, or a folder
+    // added or removed): an open chat's Project may have changed with it.
+    'projects.changed',
     // The manage_connections card (MCP / plugin installs): the request that
     // opens it and every transition. Without these the phone drops the
     // frames and the operation waits out its deadline (hmy-bvh).
@@ -832,6 +835,16 @@ class DesktopGatewayClient {
         // session.info carries the thread and coordinator capability keys.
         // It only feeds the registry; panes listen to that, not the event.
         _capabilities.ingestSessionInfo(event.data);
+        // It also names the chat's Project after desktop_project or a sidebar
+        // move re-homes it (hmy-s90m). Only that frame reaches the chat, and
+        // only for the session the envelope names.
+        final gatewaySessionId = event.data['session_id']?.toString() ?? '';
+        if (event.data.containsKey('project') && gatewaySessionId.isNotEmpty) {
+          final mobileSessionId = _mobileSessionIdFor(gatewaySessionId);
+          if (mobileSessionId != null) {
+            _asyncEventListener?.call(mobileSessionId, event);
+          }
+        }
         return;
       }
       // A ui.surface.* type this build does not know still reaches the chat,
@@ -859,8 +872,10 @@ class DesktopGatewayClient {
           );
         }
       }
-      if (event.type == 'sessions.changed') {
-        // Session-less and global: every bound chat re-reads its own title.
+      if (event.type == 'sessions.changed' ||
+          event.type == 'projects.changed') {
+        // Session-less and global: every bound chat re-reads its own title
+        // (sessions.changed) or Project (projects.changed).
         for (final mobile in _gatewaySessionIds.keys.toList()) {
           _asyncEventListener?.call(mobile, deliveredEvent);
         }

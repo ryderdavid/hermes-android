@@ -576,6 +576,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String? _projectName;
   String? _storedSessionId;
   int _projectNameRefreshGeneration = 0;
+  Timer? _projectNameRefreshDebounce;
+
+  /// The workspace (cwd and Project id) the last `session.info` for this
+  /// chat named. `null` until the first one, which always re-reads.
+  String? _sessionInfoPlacement;
   bool _sessionModelOverride = false;
   bool _loadingModelOptions = false;
   bool _changingModel = false;
@@ -1880,6 +1885,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// Coalesces the signals that the chat's Project may have changed into one
+  /// read of the Projects tree, the same source the header uses on open.
+  void _scheduleProjectNameRefresh() {
+    _projectNameRefreshDebounce?.cancel();
+    _projectNameRefreshDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => unawaited(_refreshProjectName()),
+    );
+  }
+
+  /// A `session.info` for this chat carries its live workspace: the cwd and
+  /// the Project owning it (`null` when none). `desktop_project` and the
+  /// sidebar's move send one when they re-home an open chat (hmy-s90m); the
+  /// gateway also sends one at every turn end. The tree stays the authority
+  /// for the label (it also files worktrees and auto-grouped repos), so a
+  /// changed workspace only triggers a read of it.
+  void _noteSessionInfoPlacement(Map<String, dynamic> info) {
+    final project = info['project'];
+    if (project != null && project is! Map) return;
+    final projectId = project is Map ? project['id']?.toString() ?? '' : '';
+    final placement = '${info['cwd'] ?? ''}\u0000$projectId';
+    if (placement == _sessionInfoPlacement) return;
+    _sessionInfoPlacement = placement;
+    _scheduleProjectNameRefresh();
+  }
+
   Future<void> _restoreSessionModelOverride() async {
     final store = await _chatModelStore;
     final override = store.read(
@@ -1964,6 +1995,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _visual.dispose();
     _desktopGateway?.setAsyncEventListener(null);
     _titleReadDebounce?.cancel();
+    _projectNameRefreshDebounce?.cancel();
     _desktopGateway?.setSessionBoundListener(null);
     _desktopGateway?.setRunningTurnListener(null);
     _desktopGateway?.close();
@@ -5532,6 +5564,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
+    // Workspace signals only re-read the Project; they are not turn frames.
+    if (event.type == 'session.info' && event.data.containsKey('project')) {
+      _noteSessionInfoPlacement(event.data);
+      return;
+    }
+    if (event.type == 'projects.changed') {
+      _scheduleProjectNameRefresh();
+      return;
+    }
     _updateCompaction(event);
     if (event.type == 'session.title') {
       _showTitle(
