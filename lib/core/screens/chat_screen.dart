@@ -52,6 +52,7 @@ import '../services/thread_wire.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
 import '../utils/session_title_sync.dart';
+import '../utils/prompt_send_outcome.dart';
 import '../utils/chat_header.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
@@ -618,6 +619,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _reattachResyncing = false;
   bool _reattachImmediateRetryRequested = false;
   bool _legacyDesktopPromptSubmitted = false;
+
+  /// The pending reattach follows a send whose admission was never answered
+  /// (hmy-mf90): until server history shows a user row past the watermark,
+  /// history without it must not replace the local bubble.
+  bool _reattachAwaitingUserTurn = false;
   int _reattachGeneration = 0;
   int _reattachMessageIdWatermark = 0;
   int _reattachLegacyTerminalWatermark = 0;
@@ -3177,7 +3183,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return legacyTerminalCount > _reattachLegacyTerminalWatermark;
   }
 
-  void _markPendingReattachResync() {
+  /// Whether authoritative history holds a user row newer than the reattach
+  /// watermark: the unconfirmed send reached the gateway. A history without
+  /// durable row ids cannot say, so it is trusted as before.
+  bool _hasUserTurnAfterWatermark(Iterable<Map<String, dynamic>> messages) {
+    var sawRowId = false;
+    for (final message in messages) {
+      final id = _messageRowId(message);
+      if (id == null) continue;
+      sawRowId = true;
+      if (message['role'] == 'user' && id > _reattachMessageIdWatermark) {
+        return true;
+      }
+    }
+    return !sawRowId;
+  }
+
+  void _markPendingReattachResync({bool awaitUserTurn = false}) {
+    if (awaitUserTurn) _reattachAwaitingUserTurn = true;
     if (_pendingReattachResync) return;
     _reattachRetryTimer?.cancel();
     _reattachRetryTimer = null;
@@ -3199,6 +3222,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _pauseReattachRetry();
     _pendingReattachResync = false;
     _legacyDesktopPromptSubmitted = false;
+    _reattachAwaitingUserTurn = false;
     _reattachMessageIdWatermark = 0;
     _reattachLegacyTerminalWatermark = 0;
     _reattachRetryAttempt = 0;
@@ -3258,6 +3282,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
       final messages = await _getRecentMessages(_historySessionId);
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
+      if (_reattachAwaitingUserTurn) {
+        // The gateway has not recorded the unconfirmed send (yet): keep the
+        // local bubble and look again. Never resend it.
+        if (!_hasUserTurnAfterWatermark(messages)) return;
+        _reattachAwaitingUserTurn = false;
+      }
       final completed = _hasTerminalAssistantAfterWatermark(messages);
       _acceptRecentMessages(messages);
       _holdScrollAnchor();
@@ -3309,6 +3339,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       final messages = await _getRecentMessages(_openedHistorySessionId);
       if (!mounted || _appInBackground) return;
+      // An unconfirmed send keeps its bubble until history records it.
+      if (_reattachAwaitingUserTurn && !_hasUserTurnAfterWatermark(messages)) {
+        return;
+      }
+      final completedPendingReattach =
+          _pendingReattachResync &&
+          _hasTerminalAssistantAfterWatermark(messages);
       _acceptRecentMessages(messages);
       _holdScrollAnchor();
       setState(() {
@@ -3316,6 +3353,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _legacyHistoryResyncPending = false;
       });
       _scheduleInitialEndAlignment();
+      if (completedPendingReattach) _clearPendingReattachResync();
     } catch (_) {
       // Keep the pending watermark so the next resume can retry. The composer
       // remains usable and the normal screen reload path still fetches history.
@@ -4726,6 +4764,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // and error path ends it exactly once.
     final turnController = widget.turnApplicationController;
     final legacyTurnToken = turnController?.beginLegacyTurn();
+    // hmy-mf90: one diagnostic id per send, logged here and (when the gateway
+    // takes it) by the gateway, so an unknown outcome can be traced.
+    final clientSendId = newPromptClientSendId();
     try {
       // Local drafts skip the eager legacy bind while recovery-v2 capability
       // detection is pending. Once this send has selected the legacy path,
@@ -4879,6 +4920,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   }
                 },
                 surfaceContext: selection,
+                clientSendId: clientSendId,
               );
             }
           } finally {
@@ -4886,6 +4928,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           }
         },
       );
+      _logPromptSend(clientSendId, 'completed');
       if (!mounted || responseGeneration != _responseGeneration) return;
       setState(() {
         final assistant = _lastAssistantMessage();
@@ -4911,15 +4954,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
       }
     } catch (error) {
+      final outcome = classifyPromptSendFailure(
+        error,
+        written: promptSubmitted,
+      );
+      _logPromptSend(clientSendId, outcome.name, error: error);
       if (!mounted || responseGeneration != _responseGeneration) return;
       _scrollCoordinator.cancelStreaming();
+      if (outcome != PromptSendOutcome.failed) {
+        _holdUnconfirmedSend(outcome);
+        return;
+      }
       // A reattach resync replaced _messages while this submit was in
       // flight: the server history is now authoritative (it already
       // carries the user prompt and, if the detached turn finished, the
       // reply). Restoring the composer and stripping the local turn would
       // clobber it, so skip the restore and just surface the error state.
       final resyncLanded = turnAdded && _historyGeneration != historyAtSend;
-      if (!resyncLanded && !promptSubmitted) {
+      // The gateway answered the written request with an error: nothing was
+      // admitted, so the draft comes back like an unsent one (hmy-mf90). A
+      // turn's own error frame carries no code; that turn ran.
+      final refusedByGateway =
+          promptSubmitted && error is JsonRpcError && error.code != null;
+      if (!resyncLanded && (!promptSubmitted || refusedByGateway)) {
         setState(() {
           if (turnAdded &&
               _messages.isNotEmpty &&
@@ -7329,6 +7386,56 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   ChatReferent? get _lastSentReferent => _visual.snapshot.lastTaken;
+
+  /// Diagnostic trace of one legacy send (hmy-mf90): its id, phase and
+  /// outcome only, never prompt or attachment content.
+  void _logPromptSend(String clientSendId, String phase, {Object? error}) {
+    final detail = switch (error) {
+      null => '',
+      PromptSubmitOutcomeUnknown(phase: final unobserved) =>
+        ' unobserved=${unobserved.name} cause=${error.message}',
+      JsonRpcError(:final code, :final reason) =>
+        ' code=${code ?? '-'} reason=${reason ?? '-'}',
+      _ => ' error=${error.runtimeType}',
+    };
+    debugPrint('[send] send_id=$clientSendId phase=$phase$detail');
+  }
+
+  /// A written send whose outcome is unknown (hmy-mf90). The gateway may
+  /// have accepted, and even finished, the turn: keep the user's bubble and
+  /// the pending reply, keep the composer cleared, and reconcile from server
+  /// history without ever resending. Never reported as a failed send.
+  void _holdUnconfirmedSend(PromptSendOutcome outcome) {
+    final alreadyRecovering = _pendingReattachResync;
+    setState(() {
+      _sending = false;
+      _streaming = false;
+      _gatewayTurnStatus = null;
+      _compacting = false;
+      _activeResponseTransport = _ResponseTransport.none;
+      _awaitingVoiceReply = false;
+    });
+    _markPendingReattachResync(
+      awaitUserTurn: outcome == PromptSendOutcome.unconfirmed,
+    );
+    // A dropped connection already said the reply continues on the server.
+    if (!alreadyRecovering) {
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              outcome == PromptSendOutcome.acceptedPending
+                  ? context.l10n.sent_hermes_is_still_working
+                  : context.l10n.sent_waiting_for_hermes_to_confirm,
+            ),
+            persist: false,
+          ),
+        );
+    }
+    _requestImmediateReattachResync();
+    unawaited(_resyncLegacyHistoryAfterResume());
+  }
 
   void _handleSendError(Object e, {bool removePendingUserMessage = false}) {
     _scrollCoordinator.cancelStreaming();

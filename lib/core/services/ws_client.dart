@@ -54,6 +54,83 @@ String _canonicalJson(Object? value) => jsonEncode(_canonicalJsonValue(value));
 /// gateway had actually accepted.
 const Duration promptSubmitAckTimeout = Duration(seconds: 120);
 
+/// The `prompt.submit` param carrying a client-generated diagnostic id for
+/// one send (hmy-mf90). The gateway logs it with each phase of the send, so a
+/// send whose outcome the phone could not observe can be matched to what the
+/// gateway did. Sent only to a gateway advertising
+/// [PromptCapabilityKey.clientSendId]: an older one refuses unknown params,
+/// and the message with them.
+const String promptSubmitClientSendIdParam = 'client_send_id';
+
+/// `session.info.capabilities` keys for `prompt.submit` features.
+abstract final class PromptCapabilityKey {
+  /// `prompt.submit` takes [promptSubmitClientSendIdParam].
+  static const clientSendId = 'prompt.submit.client_send_id';
+}
+
+/// Which part of a `prompt.submit` went unobserved.
+enum PromptSubmitOutcomePhase {
+  /// The request was written, but no admission answer arrived: the gateway
+  /// may or may not have accepted it.
+  acknowledgment,
+
+  /// The gateway accepted the turn, but no terminal turn event arrived: the
+  /// turn may still be running, or its final event was lost.
+  completion,
+}
+
+/// A written `prompt.submit` whose outcome the client could not observe.
+///
+/// This is never a rejection: the gateway may have accepted (and even
+/// finished) the turn. Callers keep the user's message and reconcile from
+/// server history; they must never resubmit it automatically. It extends
+/// [JsonRpcError] so existing transport-ambiguity checks (message `Timeout`,
+/// reason `connection_closed`) keep classifying it as ambiguous.
+class PromptSubmitOutcomeUnknown extends JsonRpcError {
+  final PromptSubmitOutcomePhase phase;
+
+  /// The diagnostic id this send carried, when one was generated.
+  final String? clientSendId;
+
+  PromptSubmitOutcomeUnknown(
+    super.method,
+    super.message, {
+    required this.phase,
+    this.clientSendId,
+    super.reason,
+  });
+
+  factory PromptSubmitOutcomeUnknown.from(
+    JsonRpcError error, {
+    required PromptSubmitOutcomePhase phase,
+    String? clientSendId,
+  }) => PromptSubmitOutcomeUnknown(
+    error.method,
+    error.message,
+    phase: phase,
+    clientSendId: clientSendId,
+    reason: error.reason,
+  );
+
+  /// The gateway acknowledged the turn; only its end was not seen.
+  bool get accepted => phase == PromptSubmitOutcomePhase.completion;
+}
+
+/// Whether [error] is a transport-level ambiguity (no answer, socket gone)
+/// rather than an answer from the gateway. An ambiguous failure of a written
+/// request never proves the request was refused.
+bool jsonRpcFailureIsAmbiguous(JsonRpcError error) {
+  if (error is PromptSubmitOutcomeUnknown) return true;
+  if (error.message == 'Timeout') return true;
+  return const <String>{
+    'connection_closed',
+    'transport_closed',
+    'transport_error',
+    'websocket_error',
+    'socket_error',
+  }.contains(error.reason);
+}
+
 /// A JSON-RPC error response from the gateway.
 class JsonRpcError implements Exception {
   final String method;
@@ -978,17 +1055,35 @@ class WsClient {
   /// The RPC acknowledgement only confirms that the turn was accepted; it is
   /// not the end of streamed model output.
   ///
+  /// Outcomes (hmy-mf90):
+  /// - an error answer from the gateway is an explicit rejection
+  ///   ([JsonRpcError]); so is a `turn.error`/`error` terminal frame;
+  /// - a failure before the request was written leaves it unsent and is
+  ///   rethrown as-is;
+  /// - a written request with no answer (ack timeout, socket closed) throws
+  ///   [PromptSubmitOutcomeUnknown] with phase `acknowledgment`;
+  /// - an acknowledged turn whose terminal frame does not arrive (socket
+  ///   closed, or [timeout] of silence) throws [PromptSubmitOutcomeUnknown]
+  ///   with phase `completion`.
+  ///
+  /// [timeout] bounds silence, not the turn: every event of the session
+  /// restarts it, so a long turn that keeps reporting progress never times
+  /// out here. [ackTimeout] bounds the wait for the admission answer.
+  ///
   /// [surfaceContext] is the optional `surface_context` param (a canvas
-  /// selection). It is sent only when given; the caller checks that the
-  /// gateway advertised it, because a gateway that does not know the param
-  /// refuses the whole call.
+  /// selection), and [clientSendId] the optional diagnostic id
+  /// ([promptSubmitClientSendIdParam]). Each is sent only when given; the
+  /// caller checks that the gateway advertised it, because a gateway that
+  /// does not know the param refuses the whole call.
   Future<void> submitPrompt(
     String message, {
     required String sessionId,
     required StreamCallback onEvent,
     void Function()? onSent,
     Duration timeout = const Duration(minutes: 10),
+    Duration ackTimeout = promptSubmitAckTimeout,
     Map<String, dynamic>? surfaceContext,
+    String? clientSendId,
   }) async {
     final completion = Completer<void>();
     final terminalFuture = completion.future;
@@ -998,19 +1093,39 @@ class WsClient {
     terminalFuture.ignore();
     late final StreamCallback listener;
     Timer? timer;
+    var written = false;
     final closeListenerToken = _addConnectionClosedListener(() {
       if (!completion.isCompleted) {
         completion.completeError(
-          JsonRpcError(
+          PromptSubmitOutcomeUnknown(
             'prompt.submit',
             'Desktop gateway connection closed',
+            phase: PromptSubmitOutcomePhase.completion,
+            clientSendId: clientSendId,
             reason: 'connection_closed',
           ),
         );
       }
     });
 
+    void armSilenceTimer() {
+      timer?.cancel();
+      timer = Timer(timeout, () {
+        if (!completion.isCompleted) {
+          completion.completeError(
+            PromptSubmitOutcomeUnknown(
+              'prompt.submit',
+              'Timeout',
+              phase: PromptSubmitOutcomePhase.completion,
+              clientSendId: clientSendId,
+            ),
+          );
+        }
+      });
+    }
+
     listener = (event) {
+      if (!completion.isCompleted) armSilenceTimer();
       if (event.isComplete && !completion.isCompleted) {
         if (event.type == 'error' || event.type == 'turn.error') {
           completion.completeError(
@@ -1032,23 +1147,34 @@ class WsClient {
 
     final listeners = _sessionStreams.putIfAbsent(sessionId, () => []);
     listeners.add(listener);
-    timer = Timer(timeout, () {
-      if (!completion.isCompleted) {
-        completion.completeError(JsonRpcError('prompt.submit', 'Timeout'));
-      }
-    });
+    armSilenceTimer();
 
     try {
-      final response = await send(
-        'prompt.submit',
-        {
-          'session_id': sessionId,
-          'text': message,
-          'surface_context': ?surfaceContext,
-        },
-        onSent: onSent,
-        timeout: promptSubmitAckTimeout,
-      );
+      final Map<String, dynamic> response;
+      try {
+        response = await send(
+          'prompt.submit',
+          {
+            'session_id': sessionId,
+            'text': message,
+            'surface_context': ?surfaceContext,
+            promptSubmitClientSendIdParam: ?clientSendId,
+          },
+          onSent: () {
+            written = true;
+            onSent?.call();
+          },
+          timeout: ackTimeout,
+        );
+      } on JsonRpcError catch (error) {
+        // Written but unanswered: the gateway may have accepted it.
+        if (!written) rethrow;
+        throw PromptSubmitOutcomeUnknown.from(
+          error,
+          phase: PromptSubmitOutcomePhase.acknowledgment,
+          clientSendId: clientSendId,
+        );
+      }
       final error = response['error'];
       if (error != null) {
         throw _gatewayResponseError(
@@ -1059,7 +1185,7 @@ class WsClient {
       }
       await terminalFuture;
     } finally {
-      timer.cancel();
+      timer?.cancel();
       _removeConnectionClosedListener(closeListenerToken);
       final current = _sessionStreams[sessionId];
       current?.remove(listener);

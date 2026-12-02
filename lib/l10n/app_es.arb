@@ -444,6 +444,8 @@
   "select_text": "Seleccionar texto",
   "send": "Enviar",
   "send_failed": "Error de envío: {error}",
+  "sent_waiting_for_hermes_to_confirm": "Enviado — esperando la confirmación de Hermes.",
+  "sent_hermes_is_still_working": "Enviado — Hermes sigue trabajando. La respuesta aparecerá aquí cuando termine.",
   "send_message": "Enviar mensaje",
   "send_test_notification": "Enviar notificación de prueba",
   "session_sources": "Fuentes de sesiones",

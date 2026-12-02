@@ -444,6 +444,8 @@
   "select_text": "Text auswählen",
   "send": "Senden",
   "send_failed": "Senden fehlgeschlagen: {error}",
+  "sent_waiting_for_hermes_to_confirm": "Gesendet — warte auf Bestätigung von Hermes.",
+  "sent_hermes_is_still_working": "Gesendet — Hermes arbeitet noch. Die Antwort erscheint hier, sobald sie fertig ist.",
   "send_message": "Nachricht senden",
   "send_test_notification": "Testbenachrichtigung senden",
   "session_sources": "Sitzungsquellen",

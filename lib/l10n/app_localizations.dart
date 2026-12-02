@@ -2792,6 +2792,18 @@ abstract class AppLocalizations {
   /// **'Send failed: {error}'**
   String send_failed(Object error);
 
+  /// A sent message whose delivery the gateway has not confirmed yet. Never says the send failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent — waiting for Hermes to confirm.'**
+  String get sent_waiting_for_hermes_to_confirm;
+
+  /// The gateway accepted the message; its reply has not finished arriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent — Hermes is still working. The reply will appear here when it finishes.'**
+  String get sent_hermes_is_still_working;
+
   /// No description provided for @send_message.
   ///
   /// In en, this message translates to:

@@ -444,6 +444,8 @@
   "select_text": "텍스트 선택",
   "send": "보내기",
   "send_failed": "전송 실패: {error}",
+  "sent_waiting_for_hermes_to_confirm": "전송됨 — Hermes의 확인을 기다리는 중입니다.",
+  "sent_hermes_is_still_working": "전송됨 — Hermes가 아직 작업 중입니다. 완료되면 답변이 여기에 표시됩니다.",
   "send_message": "메시지 보내기",
   "send_test_notification": "테스트 알림 보내기",
   "session_sources": "세션 소스",

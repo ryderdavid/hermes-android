@@ -444,6 +444,8 @@
   "select_text": "选择文本",
   "send": "发送",
   "send_failed": "发送失败：{error}",
+  "sent_waiting_for_hermes_to_confirm": "已发送 — 正在等待 Hermes 确认。",
+  "sent_hermes_is_still_working": "已发送 — Hermes 仍在处理。完成后回复会显示在这里。",
   "send_message": "发送消息",
   "send_test_notification": "发送测试通知",
   "session_sources": "会话来源",

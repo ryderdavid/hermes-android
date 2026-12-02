@@ -495,6 +495,10 @@ class GatewayTurnCoordinator {
   final GatewayTurnIdFactory uuidFactory;
   final GatewayTurnClock clock;
 
+  /// How long `prompt.submit` waits for its acknowledgement before the send
+  /// is treated as unconfirmed and reconciled from server authority.
+  final Duration submitAckTimeout;
+
   final Map<String, GatewayTurnRecoveryState> _states = {};
   final Map<String, String> _clientTurnByTurnId = {};
   final Map<String, GatewayTurnStateCallback> _observers = {};
@@ -547,6 +551,7 @@ class GatewayTurnCoordinator {
     required this.freshSocketFactory,
     required this.uuidFactory,
     required this.clock,
+    this.submitAckTimeout = promptSubmitAckTimeout,
   }) {
     if (!_boundedIdentity(connectionId) ||
         !_lowerHexDigest(endpointDigest) ||
@@ -649,7 +654,7 @@ class GatewayTurnCoordinator {
         'client_turn_id': clientTurnId,
         'text': text,
         if (wireAttachments.isNotEmpty) 'attachments': wireAttachments,
-      }, timeout: promptSubmitAckTimeout);
+      }, timeout: submitAckTimeout);
       result = _resultOrThrow('prompt.submit', response);
     } on JsonRpcError catch (error, stack) {
       if (!_ambiguousJsonRpcFailure(error)) {
@@ -1901,16 +1906,8 @@ bool _canonicalPersistedUuid(String value) =>
       r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
     ).hasMatch(value);
 
-bool _ambiguousJsonRpcFailure(JsonRpcError error) {
-  if (error.message == 'Timeout') return true;
-  return const <String>{
-    'connection_closed',
-    'transport_closed',
-    'transport_error',
-    'websocket_error',
-    'socket_error',
-  }.contains(error.reason);
-}
+bool _ambiguousJsonRpcFailure(JsonRpcError error) =>
+    jsonRpcFailureIsAmbiguous(error);
 
 /// Whether the gateway returned an authoritative rejection rather than an
 /// ambiguous transport outcome. This never grants automatic resubmission; it

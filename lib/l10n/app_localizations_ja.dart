@@ -1557,6 +1557,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm => '送信済み — Hermes の確認を待っています。';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      '送信済み — Hermes はまだ作業中です。完了すると返信がここに表示されます。';
+
+  @override
   String get send_message => 'メッセージを送信';
 
   @override

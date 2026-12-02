@@ -1602,6 +1602,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      'Gesendet — warte auf Bestätigung von Hermes.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      'Gesendet — Hermes arbeitet noch. Die Antwort erscheint hier, sobald sie fertig ist.';
+
+  @override
   String get send_message => 'Nachricht senden';
 
   @override

@@ -778,6 +778,7 @@ class DesktopGatewayClient {
     required StreamCallback onEvent,
     required void Function() onSent,
     Map<String, dynamic>? surfaceContext,
+    String? clientSendId,
   }) async {
     await _callSessionScoped(
       sessionId,
@@ -789,6 +790,7 @@ class DesktopGatewayClient {
         // Only to a gateway that said it takes one: any other refuses the
         // unknown param, and the message with it.
         surfaceContext: _capabilities.uiCanvasSelection ? surfaceContext : null,
+        clientSendId: _capabilities.promptClientSendId ? clientSendId : null,
       ),
     );
   }
