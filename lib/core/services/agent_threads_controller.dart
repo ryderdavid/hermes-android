@@ -460,9 +460,10 @@ class AgentThreadsController extends ChangeNotifier {
       return;
     }
     try {
+      final beforeList = Map.of(_threads);
       final roster = await gateway.listThreads();
       if (_disposed) return;
-      _mergeRoster(roster);
+      _mergeRoster(roster, beforeList);
     } catch (_) {
       // Keep what the events built. The next bind seeds again.
     }
@@ -608,7 +609,16 @@ class AgentThreadsController extends ChangeNotifier {
     }
   }
 
-  void _mergeRoster(ThreadRosterSnapshot roster) {
+  void _mergeRoster(
+    ThreadRosterSnapshot roster,
+    Map<String, AgentThread> beforeList,
+  ) {
+    // A snapshot may predate events received while the RPC was in flight.
+    // Each update replaces the immutable row, so preserve newer local rows
+    // without dropping the rest of the snapshot (including missed finishes).
+    bool changedSinceRequest(String id) =>
+        !identical(beforeList[id], _threads[id]);
+
     final now = _clock();
     final liveIds = <String>{};
     for (final row in roster.threads) {
@@ -616,6 +626,7 @@ class AgentThreadsController extends ChangeNotifier {
       // children stay inside it.
       if ((row.depth ?? 0) > 0) continue;
       liveIds.add(row.subagentId);
+      if (changedSinceRequest(row.subagentId)) continue;
       final question = _question(row.pendingQuestion);
       final existing = _threads[row.subagentId];
       final state = question != null
@@ -635,7 +646,7 @@ class AgentThreadsController extends ChangeNotifier {
                 delegationId: row.delegationId,
                 model: row.model,
                 toolCount: row.toolCount,
-                startedAt: row.startedAt ?? existing?.startedAt ?? now,
+                startedAt: row.startedAt ?? existing?.startedAt,
                 endedAt: null,
                 durationSeconds: null,
                 lastTool: row.lastTool,
@@ -654,6 +665,7 @@ class AgentThreadsController extends ChangeNotifier {
     for (final (index, row) in roster.queued.indexed) {
       if (liveIds.contains(row.subagentId)) continue;
       queuedIds.add(row.subagentId);
+      if (changedSinceRequest(row.subagentId)) continue;
       final existing = _threads[row.subagentId];
       _threads[row.subagentId] =
           (existing ??
@@ -675,6 +687,7 @@ class AgentThreadsController extends ChangeNotifier {
     // lists, ended while no event could arrive.
     for (final thread in _threads.values.toList()) {
       if (!thread.state.isActive ||
+          changedSinceRequest(thread.id) ||
           liveIds.contains(thread.id) ||
           queuedIds.contains(thread.id)) {
         continue;
@@ -835,7 +848,7 @@ class AgentThreadsController extends ChangeNotifier {
           goal: event.goal ?? '',
           state: AgentThreadState.running,
           spawnedAt: now,
-          startedAt: now,
+          startedAt: starts ? now : null,
         );
     final isTool = event.type == ThreadEventType.tool;
     _threads[event.subagentId] = base.copyWith(
@@ -853,13 +866,14 @@ class AgentThreadsController extends ChangeNotifier {
               : isTool
               ? base.toolCount + 1
               : null),
-      startedAt: restarts ? now : null,
+      startedAt: (restarts || (starts && base.startedAt == null)) ? now : null,
       endedAt: restarts ? null : base.endedAt,
       durationSeconds: restarts ? null : base.durationSeconds,
       lastTool: isTool ? event.toolName : null,
       summary: restarts ? null : base.summary,
       outcome: restarts ? null : base.outcome,
     );
+    if (existing == null && !starts) unawaited(seed());
     if (restarts) _queuePositions.remove(event.subagentId);
 
     // Any step after a queued steer is the thread picking it up.
@@ -965,6 +979,10 @@ class AgentThreadsController extends ChangeNotifier {
     }
     _liveMessages.add(message);
     if (_liveMessages.length > 50) _liveMessages.removeAt(0);
+    // A checkpoint can reach a chat that missed the worker's start event.
+    // Ask the roster whether it is still running rather than inferring that
+    // from a message (which could be replayed after the worker finished).
+    if (!_threads.containsKey(message.subagentId)) unawaited(seed());
     final questionId = message.questionId;
     if (message.isQuestion &&
         questionId != null &&
