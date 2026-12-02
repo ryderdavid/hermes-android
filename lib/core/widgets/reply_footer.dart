@@ -113,6 +113,10 @@ class ReplyFooter extends StatelessWidget {
   /// Space below the targets, before the next transcript item's own margin.
   static const bottomGap = 6.0;
 
+  /// Diameter of each press glow, centred on its glyph: the Material 3 state
+  /// layer, less than [glyphPitch] so neighbouring glows never touch.
+  static const glowSize = 40.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -132,27 +136,48 @@ class ReplyFooter extends StatelessWidget {
     }) {
       // Draw the icons a little closer without shrinking or overlapping the
       // tap targets. The first icon still defines the prose alignment.
-      final alignment = -actionIndex++ * _visualTightening / _glyphInset;
+      final alignment = Alignment(
+        -actionIndex++ * _visualTightening / _glyphInset,
+        glyphAlignmentY,
+      );
       final color = selected ?? false
           ? Theme.of(context).colorScheme.primary
           : tokens.muted;
-      return IconButton(
+      // Not an IconButton: its ink fills, and is clipped to, its own 48dp
+      // box, so the glow sat off-centre from a raised, tightened glyph. The
+      // ink here is a circle on the glyph, painted on the footer's Material;
+      // the 48dp target is unchanged (hermes-agent-4x0).
+      return Semantics(
         key: key,
-        tooltip: label,
-        onPressed: onTap,
+        container: true,
+        button: true,
+        enabled: true,
         // Only Reply has a selected state (the reply quoted in the
         // composer); screen readers hear it with the button.
-        isSelected: selected,
-        iconSize: _iconSize,
-        style: IconButton.styleFrom(
-          fixedSize: const Size.square(_targetSize),
-          visualDensity: VisualDensity.standard,
-          padding: EdgeInsets.zero,
-          alignment: Alignment(alignment, glyphAlignmentY),
-          foregroundColor: color,
+        selected: selected,
+        child: Tooltip(
+          message: label,
+          child: _GlyphInkWell(
+            glyphAlignment: alignment,
+            onTap: onTap,
+            // The state layer IconButton.styleFrom(foregroundColor:) gave.
+            overlayColor: WidgetStateProperty<Color?>.fromMap({
+              WidgetState.pressed: color.withValues(alpha: 0.1),
+              WidgetState.hovered: color.withValues(alpha: 0.08),
+              WidgetState.focused: color.withValues(alpha: 0.1),
+            }),
+            child: SizedBox.square(
+              dimension: _targetSize,
+              child: Align(
+                alignment: alignment,
+                child: IconTheme.merge(
+                  data: IconThemeData(size: _iconSize, color: color),
+                  child: icon,
+                ),
+              ),
+            ),
+          ),
         ),
-        color: color,
-        icon: icon,
       );
     }
 
@@ -164,7 +189,7 @@ class ReplyFooter extends StatelessWidget {
     final lastGlyphTrailing =
         _glyphInset + (actionCount - 1) * _visualTightening;
 
-    return Padding(
+    final footer = Padding(
       // Align the painted icon, not the start of its larger tap target.
       padding: EdgeInsets.only(
         left: contentInset - _glyphInset,
@@ -224,5 +249,34 @@ class ReplyFooter extends StatelessWidget {
         ],
       ),
     );
+    // Hosts the actions' ink, so a glow may reach past its own target.
+    return Material(type: MaterialType.transparency, child: footer);
   }
+}
+
+/// An [InkWell] whose highlight and splash are a [ReplyFooter.glowSize]
+/// circle centred on the glyph that [glyphAlignment] places in its target,
+/// rather than the whole target. The circle may reach past the target into
+/// the footer's Material; taps still land on the target alone.
+class _GlyphInkWell extends InkWell {
+  const _GlyphInkWell({
+    required this.glyphAlignment,
+    super.onTap,
+    super.overlayColor,
+    super.child,
+  }) : super(customBorder: const CircleBorder());
+
+  final Alignment glyphAlignment;
+
+  @override
+  RectCallback getRectCallback(RenderBox referenceBox) =>
+      () => Rect.fromCircle(
+        center: glyphAlignment
+            .inscribe(
+              const Size.square(ReplyFooter._iconSize),
+              Offset.zero & referenceBox.size,
+            )
+            .center,
+        radius: ReplyFooter.glowSize / 2,
+      );
 }
