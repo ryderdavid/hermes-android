@@ -1153,6 +1153,478 @@ void main() {
       expect(_transcript(tester), ['user:$secondReview', 'bot:$secondReview']);
     });
   });
+
+  group('semantic tool rows (semantic-tool-activity 3.1)', () {
+    const lookup = 'Checking for an existing bug report (Terminal)';
+    const filing = 'Filing a bug report (Terminal)';
+
+    Finder rowWith(String text) => find.ancestor(
+      of: find.text(text, findRichText: true),
+      matching: find.byType(ActivityRow),
+    );
+
+    testWidgets('live default row, purpose on completion and a late '
+        'display-only frame, then history and a reopen: one row, same slot, '
+        'same wording and icon', (tester) async {
+      final client = _ControlledChatHttpClient(const []);
+      final remote = await _startRemoteTurn(
+        tester,
+        'semantic-live',
+        client: client,
+      );
+
+      remote.emit('message.delta', {'text': 'Let me check'});
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('message.delta', {'text': 'Nothing filed yet'});
+      await _frames(tester);
+      // The honest default before any purpose arrives.
+      expect(find.text('Running the test suite'), findsOneWidget);
+      expect(_order(tester), [
+        'bot:Let me check',
+        'row',
+        'bot:Nothing filed yet',
+      ]);
+
+      remote.emit('tool.complete', {
+        ..._terminal('call-1'),
+        'purpose': 'checking for a bug report',
+        'action_category': 'search',
+      });
+      await _frames(tester);
+      expect(
+        find.text('Checking for a bug report (Terminal)', findRichText: true),
+        findsOneWidget,
+      );
+      // A late display-only frame refines the wording in place and never
+      // moves the finished call back to running.
+      remote.emit('tool.display', {
+        'tool_id': 'call-1',
+        'name': 'terminal',
+        'purpose': 'checking for an existing bug report',
+      });
+      // A display-only frame for an unknown call adds nothing.
+      remote.emit('tool.display', {
+        'tool_id': 'call-unknown',
+        'name': 'terminal',
+        'purpose': 'ghost',
+      });
+      await _frames(tester);
+      expect(find.byType(ActivityRow), findsOneWidget);
+      expect(find.textContaining('ghost', findRichText: true), findsNothing);
+      expect(rowWith(lookup), findsOneWidget);
+      expect(
+        tester.widget<ActivityRow>(rowWith(lookup)).activity!.isTerminal,
+        isTrue,
+      );
+      expect(
+        find.descendant(
+          of: rowWith(lookup),
+          matching: find.byIcon(Icons.manage_search),
+        ),
+        findsOneWidget,
+      );
+      expect(_order(tester), [
+        'bot:Let me check',
+        'row',
+        'bot:Nothing filed yet',
+      ]);
+
+      remote.emit('message.complete', {'text': 'Nothing filed yet'});
+      remote.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      const unfolded = [
+        'fold',
+        'bot:Let me check',
+        'row',
+        'bot:Nothing filed yet',
+      ];
+      expect(_order(tester), unfolded);
+
+      // History persisted by the gateway carries the chosen label.
+      final history = [
+        {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 1792544000},
+        {
+          'id': 2,
+          'role': 'assistant',
+          'content': 'Let me check',
+          'tool_calls': [
+            {
+              'id': 'call-1',
+              'function': {
+                'name': 'terminal',
+                'arguments': jsonEncode({'command': 'bd list --status open'}),
+              },
+            },
+          ],
+        },
+        {
+          ..._storedTool(3, 'call-1', 'terminal'),
+          'purpose': 'checking for an existing bug report',
+          'action_category': 'search',
+        },
+        {
+          'id': 4,
+          'role': 'assistant',
+          'content': 'Nothing filed yet',
+          'timestamp': 1792544144,
+        },
+      ];
+      client.serverMessages = history;
+      await _refresh(tester);
+      expect(_order(tester), unfolded);
+      expect(rowWith(lookup), findsOneWidget);
+      expect(find.byType(ActivityRow), findsOneWidget);
+
+      // A history read that has not stored the label yet keeps the wording
+      // seen live for the same call instead of reverting it.
+      client.serverMessages = [
+        for (final message in history)
+          if (message['id'] == 3)
+            _storedTool(3, 'call-1', 'terminal')
+          else
+            message,
+      ];
+      await _refresh(tester);
+      expect(rowWith(lookup), findsOneWidget);
+
+      // Reopen: the same label and icon, from the stored record alone.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(history),
+        id: 'semantic-reopen',
+      );
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(_order(tester), unfolded);
+      expect(rowWith(lookup), findsOneWidget);
+      expect(
+        find.descendant(
+          of: rowWith(lookup),
+          matching: find.byIcon(Icons.manage_search),
+        ),
+        findsOneWidget,
+      );
+
+      // Tap: the exact tool, the purpose and the receipt.
+      await tester.tap(rowWith(lookup));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(ActivityDetailSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Tool: terminal')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('Checking for an existing bug report'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.textContaining('output of call-1', findRichText: true),
+        ),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('a tracker lookup then a filing: the lookup reads as a '
+        'search, the filing as an attempt until confirmed, a failed filing '
+        'as failed', (tester) async {
+      final remote = await _startRemoteTurn(tester, 'semantic-filing');
+      remote.emit('tool.start', {
+        ..._terminal('call-1'),
+        'purpose': 'checking for an existing bug report',
+        'action_category': 'search',
+      });
+      remote.emit('tool.complete', _terminal('call-1'));
+      remote.emit('tool.start', {
+        ..._terminal('call-2'),
+        'purpose': 'filing a bug report',
+        'action_category': 'file_bug',
+      });
+      await _frames(tester);
+
+      final semantics = tester.ensureSemantics();
+      expect(tester.getSemantics(rowWith(lookup)).label, endsWith('Completed'));
+      expect(
+        tester.getSemantics(rowWith(filing)).label,
+        'Filing a bug report, Terminal, Running',
+      );
+      expect(
+        find.descendant(
+          of: rowWith(filing),
+          matching: find.byIcon(Icons.bug_report_outlined),
+        ),
+        findsOneWidget,
+      );
+
+      remote.emit('tool.complete', {
+        ..._terminal('call-2'),
+        'error': 'bd: database locked',
+      });
+      await _frames(tester);
+      final failed = rowWith('Failed: Filing a bug report (Terminal)');
+      expect(failed, findsOneWidget);
+      expect(tester.getSemantics(failed).label, endsWith('Failed'));
+      semantics.dispose();
+    });
+
+    testWidgets('an older gateway: reading a skill and examining a '
+        'screenshot still use the book and magnifier, named by action', (
+      tester,
+    ) async {
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient([
+          {'id': 1, 'role': 'user', 'content': 'why', 'timestamp': 1792544000},
+          {
+            'id': 2,
+            'role': 'assistant',
+            'content': '',
+            'tool_calls': [
+              {
+                'id': 'call-s',
+                'function': {
+                  'name': 'skill_view',
+                  'arguments': jsonEncode({'name': 'hermes-android'}),
+                },
+              },
+              {
+                'id': 'call-v',
+                'function': {
+                  'name': 'vision_analyze',
+                  'arguments': jsonEncode({'image_url': '/tmp/shot.png'}),
+                },
+              },
+            ],
+          },
+          _storedTool(3, 'call-s', 'skill_view'),
+          _storedTool(4, 'call-v', 'vision_analyze'),
+          {'id': 5, 'role': 'assistant', 'content': 'Found it'},
+        ]),
+        id: 'semantic-legacy',
+      );
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.image_search_outlined), findsOneWidget);
+      expect(find.textContaining('Read skill'), findsOneWidget);
+      expect(find.textContaining('Inspect image'), findsOneWidget);
+      expect(find.textContaining('Skill view'), findsNothing);
+      await tester.tap(
+        find.ancestor(
+          of: find.byIcon(Icons.menu_book_outlined),
+          matching: find.byType(ActivityRow),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Tool: skill_view'), findsOneWidget);
+    });
+  });
+
+  group('described improvements (semantic-tool-activity 3.2)', () {
+    const receipt =
+        "💾 Self-improvement review: Skill 'repo-agent-workflow' patched";
+    const headline = 'Name your fork as the merge destination';
+    const explanation =
+        'Handoffs now name ryderdavid/hermes-android and its target branch. '
+        'Naming upstream sent a merge to the wrong repository.';
+
+    void described(
+      TestDesktopAsyncEventHook events, {
+      required String id,
+      int? seq,
+      String text = receipt,
+      String? title = headline,
+      String? body = explanation,
+      Object? anchor,
+    }) => events.handler!(
+      StreamEvent(
+        type: 'review.summary',
+        data: {
+          'text': text,
+          'review_id': id,
+          'headline': ?title,
+          'explanation': ?body,
+          'anchor_message_id': ?anchor,
+        },
+        seq: seq,
+      ),
+    );
+
+    Finder line(String text) =>
+        find.text('Improvement: $text', findRichText: true);
+
+    testWidgets('a described review keeps one slot through replays, a later '
+        'turn and a reopen, with the same expandable text', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final client = _ControlledChatHttpClient(const []);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'described-review',
+        client: client,
+        asyncEvents: events,
+      );
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('tool.complete', _terminal('call-1'));
+      described(events, id: 'rev-1', seq: 10);
+      remote.emit('tool.start', _readFile('call-2'));
+      remote.emit('tool.complete', _readFile('call-2'));
+      await _frames(tester);
+      expect(line(headline), findsOneWidget);
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      final slot = _transcript(tester);
+      expect(slot, [
+        'user:go',
+        'row',
+        "improvement:Skill 'repo-agent-workflow' patched",
+        'row',
+      ]);
+
+      // The same review re-delivered (new seq, receipt-only copy): no
+      // second card, and the description is not lost.
+      described(events, id: 'rev-1', seq: 11, title: null, body: null);
+      await _frames(tester);
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      expect(line(headline), findsOneWidget);
+
+      remote.emit('message.delta', {'text': 'All done'});
+      remote.emit('message.complete', {'text': 'All done'});
+      remote.finish();
+      await tester.pumpAndSettle();
+      final history = [
+        {'id': 1, 'role': 'user', 'content': 'go', 'timestamp': 1792544000},
+        _storedTool(2, 'call-1', 'terminal'),
+        _storedTool(3, 'call-2', 'read_file'),
+        {
+          'id': 4,
+          'role': 'assistant',
+          'content': 'All done',
+          'timestamp': 1792544144,
+        },
+      ];
+      client.serverMessages = history;
+      await _refresh(tester);
+
+      // Open it: explanation, then the receipt once.
+      await tester.tap(find.byType(ImprovementBubble));
+      await tester.pumpAndSettle();
+      expect(find.text(explanation), findsOneWidget);
+      expect(find.text("Skill 'repo-agent-workflow' patched"), findsOneWidget);
+      final expectedOrder = [
+        'user:go',
+        'fold',
+        "improvement:Skill 'repo-agent-workflow' patched",
+        'bot:All done',
+      ];
+      expect(_transcript(tester), expectedOrder);
+
+      // Replayed after the turn ended: still one, still open, same slot.
+      described(events, id: 'rev-1', seq: 10);
+      await tester.pumpAndSettle();
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      expect(find.text(explanation), findsOneWidget);
+      expect(_transcript(tester), expectedOrder);
+
+      // Reopen: the saved record, once, in place, with its text.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(history),
+        id: 'described-review',
+        asyncEvents: events,
+      );
+      expect(_transcript(tester), expectedOrder);
+      expect(line(headline), findsOneWidget);
+      described(events, id: 'rev-1', seq: 12);
+      await tester.pumpAndSettle();
+      expect(find.byType(ImprovementBubble), findsOneWidget);
+      await tester.tap(find.byType(ImprovementBubble));
+      await tester.pumpAndSettle();
+      expect(find.text(explanation), findsOneWidget);
+    });
+
+    testWidgets('two reviews with identical wording but distinct ids, '
+        'separated by a message, stay two cards in their own slots', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final events = TestDesktopAsyncEventHook();
+      final remote = await _startRemoteTurn(
+        tester,
+        'described-twins',
+        asyncEvents: events,
+      );
+      remote.emit('tool.start', _terminal('call-1'));
+      remote.emit('tool.complete', _terminal('call-1'));
+      described(events, id: 'rev-a');
+      remote.emit('message.delta', {'text': 'Between'});
+      remote.emit('message.interim', {
+        'text': 'Between',
+        'already_streamed': true,
+      });
+      remote.emit('tool.start', _readFile('call-2'));
+      remote.emit('tool.complete', _readFile('call-2'));
+      described(events, id: 'rev-b');
+      await _frames(tester);
+      expect(find.byType(ImprovementBubble), findsNWidgets(2));
+      expect(_transcript(tester), [
+        'user:go',
+        'row',
+        "improvement:Skill 'repo-agent-workflow' patched",
+        'bot:Between',
+        'row',
+        "improvement:Skill 'repo-agent-workflow' patched",
+      ]);
+    });
+
+    testWidgets('the gateway anchor places a late review after the message '
+        'it names; an unknown anchor falls back to arrival', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 2400);
+      addTearDown(tester.view.reset);
+      final events = TestDesktopAsyncEventHook();
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient([
+          {'id': 1, 'role': 'user', 'content': 'first'},
+          {'id': 2, 'role': 'assistant', 'content': 'Reply one'},
+          {'id': 3, 'role': 'user', 'content': 'second'},
+          {'id': 4, 'role': 'assistant', 'content': 'Reply two'},
+        ]),
+        id: 'described-anchor',
+        asyncEvents: events,
+      );
+      described(events, id: 'rev-1', anchor: 2);
+      described(
+        events,
+        id: 'rev-2',
+        anchor: 'missing',
+        title: 'Second lesson',
+        text: '💾 Self-improvement review: Memory updated',
+      );
+      await tester.pumpAndSettle();
+      expect(_transcript(tester), [
+        'user:first',
+        'bot:Reply one',
+        "improvement:Skill 'repo-agent-workflow' patched",
+        'user:second',
+        'bot:Reply two',
+        'improvement:Memory updated',
+      ]);
+    });
+  });
 }
 
 void _review(TestDesktopAsyncEventHook events, String text, {int? seq}) =>
