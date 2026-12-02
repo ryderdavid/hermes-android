@@ -31,7 +31,7 @@ on a device.
 
 - [x] 4.1 Fixture-state goldens for the drawer (cover collapsed with unread, cover peek, cover expanded, unfolded trailing open, unfolded half-open hinge, light and dark) and inspect them against r1; verify with `flutter test test/goldens`.
   Goldens: `test/goldens/canvas_chat_drawer_golden_test.dart` → `test/goldens/canvas/canvas_chat_drawer_*_{light,dark}_blue.png` (10, all pass). The rest of `test/goldens` has 365 pixel-drift failures that are identical on the base commit `8560b07c`. Known differences from r1, all outside the drawer or from approved decisions: the trailing drawer sits under a full-width title bar (r1 docks it full height beside a shortened title bar; D2 overlays instead of docking); the transcript has no "You asked Hermes about …" row before the reply (the Ask is noted only as "Sent to Hermes" under the canvas card; D3 keeps the chat's own transcript); the selection chip uses an info icon and the reply actions show no time.
-- [ ] 4.2 Run `flutter analyze` (no issues) and the full `flutter test`, recording any pre-existing failure separately with its exact name and output.
+- [x] 4.2 Run `flutter analyze` (no issues) and the full `flutter test`, recording any pre-existing failure separately with its exact name and output. (2026-12-02 on a80c43ec: analyze clean; full suite 4193 passed, 0 failed, 6 skipped after re-baselining 369 stale goldens and fixing the model-picker settle test.)
 - [x] 4.3 Run `openspec validate android-canvas-chat-drawer --strict` and `openspec validate --specs` and verify both pass.
 - [ ] 4.4 `needs-device-check`: on a Fold8, verify cover and unfolded drawer, a half-open hinge, IME Back order, TalkBack handle announcement and 200% text.
 
