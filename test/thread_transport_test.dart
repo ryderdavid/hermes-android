@@ -632,5 +632,56 @@ void main() {
       expect(events.single.type, ThreadEventType.start);
       expect(client.capabilities.threadsRoster, isTrue);
     });
+
+    test('a session.info naming the Project reaches only its own chat '
+        '(hmy-s90m)', () async {
+      final gateway = await FakeThreadGateway.start();
+      addTearDown(gateway.stop);
+      final client = DesktopGatewayClient.fromConnection(gateway.connection());
+      addTearDown(client.close);
+      final events = <(String, StreamEvent)>[];
+      client.setAsyncEventListener((id, event) => events.add((id, event)));
+      await client.ensureSession('mobile-1');
+
+      final moved = {
+        'cwd': '/work/hermes-android',
+        'project': {'id': 'p-android', 'name': 'Hermes Android'},
+        'capabilities': [ThreadCapabilityKey.roster],
+      };
+      gateway.sendEvent(
+        ThreadEventType.sessionInfo,
+        moved,
+        sessionId: 'someone-else',
+      );
+      gateway.sendEvent(ThreadEventType.sessionInfo, moved);
+      await waitFor(() => events.isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(events, hasLength(1));
+      expect(events.single.$1, 'mobile-1');
+      expect(events.single.$2.type, ThreadEventType.sessionInfo);
+      expect(events.single.$2.data['project'], {
+        'id': 'p-android',
+        'name': 'Hermes Android',
+      });
+      // The capability registry still reads the same frame.
+      expect(client.capabilities.threadsRoster, isTrue);
+    });
+
+    test('projects.changed reaches every bound chat (hmy-s90m)', () async {
+      final gateway = await FakeThreadGateway.start();
+      addTearDown(gateway.stop);
+      final client = DesktopGatewayClient.fromConnection(gateway.connection());
+      addTearDown(client.close);
+      final events = <(String, StreamEvent)>[];
+      client.setAsyncEventListener((id, event) => events.add((id, event)));
+      await client.ensureSession('mobile-1');
+
+      gateway.sendEvent('projects.changed', const {}, sessionId: '');
+      await waitFor(() => events.isNotEmpty);
+
+      expect(events.single.$1, 'mobile-1');
+      expect(events.single.$2.type, 'projects.changed');
+    });
   });
 }
