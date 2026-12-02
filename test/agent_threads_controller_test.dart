@@ -390,6 +390,102 @@ void main() {
       expect(controller.threads, hasLength(1));
     });
 
+    test(
+      'a failed read keeps the rows and a checkpoint reads again (cpu.9)',
+      () async {
+        final start = _now.subtract(const Duration(minutes: 11));
+        final gateway = FakeThreadsGateway(support: ThreadSupport.full)
+          ..roster = ThreadRosterSnapshot(
+            threads: [
+              rosterRow('a', startedAt: start.millisecondsSinceEpoch / 1000),
+            ],
+          );
+        final controller = _controller(gateway);
+        // Reopened chat: progress arrives before any successful read, and
+        // the first read fails (the deployed NameError, or a timeout).
+        gateway.failures['list'] = JsonRpcError('subagent.list', 'NameError');
+        controller.applyEvent(ThreadEventType.progress, _event('a'));
+        await pumpEventQueue();
+        expect(controller.rosterStale, isTrue);
+        expect(controller.threads.single.id, 'a');
+        expect(controller.thread('a')!.state, AgentThreadState.running);
+        expect(controller.thread('a')!.elapsed(_now), isNull);
+
+        controller.applyEvent(ThreadEventType.message, {
+          'type': 'async_delegation_message',
+          'message_id': 'dmsg_1',
+          'kind': 'update',
+          'text': 'Checkpoint',
+          'subagent_id': 'a',
+        });
+        await pumpEventQueue();
+
+        expect(controller.rosterStale, isFalse);
+        expect(controller.threads, hasLength(1));
+        expect(
+          controller.thread('a')!.elapsed(_now),
+          const Duration(minutes: 11),
+        );
+      },
+    );
+
+    testWidgets('a failed read is retried on a timer (cpu.9)', (tester) async {
+      final gateway = FakeThreadsGateway()
+        ..roster = ThreadRosterSnapshot(threads: [rosterRow('a')]);
+      final controller = AgentThreadsController(
+        gateway: gateway,
+        clock: () => _now,
+      );
+      controller.applyEvent(ThreadEventType.start, _event('a'));
+      gateway.failures['list'] = JsonRpcError('subagent.list', 'Timeout');
+      await controller.seed();
+      expect(gateway.callCount('list'), 1);
+      expect(controller.thread('a')!.state, AgentThreadState.running);
+
+      await tester.pump(AgentThreadsController.rosterRetryDelays.first);
+      await tester.pump();
+
+      expect(gateway.callCount('list'), 2);
+      expect(controller.rosterStale, isFalse);
+      controller.dispose();
+    });
+
+    test(
+      'a roster answering after an event still anchors elapsed time',
+      () async {
+        final start = _now.subtract(const Duration(minutes: 11));
+        final gateway = _DelayedRosterGateway();
+        final controller = _controller(gateway);
+        final seed = controller.seed();
+        await gateway.requested.future;
+        // Progress for a worker this device never saw start, while the
+        // read is in flight: the event's row is newer than the snapshot.
+        controller.applyEvent(
+          ThreadEventType.tool,
+          _event('a', extra: {'tool_name': 'terminal', 'tool_count': 9}),
+        );
+        gateway.response.complete(
+          ThreadRosterSnapshot(
+            threads: [
+              rosterRow(
+                'a',
+                tools: 3,
+                startedAt: start.millisecondsSinceEpoch / 1000,
+              ),
+            ],
+          ),
+        );
+        await seed;
+
+        final thread = controller.thread('a')!;
+        expect(controller.threads, hasLength(1));
+        expect(thread.toolCount, 9);
+        expect(thread.elapsed(_now), const Duration(minutes: 11));
+        // The "Started N threads" card belongs to the turn of the start.
+        expect(controller.threadsInStartOrder.single.spawnedAt, start);
+      },
+    );
+
     test('a failed seed keeps what the events built', () async {
       final gateway = FakeThreadsGateway();
       final controller = _controller(gateway);
@@ -836,6 +932,143 @@ void main() {
       final result = await controller.continueThread('a', 'Shorter');
 
       expect(result.error, 'Delegation spawning is paused.');
+      expect(controller.thread('a')!.state, AgentThreadState.done);
+    });
+  });
+
+  group('finished workers (hmy-7djd)', () {
+    ThreadFinishedRow finishedRow(
+      String id, {
+      String status = 'completed',
+      String? childSessionId = 'child-a',
+      DateTime? startedAt,
+      DateTime? completedAt,
+      double? duration = 600,
+      String? delegationId = 'd1',
+    }) => ThreadFinishedRow.parse({
+      'subagent_id': id,
+      'delegation_id': delegationId,
+      'task_index': 0,
+      'goal': 'Audit',
+      'status': status,
+      'tool_count': 4,
+      'duration_seconds': duration,
+      'started_at': startedAt == null
+          ? null
+          : startedAt.millisecondsSinceEpoch / 1000,
+      'completed_at': completedAt == null
+          ? null
+          : completedAt.millisecondsSinceEpoch / 1000,
+      'child_session_id': childSessionId,
+    })!;
+
+    test(
+      'a fresh list shows one finished row that opens its transcript',
+      () async {
+        final start = _now.subtract(const Duration(minutes: 20));
+        final end = _now.subtract(const Duration(minutes: 10));
+        final gateway = FakeThreadsGateway()
+          ..roster = ThreadRosterSnapshot(
+            finished: [
+              finishedRow('a', startedAt: start, completedAt: end),
+              // An older run of the same worker: still one row.
+              finishedRow('a', childSessionId: 'child-old'),
+            ],
+          );
+        final controller = _controller(gateway);
+
+        await controller.seed();
+
+        final thread = controller.threads.single;
+        expect(thread.id, 'a');
+        expect(thread.state, AgentThreadState.done);
+        expect(thread.childSessionId, 'child-a');
+        expect(thread.goal, 'Audit');
+        expect(thread.toolCount, 4);
+        expect(thread.elapsed(_now), const Duration(minutes: 10));
+        expect(thread.spawnedAt, start);
+        expect(thread.endedAt, end);
+      },
+    );
+
+    test('a worker that ended while the chat was closed finishes from the '
+        'record, and its failure row is not a second entry', () async {
+      final gateway = FakeThreadsGateway();
+      final controller = _controller(gateway);
+      controller.applyEvent(ThreadEventType.start, _event('a'));
+      gateway.roster = ThreadRosterSnapshot(
+        finished: [finishedRow('a', status: 'timeout', duration: 90)],
+        failed: [
+          ThreadFailedDelegation.parse({
+            'delegation_id': 'd1',
+            'task_index': 0,
+            'status': 'timeout',
+            'error': 'slow',
+            'subagent_id': 'a',
+          })!,
+        ],
+      );
+
+      await controller.seed();
+
+      expect(controller.threads, hasLength(1));
+      final thread = controller.thread('a')!;
+      expect(thread.state, AgentThreadState.failed);
+      expect(thread.durationSeconds, 90);
+      expect(thread.childSessionId, 'child-a');
+    });
+
+    test(
+      'an event-finished worker keeps its state and gains the locator',
+      () async {
+        final gateway = FakeThreadsGateway();
+        final controller = _controller(gateway);
+        controller.applyEvent(ThreadEventType.start, _event('a'));
+        controller.applyEvent(
+          ThreadEventType.complete,
+          _event('a', extra: {'status': 'interrupted', 'duration_seconds': 5}),
+        );
+        gateway.roster = ThreadRosterSnapshot(
+          finished: [finishedRow('a', status: 'completed')],
+        );
+
+        await controller.seed();
+
+        final thread = controller.thread('a')!;
+        expect(thread.state, AgentThreadState.stopped);
+        expect(thread.durationSeconds, 5);
+        expect(thread.childSessionId, 'child-a');
+      },
+    );
+
+    test('a worker running again is live, not finished', () async {
+      final gateway = FakeThreadsGateway()
+        ..roster = ThreadRosterSnapshot(
+          threads: [rosterRow('a')],
+          finished: [finishedRow('a')],
+        );
+      final controller = _controller(gateway);
+
+      await controller.seed();
+
+      expect(controller.threads.single.state, AgentThreadState.running);
+    });
+
+    test('a report fills in the transcript of a row that has none', () {
+      final controller = _controller(FakeThreadsGateway());
+      controller.applyEvent(ThreadEventType.start, _event('a'));
+      controller.applyEvent(
+        ThreadEventType.complete,
+        _event('a', extra: {'status': 'completed'}),
+      );
+
+      controller.rememberFinished(
+        id: 'a',
+        status: 'failed',
+        childSessionId: 'child-a',
+      );
+
+      expect(controller.thread('a')!.childSessionId, 'child-a');
       expect(controller.thread('a')!.state, AgentThreadState.done);
     });
   });

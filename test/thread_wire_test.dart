@@ -65,6 +65,7 @@ void main() {
               'status': 'completed',
               'tool_count': 12,
               'duration_seconds': 184.2,
+              'child_session_id': '20261202_child',
             },
           ],
         },
@@ -73,6 +74,7 @@ void main() {
       expect(report.delegationId, 'deleg_9f8e7d6c');
       final entry = report.entries.single;
       expect(entry.subagentId, 'sa-0-1a2b3c4d');
+      expect(entry.childSessionId, '20261202_child');
       expect(entry.goal, 'Draft release notes');
       expect(entry.status, 'completed');
       expect(entry.toolCount, 12);
@@ -421,6 +423,47 @@ goal: Audit dependency licences
       });
       expect(roster.threads.single.subagentId, 'sa-1');
       expect(roster.threads.single.pendingQuestion, isNull);
+    });
+
+    test('finished workers and failure identity (hmy-7djd)', () {
+      final roster = ThreadRosterSnapshot.parse({
+        'delegations': [
+          {
+            'delegation_id': 'd1',
+            'status': 'timeout',
+            'subagent_id': 'sa-1',
+            'child_session_id': 'child-1',
+          },
+        ],
+        'finished': [
+          {'goal': 'no id'},
+          {
+            'subagent_id': 'sa-0',
+            'delegation_id': 'd1',
+            'status': 'Completed',
+            'tool_count': 4,
+            'duration_seconds': 61.5,
+            'model': 'm1',
+            'started_at': 1767000000,
+            'completed_at': 1767000061.5,
+            'child_session_id': 'child-0',
+          },
+        ],
+      });
+      expect(roster.failed.single.subagentId, 'sa-1');
+      expect(roster.failed.single.childSessionId, 'child-1');
+      final row = roster.finished.single;
+      expect(row.subagentId, 'sa-0');
+      expect(row.status, 'completed');
+      expect(row.toolCount, 4);
+      expect(row.durationSeconds, 61.5);
+      expect(row.childSessionId, 'child-0');
+      expect(
+        row.startedAt,
+        DateTime.fromMillisecondsSinceEpoch(1767000000000, isUtc: true),
+      );
+      // An older gateway sends no `finished`.
+      expect(ThreadRosterSnapshot.parse({}).finished, isEmpty);
     });
 
     test('approval attribution is present only for a thread', () {
