@@ -4339,4 +4339,204 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thread_checkpoint_question => 'Question';
+
+  @override
+  String get kanban_board_title => 'Kanban board';
+
+  @override
+  String get kanban_board_preview_subtitle => 'Preview · synthetic data';
+
+  @override
+  String get kanban_board_preview_banner_title => 'Synthetic preview';
+
+  @override
+  String get kanban_board_preview_banner_body =>
+      'These cards are made-up fixture data, not a live board. Nothing here starts, stops or changes a job.';
+
+  @override
+  String get kanban_board_synthetic_badge => 'Synthetic';
+
+  @override
+  String get kanban_board_refresh => 'Read the board again';
+
+  @override
+  String get kanban_board_lanes_label => 'Lanes';
+
+  @override
+  String get kanban_board_lane_active => 'Active';
+
+  @override
+  String get kanban_board_lane_queued => 'Queued';
+
+  @override
+  String get kanban_board_column_triage => 'Triage';
+
+  @override
+  String get kanban_board_column_todo => 'To do';
+
+  @override
+  String get kanban_board_column_scheduled => 'Scheduled';
+
+  @override
+  String get kanban_board_column_ready => 'Ready';
+
+  @override
+  String kanban_board_lane_count(String lane, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '$count card',
+    );
+    return '$lane, $_temp0';
+  }
+
+  @override
+  String get kanban_board_unassigned => 'Unassigned';
+
+  @override
+  String kanban_board_assigned_to(String name) {
+    return 'Assigned to $name';
+  }
+
+  @override
+  String get kanban_board_block_dependency => 'Waiting on another card';
+
+  @override
+  String get kanban_board_block_needs_input => 'Needs input';
+
+  @override
+  String get kanban_board_block_capability => 'Missing a capability';
+
+  @override
+  String get kanban_board_block_transient => 'Temporary failure';
+
+  @override
+  String get kanban_board_latest_handoff => 'Latest handoff';
+
+  @override
+  String get kanban_board_last_error => 'Last error';
+
+  @override
+  String get kanban_board_details => 'Details';
+
+  @override
+  String get kanban_board_field_assignee => 'Assignee';
+
+  @override
+  String get kanban_board_field_priority => 'Priority';
+
+  @override
+  String get kanban_board_field_created => 'Created';
+
+  @override
+  String get kanban_board_field_started => 'Run started';
+
+  @override
+  String get kanban_board_field_completed => 'Completed';
+
+  @override
+  String get kanban_board_field_run => 'Current run';
+
+  @override
+  String get kanban_board_field_subtasks => 'Subtasks';
+
+  @override
+  String kanban_board_subtasks_progress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get kanban_board_field_comments => 'Comments';
+
+  @override
+  String get kanban_board_field_failures => 'Failed attempts';
+
+  @override
+  String get kanban_board_field_card_id => 'Card';
+
+  @override
+  String get kanban_board_select_title => 'Select a card';
+
+  @override
+  String get kanban_board_select_body =>
+      'Its status, owner and latest handoff appear here.';
+
+  @override
+  String get kanban_board_summary_title => 'Board summary';
+
+  @override
+  String get kanban_board_summary_fixture_caption =>
+      'Synthetic fixture · not live data';
+
+  @override
+  String get kanban_board_loading => 'Reading the board…';
+
+  @override
+  String get kanban_board_empty_title => 'No cards yet';
+
+  @override
+  String get kanban_board_empty_body =>
+      'Cards appear here when tasks are added to the board.';
+
+  @override
+  String kanban_board_lane_empty_title(String lane) {
+    return 'Nothing in $lane';
+  }
+
+  @override
+  String get kanban_board_lane_empty_body =>
+      'Other lanes may still have cards.';
+
+  @override
+  String get kanban_board_show_active => 'Show active cards';
+
+  @override
+  String get kanban_board_unavailable_title => 'Board not available';
+
+  @override
+  String get kanban_board_unavailable_body =>
+      'This connection doesn\'t offer a Kanban board the app can read yet.';
+
+  @override
+  String get kanban_board_error_title => 'Couldn\'t read the board';
+
+  @override
+  String get kanban_board_error_body => 'Check the connection and try again.';
+
+  @override
+  String get kanban_board_ago_now => 'Just now';
+
+  @override
+  String kanban_board_ago_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+      one: '$count min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kanban_board_ago_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '$count hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kanban_board_ago_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '$count day ago',
+    );
+    return '$_temp0';
+  }
 }

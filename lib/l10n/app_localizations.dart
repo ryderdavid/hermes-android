@@ -7173,6 +7173,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Question'**
   String get thread_checkpoint_question;
+
+  /// No description provided for @kanban_board_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Kanban board'**
+  String get kanban_board_title;
+
+  /// No description provided for @kanban_board_preview_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview · synthetic data'**
+  String get kanban_board_preview_subtitle;
+
+  /// No description provided for @kanban_board_preview_banner_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic preview'**
+  String get kanban_board_preview_banner_title;
+
+  /// No description provided for @kanban_board_preview_banner_body.
+  ///
+  /// In en, this message translates to:
+  /// **'These cards are made-up fixture data, not a live board. Nothing here starts, stops or changes a job.'**
+  String get kanban_board_preview_banner_body;
+
+  /// No description provided for @kanban_board_synthetic_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic'**
+  String get kanban_board_synthetic_badge;
+
+  /// No description provided for @kanban_board_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the board again'**
+  String get kanban_board_refresh;
+
+  /// No description provided for @kanban_board_lanes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Lanes'**
+  String get kanban_board_lanes_label;
+
+  /// No description provided for @kanban_board_lane_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get kanban_board_lane_active;
+
+  /// No description provided for @kanban_board_lane_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get kanban_board_lane_queued;
+
+  /// No description provided for @kanban_board_column_triage.
+  ///
+  /// In en, this message translates to:
+  /// **'Triage'**
+  String get kanban_board_column_triage;
+
+  /// No description provided for @kanban_board_column_todo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get kanban_board_column_todo;
+
+  /// No description provided for @kanban_board_column_scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get kanban_board_column_scheduled;
+
+  /// No description provided for @kanban_board_column_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get kanban_board_column_ready;
+
+  /// No description provided for @kanban_board_lane_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{lane}, {count, plural, one{{count} card} other{{count} cards}}'**
+  String kanban_board_lane_count(String lane, int count);
+
+  /// No description provided for @kanban_board_unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get kanban_board_unassigned;
+
+  /// No description provided for @kanban_board_assigned_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {name}'**
+  String kanban_board_assigned_to(String name);
+
+  /// No description provided for @kanban_board_block_dependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on another card'**
+  String get kanban_board_block_dependency;
+
+  /// No description provided for @kanban_board_block_needs_input.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs input'**
+  String get kanban_board_block_needs_input;
+
+  /// No description provided for @kanban_board_block_capability.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a capability'**
+  String get kanban_board_block_capability;
+
+  /// No description provided for @kanban_board_block_transient.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary failure'**
+  String get kanban_board_block_transient;
+
+  /// No description provided for @kanban_board_latest_handoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest handoff'**
+  String get kanban_board_latest_handoff;
+
+  /// No description provided for @kanban_board_last_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Last error'**
+  String get kanban_board_last_error;
+
+  /// No description provided for @kanban_board_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get kanban_board_details;
+
+  /// No description provided for @kanban_board_field_assignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get kanban_board_field_assignee;
+
+  /// No description provided for @kanban_board_field_priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get kanban_board_field_priority;
+
+  /// No description provided for @kanban_board_field_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get kanban_board_field_created;
+
+  /// No description provided for @kanban_board_field_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Run started'**
+  String get kanban_board_field_started;
+
+  /// No description provided for @kanban_board_field_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get kanban_board_field_completed;
+
+  /// No description provided for @kanban_board_field_run.
+  ///
+  /// In en, this message translates to:
+  /// **'Current run'**
+  String get kanban_board_field_run;
+
+  /// No description provided for @kanban_board_field_subtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks'**
+  String get kanban_board_field_subtasks;
+
+  /// No description provided for @kanban_board_subtasks_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String kanban_board_subtasks_progress(int done, int total);
+
+  /// No description provided for @kanban_board_field_comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get kanban_board_field_comments;
+
+  /// No description provided for @kanban_board_field_failures.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed attempts'**
+  String get kanban_board_field_failures;
+
+  /// No description provided for @kanban_board_field_card_id.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get kanban_board_field_card_id;
+
+  /// No description provided for @kanban_board_select_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a card'**
+  String get kanban_board_select_title;
+
+  /// No description provided for @kanban_board_select_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Its status, owner and latest handoff appear here.'**
+  String get kanban_board_select_body;
+
+  /// No description provided for @kanban_board_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Board summary'**
+  String get kanban_board_summary_title;
+
+  /// No description provided for @kanban_board_summary_fixture_caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic fixture · not live data'**
+  String get kanban_board_summary_fixture_caption;
+
+  /// No description provided for @kanban_board_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the board…'**
+  String get kanban_board_loading;
+
+  /// No description provided for @kanban_board_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards yet'**
+  String get kanban_board_empty_title;
+
+  /// No description provided for @kanban_board_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards appear here when tasks are added to the board.'**
+  String get kanban_board_empty_body;
+
+  /// No description provided for @kanban_board_lane_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {lane}'**
+  String kanban_board_lane_empty_title(String lane);
+
+  /// No description provided for @kanban_board_lane_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Other lanes may still have cards.'**
+  String get kanban_board_lane_empty_body;
+
+  /// No description provided for @kanban_board_show_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Show active cards'**
+  String get kanban_board_show_active;
+
+  /// No description provided for @kanban_board_unavailable_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Board not available'**
+  String get kanban_board_unavailable_title;
+
+  /// No description provided for @kanban_board_unavailable_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection doesn\'t offer a Kanban board the app can read yet.'**
+  String get kanban_board_unavailable_body;
+
+  /// No description provided for @kanban_board_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the board'**
+  String get kanban_board_error_title;
+
+  /// No description provided for @kanban_board_error_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection and try again.'**
+  String get kanban_board_error_body;
+
+  /// No description provided for @kanban_board_ago_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get kanban_board_ago_now;
+
+  /// No description provided for @kanban_board_ago_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} min ago} other{{count} min ago}}'**
+  String kanban_board_ago_minutes(int count);
+
+  /// No description provided for @kanban_board_ago_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} hour ago} other{{count} hours ago}}'**
+  String kanban_board_ago_hours(int count);
+
+  /// No description provided for @kanban_board_ago_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day ago} other{{count} days ago}}'**
+  String kanban_board_ago_days(int count);
 }
 
 class _AppLocalizationsDelegate
