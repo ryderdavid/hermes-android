@@ -1599,6 +1599,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      'Enviado — a aguardar confirmação do Hermes.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      'Enviado — o Hermes ainda está a trabalhar. A resposta aparecerá aqui quando terminar.';
+
+  @override
   String get send_message => 'Enviar mensagem';
 
   @override
@@ -5999,6 +6007,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String send_failed(Object error) {
     return 'Falha no envio: $error';
   }
+
+  @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      'Enviado — aguardando a confirmação do Hermes.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      'Enviado — o Hermes ainda está trabalhando. A resposta aparecerá aqui quando terminar.';
 
   @override
   String get send_message => 'Enviar mensagem';

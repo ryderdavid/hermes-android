@@ -676,6 +676,43 @@ void main() {
     );
   });
 
+  // hmy-mf90: on the coordinated route an unanswered submit is unknown, not
+  // failed: the bubble stays, the draft is not handed back for a resend, and
+  // recovery resolves it from the server.
+  for (final ambiguous in <Object>[
+    JsonRpcError('prompt.submit', 'Timeout'),
+    JsonRpcError(
+      'prompt.submit',
+      'Desktop gateway connection closed',
+      reason: 'connection_closed',
+    ),
+  ]) {
+    testWidgets('unknown v2 outcome keeps the bubble and never says failed '
+        '($ambiguous)', (tester) async {
+      final session = _FakeTurnSession([
+        const <GatewayTurnRecoveryState>[],
+      ], submitError: ambiguous);
+      await _pumpChat(tester, turnSession: session);
+
+      await tester.enterText(find.byType(TextField), 'Maybe delivered');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      // The unresolved reply keeps animating, so settle by time.
+      for (var i = 0; i < 5; i += 1) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(session.submitCount, 1);
+      expect(find.textContaining('Send failed'), findsNothing);
+      expect(find.text('Maybe delivered'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      expect(session.recoverCount, greaterThan(1));
+    });
+  }
+
   for (final rejected in [false, true]) {
     testWidgets('v2 submit preserves a newer draft (rejected=$rejected)', (
       tester,

@@ -304,6 +304,12 @@ class CapabilityRegistry extends ChangeNotifier {
   bool get uiCanvasSelection =>
       advertisesSessionCapability(CanvasCapabilityKey.selection);
 
+  /// The gateway takes `client_send_id` on `prompt.submit` (hmy-mf90). Read
+  /// from this connection only: an older gateway at the same address refuses
+  /// the unknown param, and the message with it.
+  bool get promptClientSendId =>
+      advertisesSessionCapabilityOnConnection(PromptCapabilityKey.clientSendId);
+
   /// Probes `subagent.list` (the per-chat roster) once per connection on a
   /// gateway that has not advertised thread support. [call] performs the RPC.
   ///

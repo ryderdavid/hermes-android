@@ -444,6 +444,8 @@
   "select_text": "Выделить текст",
   "send": "Отправить",
   "send_failed": "Ошибка отправки: {error}",
+  "sent_waiting_for_hermes_to_confirm": "Отправлено — ждём подтверждения от Hermes.",
+  "sent_hermes_is_still_working": "Отправлено — Hermes ещё работает. Ответ появится здесь, когда он закончит.",
   "send_message": "Отправить сообщение",
   "send_test_notification": "Отправить тестовое уведомление",
   "session_sources": "Источники сессий",

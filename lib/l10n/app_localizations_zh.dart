@@ -1543,6 +1543,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm => '已发送 — 正在等待 Hermes 确认。';
+
+  @override
+  String get sent_hermes_is_still_working => '已发送 — Hermes 仍在处理。完成后回复会显示在这里。';
+
+  @override
   String get send_message => '发送消息';
 
   @override
@@ -5781,6 +5787,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String send_failed(Object error) {
     return '发送失败：$error';
   }
+
+  @override
+  String get sent_waiting_for_hermes_to_confirm => '已发送 — 正在等待 Hermes 确认。';
+
+  @override
+  String get sent_hermes_is_still_working => '已发送 — Hermes 仍在处理。完成后回复会显示在这里。';
 
   @override
   String get send_message => '发送消息';

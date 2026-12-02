@@ -1555,6 +1555,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      '전송됨 — Hermes의 확인을 기다리는 중입니다.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      '전송됨 — Hermes가 아직 작업 중입니다. 완료되면 답변이 여기에 표시됩니다.';
+
+  @override
   String get send_message => '메시지 보내기';
 
   @override

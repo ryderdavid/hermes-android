@@ -1592,6 +1592,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      'Отправлено — ждём подтверждения от Hermes.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      'Отправлено — Hermes ещё работает. Ответ появится здесь, когда он закончит.';
+
+  @override
   String get send_message => 'Отправить сообщение';
 
   @override
