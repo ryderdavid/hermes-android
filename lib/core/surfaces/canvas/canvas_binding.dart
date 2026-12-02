@@ -230,6 +230,10 @@ class ChatCanvasBinding extends ChangeNotifier {
   /// Opens a surface in the workspace host.
   void Function(String surfaceId)? openWorkspace;
 
+  /// The gateway accepted [action] (`ask_about`, `start_thread`) on a
+  /// canvas: a reply is on its way in the chat. Set by the screen.
+  void Function(String surfaceId, String action)? onActionAccepted;
+
   /// Native navigation for `open_ref`.
   CanvasRefOpeners openers = const CanvasRefOpeners();
 
@@ -547,6 +551,43 @@ class CanvasSession extends ChangeNotifier {
 
   CanvasNote? _note;
 
+  bool _pageDialog = false;
+  EdgeInsets _insets = EdgeInsets.zero;
+  String? _sentInsets;
+
+  /// The page says one of its dialogs is open (`ui_state`).
+  bool get pageDialogOpen => _pageDialog && _page != null;
+
+  /// Asks the page to close its open dialog (`back`). Returns whether one
+  /// was open.
+  bool dismissPageDialog() {
+    if (!pageDialogOpen) return false;
+    _pageDialog = false;
+    unawaited(_send({'type': 'back'}));
+    _notify();
+    return true;
+  }
+
+  /// What native chrome and the chat drawer cover of the page, so its
+  /// toolbars and Fit stay clear of it (`insets`, physical sides).
+  void setInsets(EdgeInsets insets) {
+    _insets = insets;
+    if (_pageReady) _sendInsets();
+  }
+
+  void _sendInsets() {
+    final insets = {
+      'top': _insets.top.roundToDouble(),
+      'right': _insets.right.roundToDouble(),
+      'bottom': _insets.bottom.roundToDouble(),
+      'left': _insets.left.roundToDouble(),
+    };
+    final encoded = jsonEncode(insets);
+    if (encoded == _sentInsets) return;
+    _sentInsets = encoded;
+    unawaited(_send({'type': 'insets', ...insets}));
+  }
+
   /// The message to show, until [dismissNote] or the next saved edit.
   CanvasNote? get note => _note;
 
@@ -606,6 +647,8 @@ class CanvasSession extends ChangeNotifier {
     _pageRevision = null;
     _pageMode = null;
     _sentTheme = null;
+    _sentInsets = null;
+    _pageDialog = false;
     _sentImages.clear();
     _pageSub = controller.messages.listen(_onMessage);
     _pageChanges = controller.changes..addListener(_onPageFailed);
@@ -625,6 +668,7 @@ class CanvasSession extends ChangeNotifier {
     _page = null;
     _context = null;
     _pageReady = false;
+    _pageDialog = false;
     for (final export in _exports.values) {
       if (!export.isCompleted) export.complete(null);
     }
@@ -646,6 +690,8 @@ class CanvasSession extends ChangeNotifier {
     _pageRevision = null;
     _pageMode = null;
     _sentTheme = null;
+    _sentInsets = null;
+    _pageDialog = false;
     _sentImages.clear();
     for (final export in _exports.values) {
       if (!export.isCompleted) export.complete(null);
@@ -727,6 +773,9 @@ class CanvasSession extends ChangeNotifier {
           'id': fields['id'],
           'options': CanvasRefOption.wire(options),
         });
+      case 'ui_state':
+        _pageDialog = fields['dialog'] == true;
+        _notify();
       case 'export_result':
         final pending = _exports.remove(fields['id']);
         if (pending != null && !pending.isCompleted) {
@@ -789,6 +838,8 @@ class CanvasSession extends ChangeNotifier {
         'images': const <String, dynamic>{},
       }).then((sent) {
         if (!sent || _disposed) return;
+        _sentInsets = null;
+        _sendInsets();
         _restoreView(document);
         _sentImages.clear();
         _sendImages(document);
@@ -1240,6 +1291,7 @@ class CanvasSession extends ChangeNotifier {
       CanvasAction.context(elementId: element.id, label: element.label),
     );
     if (_disposed) return;
+    if (accepted) _binding.onActionAccepted?.call(surfaceId, name);
     // The reply comes in the chat, which a full-screen workspace covers.
     _setNote(
       CanvasNote(

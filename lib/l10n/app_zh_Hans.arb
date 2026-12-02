@@ -1041,5 +1041,21 @@
   "design_artifact_card_semantics": "{title}，修订版 {n}",
   "design_artifact_card_semantics_superseded": "{title}，修订版 {n}，已被取代",
   "full_view_reply": "回复",
-  "design_artifact_open_full_view": "在完整视图中打开"
+  "design_artifact_open_full_view": "在完整视图中打开",
+  "canvas_chat_title": "聊天",
+  "canvas_chat_waiting": "正在等待 Hermes…",
+  "canvas_chat_waiting_semantics": "正在等待 Hermes",
+  "canvas_chat_new_replies": "{count, plural, other{{count} 条新回复}}",
+  "canvas_chat_unread_semantics": "{count, plural, other{{count} 条未读回复}}",
+  "canvas_chat_no_unread": "没有未读回复",
+  "canvas_chat_handle_semantics": "聊天。{status}。{action}",
+  "canvas_chat_open": "打开",
+  "canvas_chat_collapse": "收起",
+  "canvas_chat_hide": "隐藏聊天",
+  "canvas_chat_show": "显示聊天",
+  "canvas_chat_expand": "展开聊天",
+  "canvas_chat_show_less": "缩小聊天",
+  "canvas_chat_new_divider": "新",
+  "canvas_chat_replied": "Hermes 已回复。{status}",
+  "canvas_chat_replied_read": "Hermes 已回复。"
 }

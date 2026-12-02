@@ -4125,6 +4125,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String get canvas_chat_title => '聊天';
+
+  @override
+  String get canvas_chat_waiting => '正在等待 Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => '正在等待 Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条新回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '没有未读回复';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return '聊天。$status。$action';
+  }
+
+  @override
+  String get canvas_chat_open => '打开';
+
+  @override
+  String get canvas_chat_collapse => '收起';
+
+  @override
+  String get canvas_chat_hide => '隐藏聊天';
+
+  @override
+  String get canvas_chat_show => '显示聊天';
+
+  @override
+  String get canvas_chat_expand => '展开聊天';
+
+  @override
+  String get canvas_chat_show_less => '缩小聊天';
+
+  @override
+  String get canvas_chat_new_divider => '新';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes 已回复。$status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes 已回复。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7826,4 +7892,70 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get approval_card_code_not_kept => '代码不会保存在此设备上';
+
+  @override
+  String get canvas_chat_title => '聊天';
+
+  @override
+  String get canvas_chat_waiting => '正在等待 Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => '正在等待 Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条新回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '没有未读回复';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return '聊天。$status。$action';
+  }
+
+  @override
+  String get canvas_chat_open => '打开';
+
+  @override
+  String get canvas_chat_collapse => '收起';
+
+  @override
+  String get canvas_chat_hide => '隐藏聊天';
+
+  @override
+  String get canvas_chat_show => '显示聊天';
+
+  @override
+  String get canvas_chat_expand => '展开聊天';
+
+  @override
+  String get canvas_chat_show_less => '缩小聊天';
+
+  @override
+  String get canvas_chat_new_divider => '新';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes 已回复。$status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes 已回复。';
 }

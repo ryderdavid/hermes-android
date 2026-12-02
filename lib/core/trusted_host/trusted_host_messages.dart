@@ -60,6 +60,7 @@ class TrustedHostMessageValidator {
     'viewport',
     'export_result',
     'ref_options_request',
+    'ui_state',
     'error',
   ];
 
@@ -154,6 +155,12 @@ class TrustedHostMessageValidator {
         final id = m['id'];
         if (!_shortText(id)) return null;
         return {'id': id};
+      case 'ui_state':
+        // Whether a page dialog is open, so system Back can close it first
+        // (openspec android-canvas-chat-drawer, D9).
+        final dialog = m['dialog'];
+        if (dialog is! bool) return null;
+        return {'dialog': dialog};
       case 'error':
         final message = m['message'];
         if (message is! String) return null;

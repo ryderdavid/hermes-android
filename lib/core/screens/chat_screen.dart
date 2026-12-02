@@ -4,13 +4,14 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
     show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
 import 'package:flutter/semantics.dart'
-    show CustomSemanticsAction, FocusSemanticEvent;
+    show CustomSemanticsAction, FocusSemanticEvent, SemanticsService;
 import '../artifacts/artifact_full_view.dart';
 import '../artifacts/chat_visual_controller.dart';
 import '../artifacts/chat_visual_scope.dart';
@@ -94,12 +95,16 @@ import '../widgets/chat_end_affordance.dart';
 import '../surfaces/canvas/canvas_binding.dart';
 import '../surfaces/canvas/canvas_chrome.dart';
 import '../surfaces/canvas/canvas_gateway.dart';
+import '../surfaces/canvas/canvas_reply_tracker.dart';
+import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
 import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/surface_file_ref.dart';
 import '../surfaces/surface_follow_up.dart';
 import '../surfaces/surface_wire.dart'
     show SurfaceCloseReason, SurfaceEvent, SurfaceStatus, SurfaceStatusEvent;
 import '../surfaces/workspace/surface_workspace.dart';
+import '../surfaces/workspace/workspace_chat_drawer.dart';
+import '../trusted_host/trusted_host_controller.dart';
 import '../widgets/chat_threads_binding.dart';
 import '../widgets/gateway_clarify_dialog.dart';
 import '../widgets/gateway_insight_card.dart';
@@ -401,6 +406,9 @@ class ChatScreen extends StatefulWidget {
   /// Test seam: stands in for the gateway's UI surface calls.
   final SurfacesGateway? testSurfacesGateway;
 
+  /// Stands in for the canvas page's WebView (tests).
+  final TrustedHostBackend Function()? testCanvasPageBackend;
+
   /// Stands in for the gateway's exact branch at a reply.
   @visibleForTesting
   final ReplyBranchRequest? testReplyBranchRequest;
@@ -443,6 +451,7 @@ class ChatScreen extends StatefulWidget {
     this.testArtifactPreviewBuilder,
     this.testThreadsGateway,
     this.testSurfacesGateway,
+    this.testCanvasPageBackend,
     this.testReplyBranchRequest,
     this.testOpenBranchedChat,
     super.key,
@@ -482,6 +491,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     debugLabel: 'full-view-composer',
   );
   String? _lastWorkspaceId;
+
+  // Canvas chat drawer (openspec android-canvas-chat-drawer).
+  final WorkspaceChatDrawerController _canvasDrawer =
+      WorkspaceChatDrawerController();
+  final CanvasReplyTracker _canvasReplies = CanvasReplyTracker();
+  final Expando<BuildContext> _canvasReplyProbes = Expando(
+    'canvas-reply-probe',
+  );
+  bool _lastCanvasDrawerShown = false;
+  bool _canvasDrawerWasOpen = false;
+  bool _canvasReadCheckScheduled = false;
+  bool _canvasScrollToEndOnOpen = false;
+  Map<String, dynamic>? _canvasNewDividerFor;
+  Timer? _canvasSettleTimer;
   late final Listenable _threadsChanges;
   Timer? _threadHistoryRefreshTimer;
   bool _threadHistoryRefreshOwed = false;
@@ -694,6 +717,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _projectName = _normalisedProjectName(widget.projectName);
     _textController.addListener(_onComposerChanged);
     _workspace.addListener(_onWorkspaceChanged);
+    _canvasDrawer.addListener(_onCanvasDrawerChanged);
     if (widget.initialComposerText case final shared?) {
       _textController.text = shared;
       _textController.selection = TextSelection.collapsed(
@@ -1082,6 +1106,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   void _onWorkspaceChanged() {
+    final drawer = _canvasDrawerShown;
+    if (drawer != _lastCanvasDrawerShown) {
+      _lastCanvasDrawerShown = drawer;
+      if (!drawer) {
+        _canvasReplies.reset();
+        _canvasNewDividerFor = null;
+        _canvasDrawer.setStatus(pending: false, unread: 0);
+      }
+      // The transcript moves between the chat and the drawer in the same
+      // frame as the host changes layout (design D3).
+      if (mounted) setState(() {});
+    }
     final id = _workspace.current?.id;
     final previous = _lastWorkspaceId;
     _lastWorkspaceId = id;
@@ -1163,6 +1199,246 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _messages,
       openWorkspaceId: _workspace.current?.id,
     );
+  }
+
+  // ── Canvas chat drawer (openspec android-canvas-chat-drawer) ─────────
+
+  /// The open workspace is a canvas shown with the chat drawer.
+  bool get _canvasDrawerShown => _workspace.current?.chatDrawer ?? false;
+
+  /// A turn that could still bring the awaited reply is running.
+  bool get _canvasReplyBusy =>
+      _sending || _streaming || _surfaces.followUpReplyAwaited;
+
+  /// The drawer around the canvas: the chat's own transcript (moved here
+  /// by its GlobalKey) and the shared composer with the selection chip.
+  Widget _buildCanvasDrawer(BuildContext context, Widget canvas) {
+    return WorkspaceChatDrawer(
+      controller: _canvasDrawer,
+      canvas: canvas,
+      preview: _canvasDrawerPreview(),
+      transcript: GestureDetector(
+        key: const Key('canvas-chat-transcript-tap'),
+        // A tap on the transcript folds the composer, as in the chat.
+        onTap: () {
+          if (_visual.footerComposerFocused) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+        },
+        excludeFromSemantics: true,
+        child: _buildBody(),
+      ),
+      composer: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (focused) => _visual.footerComposerFocused = focused,
+        child: Column(
+          key: const Key('canvas-chat-composer'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CanvasSelectionChip(binding: _surfaces.canvas),
+            KeyedSubtree(
+              key: _fullViewComposerKey,
+              child: _buildInputBar(
+                availableHeight: MediaQuery.sizeOf(context).height * 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The last message, for the handle when nothing is awaited or unread.
+  String _canvasDrawerPreview() {
+    for (final message in _messages.reversed) {
+      final role = message['role'];
+      if (role != 'assistant' && role != 'user') continue;
+      if (role == 'user' && message['display_kind'] != null) continue;
+      final text = stripToolResultText(
+        messageContentToText(message['content']),
+      );
+      final shown = role == 'user'
+          ? splitReplyQuote(stripReferentContext(text)).body
+          : text;
+      final line = shown.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (line.isEmpty) continue;
+      return line.length > 80 ? '${line.substring(0, 80)}…' : line;
+    }
+    return '';
+  }
+
+  /// System Back over the canvas: the keyboard, then a page dialog, then
+  /// the drawer; otherwise the workspace closes (design D9).
+  bool _onCanvasDrawerBack() {
+    if (_visual.footerComposerFocused) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      return true;
+    }
+    final id = _workspace.current?.id;
+    final session = id == null ? null : _surfaces.canvas.session(id);
+    if (session != null && session.dismissPageDialog()) return true;
+    if (_canvasDrawer.isOpen) {
+      _canvasDrawer.collapse();
+      return true;
+    }
+    return false;
+  }
+
+  /// The gateway accepted Ask on a canvas element: the reply is awaited
+  /// and the drawer opens to peek with the end of the transcript in view.
+  void _onCanvasActionAccepted(String surfaceId, String action) {
+    if (!mounted || action != CanvasAction.askAbout) return;
+    if (!_canvasDrawerShown || _workspace.current?.id != surfaceId) return;
+    _canvasReplies.expect(_messages, busy: _canvasReplyBusy);
+    _openCanvasDrawerAtEnd();
+  }
+
+  /// A message is being sent from the drawer's composer.
+  void _onCanvasDrawerSend() {
+    _canvasReplies.expect(_messages, busy: true);
+    _openCanvasDrawerAtEnd();
+  }
+
+  void _openCanvasDrawerAtEnd() {
+    _canvasDrawer.setStatus(
+      pending: _canvasReplies.pending,
+      unread: _canvasReplies.unread,
+    );
+    if (_canvasDrawer.isOpen) {
+      _stickToEnd = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _goToEnd();
+      });
+      return;
+    }
+    _canvasScrollToEndOnOpen = true;
+    _canvasDrawer.open();
+  }
+
+  /// The drawer opened or collapsed. Opening brings the first unread reply
+  /// into view under a "New" line, or the end after Ask; otherwise the
+  /// transcript is where the owner left it (design D7).
+  void _onCanvasDrawerChanged() {
+    if (!mounted) return;
+    final open = _canvasDrawer.isOpen;
+    if (open == _canvasDrawerWasOpen) return;
+    _canvasDrawerWasOpen = open;
+    _canvasSettleTimer?.cancel();
+    if (!open) {
+      _canvasScrollToEndOnOpen = false;
+      if (_canvasNewDividerFor != null) {
+        setState(() => _canvasNewDividerFor = null);
+      }
+      return;
+    }
+    final first = _canvasReplies.firstUnread;
+    final toEnd = _canvasScrollToEndOnOpen;
+    _canvasScrollToEndOnOpen = false;
+    void place() {
+      if (!mounted || !_canvasDrawer.isOpen) return;
+      if (first != null) {
+        _stickToEnd = false;
+        final probe = _canvasReplyProbes[first];
+        if (probe != null && probe.mounted) {
+          Scrollable.ensureVisible(probe, alignment: 0.0);
+        } else if (_scrollController.hasClients) {
+          _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final again = _canvasReplyProbes[first];
+            if (mounted && again != null && again.mounted) {
+              Scrollable.ensureVisible(again, alignment: 0.0);
+            }
+          });
+        }
+      } else if (toEnd) {
+        _stickToEnd = true;
+        _goToEnd();
+      }
+      _scheduleCanvasReadCheck();
+    }
+
+    if (first != null) setState(() => _canvasNewDividerFor = first);
+    WidgetsBinding.instance.addPostFrameCallback((_) => place());
+    // Once the drawer has finished moving.
+    _canvasSettleTimer = Timer(const Duration(milliseconds: 320), place);
+  }
+
+  /// After the transcript changed: replies that arrived, and the handle.
+  void _syncCanvasDrawer() {
+    if (!_canvasDrawerShown) return;
+    final sync = _canvasReplies.sync(
+      _messages,
+      busy: _canvasReplyBusy,
+      visible: _canvasReplyVisible,
+    );
+    final l10n = context.l10n;
+    if (sync.arrivedUnread > 0) {
+      _canvasDrawer.cueArrival();
+      _announceCanvas(
+        l10n.canvas_chat_replied(
+          l10n.canvas_chat_unread_semantics(_canvasReplies.unread),
+        ),
+      );
+    } else if (sync.any) {
+      _announceCanvas(l10n.canvas_chat_replied_read);
+    }
+    _canvasDrawer.setStatus(
+      pending: _canvasReplies.pending,
+      unread: _canvasReplies.unread,
+    );
+  }
+
+  void _announceCanvas(String message) {
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      ),
+    );
+  }
+
+  /// Checks once, after the next frame, which unread replies are on screen.
+  void _scheduleCanvasReadCheck() {
+    if (_canvasReadCheckScheduled) return;
+    _canvasReadCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _canvasReadCheckScheduled = false;
+      if (!mounted || !_canvasDrawerShown) return;
+      if (_canvasReplies.markVisible(_canvasReplyVisible)) {
+        _canvasDrawer.setStatus(
+          pending: _canvasReplies.pending,
+          unread: _canvasReplies.unread,
+        );
+      }
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Whether [reply] is on screen in the open drawer: at least half of it,
+  /// or half the transcript's visible height (at most 90dp), shows (D7).
+  bool _canvasReplyVisible(Map<String, dynamic> reply) {
+    if (!_canvasDrawer.isOpen) return false;
+    final probe = _canvasReplyProbes[reply];
+    if (probe == null || !probe.mounted) return false;
+    final box = probe.findRenderObject();
+    final viewport = _transcriptKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+    if (viewport is! RenderBox || !viewport.attached || !viewport.hasSize) {
+      return false;
+    }
+    final item = box.localToGlobal(Offset.zero) & box.size;
+    final view = viewport.localToGlobal(Offset.zero) & viewport.size;
+    final overlap =
+        math.min(item.bottom, view.bottom) - math.max(item.top, view.top);
+    if (overlap <= 0) return false;
+    final needed = math.min(
+      math.min(item.height * 0.5, view.height * 0.5),
+      90.0,
+    );
+    return overlap >= needed;
   }
 
   String get _storedSessionKey =>
@@ -1383,6 +1659,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         : desktopGateway == null
         ? null
         : DesktopCanvasGateway(desktopGateway, sessionId: widget.session.id);
+    final pageBackend = widget.testCanvasPageBackend;
+    if (pageBackend != null) {
+      _surfaces.canvas.newController = () =>
+          TrustedHostController(backend: pageBackend());
+    }
     _surfaces.canvas
       ..gateway = gateway
       ..pickImage = pickCanvasImage
@@ -1395,8 +1676,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // Full view keeps the chat's composer (contextual visual replies,
       // owner decision R4): focus it there instead of closing the
       // workspace. Beside the chat the chat's composer is on screen.
+      ..onActionAccepted = _onCanvasActionAccepted
       ..returnToComposer = () {
         if (!mounted) return;
+        if (_canvasDrawerShown) {
+          _focusComposerIn(_fullViewComposerKey);
+          return;
+        }
         if (MediaQuery.sizeOf(context).width <
             SurfaceWorkspaceHost.splitBreakpoint) {
           _focusComposerIn(_fullViewComposerKey);
@@ -1645,6 +1931,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _surfaces.dispose();
     _workspace.removeListener(_onWorkspaceChanged);
     _workspace.dispose();
+    _canvasSettleTimer?.cancel();
+    _canvasDrawer
+      ..removeListener(_onCanvasDrawerChanged)
+      ..dispose();
     _visual.dispose();
     _desktopGateway?.setAsyncEventListener(null);
     _titleReadDebounce?.cancel();
@@ -2373,6 +2663,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _handleScrollNotification(ScrollNotification notification) {
     // A table or diagram inside a card scrolls too; it is not the transcript.
     if (notification.depth != 0) return false;
+    if (_canvasDrawerShown) _scheduleCanvasReadCheck();
     // The owner went back to reading: a focused composer folds, as on a tap
     // on the transcript. Only its own focus is given up.
     if (isTranscriptDragStart(notification) && _composerFocus.hasFocus) {
@@ -4020,6 +4311,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       text.isEmpty ? text : attachReferentContext(text, referent),
       replyQuote,
     );
+    if (_canvasDrawerShown) _onCanvasDrawerSend();
     final openWorkspace = _workspace.current?.id;
     if (openWorkspace != null) {
       _visual.recordFullViewSend(
@@ -5990,6 +6282,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// its referent kept. Beside the chat, the card is already on screen.
   void _revealChatOverWorkspace() {
     if (!_workspace.isOpen || !mounted) return;
+    if (_canvasDrawerShown && _canvasDrawer.trailing) {
+      // The card is in the transcript, which the trailing drawer shows.
+      _canvasDrawer.open();
+      return;
+    }
     final width = MediaQuery.sizeOf(context).width;
     if (SurfaceWorkspaceHost.showsChatBeside(
       windowWidth: width,
@@ -7094,12 +7391,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // transcript; checked after each build, which every change triggers.
     if (_workspace.isOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _syncFullView();
+        if (!mounted) return;
+        _syncFullView();
+        _syncCanvasDrawer();
       });
     }
     return SurfaceWorkspaceHost(
       controller: _workspace,
       fullScreenFooterBuilder: _buildFullViewFooter,
+      chatDrawerBuilder: _buildCanvasDrawer,
+      onChatDrawerBack: _onCanvasDrawerBack,
       child: _buildChat(context),
     );
   }
@@ -7231,7 +7532,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           onTap: _composerFocus.unfocus,
                           // Screen readers move focus themselves; no unlabelled action.
                           excludeFromSemantics: true,
-                          child: _buildBody(),
+                          // A canvas drawer shows the transcript instead
+                          // (design D3): it is built in one place only.
+                          child: _canvasDrawerShown
+                              ? const SizedBox.shrink()
+                              : _buildBody(),
                         ),
                       ),
                       // The bottom navigation fade mirrored under the header
@@ -7415,6 +7720,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     ];
 
     final footerReplies = _replyFooterMessages();
+    // The transcript draws copies of the rows; the canvas drawer tracks the
+    // rows themselves. A copy shares its row's content object (as the
+    // reply footer relies on), which leads back to the row.
+    final HashMap<Object?, Map<String, dynamic>>? replyRows;
+    if (_canvasDrawerShown) {
+      replyRows = HashMap(equals: identical, hashCode: identityHashCode);
+      for (final row in _messages) {
+        if (row['role'] == 'assistant') replyRows[row['content']] = row;
+      }
+    } else {
+      replyRows = null;
+    }
     final list = NotificationListener<ScrollMetricsNotification>(
       onNotification: _handleScrollMetricsNotification,
       child: NotificationListener<ScrollNotification>(
@@ -7422,7 +7739,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         child: ListView.builder(
           controller: _scrollController,
           padding: EdgeInsets.only(
-            bottom: _composerOverlayHeight + _chatDensity.listEndPadding,
+            // In the canvas drawer the composer is below the list, not
+            // floating over it.
+            bottom:
+                (_canvasDrawerShown ? 0 : _composerOverlayHeight) +
+                _chatDensity.listEndPadding,
           ),
           itemCount: transcriptEnd + (_compacting ? 1 : 0),
           itemBuilder: (context, index) {
@@ -7553,7 +7874,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ? ''
                 : (msg['_retry_prompt']?.toString() ?? '');
 
-            return MessageBubble(
+            final bubble = MessageBubble(
               content: content,
               isUser: isUser,
               verbose: _verboseMode,
@@ -7588,6 +7909,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   (_replyQuote?.isFrom(content, storedReplyRowId(msg)) ??
                       false),
               replyQuote: userMessage?.quote,
+            );
+            if (isUser) return bubble;
+            // Where the canvas drawer finds a reply on screen (design D7).
+            return _CanvasReplyProbe(
+              message: replyRows?[msg['content']] ?? msg,
+              probes: _canvasReplyProbes,
+              newDivider:
+                  _canvasDrawerShown &&
+                  identical(replyRows?[msg['content']], _canvasNewDividerFor),
+              child: bubble,
             );
           },
         ),
@@ -8439,6 +8770,35 @@ class MessageBubble extends StatelessWidget {
               )
             : bubble,
       ),
+    );
+  }
+}
+
+/// Wraps an assistant reply in the transcript so the canvas drawer can
+/// tell whether it is on screen, and draws the "New" line above the first
+/// unread reply when the drawer opens (openspec android-canvas-chat-drawer,
+/// D7).
+class _CanvasReplyProbe extends StatelessWidget {
+  const _CanvasReplyProbe({
+    required this.message,
+    required this.probes,
+    required this.newDivider,
+    required this.child,
+  });
+
+  final Map<String, dynamic> message;
+  final Expando<BuildContext> probes;
+  final bool newDivider;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    probes[message] = context;
+    if (!newDivider) return child;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [const CanvasChatNewDivider(), child],
     );
   }
 }

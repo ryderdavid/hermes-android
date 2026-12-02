@@ -1,11 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../trusted_host/trusted_host_controller.dart';
+import '../../widgets/measure_size.dart';
 import '../../widgets/trusted_host_view.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
+import '../workspace/workspace_chat_drawer.dart';
 import 'canvas_binding.dart';
 import 'canvas_document.dart';
 import 'canvas_preview.dart';
@@ -129,12 +132,18 @@ class CanvasSurfaceRenderer
   }
 }
 
-/// The workspace body of one canvas: a slim status bar and the page.
+/// The workspace body of one canvas: the page at full size, with the one
+/// mode chip and any note floating over its top start (openspec
+/// `android-canvas-chat-drawer`, D11). Add image, Share and Ask about
+/// selection are in the workspace's title bar ([CanvasTitleActions]).
 ///
 /// It owns the document's [TrustedHostController] for exactly as long as
 /// the workspace is open: created here, disposed when this state goes (the
 /// workspace closed, or the chat was left). The workspace host keeps this
 /// state across fold, unfold and rotation, so the page is not reloaded.
+///
+/// What the chrome and the chat drawer cover is sent to the page as
+/// `insets`, so its toolbars and Fit stay clear of it.
 class CanvasWorkspaceView extends StatefulWidget {
   const CanvasWorkspaceView({
     required this.binding,
@@ -152,6 +161,8 @@ class CanvasWorkspaceView extends StatefulWidget {
 class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
   late TrustedHostController _controller;
   late final CanvasSession _session;
+  ValueListenable<EdgeInsets>? _covered;
+  double _chromeHeight = 0;
 
   @override
   void initState() {
@@ -176,6 +187,7 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
     old.dispose();
     setState(_start);
     _session.setTheme(canvasThemeOf(context));
+    _sendInsets();
   }
 
   @override
@@ -184,10 +196,28 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
     // Sent with `init`, and again whenever the app theme, the text size or
     // the motion setting changes.
     _session.setTheme(canvasThemeOf(context));
+    final covered = WorkspaceCoveredScope.maybeOf(context);
+    if (!identical(covered, _covered)) {
+      _covered?.removeListener(_sendInsets);
+      _covered = covered?..addListener(_sendInsets);
+      _sendInsets();
+    }
+  }
+
+  void _sendInsets() {
+    final covered = _covered?.value ?? EdgeInsets.zero;
+    _session.setInsets(covered.copyWith(top: _chromeHeight));
+  }
+
+  void _onChromeSize(Size size) {
+    if (!mounted || (size.height - _chromeHeight).abs() < 0.5) return;
+    _chromeHeight = size.height;
+    _sendInsets();
   }
 
   @override
   void dispose() {
+    _covered?.removeListener(_sendInsets);
     _session.detach();
     _controller.dispose();
     super.dispose();
@@ -195,17 +225,10 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        ListenableBuilder(
-          listenable: Listenable.merge([
-            _session,
-            widget.binding,
-            widget.binding.selection,
-          ]),
-          builder: (context, _) => _CanvasBar(session: _session),
-        ),
-        Expanded(
+        Positioned.fill(
           child: ListenableBuilder(
             listenable: _controller.changes,
             builder: (context, _) => TrustedHostView(
@@ -222,7 +245,75 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
             ),
           ),
         ),
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          top: 0,
+          child: MeasureSize(
+            onChange: _onChromeSize,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_session, widget.binding]),
+              builder: (context, _) => _CanvasChrome(session: _session),
+            ),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// The native actions of an open canvas for the workspace's title bar:
+/// Ask about selection (while something is selected), Add image (when the
+/// app can pick one) and Share as image, with their existing conditions.
+class CanvasTitleActions extends StatelessWidget {
+  const CanvasTitleActions({
+    required this.binding,
+    required this.surfaceId,
+    super.key,
+  });
+
+  final ChatCanvasBinding binding;
+  final String surfaceId;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = binding.sessionFor(surfaceId);
+    return ListenableBuilder(
+      listenable: Listenable.merge([session, binding, binding.selection]),
+      builder: (context, _) {
+        final l10n = context.l10n;
+        final readOnly = session.readOnlyReason != null;
+        final hasSelection = session.selectionIds.isNotEmpty;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The composer may be folded or behind the canvas: this takes
+            // the owner to it with the selection kept.
+            if (hasSelection)
+              IconButton(
+                key: const Key('canvas-ask-selection'),
+                icon: const Icon(Icons.chat_bubble_outline),
+                tooltip: l10n.canvas_ask_selection,
+                onPressed: () => binding.askAboutSelection(surfaceId),
+              ),
+            if (binding.pickImage != null)
+              IconButton(
+                key: const Key('canvas-add-image'),
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                tooltip: l10n.canvas_add_image,
+                onPressed: readOnly || !session.pageReady
+                    ? null
+                    : session.addImage,
+              ),
+            IconButton(
+              key: const Key('canvas-share'),
+              icon: const Icon(Icons.ios_share),
+              tooltip: l10n.canvas_share,
+              onPressed: session.pageReady ? session.exportAndShare : null,
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -284,11 +375,11 @@ class _Unavailable extends StatelessWidget {
   }
 }
 
-/// The line above the page: whether the canvas is in edit or read-only mode
-/// and why, a brief note when something could not be saved, and the native
-/// actions (add an image, share as an image).
-class _CanvasBar extends StatelessWidget {
-  const _CanvasBar({required this.session});
+/// Over the page's top start: the one chip saying whether the canvas is in
+/// edit or read-only mode and why, and a brief note when something could
+/// not be saved or was sent.
+class _CanvasChrome extends StatelessWidget {
+  const _CanvasChrome({required this.session});
 
   final CanvasSession session;
 
@@ -326,132 +417,121 @@ class _CanvasBar extends StatelessWidget {
     };
     // A confirmation is not an error.
     final noteIsError = note?.kind != CanvasNoteKind.actionSent;
-    final hasSelection = session.selectionIds.isNotEmpty;
+    final chipColor = readOnly
+        ? scheme.surfaceContainerHighest
+        : scheme.primaryContainer;
+    final chipText = readOnly ? tokens.muted : scheme.onPrimaryContainer;
 
-    return Material(
-      color: scheme.surfaceContainer,
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        HermesSpacing.md,
+        HermesSpacing.md,
+        // Fit sits at the top end, on the page.
+        64,
+        0,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: HermesSpacing.md,
-              vertical: 2,
-            ),
-            child: Row(
-              children: [
-                Semantics(
-                  liveRegion: true,
-                  child: Container(
-                    key: const Key('canvas-mode'),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+          Wrap(
+            spacing: HermesSpacing.sm,
+            runSpacing: HermesSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Container(
+                  key: const Key('canvas-mode'),
+                  constraints: const BoxConstraints(minHeight: 32),
+                  padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 12, 4),
+                  decoration: BoxDecoration(
+                    color: chipColor,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        readOnly ? Icons.lock_outline : Icons.edit_outlined,
+                        size: 18,
+                        color: chipText,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        readOnly
+                            ? l10n.canvas_mode_read
+                            : l10n.canvas_mode_edit,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: chipText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (detail != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: HermesSpacing.sm,
+                    vertical: HermesSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainer,
+                    borderRadius: BorderRadius.circular(HermesRadius.sm),
+                  ),
+                  child: Text(
+                    detail,
+                    key: const Key('canvas-mode-detail'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: tokens.muted,
                     ),
-                    decoration: BoxDecoration(
-                      color: readOnly
-                          ? scheme.surfaceContainerHighest
-                          : scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+            ],
+          ),
+          if (noteText != null)
+            Padding(
+              padding: const EdgeInsets.only(top: HermesSpacing.sm),
+              child: Semantics(
+                liveRegion: true,
+                child: Material(
+                  key: const Key('canvas-note'),
+                  color: noteIsError
+                      ? scheme.errorContainer
+                      : scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(HermesRadius.md),
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: HermesSpacing.md,
                     ),
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          readOnly ? Icons.lock_outline : Icons.edit_outlined,
-                          size: 14,
-                          color: readOnly
-                              ? tokens.muted
-                              : scheme.onPrimaryContainer,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          readOnly
-                              ? l10n.canvas_mode_read
-                              : l10n.canvas_mode_edit,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: readOnly
-                                ? tokens.muted
-                                : scheme.onPrimaryContainer,
+                        Expanded(
+                          child: Text(
+                            noteText,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: noteIsError
+                                  ? scheme.onErrorContainer
+                                  : scheme.onSecondaryContainer,
+                            ),
                           ),
+                        ),
+                        IconButton(
+                          key: const Key('canvas-note-dismiss'),
+                          icon: const Icon(Icons.close, size: 18),
+                          color: noteIsError
+                              ? scheme.onErrorContainer
+                              : scheme.onSecondaryContainer,
+                          tooltip: l10n.canvas_note_dismiss,
+                          onPressed: session.dismissNote,
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(width: HermesSpacing.sm),
-                Expanded(
-                  child: detail == null
-                      ? const SizedBox.shrink()
-                      : Text(
-                          detail,
-                          key: const Key('canvas-mode-detail'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: tokens.muted,
-                          ),
-                        ),
-                ),
-                // The composer is behind a full-screen workspace: this
-                // takes the owner back to it with the selection kept.
-                if (hasSelection)
-                  IconButton(
-                    key: const Key('canvas-ask-selection'),
-                    icon: const Icon(Icons.chat_bubble_outline),
-                    tooltip: l10n.canvas_ask_selection,
-                    onPressed: () =>
-                        session.binding.askAboutSelection(session.surfaceId),
-                  ),
-                if (session.binding.pickImage != null)
-                  IconButton(
-                    key: const Key('canvas-add-image'),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    tooltip: l10n.canvas_add_image,
-                    onPressed: readOnly || !session.pageReady
-                        ? null
-                        : session.addImage,
-                  ),
-                IconButton(
-                  key: const Key('canvas-share'),
-                  icon: const Icon(Icons.ios_share),
-                  tooltip: l10n.canvas_share,
-                  onPressed: session.pageReady ? session.exportAndShare : null,
-                ),
-              ],
-            ),
-          ),
-          if (noteText != null)
-            Semantics(
-              liveRegion: true,
-              child: Container(
-                key: const Key('canvas-note'),
-                color: noteIsError
-                    ? scheme.errorContainer
-                    : scheme.secondaryContainer,
-                padding: const EdgeInsets.only(left: HermesSpacing.md),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        noteText,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: noteIsError
-                              ? scheme.onErrorContainer
-                              : scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      key: const Key('canvas-note-dismiss'),
-                      icon: const Icon(Icons.close, size: 18),
-                      color: noteIsError
-                          ? scheme.onErrorContainer
-                          : scheme.onSecondaryContainer,
-                      tooltip: l10n.canvas_note_dismiss,
-                      onPressed: session.dismissNote,
-                    ),
-                  ],
                 ),
               ),
             ),

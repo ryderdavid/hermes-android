@@ -1041,5 +1041,21 @@
   "design_artifact_card_semantics": "{title}, revisão {n}",
   "design_artifact_card_semantics_superseded": "{title}, revisão {n}, substituída",
   "full_view_reply": "Resposta",
-  "design_artifact_open_full_view": "Abrir em visualização completa"
+  "design_artifact_open_full_view": "Abrir em visualização completa",
+  "canvas_chat_title": "Conversa",
+  "canvas_chat_waiting": "Aguardando o Hermes…",
+  "canvas_chat_waiting_semantics": "Aguardando o Hermes",
+  "canvas_chat_new_replies": "{count, plural, one{{count} nova resposta} other{{count} novas respostas}}",
+  "canvas_chat_unread_semantics": "{count, plural, one{{count} resposta não lida} other{{count} respostas não lidas}}",
+  "canvas_chat_no_unread": "Nenhuma resposta não lida",
+  "canvas_chat_handle_semantics": "Conversa. {status}. {action}",
+  "canvas_chat_open": "Abrir",
+  "canvas_chat_collapse": "Recolher",
+  "canvas_chat_hide": "Ocultar conversa",
+  "canvas_chat_show": "Mostrar conversa",
+  "canvas_chat_expand": "Expandir conversa",
+  "canvas_chat_show_less": "Mostrar menos da conversa",
+  "canvas_chat_new_divider": "Novo",
+  "canvas_chat_replied": "O Hermes respondeu. {status}",
+  "canvas_chat_replied_read": "O Hermes respondeu."
 }

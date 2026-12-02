@@ -4160,4 +4160,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String get canvas_chat_title => 'チャット';
+
+  @override
+  String get canvas_chat_waiting => 'Hermes の応答を待っています…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Hermes の応答を待っています';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '新しい返信 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未読の返信 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '未読の返信はありません';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return 'チャット。$status。$action';
+  }
+
+  @override
+  String get canvas_chat_open => '開く';
+
+  @override
+  String get canvas_chat_collapse => '折りたたむ';
+
+  @override
+  String get canvas_chat_hide => 'チャットを隠す';
+
+  @override
+  String get canvas_chat_show => 'チャットを表示';
+
+  @override
+  String get canvas_chat_expand => 'チャットを広げる';
+
+  @override
+  String get canvas_chat_show_less => 'チャットを小さくする';
+
+  @override
+  String get canvas_chat_new_divider => '新着';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes が返信しました。$status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes が返信しました。';
 }

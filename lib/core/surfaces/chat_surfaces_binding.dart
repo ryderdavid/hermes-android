@@ -16,6 +16,7 @@ import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
 import 'a2ui/hermes_image.dart' show hermesOriginOf;
 import 'canvas/canvas_binding.dart';
 import 'canvas/canvas_chrome.dart';
+import 'canvas/canvas_surface_renderer.dart' show CanvasTitleActions;
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
 import 'surface_follow_up.dart';
 import 'surface_local_state_store.dart';
@@ -509,10 +510,19 @@ class ChatSurfacesBinding extends ChangeNotifier {
     final host = workspace;
     final entry = store.entry(surfaceId);
     if (host == null || entry == null) return;
+    // A canvas keeps the chat in a drawer over it, and its native actions
+    // in the title bar (openspec android-canvas-chat-drawer).
+    final isCanvas = entry.envelope?.renderer == CanvasRenderer.id;
     host.open(
       SurfaceWorkspace(
         id: surfaceId,
         title: entry.title,
+        chatDrawer: isCanvas,
+        actionsBuilder: isCanvas
+            ? (context) => [
+                CanvasTitleActions(binding: canvas, surfaceId: surfaceId),
+              ]
+            : null,
         // canvas: the scope gives the canvas renderer this chat's binding.
         builder: (context) => CanvasScope(
           binding: canvas,
@@ -862,6 +872,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// A reply is being awaited or shown. For tests and the inspector.
   @visibleForTesting
   bool get followUpExpected => _followUp.expected;
+
+  /// The reply to an accepted surface action is awaited or still streaming
+  /// (the canvas chat drawer's waiting state).
+  bool get followUpReplyAwaited => _followUp.expected;
 
   /// Whether [type] is an event only [applyFollowUpEvent] reads: the chat
   /// has no other use for it outside a turn of its own.

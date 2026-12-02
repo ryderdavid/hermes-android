@@ -1041,5 +1041,21 @@
   "design_artifact_card_semantics": "{title}、リビジョン {n}",
   "design_artifact_card_semantics_superseded": "{title}、リビジョン {n}、置き換え済み",
   "full_view_reply": "返信",
-  "design_artifact_open_full_view": "フルビューで開く"
+  "design_artifact_open_full_view": "フルビューで開く",
+  "canvas_chat_title": "チャット",
+  "canvas_chat_waiting": "Hermes の応答を待っています…",
+  "canvas_chat_waiting_semantics": "Hermes の応答を待っています",
+  "canvas_chat_new_replies": "{count, plural, other{新しい返信 {count} 件}}",
+  "canvas_chat_unread_semantics": "{count, plural, other{未読の返信 {count} 件}}",
+  "canvas_chat_no_unread": "未読の返信はありません",
+  "canvas_chat_handle_semantics": "チャット。{status}。{action}",
+  "canvas_chat_open": "開く",
+  "canvas_chat_collapse": "折りたたむ",
+  "canvas_chat_hide": "チャットを隠す",
+  "canvas_chat_show": "チャットを表示",
+  "canvas_chat_expand": "チャットを広げる",
+  "canvas_chat_show_less": "チャットを小さくする",
+  "canvas_chat_new_divider": "新着",
+  "canvas_chat_replied": "Hermes が返信しました。{status}",
+  "canvas_chat_replied_read": "Hermes が返信しました。"
 }

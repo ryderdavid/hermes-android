@@ -7065,6 +7065,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Context: not reported'**
   String get context_window_semantics_not_reported;
+
+  /// No description provided for @canvas_chat_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get canvas_chat_title;
+
+  /// No description provided for @canvas_chat_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Hermes…'**
+  String get canvas_chat_waiting;
+
+  /// No description provided for @canvas_chat_waiting_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Hermes'**
+  String get canvas_chat_waiting_semantics;
+
+  /// No description provided for @canvas_chat_new_replies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} new reply} other{{count} new replies}}'**
+  String canvas_chat_new_replies(int count);
+
+  /// No description provided for @canvas_chat_unread_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} unread reply} other{{count} unread replies}}'**
+  String canvas_chat_unread_semantics(int count);
+
+  /// No description provided for @canvas_chat_no_unread.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread replies'**
+  String get canvas_chat_no_unread;
+
+  /// No description provided for @canvas_chat_handle_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat. {status}. {action}'**
+  String canvas_chat_handle_semantics(String status, String action);
+
+  /// No description provided for @canvas_chat_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get canvas_chat_open;
+
+  /// No description provided for @canvas_chat_collapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get canvas_chat_collapse;
+
+  /// No description provided for @canvas_chat_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chat'**
+  String get canvas_chat_hide;
+
+  /// No description provided for @canvas_chat_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chat'**
+  String get canvas_chat_show;
+
+  /// No description provided for @canvas_chat_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand chat'**
+  String get canvas_chat_expand;
+
+  /// No description provided for @canvas_chat_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less of the chat'**
+  String get canvas_chat_show_less;
+
+  /// No description provided for @canvas_chat_new_divider.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get canvas_chat_new_divider;
+
+  /// No description provided for @canvas_chat_replied.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes replied. {status}'**
+  String canvas_chat_replied(String status);
+
+  /// No description provided for @canvas_chat_replied_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes replied.'**
+  String get canvas_chat_replied_read;
 }
 
 class _AppLocalizationsDelegate

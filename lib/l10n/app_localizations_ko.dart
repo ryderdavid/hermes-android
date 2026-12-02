@@ -4161,4 +4161,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String get canvas_chat_title => '채팅';
+
+  @override
+  String get canvas_chat_waiting => 'Hermes 응답 대기 중…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Hermes 응답 대기 중';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '새 답장 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '읽지 않은 답장 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '읽지 않은 답장 없음';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return '채팅. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => '열기';
+
+  @override
+  String get canvas_chat_collapse => '접기';
+
+  @override
+  String get canvas_chat_hide => '채팅 숨기기';
+
+  @override
+  String get canvas_chat_show => '채팅 보기';
+
+  @override
+  String get canvas_chat_expand => '채팅 펼치기';
+
+  @override
+  String get canvas_chat_show_less => '채팅 줄이기';
+
+  @override
+  String get canvas_chat_new_divider => '새 메시지';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes가 답장했습니다. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes가 답장했습니다.';
 }

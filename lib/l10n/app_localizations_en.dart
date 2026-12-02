@@ -4250,4 +4250,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String get canvas_chat_title => 'Chat';
+
+  @override
+  String get canvas_chat_waiting => 'Waiting for Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Waiting for Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new replies',
+      one: '$count new reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread replies',
+      one: '$count unread reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => 'No unread replies';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return 'Chat. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => 'Open';
+
+  @override
+  String get canvas_chat_collapse => 'Collapse';
+
+  @override
+  String get canvas_chat_hide => 'Hide chat';
+
+  @override
+  String get canvas_chat_show => 'Show chat';
+
+  @override
+  String get canvas_chat_expand => 'Expand chat';
+
+  @override
+  String get canvas_chat_show_less => 'Show less of the chat';
+
+  @override
+  String get canvas_chat_new_divider => 'New';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes replied. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes replied.';
 }

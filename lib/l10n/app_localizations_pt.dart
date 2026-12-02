@@ -4285,6 +4285,74 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String get canvas_chat_title => 'Conversa';
+
+  @override
+  String get canvas_chat_waiting => 'À espera do Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'À espera do Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novas respostas',
+      one: '$count nova resposta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count respostas não lidas',
+      one: '$count resposta não lida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => 'Sem respostas por ler';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return 'Conversa. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => 'Abrir';
+
+  @override
+  String get canvas_chat_collapse => 'Recolher';
+
+  @override
+  String get canvas_chat_hide => 'Ocultar conversa';
+
+  @override
+  String get canvas_chat_show => 'Mostrar conversa';
+
+  @override
+  String get canvas_chat_expand => 'Expandir conversa';
+
+  @override
+  String get canvas_chat_show_less => 'Mostrar menos da conversa';
+
+  @override
+  String get canvas_chat_new_divider => 'Novo';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'O Hermes respondeu. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'O Hermes respondeu.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8148,4 +8216,72 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get approval_card_code_not_kept =>
       'O código não é salvo neste dispositivo';
+
+  @override
+  String get canvas_chat_title => 'Conversa';
+
+  @override
+  String get canvas_chat_waiting => 'Aguardando o Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Aguardando o Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novas respostas',
+      one: '$count nova resposta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count respostas não lidas',
+      one: '$count resposta não lida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => 'Nenhuma resposta não lida';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return 'Conversa. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => 'Abrir';
+
+  @override
+  String get canvas_chat_collapse => 'Recolher';
+
+  @override
+  String get canvas_chat_hide => 'Ocultar conversa';
+
+  @override
+  String get canvas_chat_show => 'Mostrar conversa';
+
+  @override
+  String get canvas_chat_expand => 'Expandir conversa';
+
+  @override
+  String get canvas_chat_show_less => 'Mostrar menos da conversa';
+
+  @override
+  String get canvas_chat_new_divider => 'Novo';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'O Hermes respondeu. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'O Hermes respondeu.';
 }

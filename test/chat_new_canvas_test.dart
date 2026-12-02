@@ -1,6 +1,7 @@
 // "New canvas" from the chat menu, through the real title dialog: the canvas
-// is created and opened without an error, with the workspace beside the chat
-// and over it.
+// is created and opened without an error, with the chat in a drawer over it
+// (bottom on a phone, trailing when unfolded: openspec
+// android-canvas-chat-drawer).
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -119,12 +120,8 @@ void main() {
         gateway.paramsOf(CanvasRpc.create).single['title'],
         'Release plan',
       );
-      expect(
-        find.byKey(
-          Key(size.width >= 840 ? 'workspace-pane' : 'workspace-fullscreen'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+      expect(find.byKey(const Key('canvas-chat-drawer')), findsOneWidget);
       expect(find.text('Release plan'), findsWidgets);
     });
   }
@@ -139,7 +136,7 @@ void main() {
     expect(tester.testTextInput.isVisible, isTrue);
 
     await _createFromMenu(tester, 'Release plan');
-    expect(find.byKey(const Key('workspace-pane')), findsOneWidget);
+    expect(find.byKey(const Key('canvas-chat-drawer')), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
     final focus = FocusManager.instance.primaryFocus?.context;
     expect(focus?.findAncestorWidgetOfExactType<EditableText>(), isNull);

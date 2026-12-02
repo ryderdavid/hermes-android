@@ -13,6 +13,7 @@ class SurfaceWorkspace {
     this.actionsBuilder,
     this.onTitleLongPress,
     this.titleSemanticsActions,
+    this.chatDrawer = false,
   });
 
   /// The surface id. Opening another id replaces this workspace.
@@ -33,6 +34,12 @@ class SurfaceWorkspace {
 
   /// The same actions for a screen reader, on the title.
   final Map<CustomSemanticsAction, VoidCallback>? titleSemanticsActions;
+
+  /// Shows the chat in a drawer over this workspace at every width instead
+  /// of covering or splitting it (a canvas: openspec
+  /// `android-canvas-chat-drawer`), when the host has a
+  /// [SurfaceWorkspaceHost.chatDrawerBuilder].
+  final bool chatDrawer;
 }
 
 /// Holds what the workspace host shows. Create it above the widget that
@@ -91,6 +98,8 @@ class SurfaceWorkspaceHost extends StatefulWidget {
     required this.controller,
     required this.child,
     this.fullScreenFooterBuilder,
+    this.chatDrawerBuilder,
+    this.onChatDrawerBack,
     super.key,
   });
 
@@ -102,6 +111,20 @@ class SurfaceWorkspaceHost extends StatefulWidget {
   /// `contextual-visual-replies`, D11). Beside the chat it is not needed:
   /// the chat's composer is on screen.
   final WidgetBuilder? fullScreenFooterBuilder;
+
+  /// Builds the chat drawer around [canvas] (the workspace body) for a
+  /// workspace with [SurfaceWorkspace.chatDrawer]: the canvas keeps its
+  /// size whatever the drawer does.
+  final Widget Function(BuildContext context, Widget canvas)? chatDrawerBuilder;
+
+  /// System Back over a drawer workspace. Returns whether it was taken (the
+  /// keyboard hidden, a dialog closed or the drawer collapsed); otherwise
+  /// the workspace closes.
+  final bool Function()? onChatDrawerBack;
+
+  /// Whether [workspace] is shown with the chat drawer by this host.
+  bool drawsChatDrawer(SurfaceWorkspace? workspace) =>
+      workspace != null && workspace.chatDrawer && chatDrawerBuilder != null;
 
   /// Window width from which the chat and the workspace sit side by side.
   static const double splitBreakpoint = 840;
@@ -148,6 +171,37 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
       key: controller.contentKey,
       child: Builder(builder: workspace.builder),
     );
+    final drawer = widget.chatDrawerBuilder;
+    if (workspace.chatDrawer && drawer != null) {
+      // The canvas is laid out once at full size under the chat drawer, at
+      // every width (openspec android-canvas-chat-drawer, D1, D2).
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (widget.onChatDrawerBack?.call() ?? false) return;
+          controller.close();
+        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Offstage(child: chat),
+            _WorkspacePane(
+              key: const Key('workspace-fullscreen'),
+              title: workspace.title,
+              fullScreen: true,
+              resizeForKeyboard: false,
+              onClose: controller.close,
+              actions: workspace.actionsBuilder,
+              onTitleLongPress: workspace.onTitleLongPress,
+              titleSemanticsActions: workspace.titleSemanticsActions,
+              child: Builder(builder: (context) => drawer(context, content)),
+            ),
+          ],
+        ),
+      );
+    }
+
     final width = constraints.maxWidth;
     final split = SurfaceWorkspaceHost.showsChatBeside(
       windowWidth: MediaQuery.sizeOf(context).width,
@@ -269,11 +323,16 @@ class _WorkspacePane extends StatelessWidget {
     this.onTitleLongPress,
     this.titleSemanticsActions,
     this.footerBuilder,
+    this.resizeForKeyboard = true,
     super.key,
   });
 
   final String title;
   final bool fullScreen;
+
+  /// The chat drawer reads the keyboard inset itself, so the body keeps its
+  /// size when the keyboard opens.
+  final bool resizeForKeyboard;
   final VoidCallback onClose;
   final Widget child;
   final List<Widget> Function(BuildContext context)? actions;
@@ -308,7 +367,7 @@ class _WorkspacePane extends StatelessWidget {
     final footer = footerBuilder;
     return Scaffold(
       // The chat pane owns the keyboard inset in the split layout.
-      resizeToAvoidBottomInset: fullScreen,
+      resizeToAvoidBottomInset: fullScreen && resizeForKeyboard,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         centerTitle: false,

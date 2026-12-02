@@ -4308,4 +4308,76 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String get canvas_chat_title => 'Чат';
+
+  @override
+  String get canvas_chat_waiting => 'Ожидание ответа Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Ожидание ответа Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новых ответа',
+      many: '$count новых ответов',
+      few: '$count новых ответа',
+      one: '$count новый ответ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count непрочитанных ответа',
+      many: '$count непрочитанных ответов',
+      few: '$count непрочитанных ответа',
+      one: '$count непрочитанный ответ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => 'Нет непрочитанных ответов';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return 'Чат. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => 'Открыть';
+
+  @override
+  String get canvas_chat_collapse => 'Свернуть';
+
+  @override
+  String get canvas_chat_hide => 'Скрыть чат';
+
+  @override
+  String get canvas_chat_show => 'Показать чат';
+
+  @override
+  String get canvas_chat_expand => 'Развернуть чат';
+
+  @override
+  String get canvas_chat_show_less => 'Уменьшить чат';
+
+  @override
+  String get canvas_chat_new_divider => 'Новое';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes ответил. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes ответил.';
 }

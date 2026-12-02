@@ -1041,5 +1041,21 @@
   "design_artifact_card_semantics": "{title}, 리비전 {n}",
   "design_artifact_card_semantics_superseded": "{title}, 리비전 {n}, 대체됨",
   "full_view_reply": "답장",
-  "design_artifact_open_full_view": "전체 보기로 열기"
+  "design_artifact_open_full_view": "전체 보기로 열기",
+  "canvas_chat_title": "채팅",
+  "canvas_chat_waiting": "Hermes 응답 대기 중…",
+  "canvas_chat_waiting_semantics": "Hermes 응답 대기 중",
+  "canvas_chat_new_replies": "{count, plural, other{새 답장 {count}개}}",
+  "canvas_chat_unread_semantics": "{count, plural, other{읽지 않은 답장 {count}개}}",
+  "canvas_chat_no_unread": "읽지 않은 답장 없음",
+  "canvas_chat_handle_semantics": "채팅. {status}. {action}",
+  "canvas_chat_open": "열기",
+  "canvas_chat_collapse": "접기",
+  "canvas_chat_hide": "채팅 숨기기",
+  "canvas_chat_show": "채팅 보기",
+  "canvas_chat_expand": "채팅 펼치기",
+  "canvas_chat_show_less": "채팅 줄이기",
+  "canvas_chat_new_divider": "새 메시지",
+  "canvas_chat_replied": "Hermes가 답장했습니다. {status}",
+  "canvas_chat_replied_read": "Hermes가 답장했습니다."
 }
