@@ -4196,6 +4196,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String canvas_chat_asked(String label) {
     return '已就 $label 询问 Hermes。正在等待回复。';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '（$tool）';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return '工具：$tool';
+  }
+
+  @override
+  String get tool_name_terminal => '终端';
+
+  @override
+  String get tool_name_read_file => '读取文件';
+
+  @override
+  String get tool_name_write_file => '写入文件';
+
+  @override
+  String get tool_name_edit_file => '编辑文件';
+
+  @override
+  String get tool_name_search_files => '搜索文件';
+
+  @override
+  String get tool_name_session_search => '搜索历史对话';
+
+  @override
+  String get tool_name_web_search => '网页搜索';
+
+  @override
+  String get tool_name_web_page => '网页';
+
+  @override
+  String get tool_name_browser => '浏览器';
+
+  @override
+  String get tool_name_code => '代码';
+
+  @override
+  String get tool_name_read_skill => '读取技能';
+
+  @override
+  String get tool_name_inspect_image => '检查图片';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7968,4 +8014,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String canvas_chat_asked(String label) {
     return '已就 $label 询问 Hermes。正在等待回复。';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '（$tool）';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return '工具：$tool';
+  }
+
+  @override
+  String get tool_name_terminal => '终端';
+
+  @override
+  String get tool_name_read_file => '读取文件';
+
+  @override
+  String get tool_name_write_file => '写入文件';
+
+  @override
+  String get tool_name_edit_file => '编辑文件';
+
+  @override
+  String get tool_name_search_files => '搜索文件';
+
+  @override
+  String get tool_name_session_search => '搜索历史对话';
+
+  @override
+  String get tool_name_web_search => '网页搜索';
+
+  @override
+  String get tool_name_web_page => '网页';
+
+  @override
+  String get tool_name_browser => '浏览器';
+
+  @override
+  String get tool_name_code => '代码';
+
+  @override
+  String get tool_name_read_skill => '读取技能';
+
+  @override
+  String get tool_name_inspect_image => '检查图片';
 }

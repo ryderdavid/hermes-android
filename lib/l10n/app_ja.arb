@@ -1058,5 +1058,19 @@
   "canvas_chat_new_divider": "新着",
   "canvas_chat_replied": "Hermes が返信しました。{status}",
   "canvas_chat_replied_read": "Hermes が返信しました。",
-  "canvas_chat_asked": "{label} について Hermes に質問しました。返信を待っています。"
+  "canvas_chat_asked": "{label} について Hermes に質問しました。返信を待っています。",
+  "activity_tool_suffix": "（{tool}）",
+  "activity_sheet_tool_id": "ツール: {tool}",
+  "tool_name_terminal": "ターミナル",
+  "tool_name_read_file": "ファイルを読む",
+  "tool_name_write_file": "ファイルを書く",
+  "tool_name_edit_file": "ファイルを編集",
+  "tool_name_search_files": "ファイル検索",
+  "tool_name_session_search": "過去のチャットを検索",
+  "tool_name_web_search": "ウェブ検索",
+  "tool_name_web_page": "ウェブページ",
+  "tool_name_browser": "ブラウザ",
+  "tool_name_code": "コード",
+  "tool_name_read_skill": "スキルを読む",
+  "tool_name_inspect_image": "画像を調べる"
 }

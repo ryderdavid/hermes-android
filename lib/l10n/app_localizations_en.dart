@@ -4323,4 +4323,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String canvas_chat_asked(String label) {
     return 'Asked Hermes about $label. Waiting for a reply.';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Tool: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Terminal';
+
+  @override
+  String get tool_name_read_file => 'Read file';
+
+  @override
+  String get tool_name_write_file => 'Write file';
+
+  @override
+  String get tool_name_edit_file => 'Edit file';
+
+  @override
+  String get tool_name_search_files => 'Search files';
+
+  @override
+  String get tool_name_session_search => 'Search past chats';
+
+  @override
+  String get tool_name_web_search => 'Web search';
+
+  @override
+  String get tool_name_web_page => 'Web page';
+
+  @override
+  String get tool_name_browser => 'Browser';
+
+  @override
+  String get tool_name_code => 'Code';
+
+  @override
+  String get tool_name_read_skill => 'Read skill';
+
+  @override
+  String get tool_name_inspect_image => 'Inspect image';
 }

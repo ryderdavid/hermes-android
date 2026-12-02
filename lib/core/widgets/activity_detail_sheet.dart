@@ -350,7 +350,7 @@ class ActivityDetailSheet extends StatelessWidget {
         ),
       ];
     } else if (_call != null) {
-      title = _call.activity.displayName;
+      title = friendlyToolName(context, _call.activity.name);
       children = _callBody(context, _call);
     } else {
       final first = _calls.first.activity;
@@ -406,11 +406,38 @@ class ActivityDetailSheet extends StatelessWidget {
           ),
         ],
       ),
-      // A call with no summary would only repeat the sheet's title here.
-      if (activitySummaryLine(activity) != activity.displayName) ...[
+      // The gateway's purpose, when it sent one, leads; the line phrased
+      // from the arguments follows. A call with neither would only repeat
+      // the sheet's title here.
+      if (activityPurposeLine(activity) case final purpose?) ...[
         const SizedBox(height: HermesSpacing.md),
-        Text(activitySummaryLine(activity), style: theme.textTheme.bodyLarge),
+        Text(purpose, style: theme.textTheme.bodyLarge),
       ],
+      if (activitySummaryLine(activity) != activity.displayName) ...[
+        SizedBox(
+          height: activityPurposeLine(activity) == null
+              ? HermesSpacing.md
+              : HermesSpacing.xs,
+        ),
+        Text(
+          activitySummaryLine(activity),
+          style: activityPurposeLine(activity) == null
+              ? theme.textTheme.bodyLarge
+              : theme.textTheme.bodyMedium?.copyWith(color: tokens.muted),
+        ),
+      ],
+      // The exact tool identifier, for when the friendly name is not enough.
+      Padding(
+        key: const ValueKey('activity-sheet-tool-id'),
+        padding: const EdgeInsets.only(top: HermesSpacing.sm),
+        child: SelectableText(
+          l10n.activity_sheet_tool_id(activity.name),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: tokens.muted,
+            fontFamily: 'monospace',
+          ),
+        ),
+      ),
       if (call.command != null) ...[
         heading(l10n.command),
         MarkdownCodeBlock(
@@ -506,7 +533,7 @@ class _GroupEntry extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  activitySummaryLine(activity),
+                  activityRowLine(context, activity),
                   style: theme.textTheme.bodyMedium,
                 ),
               ),

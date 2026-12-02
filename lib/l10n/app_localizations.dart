@@ -7167,6 +7167,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asked Hermes about {label}. Waiting for a reply.'**
   String canvas_chat_asked(String label);
+
+  /// Friendly tool name in muted parentheses after a tool call purpose, e.g. "Checking for an existing bug report (Terminal)".
+  ///
+  /// In en, this message translates to:
+  /// **'({tool})'**
+  String activity_tool_suffix(String tool);
+
+  /// Exact tool identifier in a tool call detail sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool: {tool}'**
+  String activity_sheet_tool_id(String tool);
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get tool_name_terminal;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Read file'**
+  String get tool_name_read_file;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Write file'**
+  String get tool_name_write_file;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit file'**
+  String get tool_name_edit_file;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Search files'**
+  String get tool_name_search_files;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Search past chats'**
+  String get tool_name_session_search;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get tool_name_web_search;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Web page'**
+  String get tool_name_web_page;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser'**
+  String get tool_name_browser;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get tool_name_code;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Read skill'**
+  String get tool_name_read_skill;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect image'**
+  String get tool_name_inspect_image;
 }
 
 class _AppLocalizationsDelegate

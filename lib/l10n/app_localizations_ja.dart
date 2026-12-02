@@ -4231,4 +4231,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String canvas_chat_asked(String label) {
     return '$label について Hermes に質問しました。返信を待っています。';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '（$tool）';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'ツール: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'ターミナル';
+
+  @override
+  String get tool_name_read_file => 'ファイルを読む';
+
+  @override
+  String get tool_name_write_file => 'ファイルを書く';
+
+  @override
+  String get tool_name_edit_file => 'ファイルを編集';
+
+  @override
+  String get tool_name_search_files => 'ファイル検索';
+
+  @override
+  String get tool_name_session_search => '過去のチャットを検索';
+
+  @override
+  String get tool_name_web_search => 'ウェブ検索';
+
+  @override
+  String get tool_name_web_page => 'ウェブページ';
+
+  @override
+  String get tool_name_browser => 'ブラウザ';
+
+  @override
+  String get tool_name_code => 'コード';
+
+  @override
+  String get tool_name_read_skill => 'スキルを読む';
+
+  @override
+  String get tool_name_inspect_image => '画像を調べる';
 }

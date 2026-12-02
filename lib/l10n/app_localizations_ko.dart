@@ -4232,4 +4232,50 @@ class AppLocalizationsKo extends AppLocalizations {
   String canvas_chat_asked(String label) {
     return '$label에 대해 Hermes에게 물었습니다. 답장을 기다리는 중입니다.';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return '도구: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => '터미널';
+
+  @override
+  String get tool_name_read_file => '파일 읽기';
+
+  @override
+  String get tool_name_write_file => '파일 쓰기';
+
+  @override
+  String get tool_name_edit_file => '파일 편집';
+
+  @override
+  String get tool_name_search_files => '파일 검색';
+
+  @override
+  String get tool_name_session_search => '이전 채팅 검색';
+
+  @override
+  String get tool_name_web_search => '웹 검색';
+
+  @override
+  String get tool_name_web_page => '웹 페이지';
+
+  @override
+  String get tool_name_browser => '브라우저';
+
+  @override
+  String get tool_name_code => '코드';
+
+  @override
+  String get tool_name_read_skill => '스킬 읽기';
+
+  @override
+  String get tool_name_inspect_image => '이미지 검사';
 }

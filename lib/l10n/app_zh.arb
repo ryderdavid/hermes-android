@@ -1058,5 +1058,19 @@
   "canvas_chat_new_divider": "新",
   "canvas_chat_replied": "Hermes 已回复。{status}",
   "canvas_chat_replied_read": "Hermes 已回复。",
-  "canvas_chat_asked": "已就 {label} 询问 Hermes。正在等待回复。"
+  "canvas_chat_asked": "已就 {label} 询问 Hermes。正在等待回复。",
+  "activity_tool_suffix": "（{tool}）",
+  "activity_sheet_tool_id": "工具：{tool}",
+  "tool_name_terminal": "终端",
+  "tool_name_read_file": "读取文件",
+  "tool_name_write_file": "写入文件",
+  "tool_name_edit_file": "编辑文件",
+  "tool_name_search_files": "搜索文件",
+  "tool_name_session_search": "搜索历史对话",
+  "tool_name_web_search": "网页搜索",
+  "tool_name_web_page": "网页",
+  "tool_name_browser": "浏览器",
+  "tool_name_code": "代码",
+  "tool_name_read_skill": "读取技能",
+  "tool_name_inspect_image": "检查图片"
 }

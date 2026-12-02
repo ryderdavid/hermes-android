@@ -2,6 +2,119 @@ import 'dart:convert';
 
 import '../utils/tool_activity_summary.dart';
 
+/// What a tool call does, as the gateway classified it (`action_category`
+/// on live tool events and stored history). Picks the row's icon from a
+/// small allowlist; anything else is ignored and the tool-class icon stays.
+enum ToolActionCategory {
+  readSkill('read_skill'),
+  inspectImage('inspect_image'),
+  search('search'),
+  fileBug('file_bug'),
+  command('command'),
+  read('read'),
+  edit('edit'),
+  web('web'),
+  browser('browser'),
+  code('code'),
+  other('other');
+
+  const ToolActionCategory(this.wire);
+
+  /// The gateway's spelling.
+  final String wire;
+
+  /// The allowlisted category for a gateway value, or `null` for an absent,
+  /// unknown or malformed one.
+  static ToolActionCategory? parse(Object? raw) {
+    if (raw is! String) return null;
+    final value = raw.trim().toLowerCase();
+    for (final category in values) {
+      if (category.wire == value) return category;
+    }
+    return null;
+  }
+
+  /// Calls whose action is unambiguous from the tool alone, so an older
+  /// gateway that sends no category still gets the action's icon.
+  static ToolActionCategory? forTool(String toolName) =>
+      switch (toolName.toLowerCase()) {
+        'skill_view' => ToolActionCategory.readSkill,
+        'vision_analyze' => ToolActionCategory.inspectImage,
+        _ => null,
+      };
+}
+
+/// The gateway's optional display metadata for one tool call: a concise
+/// purpose ("Checking for an existing bug report") and an allowlisted
+/// [ToolActionCategory]. Read from the flat `purpose` / `action_category`
+/// fields; both are display-only and never change the call's state.
+class ToolCallDisplay {
+  static const maxPurposeLength = 120;
+
+  final String? purpose;
+  final ToolActionCategory? category;
+
+  const ToolCallDisplay({this.purpose, this.category});
+
+  bool get isEmpty => purpose == null && category == null;
+
+  /// The display fields of a tool event, tool-result row or `tool_calls`
+  /// entry, or `null` when it carries none this build can use.
+  static ToolCallDisplay? fromMap(Map<dynamic, dynamic>? data) {
+    if (data == null) return null;
+    final display = ToolCallDisplay(
+      purpose: cleanPurpose(data['purpose']),
+      category: ToolActionCategory.parse(data['action_category']),
+    );
+    return display.isEmpty ? null : display;
+  }
+
+  /// A one-line purpose: control characters removed, whitespace collapsed,
+  /// capped at [maxPurposeLength]. `null` when nothing usable remains.
+  static String? cleanPurpose(Object? raw) {
+    if (raw is! String) return null;
+    final line = raw
+        .replaceAll(RegExp(r'[\u0000-\u001f\u007f]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (line.isEmpty) return null;
+    return line.length <= maxPurposeLength
+        ? line
+        : '${line.substring(0, maxPurposeLength - 1)}…';
+  }
+}
+
+/// Display fields per tool call id, read from stored history: the flat
+/// `purpose` / `action_category` on the assistant's `tool_calls[]` entries
+/// and on tool-result rows (the result row wins when both carry a field).
+Map<String, ToolCallDisplay> toolCallDisplayById(
+  List<Map<String, dynamic>> messages,
+) {
+  final result = <String, ToolCallDisplay>{};
+  void put(String? id, ToolCallDisplay? display) {
+    if (id == null || id.isEmpty || display == null) return;
+    final known = result[id];
+    result[id] = ToolCallDisplay(
+      purpose: display.purpose ?? known?.purpose,
+      category: display.category ?? known?.category,
+    );
+  }
+
+  for (final message in messages) {
+    final calls = message['tool_calls'];
+    if (calls is List) {
+      for (final call in calls) {
+        if (call is! Map) continue;
+        final id = call['id'] ?? call['call_id'];
+        put(id is String ? id : null, ToolCallDisplay.fromMap(call));
+      }
+    }
+    final resultId = message['tool_call_id'];
+    if (resultId is String) put(resultId, ToolCallDisplay.fromMap(message));
+  }
+  return result;
+}
+
 enum GatewayToolActivityPhase {
   running,
   generating,
@@ -70,6 +183,19 @@ class GatewayToolActivity {
   /// (or the form it waited on was closed by a stop) before it answered.
   final bool stopped;
 
+  /// The gateway's concise purpose for the call ("Checking for an existing
+  /// bug report"), when it sent one. Display only: the row leads with it and
+  /// names the tool after it; [phase] stays the authoritative state.
+  final String? purpose;
+
+  /// The gateway's allowlisted action category, when it sent a valid one.
+  final ToolActionCategory? actionCategory;
+
+  /// The category the row's icon follows: the gateway's, else the one the
+  /// tool alone establishes (`skill_view`, `vision_analyze`), else `null`.
+  ToolActionCategory? get effectiveActionCategory =>
+      actionCategory ?? ToolActionCategory.forTool(name);
+
   GatewayToolActivity({
     required this.name,
     required this.phase,
@@ -84,6 +210,8 @@ class GatewayToolActivity {
     this.lastActivityTimeSource,
     this.anchorMessageIndex,
     this.stopped = false,
+    this.purpose,
+    this.actionCategory,
   }) : identity =
            identity ??
            (toolId != null && toolId.trim().isNotEmpty
@@ -188,6 +316,7 @@ class GatewayToolActivity {
         ? previewSummary(name, labelPreview)
         : null;
     final summary = toolActivitySummary(name, args) ?? labelSummary;
+    final display = ToolCallDisplay.fromMap(data);
 
     return GatewayToolActivity(
       toolId: toolId,
@@ -205,8 +334,22 @@ class GatewayToolActivity {
       lastActivityTimeSource: observedAt == null
           ? null
           : GatewayToolTimeSource.observed,
+      purpose: display?.purpose,
+      actionCategory: display?.category,
     );
   }
+
+  /// Whether [eventType] reports a change of the call's state. Any other
+  /// `tool.*` frame (an enrichment that arrives after the call) only carries
+  /// display fields and must not move a finished call back to running.
+  static bool isPhaseEvent(String eventType, Map<String, dynamic> data) =>
+      const {
+        'tool.start',
+        'tool.generating',
+        'tool.progress',
+        'tool.complete',
+      }.contains(eventType) ||
+      data['status'] is String;
 
   /// API message timestamps are Unix seconds (possibly fractional), not the
   /// time this device fetched the history. Missing/invalid values stay unknown.
@@ -233,6 +376,7 @@ class GatewayToolActivity {
     Map<String, dynamic>? args,
     String? contextPreview,
     String? resultContent,
+    ToolCallDisplay? display,
   }) {
     final resultTime = storedResultTime(timestamp);
     return GatewayToolActivity(
@@ -253,10 +397,37 @@ class GatewayToolActivity {
           : observedLastActivity != null
           ? GatewayToolTimeSource.observed
           : null,
+      purpose: display?.purpose,
+      actionCategory: display?.category,
     );
   }
 
-  GatewayToolActivity merge(GatewayToolActivity update) {
+  /// [update] applied to this call. With [phaseChange] false (a display-only
+  /// frame, see [isPhaseEvent]) the call keeps its state and details and
+  /// takes only the update's display fields and newer time.
+  GatewayToolActivity merge(
+    GatewayToolActivity update, {
+    bool phaseChange = true,
+  }) {
+    if (!phaseChange) {
+      return GatewayToolActivity(
+        toolId: toolId ?? update.toolId,
+        identity: identity,
+        name: name,
+        phase: phase,
+        detail: detail,
+        summary: summary ?? update.summary,
+        durationSeconds: durationSeconds,
+        emoji: emoji ?? update.emoji,
+        startedAt: startedAt,
+        lastActivityAt: lastActivityAt,
+        lastActivityTimeSource: lastActivityTimeSource,
+        anchorMessageIndex: anchorMessageIndex,
+        stopped: stopped,
+        purpose: update.purpose ?? purpose,
+        actionCategory: update.actionCategory ?? actionCategory,
+      );
+    }
     return GatewayToolActivity(
       toolId: update.toolId ?? toolId,
       identity: identity,
@@ -271,6 +442,8 @@ class GatewayToolActivity {
       lastActivityTimeSource:
           update.lastActivityTimeSource ?? lastActivityTimeSource,
       anchorMessageIndex: anchorMessageIndex ?? update.anchorMessageIndex,
+      purpose: update.purpose ?? purpose,
+      actionCategory: update.actionCategory ?? actionCategory,
     );
   }
 
@@ -297,6 +470,8 @@ class GatewayToolActivity {
           lastActivityAt: lastActivityAt,
           lastActivityTimeSource: lastActivityTimeSource,
           anchorMessageIndex: anchorMessageIndex,
+          purpose: purpose,
+          actionCategory: actionCategory,
         );
 
   /// This activity placed after message [index] of the chat.
@@ -314,6 +489,8 @@ class GatewayToolActivity {
     lastActivityTimeSource: lastActivityTimeSource,
     anchorMessageIndex: index,
     stopped: stopped,
+    purpose: purpose,
+    actionCategory: actionCategory,
   );
 
   static GatewayToolActivityPhase _phaseFor(

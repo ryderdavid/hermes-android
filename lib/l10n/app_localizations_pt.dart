@@ -4358,6 +4358,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String canvas_chat_asked(String label) {
     return 'Perguntou ao Hermes sobre $label. A aguardar resposta.';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Ferramenta: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Terminal';
+
+  @override
+  String get tool_name_read_file => 'Ler ficheiro';
+
+  @override
+  String get tool_name_write_file => 'Escrever ficheiro';
+
+  @override
+  String get tool_name_edit_file => 'Editar ficheiro';
+
+  @override
+  String get tool_name_search_files => 'Pesquisar ficheiros';
+
+  @override
+  String get tool_name_session_search => 'Pesquisar conversas anteriores';
+
+  @override
+  String get tool_name_web_search => 'Pesquisa web';
+
+  @override
+  String get tool_name_web_page => 'Página web';
+
+  @override
+  String get tool_name_browser => 'Navegador';
+
+  @override
+  String get tool_name_code => 'Código';
+
+  @override
+  String get tool_name_read_skill => 'Ler skill';
+
+  @override
+  String get tool_name_inspect_image => 'Examinar imagem';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8294,4 +8340,50 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String canvas_chat_asked(String label) {
     return 'Você perguntou ao Hermes sobre $label. Aguardando resposta.';
   }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Ferramenta: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Terminal';
+
+  @override
+  String get tool_name_read_file => 'Ler arquivo';
+
+  @override
+  String get tool_name_write_file => 'Gravar arquivo';
+
+  @override
+  String get tool_name_edit_file => 'Editar arquivo';
+
+  @override
+  String get tool_name_search_files => 'Pesquisar arquivos';
+
+  @override
+  String get tool_name_session_search => 'Pesquisar conversas anteriores';
+
+  @override
+  String get tool_name_web_search => 'Pesquisa na web';
+
+  @override
+  String get tool_name_web_page => 'Página da web';
+
+  @override
+  String get tool_name_browser => 'Navegador';
+
+  @override
+  String get tool_name_code => 'Código';
+
+  @override
+  String get tool_name_read_skill => 'Ler skill';
+
+  @override
+  String get tool_name_inspect_image => 'Examinar imagem';
 }

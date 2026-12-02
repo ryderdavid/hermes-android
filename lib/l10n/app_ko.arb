@@ -1058,5 +1058,19 @@
   "canvas_chat_new_divider": "새 메시지",
   "canvas_chat_replied": "Hermes가 답장했습니다. {status}",
   "canvas_chat_replied_read": "Hermes가 답장했습니다.",
-  "canvas_chat_asked": "{label}에 대해 Hermes에게 물었습니다. 답장을 기다리는 중입니다."
+  "canvas_chat_asked": "{label}에 대해 Hermes에게 물었습니다. 답장을 기다리는 중입니다.",
+  "activity_tool_suffix": "({tool})",
+  "activity_sheet_tool_id": "도구: {tool}",
+  "tool_name_terminal": "터미널",
+  "tool_name_read_file": "파일 읽기",
+  "tool_name_write_file": "파일 쓰기",
+  "tool_name_edit_file": "파일 편집",
+  "tool_name_search_files": "파일 검색",
+  "tool_name_session_search": "이전 채팅 검색",
+  "tool_name_web_search": "웹 검색",
+  "tool_name_web_page": "웹 페이지",
+  "tool_name_browser": "브라우저",
+  "tool_name_code": "코드",
+  "tool_name_read_skill": "스킬 읽기",
+  "tool_name_inspect_image": "이미지 검사"
 }

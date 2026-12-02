@@ -1058,5 +1058,19 @@
   "canvas_chat_new_divider": "Novo",
   "canvas_chat_replied": "O Hermes respondeu. {status}",
   "canvas_chat_replied_read": "O Hermes respondeu.",
-  "canvas_chat_asked": "Você perguntou ao Hermes sobre {label}. Aguardando resposta."
+  "canvas_chat_asked": "Você perguntou ao Hermes sobre {label}. Aguardando resposta.",
+  "activity_tool_suffix": "({tool})",
+  "activity_sheet_tool_id": "Ferramenta: {tool}",
+  "tool_name_terminal": "Terminal",
+  "tool_name_read_file": "Ler arquivo",
+  "tool_name_write_file": "Gravar arquivo",
+  "tool_name_edit_file": "Editar arquivo",
+  "tool_name_search_files": "Pesquisar arquivos",
+  "tool_name_session_search": "Pesquisar conversas anteriores",
+  "tool_name_web_search": "Pesquisa na web",
+  "tool_name_web_page": "Página da web",
+  "tool_name_browser": "Navegador",
+  "tool_name_code": "Código",
+  "tool_name_read_skill": "Ler skill",
+  "tool_name_inspect_image": "Examinar imagem"
 }

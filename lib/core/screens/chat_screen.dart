@@ -3542,9 +3542,44 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// notes.
   static int? _positiveSeq(Object? raw) => raw is int && raw > 0 ? raw : null;
 
+  /// Whether [notice] is a review this chat already shows under the same
+  /// gateway review id. It is then the same review delivered again: it keeps
+  /// its first slot and identity, and only fills in a headline or
+  /// explanation the shown copy lacks (never replaced or duplicated).
+  bool _mergeKnownReview(GatewayNotice notice) {
+    if (notice.reviewId == null) return false;
+    final at = _gatewayNotices.indexWhere(notice.sameReview);
+    if (at < 0) return false;
+    final shown = _gatewayNotices[at];
+    if (shown.headline != null ||
+        (notice.headline == null && notice.explanation == null)) {
+      return true;
+    }
+    setState(() {
+      _gatewayNotices[at] = GatewayNotice(
+        kind: shown.kind,
+        text: shown.text,
+        taskId: shown.taskId,
+        anchorMessageId: shown.anchorMessageId,
+        receivedAt: shown.receivedAt,
+        gatewaySeq: shown.gatewaySeq,
+        reviewId: shown.reviewId,
+        headline: notice.headline,
+        explanation: notice.explanation,
+      );
+    });
+    _persistGatewayNotices();
+    return true;
+  }
+
   bool _isNoticeReplay(GatewayNotice notice) {
     final newIndex = _noticeAnchorIndex(notice.anchorMessageId);
     for (final shown in _gatewayNotices) {
+      // Two gateway review ids decide on their own: same id, same review.
+      if (shown.reviewId != null && notice.reviewId != null) {
+        if (shown.reviewId == notice.reviewId) return true;
+        continue;
+      }
       if (!shown.sameWording(notice)) continue;
       final shownSeq = shown.gatewaySeq;
       final newSeq = notice.gatewaySeq;
@@ -3591,9 +3626,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // event (same seq): the record keeps its original slot, the replay goes.
     bool replayOfRestored(GatewayNotice live) => restored.any(
       (saved) =>
-          saved.gatewaySeq != null &&
-          saved.gatewaySeq == live.gatewaySeq &&
-          saved.sameWording(live),
+          saved.sameReview(live) ||
+          (saved.gatewaySeq != null &&
+              saved.gatewaySeq == live.gatewaySeq &&
+              saved.sameWording(live)),
     );
     setState(() {
       _gatewayNotices.removeWhere(replayOfRestored);
@@ -3640,6 +3676,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // Stored tool-result rows carry the call id but not the args; the args
     // live on the assistant message's tool_calls, joined here by id.
     final argsByToolCallId = toolCallArgsById(messages);
+    final displayByToolCallId = toolCallDisplayById(messages);
     for (final msg in messages) {
       if (!isToolResultMessage(msg)) continue;
 
@@ -3674,9 +3711,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ? msg['context'] as String
               : null,
           resultContent: content,
+          // The stored record is authoritative; a purpose seen live for the
+          // same call keeps the row's wording when history has none yet.
+          display: _mergedToolDisplay(
+            displayByToolCallId[toolCallId],
+            observedByToolId[toolCallId],
+          ),
         ),
       );
     }
+  }
+
+  static ToolCallDisplay? _mergedToolDisplay(
+    ToolCallDisplay? stored,
+    GatewayToolActivity? observed,
+  ) {
+    final display = ToolCallDisplay(
+      purpose: stored?.purpose ?? observed?.purpose,
+      category: stored?.category ?? observed?.actionCategory,
+    );
+    return display.isEmpty ? null : display;
   }
 
   Future<void> _showAttachmentPicker() async {
@@ -5582,12 +5636,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     final notice = GatewayNotice.fromGatewayEvent(event.type, event.data);
     if (notice == null) return;
-    // The notice keeps the slot it arrived in for good: after the newest
-    // row with a stable key (see _noticeAnchor), else by its arrival time.
+    // The notice keeps the slot it arrived in for good: after the gateway's
+    // own anchor when it names a message this chat has loaded, else after
+    // the newest row with a stable key (see _noticeAnchor), else by its
+    // arrival time.
+    final gatewayAnchor = notice.kind == GatewayNoticeKind.review
+        ? GatewayNotice.gatewayAnchorOf(event.data)
+        : null;
     final anchored = notice
-        .withAnchor(_noticeAnchor())
+        .withAnchor(
+          gatewayAnchor != null && _noticeAnchorIndex(gatewayAnchor) != null
+              ? gatewayAnchor
+              : _noticeAnchor(),
+        )
         .withReceivedAt(DateTime.now())
         .withGatewaySeq(event.seq ?? _positiveSeq(event.data['seq']));
+    if (_mergeKnownReview(anchored)) return;
     if (_isNoticeReplay(anchored)) return;
     _notifyBackgroundNotice(anchored);
     setState(() {
@@ -7207,6 +7271,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       observedAt: DateTime.now(),
     );
     if (update == null) return;
+    // A display-only frame (late purpose/category for a known call) updates
+    // that row in place and never starts, finishes or moves a call.
+    final phaseChange = GatewayToolActivity.isPhaseEvent(eventType, progress);
+    if (!phaseChange) {
+      final id = update.toolId;
+      final at = id == null
+          ? -1
+          : _toolActivities.indexWhere((activity) => activity.toolId == id);
+      if (at < 0) return;
+      setState(() {
+        _toolActivities[at] = _toolActivities[at].merge(
+          update,
+          phaseChange: false,
+        );
+      });
+      return;
+    }
     setState(() {
       var idx = update.toolId == null
           ? -1
