@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 enum GatewayReasoningEventMode { append, replace }
 
 class GatewayReasoningUpdate {
@@ -290,6 +292,51 @@ class GatewayNotice {
           ? safeLine(_string(data['explanation']), _maxExplanationLength)
           : null,
     );
+  }
+
+  /// The review a stored `review_summary` row records (see
+  /// `isReviewSummaryRow`), or `null` for any other row or one with nothing
+  /// usable. The row's `display_metadata` (a map, or the JSON text an older
+  /// store serves) is the record the live `review.summary` frame carried; a
+  /// row without one falls back to its content, the legacy receipt. The
+  /// notice is anchored to its own row ([rowAnchor]), so a record without a
+  /// review id still has a stable identity.
+  static GatewayNotice? fromStoredReviewRow(
+    Map<String, dynamic> row, {
+    String? rowAnchor,
+  }) {
+    final role = row['role'];
+    if ((role != 'assistant' && role != 'agent') ||
+        row['display_kind'] != 'review_summary') {
+      return null;
+    }
+    Object? metadata = row['display_metadata'];
+    if (metadata is String && metadata.trimLeft().startsWith('{')) {
+      try {
+        metadata = jsonDecode(metadata);
+      } on FormatException {
+        metadata = null;
+      }
+    }
+    final record = <String, dynamic>{
+      if (metadata is Map)
+        for (final entry in metadata.entries) '${entry.key}': entry.value,
+    };
+    final content = row['content'] ?? row['text'];
+    if (record['text'] is! String && content is String) {
+      record['text'] = content;
+    }
+    final notice = fromGatewayEvent(
+      'review.summary',
+      record,
+    )?.withAnchor(rowAnchor);
+    final at = _storedTime(row['timestamp']);
+    return at == null ? notice : notice?.withReceivedAt(at);
+  }
+
+  static DateTime? _storedTime(Object? raw) {
+    if (raw is! num || raw <= 0) return null;
+    return DateTime.fromMillisecondsSinceEpoch((raw * 1000).round());
   }
 
   /// The gateway's own transcript anchor for a review (`anchor_message_id`),

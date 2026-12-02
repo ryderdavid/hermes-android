@@ -357,6 +357,16 @@ String conversationExportText({
         ..writeln();
       continue;
     }
+    if (isReviewSummaryRow(message)) {
+      // The gateway's review record, not a reply: one quoted line.
+      final review = GatewayNotice.fromStoredReviewRow(message);
+      if (review != null) {
+        buffer
+          ..writeln('> ${review.headline ?? review.displayText}')
+          ..writeln();
+      }
+      continue;
+    }
     final text = stripToolResultText(messageContentToText(message['content']));
     // The referent block the app appended is context for the agent, never
     // the owner's words; it is not exported.
@@ -882,9 +892,49 @@ List<dynamic> buildChatDisplayItems({
       if (activity.toolId case final String id when id.isNotEmpty)
         GatewayNotice.callAnchor(id),
   };
+  // A review the gateway stored as a `review_summary` row is drawn at that
+  // row: the stored record is canonical, so a live or saved copy of the same
+  // review is not drawn a second time. Same review id decides; a stored row
+  // without one (a history read that omits the row's metadata) takes, one
+  // to one and in order, the first live or saved review with the same
+  // receipt, and shows that copy (with its headline) in the row's place.
+  final storedReviews = <int, GatewayNotice?>{};
+  final storedReviewIds = <String>{};
+  for (final (i, msg) in messages.indexed) {
+    if (!isReviewSummaryRow(msg)) continue;
+    final review = GatewayNotice.fromStoredReviewRow(
+      msg,
+      rowAnchor: _rowId(msg) ?? 'index:$i',
+    );
+    storedReviews[i] = review;
+    if (review?.reviewId case final String id) storedReviewIds.add(id);
+  }
+  final consumedNotices = <int>{};
+  for (final entry in storedReviews.entries) {
+    final review = entry.value;
+    if (review == null || review.reviewId != null) continue;
+    for (final (n, notice) in notices.indexed) {
+      if (consumedNotices.contains(n) ||
+          notice.kind != GatewayNoticeKind.review ||
+          (notice.reviewId != null &&
+              storedReviewIds.contains(notice.reviewId)) ||
+          notice.text != review.text) {
+        continue;
+      }
+      consumedNotices.add(n);
+      storedReviews[entry.key] = notice;
+      break;
+    }
+  }
+  final placedReviews = <String>{};
   final noticesAtIndex = <int, List<GatewayNotice>>{};
   final trailingNotices = <GatewayNotice>[];
-  for (final notice in notices) {
+  for (final (n, notice) in notices.indexed) {
+    if (consumedNotices.contains(n)) continue;
+    if (notice.reviewId case final String id
+        when storedReviewIds.contains(id)) {
+      continue;
+    }
     final anchor = notice.anchorMessageId;
     final anchorIndex = anchor == null ? null : noticeIndexByKey[anchor];
     if (anchorIndex != null) {
@@ -956,6 +1006,19 @@ List<dynamic> buildChatDisplayItems({
     if (liftsSurface) {
       // A display-only row: the surface stands in for its text.
       current.entries.add(surfaceItem());
+      placeNoticesAt(index);
+      placeLiveUpTo(index);
+      placeLiveSurfacesUpTo(index);
+      placeConnectionsUpTo(index);
+      continue;
+    }
+    // A stored review record is its improvement card, never a reply: it
+    // joins the turn it followed and leaves retry text alone.
+    if (isReviewSummaryRow(msg)) {
+      final review = storedReviews[index];
+      if (review != null && placedReviews.add(review.identity)) {
+        current.entries.add(review);
+      }
       placeNoticesAt(index);
       placeLiveUpTo(index);
       placeLiveSurfacesUpTo(index);

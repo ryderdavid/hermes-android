@@ -3499,9 +3499,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (id == null || id.isEmpty) continue;
       final at = activity.anchorMessageIndex;
       if (at != null && at < lastStored) break;
+      // Text shown after the call (the turn's reply, before history gives
+      // it a row id) is newer than the call: a notice arriving now, like a
+      // background review after the turn, goes below it, where the stored
+      // record will sit, not between the call and the reply.
+      if (at != null && _visibleTextAfter(at)) break;
       return GatewayNotice.callAnchor(id);
     }
     return lastStored < 0 ? null : messageRowId(_messages[lastStored]);
+  }
+
+  /// Whether an assistant message after [index] already shows text.
+  bool _visibleTextAfter(int index) {
+    for (var i = index + 1; i < _messages.length; i++) {
+      final message = _messages[i];
+      if (message['role'] != 'assistant' || isReviewSummaryRow(message)) {
+        continue;
+      }
+      if (messageContentToText(message['content']).trim().isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Where [anchor] sits in [_messages] now, or `null` when it is not there.
@@ -3571,6 +3590,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _persistGatewayNotices();
     return true;
   }
+
+  /// Whether the loaded history holds the gateway's stored record of review
+  /// [reviewId] (a `review_summary` row).
+  bool _reviewStored(String? reviewId) =>
+      reviewId != null &&
+      _messages.any(
+        (message) =>
+            isReviewSummaryRow(message) &&
+            GatewayNotice.fromStoredReviewRow(message)?.reviewId == reviewId,
+      );
 
   bool _isNoticeReplay(GatewayNotice notice) {
     final newIndex = _noticeAnchorIndex(notice.anchorMessageId);
@@ -3726,10 +3755,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     ToolCallDisplay? stored,
     GatewayToolActivity? observed,
   ) {
-    final display = ToolCallDisplay(
-      purpose: stored?.purpose ?? observed?.purpose,
-      category: stored?.category ?? observed?.actionCategory,
-    );
+    // Purpose and category travel as a pair: a refined purpose seen live
+    // (`tool.purpose`) for a call whose stored record predates it brings
+    // its own category, not the stored deterministic one.
+    final display = stored?.purpose != null || observed?.purpose == null
+        ? ToolCallDisplay(
+            purpose: stored?.purpose ?? observed?.purpose,
+            category: stored?.category ?? observed?.actionCategory,
+          )
+        : ToolCallDisplay(
+            purpose: observed!.purpose,
+            category: observed.actionCategory ?? stored?.category,
+          );
     return display.isEmpty ? null : display;
   }
 
@@ -4569,7 +4606,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           if (_awaitingVoiceReply) {
             _awaitingVoiceReply = false;
             final assistant = messages.reversed.firstWhere(
-              (message) => message['role'] == 'assistant',
+              (message) =>
+                  message['role'] == 'assistant' &&
+                  !isReviewSummaryRow(message),
               orElse: () => const <String, dynamic>{},
             );
             final assistantText = assistant['content']?.toString();
@@ -5415,7 +5454,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Map<String, dynamic>? _lastAssistantMessage() {
     for (var index = _messages.length - 1; index >= 0; index--) {
-      if (_messages[index]['role'] == 'assistant') return _messages[index];
+      final message = _messages[index];
+      if (message['role'] == 'assistant' && !isReviewSummaryRow(message)) {
+        return message;
+      }
     }
     return null;
   }
@@ -5523,6 +5565,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // turn's copy on its stream draws the tool row.
     if (event.type == 'tool.complete') {
       _threads.noteToolEvent(event.type, event.data);
+      return;
+    }
+    // A refined purpose for a call the chat already shows. The gateway may
+    // send it after the turn's message.complete, when no prompt listener is
+    // left, so the async copy is the one that lands; it updates that row in
+    // place and is a no-op when the own stream already applied it.
+    if (event.type == 'tool.purpose') {
+      _upsertToolProgress(event.data, eventType: event.type);
       return;
     }
     // Refresh only after an observed external turn ends. The gateway can
@@ -5651,6 +5701,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         )
         .withReceivedAt(DateTime.now())
         .withGatewaySeq(event.seq ?? _positiveSeq(event.data['seq']));
+    // The gateway stores the review before it notifies: a copy whose
+    // record this chat already loaded (a reconnect replay, a late delivery
+    // after a history read) is drawn at that row and announced no more.
+    if (_reviewStored(anchored.reviewId)) return;
     if (_mergeKnownReview(anchored)) return;
     if (_isNoticeReplay(anchored)) return;
     _notifyBackgroundNotice(anchored);
@@ -8086,6 +8140,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (candidate != null) result.add(candidate);
         candidate = null;
       } else if (role == 'assistant' &&
+          !isReviewSummaryRow(message) &&
           message['_gateway_pending_response'] != true &&
           stripToolResultText(
             messageContentToText(message['content']),
