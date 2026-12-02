@@ -153,8 +153,13 @@ def main() -> None:
 def _api(db, include_compacted: bool = False) -> list[dict]:
     """``GET /api/sessions/{id}/messages`` on the API server (the default latest page)."""
     from gateway.platforms.api_server import APIServerAdapter
+    # Same arguments as the route (api_server ``_handle_session_messages``): the live page also carries
+    # display-only review_summary rows (hermes-agent-11r). Older backends lack the keyword.
+    import inspect
+    extra = ({"include_display_rows": True}
+             if "include_display_rows" in inspect.signature(db.get_messages).parameters else {})
     rows = db.get_messages(SID, limit=500, latest=True, include_compacted=include_compacted,
-                           include_ancestors=True)
+                           include_ancestors=True, **extra)
     return [APIServerAdapter._message_response(m) for m in rows]
 
 

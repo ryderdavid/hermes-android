@@ -1931,15 +1931,16 @@ void main() {
       ];
       expect(order(), expected);
 
-      // Android's history read (API server, default page): neither the
-      // enrichment nor the review row is in it; what was seen live stays.
+      // Android's history read (API server, default page): since
+      // hermes-agent-11r it carries the tool purpose and the review row with
+      // its metadata; the live copies and the read merge to one row and card.
       client.serverMessages = rows('api');
       await _refresh(tester);
       expect(order(), expected);
       expect(rowWith(refined), findsOneWidget);
 
-      // With compacted display rows the review row arrives without its
-      // metadata: it takes the live copy's place, still one card.
+      // With compacted display rows the review row (and its metadata) takes
+      // the live copy's place: still one card.
       client.serverMessages = rows('api_include_compacted');
       await _refresh(tester);
       expect(order(), expected);
@@ -1961,8 +1962,20 @@ void main() {
         return order();
       }
 
-      // The API server default page has no review row (release gate).
-      expect(await fresh('api', 'recorded-fresh-api'), ['fold', 'bot:$reply']);
+      // The API server default page restores the review card once with its
+      // lesson, without compacted model turns (hermes-agent-11r).
+      expect(await fresh('api', 'recorded-fresh-api'), [
+        'fold',
+        'bot:$reply',
+        card,
+      ]);
+      expect(
+        find.text('Improvement: $headline', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(TurnFoldLine));
+      await tester.pumpAndSettle();
+      expect(rowWith(refined), findsOneWidget);
       expect(await fresh('api_include_compacted', 'recorded-fresh-compacted'), [
         'fold',
         'bot:$reply',
