@@ -110,6 +110,35 @@ void main() {
     );
   });
 
+  testWidgets('a request raised during a turn sits directly below the tool '
+      'call that asked, not above the turn', (tester) async {
+    // The turn runs over the remote prompt transport, so no turn session.
+    final chat = await pumpThreadChat(tester, messages: _history);
+    await chat.send(tester, 'Push the release branch');
+    chat.remote.emit('message.delta', {'text': 'Pushing the branch now.'});
+    chat.remote.emit('tool.start', {
+      'tool_id': 'call-push',
+      'name': 'terminal',
+      'args': {'command': 'git push origin release'},
+    });
+    await threadFrames(tester);
+    // A legacy approval on the turn's own stream (no peer-to-peer id).
+    chat.remote.emit(
+      'approval.request',
+      _approval()..remove('server_request_id'),
+    );
+    await threadFrames(tester);
+
+    expect(_card, findsOneWidget);
+    final tool = find.byKey(const ValueKey<String>('activity-tool:call-push'));
+    expect(tool, findsOneWidget);
+    // Directly below the call's row: nothing sits between them.
+    final cardTop = tester.getTopLeft(_card).dy;
+    final toolBottom = tester.getBottomLeft(tool).dy;
+    expect(cardTop, greaterThanOrEqualTo(toolBottom));
+    expect(cardTop - toolBottom, lessThan(16));
+  });
+
   testWidgets('an explicit tap answers that request and the outcome takes the '
       'buttons\' place', (tester) async {
     final chat = await open(tester);
@@ -122,9 +151,19 @@ void main() {
 
     expect(session.answers, [(_chatId, 'once', _requestId)]);
     expect(find.text('Approved once'), findsOneWidget);
-    expect(tester.getRect(_card), before);
-    await tester.tap(_choice(GatewayApprovalChoice.deny), warnIfMissed: false);
-    await threadFrames(tester);
+    // The same card, in its place at the end of the chat: the outcome chip
+    // stands where the buttons were and no choice is left to tap.
+    expect(tester.getRect(_card).bottom, before.bottom);
+    expect(
+      find.descendant(
+        of: _card,
+        matching: find.byKey(TerminalApprovalCard.outcomeKey),
+      ),
+      findsOneWidget,
+    );
+    for (final choice in GatewayApprovalChoice.values) {
+      expect(_choice(choice), findsNothing);
+    }
     expect(session.answers, hasLength(1));
   });
 
@@ -166,12 +205,14 @@ void main() {
 
     expect(_card, findsOneWidget);
     expect(find.text('Denied'), findsOneWidget);
+    expect(_liveLabels(tester, _card), isNot(contains('Approve once')));
+    expect(_choice(GatewayApprovalChoice.once), findsNothing);
+    // Compact; Show command brings back the kept summary, never the code.
+    await tester.tap(find.byKey(TerminalApprovalCard.showCommandKey));
+    await threadFrames(tester);
     expect(find.text('Command · 1 line'), findsOneWidget);
     expect(find.byType(ApprovalCodeView), findsNothing);
     expect(find.textContaining('print(1)'), findsNothing);
-    expect(_liveLabels(tester, _card), isNot(contains('Allow once')));
-    await tester.tap(_choice(GatewayApprovalChoice.once), warnIfMissed: false);
-    await threadFrames(tester);
     expect(session.answers, hasLength(1));
     semantics.dispose();
   });
@@ -192,8 +233,7 @@ void main() {
     await threadFrames(tester);
 
     expect(find.text('Expired — not approved'), findsOneWidget);
-    await tester.tap(_choice(GatewayApprovalChoice.once), warnIfMissed: false);
-    await threadFrames(tester);
+    expect(_choice(GatewayApprovalChoice.once), findsNothing);
     expect(session.answers, isEmpty);
   });
 
@@ -420,11 +460,7 @@ void main() {
       );
       expect(find.textContaining('not approved'), findsNothing);
       expect(find.textContaining('Approved'), findsNothing);
-      await tester.tap(
-        _choice(GatewayApprovalChoice.once),
-        warnIfMissed: false,
-      );
-      await threadFrames(tester);
+      expect(_choice(GatewayApprovalChoice.once), findsNothing);
       expect(session.answers, isEmpty);
 
       // Reopened: the same truthful outcome, read-only.
@@ -647,7 +683,13 @@ void main() {
       expect(
         tester.getTopLeft(_card).dy,
         lessThan(
-          tester.getTopLeft(find.textContaining('A later answer').first).dy,
+          tester
+              .getTopLeft(
+                find
+                    .textContaining('A later answer', skipOffstage: false)
+                    .first,
+              )
+              .dy,
         ),
       );
       expect(session.answers, isEmpty);

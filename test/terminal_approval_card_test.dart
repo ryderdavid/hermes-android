@@ -1,5 +1,6 @@
-// The inline approval card's decision slot, outcomes, restored state and
-// its ApprovalCodeView code area (hmy-ksqj.1, tasks 1.4, 1.6; hmy-ksqj.2).
+// The inline approval card's 2x2 decision grid, one-tap choices, decided
+// state, restored state and its ApprovalCodeView code area (hmy-ksqj.1,
+// tasks 1.4, 1.6; hmy-ksqj.2; hmy-yxf8).
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -64,6 +65,23 @@ Widget _host(Widget child, {double width = 360}) => MaterialApp(
   ),
 );
 
+Finder _choice(GatewayApprovalChoice choice) =>
+    find.byKey(TerminalApprovalCard.choiceKey(choice));
+
+/// The pill as drawn (inside the padded 48dp tap target).
+Rect _drawn(WidgetTester tester, GatewayApprovalChoice choice) =>
+    tester.getRect(
+      find
+          .descendant(of: _choice(choice), matching: find.byType(Material))
+          .first,
+    );
+
+ShapeDecoration _surface(WidgetTester tester) =>
+    tester
+            .widget<DecoratedBox>(find.byKey(TerminalApprovalCard.surfaceKey))
+            .decoration
+        as ShapeDecoration;
+
 class _Harness {
   _Harness(this.request) : record = _record(request);
 
@@ -92,49 +110,90 @@ class _Harness {
 }
 
 void main() {
-  testWidgets('offers exactly the gateway choices, narrowest first', (
-    tester,
-  ) async {
+  testWidgets('offers exactly the gateway choices: Deny and Approve once '
+      'paired, a lone broader grant full width below', (tester) async {
     final harness = _Harness(_request(choices: ['deny', 'session', 'once']));
     await harness.pump(tester);
 
-    expect(find.text('Allow once'), findsOneWidget);
-    expect(find.text('Allow for this session'), findsOneWidget);
+    expect(find.text('Approve once'), findsOneWidget);
+    expect(find.text('For this session'), findsOneWidget);
     expect(find.text('Deny'), findsOneWidget);
     expect(find.text('Always allow'), findsNothing);
-    final xs = [
-      for (final choice in [
-        GatewayApprovalChoice.once,
-        GatewayApprovalChoice.session,
-        GatewayApprovalChoice.deny,
-      ])
-        tester.getTopLeft(find.byKey(TerminalApprovalCard.choiceKey(choice))),
-    ];
-    expect(xs[0].dx < xs[1].dx || xs[0].dy < xs[1].dy, isTrue);
-    expect(xs[1].dx < xs[2].dx || xs[1].dy < xs[2].dy, isTrue);
+    final deny = tester.getRect(_choice(GatewayApprovalChoice.deny));
+    final once = tester.getRect(_choice(GatewayApprovalChoice.once));
+    final session = tester.getRect(_choice(GatewayApprovalChoice.session));
+    expect(deny.top, once.top);
+    expect(deny.right < once.left, isTrue);
+    expect(session.top > deny.bottom, isTrue);
+    expect(session.width, closeTo(once.right - deny.left, 0.01));
   });
 
-  testWidgets('Always allow takes a confirming second tap in place', (
-    tester,
-  ) async {
+  testWidgets('lays the four choices out as an equal-width 2x2 grid: Deny '
+      'outlined and Approve once filled (48dp), the broader grants tonal '
+      '(44dp), all fully rounded', (tester) async {
     final harness = _Harness(_request());
     await harness.pump(tester);
-    final always = find.byKey(
-      TerminalApprovalCard.choiceKey(GatewayApprovalChoice.always),
+
+    final deny = tester.getRect(_choice(GatewayApprovalChoice.deny));
+    final once = tester.getRect(_choice(GatewayApprovalChoice.once));
+    final session = tester.getRect(_choice(GatewayApprovalChoice.session));
+    final always = tester.getRect(_choice(GatewayApprovalChoice.always));
+    // Row one: Deny then Approve once; row two: session then always.
+    expect(deny.top, once.top);
+    expect(session.top, always.top);
+    expect(session.top > deny.bottom, isTrue);
+    expect(deny.left, session.left);
+    expect(once.right, always.right);
+    for (final rect in [once, session, always]) {
+      expect(rect.width, closeTo(deny.width, 0.01));
+    }
+    expect(_drawn(tester, GatewayApprovalChoice.deny).height, 48);
+    expect(_drawn(tester, GatewayApprovalChoice.once).height, 48);
+    expect(_drawn(tester, GatewayApprovalChoice.session).height, 44);
+    expect(_drawn(tester, GatewayApprovalChoice.always).height, 44);
+
+    final scheme = Theme.of(
+      tester.element(_choice(GatewayApprovalChoice.once)),
+    ).colorScheme;
+    expect(
+      tester.widget(_choice(GatewayApprovalChoice.deny)),
+      isA<OutlinedButton>(),
     );
-    final before = tester.getRect(always);
-
-    await tester.tap(always);
-    await tester.pump();
-    expect(harness.chosen, isEmpty);
-    expect(find.bySemanticsLabel('Confirm always allow'), findsOneWidget);
-    // The second tap lands where the first one did.
-    expect(tester.getRect(always), before);
-
-    await tester.tap(always);
-    await tester.pump();
-    expect(harness.chosen, [GatewayApprovalChoice.always]);
+    final approve = tester.widget<FilledButton>(
+      _choice(GatewayApprovalChoice.once),
+    );
+    final style = approve.style ?? const ButtonStyle();
+    final themed = Theme.of(
+      tester.element(_choice(GatewayApprovalChoice.once)),
+    ).filledButtonTheme.style!;
+    expect(
+      (style.shape ?? themed.shape)!.resolve(const {}),
+      isA<StadiumBorder>(),
+    );
+    for (final choice in [
+      GatewayApprovalChoice.session,
+      GatewayApprovalChoice.always,
+    ]) {
+      final tonal = tester.widget<FilledButton>(_choice(choice)).style!;
+      expect(
+        tonal.backgroundColor!.resolve(const {}),
+        scheme.surfaceContainerHighest,
+      );
+      expect(tonal.foregroundColor!.resolve(const {}), scheme.onSurface);
+    }
   });
+
+  for (final choice in GatewayApprovalChoice.values) {
+    testWidgets('one tap commits ${choice.wireValue}', (tester) async {
+      final harness = _Harness(_request());
+      await harness.pump(tester);
+
+      await tester.tap(_choice(choice));
+      await tester.pump();
+      expect(harness.chosen, [choice]);
+      expect(find.text('Confirm always allow'), findsNothing);
+    });
+  }
 
   testWidgets('choices are disabled while sending and a failure re-enables '
       'them with the error inside the card', (tester) async {
@@ -143,9 +202,7 @@ void main() {
       ..phase = ApprovalCardPhase.sending
       ..sending = GatewayApprovalChoice.once;
     await harness.pump(tester);
-    final deny = find.byKey(
-      TerminalApprovalCard.choiceKey(GatewayApprovalChoice.deny),
-    );
+    final deny = _choice(GatewayApprovalChoice.deny);
     await tester.ensureVisible(deny);
     await tester.pump();
 
@@ -166,11 +223,86 @@ void main() {
     expect(harness.chosen, [GatewayApprovalChoice.deny]);
   });
 
+  for (final (outcome, label, icon) in [
+    (ApprovalOutcome.once, 'Approved once', Icons.check_rounded),
+    (ApprovalOutcome.session, 'Approved for this session', Icons.check_rounded),
+    (ApprovalOutcome.always, 'Always allowed', Icons.check_rounded),
+    (ApprovalOutcome.deny, 'Denied', Icons.close_rounded),
+  ]) {
+    testWidgets('"$label": the card stays in place, outlined with no fill, '
+        'an outcome chip and "by you" replace the buttons', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = _Harness(_request());
+      await harness.pump(tester);
+      final card = tester.getRect(find.byKey(const Key('card')));
+      final slot = tester.getRect(find.byKey(TerminalApprovalCard.slotKey));
+      final scheme = Theme.of(
+        tester.element(find.byKey(const Key('card'))),
+      ).colorScheme;
+      expect(_surface(tester).color, scheme.surfaceContainerHigh);
+
+      harness
+        ..phase = ApprovalCardPhase.settled
+        ..record = harness.record.withOutcome(
+          outcome,
+          DateTime(2026, 11, 30, 10, 42),
+        );
+      await harness.pump(tester);
+
+      // Same place in the transcript; the outcome sits where the buttons were.
+      expect(tester.getTopLeft(find.byKey(const Key('card'))), card.topLeft);
+      expect(
+        tester.getTopLeft(find.byKey(TerminalApprovalCard.slotKey)),
+        slot.topLeft,
+      );
+      final decided = _surface(tester);
+      expect(decided.color, isNull);
+      expect(
+        (decided.shape as RoundedRectangleBorder).side.color,
+        scheme.outlineVariant,
+      );
+      expect(find.text(label), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(TerminalApprovalCard.outcomeKey),
+          matching: find.byIcon(icon),
+        ),
+        findsOneWidget,
+      );
+      final chip = tester.widget<Container>(
+        find.byKey(TerminalApprovalCard.outcomeKey),
+      );
+      expect(
+        (chip.decoration! as BoxDecoration).color,
+        outcome == ApprovalOutcome.deny
+            ? scheme.errorContainer
+            : scheme.primaryContainer,
+      );
+      expect(find.text('by you · 10:42 AM'), findsOneWidget);
+      for (final choice in GatewayApprovalChoice.values) {
+        expect(_choice(choice), findsNothing);
+      }
+      expect(find.text('Dismiss'), findsNothing);
+      // Permission only, never execution.
+      for (final word in ['ran', 'succeeded', 'failed']) {
+        expect(find.textContaining(word), findsNothing);
+      }
+      expect(
+        _liveLabels(tester, find.byKey(const Key('card'))),
+        isNot(contains('Approve once')),
+      );
+      // What the user just read stays viewable, and can be folded away.
+      expect(find.byType(ApprovalCodeView), findsOneWidget);
+      await tester.tap(find.byKey(TerminalApprovalCard.showCommandKey));
+      await tester.pump();
+      expect(find.byType(ApprovalCodeView), findsNothing);
+      expect(find.text('Show command'), findsOneWidget);
+      expect(harness.chosen, isEmpty);
+      semantics.dispose();
+    });
+  }
+
   for (final (outcome, label) in [
-    (ApprovalOutcome.once, 'Approved once'),
-    (ApprovalOutcome.session, 'Approved for this session'),
-    (ApprovalOutcome.always, 'Always allowed'),
-    (ApprovalOutcome.deny, 'Denied'),
     (ApprovalOutcome.expired, 'Expired — not approved'),
     (ApprovalOutcome.withdrawn, 'Withdrawn — not approved'),
     (
@@ -179,45 +311,45 @@ void main() {
     ),
     (ApprovalOutcome.unknown, 'Ended — outcome unknown here'),
   ]) {
-    testWidgets('"$label" replaces the buttons without moving the card', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
+    testWidgets('"$label" is a neutral chip, never "by you"', (tester) async {
       final harness = _Harness(_request());
-      await harness.pump(tester);
-      final card = tester.getRect(find.byKey(const Key('card')));
-      final slot = tester.getRect(find.byKey(TerminalApprovalCard.slotKey));
-
       harness
         ..phase = ApprovalCardPhase.settled
         ..record = harness.record.withOutcome(outcome, _now);
       await harness.pump(tester);
 
-      expect(tester.getRect(find.byKey(const Key('card'))), card);
-      expect(tester.getRect(find.byKey(TerminalApprovalCard.slotKey)), slot);
       expect(find.text(label), findsOneWidget);
-      expect(find.text('Dismiss'), findsNothing);
-      // Permission only, never execution.
-      for (final word in ['ran', 'succeeded', 'failed']) {
-        expect(find.textContaining(word), findsNothing);
-      }
-      // Tapping where the buttons were does nothing.
-      await tester.tapAt(
-        tester.getCenter(
-          find.byKey(
-            TerminalApprovalCard.choiceKey(GatewayApprovalChoice.once),
-          ),
-        ),
-      );
-      expect(harness.chosen, isEmpty);
-      // The hidden buttons are gone from the semantics tree.
-      expect(
-        _liveLabels(tester, find.byKey(const Key('card'))),
-        isNot(contains('Allow once')),
-      );
-      semantics.dispose();
+      expect(find.byKey(TerminalApprovalCard.decidedByKey), findsNothing);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      expect(_choice(GatewayApprovalChoice.once), findsNothing);
     });
   }
+
+  testWidgets('a card already decided when drawn is compact, with Show '
+      'command bringing the exact command back', (tester) async {
+    final harness = _Harness(_request());
+    harness
+      ..phase = ApprovalCardPhase.settled
+      ..record = harness.record.withOutcome(
+        ApprovalOutcome.session,
+        DateTime(2026, 11, 30, 10, 42),
+      );
+    await harness.pump(tester);
+
+    expect(find.text('Command approval'), findsOneWidget);
+    expect(find.text('Approved for this session'), findsOneWidget);
+    expect(find.text('by you · 10:42 AM'), findsOneWidget);
+    expect(find.byType(ApprovalCodeView), findsNothing);
+    expect(find.text('Counts files by extension.'), findsNothing);
+
+    await tester.tap(find.byKey(TerminalApprovalCard.showCommandKey));
+    await tester.pump();
+    expect(
+      tester.widget<ApprovalCodeView>(find.byType(ApprovalCodeView)).source,
+      _script,
+    );
+    expect(find.text('Hide command'), findsOneWidget);
+  });
 
   testWidgets('an inactive card says nothing was sent and offers nothing', (
     tester,
@@ -227,10 +359,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('Not active here — no answer sent'), findsOneWidget);
-    await tester.tap(
-      find.byKey(TerminalApprovalCard.choiceKey(GatewayApprovalChoice.once)),
-      warnIfMissed: false,
-    );
+    expect(_choice(GatewayApprovalChoice.once), findsNothing);
     expect(harness.chosen, isEmpty);
   });
 
@@ -244,6 +373,8 @@ void main() {
       ..phase = ApprovalCardPhase.settled
       ..record = harness.record.withOutcome(ApprovalOutcome.session, _now);
     await harness.pump(tester);
+    await tester.tap(find.byKey(TerminalApprovalCard.showCommandKey));
+    await tester.pump();
 
     expect(find.text('Counts files by extension.'), findsOneWidget);
     expect(find.text('Command · 4 lines'), findsOneWidget);
@@ -252,7 +383,7 @@ void main() {
     expect(find.textContaining('import csv'), findsNothing);
     expect(
       _liveLabels(tester, find.byKey(const Key('card'))),
-      isNot(contains('Allow once')),
+      isNot(contains('Approve once')),
     );
     semantics.dispose();
   });
@@ -348,12 +479,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('meets tap-target and label guidelines', (tester) async {
+  testWidgets('meets label guidelines, and every choice takes a 48dp tap '
+      'target', (tester) async {
     final handle = tester.ensureSemantics();
     final harness = _Harness(_request());
     await harness.pump(tester);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    // The 44dp second row keeps a 48dp touch target (Material padded tap
+    // target): a tap 2dp outside the drawn pill still lands.
+    final session = _drawn(tester, GatewayApprovalChoice.session);
+    expect(session.height, 44);
+    await tester.tapAt(Offset(session.center.dx, session.bottom + 1.5));
+    await tester.pump();
+    expect(harness.chosen, [GatewayApprovalChoice.session]);
+    for (final choice in [
+      GatewayApprovalChoice.deny,
+      GatewayApprovalChoice.once,
+    ]) {
+      expect(tester.getSize(_choice(choice)).height, greaterThanOrEqualTo(48));
+    }
     handle.dispose();
   });
 }

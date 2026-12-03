@@ -1,8 +1,11 @@
 // Where an inline approval card sits in the transcript (hmy-ksqj.1, D1):
-// after the stored message that was newest when the request arrived, in
+// directly below the tool call that was running when the request arrived
+// (live or stored), else after the stored message that was newest then, in
 // arrival order, never inserted into earlier history by command text, and
 // still visible when its turn folds.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/models/gateway_activity.dart';
+import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 
 Map<String, dynamic> _user(String text, int id, {num? at}) => {
@@ -25,6 +28,8 @@ List<String> _shape(List<dynamic> items) => [
       'fold'
     else if (item is ChatApprovalCardItem)
       'approval:${item.requestKey}'
+    else if (item is ChatActivityStep && item.activity != null)
+      'tool:${item.activity!.toolId}'
     else if (item is ChatConnectionCardItem)
       'connection:${item.opId}'
     else if (item is Map<String, dynamic>)
@@ -113,5 +118,82 @@ void main() {
     );
 
     expect(_shape(items), contains('approval:a'));
+  });
+
+  GatewayToolActivity tool(
+    String id, {
+    int? anchor,
+    GatewayToolActivityPhase phase = GatewayToolActivityPhase.running,
+  }) => GatewayToolActivity(
+    name: 'terminal',
+    phase: phase,
+    toolId: id,
+    anchorMessageIndex: anchor,
+  );
+
+  test('a card anchored to the running call sits directly below that call, '
+      'before anything that started after it', () {
+    final items = buildChatDisplayItems(
+      messages: [
+        _user('first', 1),
+        _bot('reply one', 2),
+        _user('push it', 3),
+        // Streaming text has no row id yet.
+        {'role': 'assistant', 'content': 'Pushing the branch.'},
+      ],
+      toolActivities: [tool('call-1', anchor: 3), tool('call-2', anchor: 3)],
+      approvalCards: [
+        ChatApprovalAnchor(
+          requestKey: 'a',
+          anchorMessageId: GatewayNotice.callAnchor('call-1'),
+        ),
+      ],
+      turnActive: true,
+    );
+
+    expect(_shape(items), [
+      'user:first',
+      'bot:reply one',
+      'user:push it',
+      'bot:Pushing the branch.',
+      'tool:call-1',
+      'approval:a',
+      'tool:call-2',
+    ]);
+  });
+
+  test('once the turn is stored, the card follows its call\'s result row', () {
+    final items = buildChatDisplayItems(
+      messages: [
+        _user('push it', 1),
+        _bot('Pushing the branch.', 2),
+        {
+          'id': 3,
+          'role': 'tool',
+          'tool_call_id': 'call-1',
+          'content': 'pushed',
+        },
+        _bot('Pushed.', 4),
+      ],
+      toolActivities: [
+        tool('call-1', phase: GatewayToolActivityPhase.completed),
+      ],
+      approvalCards: [
+        ChatApprovalAnchor(
+          requestKey: 'a',
+          anchorMessageId: GatewayNotice.callAnchor('call-1'),
+        ),
+      ],
+      foldChoice: (_) => true,
+    );
+
+    expect(_shape(items), [
+      'user:push it',
+      'fold',
+      'bot:Pushing the branch.',
+      'tool:call-1',
+      'approval:a',
+      'bot:Pushed.',
+    ]);
   });
 }

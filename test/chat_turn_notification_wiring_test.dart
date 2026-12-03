@@ -228,11 +228,7 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(TerminalApprovalCard), findsOneWidget);
     expect(find.text('Not active here — no answer sent'), findsOneWidget);
-    await tester.tap(
-      find.byKey(const Key('approval-once')),
-      warnIfMissed: false,
-    );
-    await tester.pump();
+    expect(find.byKey(const Key('approval-once')), findsNothing);
     expect(turnSession.approvalResponses, [
       ('notif-session', 'deny', 'req-stale'),
     ]);

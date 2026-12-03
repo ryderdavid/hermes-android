@@ -4439,4 +4439,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => 'Анализ изображения';
+
+  @override
+  String get approval_action_approve_once => 'Разрешить один раз';
+
+  @override
+  String get approval_action_session => 'Для этого сеанса';
+
+  @override
+  String get approval_card_title_decided => 'Подтверждение команды';
+
+  @override
+  String get approval_card_title_action_decided => 'Подтверждение действия';
+
+  @override
+  String get approval_card_show_command => 'Показать команду';
+
+  @override
+  String get approval_card_hide_command => 'Скрыть команду';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'вами · $time';
+  }
+
+  @override
+  String get approval_notice_title => 'Ждёт подтверждения';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return 'в чате $chat';
+  }
 }

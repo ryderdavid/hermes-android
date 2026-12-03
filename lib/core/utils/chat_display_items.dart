@@ -234,9 +234,12 @@ class ChatApprovalCardItem {
 }
 
 /// Where an approval card goes. The gateway sends no tool-call id with an
-/// approval, so the card is never matched to a tool row by its text: it
-/// follows the stored message that was newest when it arrived, else its
-/// arrival time, else it trails the chat.
+/// approval, so the card is never matched to a tool row by its text. The
+/// chat records what was newest when it arrived: the tool call that was
+/// running (a [GatewayNotice.callAnchor], the call waiting on the answer),
+/// else the newest stored message. The card goes directly below that call's
+/// row (live or stored) or after that message, else by its arrival time,
+/// else it trails the chat.
 class ChatApprovalAnchor {
   const ChatApprovalAnchor({
     required this.requestKey,
@@ -693,14 +696,20 @@ List<dynamic> buildChatDisplayItems({
   // Notices anchored to a live tool call, filled with the other notices
   // below; each lands right after its call's row.
   final noticesAtLiveCall = <String, List<GatewayNotice>>{};
+  // Approval cards anchored to a live tool call (the call waiting on the
+  // answer), filled below; each lands directly below its call's row.
+  final approvalsAtLiveCall = <String, List<ChatApprovalCardItem>>{};
+  final placedApprovals = <String>{};
   void addLive(GatewayToolActivity activity) {
     current.entries.add(liveEntry(activity));
     addConnectionsForCall(activity.toolId);
     final callId = activity.toolId;
     if (callId != null && callId.isNotEmpty) {
-      final pending = noticesAtLiveCall.remove(
-        GatewayNotice.callAnchor(callId),
-      );
+      final key = GatewayNotice.callAnchor(callId);
+      for (final card in approvalsAtLiveCall.remove(key) ?? const []) {
+        if (placedApprovals.add(card.id)) current.entries.add(card);
+      }
+      final pending = noticesAtLiveCall.remove(key);
       if (pending != null) current.entries.addAll(pending);
     }
   }
@@ -796,12 +805,18 @@ List<dynamic> buildChatDisplayItems({
   // in arrival order.
   final pendingConnections = <(int?, String, Object)>[];
   final deferredConnections = <String>{};
-  final placedApprovals = <String>{};
+  final callAnchorPrefix = GatewayNotice.callAnchor('');
   int? anchorIndexFor(String? anchorId, DateTime? at, String key) {
     int? index;
     if (anchorId != null) {
+      final callId = anchorId.startsWith(callAnchorPrefix)
+          ? anchorId.substring(callAnchorPrefix.length)
+          : null;
       for (final (i, msg) in messages.indexed) {
-        if (_rowId(msg) == anchorId) {
+        if (_rowId(msg) == anchorId ||
+            (callId != null &&
+                isToolResultMessage(msg) &&
+                msg['tool_call_id'] == callId)) {
           index = i;
           break;
         }
@@ -836,9 +851,29 @@ List<dynamic> buildChatDisplayItems({
       ChatConnectionCardItem(opId: card.opId),
     ));
   }
+  final liveCallAnchors = <String>{
+    for (final activity in live)
+      if (activity.toolId case final String id when id.isNotEmpty)
+        GatewayNotice.callAnchor(id),
+  };
+  final storedCallAnchors = <String>{
+    for (final msg in messages)
+      if (isToolResultMessage(msg))
+        if (msg['tool_call_id'] case final String id when id.isNotEmpty)
+          GatewayNotice.callAnchor(id),
+  };
   for (final card in approvalCards) {
     final item = ChatApprovalCardItem(requestKey: card.requestKey);
-    final index = anchorIndexFor(card.anchorMessageId, card.createdAt, item.id);
+    final anchor = card.anchorMessageId;
+    // The call that asked is still running: the card goes directly below
+    // its live row. Once stored, its result row places the card instead.
+    if (anchor != null &&
+        liveCallAnchors.contains(anchor) &&
+        !storedCallAnchors.contains(anchor)) {
+      approvalsAtLiveCall.putIfAbsent(anchor, () => []).add(item);
+      continue;
+    }
+    final index = anchorIndexFor(anchor, card.createdAt, item.id);
     if (deferredConnections.contains(item.id)) continue;
     pendingConnections.add((index, item.id, item));
   }
@@ -1122,6 +1157,11 @@ List<dynamic> buildChatDisplayItems({
   // A notice whose slot is unknown yet (no stable row and no stored time
   // to compare with) is the newest thing in the chat; it gets a slot as
   // soon as the history it arrived after is stored.
+  for (final cards in approvalsAtLiveCall.values) {
+    for (final card in cards) {
+      if (placedApprovals.add(card.id)) current.entries.add(card);
+    }
+  }
   for (final pending in noticesAtLiveCall.values) {
     current.entries.addAll(pending);
   }

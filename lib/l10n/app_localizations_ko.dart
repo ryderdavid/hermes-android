@@ -4286,4 +4286,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => '이미지 검사';
+
+  @override
+  String get approval_action_approve_once => '한 번 승인';
+
+  @override
+  String get approval_action_session => '이 세션 동안';
+
+  @override
+  String get approval_card_title_decided => '명령 승인';
+
+  @override
+  String get approval_card_title_action_decided => '작업 승인';
+
+  @override
+  String get approval_card_show_command => '명령 보기';
+
+  @override
+  String get approval_card_hide_command => '명령 숨기기';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return '나 · $time';
+  }
+
+  @override
+  String get approval_notice_title => '승인 대기 중';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '$chat에서';
+  }
 }

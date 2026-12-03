@@ -1,6 +1,7 @@
-// The inline approval card (hmy-ksqj.1, task 1.7): pending, Always-confirm,
-// approved, denied and expired. Reviewed against
-// openspec/changes/chat-review-and-compose/assets/terminal-permission-*.html.
+// The inline approval card (hmy-ksqj.1, task 1.7; hmy-yxf8): pending (the
+// 2x2 action grid), decided in place, and the compact approved, session,
+// denied and expired cards of a reopened chat. Reviewed against the
+// approved 2026-12-03 mock (Main, Decided boards).
 // The code area is the hmy-ksqj.2 ApprovalCodeView wired in at integration
 // (a verified "Python formatted" view with Original and Copy original).
 import 'package:flutter/material.dart';
@@ -31,6 +32,10 @@ final _request = GatewayApprovalRequest.fromEventData({
 
 final _at = DateTime.utc(2026, 11, 30, 12);
 
+/// A local wall-clock time, so "by you · 10:42 AM" renders the same in
+/// every time zone.
+final _decidedAt = DateTime(2026, 11, 30, 10, 42);
+
 ApprovalCardRecord get _record => ApprovalCardRecord.open(
   _request,
   requestKey: '1.1:srq-golden',
@@ -50,7 +55,7 @@ TerminalApprovalCard _card({
   ApprovalCardPhase phase = ApprovalCardPhase.live,
   ApprovalOutcome? outcome,
 }) => TerminalApprovalCard(
-  record: outcome == null ? _record : _record.withOutcome(outcome, _at),
+  record: outcome == null ? _record : _record.withOutcome(outcome, _decidedAt),
   command: _request.command,
   phase: phase,
   onChoose: (_) {},
@@ -71,24 +76,36 @@ void main() {
     (variant) => variant.name == 'light_blue' || variant.name == 'dark_blue',
   );
   for (final variant in lightDark) {
-    testWidgets('approval card Always confirmation ${variant.name}', (
+    testWidgets('approval card decided in place ${variant.name}', (
       tester,
     ) async {
-      await pumpGolden(tester, _screen(_card()), variant: variant);
-      await tester.tap(
-        find.byKey(
-          TerminalApprovalCard.choiceKey(GatewayApprovalChoice.always),
+      final decided = ValueNotifier<ApprovalOutcome?>(null);
+      await pumpGolden(
+        tester,
+        _screen(
+          ValueListenableBuilder<ApprovalOutcome?>(
+            valueListenable: decided,
+            builder: (context, outcome, _) => _card(
+              phase: outcome == null
+                  ? ApprovalCardPhase.live
+                  : ApprovalCardPhase.settled,
+              outcome: outcome,
+            ),
+          ),
         ),
+        variant: variant,
       );
+      decided.value = ApprovalOutcome.once;
       await tester.pumpAndSettle();
       await matchGolden(
         tester,
-        'screens/approval_card_always_confirm_${variant.name}.png',
+        'screens/approval_card_decided_in_place_${variant.name}.png',
       );
     });
 
     for (final (name, outcome) in [
       ('approved', ApprovalOutcome.once),
+      ('session', ApprovalOutcome.session),
       ('denied', ApprovalOutcome.deny),
       ('expired', ApprovalOutcome.expired),
     ]) {

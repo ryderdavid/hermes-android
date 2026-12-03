@@ -4428,4 +4428,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => 'Bild prüfen';
+
+  @override
+  String get approval_action_approve_once => 'Einmal erlauben';
+
+  @override
+  String get approval_action_session => 'Für diese Sitzung';
+
+  @override
+  String get approval_card_title_decided => 'Befehlsfreigabe';
+
+  @override
+  String get approval_card_title_action_decided => 'Aktionsfreigabe';
+
+  @override
+  String get approval_card_show_command => 'Befehl anzeigen';
+
+  @override
+  String get approval_card_hide_command => 'Befehl ausblenden';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'von dir · $time';
+  }
+
+  @override
+  String get approval_notice_title => 'Freigabe ausstehend';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return 'in $chat';
+  }
 }

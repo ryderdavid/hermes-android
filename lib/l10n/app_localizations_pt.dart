@@ -4412,6 +4412,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => 'Examinar imagem';
+
+  @override
+  String get approval_action_approve_once => 'Aprovar uma vez';
+
+  @override
+  String get approval_action_session => 'Para esta sessão';
+
+  @override
+  String get approval_card_title_decided => 'Aprovação de comando';
+
+  @override
+  String get approval_card_title_action_decided => 'Aprovação de ação';
+
+  @override
+  String get approval_card_show_command => 'Mostrar comando';
+
+  @override
+  String get approval_card_hide_command => 'Ocultar comando';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'por si · $time';
+  }
+
+  @override
+  String get approval_notice_title => 'Aprovação pendente';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return 'em $chat';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8402,4 +8433,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get tool_name_inspect_image => 'Examinar imagem';
+
+  @override
+  String get approval_action_approve_once => 'Aprovar uma vez';
+
+  @override
+  String get approval_action_session => 'Para esta sessão';
+
+  @override
+  String get approval_card_title_decided => 'Aprovação de comando';
+
+  @override
+  String get approval_card_title_action_decided => 'Aprovação de ação';
+
+  @override
+  String get approval_card_show_command => 'Mostrar comando';
+
+  @override
+  String get approval_card_hide_command => 'Ocultar comando';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'por você · $time';
+  }
+
+  @override
+  String get approval_notice_title => 'Aprovação pendente';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return 'em $chat';
+  }
 }

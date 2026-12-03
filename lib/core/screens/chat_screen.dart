@@ -6419,9 +6419,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // ── Inline approval cards (hmy-ksqj.1) ──────────────────────────────────
   //
-  // Each live approval.request is one card in the transcript, placed after
-  // the newest stored message present when it arrived. The card answers only
-  // from an explicit tap while it is live (see ApprovalCardController); Back,
+  // Each live approval.request is one card in the transcript, placed
+  // directly below the tool call that was running when it arrived (the call
+  // waiting on the answer), else after the newest stored message. The card
+  // answers only from an explicit tap while it is live (see
+  // ApprovalCardController); Back,
   // leaving the chat, reconnect, replay, request.cancel and restoring a card
   // send nothing. The gateway owns the timeout, so a request stays pending
   // until the user answers it or the gateway withdraws it. Outcomes are kept
@@ -6554,7 +6556,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       request,
       responseGeneration: responseGeneration,
       now: _connectionClock(),
-      anchorMessageId: _lastAnchoredRowId(),
+      // Directly below the tool call waiting on this answer when one is
+      // running (the newest live call), else after the newest stored row.
+      anchorMessageId: _noticeAnchor(),
     );
     if (intake == null) return;
     if (intake.opened) _revealChatOverWorkspace();

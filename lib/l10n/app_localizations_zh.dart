@@ -4248,6 +4248,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => '检查图片';
+
+  @override
+  String get approval_action_approve_once => '批准一次';
+
+  @override
+  String get approval_action_session => '仅限本次会话';
+
+  @override
+  String get approval_card_title_decided => '命令审批';
+
+  @override
+  String get approval_card_title_action_decided => '操作审批';
+
+  @override
+  String get approval_card_show_command => '显示命令';
+
+  @override
+  String get approval_card_hide_command => '隐藏命令';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return '由你 · $time';
+  }
+
+  @override
+  String get approval_notice_title => '等待审批';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '在 $chat 中';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8072,4 +8103,35 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get tool_name_inspect_image => '检查图片';
+
+  @override
+  String get approval_action_approve_once => '批准一次';
+
+  @override
+  String get approval_action_session => '仅限本次会话';
+
+  @override
+  String get approval_card_title_decided => '命令审批';
+
+  @override
+  String get approval_card_title_action_decided => '操作审批';
+
+  @override
+  String get approval_card_show_command => '显示命令';
+
+  @override
+  String get approval_card_hide_command => '隐藏命令';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return '由你 · $time';
+  }
+
+  @override
+  String get approval_notice_title => '等待审批';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '在 $chat 中';
+  }
 }

@@ -4419,4 +4419,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => 'Examiner une image';
+
+  @override
+  String get approval_action_approve_once => 'Approuver une fois';
+
+  @override
+  String get approval_action_session => 'Pour cette session';
+
+  @override
+  String get approval_card_title_decided => 'Approbation de commande';
+
+  @override
+  String get approval_card_title_action_decided => 'Approbation d’action';
+
+  @override
+  String get approval_card_show_command => 'Afficher la commande';
+
+  @override
+  String get approval_card_hide_command => 'Masquer la commande';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'par vous · $time';
+  }
+
+  @override
+  String get approval_notice_title => 'Approbation en attente';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return 'dans $chat';
+  }
 }

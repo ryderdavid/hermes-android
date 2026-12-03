@@ -4284,4 +4284,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tool_name_inspect_image => '画像を調べる';
+
+  @override
+  String get approval_action_approve_once => '1回だけ承認';
+
+  @override
+  String get approval_action_session => 'このセッションのみ';
+
+  @override
+  String get approval_card_title_decided => 'コマンドの承認';
+
+  @override
+  String get approval_card_title_action_decided => '操作の承認';
+
+  @override
+  String get approval_card_show_command => 'コマンドを表示';
+
+  @override
+  String get approval_card_hide_command => 'コマンドを非表示';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'あなた · $time';
+  }
+
+  @override
+  String get approval_notice_title => '承認待ち';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '$chat 内';
+  }
 }

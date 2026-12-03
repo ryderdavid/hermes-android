@@ -1074,5 +1074,14 @@
   "tool_name_browser": "Navegador",
   "tool_name_code": "Código",
   "tool_name_read_skill": "Ler skill",
-  "tool_name_inspect_image": "Examinar imagem"
+  "tool_name_inspect_image": "Examinar imagem",
+  "approval_action_approve_once": "Aprovar uma vez",
+  "approval_action_session": "Para esta sessão",
+  "approval_card_title_decided": "Aprovação de comando",
+  "approval_card_title_action_decided": "Aprovação de ação",
+  "approval_card_show_command": "Mostrar comando",
+  "approval_card_hide_command": "Ocultar comando",
+  "approval_card_decided_by_you": "por si · {time}",
+  "approval_notice_title": "Aprovação pendente",
+  "approval_notice_in_chat": "em {chat}"
 }

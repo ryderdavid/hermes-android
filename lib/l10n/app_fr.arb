@@ -1074,5 +1074,14 @@
   "tool_name_browser": "Navigateur",
   "tool_name_code": "Code",
   "tool_name_read_skill": "Lire une compétence",
-  "tool_name_inspect_image": "Examiner une image"
+  "tool_name_inspect_image": "Examiner une image",
+  "approval_action_approve_once": "Approuver une fois",
+  "approval_action_session": "Pour cette session",
+  "approval_card_title_decided": "Approbation de commande",
+  "approval_card_title_action_decided": "Approbation d’action",
+  "approval_card_show_command": "Afficher la commande",
+  "approval_card_hide_command": "Masquer la commande",
+  "approval_card_decided_by_you": "par vous · {time}",
+  "approval_notice_title": "Approbation en attente",
+  "approval_notice_in_chat": "dans {chat}"
 }

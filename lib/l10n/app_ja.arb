@@ -1074,5 +1074,14 @@
   "tool_name_browser": "ブラウザ",
   "tool_name_code": "コード",
   "tool_name_read_skill": "スキルを読む",
-  "tool_name_inspect_image": "画像を調べる"
+  "tool_name_inspect_image": "画像を調べる",
+  "approval_action_approve_once": "1回だけ承認",
+  "approval_action_session": "このセッションのみ",
+  "approval_card_title_decided": "コマンドの承認",
+  "approval_card_title_action_decided": "操作の承認",
+  "approval_card_show_command": "コマンドを表示",
+  "approval_card_hide_command": "コマンドを非表示",
+  "approval_card_decided_by_you": "あなた · {time}",
+  "approval_notice_title": "承認待ち",
+  "approval_notice_in_chat": "{chat} 内"
 }

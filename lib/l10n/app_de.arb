@@ -1074,5 +1074,14 @@
   "tool_name_browser": "Browser",
   "tool_name_code": "Code",
   "tool_name_read_skill": "Skill lesen",
-  "tool_name_inspect_image": "Bild prüfen"
+  "tool_name_inspect_image": "Bild prüfen",
+  "approval_action_approve_once": "Einmal erlauben",
+  "approval_action_session": "Für diese Sitzung",
+  "approval_card_title_decided": "Befehlsfreigabe",
+  "approval_card_title_action_decided": "Aktionsfreigabe",
+  "approval_card_show_command": "Befehl anzeigen",
+  "approval_card_hide_command": "Befehl ausblenden",
+  "approval_card_decided_by_you": "von dir · {time}",
+  "approval_notice_title": "Freigabe ausstehend",
+  "approval_notice_in_chat": "in {chat}"
 }

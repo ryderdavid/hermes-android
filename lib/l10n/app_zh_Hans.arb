@@ -1074,5 +1074,14 @@
   "tool_name_browser": "浏览器",
   "tool_name_code": "代码",
   "tool_name_read_skill": "读取技能",
-  "tool_name_inspect_image": "检查图片"
+  "tool_name_inspect_image": "检查图片",
+  "approval_action_approve_once": "批准一次",
+  "approval_action_session": "仅限本次会话",
+  "approval_card_title_decided": "命令审批",
+  "approval_card_title_action_decided": "操作审批",
+  "approval_card_show_command": "显示命令",
+  "approval_card_hide_command": "隐藏命令",
+  "approval_card_decided_by_you": "由你 · {time}",
+  "approval_notice_title": "等待审批",
+  "approval_notice_in_chat": "在 {chat} 中"
 }

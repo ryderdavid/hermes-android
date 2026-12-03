@@ -1074,5 +1074,14 @@
   "tool_name_browser": "Браузер",
   "tool_name_code": "Код",
   "tool_name_read_skill": "Чтение навыка",
-  "tool_name_inspect_image": "Анализ изображения"
+  "tool_name_inspect_image": "Анализ изображения",
+  "approval_action_approve_once": "Разрешить один раз",
+  "approval_action_session": "Для этого сеанса",
+  "approval_card_title_decided": "Подтверждение команды",
+  "approval_card_title_action_decided": "Подтверждение действия",
+  "approval_card_show_command": "Показать команду",
+  "approval_card_hide_command": "Скрыть команду",
+  "approval_card_decided_by_you": "вами · {time}",
+  "approval_notice_title": "Ждёт подтверждения",
+  "approval_notice_in_chat": "в чате {chat}"
 }

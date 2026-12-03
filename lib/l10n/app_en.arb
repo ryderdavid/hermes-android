@@ -1618,5 +1618,16 @@
   "tool_name_read_skill": "Read skill",
   "@tool_name_read_skill": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
   "tool_name_inspect_image": "Inspect image",
-  "@tool_name_inspect_image": {"description": "Friendly name of a Hermes tool shown in chat activity rows."}
+  "@tool_name_inspect_image": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "approval_action_approve_once": "Approve once",
+  "approval_action_session": "For this session",
+  "approval_card_title_decided": "Command approval",
+  "approval_card_title_action_decided": "Action approval",
+  "approval_card_show_command": "Show command",
+  "approval_card_hide_command": "Hide command",
+  "approval_card_decided_by_you": "by you · {time}",
+  "@approval_card_decided_by_you": {"description": "Under an approval card's outcome chip: who decided and when.", "placeholders": {"time": {"type": "String"}}},
+  "approval_notice_title": "Approval waiting",
+  "approval_notice_in_chat": "in {chat}",
+  "@approval_notice_in_chat": {"description": "Approval notice subtitle: the chat that holds the waiting approval.", "placeholders": {"chat": {"type": "String"}}}
 }

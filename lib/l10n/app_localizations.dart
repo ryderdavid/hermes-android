@@ -7263,6 +7263,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inspect image'**
   String get tool_name_inspect_image;
+
+  /// No description provided for @approval_action_approve_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve once'**
+  String get approval_action_approve_once;
+
+  /// No description provided for @approval_action_session.
+  ///
+  /// In en, this message translates to:
+  /// **'For this session'**
+  String get approval_action_session;
+
+  /// No description provided for @approval_card_title_decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Command approval'**
+  String get approval_card_title_decided;
+
+  /// No description provided for @approval_card_title_action_decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Action approval'**
+  String get approval_card_title_action_decided;
+
+  /// No description provided for @approval_card_show_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Show command'**
+  String get approval_card_show_command;
+
+  /// No description provided for @approval_card_hide_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide command'**
+  String get approval_card_hide_command;
+
+  /// Under an approval card's outcome chip: who decided and when.
+  ///
+  /// In en, this message translates to:
+  /// **'by you · {time}'**
+  String approval_card_decided_by_you(String time);
+
+  /// No description provided for @approval_notice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval waiting'**
+  String get approval_notice_title;
+
+  /// Approval notice subtitle: the chat that holds the waiting approval.
+  ///
+  /// In en, this message translates to:
+  /// **'in {chat}'**
+  String approval_notice_in_chat(String chat);
 }
 
 class _AppLocalizationsDelegate
