@@ -7,7 +7,10 @@ import 'package:hermes_android/core/screens/workspace_screen.dart';
 import 'package:hermes_android/core/services/android_launch_intent_service.dart';
 import 'package:hermes_android/core/services/android_share_intent_service.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/models/gateway_approval.dart';
+import 'package:hermes_android/core/services/pending_approval_inbox.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,6 +61,9 @@ void main() {
   });
 
   tearDown(() {
+    for (final item in pendingApprovalInbox.value) {
+      pendingApprovalInbox.remove(item.connectionId, item.gatewayRequestId);
+    }
     pendingNotificationApprovals.value = const [];
     approvalRevealRequests.value = null;
     notificationResponseHandler = null;
@@ -206,9 +212,39 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('the approval notice Review action does not stack a second route '
+      'over the notification-opened screen', (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final manager = await ConnectionManager.create(
+      prefs,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    await manager.saveConnection('Local', '127.0.0.1', 1, 'key');
+    final target = manager.getConnections().single;
+    await tester.pumpWidget(HermesApp(connManager: manager));
+    await _settle(tester);
+    expect(_workspaces(tester), 0);
+
+    // Cold-open tap: session fetch fails offline, so the fallback
+    // notification-workspace route is pushed and the approval stays pending.
+    notificationResponseHandler!(_approvalTap(target.id, 's-41'));
+    await _settle(tester);
+    expect(_workspaces(tester), 1);
+    expect(pendingNotificationApprovals.value, hasLength(1));
+    expect(find.text('Review'), findsOneWidget);
+
+    // The app-wide approval notice outlives the sheet; its Review action
+    // must not push a second copy of the same session.
+    await tester.tap(find.text('Review'));
+    await _settle(tester);
+    expect(_workspaces(tester), 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
-    'the approval snackbar Review action does not stack a second route '
-    'over the notification-opened screen',
+    'the approval notice shows away from the chat and its Review opens that '
+    'chat at the card (hmy-jd3k)',
     (tester) async {
       final prefs = await SharedPreferences.getInstance();
       final manager = await ConnectionManager.create(
@@ -219,21 +255,34 @@ void main() {
       final target = manager.getConnections().single;
       await tester.pumpWidget(HermesApp(connManager: manager));
       await _settle(tester);
-      expect(_workspaces(tester), 0);
+      expect(find.byKey(ApprovalNoticeHost.noticeKey), findsNothing);
 
-      // Cold-open tap: session fetch fails offline, so the fallback
-      // notification-workspace route is pushed and the approval stays pending.
-      notificationResponseHandler!(_approvalTap(target.id, 's-41'));
+      // A request waits in chat s-41 while Home is in front.
+      pendingApprovalInbox.upsert(
+        connectionId: target.id,
+        sessionId: 's-41',
+        request: GatewayApprovalRequest.fromEventData({
+          'server_request_id': '1.1:srq-41',
+          'request_id': 'g-41',
+          'command': 'git push origin release',
+          'description': 'git push',
+          'choices': ['once', 'deny'],
+        }),
+      );
       await _settle(tester);
-      expect(_workspaces(tester), 1);
-      expect(pendingNotificationApprovals.value, hasLength(1));
-      expect(find.text('Review'), findsOneWidget);
+      expect(find.byKey(ApprovalNoticeHost.noticeKey), findsOneWidget);
+      expect(find.text('Approval waiting'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
 
-      // The app-wide "Approval needed" snackbar outlives the sheet; its
-      // Review action must not push a second copy of the same session.
-      await tester.tap(find.text('Review'));
+      await tester.tap(find.byKey(ApprovalNoticeHost.reviewKey));
       await _settle(tester);
+      // The session fetch fails offline, so its workspace opens; the reveal
+      // waits for the card there. Nothing was answered.
       expect(_workspaces(tester), 1);
+      expect(approvalRevealRequests.value?.sessionId, 's-41');
+      expect(approvalRevealRequests.value?.requestId, 'g-41');
+      expect(find.byKey(ApprovalNoticeHost.noticeKey), findsNothing);
+      expect(pendingNotificationApprovals.value, isEmpty);
 
       await tester.pumpWidget(const SizedBox.shrink());
     },

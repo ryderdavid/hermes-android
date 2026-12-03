@@ -7,6 +7,8 @@ import 'core/widgets/hermes_components.dart';
 import 'core/widgets/keyboard_inset_guard.dart';
 import 'core/widgets/pending_approvals_inbox.dart';
 import 'core/services/pending_approval_inbox.dart';
+import 'core/services/approval_notice.dart';
+import 'core/widgets/approval_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/services/android_launch_intent_service.dart';
 import 'core/services/android_share_intent_service.dart';
@@ -30,7 +32,6 @@ import 'core/widgets/config_backup_card.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
-import 'package:hermes_android/l10n/app_localizations_en.dart';
 import 'core/expressive/expressive.dart';
 import 'core/surfaces/surfaces_preference.dart';
 import 'core/chat_icons/chat_icon_settings.dart';
@@ -335,8 +336,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     SurfacesPreferenceStore(widget.connManager.prefs).read();
     SurfaceInspectorPreferenceStore(widget.connManager.prefs).read();
     _turnApplicationController = GatewayTurnApplicationController();
-    pendingNotificationApprovals.addListener(_onPendingApprovalsChanged);
-    pendingApprovalInbox.addListener(_onApprovalInboxChanged);
+    _approvalNotice = ApprovalNoticeController();
     // The keep-alive follows the work: a turn settling (or starting) while
     // backgrounded must end (or earn) the foreground service immediately,
     // not wait for the next resume.
@@ -481,36 +481,36 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
         .firstOrNull;
   }
 
-  String? _lastPendingApprovalNoticeKey;
-  Set<String> _announcedInboxKeys = const {};
+  /// The app-wide "Approval waiting" pill (hmy-jd3k). It replaces the
+  /// floating snackbars: nothing is shown while the waiting card's chat is
+  /// the screen in front, and elsewhere a pill under the page header points
+  /// at that chat. Answering still happens only on the chat's card.
+  late final ApprovalNoticeController _approvalNotice;
 
-  /// A new request joined the app-wide approvals inbox: offer a Review
-  /// action that lists what is waiting. Answering still happens only on the
-  /// originating chat's card.
-  void _onApprovalInboxChanged() {
-    pendingApprovalInbox.pruneExpired(DateTime.now());
-    final items = pendingApprovalInbox.value;
-    final keys = {for (final item in items) item.key};
-    final added = keys.difference(_announcedInboxKeys);
-    _announcedInboxKeys = keys;
-    if (!mounted || added.isEmpty) return;
-    final messenger = _messengerKey.currentState;
-    if (messenger == null) return;
-    final l10n = AppLocalizationsEn();
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 20),
-        content: Text(l10n.pending_approvals_waiting(items.length)),
-        action: SnackBarAction(
-          label: l10n.pending_approvals_review,
-          onPressed: _showApprovalInbox,
-        ),
+  /// Review on the notice: the chat at its card, or the list of what waits
+  /// when more than one request waits elsewhere.
+  void _reviewApprovalNotice(ApprovalNoticeState state) {
+    if (state.waitingElsewhere > 1) {
+      _showApprovalInbox();
+      return;
+    }
+    final item = state.item;
+    final connection = _connectionById(item.connectionId);
+    if (connection == null) return;
+    // Reveal only scrolls to the card; it never answers.
+    requestApprovalReveal(
+      ApprovalRevealRequest(
+        connectionId: item.connectionId,
+        sessionId: item.sessionId,
+        requestId: item.requestId,
+        gatewayRequestId: item.gatewayRequestId,
       ),
     );
+    unawaited(_openNotificationSession(connection, item.sessionId));
   }
 
   void _showApprovalInbox() {
+    pendingApprovalInbox.pruneExpired(DateTime.now());
     final navigatorContext = _navigatorKey.currentContext;
     if (navigatorContext == null) return;
     showModalBottomSheet<void>(
@@ -533,37 +533,6 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
               ),
             );
             unawaited(_openNotificationSession(connection, item.sessionId));
-          },
-        ),
-      ),
-    );
-  }
-
-  /// A pending approval is otherwise only noticed when the user returns to
-  /// the owning chat. Surface it app-wide on any screen, with a Review action
-  /// that opens that session (the chat still presents and answers the prompt).
-  void _onPendingApprovalsChanged() {
-    final pending = pendingNotificationApprovals.value;
-    if (!mounted || pending.isEmpty) return;
-    final first = pending.first;
-    final key =
-        '${first.connectionId}|${first.sessionId}|${first.requestId}|${first.choice}';
-    if (key == _lastPendingApprovalNoticeKey) return;
-    _lastPendingApprovalNoticeKey = key;
-    final messenger = _messengerKey.currentState;
-    if (messenger == null) return;
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 20),
-        content: Text(AppLocalizationsEn().approval_needed),
-        action: SnackBarAction(
-          label: 'Review',
-          onPressed: () {
-            final connection = _connectionById(first.connectionId);
-            if (connection != null) {
-              unawaited(_openNotificationSession(connection, first.sessionId));
-            }
           },
         ),
       ),
@@ -702,7 +671,11 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
             // text-size preference and clamps a stale keyboard inset (see
             // keyboard_inset_guard.dart).
             textScaler: preference.applyTo(systemMediaQuery.textScaler),
-            child: child!,
+            child: ApprovalNoticeHost(
+              controller: _approvalNotice,
+              onReview: _reviewApprovalNotice,
+              child: child!,
+            ),
           ),
         );
       },
@@ -718,8 +691,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    pendingNotificationApprovals.removeListener(_onPendingApprovalsChanged);
-    pendingApprovalInbox.removeListener(_onApprovalInboxChanged);
+    _approvalNotice.dispose();
     WidgetsBinding.instance.removeObserver(this);
     final token = _keepAliveTurnActivityToken;
     if (token != null) {

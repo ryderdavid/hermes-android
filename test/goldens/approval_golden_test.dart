@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/approval_card_record.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/services/approval_card_controller.dart';
+import 'package:hermes_android/core/services/approval_notice.dart';
+import 'package:hermes_android/core/services/pending_approval_inbox.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 
 import 'golden_harness.dart';
@@ -121,5 +124,63 @@ void main() {
         );
       });
     }
+  }
+
+  // The app-wide notice (hmy-jd3k) on another chat's screen: a pill under
+  // the header, clear of the composer.
+  for (final variant in lightDark) {
+    testWidgets('approval notice elsewhere ${variant.name}', (tester) async {
+      final inbox = PendingApprovalInbox();
+      final chats = VisibleChatTracker()
+        ..report(
+          Object(),
+          const VisibleChat(
+            connectionId: 'c',
+            sessionIds: {'deploy'},
+            title: 'Deploy staging',
+          ),
+          visible: false,
+        );
+      final notice = ApprovalNoticeController(
+        inbox: inbox,
+        notificationTaps: ValueNotifier(const []),
+        chats: chats,
+      );
+      addTearDown(notice.dispose);
+      inbox.upsert(
+        connectionId: 'c',
+        sessionId: 'deploy',
+        request: GatewayApprovalRequest.fromEventData({
+          'server_request_id': '1.1:n',
+          'request_id': 'g-n',
+          'command': 'git push origin release/2.1.31',
+          'description': 'git push',
+          'choices': ['once', 'deny'],
+        }),
+      );
+      await pumpGolden(
+        tester,
+        ApprovalNoticeHost(
+          controller: notice,
+          chats: chats,
+          onReview: (_) {},
+          child: Scaffold(
+            appBar: AppBar(title: const Text('Weekend plans')),
+            body: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Saturday has a 40% chance of rain after 2 pm, so I would '
+                'do the hike in the morning.',
+              ),
+            ),
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'screens/approval_notice_elsewhere_${variant.name}.png',
+      );
+    });
   }
 }

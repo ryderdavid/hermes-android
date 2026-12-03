@@ -66,6 +66,8 @@ import '../models/connection_card_record.dart';
 import '../services/approval_card_controller.dart';
 import '../services/approval_card_store.dart';
 import '../widgets/terminal_approval_card.dart';
+import '../widgets/approval_notice.dart';
+import '../services/approval_notice.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
 import '../services/gateway_notice_store.dart';
@@ -7710,12 +7712,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _syncCanvasDrawer();
       });
     }
-    return SurfaceWorkspaceHost(
-      controller: _workspace,
-      fullScreenFooterBuilder: _buildFullViewFooter,
-      chatDrawerBuilder: _buildCanvasDrawer,
-      onChatDrawerBack: _onCanvasDrawerBack,
-      child: _buildChat(context),
+    // Tells the app-wide approval notice (hmy-jd3k) this chat is in front,
+    // so a request waiting on this chat's card raises no notice here.
+    return VisibleChatReporter(
+      chat: VisibleChat(
+        connectionId: widget.connection.id,
+        sessionIds: {widget.session.id, ?_storedSessionId},
+        title: _sessionTitle,
+        headerExtent: _chatTitleToolbarHeight,
+      ),
+      child: SurfaceWorkspaceHost(
+        controller: _workspace,
+        fullScreenFooterBuilder: _buildFullViewFooter,
+        chatDrawerBuilder: _buildCanvasDrawer,
+        onChatDrawerBack: _onCanvasDrawerBack,
+        child: _buildChat(context),
+      ),
     );
   }
 
