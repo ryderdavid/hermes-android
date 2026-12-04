@@ -11,6 +11,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/app_notices.dart';
 import 'package:hermes_android/core/services/chat_density_preference.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/widgets/message_selection_area.dart';
@@ -159,7 +160,48 @@ void main() {
       expect(clipboard.text, 'Bold');
     });
 
-    testWidgets('user bubble: word selected, toolbar copies it', (
+    testWidgets('user bubble: whole message selected, compact Copy pops up', (
+      tester,
+    ) async {
+      final clipboard = _mockClipboard();
+      appNotices.dismiss();
+      const markdown = 'Hello **there**, `Hermes`';
+      await tester.pumpWidget(
+        _app(const MessageBubble(content: markdown, isUser: true)),
+      );
+
+      await _longPressFirstWord(tester, find.text('Hello there, Hermes'));
+
+      // Selected in place, no sheet: just Copy and the actions entry.
+      expect(_actionsSheet, findsNothing);
+      final region = tester.state<SelectableRegionState>(
+        find.byType(SelectableRegion),
+      );
+      expect(
+        region.contextMenuButtonItems.map((item) => item.type),
+        [
+          ContextMenuButtonType.copy,
+          ContextMenuButtonType.share,
+          ContextMenuButtonType.selectAll,
+        ],
+        reason: 'the whole run is selected, not one word',
+      );
+      expect(find.byKey(MessageSelectionArea.copyMessageKey), findsOneWidget);
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Message actions'), findsOneWidget);
+      expect(find.text('Select all'), findsNothing);
+      expect(find.text('Share'), findsNothing);
+
+      await tester.tap(find.byKey(MessageSelectionArea.copyMessageKey));
+      await tester.pumpAndSettle();
+      // The exact message, markdown and all, not the rendered selection.
+      expect(clipboard.text, markdown);
+      expect(appNotices.toast?.message, 'Message copied');
+      expect(find.byKey(MessageSelectionArea.copyMessageKey), findsNothing);
+      appNotices.dismiss();
+    });
+
+    testWidgets('user bubble: a double tap still selects one word', (
       tester,
     ) async {
       final clipboard = _mockClipboard();
@@ -167,13 +209,65 @@ void main() {
         _app(const MessageBubble(content: 'Hello there, Hermes', isUser: true)),
       );
 
-      await _longPressFirstWord(tester, find.text('Hello there, Hermes'));
+      final at =
+          tester.getRect(find.text('Hello there, Hermes')).topLeft +
+          const Offset(6, 8);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
 
-      expect(_actionsSheet, findsNothing);
-      expect(find.text('Copy'), findsOneWidget);
-      await tester.tap(find.text('Copy'));
+      expect(find.byKey(MessageSelectionArea.copyMessageKey), findsOneWidget);
+      // A narrowed selection gets the standard entries back.
+      expect(find.text('Select all'), findsOneWidget);
+      await tester.tap(find.byKey(MessageSelectionArea.copyMessageKey));
       await tester.pumpAndSettle();
       expect(clipboard.text, 'Hello');
+    });
+
+    testWidgets('user bubble: a long-press drag keeps the dragged words', (
+      tester,
+    ) async {
+      final clipboard = _mockClipboard();
+      await tester.pumpWidget(
+        _app(
+          const MessageBubble(
+            content: 'Hello there, dear Hermes',
+            isUser: true,
+          ),
+        ),
+      );
+
+      final start =
+          tester.getRect(find.text('Hello there, dear Hermes')).topLeft +
+          const Offset(6, 8);
+      final gesture = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 600));
+      await gesture.moveBy(const Offset(100, 0));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MessageSelectionArea.copyMessageKey));
+      await tester.pumpAndSettle();
+      expect(clipboard.text, startsWith('Hello there'));
+      expect(clipboard.text, isNot(contains('Hermes')));
+    });
+
+    testWidgets('assistant reply keeps word selection, no whole-message copy', (
+      tester,
+    ) async {
+      final clipboard = _mockClipboard();
+      await tester.pumpWidget(
+        _app(const MessageBubble(content: 'Reply with words', isUser: false)),
+      );
+
+      await _longPressFirstWord(tester, find.text('Reply with words'));
+      expect(find.byKey(MessageSelectionArea.copyMessageKey), findsNothing);
+      expect(find.text('Select all'), findsOneWidget);
+      await tester.tap(find.text('Copy'));
+      await tester.pumpAndSettle();
+      expect(clipboard.text, 'Reply');
     });
 
     testWidgets('Select all extends the selection across paragraphs', (
@@ -544,11 +638,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(clipboard.text, 'Answer');
 
+    // Your own message: the long press pops a compact Copy of all of it.
     await _longPressFirstWord(tester, find.text('Question about styled prose'));
     expect(_actionsSheet, findsNothing);
-    await tester.tap(find.text('Copy'));
+    await tester.tap(find.byKey(MessageSelectionArea.copyMessageKey));
     await tester.pumpAndSettle();
-    expect(clipboard.text, 'Question');
+    expect(clipboard.text, 'Question about **styled** prose');
+    appNotices.dismiss();
 
     // The user's actions stay one tap away from the toolbar.
     await _longPressFirstWord(tester, find.text('Question about styled prose'));

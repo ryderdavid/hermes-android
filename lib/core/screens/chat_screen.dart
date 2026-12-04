@@ -8943,6 +8943,11 @@ class MessageBubble extends StatelessWidget {
         : MessageSelectionArea(
             onMessageActions: () => unawaited(_showActions(context)),
             messageActionsLabel: messageActionsLabel,
+            // Your own messages: a long press selects the whole message and
+            // pops a compact Copy that copies it exactly.
+            onCopyMessage: isUser
+                ? () => unawaited(_copyMessage(context))
+                : null,
             child: MarkdownBody(
               data: text,
               selectable: false,
