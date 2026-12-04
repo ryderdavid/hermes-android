@@ -162,7 +162,7 @@ class _WavyProgressIndicatorState extends State<WavyProgressIndicator>
           child: AnimatedBuilder(
             animation: _phase,
             builder: (context, _) => CustomPaint(
-              painter: _WavePainter(
+              painter: WavePainter(
                 // A still indeterminate wave shows a fixed stretch of wave.
                 value: value ?? (widget.animate ? null : 0.6),
                 phase: _phase.value,
@@ -177,8 +177,9 @@ class _WavyProgressIndicatorState extends State<WavyProgressIndicator>
   }
 }
 
-class _WavePainter extends CustomPainter {
-  _WavePainter({
+@visibleForTesting
+class WavePainter extends CustomPainter {
+  WavePainter({
     required this.value,
     required this.phase,
     required this.color,
@@ -193,6 +194,35 @@ class _WavePainter extends CustomPainter {
   static const stroke = 4.0;
   static const wavelength = 24.0;
   static const gap = 6.0;
+
+  /// Over this length at each end the wave eases into the centre line.
+  static const taper = wavelength / 2;
+
+  /// The wave from [from] to [to]. It starts and ends on [mid], easing in and
+  /// out over [taper], so the round caps meet the track cleanly. It used to
+  /// start with a vertical jump from [mid] to the wave, a hook at the start,
+  /// and end at whatever height the last whole pixel had.
+  @visibleForTesting
+  static Path wavePath({
+    required double from,
+    required double to,
+    required double mid,
+    required double amplitude,
+    required double phase,
+  }) {
+    double yAt(double x) {
+      final t = math.min(1.0, math.min(x - from, to - x) / taper);
+      final ease = t * t * (3 - 2 * t); // smoothstep: no kink where it starts
+      return mid +
+          amplitude * ease * math.sin((x / wavelength + phase) * 2 * math.pi);
+    }
+
+    final wave = Path()..moveTo(from, yAt(from));
+    for (var x = from.floorToDouble() + 1; x < to; x += 1) {
+      wave.lineTo(x, yAt(x));
+    }
+    return wave..lineTo(to, yAt(to));
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -227,14 +257,14 @@ class _WavePainter extends CustomPainter {
       canvas.drawLine(Offset(to + gap, mid), Offset(end, mid), trackPaint);
     }
     if (to <= from) return;
-    final wave = Path()..moveTo(from, mid);
-    for (var x = from; x <= to; x += 1) {
-      final y =
-          mid + amplitude * math.sin((x / wavelength + phase) * 2 * math.pi);
-      wave.lineTo(x, y);
-    }
     canvas.drawPath(
-      wave,
+      wavePath(
+        from: from,
+        to: to,
+        mid: mid,
+        amplitude: amplitude,
+        phase: phase,
+      ),
       Paint()
         ..color = color
         ..strokeWidth = stroke
@@ -244,7 +274,7 @@ class _WavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WavePainter old) =>
+  bool shouldRepaint(WavePainter old) =>
       old.value != value ||
       old.phase != phase ||
       old.color != color ||
