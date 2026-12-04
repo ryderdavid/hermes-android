@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
+import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 
@@ -133,16 +134,175 @@ void main() {
       ]);
     });
 
-    test('a thread with no turn to match goes with the last turn', () {
+    test('Starting turn not loaded: no marker under the newest message', () {
       final items = buildChatDisplayItems(
         messages: _threeTurns(),
+        olderHistoryPending: true,
         threads: [
           // Started before the loaded history begins.
           _thread('early', spawnedAt: _t0.subtract(const Duration(hours: 1))),
         ],
       );
 
-      expect(_shape(items).last, 'started:early');
+      expect(items.whereType<ChatThreadsStartedItem>(), isEmpty);
+    });
+
+    test(
+      'a thread older than a fully loaded chat goes with its first turn',
+      () {
+        final items = buildChatDisplayItems(
+          messages: _threeTurns(),
+          threads: [
+            _thread('early', spawnedAt: _t0.subtract(const Duration(hours: 1))),
+          ],
+        );
+
+        expect(_shape(items).indexOf('started:early'), 2);
+      },
+    );
+
+    test('Several threads from one call: the marker sits right after the '
+        'call that started them, mid-turn', () {
+      final messages = <Map<String, dynamic>>[
+        {
+          'id': 1,
+          'role': 'user',
+          'content': 'Ship it',
+          'timestamp': _secs(_t0),
+        },
+        {
+          'id': 2,
+          'role': 'assistant',
+          'content': '',
+          'tool_calls': [
+            {
+              'id': 'call-read',
+              'function': {'name': 'read_file', 'arguments': '{}'},
+            },
+          ],
+        },
+        {'id': 3, 'role': 'tool', 'tool_call_id': 'call-read', 'content': 'ok'},
+        {
+          'id': 4,
+          'role': 'assistant',
+          'content': '',
+          'tool_calls': [
+            {
+              'id': 'call-deleg',
+              'function': {'name': 'delegate_task', 'arguments': '{}'},
+            },
+          ],
+        },
+        {
+          'id': 5,
+          'role': 'tool',
+          'tool_call_id': 'call-deleg',
+          'content':
+              '{"status": "dispatched", "delegation_id": "deleg_9", "count": 2}',
+        },
+        {
+          'id': 6,
+          'role': 'assistant',
+          'content': '',
+          'tool_calls': [
+            {
+              'id': 'call-after',
+              'function': {'name': 'terminal', 'arguments': '{}'},
+            },
+          ],
+        },
+        {
+          'id': 7,
+          'role': 'tool',
+          'tool_call_id': 'call-after',
+          'content': 'ok',
+        },
+        {'id': 8, 'role': 'assistant', 'content': 'Both are running.'},
+      ];
+      GatewayToolActivity call(String id, String name) => GatewayToolActivity(
+        name: name,
+        toolId: id,
+        phase: GatewayToolActivityPhase.completed,
+      );
+      AgentThread worker(String id) => AgentThread(
+        id: id,
+        goal: 'Goal $id',
+        state: AgentThreadState.running,
+        delegationId: 'deleg_9',
+        // A clock the turn rule would place elsewhere: the call wins.
+        spawnedAt: _t0.add(const Duration(hours: 3)),
+      );
+      final items = buildChatDisplayItems(
+        messages: messages,
+        toolActivities: [
+          call('call-read', 'read_file'),
+          call('call-deleg', 'delegate_task'),
+          call('call-after', 'terminal'),
+        ],
+        threads: [worker('a'), worker('b')],
+        foldChoice: (_) => true,
+      );
+
+      final shape = _shape(items);
+      final marker = shape.indexOf('started:a,b');
+      expect(marker, greaterThan(0));
+      final before = items[marker - 1];
+      expect(
+        before is ChatActivityStep
+            ? before.activity!.toolId
+            : (before as ChatActivityGroupItem).steps.last.activity!.toolId,
+        'call-deleg',
+      );
+      expect(shape.last, 'assistant:Both are running.');
+    });
+
+    test('a folded turn shows its marker under the fold line', () {
+      final items = buildChatDisplayItems(
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'Go', 'timestamp': _secs(_t0)},
+          {
+            'id': 2,
+            'role': 'assistant',
+            'content': '',
+            'tool_calls': [
+              {
+                'id': 'call-deleg',
+                'function': {'name': 'delegate_task', 'arguments': '{}'},
+              },
+            ],
+          },
+          {
+            'id': 3,
+            'role': 'tool',
+            'tool_call_id': 'call-deleg',
+            'content': '{"delegation_id": "deleg_1"}',
+          },
+          {'id': 4, 'role': 'assistant', 'content': 'Started.'},
+        ],
+        toolActivities: [
+          GatewayToolActivity(
+            name: 'delegate_task',
+            toolId: 'call-deleg',
+            phase: GatewayToolActivityPhase.completed,
+          ),
+        ],
+        threads: [
+          AgentThread(
+            id: 'a',
+            goal: 'Goal a',
+            state: AgentThreadState.done,
+            delegationId: 'deleg_1',
+          ),
+        ],
+      );
+
+      final shape = _shape(items);
+      expect(shape, [
+        'user:Go',
+        'ChatTurnFold',
+        'started:a',
+        'assistant:Started.',
+      ]);
     });
 
     test('no threads, no card', () {

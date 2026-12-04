@@ -617,6 +617,23 @@ Duration? turnWorkDuration(
 
 /// When a turn began: its user message's stored time, or the time this
 /// device sent it.
+/// The `delegation_id` each stored `delegate_task` result names, by its
+/// tool call id (`{"status": "dispatched", "delegation_id": "deleg_…"}`).
+Map<String, String> _delegationIdsByToolCall(
+  List<Map<String, dynamic>> messages,
+) {
+  final out = <String, String>{};
+  final pattern = RegExp(r'"delegation_id"\s*:\s*"([^"]+)"');
+  for (final message in messages) {
+    if (!isToolResultMessage(message)) continue;
+    final callId = message['tool_call_id'];
+    if (callId is! String || callId.isEmpty) continue;
+    final match = pattern.firstMatch(messageContentToText(message['content']));
+    if (match != null) out[callId] = match.group(1)!;
+  }
+  return out;
+}
+
 DateTime? _turnStart(Map<String, dynamic>? userMessage) {
   if (userMessage == null) return null;
   final stored = GatewayToolActivity.storedResultTime(userMessage['timestamp']);
@@ -1283,15 +1300,45 @@ List<dynamic> buildChatDisplayItems({
   current.entries.addAll(trailingNotices);
   if (!current.isEmpty) turns.add(current);
 
-  // Each thread belongs to the turn that was running when it started: the
-  // last turn that began at or before the thread did.
-  final startedByTurn = <int, List<AgentThread>>{};
-  if (threads.isNotEmpty) {
+  // Each thread's marker goes right after the call that started it
+  // (thread-composer-tray D2): the delegate_task row whose stored result
+  // names the thread's delegation. Without that row, the thread belongs to
+  // the loaded turn it started in, after that turn's newest delegate_task
+  // call (or its last step). A thread whose turn is not loaded has no
+  // marker; it is never moved under the newest message.
+  final markers = <int, Map<String, List<AgentThread>>>{};
+  if (threads.isNotEmpty && turns.isNotEmpty) {
+    final delegationOfCall = _delegationIdsByToolCall(messages);
+    // toolCallId -> (turn, activity identity), and each turn's delegate calls.
+    final callAt = <String, (int, String)>{};
+    final delegateCalls = <int, List<GatewayToolActivity>>{};
+    for (final (turnIndex, turn) in turns.indexed) {
+      for (final entry in turn.entries) {
+        if (entry is! ChatActivityStep || entry.isReasoning) continue;
+        final activity = entry.activity!;
+        final id = activity.toolId;
+        if (id != null && id.isNotEmpty) {
+          callAt[id] = (turnIndex, activity.identity);
+        }
+        if (activity.name == 'delegate_task') {
+          delegateCalls.putIfAbsent(turnIndex, () => []).add(activity);
+        }
+      }
+    }
+    final callOfDelegation = <String, String>{
+      for (final entry in delegationOfCall.entries) entry.value: entry.key,
+    };
     final turnStarts = [for (final turn in turns) _turnStart(turn.rawUser)];
     for (final thread in threads) {
-      final spawned = thread.spawnedAt;
-      var owner = turns.length - 1;
-      if (spawned != null) {
+      int? owner;
+      String? anchor;
+      final call = callOfDelegation[thread.delegationId];
+      final placed = call == null ? null : callAt[call];
+      if (placed != null) {
+        (owner, anchor) = placed;
+      } else {
+        final spawned = thread.spawnedAt;
+        if (spawned == null) continue;
         final limit = spawned.add(const Duration(seconds: 2));
         for (var index = turns.length - 1; index >= 0; index--) {
           final start = turnStarts[index];
@@ -1300,8 +1347,24 @@ List<dynamic> buildChatDisplayItems({
             break;
           }
         }
+        // Before every loaded turn: its own turn is older history, unless
+        // there is none to load.
+        if (owner == null) {
+          if (olderHistoryPending) continue;
+          owner = 0;
+        }
+        final candidates = [
+          for (final activity in delegateCalls[owner] ?? const [])
+            if (activity.startedAt == null ||
+                !activity.startedAt!.isAfter(limit))
+              activity,
+        ];
+        anchor = candidates.isEmpty ? null : candidates.last.identity;
       }
-      startedByTurn.putIfAbsent(owner, () => []).add(thread);
+      markers
+          .putIfAbsent(owner, () => {})
+          .putIfAbsent(anchor ?? '', () => [])
+          .add(thread);
     }
   }
   ChatThreadsStartedItem startedCard(List<AgentThread> started) =>
@@ -1310,11 +1373,49 @@ List<dynamic> buildChatDisplayItems({
         threads: List.unmodifiable(started),
       );
 
+  /// [items] of one turn with its thread markers spliced in: each after
+  /// the item that shows its anchor call, else after the turn's fold line,
+  /// else before the final answer, else at the end.
+  List<dynamic> withMarkers(
+    List<dynamic> items,
+    int turnIndex,
+    Map<String, dynamic>? finalAnswer,
+  ) {
+    final groups = markers[turnIndex];
+    if (groups == null) return items;
+    final out = List<dynamic>.of(items);
+    bool shows(Object? item, String anchor) => switch (item) {
+      ChatActivityStep(:final activity?) => activity.identity == anchor,
+      ChatActivityGroupItem(:final steps) => steps.any(
+        (step) => step.activity?.identity == anchor,
+      ),
+      ChatLiveStepItem(:final calls) => calls.any(
+        (step) => step.activity?.identity == anchor,
+      ),
+      _ => false,
+    };
+    for (final MapEntry(key: anchor, value: started) in groups.entries) {
+      var at = anchor.isEmpty ? -1 : out.indexWhere((i) => shows(i, anchor));
+      if (at < 0) at = out.indexWhere((i) => i is ChatTurnFold);
+      if (at < 0 && finalAnswer != null) {
+        final answerAt = out.indexWhere((i) => identical(i, finalAnswer));
+        if (answerAt >= 0) at = answerAt - 1;
+      }
+      // Several markers after one item keep their start order.
+      var insertAt = at < 0 ? out.length : at + 1;
+      while (insertAt < out.length && out[insertAt] is ChatThreadsStartedItem) {
+        insertAt++;
+      }
+      out.insert(insertAt, startedCard(started));
+    }
+    return out;
+  }
+
   final displayItems = <dynamic>[];
   for (final (turnIndex, turn) in turns.indexed) {
     final running = turnActive && turnIndex == turns.length - 1;
     if (turn.user != null) displayItems.add(turn.user);
-    final started = startedByTurn[turnIndex];
+    final turnItemsStart = displayItems.length;
 
     // Surfaces created after the last text do not hide the final answer.
     var bodyEnd = turn.entries.length;
@@ -1338,9 +1439,12 @@ List<dynamic> buildChatDisplayItems({
       // Running, interrupted, or a reply that needed no tools: nothing folds.
       // A running turn shows its current step as one live card.
       displayItems.addAll(
-        running && liveSteps ? withLiveStep(turn.entries) : turn.entries,
+        withMarkers(
+          running && liveSteps ? withLiveStep(turn.entries) : turn.entries,
+          turnIndex,
+          null,
+        ),
       );
-      if (started != null) displayItems.add(startedCard(started));
       continue;
     }
 
@@ -1387,7 +1491,10 @@ List<dynamic> buildChatDisplayItems({
     }
     displayItems.add(finalAnswer);
     displayItems.addAll(trailingSurfaces);
-    if (started != null) displayItems.add(startedCard(started));
+    final turnItems = displayItems.sublist(turnItemsStart);
+    displayItems
+      ..removeRange(turnItemsStart, displayItems.length)
+      ..addAll(withMarkers(turnItems, turnIndex, finalAnswer));
   }
   // Threads with no turn to belong to (an empty chat) still get their card.
   if (turns.isEmpty && threads.isNotEmpty) {
