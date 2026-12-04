@@ -147,7 +147,7 @@ void main() {
             entries: [_entry(summary: _screenshotReport)],
           ),
           onOpenThread: (_) {},
-          onContinue: (_) {},
+          onContinue: (_, _) {},
         ),
       );
 
@@ -292,7 +292,7 @@ void main() {
           ThreadReportCard(
             report: ThreadReportAnnotation(entries: [_entry(summary: long)]),
             onOpenThread: (_) {},
-            onContinue: (_) {},
+            onContinue: (_, _) {},
           ),
           width: width,
           textScale: scale,
@@ -358,7 +358,7 @@ void main() {
             entries: [_entry(summary: _screenshotReport)],
           ),
           onOpenThread: (_) {},
-          onContinue: (_) {},
+          onContinue: (_, _) {},
         ),
       );
 
@@ -434,12 +434,24 @@ void main() {
             entries: [_entry(summary: _screenshotReport)],
           ),
           onOpenThread: (entry) => opened.add(entry.subagentId),
-          onContinue: (entry) => continued.add(entry.subagentId),
+          onContinue: (entry, _) => continued.add(entry.subagentId),
         ),
       );
 
       await tester.tap(find.byKey(const Key('thread-report-open')));
+      // Continue opens the follow-up field inside the card; nothing is sent
+      // until the owner types and sends.
       await tester.tap(find.byKey(const Key('thread-report-continue')));
+      await tester.pump();
+      expect(continued, isEmpty);
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('thread-text-field')),
+        'Shorter',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('thread-text-send')));
+      await tester.pump();
       expect(opened, ['w1']);
       expect(continued, ['w1']);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -455,7 +467,7 @@ void main() {
             entries: [_entry(summary: 'Done.', subagentId: null)],
           ),
           onOpenThread: (_) {},
-          onContinue: (_) {},
+          onContinue: (_, _) {},
         ),
       );
       expect(find.byType(TextButton), findsNothing);
@@ -591,7 +603,7 @@ void main() {
             entries: [_entry(summary: sourceCapped, subagentId: null)],
           ),
           onOpenThread: (_) {},
-          onContinue: (_) {},
+          onContinue: (_, _) {},
         ),
       );
       expect(tester.takeException(), isNull);
@@ -814,7 +826,7 @@ void main() {
             ],
           ),
           onOpenThread: (entry) => opened.add(entry.subagentId),
-          onContinue: (entry) => continued.add(entry.subagentId),
+          onContinue: (entry, _) => continued.add(entry.subagentId),
         ),
       );
       await tester.pump();
@@ -846,6 +858,21 @@ void main() {
         await tester.pump();
         await tester.tap(button);
       }
+      await tester.pump();
+      final field = find.descendant(
+        of: first,
+        matching: find.byKey(const Key('thread-text-field')),
+      );
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Again');
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: first,
+          matching: find.byKey(const Key('thread-text-send')),
+        ),
+      );
+      await tester.pump();
       expect(opened, ['w1']);
       expect(continued, ['w1']);
     });

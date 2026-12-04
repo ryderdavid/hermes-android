@@ -7,6 +7,7 @@ import '../services/agent_threads_controller.dart';
 import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
+import 'inline_request_card.dart';
 import 'thread_markdown.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
@@ -101,9 +102,10 @@ class ThreadReportCard extends StatelessWidget {
   /// Opens the thread an entry belongs to. `null` hides Open thread.
   final ValueChanged<ThreadReportEntry>? onOpenThread;
 
-  /// Continues the thread an entry belongs to. `null` (a gateway that cannot
-  /// continue threads) hides Continue.
-  final ValueChanged<ThreadReportEntry>? onContinue;
+  /// Sends a follow-up to the thread an entry belongs to, typed into the
+  /// entry's inline field. `null` (a gateway that cannot continue threads)
+  /// hides Continue.
+  final ThreadFollowUp? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +128,10 @@ class ThreadReportCard extends StatelessWidget {
   }
 }
 
-class _ReportEntry extends StatelessWidget {
+/// Sends [text] as a follow-up to the thread of [entry].
+typedef ThreadFollowUp = void Function(ThreadReportEntry entry, String text);
+
+class _ReportEntry extends StatefulWidget {
   const _ReportEntry({
     required this.entry,
     this.onOpen,
@@ -136,10 +141,33 @@ class _ReportEntry extends StatelessWidget {
 
   final ThreadReportEntry entry;
   final ValueChanged<ThreadReportEntry>? onOpen;
-  final ValueChanged<ThreadReportEntry>? onContinue;
+  final ThreadFollowUp? onContinue;
+
+  @override
+  State<_ReportEntry> createState() => _ReportEntryState();
+}
+
+class _ReportEntryState extends State<_ReportEntry> {
+  /// Continue opens the follow-up field in the card (hmy-v3iy); there is no
+  /// dialog.
+  bool _composing = false;
+  String? _sent;
+  DateTime? _sentAt;
+
+  void _send(ThreadFollowUp follow, String text) {
+    follow(widget.entry, text);
+    setState(() {
+      _composing = false;
+      _sent = text;
+      _sentAt = DateTime.now();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final onOpen = widget.onOpen;
+    final onContinue = widget.onContinue;
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final tokens = HermesTokens.of(context);
@@ -278,12 +306,27 @@ class _ReportEntry extends StatelessWidget {
                 if (continueThread != null)
                   TextButton.icon(
                     key: const Key('thread-report-continue'),
-                    onPressed: () => continueThread(entry),
+                    onPressed: () => setState(() => _composing = !_composing),
                     icon: const Icon(Icons.reply, size: 18),
                     label: Text(l10n.continue_label),
                   ),
               ],
             ),
+          ],
+          if (_sent case final String sent when !_composing) ...[
+            const SizedBox(height: HermesSpacing.xs),
+            ThreadRepliedLine(text: sent, at: _sentAt!),
+            const SizedBox(height: HermesSpacing.sm),
+          ],
+          if (_composing && continueThread != null) ...[
+            const SizedBox(height: HermesSpacing.xs),
+            ThreadInlineReplyField(
+              hint: l10n.thread_follow_up_hint,
+              sendLabel: l10n.thread_follow_up_send,
+              autofocus: true,
+              onSend: (text) => _send(continueThread, text),
+            ),
+            const SizedBox(height: HermesSpacing.md),
           ],
         ],
       ),
@@ -424,10 +467,10 @@ class ThreadMessageCard extends StatelessWidget {
   final String? goal;
   final VoidCallback? onOpenThread;
 
-  /// Answers the question. Called with one of the thread's options, or with
-  /// `null` to ask the user for free text. `null` (a gateway that cannot
-  /// take replies) hides the action.
-  final ValueChanged<String?>? onReply;
+  /// Answers the question with one of the thread's options, or with the
+  /// text typed into the card's reply field. `null` (a gateway that cannot
+  /// take replies) hides both.
+  final ValueChanged<String>? onReply;
   final VoidCallback? onLetCoordinatorDecide;
 
   @override
@@ -446,6 +489,14 @@ class ThreadMessageCard extends StatelessWidget {
     final decide = pending ? onLetCoordinatorDecide : null;
     final open = onOpenThread;
     final merged = message.mergedCount;
+    // The owner's own reply from this device: "You replied · <time>" and
+    // the reply, as the card shows it once sent (hmy-v3iy).
+    final repliedHere =
+        isQuestion &&
+            record?.state == ThreadQuestionState.answered &&
+            record?.answeredBy != ThreadAnsweredBy.coordinator
+        ? record?.answeredAt
+        : null;
 
     final outcome = !isQuestion || record == null
         ? null
@@ -515,7 +566,15 @@ class ThreadMessageCard extends StatelessWidget {
                   ),
                 ),
               ),
-            if (outcome != null)
+            if (repliedHere != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: ThreadRepliedLine(
+                  text: record!.answer ?? '',
+                  at: repliedHere,
+                ),
+              )
+            else if (outcome != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -540,15 +599,19 @@ class ThreadMessageCard extends StatelessWidget {
                   ],
                 ),
               ),
+            if (reply != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: ThreadInlineReplyField(
+                  hint: l10n.thread_reply_hint,
+                  sendLabel: l10n.thread_reply_send,
+                  onSend: reply,
+                ),
+              ),
             const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               children: [
-                if (reply != null)
-                  FilledButton.tonal(
-                    onPressed: () => reply(null),
-                    child: Text(l10n.thread_reply),
-                  ),
                 if (decide != null)
                   TextButton(
                     onPressed: decide,
@@ -574,44 +637,32 @@ class ThreadMessageCard extends StatelessWidget {
   }
 }
 
-/// Asks for one piece of text: a reply to a thread, or a follow-up for one.
-/// Resolves to the trimmed text, or `null` when cancelled.
-Future<String?> showThreadTextDialog(
-  BuildContext context, {
-  required String title,
-  required String hint,
-  required String sendLabel,
-  String? body,
-}) {
-  return showDialog<String>(
-    context: context,
-    builder: (_) => _ThreadTextDialog(
-      title: title,
-      hint: hint,
-      sendLabel: sendLabel,
-      body: body,
-    ),
-  );
-}
-
-class _ThreadTextDialog extends StatefulWidget {
-  const _ThreadTextDialog({
-    required this.title,
+/// A reply or follow-up typed straight into a thread card (hmy-v3iy), in
+/// place of the dialog it used to open: a field with a send button that is
+/// enabled once there is text. [onSend] gets the trimmed text, once per
+/// send; the field then clears.
+class ThreadInlineReplyField extends StatefulWidget {
+  const ThreadInlineReplyField({
+    super.key,
     required this.hint,
     required this.sendLabel,
-    this.body,
+    required this.onSend,
+    this.autofocus = false,
   });
 
-  final String title;
   final String hint;
   final String sendLabel;
-  final String? body;
+  final ValueChanged<String> onSend;
+  final bool autofocus;
+
+  static const fieldKey = Key('thread-text-field');
+  static const sendKey = Key('thread-text-send');
 
   @override
-  State<_ThreadTextDialog> createState() => _ThreadTextDialogState();
+  State<ThreadInlineReplyField> createState() => _ThreadInlineReplyFieldState();
 }
 
-class _ThreadTextDialogState extends State<_ThreadTextDialog> {
+class _ThreadInlineReplyFieldState extends State<ThreadInlineReplyField> {
   final _text = TextEditingController();
 
   @override
@@ -626,42 +677,73 @@ class _ThreadTextDialogState extends State<_ThreadTextDialog> {
     super.dispose();
   }
 
+  void _send() {
+    final text = _text.text.trim();
+    if (text.isEmpty) return;
+    _text.clear();
+    widget.onSend(text);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final text = _text.text.trim();
-    return AlertDialog(
-      title: Text(widget.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.body case final body?) ...[
-            Flexible(child: SingleChildScrollView(child: Text(body))),
-            const SizedBox(height: 16),
-          ],
-          TextField(
-            key: const Key('thread-text-field'),
-            controller: _text,
-            autofocus: true,
-            minLines: 1,
-            maxLines: 5,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: widget.hint),
+    final ready = _text.text.trim().isNotEmpty;
+    return TextField(
+      key: ThreadInlineReplyField.fieldKey,
+      controller: _text,
+      autofocus: widget.autofocus,
+      minLines: 1,
+      maxLines: 5,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.send,
+      onSubmitted: (_) => _send(),
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        suffixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 4),
+          child: IconButton.filled(
+            key: ThreadInlineReplyField.sendKey,
+            tooltip: widget.sendLabel,
+            onPressed: ready ? _send : null,
+            icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "You replied · `time`" and the reply, once a reply or follow-up typed in
+/// a thread card was sent.
+class ThreadRepliedLine extends StatelessWidget {
+  const ThreadRepliedLine({super.key, required this.text, required this.at});
+
+  final String text;
+  final DateTime at;
+
+  static const chipKey = Key('thread-replied');
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InlineOutcomeChip(
+          chipKey: chipKey,
+          text: context.l10n.thread_replied_at(inlineDecidedAt(context, at)),
+          tone: InlineOutcomeTone.positive,
+          icon: Icons.check_rounded,
+        ),
+        if (text.trim().isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            '“${text.trim()}”',
+            key: const Key('thread-replied-text'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          key: const Key('thread-text-send'),
-          onPressed: text.isEmpty
-              ? null
-              : () => Navigator.of(context).pop(text),
-          child: Text(widget.sendLabel),
-        ),
       ],
     );
   }

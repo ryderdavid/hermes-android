@@ -252,12 +252,17 @@ class ThreadQuestionRecord {
     required this.state,
     this.answer,
     this.answeredBy,
+    this.answeredAt,
   });
 
   final String subagentId;
   final ThreadQuestionState state;
   final String? answer;
   final ThreadAnsweredBy? answeredBy;
+
+  /// When the owner's reply from this device was delivered (hmy-v3iy):
+  /// the card then shows "You replied · <time>" with the reply.
+  final DateTime? answeredAt;
 
   bool get isOpen =>
       state == ThreadQuestionState.pending ||
@@ -1289,6 +1294,17 @@ class AgentThreadsController extends ChangeNotifier {
         state: ThreadQuestionState.answered,
         answer: text,
         answeredBy: ThreadAnsweredBy.user,
+        answeredAt: _clock(),
+      );
+    } else if (current!.answeredBy != ThreadAnsweredBy.coordinator &&
+        current.answeredAt == null) {
+      // The gateway's event got here first; the reply is still this one.
+      _questions[questionId] = ThreadQuestionRecord(
+        subagentId: subagentId,
+        state: ThreadQuestionState.answered,
+        answer: current.answer ?? text,
+        answeredBy: ThreadAnsweredBy.user,
+        answeredAt: _clock(),
       );
     }
     _resume(_threads[subagentId], questionId);

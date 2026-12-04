@@ -15,6 +15,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
 
+/// The chat composer's field (thread cards have reply fields of their own).
+final composer = find.byWidgetPredicate(
+  (widget) =>
+      widget is TextField && widget.key != ThreadInlineReplyField.fieldKey,
+);
+
 Map<String, dynamic> _thread(
   String id,
   String goal, [
@@ -417,7 +423,15 @@ void main() {
 
       await tester.tap(find.text('Continue'));
       await threadFrames(tester);
-      expect(find.text('Continue Draft release notes'), findsOneWidget);
+      // The follow-up field opens inside the report card, not a dialog.
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ThreadReportCard),
+          matching: find.byKey(const Key('thread-text-field')),
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.byKey(const Key('thread-text-field')),
         'Make the summary shorter',
@@ -431,6 +445,8 @@ void main() {
         contains('continue notes|Make the summary shorter'),
       );
       expect(find.text('The thread is running again.'), findsOneWidget);
+      expect(find.byKey(ThreadRepliedLine.chipKey), findsOneWidget);
+      expect(find.text('\u201cMake the summary shorter\u201d'), findsOneWidget);
       // The same thread, running: the roster shows it.
       final rows = await readThreadPicker(tester);
       expect(rows.single.$1, 'notes');
@@ -564,7 +580,7 @@ void main() {
       expect(find.text('2 of 5 jobs fail on Android API 35.'), findsOneWidget);
       expect(find.textContaining('THREAD UPDATE'), findsNothing);
       expect(card(tester).color, isNull);
-      expect(find.text('Reply'), findsNothing);
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
 
       await tester.tap(find.text('Open thread'));
       await threadFrames(tester);
@@ -610,7 +626,14 @@ void main() {
       ).colorScheme;
       expect(find.text('Audit dependency licences asks'), findsOneWidget);
       expect(card(tester).color, scheme.tertiaryContainer);
-      expect(find.text('Reply'), findsOneWidget);
+      // Reply is a field in the card, not a button that opens a dialog.
+      expect(
+        find.descendant(
+          of: find.byType(ThreadMessageCard),
+          matching: find.byKey(const Key('thread-text-field')),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Let coordinator decide'), findsOneWidget);
       expect(find.text('Open thread'), findsOneWidget);
       expect(counters(), {'needs-you': '1'});
@@ -622,9 +645,7 @@ void main() {
         'it and who gave it', (tester) async {
       final chat = await asked(tester);
 
-      await tester.tap(find.text('Reply'));
-      await threadFrames(tester);
-      expect(find.text('Reply to Audit dependency licences'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
       await tester.enterText(
         find.byKey(const Key('thread-text-field')),
         'Flag them for legal',
@@ -637,8 +658,18 @@ void main() {
         chat.gateway.calls,
         contains('reply licences|q1|Flag them for legal'),
       );
-      expect(find.text('You answered: Flag them for legal'), findsOneWidget);
-      expect(find.text('Reply'), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('thread-replied-text'))).data,
+        '\u201cFlag them for legal\u201d',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(ThreadRepliedLine.chipKey),
+          matching: find.textContaining('You replied · '),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
       expect(find.text('Let coordinator decide'), findsNothing);
       expect(card(tester).color, isNull);
       final rows = await readThreadPicker(tester);
@@ -649,7 +680,7 @@ void main() {
         'reply; the card records the coordinator\'s answer', (tester) async {
       final chat = await asked(tester);
       // An unsent draft must survive the prompt.
-      await tester.enterText(find.byType(TextField), 'my draft');
+      await tester.enterText(composer, 'my draft');
 
       await tester.tap(find.text('Let coordinator decide'));
       await threadFrames(tester);
@@ -659,11 +690,8 @@ void main() {
       ]);
       expect(chat.gateway.callCount('reply'), 0);
       expect(find.text('Asked the coordinator to decide…'), findsOneWidget);
-      expect(find.text('Reply'), findsNothing);
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        'my draft',
-      );
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
+      expect(tester.widget<TextField>(composer).controller!.text, 'my draft');
 
       chat.emit(ThreadEventType.question, {
         'subagent_id': 'licences',
@@ -691,8 +719,6 @@ void main() {
         code: ThreadReplyWire.closedCode,
       );
 
-      await tester.tap(find.text('Reply'));
-      await threadFrames(tester);
       await tester.enterText(
         find.byKey(const Key('thread-text-field')),
         'Drop them',
@@ -708,7 +734,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('No longer waiting for an answer.'), findsOneWidget);
-      expect(find.text('Reply'), findsNothing);
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -727,7 +753,7 @@ void main() {
         find.text('Expired without an answer. The thread carried on.'),
         findsOneWidget,
       );
-      expect(find.text('Reply'), findsNothing);
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
       final rows = await readThreadPicker(tester);
       expect(rows.single.$2, startsWith('Running'));
     });
@@ -752,7 +778,7 @@ void main() {
 
       expect(find.text('Audit dependency licences asks'), findsOneWidget);
       expect(find.text('No longer waiting for an answer.'), findsOneWidget);
-      expect(find.text('Reply'), findsNothing);
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
     });
 
     testWidgets('options answer in one tap', (tester) async {
@@ -784,7 +810,7 @@ void main() {
     ) async {
       await asked(tester, support: ThreadSupport.stock);
 
-      expect(find.text('Reply'), findsNothing);
+      expect(find.byKey(const Key('thread-text-field')), findsNothing);
       expect(find.text('Let coordinator decide'), findsNothing);
     });
   });

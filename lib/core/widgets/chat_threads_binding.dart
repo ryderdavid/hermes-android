@@ -473,7 +473,7 @@ class ChatThreadsBinding extends ChangeNotifier {
             ? (entry) => _openReported(context, entry)
             : null,
         onContinue: support.continueThreads
-            ? (entry) => _continueReported(context, entry)
+            ? (entry, text) => _continueReported(context, entry, text)
             : null,
       );
     }
@@ -492,7 +492,7 @@ class ChatThreadsBinding extends ChangeNotifier {
             ? () => openThread(context, thread.id)
             : null,
         onReply: support.messages && questionId != null
-            ? (preset) => _reply(context, message, preset)
+            ? (text) => _reply(context, message, text)
             : null,
         onLetCoordinatorDecide: support.messages && questionId != null && !busy
             ? () => _letCoordinatorDecide(context, message)
@@ -560,25 +560,17 @@ class ChatThreadsBinding extends ChangeNotifier {
     return openThread(context, id);
   }
 
+  /// Sends [text], typed into the report card's inline follow-up field
+  /// (hmy-v3iy), to the entry's thread.
   Future<void> _continueReported(
     BuildContext context,
     ThreadReportEntry entry,
+    String text,
   ) async {
     final id = entry.subagentId;
-    if (id == null) return;
+    if (id == null || text.trim().isEmpty) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final text = await showThreadTextDialog(
-      context,
-      title: l10n.thread_continue_dialog_title(
-        entry.goal?.trim().isNotEmpty == true
-            ? entry.goal!.trim()
-            : l10n.thread_untitled,
-      ),
-      hint: l10n.thread_continue_dialog_hint,
-      sendLabel: l10n.continue_label,
-    );
-    if (text == null) return;
     threads.rememberFinished(
       id: id,
       goal: entry.goal,
@@ -590,7 +582,7 @@ class ChatThreadsBinding extends ChangeNotifier {
     );
     String notice;
     try {
-      final result = await threads.continueThread(id, text);
+      final result = await threads.continueThread(id, text.trim());
       notice = switch (result.status) {
         ThreadContinueStatus.dispatched => l10n.thread_continue_started,
         ThreadContinueStatus.queued => l10n.thread_continue_queued,
@@ -604,30 +596,18 @@ class ChatThreadsBinding extends ChangeNotifier {
     messenger?.showSnackBar(SnackBar(content: Text(notice)));
   }
 
+  /// Sends [text] (an option, or what was typed into the card's inline
+  /// reply field, hmy-v3iy) as the answer to the thread's question.
   Future<void> _reply(
     BuildContext context,
     ThreadMessageAnnotation message,
-    String? preset,
+    String text,
   ) async {
     final questionId = message.questionId;
     if (questionId == null) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final goal = message.goal ?? threads.thread(message.subagentId)?.goal;
-    final text =
-        preset ??
-        await showThreadTextDialog(
-          context,
-          title: l10n.thread_reply_dialog_title(
-            goal?.trim().isNotEmpty == true
-                ? goal!.trim()
-                : l10n.thread_untitled,
-          ),
-          body: message.text,
-          hint: l10n.thread_reply_hint,
-          sendLabel: l10n.thread_reply,
-        );
-    if (text == null || text.trim().isEmpty) return;
+    if (text.trim().isEmpty) return;
     try {
       await threads.reply(
         subagentId: message.subagentId,

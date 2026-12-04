@@ -485,7 +485,7 @@ void main() {
                 ],
               ),
               onOpenThread: (_) {},
-              onContinue: (_) {},
+              onContinue: (_, _) {},
             ),
             _bot(
               'The release notes are drafted. Two entries need screenshots; '

@@ -1,13 +1,17 @@
 // Inline question and secret cards (hmy-v3iy): pending and settled, in the
 // approval card's shell. Reviewed against the approved 2026-12-03 mock
-// (Question and Secret boards).
+// (Question, Secret and Thread boards), and the thread card's inline
+// reply, pending and replied.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_clarify.dart';
 import 'package:hermes_android/core/models/gateway_sensitive_prompt.dart';
 import 'package:hermes_android/core/models/inline_request.dart';
 import 'package:hermes_android/core/widgets/gateway_clarify_card.dart';
+import 'package:hermes_android/core/services/agent_threads_controller.dart';
+import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/widgets/gateway_secret_card.dart';
+import 'package:hermes_android/core/widgets/thread_cards.dart';
 
 import 'golden_harness.dart';
 
@@ -41,6 +45,13 @@ Widget _screen(Widget card) => Scaffold(
       alignment: Alignment.topCenter,
       child: Padding(padding: const EdgeInsets.only(top: 24), child: card),
     ),
+  ),
+);
+
+/// Thread cards live in the chat's list, where their height is unbounded.
+Widget _listScreen(Widget card) => Scaffold(
+  body: SafeArea(
+    child: ListView(padding: const EdgeInsets.only(top: 24), children: [card]),
   ),
 );
 
@@ -146,6 +157,65 @@ void main() {
       await matchGolden(
         tester,
         'screens/secret_card_saved_${variant.name}.png',
+      );
+    });
+  }
+
+  const threadQuestion = ThreadMessageAnnotation(
+    messageId: 'm1',
+    kind: ThreadMessageKind.question,
+    subagentId: 'flights',
+    goal: 'Flights',
+    questionId: 'q1',
+    text:
+        'Two options for Friday: 6:40 am nonstop (\$312) or 11:15 am with a '
+        'stop (\$248). Which should I hold?',
+  );
+  for (final variant in lightDark) {
+    testWidgets('thread question inline reply ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _listScreen(
+          ThreadMessageCard(
+            message: threadQuestion,
+            question: const ThreadQuestionRecord(
+              subagentId: 'flights',
+              state: ThreadQuestionState.pending,
+            ),
+            onReply: (_) {},
+            onLetCoordinatorDecide: () {},
+            onOpenThread: () {},
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'threads/thread_question_inline_reply_${variant.name}.png',
+      );
+    });
+
+    testWidgets('thread question replied ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _listScreen(
+          ThreadMessageCard(
+            message: threadQuestion,
+            question: ThreadQuestionRecord(
+              subagentId: 'flights',
+              state: ThreadQuestionState.answered,
+              answer: "Hold the nonstop, I'd rather be there by noon.",
+              answeredBy: ThreadAnsweredBy.user,
+              answeredAt: _decidedAt,
+            ),
+            onOpenThread: () {},
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'threads/thread_question_replied_${variant.name}.png',
       );
     });
   }

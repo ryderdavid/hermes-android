@@ -298,7 +298,7 @@ void main() {
                     ],
                   ),
                   onOpenThread: (_) {},
-                  onContinue: (_) {},
+                  onContinue: (_, _) {},
                 ),
               ],
             ),
