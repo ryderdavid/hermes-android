@@ -8,6 +8,8 @@ library;
 
 import 'dart:convert';
 
+import '../models/agent_thread.dart';
+
 /// RPC method names.
 abstract final class ThreadRpc {
   /// Per-chat roster of live threads. Params: `session_id`. It seeds the
@@ -85,6 +87,19 @@ String? _text(Object? value, {int max = 4000}) {
   final text = value.toString().replaceAll('\u0000', '').trim();
   if (text.isEmpty) return null;
   return text.length <= max ? text : text.substring(0, max);
+}
+
+/// A thread's `step` object, or null.
+AgentThreadStep? parseThreadStep(Object? value) {
+  if (value is! Map) return null;
+  final id = value['id'];
+  if (id is! String || id.trim().isEmpty) return null;
+  final calls = value['calls'];
+  return AgentThreadStep(
+    id: id,
+    text: _text(value['text'], max: 200),
+    calls: calls is int && calls > 0 ? calls : 0,
+  );
 }
 
 int? _int(Object? value) => switch (value) {
@@ -215,6 +230,9 @@ class ThreadRosterRow {
     this.acceptingSteer,
     this.childSessionId,
     this.pendingQuestion,
+    this.title,
+    this.step,
+    this.runningPurpose,
   });
 
   final String subagentId;
@@ -230,6 +248,9 @@ class ThreadRosterRow {
   final bool? acceptingSteer;
   final String? childSessionId;
   final ThreadQuestionWire? pendingQuestion;
+  final String? title;
+  final AgentThreadStep? step;
+  final String? runningPurpose;
 
   static ThreadRosterRow? parse(Object? value) {
     final map = _map(value);
@@ -251,6 +272,9 @@ class ThreadRosterRow {
           : null,
       childSessionId: _text(map['child_session_id'], max: 200),
       pendingQuestion: ThreadQuestionWire.parse(map['pending_question']),
+      title: _text(map['title'], max: 200),
+      step: parseThreadStep(map['step']),
+      runningPurpose: _text(map['running_purpose'], max: 200),
     );
   }
 }
@@ -312,9 +336,17 @@ class ThreadFinishedRow {
     this.startedAt,
     this.completedAt,
     this.childSessionId,
+    this.title,
+    this.resultLine,
   });
 
   final String subagentId;
+
+  /// The worker's generated title, when the gateway has one.
+  final String? title;
+
+  /// The worker's result in one sentence.
+  final String? resultLine;
 
   /// `completed`, `failed`, `interrupted`, `error`, `timeout`, ...
   final String status;
@@ -346,6 +378,8 @@ class ThreadFinishedRow {
       startedAt: _epoch(map['started_at']),
       completedAt: _epoch(map['completed_at']),
       childSessionId: _text(map['child_session_id'], max: 200),
+      title: _text(map['title'], max: 200),
+      resultLine: _text(map['result_line'], max: 200),
     );
   }
 }
@@ -670,7 +704,23 @@ class ThreadProgressEvent {
     this.status,
     this.summary,
     this.durationSeconds,
+    this.title,
+    this.step,
+    this.runningPurpose,
+    this.resultLine,
   });
+
+  /// The worker's generated title, when the gateway has one.
+  final String? title;
+
+  /// The step the worker is on, on events from a gateway that sends it.
+  final AgentThreadStep? step;
+
+  /// What the call running now is doing.
+  final String? runningPurpose;
+
+  /// On `subagent.complete`: the result in one sentence.
+  final String? resultLine;
 
   final String type;
   final String subagentId;
@@ -726,6 +776,10 @@ class ThreadProgressEvent {
       status: _text(data['status'], max: 40)?.toLowerCase(),
       summary: _text(data['summary']),
       durationSeconds: _double(data['duration_seconds']),
+      title: _text(data['title'], max: 200),
+      step: parseThreadStep(data['step']),
+      runningPurpose: _text(data['running_purpose'], max: 200),
+      resultLine: _text(data['result_line'], max: 200),
     );
   }
 }

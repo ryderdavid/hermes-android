@@ -1,6 +1,8 @@
 /// A thread: one background subagent of a chat.
 library;
 
+import 'package:flutter/foundation.dart';
+
 /// What a thread is doing, as the roster shows it.
 enum AgentThreadState {
   /// A follow-up waiting for a free background slot.
@@ -45,6 +47,29 @@ class AgentThreadQuestion {
   final DateTime? expiresAt;
 }
 
+/// The step a running thread is on: its sentence and how many calls it
+/// has made in it (`step` on the gateway's thread rows and events).
+@immutable
+class AgentThreadStep {
+  const AgentThreadStep({required this.id, this.text, this.calls = 0});
+
+  final String id;
+
+  /// The worker's sentence for the step, or null when it wrote none.
+  final String? text;
+  final int calls;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AgentThreadStep &&
+      other.id == id &&
+      other.text == text &&
+      other.calls == calls;
+
+  @override
+  int get hashCode => Object.hash(id, text, calls);
+}
+
 class AgentThread {
   const AgentThread({
     required this.id,
@@ -63,6 +88,10 @@ class AgentThread {
     this.pendingQuestion,
     this.summary,
     this.outcome,
+    this.title,
+    this.step,
+    this.runningPurpose,
+    this.resultLine,
   });
 
   /// The gateway's `subagent_id`. It stays the same when a finished thread
@@ -104,6 +133,19 @@ class AgentThread {
   /// The gateway's raw end status (`completed`, `failed`, `timeout`, ...).
   final String? outcome;
 
+  /// The thread's generated title, named the way a chat's is. Null until
+  /// the gateway has one; the goal stands in.
+  final String? title;
+
+  /// The step a running thread is on.
+  final AgentThreadStep? step;
+
+  /// What the call running now is doing, in the present tense.
+  final String? runningPurpose;
+
+  /// A finished thread's result in one sentence.
+  final String? resultLine;
+
   /// How long the thread has run, or ran.
   Duration? elapsed(DateTime now) {
     final seconds = durationSeconds;
@@ -134,6 +176,10 @@ class AgentThread {
     Object? pendingQuestion = _unset,
     Object? summary = _unset,
     Object? outcome = _unset,
+    String? title,
+    Object? step = _unset,
+    Object? runningPurpose = _unset,
+    String? resultLine,
   }) => AgentThread(
     id: id,
     goal: goal ?? this.goal,
@@ -155,5 +201,11 @@ class AgentThread {
         : pendingQuestion as AgentThreadQuestion?,
     summary: identical(summary, _unset) ? this.summary : summary as String?,
     outcome: identical(outcome, _unset) ? this.outcome : outcome as String?,
+    title: title ?? this.title,
+    step: identical(step, _unset) ? this.step : step as AgentThreadStep?,
+    runningPurpose: identical(runningPurpose, _unset)
+        ? this.runningPurpose
+        : runningPurpose as String?,
+    resultLine: resultLine ?? this.resultLine,
   );
 }

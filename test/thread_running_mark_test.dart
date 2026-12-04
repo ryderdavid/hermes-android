@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
+import 'package:hermes_android/core/expressive/shapes.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_state.dart';
+import 'package:hermes_android/core/widgets/wavy_rail.dart';
 
 final _now = DateTime.utc(2026, 11, 29, 12);
 
@@ -46,107 +48,140 @@ void main() {
     _thread('fail', AgentThreadState.failed),
   ];
 
-  testWidgets('only the running row has the Expressive mark; others keep '
-      'their icons', (tester) async {
+  testWidgets('each row is the thread\'s own mark: the running one turns, '
+      'a finished one takes its badge', (tester) async {
     final opened = <String>[];
     await _pump(
       tester,
       ThreadsStartedCard(
         threads: threads,
         now: _now,
-        onOpenThread: (t) => opened.add(t.id),
+        onOpenThread: (thread) => opened.add(thread.id),
       ),
     );
-
-    expect(
-      find.descendant(
-        of: _row('run'),
-        matching: find.byType(ExpressiveLoadingIndicator),
-      ),
-      findsOneWidget,
+    ShapeMark markOf(String id) => tester.widget<ShapeMark>(
+      find.descendant(of: _row(id), matching: find.byType(ShapeMark)),
     );
-    expect(
-      find.descendant(
-        of: _row('run'),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-      findsNothing,
-    );
-    for (final id in ['done', 'fail']) {
-      expect(
-        find.descendant(
-          of: _row(id),
-          matching: find.byKey(ThreadRunningMark.markKey),
-        ),
-        findsNothing,
-      );
-    }
+    expect(markOf('run').busy, isTrue);
+    expect(markOf('done').busy, isFalse);
     expect(
       find.descendant(
         of: _row('done'),
-        matching: find.byIcon(Icons.check_circle_outline),
+        matching: find.byIcon(Icons.check_rounded),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: _row('fail'),
-        matching: find.byIcon(Icons.error_outline),
+        matching: find.byIcon(Icons.priority_high_rounded),
       ),
       findsOneWidget,
     );
-    // The Running label stays, and the row still opens its thread.
-    expect(
-      find.descendant(
-        of: _row('run'),
-        matching: find.textContaining('Running'),
-      ),
-      findsOneWidget,
-    );
+    for (final icon in [Icons.check_rounded, Icons.priority_high_rounded]) {
+      expect(
+        find.descendant(of: _row('run'), matching: find.byIcon(icon)),
+        findsNothing,
+      );
+    }
     await tester.tap(_row('run'));
     expect(opened, ['run']);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('the mark keeps the 18dp footprint and row geometry', (
-    tester,
-  ) async {
+  testWidgets('a titled running thread shows its title, its step\'s sentence '
+      'over the step\'s rail, and a finished one its result', (tester) async {
     await _pump(
       tester,
-      ThreadsStartedCard(threads: threads, now: _now, onOpenThread: (_) {}),
-    );
-    final mark = tester.getSize(find.byKey(ThreadRunningMark.markKey));
-    expect(mark, const Size.square(18));
-    final indicator = tester.getSize(find.byType(ExpressiveLoadingIndicator));
-    expect(indicator.width, closeTo(11.3, 0.2));
-    // Same height as a row with a static icon.
-    expect(
-      tester.getSize(_row('run')).height,
-      tester.getSize(_row('done')).height,
-    );
-    final leadingRun = tester.getTopLeft(find.byKey(ThreadRunningMark.markKey));
-    final leadingDone = tester.getTopLeft(
-      find.descendant(
-        of: _row('done'),
-        matching: find.byIcon(Icons.check_circle_outline),
+      ThreadsStartedCard(
+        threads: [
+          _thread('run', AgentThreadState.running).copyWith(
+            goal:
+                'In the Hermes Android app, add a long-press popup with '
+                'Copy message and Select text for the user\'s own bubbles',
+            title: 'Long-press copy menu for your messages',
+            step: const AgentThreadStep(
+              id: '3',
+              text: 'Wiring the menu into the bubble',
+              calls: 3,
+            ),
+            runningPurpose: 'Running the bubble tests',
+          ),
+          _thread('done', AgentThreadState.done).copyWith(
+            title: 'Cut a signed Fold8 release',
+            resultLine: 'Built and signed you.77; the zip is in handoffs.',
+          ),
+        ],
+        now: _now,
+        onOpenThread: (_) {},
       ),
     );
-    expect(leadingRun.dx, leadingDone.dx);
+    String textIn(String id, Key key) => tester
+        .widget<Text>(find.descendant(of: _row(id), matching: find.byKey(key)))
+        .data!;
+    expect(
+      textIn('run', StartedThreadRow.titleKey),
+      'Long-press copy menu for your messages',
+    );
+    expect(find.text('Wiring the menu into the bubble'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _row('run'),
+        matching: find.byKey(StartedThreadRow.railKey),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _row('run'), matching: find.byType(RailSquiggle)),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Built and signed you.77; the zip is in handoffs.'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _row('done'),
+        matching: find.byKey(StartedThreadRow.railKey),
+      ),
+      findsNothing,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('reduced motion shows one still shape and schedules no frames', (
+  testWidgets('without a title the goal stands in, and nothing is asked', (
     tester,
   ) async {
     await _pump(
       tester,
-      ThreadsStartedCard(threads: threads, now: _now, onOpenThread: (_) {}),
+      ThreadsStartedCard(
+        threads: [_thread('run', AgentThreadState.running)],
+        now: _now,
+        onOpenThread: (_) {},
+      ),
+    );
+    expect(find.text('Thread run'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('reduced motion holds every mark still and schedules no '
+      'frames', (tester) async {
+    await _pump(
+      tester,
+      ThreadsStartedCard(
+        threads: [
+          for (final thread in threads)
+            thread.copyWith(
+              step: const AgentThreadStep(id: '1', calls: 2),
+              runningPurpose: 'Reading the file',
+            ),
+        ],
+        now: _now,
+        onOpenThread: (_) {},
+      ),
       reducedMotion: true,
     );
-    expect(find.byKey(ThreadRunningMark.staticKey), findsOneWidget);
-    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     expect(find.textContaining('Running'), findsOneWidget);
-    // Nothing animates: settling completes immediately.
     await tester.pumpAndSettle();
     expect(tester.hasRunningAnimations, isFalse);
   });

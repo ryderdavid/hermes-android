@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 
 const _single = '''
@@ -475,6 +476,47 @@ goal: Audit dependency licences
       })!;
       expect(thread.subagentId, 'sa-0');
       expect(thread.goal, 'Check CI matrix');
+    });
+  });
+
+  group('thread title, step and result line', () {
+    test('a running roster row carries its title, step and running call', () {
+      final row = ThreadRosterRow.parse({
+        'subagent_id': 'sa-1',
+        'goal': 'Add a copy popup',
+        'title': 'Long-press copy menu for your messages',
+        'step': {'id': '3', 'text': 'Wiring the menu', 'calls': 2},
+        'running_purpose': 'Running the bubble tests',
+      })!;
+      expect(row.title, 'Long-press copy menu for your messages');
+      expect(
+        row.step,
+        const AgentThreadStep(id: '3', text: 'Wiring the menu', calls: 2),
+      );
+      expect(row.runningPurpose, 'Running the bubble tests');
+    });
+
+    test('a malformed step is ignored', () {
+      expect(parseThreadStep({'text': 'no id'}), isNull);
+      expect(parseThreadStep('3'), isNull);
+      expect(parseThreadStep({'id': '1', 'calls': -2})?.calls, 0);
+    });
+
+    test('a finished row and a completion carry the result line', () {
+      final row = ThreadFinishedRow.parse({
+        'subagent_id': 'sa-1',
+        'status': 'completed',
+        'title': 'Cut a signed Fold8 release',
+        'result_line': 'Built and signed you.77.',
+      })!;
+      expect(row.title, 'Cut a signed Fold8 release');
+      expect(row.resultLine, 'Built and signed you.77.');
+      final event = ThreadProgressEvent.parse('subagent.complete', {
+        'subagent_id': 'sa-1',
+        'status': 'completed',
+        'result_line': 'Built and signed you.77.',
+      })!;
+      expect(event.resultLine, 'Built and signed you.77.');
     });
   });
 }

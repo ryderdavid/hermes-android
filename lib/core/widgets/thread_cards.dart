@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../chat_icons/chat_mark.dart';
 import '../expressive/segmented_list.dart';
+import '../expressive/shapes.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
@@ -11,6 +13,7 @@ import 'inline_request_card.dart';
 import 'thread_markdown.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
+import 'wavy_rail.dart';
 
 const _cardMargin = EdgeInsets.symmetric(horizontal: 16, vertical: 4);
 
@@ -60,21 +63,292 @@ class ThreadsStartedCard extends StatelessWidget {
                 ],
               ),
             ),
-            for (final thread in threads)
-              ListTile(
-                key: ValueKey<String>('started-thread-${thread.id}'),
-                dense: true,
-                leading: ThreadStateIcon(thread.state, expressiveRunning: true),
-                title: Text(
-                  threadGoalLabel(context, thread.goal),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+            for (final (index, thread) in threads.indexed) ...[
+              if (index > 0)
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: theme.colorScheme.outlineVariant,
                 ),
-                subtitle: Text(threadMetaLine(context, thread, now: now)),
-                trailing: open == null ? null : const Icon(Icons.chevron_right),
+              StartedThreadRow(
+                key: ValueKey<String>('started-thread-${thread.id}'),
+                thread: thread,
+                now: now,
                 onTap: open == null ? null : () => open(thread),
               ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One thread in the started card, drawn like a chat (canvas artboard 11):
+/// the thread's own mark (its shape turns while it runs, and takes a badge
+/// when it ends), its generated title in bold, then what it is doing now —
+/// the worker's sentence for its current step over a small rail of that
+/// step's calls — or, once finished, its result in one sentence. The state,
+/// tool count and time close the row.
+class StartedThreadRow extends StatefulWidget {
+  const StartedThreadRow({
+    required this.thread,
+    required this.now,
+    this.onTap,
+    super.key,
+  });
+
+  final AgentThread thread;
+  final DateTime now;
+  final VoidCallback? onTap;
+
+  static const titleKey = ValueKey<String>('started-thread-title');
+  static const lineKey = ValueKey<String>('started-thread-line');
+  static const railKey = ValueKey<String>('started-thread-rail');
+
+  @override
+  State<StartedThreadRow> createState() => _StartedThreadRowState();
+}
+
+class _StartedThreadRowState extends State<StartedThreadRow>
+    with TickerProviderStateMixin {
+  late final AnimationController _wave = AnimationController(
+    vsync: this,
+    duration: WavyRail.waveCycle,
+  );
+  late final AnimationController _crawl = AnimationController(
+    vsync: this,
+    duration: WavyRail.crawlCycle,
+  );
+
+  bool get _railShown {
+    final step = widget.thread.step;
+    return widget.thread.state == AgentThreadState.running &&
+        step != null &&
+        step.calls > 0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotion();
+  }
+
+  @override
+  void didUpdateWidget(StartedThreadRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncMotion();
+  }
+
+  void _syncMotion() {
+    final move = _railShown && !MediaQuery.disableAnimationsOf(context);
+    if (move) {
+      if (!_wave.isAnimating) _wave.repeat();
+      if (!_crawl.isAnimating) _crawl.repeat();
+    } else {
+      _wave.stop();
+      _crawl.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    _crawl.dispose();
+    super.dispose();
+  }
+
+  /// The second line: what the thread is doing, or what it came to.
+  String? _line(BuildContext context) {
+    final thread = widget.thread;
+    String? firstLine(String? text) {
+      final flat = text?.trim().split('\n').first.trim() ?? '';
+      return flat.isEmpty ? null : flat;
+    }
+
+    return switch (thread.state) {
+      AgentThreadState.running =>
+        thread.step?.text ??
+            thread.runningPurpose ??
+            (thread.title == null ? null : firstLine(thread.goal)),
+      AgentThreadState.needsYou => firstLine(thread.pendingQuestion?.text),
+      AgentThreadState.queued =>
+        thread.title == null ? null : firstLine(thread.goal),
+      _ => thread.resultLine ?? firstLine(thread.summary),
+    };
+  }
+
+  Widget _rail(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final step = widget.thread.step!;
+    final calls = step.calls.clamp(1, 8);
+    final running = widget.thread.runningPurpose != null;
+    if (calls == 1) {
+      return RailWorm(
+        color: scheme.primary,
+        trackColor: scheme.outlineVariant,
+        crawl: running ? _crawl : const AlwaysStoppedAnimation(0.5),
+      );
+    }
+    Widget line(Color color) => Container(
+      height: WavyRail.stroke,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(WavyRail.stroke / 2),
+      ),
+    );
+    return SizedBox(
+      height: WavyRail.height,
+      child: Row(
+        children: [
+          for (var i = 0; i < calls; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
+            Expanded(
+              child: i == calls - 1 && running
+                  ? RailSquiggle(color: scheme.primary, phase: _wave)
+                  : Center(child: line(scheme.primary)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final thread = widget.thread;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final title = thread.title ?? threadGoalLabel(context, thread.goal);
+    final line = _line(context);
+    final tokens = HermesTokens.of(context);
+    final badge = switch (thread.state) {
+      AgentThreadState.done => (Icons.check_rounded, scheme.primary),
+      AgentThreadState.failed => (Icons.priority_high_rounded, scheme.error),
+      AgentThreadState.stopped => (Icons.stop_rounded, tokens.muted),
+      AgentThreadState.needsYou => (
+        Icons.question_mark_rounded,
+        tokens.warning,
+      ),
+      _ => null,
+    };
+    final meta = threadMetaLine(context, thread, now: widget.now);
+    return Semantics(
+      button: widget.onTap != null,
+      label: [title, ?line, meta].join('. '),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 8, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: SizedBox.square(
+                  dimension: 40,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ChatMark(
+                        // The worker's stored session, so its icon is
+                        // labelled and kept like a chat's.
+                        sessionId:
+                            thread.childSessionId ?? 'thread:${thread.id}',
+                        // No title yet: nothing to label; the shape holds
+                        // a glyph.
+                        title: thread.title ?? '',
+                        letterStyle: MarkStyle.unassigned,
+                        letterIcon: Icons.call_split,
+                        size: 40,
+                        busy:
+                            thread.state.isLive &&
+                            !MediaQuery.disableAnimationsOf(context),
+                      ),
+                      if (badge case (final icon, final color))
+                        Positioned(
+                          right: -3,
+                          bottom: -3,
+                          child: Container(
+                            key: ValueKey<String>('started-thread-badge-$icon'),
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: scheme.surfaceContainerLow,
+                                width: 2,
+                              ),
+                            ),
+                            child: Icon(icon, size: 11, color: scheme.surface),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      key: StartedThreadRow.titleKey,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (line != null) ...[
+                      const SizedBox(height: 4),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: Text(
+                          line,
+                          key: ValueKey<String>('line:$line'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (_railShown)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 2),
+                        child: SizedBox(
+                          key: StartedThreadRow.railKey,
+                          width: 150,
+                          child: _rail(context),
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    Text(
+                      meta,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.onTap != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Icon(
+                    Icons.chevron_right,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

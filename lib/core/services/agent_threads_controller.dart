@@ -695,6 +695,11 @@ class AgentThreadsController extends ChangeNotifier {
                 acceptingSteer: row.acceptingSteer,
                 childSessionId: row.childSessionId,
                 pendingQuestion: question,
+                title: row.title,
+                step: row.step ?? existing?.step,
+                runningPurpose: row.step != null
+                    ? row.runningPurpose
+                    : existing?.runningPurpose,
                 summary: existing?.state.isFinished == true
                     ? null
                     : existing?.summary,
@@ -755,6 +760,10 @@ class AgentThreadsController extends ChangeNotifier {
           childSessionId: record.childSessionId,
           pendingQuestion: null,
           outcome: record.status,
+          title: record.title,
+          resultLine: record.resultLine,
+          step: null,
+          runningPurpose: null,
         );
         _queuePositions.remove(thread.id);
         _steerMissed(thread.id);
@@ -801,8 +810,12 @@ class AgentThreadsController extends ChangeNotifier {
               durationSeconds: row.durationSeconds,
               childSessionId: row.childSessionId,
               outcome: row.status,
+              title: row.title,
+              resultLine: row.resultLine,
             )
           : existing.copyWith(
+              title: existing.title == null ? row.title : null,
+              resultLine: existing.resultLine == null ? row.resultLine : null,
               goal: existing.goal.isEmpty ? row.goal : null,
               delegationId: existing.delegationId ?? row.delegationId,
               model: existing.model ?? row.model,
@@ -964,6 +977,10 @@ class AgentThreadsController extends ChangeNotifier {
                 pendingQuestion: null,
                 summary: event.summary ?? existing?.summary,
                 outcome: event.status,
+                title: event.title,
+                resultLine: event.resultLine,
+                step: null,
+                runningPurpose: null,
               );
       _threads[event.subagentId] = finished;
       _queuePositions.remove(event.subagentId);
@@ -1011,6 +1028,12 @@ class AgentThreadsController extends ChangeNotifier {
       lastTool: isTool ? event.toolName : null,
       summary: restarts ? null : base.summary,
       outcome: restarts ? null : base.outcome,
+      title: event.title,
+      // A gateway that sends steps sends the running call with them.
+      step: event.step ?? (restarts ? null : base.step),
+      runningPurpose: event.step != null
+          ? event.runningPurpose
+          : (restarts ? null : base.runningPurpose),
     );
     if (existing == null && !starts) unawaited(seed());
     if (restarts) _queuePositions.remove(event.subagentId);

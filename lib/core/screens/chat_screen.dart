@@ -7972,7 +7972,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         fullScreenFooterBuilder: _buildFullViewFooter,
         chatDrawerBuilder: _buildCanvasDrawer,
         onChatDrawerBack: _onCanvasDrawerBack,
-        child: _buildChat(context),
+        // Thread marks in the transcript get icons the way the chat's does.
+        child: _withChatIcons(context, _buildChat(context)),
       ),
     );
   }
