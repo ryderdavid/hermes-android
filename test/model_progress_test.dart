@@ -42,6 +42,13 @@ void main() {
       expect(parsed?.percent, 65);
       expect(parsed?.model, 'Gemma 4 26B');
       expect(parsed?.sessionId, 'chat-1');
+      expect(parsed?.hasPercent, isTrue);
+      // A read has a percent only once it is above 0 (hmy-i8xn).
+      expect(ModelProgress.fromPayload(progress('read', 0))?.hasPercent, false);
+      expect(
+        ModelProgress.fromPayload(progress('read', 0.3))?.hasPercent,
+        true,
+      );
       expect(ModelProgress.fromPayload({'phase': 'warm', 'progress': 1}), null);
       expect(ModelProgress.fromPayload({'phase': 'read'}), null);
       expect(
@@ -245,11 +252,10 @@ void main() {
       expect(find.text('65%'), findsOneWidget);
       expect(modelProgress.of('chat-1')?.percent, 65);
 
-      // LM Studio reports reading only at its start (0) and end (1).
+      // A read opens at 0: no percent yet, the wave travels.
       chat.remote.emit('model.progress', progress('read', 0));
       await tester.pump();
       expect(find.text('Reading your message'), findsOneWidget);
-      // Indeterminate: no percent, the wave travels.
       expect(find.textContaining('%'), findsNothing);
       expect(
         tester
@@ -264,6 +270,28 @@ void main() {
       );
       expect(find.text('31,840 tokens of chat history'), findsOneWidget);
       expect(find.bySemanticsLabel('Reading your message'), findsOneWidget);
+
+      // LM Studio's log reports how far it has read (hmy-i8xn): a percent and
+      // a determinate wave.
+      chat.remote.emit('model.progress', progress('read', 0.42));
+      await tester.pump();
+      expect(find.text('42%'), findsOneWidget);
+      expect(
+        tester
+            .widget<WavyProgressIndicator>(
+              find.descendant(
+                of: line,
+                matching: find.byType(WavyProgressIndicator),
+              ),
+            )
+            .value,
+        0.42,
+      );
+      expect(find.text('31,840 tokens of chat history'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Reading your message · 42%'),
+        findsOneWidget,
+      );
 
       chat.remote.emit('message.delta', {'text': 'Egg fried rice.'});
       await tester.pump();
@@ -383,7 +411,9 @@ void main() {
 
   group('chat list', () {
     testWidgets('a ring around the mark and "Loading … · N%" while the '
-        'model loads; nothing while it reads', (tester) async {
+        'model loads; "Reading … · N%" once the read has a percent', (
+      tester,
+    ) async {
       final registry = ModelProgressRegistry();
       await tester.pumpWidget(
         MaterialApp(
@@ -430,12 +460,28 @@ void main() {
       expect(find.text('Loading Gemma 4 26B · 65%'), findsOneWidget);
       expect(find.text('Pushed. The release started.'), findsNothing);
 
+      // A read at 0 has no percent yet: the row is as usual.
+      registry.record([
+        'chat-1',
+      ], ModelProgress.fromPayload(progress('read', 0))!);
+      await tester.pump();
+      expect(find.byKey(ModelLoadingRing.ringKey), findsNothing);
+      expect(find.text('Pushed. The release started.'), findsOneWidget);
+
       registry.record([
         'chat-1',
       ], ModelProgress.fromPayload(progress('read', 0.2))!);
       await tester.pump();
-      expect(find.byKey(ModelLoadingRing.ringKey), findsNothing);
-      expect(find.text('Pushed. The release started.'), findsOneWidget);
+      expect(find.byKey(ModelLoadingRing.ringKey), findsOneWidget);
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .value,
+        0.2,
+      );
+      expect(find.text('Reading your message · 20%'), findsOneWidget);
     });
   });
 }

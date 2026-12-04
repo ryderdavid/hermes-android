@@ -54,6 +54,12 @@ class ModelProgress {
   /// Whole percent, 0 to 100.
   int get percent => (progress * 100).round().clamp(0, 100);
 
+  /// True when [percent] means something. Loading always reports real steps.
+  /// Reading does once the gateway sends a value above 0 (LM Studio's live
+  /// log, hermes-agent-0ee.8); a read at exactly 0 has none yet, and older
+  /// gateways send only 0 and then 1.
+  bool get hasPercent => phase == ModelProgressPhase.load || progress > 0;
+
   /// Parses a `model.progress` payload; null when it is not one.
   static ModelProgress? fromPayload(Map<String, dynamic> data) {
     final phase = switch (data['phase']) {

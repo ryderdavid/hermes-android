@@ -8,8 +8,9 @@ import '../services/model_progress.dart';
 /// "Loading Gemma 4 26B · 42%" or "Reading your message" in the reply's own
 /// spot before its first token (hmy-zl8d), over a Material 3 Expressive wavy
 /// progress bar. Loading is determinate with a percent. Reading is
-/// indeterminate with no percent: the gateway (LM Studio) reports only its
-/// start and end. While reading, the chat history's size shows when the app
+/// determinate with a percent once the gateway reports how far LM Studio has
+/// read (hmy-i8xn); until then (or on an older gateway) it is indeterminate with
+/// no percent. While reading, the chat history's size shows when the app
 /// knows it. The first token replaces the line.
 class ModelProgressLine extends StatelessWidget {
   const ModelProgressLine({
@@ -47,8 +48,8 @@ class ModelProgressLine extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final label = labelOf(context, progress);
-    final loading = progress.phase == ModelProgressPhase.load;
-    final percent = loading
+    final determinate = progress.hasPercent;
+    final percent = determinate
         ? l10n.model_progress_percent(progress.percent)
         : null;
     final tokens = historyTokens;
@@ -115,7 +116,7 @@ class ModelProgressLine extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               WavyProgressIndicator(
-                value: loading ? progress.progress : null,
+                value: determinate ? progress.progress : null,
                 animate:
                     !(MediaQuery.maybeDisableAnimationsOf(context) ?? false),
                 trackColor: scheme.surfaceContainerHighest,
@@ -199,8 +200,8 @@ class ModelTimingLine extends StatelessWidget {
   }
 }
 
-/// A chat's mark in a list with, while its model loads, a progress ring
-/// around it (hmy-zl8d).
+/// A chat's mark in a list with a progress ring around it while its model
+/// loads (hmy-zl8d) or reads the prompt with a known percent (hmy-i8xn).
 class ModelLoadingRing extends StatelessWidget {
   const ModelLoadingRing({
     super.key,
@@ -224,7 +225,7 @@ class ModelLoadingRing extends StatelessWidget {
       listenable: source,
       builder: (context, child) {
         final progress = source.of(sessionId);
-        if (progress == null || progress.phase != ModelProgressPhase.load) {
+        if (progress == null || !progress.hasPercent) {
           return child!;
         }
         final scheme = Theme.of(context).colorScheme;
@@ -255,7 +256,8 @@ class ModelLoadingRing extends StatelessWidget {
 }
 
 /// A chat row's subtitle: "Loading Gemma 4 26B · 65%" while the chat's model
-/// loads (hmy-zl8d), otherwise [child].
+/// loads (hmy-zl8d), "Reading your message · 42%" while it reads with a known
+/// percent (hmy-i8xn), otherwise [child].
 class ModelLoadingSubtitle extends StatelessWidget {
   const ModelLoadingSubtitle({
     super.key,
@@ -279,7 +281,7 @@ class ModelLoadingSubtitle extends StatelessWidget {
       listenable: source,
       builder: (context, child) {
         final progress = source.of(sessionId);
-        if (progress == null || progress.phase != ModelProgressPhase.load) {
+        if (progress == null || !progress.hasPercent) {
           return child!;
         }
         final l10n = context.l10n;
