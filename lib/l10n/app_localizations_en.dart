@@ -4856,4 +4856,128 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_marker_started(String title) {
+    return 'Started a thread: $title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return 'Needs you: $question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return 'Failed: $error';
+  }
+
+  @override
+  String get thread_marker_stopped => 'Stopped by you';
+
+  @override
+  String get thread_answer => 'Answer';
+
+  @override
+  String get thread_reply_more => 'Reply…';
+
+  @override
+  String get thread_retry => 'Retry';
+
+  @override
+  String get thread_show => 'Show';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count need you',
+      one: '$count needs you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    return '$count running';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    return '$count done';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads',
+      one: '$count thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads running',
+      one: '$count thread running',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads done',
+      one: '$count thread done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => 'Opens the threads tray';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count finished',
+      one: '$count finished',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => 'Close the threads tray';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title needs you';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title failed';
+  }
+
+  @override
+  String get thread_filter_all => 'All';
 }

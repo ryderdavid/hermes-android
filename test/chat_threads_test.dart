@@ -8,6 +8,7 @@ import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/gateway_insight_card.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
+import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -248,8 +249,8 @@ void main() {
     });
   });
 
-  group('Started N threads card', () {
-    testWidgets('one card lists the threads a turn started, and its rows '
+  group('Thread markers where threads start', () {
+    testWidgets('Several threads from one call share one marker whose rows '
         'follow each thread', (tester) async {
       final chat = await pumpThreadChat(
         tester,
@@ -268,14 +269,16 @@ void main() {
       }
       await threadFrames(tester);
 
-      expect(find.byType(ThreadsStartedCard), findsOneWidget);
+      expect(find.byType(ThreadGroupMarker), findsOneWidget);
       expect(find.text('Started 3 threads'), findsOneWidget);
+      await tester.tap(find.byKey(ThreadGroupMarker.headerKey));
+      await threadFrames(tester);
       String row(String id) => tester
           .widget<Text>(
             find.descendant(
-              of: find.byKey(ValueKey<String>('started-thread-$id')),
+              of: find.byKey(ValueKey<String>('thread-row-$id')),
               matching: find.textContaining(
-                RegExp('Running|Done|Failed|Needs'),
+                RegExp('^(Running|Done|Failed|Needs)'),
               ),
             ),
           )
@@ -300,13 +303,13 @@ void main() {
       );
       await threadFrames(tester);
 
-      expect(row('a'), startsWith('Running · 1 tool'));
-      expect(row('b'), startsWith('Done · 12 tools'));
+      expect(row('a'), startsWith('Running'));
+      expect(row('b'), startsWith('Done'));
       expect(row('c'), startsWith('Failed'));
-      expect(find.byType(ThreadsStartedCard), findsOneWidget);
+      expect(find.byType(ThreadGroupMarker), findsOneWidget);
     });
 
-    testWidgets('a row opens its thread', (tester) async {
+    testWidgets('One thread: its marker opens the thread', (tester) async {
       final chat = await pumpThreadChat(
         tester,
         messages: [
@@ -316,7 +319,8 @@ void main() {
       chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
       await threadFrames(tester);
 
-      await tester.tap(find.byKey(const ValueKey<String>('started-thread-a')));
+      expect(find.text('Started a thread: Audit licences'), findsOneWidget);
+      await tester.tap(find.byType(ThreadMarker));
       await threadFrames(tester);
 
       expect(find.byType(ThreadScreen), findsOneWidget);

@@ -4922,4 +4922,160 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_marker_started(String title) {
+    return 'Запущен поток: $title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return 'Нужен ваш ответ: $question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return 'Ошибка: $error';
+  }
+
+  @override
+  String get thread_marker_stopped => 'Остановлено вами';
+
+  @override
+  String get thread_answer => 'Ответить';
+
+  @override
+  String get thread_reply_more => 'Ответить…';
+
+  @override
+  String get thread_retry => 'Повторить';
+
+  @override
+  String get thread_show => 'Показать';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут вас',
+      many: '$count ждут вас',
+      few: '$count ждут вас',
+      one: '$count ждёт вас',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count с ошибкой',
+      one: '$count с ошибкой',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count выполняются',
+      one: '$count выполняется',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count в очереди',
+      one: '$count в очереди',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count готовы',
+      one: '$count готов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count потока',
+      many: '$count потоков',
+      few: '$count потока',
+      one: '$count поток',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count потока выполняются',
+      many: '$count потоков выполняются',
+      few: '$count потока выполняются',
+      one: '$count поток выполняется',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count потока готовы',
+      many: '$count потоков готовы',
+      few: '$count потока готовы',
+      one: '$count поток готов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => 'Открывает панель потоков';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count готовы',
+      one: '$count готов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => 'Закрыть панель потоков';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title: нужен ваш ответ';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title: ошибка';
+  }
+
+  @override
+  String get thread_filter_all => 'Все';
 }

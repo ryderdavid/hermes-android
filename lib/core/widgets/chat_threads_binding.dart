@@ -16,6 +16,7 @@ import '../services/turn_notification_service.dart';
 import '../utils/chat_display_items.dart';
 import '../utils/chat_header.dart';
 import 'thread_cards.dart';
+import 'thread_tray.dart';
 import 'thread_picker.dart';
 import 'threads_sheet.dart';
 
@@ -448,18 +449,36 @@ class ChatThreadsBinding extends ChangeNotifier {
   /// is not one. [busy] says the chat is sending or streaming.
   Widget? buildItem(BuildContext context, Object? item, {required bool busy}) {
     if (item is ChatThreadsStartedItem) {
-      return ThreadsStartedCard(
+      // The item holds the threads as they were projected; the roster has
+      // their state now.
+      final current = [
+        for (final thread in item.threads) threads.thread(thread.id) ?? thread,
+      ];
+      final open = showsThreads
+          ? (AgentThread thread) => openThread(context, thread.id)
+          : null;
+      final answer = support.messages
+          ? (AgentThread thread) => answerThread(context, thread)
+          : null;
+      if (current.length == 1) {
+        final thread = current.single;
+        return ThreadMarker(
+          key: ValueKey<String>(item.id),
+          thread: thread,
+          now: threads.now,
+          onOpen: open == null ? null : () => open(thread),
+          onAnswer: answer == null || thread.pendingQuestion == null
+              ? null
+              : () => answer(thread),
+        );
+      }
+      return ThreadGroupMarker(
         key: ValueKey<String>(item.id),
-        // The item holds the threads as they were projected; the roster has
-        // their state now.
-        threads: [
-          for (final thread in item.threads)
-            threads.thread(thread.id) ?? thread,
-        ],
+        id: item.id,
+        threads: current,
         now: threads.now,
-        onOpenThread: showsThreads
-            ? (thread) => openThread(context, thread.id)
-            : null,
+        onOpen: open,
+        onAnswer: answer,
       );
     }
     if (item is ChatThreadReportItem) {
@@ -612,6 +631,26 @@ class ChatThreadsBinding extends ChangeNotifier {
     } on ThreadQuestionClosedException catch (closed) {
       // Someone else answered first, or the wait ended. The gateway's text
       // says which; the card now shows the question as closed.
+      appNotices.info(closed.message);
+    } catch (error) {
+      appNotices.error(l10n.thread_reply_failed('$error'));
+    }
+  }
+
+  /// Asks for [thread]'s answer in a sheet and sends it.
+  Future<void> answerThread(BuildContext context, AgentThread thread) async {
+    final question = thread.pendingQuestion;
+    if (question == null) return;
+    final l10n = context.l10n;
+    final text = await showThreadAnswerSheet(context, thread);
+    if (text == null || text.trim().isEmpty) return;
+    try {
+      await threads.reply(
+        subagentId: thread.id,
+        questionId: question.questionId,
+        text: text.trim(),
+      );
+    } on ThreadQuestionClosedException catch (closed) {
       appNotices.info(closed.message);
     } catch (error) {
       appNotices.error(l10n.thread_reply_failed('$error'));

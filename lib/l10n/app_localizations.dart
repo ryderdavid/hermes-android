@@ -8043,6 +8043,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{The only call in this step} other{One of {count} calls in this step}}'**
   String activity_sheet_step_calls(int count);
+
+  /// No description provided for @thread_marker_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Started a thread: {title}'**
+  String thread_marker_started(String title);
+
+  /// No description provided for @thread_marker_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you: {question}'**
+  String thread_marker_needs_you(String question);
+
+  /// No description provided for @thread_marker_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {error}'**
+  String thread_marker_failed(String error);
+
+  /// No description provided for @thread_marker_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped by you'**
+  String get thread_marker_stopped;
+
+  /// No description provided for @thread_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get thread_answer;
+
+  /// No description provided for @thread_reply_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply…'**
+  String get thread_reply_more;
+
+  /// No description provided for @thread_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get thread_retry;
+
+  /// No description provided for @thread_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get thread_show;
+
+  /// No description provided for @thread_count_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} needs you} other{{count} need you}}'**
+  String thread_count_needs_you(int count);
+
+  /// No description provided for @thread_count_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String thread_count_failed(int count);
+
+  /// No description provided for @thread_count_running.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running'**
+  String thread_count_running(int count);
+
+  /// No description provided for @thread_count_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String thread_count_waiting(int count);
+
+  /// No description provided for @thread_count_done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String thread_count_done(int count);
+
+  /// No description provided for @thread_count_total.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread} other{{count} threads}}'**
+  String thread_count_total(int count);
+
+  /// No description provided for @thread_pill_running.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread running} other{{count} threads running}}'**
+  String thread_pill_running(int count);
+
+  /// No description provided for @thread_pill_done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread done} other{{count} threads done}}'**
+  String thread_pill_done(int count);
+
+  /// No description provided for @thread_pill_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the threads tray'**
+  String get thread_pill_hint;
+
+  /// No description provided for @thread_tray_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} finished} other{{count} finished}}'**
+  String thread_tray_finished(int count);
+
+  /// No description provided for @thread_tray_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the threads tray'**
+  String get thread_tray_close;
+
+  /// No description provided for @thread_announce_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} needs you'**
+  String thread_announce_needs_you(String title);
+
+  /// No description provided for @thread_announce_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} failed'**
+  String thread_announce_failed(String title);
+
+  /// No description provided for @thread_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get thread_filter_all;
 }
 
 class _AppLocalizationsDelegate

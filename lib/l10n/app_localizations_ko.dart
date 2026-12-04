@@ -4760,4 +4760,152 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_marker_started(String title) {
+    return '스레드 시작: $title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '응답 필요: $question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '실패: $error';
+  }
+
+  @override
+  String get thread_marker_stopped => '내가 중지함';
+
+  @override
+  String get thread_answer => '답하기';
+
+  @override
+  String get thread_reply_more => '답장…';
+
+  @override
+  String get thread_retry => '다시 시도';
+
+  @override
+  String get thread_show => '보기';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 응답 필요',
+      one: '$count개 응답 필요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 실패',
+      one: '$count개 실패',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 실행 중',
+      one: '$count개 실행 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 대기 중',
+      one: '$count개 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 완료',
+      one: '$count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개',
+      one: '스레드 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개 실행 중',
+      one: '스레드 $count개 실행 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개 완료',
+      one: '스레드 $count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => '스레드 트레이를 엽니다';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 완료',
+      one: '$count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => '스레드 트레이 닫기';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title에 응답이 필요합니다';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title 실패';
+  }
+
+  @override
+  String get thread_filter_all => '전체';
 }

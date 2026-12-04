@@ -4721,6 +4721,154 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_marker_started(String title) {
+    return '已启动线程：$title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '需要你：$question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '失败：$error';
+  }
+
+  @override
+  String get thread_marker_stopped => '已由你停止';
+
+  @override
+  String get thread_answer => '回答';
+
+  @override
+  String get thread_reply_more => '回复…';
+
+  @override
+  String get thread_retry => '重试';
+
+  @override
+  String get thread_show => '显示';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个需要你',
+      one: '$count 个需要你',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+      one: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个运行中',
+      one: '$count 个运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待中',
+      one: '$count 个等待中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程',
+      one: '$count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程运行中',
+      one: '$count 个线程运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程已完成',
+      one: '$count 个线程已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => '打开线程托盘';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => '关闭线程托盘';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title 需要你';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title 失败了';
+  }
+
+  @override
+  String get thread_filter_all => '全部';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9012,4 +9160,152 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_marker_started(String title) {
+    return '已启动线程：$title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '需要你：$question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '失败：$error';
+  }
+
+  @override
+  String get thread_marker_stopped => '已由你停止';
+
+  @override
+  String get thread_answer => '回答';
+
+  @override
+  String get thread_reply_more => '回复…';
+
+  @override
+  String get thread_retry => '重试';
+
+  @override
+  String get thread_show => '显示';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个需要你',
+      one: '$count 个需要你',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+      one: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个运行中',
+      one: '$count 个运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待中',
+      one: '$count 个等待中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程',
+      one: '$count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程运行中',
+      one: '$count 个线程运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程已完成',
+      one: '$count 个线程已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => '打开线程托盘';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => '关闭线程托盘';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title 需要你';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title 失败了';
+  }
+
+  @override
+  String get thread_filter_all => '全部';
 }

@@ -4758,4 +4758,152 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_marker_started(String title) {
+    return 'スレッドを開始: $title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '対応が必要: $question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '失敗: $error';
+  }
+
+  @override
+  String get thread_marker_stopped => 'あなたが停止';
+
+  @override
+  String get thread_answer => '回答';
+
+  @override
+  String get thread_reply_more => '返信…';
+
+  @override
+  String get thread_retry => '再試行';
+
+  @override
+  String get thread_show => '表示';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件が対応待ち',
+      one: '$count 件が対応待ち',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件失敗',
+      one: '$count 件失敗',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件実行中',
+      one: '$count 件実行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件待機中',
+      one: '$count 件待機中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件完了',
+      one: '$count 件完了',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のスレッド',
+      one: '$count 件のスレッド',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のスレッドが実行中',
+      one: '$count 件のスレッドが実行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のスレッドが完了',
+      one: '$count 件のスレッドが完了',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => 'スレッドトレイを開きます';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件完了',
+      one: '$count 件完了',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => 'スレッドトレイを閉じる';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title が対応を求めています';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title が失敗しました';
+  }
+
+  @override
+  String get thread_filter_all => 'すべて';
 }
