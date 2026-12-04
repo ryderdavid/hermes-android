@@ -81,6 +81,7 @@ class ChatLiveStepItem {
     this.text,
     this.total = 0,
     this.spoken = false,
+    this.folded = false,
   });
 
   /// Stable while the step runs: its step id, or its first call's identity.
@@ -92,6 +93,11 @@ class ChatLiveStepItem {
   /// The sentence already shows above the card as the turn's opening
   /// message, so the card's header does not repeat it.
   final bool spoken;
+
+  /// Every call in the step has finished: the card folds down into the
+  /// step's past-tense rows and stays as those rows until the next step
+  /// starts, when the plain rows take its place.
+  final bool folded;
 
   /// The step's calls seen so far, oldest first.
   final List<ChatActivityStep> calls;
@@ -114,10 +120,10 @@ class ChatLiveStepItem {
 /// [entries] of a running turn with its current step's tool rows replaced by
 /// one [ChatLiveStepItem], placed where the step's first call was. The current
 /// step is the newest call's (gateway `step` id); a gateway that sends no
-/// steps keeps plain rows. No card when none of the step's calls is running
-/// (the model is between steps). A short
-/// interim bubble that only says the step's sentence is left out: the card's
-/// header says it.
+/// steps keeps plain rows. When none of the step's calls is running (the
+/// model is between steps) the card is [ChatLiveStepItem.folded]: it shows
+/// as the step's rows. While the card is live, a short interim bubble that
+/// only says the step's sentence is left out: the card's header says it.
 List<dynamic> withLiveStep(List<dynamic> entries) {
   bool isTool(Object? e) => e is ChatActivityStep && !e.isReasoning;
   final tools = [
@@ -132,7 +138,7 @@ List<dynamic> withLiveStep(List<dynamic> entries) {
     for (final t in tools)
       if (t.$2.activity!.step?.id == stepId) t,
   ];
-  if (!members.any((m) => m.$2.isRunning)) return entries;
+  final folded = !members.any((m) => m.$2.isRunning);
   final step = members
       .map((m) => m.$2.activity!.step)
       .whereType<ToolStepInfo>()
@@ -160,12 +166,14 @@ List<dynamic> withLiveStep(List<dynamic> entries) {
     calls: [for (final m in members) m.$2],
     total: step?.calls ?? 0,
     spoken: spoken,
+    folded: folded,
   );
   final out = <dynamic>[];
   for (final (i, e) in entries.indexed) {
     if (i == first) out.add(card);
     if (memberIndexes.contains(i)) continue;
-    if (!spoken && isSentence(e)) continue;
+    // A folded step's sentence goes back to being a plain message.
+    if (!spoken && !folded && isSentence(e)) continue;
     out.add(e);
   }
   return out;

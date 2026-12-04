@@ -11,7 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/thread_chat_harness.dart';
 
-/// The live "Now" line under a running turn (hmy-gz1l.1).
+/// The "Working" pill under a running turn while no step card runs
+/// (hmy-gz1l.1).
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -107,11 +108,15 @@ void main() {
           clock: () => now,
         ),
       );
-      expect(find.text('Reading the gateway log'), findsOneWidget);
-      expect(find.text('2m 14s  ·  12 tools'), findsOneWidget);
+      expect(find.text('Reading the gateway log · 2:14'), findsOneWidget);
       now = now.add(const Duration(seconds: 3));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('2m 17s  ·  12 tools'), findsOneWidget);
+      expect(find.text('Reading the gateway log · 2:17'), findsOneWidget);
+      expect(
+        find.textContaining('12 tools'),
+        findsNothing,
+        reason: 'the count is for screen readers only',
+      );
       expect(
         find.bySemanticsLabel(
           'Current step, Reading the gateway log, 12 tools',
@@ -138,15 +143,13 @@ void main() {
       expect(find.textContaining('No progress'), findsNothing);
       now = now.add(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 1));
-      expect(
-        find.text('No progress for 2 min  ·  2m 31s  ·  4 tools'),
-        findsOneWidget,
-      );
+      expect(find.text('No progress for 2 min · 2:31'), findsOneWidget);
       expect(find.byIcon(Icons.hourglass_bottom_rounded), findsOneWidget);
       // A new tool call is progress.
       await pump(tester, at('Running the gate', 5));
       expect(find.textContaining('No progress'), findsNothing);
-      expect(find.byIcon(Icons.timelapse_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.hourglass_bottom_rounded), findsNothing);
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('no step reads "Working"; no start time leaves elapsed out', (
@@ -154,19 +157,29 @@ void main() {
     ) async {
       await pump(tester, const NowLine(state: NowLineState(toolCount: 1)));
       expect(find.text('Working'), findsOneWidget);
-      expect(find.text('1 tool'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Current step, Working, 1 tool'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
     });
   });
 
   group('in the chat', () {
-    testWidgets('shows "Working" with time and tools while no step card '
+    testWidgets('shows a "Working" pill with the time while no step card '
         'runs, and leaves when the turn ends', (tester) async {
       final chat = await pumpThreadChat(tester);
       expect(line, findsNothing);
       await chat.send(tester, 'Why did the deploy refuse?');
       await tester.pump();
       expect(line, findsOneWidget);
-      expect(find.text('Working'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: line,
+          matching: find.textContaining(RegExp(r'^Working · \d+:\d\d$')),
+        ),
+        findsOneWidget,
+      );
 
       // An older gateway: no step on the call, so no card; the line counts it.
       chat.remote.emit('tool.start', {
@@ -177,10 +190,7 @@ void main() {
       });
       await tester.pump();
       expect(line, findsOneWidget);
-      expect(
-        find.descendant(of: line, matching: find.textContaining('1 tool')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(RegExp('1 tool')), findsOneWidget);
       // The sentence belongs to the step card, never to this line.
       chat.remote.emit('status.update', {
         'kind': 'step',
@@ -188,7 +198,7 @@ void main() {
       });
       await tester.pump();
       expect(
-        find.descendant(of: line, matching: find.text('Working')),
+        find.descendant(of: line, matching: find.textContaining('Working')),
         findsOneWidget,
       );
 
@@ -233,7 +243,10 @@ void main() {
       await chat.send(tester, 'Second');
       await tester.pump();
       expect(find.text('Old step.'), findsNothing);
-      expect(find.text('Working'), findsOneWidget);
+      expect(
+        find.descendant(of: line, matching: find.textContaining('Working')),
+        findsOneWidget,
+      );
       chat.remote.finish('Done again.');
       await threadFrames(tester);
     });

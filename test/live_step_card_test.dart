@@ -5,6 +5,7 @@ import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/services/model_progress.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
+import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/live_step_card.dart';
 import 'package:hermes_android/core/widgets/now_line.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -172,9 +173,24 @@ void main() {
       expect(out.first, same(finding));
     });
 
-    test('no card while nothing in the step runs (between steps)', () {
-      final entries = [call('b', inStep: step('2'))];
-      expect(withLiveStep(entries), same(entries));
+    test('between steps the newest step folds: its card stays as rows and '
+        'its sentence is a plain message again', () {
+      final bubble = {
+        'role': 'assistant',
+        'content': sentence,
+        '_gateway_interim': true,
+      };
+      final out = withLiveStep([
+        call('a', inStep: step('1', text: 'Earlier.', calls: 1)),
+        bubble,
+        call('b', inStep: step('2', calls: 2)),
+        call('c', inStep: step('2', calls: 2)),
+      ]);
+      expect(out, hasLength(3));
+      expect(out[1], same(bubble));
+      final card = out.last as ChatLiveStepItem;
+      expect(card.folded, isTrue);
+      expect(card.calls.map((c) => c.id), ['b', 'c']);
     });
 
     test('a gateway that sends no steps keeps plain rows', () {
@@ -236,6 +252,8 @@ void main() {
       expect(find.text('18s'), findsOneWidget);
       expect(find.text('Read client.dart'), findsNothing);
 
+      // Let the card finish growing out of the pill before tapping it.
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byKey(LiveStepCard.railKey));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
@@ -321,6 +339,90 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    group('fold', () {
+      ChatLiveStepItem stepItem({required bool folded}) => ChatLiveStepItem(
+        id: 'live-step:2',
+        text: sentence,
+        total: 2,
+        folded: folded,
+        calls: [
+          call(
+            'b',
+            purpose: 'Reading client.dart',
+            done: 'Read client.dart',
+            inStep: step('2', calls: 2),
+          ),
+          call(
+            'c',
+            name: 'web_search',
+            purpose: 'Searching the web',
+            done: 'Searched the web',
+            inStep: step('2', calls: 2),
+            running: !folded,
+          ),
+        ],
+      );
+
+      testWidgets('a finished step springs down into the chat\'s own rows', (
+        tester,
+      ) async {
+        await pump(tester, LiveStepCard(item: stepItem(folded: false)));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byKey(LiveStepCard.cardKey), findsOneWidget);
+        expect(find.byType(ActivityRow), findsNothing);
+
+        await pump(tester, LiveStepCard(item: stepItem(folded: true)));
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(
+          find.byKey(LiveStepCard.cardKey),
+          findsNothing,
+          reason: 'mid-fold the card is no longer the live card',
+        );
+        expect(find.byKey(LiveStepCard.foldedKey), findsNothing);
+
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byKey(LiveStepCard.foldedKey), findsOneWidget);
+        expect(find.byType(ActivityRow), findsNWidgets(2));
+        expect(
+          find.textContaining('Read client.dart', findRichText: true),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Searched the web', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.text(sentence), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('a card that mounts folded is rows from the first frame', (
+        tester,
+      ) async {
+        await pump(tester, LiveStepCard(item: stepItem(folded: true)));
+        expect(find.byKey(LiveStepCard.foldedKey), findsOneWidget);
+        expect(find.byType(ActivityRow), findsNWidgets(2));
+      });
+
+      testWidgets('motion off folds at once', (tester) async {
+        Widget app(bool folded) => MaterialApp(
+          theme: hermesTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: LiveStepCard(item: stepItem(folded: folded)),
+            ),
+          ),
+        );
+        await tester.pumpWidget(app(false));
+        expect(find.byKey(LiveStepCard.cardKey), findsOneWidget);
+        await tester.pumpWidget(app(true));
+        expect(find.byKey(LiveStepCard.foldedKey), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    });
+
     testWidgets('two minutes with nothing moving reads as stalled; a change '
         'is progress', (tester) async {
       final t0 = DateTime.utc(2026, 12, 4, 10);
@@ -383,7 +485,8 @@ void main() {
     final line = find.byKey(NowLine.lineKey);
 
     testWidgets('the opening sentence is a message above the first card; '
-        'a running step is one card; between steps the line says '
+        'a running step is one card; between steps it folds into rows and '
+        'the pill says '
         'Working; finished rows read in the past tense', (tester) async {
       final chat = await pumpThreadChat(tester);
       await chat.send(tester, 'Why is the board empty?');
@@ -452,8 +555,10 @@ void main() {
         'step': s,
       });
       await threadFrames(tester);
+      await tester.pump(const Duration(seconds: 1));
       expect(card, findsNothing, reason: 'between steps');
-      expect(line, findsOneWidget);
+      expect(find.byKey(LiveStepCard.foldedKey), findsOneWidget);
+      expect(line, findsOneWidget, reason: 'the pill shows under the rows');
       expect(
         find.textContaining('Read client.dart', findRichText: true),
         findsOneWidget,

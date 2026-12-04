@@ -8282,7 +8282,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final modelProgressRow = _visibleModelProgress;
     // A running call shows as the step's live card (hmy-gz1l.1); the line
     // at the end only covers the gaps between steps, when nothing runs.
-    final hasLiveStep = displayMessages.any((i) => i is ChatLiveStepItem);
+    // A folded card is only rows, so the pill shows under it between steps.
+    final hasLiveStep = displayMessages.any(
+      (i) => i is ChatLiveStepItem && !i.folded,
+    );
     final nowStep = _nowStepGeneration == _responseGeneration ? _nowStep : null;
     final nowRow =
         (_streaming || _sending) &&
@@ -8319,11 +8322,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             if (index == transcriptEnd) {
               if (_compacting) return const CompactionStatusRow();
               if (modelProgressRow == null) {
+                // The pill lines up with the live card that grows out of it.
                 return NowLine(
                   state: nowRow!,
-                  inset:
-                      (_chatDensity.bubbleMargin + _chatDensity.bubblePadding)
-                          .left,
+                  inset: _chatDensity.bubbleMargin.left,
                 );
               }
               return ModelProgressLine(
@@ -8360,20 +8362,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               );
             }
             if (item is ChatLiveStepItem) {
-              return Padding(
+              return LiveStepCard(
                 key: ValueKey<String>(item.id),
-                padding: EdgeInsets.symmetric(
+                item: item,
+                fallbackText: nowStep,
+                margin: EdgeInsets.symmetric(
                   horizontal: _chatDensity.bubbleMargin.left,
                   vertical: 4,
                 ),
-                child: LiveStepCard(
-                  item: item,
-                  fallbackText: nowStep,
-                  onOpenCall: (call) => showActivityDetailSheet(
-                    context,
-                    step: call,
-                    messages: _messages,
-                  ),
+                onOpenCall: (call) => showActivityDetailSheet(
+                  context,
+                  step: call,
+                  messages: _messages,
                 ),
               );
             }

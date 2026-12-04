@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 
 import '../expressive/loading.dart';
+import '../expressive/springs.dart';
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/chat_display_items.dart';
@@ -21,17 +23,28 @@ import 'wavy_rail.dart';
 /// lists the step's calls with their times; tapping the action line opens
 /// that call's details. When neither the calls nor their states have moved
 /// for [stallAfter], the card turns to the warning colour and says so.
+///
+/// Motion (Material 3 Expressive spatial springs): a new card grows out of
+/// the size of the "Working" pill it replaces ([NowLine]). When the step's
+/// calls have all finished ([ChatLiveStepItem.folded]) the card folds down
+/// into the chat's own past-tense rows: its margin, padding and background
+/// go, the header and rail close, the earlier calls open as rows and the
+/// action line turns into the last row in place. Once folded it is exactly
+/// those rows, so the plain rows that replace it when the next step starts
+/// look the same. With motion off both changes are instant.
 class LiveStepCard extends StatefulWidget {
   const LiveStepCard({
     super.key,
     required this.item,
     this.fallbackText,
     this.onOpenCall,
+    this.margin = EdgeInsets.zero,
     this.clock = DateTime.now,
   });
 
   static const stallAfter = Duration(minutes: 2);
   static const cardKey = Key('live-step-card');
+  static const foldedKey = Key('live-step-folded');
   static const railKey = Key('live-step-rail');
   static const actionKey = Key('live-step-action');
   static const squiggleKey = Key('live-step-squiggle');
@@ -44,7 +57,15 @@ class LiveStepCard extends StatefulWidget {
   final String? fallbackText;
 
   final void Function(ChatActivityStep call)? onOpenCall;
+
+  /// Space around the live card; it shrinks to nothing as the card folds,
+  /// since plain rows sit flush in the chat.
+  final EdgeInsets margin;
+
   final DateTime Function() clock;
+
+  /// The pill's width the card grows from (see [NowLine]).
+  static const pillWidth = 172.0;
 
   @override
   State<LiveStepCard> createState() => _LiveStepCardState();
@@ -61,9 +82,17 @@ class _LiveStepCardState extends State<LiveStepCard>
     vsync: this,
     duration: WavyRail.crawlCycle,
   );
+  // Spring-driven, so unbounded: a spatial spring may overshoot 1.
+  late final AnimationController _enter = AnimationController.unbounded(
+    vsync: this,
+  );
+  late final AnimationController _fold = AnimationController.unbounded(
+    vsync: this,
+  );
   late DateTime _movedAt;
   late String _signature;
   bool _open = false;
+  bool _entered = false;
 
   @override
   void initState() {
@@ -79,6 +108,15 @@ class _LiveStepCardState extends State<LiveStepCard>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!_entered) {
+      _entered = true;
+      _fold.value = widget.item.folded ? 1 : 0;
+      if (still || widget.item.folded) {
+        _enter.value = 1;
+      } else {
+        _spring(_enter, 1);
+      }
+    }
     // Motion off holds the wave still and parks the worm mid-rail.
     if (still) {
       _wave
@@ -101,6 +139,33 @@ class _LiveStepCardState extends State<LiveStepCard>
       _signature = signature;
       _movedAt = widget.clock();
     }
+    if (widget.item.folded != oldWidget.item.folded) {
+      final target = widget.item.folded ? 1.0 : 0.0;
+      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        _fold.value = target;
+      } else {
+        // The slower spatial spring, so the fold reads as one movement.
+        _spring(_fold, target, spring: HermesSprings.spatialSlow);
+      }
+    }
+  }
+
+  /// Runs [controller] to [target] on the spatial spring, then lands it
+  /// exactly there: a spring stops within a small tolerance of its target.
+  void _spring(
+    AnimationController controller,
+    double target, {
+    SpringDescription spring = HermesSprings.spatialDefault,
+  }) {
+    controller
+        .animateWith(SpringSimulation(spring, controller.value, target, 0))
+        .whenCompleteOrCancel(() {
+          if (mounted &&
+              !controller.isAnimating &&
+              (controller.value - target).abs() < 0.01) {
+            controller.value = target;
+          }
+        });
   }
 
   @override
@@ -108,6 +173,8 @@ class _LiveStepCardState extends State<LiveStepCard>
     _tick.cancel();
     _wave.dispose();
     _crawl.dispose();
+    _enter.dispose();
+    _fold.dispose();
     super.dispose();
   }
 
@@ -133,7 +200,61 @@ class _LiveStepCardState extends State<LiveStepCard>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge([_enter, _fold]),
+    builder: (context, _) => _morph(context),
+  );
+
+  Widget _row(ChatActivityStep call) => ActivityRow.tool(
+    key: ValueKey<String>('activity-${call.id}'),
+    activity: call.activity!,
+    onTap: widget.onOpenCall == null ? null : () => widget.onOpenCall!(call),
+  );
+
+  /// Clips [child] to [factor] of its height (0 closed, 1 open).
+  Widget _reveal(double factor, Widget child) => ClipRect(
+    child: Align(
+      alignment: Alignment.topCenter,
+      heightFactor: factor.clamp(0.0, 1.0),
+      child: child,
+    ),
+  );
+
+  Widget _morph(BuildContext context) {
+    final item = widget.item;
+    final fold = _fold.value;
+    final t = fold.clamp(0.0, 1.0);
+    if (item.folded && t >= 1 && !_fold.isAnimating) {
+      return Column(
+        key: LiveStepCard.foldedKey,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [for (final call in item.calls) _row(call)],
+      );
+    }
+    final live = _live(context, fold: t);
+    final grow = _enter.value;
+    if (grow >= 1 || t > 0) return live;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final from = width.isFinite && width > 0
+            ? (LiveStepCard.pillWidth / width).clamp(0.0, 1.0)
+            : 1.0;
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Align(
+            alignment: Alignment.topLeft,
+            widthFactor: (from + (1 - from) * grow).clamp(0.0, 1.0),
+            heightFactor: (0.3 + 0.7 * grow).clamp(0.0, 1.0),
+            child: live,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _live(BuildContext context, {required double fold}) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -226,193 +347,246 @@ class _LiveStepCardState extends State<LiveStepCard>
         ? Icon(Icons.timelapse_rounded, size: 28, color: accent)
         : ExpressiveLoadingIndicator(size: 28, contained: false, color: accent);
 
-    return Semantics(
-      container: true,
-      label: [l10n.now_line_label, header, ?stall, count].join(', '),
-      child: Container(
-        key: LiveStepCard.cardKey,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(24),
-          border: stalled
-              ? Border.all(color: tokens.warning.withValues(alpha: 0.5))
-              : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+    // Folding (0 → 1): the margin, padding and background go, the top of
+    // the card closes fast, the earlier calls open as rows one after
+    // another, and the action line cross-fades into the last call's row.
+    final earlier = [
+      for (final call in item.calls)
+        if (call != item.calls.last) call,
+    ];
+    double rowOpen(int i) {
+      final start = (0.1 + i * 0.06).clamp(0.0, 0.4);
+      return ((fold - start) / (1 - start)).clamp(0.0, 1.0);
+    }
+
+    final top = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(child: mark),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        header,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Semantics(
-              button: true,
-              expanded: _open,
-              label: _open
-                  ? l10n.live_step_hide_calls
-                  : l10n.live_step_show_calls,
-              excludeSemantics: true,
-              child: InkWell(
-                key: LiveStepCard.railKey,
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() => _open = !_open),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            for (final (i, s) in segments.indexed) ...[
-                              if (i > 0) const SizedBox(width: 4),
-                              s,
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        railLabel,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: stalled
-                              ? tokens.warning
-                              : scheme.onSurfaceVariant,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (stall != null)
-              Padding(
-                padding: const EdgeInsets.only(left: 5, bottom: 2),
-                child: Text(
-                  stall,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: tokens.warning,
-                  ),
-                ),
-              ),
-            // AnimatedSize asserts with a zero duration, so motion off
-            // swaps the list in without it.
-            if (still)
-              _open
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Column(
-                        children: [
-                          for (final call in item.calls)
-                            if (call != current) _historyLine(context, call),
-                        ],
-                      ),
-                    )
-                  : const SizedBox(width: double.infinity)
-            else
-              AnimatedSize(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                child: _open
-                    ? Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Column(
-                          children: [
-                            for (final call in item.calls)
-                              if (call != current) _historyLine(context, call),
-                          ],
-                        ),
-                      )
-                    : const SizedBox(width: double.infinity),
-              ),
-            Semantics(
-              button: widget.onOpenCall != null,
-              child: InkWell(
-                key: LiveStepCard.actionKey,
-                borderRadius: BorderRadius.circular(12),
-                onTap: widget.onOpenCall == null
-                    ? null
-                    : () => widget.onOpenCall!(current),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  child: AnimatedSwitcher(
-                    duration: still
-                        ? Duration.zero
-                        : const Duration(milliseconds: 280),
-                    switchInCurve: Curves.easeOutCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween(
-                          begin: const Offset(0, 0.35),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: Row(
-                      key: ValueKey(current.id),
-                      children: [
-                        const SizedBox(width: 5),
-                        Icon(
-                          activityIconFor(currentActivity.name),
-                          size: 18,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            activityPurposeLine(currentActivity) ??
-                                activitySummaryLine(currentActivity),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        if (callElapsed != null) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            formatTurnDuration(context, callElapsed),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: tokens.muted,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
+            ExcludeSemantics(child: mark),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: ExcludeSemantics(
+                  child: Text(
+                    header,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: scheme.onSurface,
                     ),
                   ),
                 ),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          button: true,
+          expanded: _open,
+          label: _open ? l10n.live_step_hide_calls : l10n.live_step_show_calls,
+          excludeSemantics: true,
+          child: InkWell(
+            key: LiveStepCard.railKey,
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => setState(() => _open = !_open),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        for (final (i, s) in segments.indexed) ...[
+                          if (i > 0) const SizedBox(width: 4),
+                          s,
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    railLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: stalled ? tokens.warning : scheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (stall != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 5, bottom: 2),
+            child: Text(
+              stall,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: tokens.warning,
+              ),
+            ),
+          ),
+        // AnimatedSize asserts with a zero duration, so motion off
+        // swaps the list in without it.
+        if (still)
+          _open
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Column(
+                    children: [
+                      for (final call in item.calls)
+                        if (call != current) _historyLine(context, call),
+                    ],
+                  ),
+                )
+              : const SizedBox(width: double.infinity)
+        else
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Column(
+                      children: [
+                        for (final call in item.calls)
+                          if (call != current) _historyLine(context, call),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+      ],
+    );
+
+    return Semantics(
+      container: fold == 0,
+      label: fold == 0
+          ? [l10n.now_line_label, header, ?stall, count].join(', ')
+          : null,
+      child: Padding(
+        padding: EdgeInsets.lerp(widget.margin, EdgeInsets.zero, fold)!,
+        child: Container(
+          key: fold == 0 ? LiveStepCard.cardKey : null,
+          padding: EdgeInsets.lerp(
+            const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            EdgeInsets.zero,
+            fold,
+          ),
+          decoration: BoxDecoration(
+            color: background.withValues(alpha: background.a * (1 - fold)),
+            borderRadius: BorderRadius.circular(24 * (1 - fold)),
+            border: stalled && fold == 0
+                ? Border.all(color: tokens.warning.withValues(alpha: 0.5))
+                : null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _reveal(
+                1 - fold,
+                Opacity(opacity: (1 - 2 * fold).clamp(0.0, 1.0), child: top),
+              ),
+              if (fold > 0)
+                for (final (i, call) in earlier.indexed)
+                  _reveal(
+                    rowOpen(i),
+                    Opacity(opacity: rowOpen(i), child: _row(call)),
+                  ),
+              Stack(
+                alignment: AlignmentDirectional.centerStart,
+                children: [
+                  Opacity(
+                    opacity: (1 - 2 * fold).clamp(0.0, 1.0),
+                    child: IgnorePointer(
+                      ignoring: fold > 0,
+                      child: Semantics(
+                        button: widget.onOpenCall != null,
+                        child: InkWell(
+                          key: LiveStepCard.actionKey,
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: widget.onOpenCall == null
+                              ? null
+                              : () => widget.onOpenCall!(current),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 40),
+                            child: AnimatedSwitcher(
+                              duration: still
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 280),
+                              switchInCurve: Curves.easeOutCubic,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: Tween(
+                                        begin: const Offset(0, 0.35),
+                                        end: Offset.zero,
+                                      ).animate(animation),
+                                      child: child,
+                                    ),
+                                  ),
+                              child: Row(
+                                key: ValueKey(current.id),
+                                children: [
+                                  const SizedBox(width: 5),
+                                  Icon(
+                                    activityIconFor(currentActivity.name),
+                                    size: 18,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      activityPurposeLine(currentActivity) ??
+                                          activitySummaryLine(currentActivity),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
+                                  if (callElapsed != null) ...[
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      formatTurnDuration(context, callElapsed),
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                            color: tokens.muted,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (fold > 0)
+                    Opacity(
+                      opacity: ((fold - 0.25) / 0.75).clamp(0.0, 1.0),
+                      child: _row(item.calls.last),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
