@@ -1098,5 +1098,14 @@
   "thread_replied_at": "返信しました · {time}",
   "thread_reply_send": "返信を送信",
   "agent_sudo_not_now": "今はしない",
-  "inline_requests_waiting": "{count} 件のリクエストが待機中"
+  "inline_requests_waiting": "{count} 件のリクエストが待機中",
+  "model_progress_loading": "{model} を読み込み中",
+  "model_progress_loading_model": "モデルを読み込み中",
+  "model_progress_reading": "メッセージを読んでいます",
+  "model_progress_percent": "{percent}%",
+  "model_progress_history": "チャット履歴 {tokens} トークン",
+  "model_timing_loaded_in": "{seconds} 秒で読み込み",
+  "model_timing_already_loaded": "読み込み済み",
+  "model_timing_read_in": "{seconds} 秒で読了",
+  "model_timing_tokens_per_second": "{rate} トークン/秒"
 }

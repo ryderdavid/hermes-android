@@ -1098,5 +1098,14 @@
   "thread_replied_at": "Вы ответили · {time}",
   "thread_reply_send": "Отправить ответ",
   "agent_sudo_not_now": "Не сейчас",
-  "inline_requests_waiting": "Ожидают запросов: {count}"
+  "inline_requests_waiting": "Ожидают запросов: {count}",
+  "model_progress_loading": "Загрузка {model}",
+  "model_progress_loading_model": "Загрузка модели",
+  "model_progress_reading": "Читаю ваше сообщение",
+  "model_progress_percent": "{percent} %",
+  "model_progress_history": "{tokens} токенов истории чата",
+  "model_timing_loaded_in": "загружена за {seconds} с",
+  "model_timing_already_loaded": "уже загружена",
+  "model_timing_read_in": "прочитано за {seconds} с",
+  "model_timing_tokens_per_second": "{rate} токенов/с"
 }

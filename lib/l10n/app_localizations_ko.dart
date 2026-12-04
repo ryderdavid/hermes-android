@@ -4368,4 +4368,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String inline_requests_waiting(int count) {
     return '요청 $count개 대기 중';
   }
+
+  @override
+  String model_progress_loading(String model) {
+    return '$model 불러오는 중';
+  }
+
+  @override
+  String get model_progress_loading_model => '모델 불러오는 중';
+
+  @override
+  String get model_progress_reading => '메시지를 읽는 중';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '채팅 기록 $tokens토큰';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '$seconds초 만에 불러옴';
+  }
+
+  @override
+  String get model_timing_already_loaded => '이미 불러옴';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '$seconds초 만에 읽음';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '초당 $rate토큰';
+  }
 }

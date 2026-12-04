@@ -4521,4 +4521,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String inline_requests_waiting(int count) {
     return 'Ожидают запросов: $count';
   }
+
+  @override
+  String model_progress_loading(String model) {
+    return 'Загрузка $model';
+  }
+
+  @override
+  String get model_progress_loading_model => 'Загрузка модели';
+
+  @override
+  String get model_progress_reading => 'Читаю ваше сообщение';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens токенов истории чата';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return 'загружена за $seconds с';
+  }
+
+  @override
+  String get model_timing_already_loaded => 'уже загружена';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return 'прочитано за $seconds с';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '$rate токенов/с';
+  }
 }

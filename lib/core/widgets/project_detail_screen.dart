@@ -31,6 +31,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'model_progress_line.dart';
 import '../chat_icons/chat_mark.dart';
 import '../expressive/buttons.dart';
 import '../expressive/segmented_list.dart';
@@ -40,15 +41,15 @@ import '../screens/workspace_sessions_screen.dart';
 import '../models/hermes_project.dart';
 import '../models/project_sessions_tree.dart';
 import '../models/session.dart';
-import '../services/projects_repository.dart';
 import '../services/app_notices.dart';
+import '../services/projects_repository.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/relative_time.dart';
 import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
-
 import 'approval_notice.dart';
+
 /// Reads one project's chats. Mirrors `ProjectsRepository.projectSessions` so
 /// the screen can be driven by a fake in tests without a gateway.
 typedef ProjectSessionsLoader =
@@ -1732,16 +1733,21 @@ class _SessionCard extends StatelessWidget {
           // The chat's mark: the topic shape hash-picked from the session id
           // (or the project's letter mark); while the session is active it
           // morphs like the chat screen's app-bar mark.
-          ChatMark(
+          // A ring around the mark while the chat's model loads (hmy-zl8d).
+          ModelLoadingRing(
             sessionId: session.id,
-            title: session.title,
-            letterStyle: MarkStyle.forKey(projectName),
-            letterIcon: session.pinned
-                ? Icons.push_pin_outlined
-                : Icons.chat_bubble_outline,
-            badge: session.pinned ? Icons.push_pin_outlined : null,
             size: 44,
-            busy: session.isActive,
+            child: ChatMark(
+              sessionId: session.id,
+              title: session.title,
+              letterStyle: MarkStyle.forKey(projectName),
+              letterIcon: session.pinned
+                  ? Icons.push_pin_outlined
+                  : Icons.chat_bubble_outline,
+              badge: session.pinned ? Icons.push_pin_outlined : null,
+              size: 44,
+              busy: session.isActive,
+            ),
           ),
           const SizedBox(width: HermesSpacing.lg),
           Expanded(
@@ -1759,14 +1765,17 @@ class _SessionCard extends StatelessWidget {
                     color: tokens.onSurface,
                   ),
                 ),
-                if (session.preview.isNotEmpty) ...[
-                  Text(
-                    session.preview,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: tokens.muted),
-                  ),
-                ],
+                ModelLoadingSubtitle(
+                  sessionId: session.id,
+                  child: session.preview.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(
+                          session.preview,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: tokens.muted),
+                        ),
+                ),
                 const SizedBox(height: HermesSpacing.xs),
                 Wrap(
                   spacing: HermesSpacing.sm,

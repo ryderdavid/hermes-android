@@ -4459,4 +4459,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String inline_requests_waiting(int count) {
     return '$count requests waiting';
   }
+
+  @override
+  String model_progress_loading(String model) {
+    return 'Loading $model';
+  }
+
+  @override
+  String get model_progress_loading_model => 'Loading the model';
+
+  @override
+  String get model_progress_reading => 'Reading your message';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens tokens of chat history';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return 'loaded in $seconds s';
+  }
+
+  @override
+  String get model_timing_already_loaded => 'already loaded';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return 'read in $seconds s';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '$rate tokens/s';
+  }
 }

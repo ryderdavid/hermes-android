@@ -1098,5 +1098,14 @@
   "thread_replied_at": "답장함 · {time}",
   "thread_reply_send": "답장 보내기",
   "agent_sudo_not_now": "나중에",
-  "inline_requests_waiting": "요청 {count}개 대기 중"
+  "inline_requests_waiting": "요청 {count}개 대기 중",
+  "model_progress_loading": "{model} 불러오는 중",
+  "model_progress_loading_model": "모델 불러오는 중",
+  "model_progress_reading": "메시지를 읽는 중",
+  "model_progress_percent": "{percent}%",
+  "model_progress_history": "채팅 기록 {tokens}토큰",
+  "model_timing_loaded_in": "{seconds}초 만에 불러옴",
+  "model_timing_already_loaded": "이미 불러옴",
+  "model_timing_read_in": "{seconds}초 만에 읽음",
+  "model_timing_tokens_per_second": "초당 {rate}토큰"
 }

@@ -4329,6 +4329,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String inline_requests_waiting(int count) {
     return '$count 个请求等待中';
   }
+
+  @override
+  String model_progress_loading(String model) {
+    return '正在加载 $model';
+  }
+
+  @override
+  String get model_progress_loading_model => '正在加载模型';
+
+  @override
+  String get model_progress_reading => '正在阅读你的消息';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens 个令牌的聊天记录';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '加载用时 $seconds 秒';
+  }
+
+  @override
+  String get model_timing_already_loaded => '已加载';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '阅读用时 $seconds 秒';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '每秒 $rate 个令牌';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8233,5 +8272,44 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String inline_requests_waiting(int count) {
     return '$count 个请求等待中';
+  }
+
+  @override
+  String model_progress_loading(String model) {
+    return '正在加载 $model';
+  }
+
+  @override
+  String get model_progress_loading_model => '正在加载模型';
+
+  @override
+  String get model_progress_reading => '正在阅读你的消息';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens 个令牌的聊天记录';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '加载用时 $seconds 秒';
+  }
+
+  @override
+  String get model_timing_already_loaded => '已加载';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '阅读用时 $seconds 秒';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '每秒 $rate 个令牌';
   }
 }

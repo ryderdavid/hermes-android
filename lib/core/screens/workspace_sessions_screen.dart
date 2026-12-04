@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/model_progress_line.dart';
 import '../models/session.dart';
-import '../services/local_chat_pin_store.dart';
 import '../services/app_notices.dart';
+import '../services/local_chat_pin_store.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/relative_time.dart';
@@ -14,8 +15,8 @@ import '../widgets/session_name_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../chat_icons/chat_mark.dart';
-
 import '../widgets/approval_notice.dart';
+
 const kWorkspaceSessionSearchKey = Key('workspace-session-search');
 
 enum WorkspaceSessionView { all, unassigned, archivedQuick, search }
@@ -849,24 +850,29 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
           // pin state as its glyph; with topic icons on, the pin moves to a
           // corner badge. While the session is active the mark morphs like
           // the chat screen's app-bar mark (the Running chip says the same).
-          ChatMark(
+          // A ring around the mark while the chat's model loads (hmy-zl8d).
+          ModelLoadingRing(
             sessionId: session.id,
-            title: session.title,
-            letterStyle: projectLabel == null
-                ? MarkStyle.unassigned
-                : MarkStyle.forKey(projectLabel),
-            letterIcon: locallyPinned
-                ? Icons.push_pin
-                : session.pinned
-                ? Icons.push_pin_outlined
-                : Icons.chat_bubble_outline,
-            badge: locallyPinned
-                ? Icons.push_pin
-                : session.pinned
-                ? Icons.push_pin_outlined
-                : null,
             size: 44,
-            busy: session.isActive,
+            child: ChatMark(
+              sessionId: session.id,
+              title: session.title,
+              letterStyle: projectLabel == null
+                  ? MarkStyle.unassigned
+                  : MarkStyle.forKey(projectLabel),
+              letterIcon: locallyPinned
+                  ? Icons.push_pin
+                  : session.pinned
+                  ? Icons.push_pin_outlined
+                  : Icons.chat_bubble_outline,
+              badge: locallyPinned
+                  ? Icons.push_pin
+                  : session.pinned
+                  ? Icons.push_pin_outlined
+                  : null,
+              size: 44,
+              busy: session.isActive,
+            ),
           ),
           const SizedBox(width: HermesSpacing.lg),
           Expanded(
@@ -884,13 +890,17 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
                     color: tokens.onSurface,
                   ),
                 ),
-                if (session.preview.isNotEmpty)
-                  Text(
-                    session.preview,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: tokens.muted),
-                  ),
+                ModelLoadingSubtitle(
+                  sessionId: session.id,
+                  child: session.preview.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(
+                          session.preview,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: tokens.muted),
+                        ),
+                ),
                 const SizedBox(height: HermesSpacing.xs),
                 Wrap(
                   spacing: HermesSpacing.sm,

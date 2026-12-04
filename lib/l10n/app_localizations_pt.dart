@@ -4494,6 +4494,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String inline_requests_waiting(int count) {
     return '$count pedidos em espera';
   }
+
+  @override
+  String model_progress_loading(String model) {
+    return 'A carregar $model';
+  }
+
+  @override
+  String get model_progress_loading_model => 'A carregar o modelo';
+
+  @override
+  String get model_progress_reading => 'A ler a sua mensagem';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens tokens de histórico da conversa';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return 'carregado em $seconds s';
+  }
+
+  @override
+  String get model_timing_already_loaded => 'já carregado';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return 'lido em $seconds s';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '$rate tokens/s';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8565,5 +8604,44 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String inline_requests_waiting(int count) {
     return '$count solicitações aguardando';
+  }
+
+  @override
+  String model_progress_loading(String model) {
+    return 'Carregando $model';
+  }
+
+  @override
+  String get model_progress_loading_model => 'Carregando o modelo';
+
+  @override
+  String get model_progress_reading => 'Lendo sua mensagem';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens tokens de histórico da conversa';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return 'carregado em $seconds s';
+  }
+
+  @override
+  String get model_timing_already_loaded => 'já carregado';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return 'lido em $seconds s';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '$rate tokens/s';
   }
 }

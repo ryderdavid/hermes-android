@@ -69,6 +69,8 @@ import '../widgets/terminal_approval_card.dart';
 import '../widgets/approval_notice.dart';
 import '../services/approval_notice.dart';
 import '../services/app_notices.dart';
+import '../services/model_progress.dart';
+import '../widgets/model_progress_line.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
 import '../services/gateway_notice_store.dart';
@@ -593,6 +595,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _streaming = false;
   bool _preparingSend = false;
   GatewayTurnStatus? _gatewayTurnStatus;
+
+  // Local model progress (hmy-zl8d): the latest `model.progress` report of
+  // the running turn, the model it named, and the timing line of each
+  // finished reply (by its text, so it survives a history re-read).
+  ModelProgress? _modelProgress;
+  int _modelProgressGeneration = -1;
+
+  /// The turn (by response generation) whose reply already started: its
+  /// later reports (a read after a tool call) show nothing.
+  int _modelProgressEndedGeneration = -1;
+  String? _turnModelName;
+  final Map<String, ModelTurnTimings> _timingsByReply = {};
   bool _compactingValue = false;
   bool get _compacting => _compactingValue;
   set _compacting(bool value) {
@@ -5237,8 +5251,86 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// The reply's place before its first token: "Loading …" or "Reading
+  /// your message" while the running turn's model reports progress, until
+  /// its first text (hmy-zl8d).
+  ModelProgress? get _visibleModelProgress {
+    final progress = _modelProgress;
+    if (progress == null ||
+        _modelProgressGeneration != _responseGeneration ||
+        !(_sending || _streaming)) {
+      return null;
+    }
+    final assistant = _lastAssistantMessage();
+    if (assistant != null &&
+        assistant['_gateway_pending_response'] == true &&
+        (assistant['content']?.toString() ?? '').isNotEmpty) {
+      return null;
+    }
+    return progress;
+  }
+
+  /// Follows local model progress and timings (hmy-zl8d). Returns true for a
+  /// `model.progress` report, which nothing else reads.
+  bool _noteModelEvent(StreamEvent event) {
+    final ids = [widget.session.id, _storedSessionId, event.sessionId];
+    if (event.type == 'model.progress') {
+      final progress = ModelProgress.fromPayload(event.data);
+      if (progress == null) return true;
+      modelProgress.record(ids, progress);
+      // Only the first load and read before the reply's first text show;
+      // each later model call in the turn (after a tool) reads again.
+      if (_modelProgressEndedGeneration == _responseGeneration) return true;
+      if (progress != _modelProgress ||
+          _modelProgressGeneration != _responseGeneration) {
+        setState(() {
+          _modelProgress = progress;
+          _modelProgressGeneration = _responseGeneration;
+          if (progress.model != null) _turnModelName = progress.model;
+        });
+        _scheduleStreamingFollow();
+      }
+      return true;
+    }
+    if (event.type == 'message.complete') {
+      final timings = ModelTurnTimings.fromComplete(
+        event.data,
+        model: _turnModelName,
+      );
+      if (timings != null) {
+        for (final text in [event.data['text'], event.data['rendered']]) {
+          if (text is String && text.trim().isNotEmpty) {
+            _timingsByReply.putIfAbsent(text.trim(), () => timings);
+          }
+        }
+      }
+    }
+    final text = event.data['text'];
+    final replyStarted =
+        (event.type == 'message.delta' && text is String && text.isNotEmpty) ||
+        event.type == 'message.interim' ||
+        event.type.startsWith('tool.') ||
+        _turnTerminalEventTypes.contains(event.type);
+    if (replyStarted) _modelProgressEndedGeneration = _responseGeneration;
+    if (replyStarted && _modelProgress != null) {
+      setState(() => _modelProgress = null);
+      modelProgress.clear(ids);
+    }
+    if (_turnTerminalEventTypes.contains(event.type)) _turnModelName = null;
+    return false;
+  }
+
+  /// The timing line for [reply], when its model reported one.
+  ModelTurnTimings? _timingsFor(Map<String, dynamic> reply, String content) {
+    if (_timingsByReply.isEmpty) return null;
+    final raw = reply['content'];
+    return (raw is String ? _timingsByReply[raw.trim()] : null) ??
+        _timingsByReply[content.trim()];
+  }
+
   void _handleDesktopGatewayEvent(StreamEvent event, int responseGeneration) {
     if (!mounted || responseGeneration != _responseGeneration) return;
+    if (_noteModelEvent(event)) return;
     _updateCompaction(event);
     // The async copy of a frame usually comes first; this keeps the own
     // turn's place when it did not.
@@ -5568,6 +5660,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
+    if (_noteModelEvent(event)) return;
     // Workspace signals only re-read the Project; they are not turn frames.
     if (event.type == 'session.info' && event.data.containsKey('project')) {
       _noteSessionInfoPlacement(event.data);
@@ -7880,6 +7973,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
           child: Column(
             children: [
+              // Toasts and the approval notice, under the header (hmy-r4d6).
+              const HeaderNoticeSlot(),
               for (final notification in _gatewayNotifications.values)
                 _buildGatewayNotification(notification),
               if (_legacyTransportFallback)
@@ -7965,8 +8060,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             // canvas: what is selected in the open canvas.
-              // Toasts and the approval notice, under the header (hmy-r4d6).
-              const HeaderNoticeSlot(),
                             CanvasSelectionChip(binding: _surfaces.canvas),
                             KeyedSubtree(
                               key: _chatComposerKey,
@@ -8141,6 +8234,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     } else {
       replyRows = null;
     }
+    final modelProgressRow = _visibleModelProgress;
     final list = NotificationListener<ScrollMetricsNotification>(
       onNotification: _handleScrollMetricsNotification,
       child: NotificationListener<ScrollNotification>(
@@ -8154,9 +8248,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 (_canvasDrawerShown ? 0 : _composerOverlayHeight) +
                 _chatDensity.listEndPadding,
           ),
-          itemCount: transcriptEnd + (_compacting ? 1 : 0),
+          itemCount:
+              transcriptEnd + (_compacting || modelProgressRow != null ? 1 : 0),
           itemBuilder: (context, index) {
-            if (index == transcriptEnd) return const CompactionStatusRow();
+            if (index == transcriptEnd) {
+              if (_compacting) return const CompactionStatusRow();
+              return ModelProgressLine(
+                progress: modelProgressRow!,
+                historyTokens: _contextSampleSource?.value?.used,
+                inset: (_chatDensity.bubbleMargin + _chatDensity.bubblePadding)
+                    .left,
+              );
+            }
             if (historyOffset != 0 && index == 0) {
               return Center(
                 child: TextButton(
@@ -8318,6 +8421,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   (_replyQuote?.isFrom(content, storedReplyRowId(msg)) ??
                       false),
               replyQuote: userMessage?.quote,
+              timings: isUser ? null : _timingsFor(msg, content),
             );
             if (isUser) return bubble;
             // Where the canvas drawer finds a reply on screen (design D7).
@@ -8621,7 +8725,11 @@ class MessageBubble extends StatelessWidget {
     this.onReply,
     this.replySelected = false,
     this.replyQuote,
+    this.timings,
   });
+
+  /// The local model's timing line under this reply (hmy-zl8d).
+  final ModelTurnTimings? timings;
 
   Future<void> _copyMessage(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: content));
@@ -9130,6 +9238,14 @@ class MessageBubble extends StatelessWidget {
       ),
     );
 
+    // The local model's timing line, quiet under the reply (hmy-zl8d).
+    final timingLine = isUser || timings == null
+        ? null
+        : ModelTimingLine(
+            timings: timings!,
+            inset: (density.bubbleMargin + density.bubblePadding).left,
+          );
+
     // Screen readers reach every message action straight from the message
     // (TalkBack's actions menu), without selecting text first.
     final l10n = context.l10n;
@@ -9151,21 +9267,23 @@ class MessageBubble extends StatelessWidget {
             CustomSemanticsAction(label: l10n.regenerate_response): () =>
                 unawaited(onRetry!()),
         },
-        child: attachFooter
+        child: attachFooter || timingLine != null
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   bubble,
-                  ReplyFooter(
-                    contentInset:
-                        (density.bubbleMargin + density.bubblePadding).left,
-                    timestamp: replyTimestamp,
-                    onCopy: () => unawaited(_copyMessage(context)),
-                    onBranch: onBranch,
-                    onReply: onReply,
-                    replySelected: replySelected,
-                  ),
+                  ?timingLine,
+                  if (attachFooter)
+                    ReplyFooter(
+                      contentInset:
+                          (density.bubbleMargin + density.bubblePadding).left,
+                      timestamp: replyTimestamp,
+                      onCopy: () => unawaited(_copyMessage(context)),
+                      onBranch: onBranch,
+                      onReply: onReply,
+                      replySelected: replySelected,
+                    ),
                 ],
               )
             : bubble,

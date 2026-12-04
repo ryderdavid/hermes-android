@@ -7407,6 +7407,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} requests waiting'**
   String inline_requests_waiting(int count);
+
+  /// Status line in the reply's place while a local model loads (cold start); model is its display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading {model}'**
+  String model_progress_loading(String model);
+
+  /// Status line while a local model loads when the gateway did not name it.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model'**
+  String get model_progress_loading_model;
+
+  /// Status line in the reply's place while a local model reads the prompt before its first token.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your message'**
+  String get model_progress_reading;
+
+  /// How far the model has loaded or read, as a whole percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String model_progress_percent(int percent);
+
+  /// Caption under the reading status: the size of the chat history the model reads.
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} tokens of chat history'**
+  String model_progress_history(String tokens);
+
+  /// Part of the timing line under a reply: how long the model took to load.
+  ///
+  /// In en, this message translates to:
+  /// **'loaded in {seconds} s'**
+  String model_timing_loaded_in(String seconds);
+
+  /// Part of the timing line under a reply: the model was already in memory.
+  ///
+  /// In en, this message translates to:
+  /// **'already loaded'**
+  String get model_timing_already_loaded;
+
+  /// Part of the timing line under a reply: how long the model took to read the prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'read in {seconds} s'**
+  String model_timing_read_in(String seconds);
+
+  /// Part of the timing line under a reply: generation speed.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tokens/s'**
+  String model_timing_tokens_per_second(String rate);
 }
 
 class _AppLocalizationsDelegate

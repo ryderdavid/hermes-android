@@ -1098,5 +1098,14 @@
   "thread_replied_at": "Respondiste · {time}",
   "thread_reply_send": "Enviar respuesta",
   "agent_sudo_not_now": "Ahora no",
-  "inline_requests_waiting": "{count} solicitudes en espera"
+  "inline_requests_waiting": "{count} solicitudes en espera",
+  "model_progress_loading": "Cargando {model}",
+  "model_progress_loading_model": "Cargando el modelo",
+  "model_progress_reading": "Leyendo tu mensaje",
+  "model_progress_percent": "{percent} %",
+  "model_progress_history": "{tokens} tokens de historial del chat",
+  "model_timing_loaded_in": "cargado en {seconds} s",
+  "model_timing_already_loaded": "ya cargado",
+  "model_timing_read_in": "leído en {seconds} s",
+  "model_timing_tokens_per_second": "{rate} tokens/s"
 }

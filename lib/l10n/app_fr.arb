@@ -1098,5 +1098,14 @@
   "thread_replied_at": "Vous avez répondu · {time}",
   "thread_reply_send": "Envoyer la réponse",
   "agent_sudo_not_now": "Pas maintenant",
-  "inline_requests_waiting": "{count} demandes en attente"
+  "inline_requests_waiting": "{count} demandes en attente",
+  "model_progress_loading": "Chargement de {model}",
+  "model_progress_loading_model": "Chargement du modèle",
+  "model_progress_reading": "Lecture de votre message",
+  "model_progress_percent": "{percent} %",
+  "model_progress_history": "{tokens} jetons d’historique de discussion",
+  "model_timing_loaded_in": "chargé en {seconds} s",
+  "model_timing_already_loaded": "déjà chargé",
+  "model_timing_read_in": "lu en {seconds} s",
+  "model_timing_tokens_per_second": "{rate} jetons/s"
 }

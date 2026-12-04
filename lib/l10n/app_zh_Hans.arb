@@ -1098,5 +1098,14 @@
   "thread_replied_at": "你已回复 · {time}",
   "thread_reply_send": "发送回复",
   "agent_sudo_not_now": "暂不",
-  "inline_requests_waiting": "{count} 个请求等待中"
+  "inline_requests_waiting": "{count} 个请求等待中",
+  "model_progress_loading": "正在加载 {model}",
+  "model_progress_loading_model": "正在加载模型",
+  "model_progress_reading": "正在阅读你的消息",
+  "model_progress_percent": "{percent}%",
+  "model_progress_history": "{tokens} 个令牌的聊天记录",
+  "model_timing_loaded_in": "加载用时 {seconds} 秒",
+  "model_timing_already_loaded": "已加载",
+  "model_timing_read_in": "阅读用时 {seconds} 秒",
+  "model_timing_tokens_per_second": "每秒 {rate} 个令牌"
 }

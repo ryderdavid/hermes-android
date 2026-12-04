@@ -4,6 +4,7 @@
 // Wire protocol: newline-delimited JSON-RPC 2.0, same as the TUI gateway.
 // After submitting a prompt, the server pushes stream events and finally
 // a JSON-RPC response with the same id.
+import 'model_progress.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -673,7 +674,12 @@ class WsClient {
           return;
         }
         final event = parseGatewayEvent(params);
-        if (event != null) _dispatchEvent(event);
+        if (event != null) {
+          // The chat list's model-loading ring (hmy-zl8d) follows every
+          // chat, open or not.
+          modelProgress.noteEvent(event);
+          _dispatchEvent(event);
+        }
         return;
       }
 

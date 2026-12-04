@@ -4366,4 +4366,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String inline_requests_waiting(int count) {
     return '$count 件のリクエストが待機中';
   }
+
+  @override
+  String model_progress_loading(String model) {
+    return '$model を読み込み中';
+  }
+
+  @override
+  String get model_progress_loading_model => 'モデルを読み込み中';
+
+  @override
+  String get model_progress_reading => 'メッセージを読んでいます';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return 'チャット履歴 $tokens トークン';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '$seconds 秒で読み込み';
+  }
+
+  @override
+  String get model_timing_already_loaded => '読み込み済み';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '$seconds 秒で読了';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '$rate トークン/秒';
+  }
 }
