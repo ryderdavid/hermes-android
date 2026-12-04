@@ -4498,4 +4498,309 @@ class AppLocalizationsEn extends AppLocalizations {
   String model_timing_tokens_per_second(String rate) {
     return '$rate tokens/s';
   }
+
+  @override
+  String get project_board_title => 'Board';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count open';
+  }
+
+  @override
+  String get project_board_updated_now => 'updated just now';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return 'updated $minutes min ago';
+  }
+
+  @override
+  String get project_board_col_in_progress => 'In progress';
+
+  @override
+  String get project_board_col_ready => 'Ready';
+
+  @override
+  String get project_board_col_blocked => 'Blocked';
+
+  @override
+  String get project_board_col_done => 'Done';
+
+  @override
+  String get project_board_col_other => 'Other open';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Epic run · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '$done of $total done · $live being worked on';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count need you';
+  }
+
+  @override
+  String get project_board_run_watch => 'Watch';
+
+  @override
+  String get project_board_run_show_all => 'Show all';
+
+  @override
+  String get project_board_phase_queued => 'Queued';
+
+  @override
+  String get project_board_phase_working => 'Working';
+
+  @override
+  String get project_board_phase_handed_off => 'Handed off';
+
+  @override
+  String get project_board_phase_verifying => 'Verifying';
+
+  @override
+  String get project_board_phase_landing => 'Landing';
+
+  @override
+  String get project_board_phase_landed => 'Landed';
+
+  @override
+  String get project_board_phase_done => 'Done';
+
+  @override
+  String get project_board_phase_needs_you => 'Needs you';
+
+  @override
+  String project_board_attempt(int n) {
+    return 'attempt $n';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return 'Waiting on $count';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return 'Unlocks $count';
+  }
+
+  @override
+  String get project_board_unassigned => 'Unassigned';
+
+  @override
+  String get project_board_unsupported_title =>
+      'Not available on this Hermes yet';
+
+  @override
+  String get project_board_unsupported_body =>
+      'This Hermes can\'t read project boards. Update Hermes to see this project\'s issues here.';
+
+  @override
+  String get project_board_no_beads_title => 'No Beads in this project';
+
+  @override
+  String get project_board_no_beads_body =>
+      'This project\'s folder has no .beads folder. Ask Hermes to set one up, or open another project.';
+
+  @override
+  String get project_board_failed_title => 'Couldn\'t read the board';
+
+  @override
+  String get project_board_retry => 'Retry';
+
+  @override
+  String project_board_stale(int minutes) {
+    return 'Board from $minutes min ago · reconnecting';
+  }
+
+  @override
+  String get project_board_truncated => 'Showing the first 500 open issues';
+
+  @override
+  String get project_board_empty_column => 'Nothing here';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return 'Showing the newest $shown of $total';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return 'Now · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => 'Open execution';
+
+  @override
+  String get project_issue_acceptance => 'Acceptance';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '$met of $total shown met';
+  }
+
+  @override
+  String get project_issue_no_evidence => 'No evidence yet';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return 'Handoff evidence · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => 'Verified by Hermes\'s check';
+
+  @override
+  String get project_issue_check_failed => 'Hermes\'s check failed';
+
+  @override
+  String get project_issue_description => 'Description';
+
+  @override
+  String get project_issue_design => 'Design';
+
+  @override
+  String get project_issue_notes => 'Notes';
+
+  @override
+  String get project_issue_show_more => 'Show more';
+
+  @override
+  String get project_issue_show_less => 'Show less';
+
+  @override
+  String get project_issue_unlocks => 'Unlocks';
+
+  @override
+  String get project_issue_waiting_on => 'Waiting on';
+
+  @override
+  String get project_issue_part_of => 'Part of';
+
+  @override
+  String get project_issue_details => 'Details';
+
+  @override
+  String get project_issue_assignee => 'Assignee';
+
+  @override
+  String get project_issue_created => 'Created';
+
+  @override
+  String get project_issue_comments => 'Comments';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return 'Closed: $reason';
+  }
+
+  @override
+  String get project_issue_copy_id => 'Copy issue ID';
+
+  @override
+  String get project_issue_copied => 'Issue ID copied';
+
+  @override
+  String get project_issue_failed => 'Couldn\'t read this issue';
+
+  @override
+  String get project_exec_title => 'Execution';
+
+  @override
+  String get project_exec_so_far => 'so far';
+
+  @override
+  String get project_exec_attempts => 'attempts';
+
+  @override
+  String get project_exec_picked_up => 'Picked up';
+
+  @override
+  String get project_exec_worked => 'Worked';
+
+  @override
+  String get project_exec_handed_off => 'Handed off';
+
+  @override
+  String get project_exec_verifying => 'Verifying';
+
+  @override
+  String get project_exec_verified => 'Verified';
+
+  @override
+  String get project_exec_landed => 'Landed';
+
+  @override
+  String get project_exec_closed => 'Closed in Beads';
+
+  @override
+  String get project_exec_not_reported => 'Not reported';
+
+  @override
+  String get project_exec_not_yet => 'Not yet';
+
+  @override
+  String get project_exec_now => 'now';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return 'Attempt $n · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => 'running';
+
+  @override
+  String project_exec_files(int count) {
+    return '$count files changed';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count criteria with evidence';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return 'Integrated at $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return 'Failed: $reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return 'fresh checkout of $sha';
+  }
+
+  @override
+  String get project_exec_landing_pending =>
+      'Merges into the run\'s branch once verified';
+
+  @override
+  String get project_exec_closed_pending =>
+      'Hermes closes the issue in Beads only after it lands';
+
+  @override
+  String get project_exec_failed_read => 'Couldn\'t read this card';
+
+  @override
+  String get project_board_chip_open => 'Open';
+
+  @override
+  String get project_board_entry => 'Board';
 }

@@ -23,10 +23,10 @@ the canvas's hex values.
 
 | Method | Params | Answers |
 |---|---|---|
-| `projects.beads` | `project_id` | `beads_present`, `read_at`, `issues[]` summary rows, `truncated` |
-| `projects.beads.issue` | `project_id`, `issue_id` | one issue in full |
-| `epic_runs.live` | `project_id` | active runs for this project, and a card per live issue |
-| `epic_runs.card` | `run_id`, `issue_id` | that card's journey |
+| `projects.beads` | `id` | `beads_present`, `read_at`, `issues[]` summary rows, `truncated` |
+| `projects.beads.issue` | `id`, `issue_id` | one issue in full |
+| `epic_runs.live` | `id` (the project) | active runs for this project, and a card per live issue |
+| `epic_runs.card` | `id`, `run_id`, `issue_id` | that card's journey |
 
 Every method is profile-scoped, takes no filesystem path or command from the caller, and answers
 -32601 on an older Hermes. The app probes once per connection and shows "Not available on this
@@ -51,8 +51,9 @@ parsed for meaning by the app.
 `epic_runs.live` maps a run to the project when the run's `repo` resolves to the project's primary
 folder (realpath equality; worktrees of the same repository by `git rev-parse --git-common-dir`).
 Per run: `{run_id, epic_id, status, done, total, live, width_limit}`. Per issue with a card:
-`{run_id, issue_id, task_id, phase, phase_label, detail, attempt, route: {provider, model},
-calls_used, calls_limit, phase_since}` where `phase` is the stable key of `issue_phase`'s phase
+`{run_id, issue_id, task_id, phase, phase_label, detail, attempt, live, needs_you,
+route: {provider, model}, attempt_started_at}` (model calls per attempt are not recorded, so they are
+not reported; the live line shows elapsed time instead) where `phase` is the stable key of `issue_phase`'s phase
 (waiting, running, handed_off, verifying, accepted, integrating, integrated, done, parked, blocked,
 dropped, in_review). The app maps keys to its seven display phases; an unknown key shows its label
 without motion. `cursor` is the board's `latest_event_id`.
@@ -67,8 +68,9 @@ A section the tables do not hold is `not_reported`, never omitted, so a blank ca
 
 ### D6. Live updates
 
-The app re-reads `epic_runs.live` when a `kanban.run` event names a task it shows, and otherwise
-every 15 s while a live card is on screen (never in the background). A reply older than the one
+The app re-reads the board and `epic_runs.live` every 15 s while the board is on screen and a live
+card is showing, on pull-to-refresh and on returning to the app; never in the background. (The app
+receives no `kanban.run` events today; event-driven refresh is a follow-up.) A reply older than the one
 shown (lower `cursor`) is dropped, so a card never steps back a phase on screen. A failed refresh
 keeps the last board with its age ("Board from 3 min ago · reconnecting").
 
@@ -76,9 +78,9 @@ keeps the last board with its age ("Board from 3 min ago · reconnecting").
 
 Board tiles and columns from `KanbanBoardScreen` (cover list, unfolded columns, hinge-aware pane),
 the wave from `WavyProgressIndicator`, the scalloped mark from the expressive shapes, notices from
-`appNotices`. The live tint is `primaryContainer` blended toward `surface`; its slow pulse and the
-turning mark are one `AnimationController` per screen, stopped when no live card is visible or
-animations are disabled.
+`appNotices`. The live tint is `primaryContainer` blended toward the surface; the mark is `ShapeMark` in its busy
+(morph) motion, the M3 Expressive loading shape the chat already uses, and the wave is
+`WavyProgressIndicator`. Both stop when animations are disabled.
 
 ## Risks
 

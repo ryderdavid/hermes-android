@@ -7461,6 +7461,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rate} tokens/s'**
   String model_timing_tokens_per_second(String rate);
+
+  /// No description provided for @project_board_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get project_board_title;
+
+  /// No description provided for @project_board_open_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String project_board_open_count(int count);
+
+  /// No description provided for @project_board_updated_now.
+  ///
+  /// In en, this message translates to:
+  /// **'updated just now'**
+  String get project_board_updated_now;
+
+  /// No description provided for @project_board_updated_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'updated {minutes} min ago'**
+  String project_board_updated_minutes(int minutes);
+
+  /// No description provided for @project_board_col_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get project_board_col_in_progress;
+
+  /// No description provided for @project_board_col_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get project_board_col_ready;
+
+  /// No description provided for @project_board_col_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get project_board_col_blocked;
+
+  /// No description provided for @project_board_col_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get project_board_col_done;
+
+  /// No description provided for @project_board_col_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other open'**
+  String get project_board_col_other;
+
+  /// No description provided for @project_board_run_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Epic run · {epic}'**
+  String project_board_run_title(String epic);
+
+  /// No description provided for @project_board_run_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done · {live} being worked on'**
+  String project_board_run_progress(int done, int total, int live);
+
+  /// No description provided for @project_board_run_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need you'**
+  String project_board_run_needs_you(int count);
+
+  /// No description provided for @project_board_run_watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get project_board_run_watch;
+
+  /// No description provided for @project_board_run_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get project_board_run_show_all;
+
+  /// No description provided for @project_board_phase_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get project_board_phase_queued;
+
+  /// No description provided for @project_board_phase_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get project_board_phase_working;
+
+  /// No description provided for @project_board_phase_handed_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed off'**
+  String get project_board_phase_handed_off;
+
+  /// No description provided for @project_board_phase_verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get project_board_phase_verifying;
+
+  /// No description provided for @project_board_phase_landing.
+  ///
+  /// In en, this message translates to:
+  /// **'Landing'**
+  String get project_board_phase_landing;
+
+  /// No description provided for @project_board_phase_landed.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed'**
+  String get project_board_phase_landed;
+
+  /// No description provided for @project_board_phase_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get project_board_phase_done;
+
+  /// No description provided for @project_board_phase_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get project_board_phase_needs_you;
+
+  /// No description provided for @project_board_attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'attempt {n}'**
+  String project_board_attempt(int n);
+
+  /// No description provided for @project_board_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String project_board_minutes(int minutes);
+
+  /// No description provided for @project_board_waiting_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on {count}'**
+  String project_board_waiting_on(int count);
+
+  /// No description provided for @project_board_unlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks {count}'**
+  String project_board_unlocks(int count);
+
+  /// No description provided for @project_board_unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get project_board_unassigned;
+
+  /// No description provided for @project_board_unsupported_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this Hermes yet'**
+  String get project_board_unsupported_title;
+
+  /// No description provided for @project_board_unsupported_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes can\'t read project boards. Update Hermes to see this project\'s issues here.'**
+  String get project_board_unsupported_body;
+
+  /// No description provided for @project_board_no_beads_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No Beads in this project'**
+  String get project_board_no_beads_title;
+
+  /// No description provided for @project_board_no_beads_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This project\'s folder has no .beads folder. Ask Hermes to set one up, or open another project.'**
+  String get project_board_no_beads_body;
+
+  /// No description provided for @project_board_failed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the board'**
+  String get project_board_failed_title;
+
+  /// No description provided for @project_board_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get project_board_retry;
+
+  /// No description provided for @project_board_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Board from {minutes} min ago · reconnecting'**
+  String project_board_stale(int minutes);
+
+  /// No description provided for @project_board_truncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first 500 open issues'**
+  String get project_board_truncated;
+
+  /// No description provided for @project_board_empty_column.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get project_board_empty_column;
+
+  /// No description provided for @project_board_done_newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the newest {shown} of {total}'**
+  String project_board_done_newest(int shown, int total);
+
+  /// No description provided for @project_issue_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now · {epic}'**
+  String project_issue_now(String epic);
+
+  /// No description provided for @project_issue_open_execution.
+  ///
+  /// In en, this message translates to:
+  /// **'Open execution'**
+  String get project_issue_open_execution;
+
+  /// No description provided for @project_issue_acceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance'**
+  String get project_issue_acceptance;
+
+  /// No description provided for @project_issue_acceptance_met.
+  ///
+  /// In en, this message translates to:
+  /// **'{met} of {total} shown met'**
+  String project_issue_acceptance_met(int met, int total);
+
+  /// No description provided for @project_issue_no_evidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No evidence yet'**
+  String get project_issue_no_evidence;
+
+  /// No description provided for @project_issue_evidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff evidence · {evidence}'**
+  String project_issue_evidence(String evidence);
+
+  /// No description provided for @project_issue_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by Hermes\'s check'**
+  String get project_issue_verified;
+
+  /// No description provided for @project_issue_check_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes\'s check failed'**
+  String get project_issue_check_failed;
+
+  /// No description provided for @project_issue_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get project_issue_description;
+
+  /// No description provided for @project_issue_design.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get project_issue_design;
+
+  /// No description provided for @project_issue_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get project_issue_notes;
+
+  /// No description provided for @project_issue_show_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get project_issue_show_more;
+
+  /// No description provided for @project_issue_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get project_issue_show_less;
+
+  /// No description provided for @project_issue_unlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks'**
+  String get project_issue_unlocks;
+
+  /// No description provided for @project_issue_waiting_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on'**
+  String get project_issue_waiting_on;
+
+  /// No description provided for @project_issue_part_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of'**
+  String get project_issue_part_of;
+
+  /// No description provided for @project_issue_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get project_issue_details;
+
+  /// No description provided for @project_issue_assignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get project_issue_assignee;
+
+  /// No description provided for @project_issue_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get project_issue_created;
+
+  /// No description provided for @project_issue_comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get project_issue_comments;
+
+  /// No description provided for @project_issue_closed_because.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed: {reason}'**
+  String project_issue_closed_because(String reason);
+
+  /// No description provided for @project_issue_copy_id.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy issue ID'**
+  String get project_issue_copy_id;
+
+  /// No description provided for @project_issue_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue ID copied'**
+  String get project_issue_copied;
+
+  /// No description provided for @project_issue_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this issue'**
+  String get project_issue_failed;
+
+  /// No description provided for @project_exec_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution'**
+  String get project_exec_title;
+
+  /// No description provided for @project_exec_so_far.
+  ///
+  /// In en, this message translates to:
+  /// **'so far'**
+  String get project_exec_so_far;
+
+  /// No description provided for @project_exec_attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'attempts'**
+  String get project_exec_attempts;
+
+  /// No description provided for @project_exec_picked_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get project_exec_picked_up;
+
+  /// No description provided for @project_exec_worked.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked'**
+  String get project_exec_worked;
+
+  /// No description provided for @project_exec_handed_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed off'**
+  String get project_exec_handed_off;
+
+  /// No description provided for @project_exec_verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get project_exec_verifying;
+
+  /// No description provided for @project_exec_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get project_exec_verified;
+
+  /// No description provided for @project_exec_landed.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed'**
+  String get project_exec_landed;
+
+  /// No description provided for @project_exec_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed in Beads'**
+  String get project_exec_closed;
+
+  /// No description provided for @project_exec_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get project_exec_not_reported;
+
+  /// No description provided for @project_exec_not_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get project_exec_not_yet;
+
+  /// No description provided for @project_exec_now.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get project_exec_now;
+
+  /// No description provided for @project_exec_attempt_row.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {n} · {outcome}'**
+  String project_exec_attempt_row(int n, String outcome);
+
+  /// No description provided for @project_exec_attempt_running.
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get project_exec_attempt_running;
+
+  /// No description provided for @project_exec_files.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files changed'**
+  String project_exec_files(int count);
+
+  /// No description provided for @project_exec_criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} criteria with evidence'**
+  String project_exec_criteria(int count);
+
+  /// No description provided for @project_exec_landed_sha.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated at {sha}'**
+  String project_exec_landed_sha(String sha);
+
+  /// No description provided for @project_exec_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {reason}'**
+  String project_exec_failed(String reason);
+
+  /// No description provided for @project_exec_from_base.
+  ///
+  /// In en, this message translates to:
+  /// **'fresh checkout of {sha}'**
+  String project_exec_from_base(String sha);
+
+  /// No description provided for @project_exec_landing_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Merges into the run\'s branch once verified'**
+  String get project_exec_landing_pending;
+
+  /// No description provided for @project_exec_closed_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes closes the issue in Beads only after it lands'**
+  String get project_exec_closed_pending;
+
+  /// No description provided for @project_exec_failed_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this card'**
+  String get project_exec_failed_read;
+
+  /// No description provided for @project_board_chip_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get project_board_chip_open;
+
+  /// No description provided for @project_board_entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get project_board_entry;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
 import 'pending_approval_inbox.dart';
 import 'projects_gateway_client.dart';
+import 'project_board_client.dart';
 import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
@@ -701,6 +702,16 @@ class DesktopGatewayClient {
       return client.send(method, params);
     }, capabilities: _capabilities);
   }
+
+  /// The project board's read-only reads (hmy-cc3m), on the shared socket.
+  ProjectBoardClient get projectBoard {
+    return _projectBoard ??= ProjectBoardClient((method, params) async {
+      final client = await _connectControl();
+      return client.send(method, params);
+    }, capabilities: _capabilities);
+  }
+
+  ProjectBoardClient? _projectBoard;
 
   /// What this gateway advertises or has been proven to support.
   ///

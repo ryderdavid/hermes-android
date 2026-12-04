@@ -8,6 +8,7 @@
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md`.
 library;
 
+import 'project_board_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -1181,6 +1182,17 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         builder: (_) => ProjectDetailScreen(
           projectId: projectId,
           projectName: project.name,
+          onOpenBoard: _ownedGateway == null
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProjectBoardScreen(
+                      client: _ownedGateway!.projectBoard,
+                      projectId: projectId,
+                      projectName: project.name,
+                    ),
+                  ),
+                ),
           loadSessions: ({required bool refresh}) =>
               repository.projectSessions(projectId, refresh: refresh),
           onOpenSession: (session) => _openSession(

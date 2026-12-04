@@ -130,6 +130,9 @@ class ProjectDetailScreen extends StatefulWidget {
   /// become Unassigned because the Gateway deletes only their assignments.
   final ProjectDeleter? onDeleteProject;
 
+  /// Opens this project's Beads board (hmy-cc3m); no Board button when null.
+  final VoidCallback? onOpenBoard;
+
   /// The current time, for date groups, the Recent filter and relative
   /// times. Tests pin it so a fixture never crosses midnight.
   final DateTime Function() clock;
@@ -145,6 +148,7 @@ class ProjectDetailScreen extends StatefulWidget {
     this.onRenameProject,
     this.onArchiveProject,
     this.onDeleteProject,
+    this.onOpenBoard,
     this.clock = DateTime.now,
     super.key,
   });
@@ -687,6 +691,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         ],
       ),
       actions: [
+        if (widget.onOpenBoard != null)
+          IconButton(
+            key: const Key('project-open-board'),
+            tooltip: context.l10n.project_board_entry,
+            icon: const Icon(Icons.view_kanban_outlined),
+            onPressed: widget.onOpenBoard,
+          ),
         if (hasActions)
           if (_deleting || _managing)
             const Padding(

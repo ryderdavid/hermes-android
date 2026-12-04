@@ -4407,4 +4407,306 @@ class AppLocalizationsKo extends AppLocalizations {
   String model_timing_tokens_per_second(String rate) {
     return '초당 $rate토큰';
   }
+
+  @override
+  String get project_board_title => '보드';
+
+  @override
+  String project_board_open_count(int count) {
+    return '열림 $count개';
+  }
+
+  @override
+  String get project_board_updated_now => '방금 업데이트됨';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes분 전 업데이트됨';
+  }
+
+  @override
+  String get project_board_col_in_progress => '진행 중';
+
+  @override
+  String get project_board_col_ready => '준비됨';
+
+  @override
+  String get project_board_col_blocked => '차단됨';
+
+  @override
+  String get project_board_col_done => '완료';
+
+  @override
+  String get project_board_col_other => '기타 열림';
+
+  @override
+  String project_board_run_title(String epic) {
+    return '에픽 실행 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '$total개 중 $done개 완료 · $live개 작업 중';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count개가 확인 필요';
+  }
+
+  @override
+  String get project_board_run_watch => '보기';
+
+  @override
+  String get project_board_run_show_all => '모두 보기';
+
+  @override
+  String get project_board_phase_queued => '대기 중';
+
+  @override
+  String get project_board_phase_working => '작업 중';
+
+  @override
+  String get project_board_phase_handed_off => '인계됨';
+
+  @override
+  String get project_board_phase_verifying => '검증 중';
+
+  @override
+  String get project_board_phase_landing => '통합 중';
+
+  @override
+  String get project_board_phase_landed => '통합됨';
+
+  @override
+  String get project_board_phase_done => '완료';
+
+  @override
+  String get project_board_phase_needs_you => '확인 필요';
+
+  @override
+  String project_board_attempt(int n) {
+    return '시도 $n';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '$count개 대기 중';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '$count개 해제';
+  }
+
+  @override
+  String get project_board_unassigned => '담당자 없음';
+
+  @override
+  String get project_board_unsupported_title => '이 Hermes에서는 아직 사용할 수 없습니다';
+
+  @override
+  String get project_board_unsupported_body =>
+      '이 Hermes는 프로젝트 보드를 읽을 수 없습니다. 이 프로젝트의 이슈를 여기서 보려면 Hermes를 업데이트하세요.';
+
+  @override
+  String get project_board_no_beads_title => '이 프로젝트에 Beads가 없습니다';
+
+  @override
+  String get project_board_no_beads_body =>
+      '이 프로젝트 폴더에 .beads 폴더가 없습니다. Hermes에 설정을 요청하거나 다른 프로젝트를 여세요.';
+
+  @override
+  String get project_board_failed_title => '보드를 읽을 수 없습니다';
+
+  @override
+  String get project_board_retry => '재시도';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes분 전 보드 · 다시 연결 중';
+  }
+
+  @override
+  String get project_board_truncated => '열린 이슈 처음 500개를 표시 중';
+
+  @override
+  String get project_board_empty_column => '항목 없음';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '$total개 중 최신 $shown개 표시 중';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '지금 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '실행 열기';
+
+  @override
+  String get project_issue_acceptance => '인수 조건';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '표시된 $total개 중 $met개 충족';
+  }
+
+  @override
+  String get project_issue_no_evidence => '아직 증거 없음';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '인계 증거 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => 'Hermes 검사로 검증됨';
+
+  @override
+  String get project_issue_check_failed => 'Hermes 검사 실패';
+
+  @override
+  String get project_issue_description => '설명';
+
+  @override
+  String get project_issue_design => '설계';
+
+  @override
+  String get project_issue_notes => '메모';
+
+  @override
+  String get project_issue_show_more => '더 보기';
+
+  @override
+  String get project_issue_show_less => '간략히 보기';
+
+  @override
+  String get project_issue_unlocks => '해제 대상';
+
+  @override
+  String get project_issue_waiting_on => '대기 대상';
+
+  @override
+  String get project_issue_part_of => '상위 항목';
+
+  @override
+  String get project_issue_details => '세부 정보';
+
+  @override
+  String get project_issue_assignee => '담당자';
+
+  @override
+  String get project_issue_created => '생성일';
+
+  @override
+  String get project_issue_comments => '댓글';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return '닫힘: $reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '이슈 ID 복사';
+
+  @override
+  String get project_issue_copied => '이슈 ID가 복사되었습니다';
+
+  @override
+  String get project_issue_failed => '이 이슈를 읽을 수 없습니다';
+
+  @override
+  String get project_exec_title => '실행';
+
+  @override
+  String get project_exec_so_far => '지금까지';
+
+  @override
+  String get project_exec_attempts => '시도';
+
+  @override
+  String get project_exec_picked_up => '착수';
+
+  @override
+  String get project_exec_worked => '작업';
+
+  @override
+  String get project_exec_handed_off => '인계';
+
+  @override
+  String get project_exec_verifying => '검증 중';
+
+  @override
+  String get project_exec_verified => '검증됨';
+
+  @override
+  String get project_exec_landed => '통합됨';
+
+  @override
+  String get project_exec_closed => 'Beads에서 닫힘';
+
+  @override
+  String get project_exec_not_reported => '보고되지 않음';
+
+  @override
+  String get project_exec_not_yet => '아직 없음';
+
+  @override
+  String get project_exec_now => '지금';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '시도 $n · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '실행 중';
+
+  @override
+  String project_exec_files(int count) {
+    return '파일 $count개 변경';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '증거가 있는 기준 $count개';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '$sha에 통합됨';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '실패: $reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '$sha의 새 체크아웃';
+  }
+
+  @override
+  String get project_exec_landing_pending => '검증되면 실행 브랜치에 병합됩니다';
+
+  @override
+  String get project_exec_closed_pending => 'Hermes는 통합된 후에만 Beads에서 이슈를 닫습니다';
+
+  @override
+  String get project_exec_failed_read => '이 카드를 읽을 수 없습니다';
+
+  @override
+  String get project_board_chip_open => '열림';
+
+  @override
+  String get project_board_entry => '보드';
 }

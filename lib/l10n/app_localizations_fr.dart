@@ -4540,4 +4540,310 @@ class AppLocalizationsFr extends AppLocalizations {
   String model_timing_tokens_per_second(String rate) {
     return '$rate jetons/s';
   }
+
+  @override
+  String get project_board_title => 'Tableau';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count ouverts';
+  }
+
+  @override
+  String get project_board_updated_now => 'mis à jour à l\'instant';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return 'mis à jour il y a $minutes min';
+  }
+
+  @override
+  String get project_board_col_in_progress => 'En cours';
+
+  @override
+  String get project_board_col_ready => 'Prêt';
+
+  @override
+  String get project_board_col_blocked => 'Bloqué';
+
+  @override
+  String get project_board_col_done => 'Terminé';
+
+  @override
+  String get project_board_col_other => 'Autres ouverts';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Exécution d\'epic · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '$done sur $total terminés · $live en cours';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count vous attendent';
+  }
+
+  @override
+  String get project_board_run_watch => 'Suivre';
+
+  @override
+  String get project_board_run_show_all => 'Tout afficher';
+
+  @override
+  String get project_board_phase_queued => 'En file';
+
+  @override
+  String get project_board_phase_working => 'En cours';
+
+  @override
+  String get project_board_phase_handed_off => 'Transmis';
+
+  @override
+  String get project_board_phase_verifying => 'Vérification';
+
+  @override
+  String get project_board_phase_landing => 'Intégration';
+
+  @override
+  String get project_board_phase_landed => 'Intégré';
+
+  @override
+  String get project_board_phase_done => 'Terminé';
+
+  @override
+  String get project_board_phase_needs_you => 'Vous attend';
+
+  @override
+  String project_board_attempt(int n) {
+    return 'tentative $n';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return 'Attend $count';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return 'Débloque $count';
+  }
+
+  @override
+  String get project_board_unassigned => 'Non attribué';
+
+  @override
+  String get project_board_unsupported_title =>
+      'Pas encore disponible sur ce Hermes';
+
+  @override
+  String get project_board_unsupported_body =>
+      'Ce Hermes ne peut pas lire les tableaux de projet. Mettez Hermes à jour pour voir ici les tickets de ce projet.';
+
+  @override
+  String get project_board_no_beads_title => 'Aucun Beads dans ce projet';
+
+  @override
+  String get project_board_no_beads_body =>
+      'Le dossier de ce projet n\'a pas de dossier .beads. Demandez à Hermes d\'en créer un, ou ouvrez un autre projet.';
+
+  @override
+  String get project_board_failed_title => 'Impossible de lire le tableau';
+
+  @override
+  String get project_board_retry => 'Réessayer';
+
+  @override
+  String project_board_stale(int minutes) {
+    return 'Tableau d\'il y a $minutes min · reconnexion';
+  }
+
+  @override
+  String get project_board_truncated =>
+      'Affichage des 500 premiers tickets ouverts';
+
+  @override
+  String get project_board_empty_column => 'Rien ici';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return 'Affichage des $shown plus récents sur $total';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return 'Maintenant · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => 'Ouvrir l\'exécution';
+
+  @override
+  String get project_issue_acceptance => 'Critères d\'acceptation';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '$met sur $total affichés remplis';
+  }
+
+  @override
+  String get project_issue_no_evidence => 'Pas encore de preuve';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return 'Preuve de transmission · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => 'Vérifié par le contrôle de Hermes';
+
+  @override
+  String get project_issue_check_failed => 'Échec du contrôle de Hermes';
+
+  @override
+  String get project_issue_description => 'Description';
+
+  @override
+  String get project_issue_design => 'Conception';
+
+  @override
+  String get project_issue_notes => 'Notes';
+
+  @override
+  String get project_issue_show_more => 'Afficher plus';
+
+  @override
+  String get project_issue_show_less => 'Afficher moins';
+
+  @override
+  String get project_issue_unlocks => 'Débloque';
+
+  @override
+  String get project_issue_waiting_on => 'Attend';
+
+  @override
+  String get project_issue_part_of => 'Fait partie de';
+
+  @override
+  String get project_issue_details => 'Détails';
+
+  @override
+  String get project_issue_assignee => 'Responsable';
+
+  @override
+  String get project_issue_created => 'Créé';
+
+  @override
+  String get project_issue_comments => 'Commentaires';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return 'Fermé : $reason';
+  }
+
+  @override
+  String get project_issue_copy_id => 'Copier l\'ID du ticket';
+
+  @override
+  String get project_issue_copied => 'ID du ticket copié';
+
+  @override
+  String get project_issue_failed => 'Impossible de lire ce ticket';
+
+  @override
+  String get project_exec_title => 'Exécution';
+
+  @override
+  String get project_exec_so_far => 'jusqu\'ici';
+
+  @override
+  String get project_exec_attempts => 'tentatives';
+
+  @override
+  String get project_exec_picked_up => 'Pris en charge';
+
+  @override
+  String get project_exec_worked => 'Travail effectué';
+
+  @override
+  String get project_exec_handed_off => 'Transmis';
+
+  @override
+  String get project_exec_verifying => 'Vérification';
+
+  @override
+  String get project_exec_verified => 'Vérifié';
+
+  @override
+  String get project_exec_landed => 'Intégré';
+
+  @override
+  String get project_exec_closed => 'Fermé dans Beads';
+
+  @override
+  String get project_exec_not_reported => 'Non signalé';
+
+  @override
+  String get project_exec_not_yet => 'Pas encore';
+
+  @override
+  String get project_exec_now => 'maintenant';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return 'Tentative $n · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => 'en cours';
+
+  @override
+  String project_exec_files(int count) {
+    return '$count fichiers modifiés';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count critères avec preuve';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return 'Intégré à $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return 'Échec : $reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return 'checkout propre de $sha';
+  }
+
+  @override
+  String get project_exec_landing_pending =>
+      'Fusionné dans la branche de l\'exécution une fois vérifié';
+
+  @override
+  String get project_exec_closed_pending =>
+      'Hermes ne ferme le ticket dans Beads qu\'après son intégration';
+
+  @override
+  String get project_exec_failed_read => 'Impossible de lire cette carte';
+
+  @override
+  String get project_board_chip_open => 'Ouvert';
+
+  @override
+  String get project_board_entry => 'Tableau';
 }

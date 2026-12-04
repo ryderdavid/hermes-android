@@ -63,7 +63,7 @@ The execution view SHALL show one card's journey: Picked up, Worked, Handed off,
 - **THEN** Landed is done and Closed in Beads is pending
 
 ### Requirement: Trustworthy refresh
-The Board SHALL refresh on `kanban.run` events for cards it shows and every 15 seconds while a live card is on screen, and SHALL NOT poll in the background. A failed refresh SHALL keep the last board visible with its age.
+The Board SHALL refresh every 15 seconds while it is on screen and a live card is showing, on pull-to-refresh and on returning to the app, and SHALL NOT poll in the background. A failed refresh SHALL keep the last board visible with its age.
 
 #### Scenario: Reconnecting
 - **WHEN** a refresh fails

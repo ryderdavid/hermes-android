@@ -4368,6 +4368,308 @@ class AppLocalizationsZh extends AppLocalizations {
   String model_timing_tokens_per_second(String rate) {
     return '每秒 $rate 个令牌';
   }
+
+  @override
+  String get project_board_title => '看板';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count 个未关闭';
+  }
+
+  @override
+  String get project_board_updated_now => '刚刚更新';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes 分钟前更新';
+  }
+
+  @override
+  String get project_board_col_in_progress => '进行中';
+
+  @override
+  String get project_board_col_ready => '就绪';
+
+  @override
+  String get project_board_col_blocked => '已阻塞';
+
+  @override
+  String get project_board_col_done => '已完成';
+
+  @override
+  String get project_board_col_other => '其他未关闭';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Epic 运行 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '已完成 $done/$total · $live 个进行中';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count 个需要你处理';
+  }
+
+  @override
+  String get project_board_run_watch => '查看';
+
+  @override
+  String get project_board_run_show_all => '显示全部';
+
+  @override
+  String get project_board_phase_queued => '排队中';
+
+  @override
+  String get project_board_phase_working => '工作中';
+
+  @override
+  String get project_board_phase_handed_off => '已移交';
+
+  @override
+  String get project_board_phase_verifying => '验证中';
+
+  @override
+  String get project_board_phase_landing => '合入中';
+
+  @override
+  String get project_board_phase_landed => '已合入';
+
+  @override
+  String get project_board_phase_done => '已完成';
+
+  @override
+  String get project_board_phase_needs_you => '需要你处理';
+
+  @override
+  String project_board_attempt(int n) {
+    return '第 $n 次尝试';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '等待 $count 个';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '解锁 $count 个';
+  }
+
+  @override
+  String get project_board_unassigned => '未分配';
+
+  @override
+  String get project_board_unsupported_title => '此 Hermes 暂不支持';
+
+  @override
+  String get project_board_unsupported_body =>
+      '此 Hermes 无法读取项目看板。请更新 Hermes，以便在此查看该项目的问题。';
+
+  @override
+  String get project_board_no_beads_title => '此项目中没有 Beads';
+
+  @override
+  String get project_board_no_beads_body =>
+      '此项目的文件夹中没有 .beads 文件夹。请让 Hermes 创建一个，或打开其他项目。';
+
+  @override
+  String get project_board_failed_title => '无法读取看板';
+
+  @override
+  String get project_board_retry => '重试';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes 分钟前的看板 · 正在重新连接';
+  }
+
+  @override
+  String get project_board_truncated => '仅显示前 500 个未关闭的问题';
+
+  @override
+  String get project_board_empty_column => '暂无内容';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '显示最新的 $shown 个，共 $total 个';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '当前 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '打开执行详情';
+
+  @override
+  String get project_issue_acceptance => '验收标准';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '已显示的 $total 项中满足 $met 项';
+  }
+
+  @override
+  String get project_issue_no_evidence => '暂无证据';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '移交证据 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => '已通过 Hermes 检查验证';
+
+  @override
+  String get project_issue_check_failed => 'Hermes 检查未通过';
+
+  @override
+  String get project_issue_description => '描述';
+
+  @override
+  String get project_issue_design => '设计';
+
+  @override
+  String get project_issue_notes => '备注';
+
+  @override
+  String get project_issue_show_more => '显示更多';
+
+  @override
+  String get project_issue_show_less => '收起';
+
+  @override
+  String get project_issue_unlocks => '解锁';
+
+  @override
+  String get project_issue_waiting_on => '等待';
+
+  @override
+  String get project_issue_part_of => '所属';
+
+  @override
+  String get project_issue_details => '详细信息';
+
+  @override
+  String get project_issue_assignee => '负责人';
+
+  @override
+  String get project_issue_created => '创建时间';
+
+  @override
+  String get project_issue_comments => '评论';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return '已关闭：$reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '复制问题 ID';
+
+  @override
+  String get project_issue_copied => '问题 ID 已复制';
+
+  @override
+  String get project_issue_failed => '无法读取此问题';
+
+  @override
+  String get project_exec_title => '执行';
+
+  @override
+  String get project_exec_so_far => '迄今';
+
+  @override
+  String get project_exec_attempts => '次尝试';
+
+  @override
+  String get project_exec_picked_up => '已领取';
+
+  @override
+  String get project_exec_worked => '已处理';
+
+  @override
+  String get project_exec_handed_off => '已移交';
+
+  @override
+  String get project_exec_verifying => '验证中';
+
+  @override
+  String get project_exec_verified => '已验证';
+
+  @override
+  String get project_exec_landed => '已合入';
+
+  @override
+  String get project_exec_closed => '已在 Beads 中关闭';
+
+  @override
+  String get project_exec_not_reported => '未上报';
+
+  @override
+  String get project_exec_not_yet => '尚未';
+
+  @override
+  String get project_exec_now => '现在';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '第 $n 次尝试 · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '运行中';
+
+  @override
+  String project_exec_files(int count) {
+    return '已更改 $count 个文件';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count 项标准有证据';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '已合入于 $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '基于 $sha 的全新检出';
+  }
+
+  @override
+  String get project_exec_landing_pending => '验证后合并到本次运行的分支';
+
+  @override
+  String get project_exec_closed_pending => 'Hermes 仅在合入后才会在 Beads 中关闭该问题';
+
+  @override
+  String get project_exec_failed_read => '无法读取此卡片';
+
+  @override
+  String get project_board_chip_open => '未关闭';
+
+  @override
+  String get project_board_entry => '看板';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8312,4 +8614,306 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String model_timing_tokens_per_second(String rate) {
     return '每秒 $rate 个令牌';
   }
+
+  @override
+  String get project_board_title => '看板';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count 个未关闭';
+  }
+
+  @override
+  String get project_board_updated_now => '刚刚更新';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes 分钟前更新';
+  }
+
+  @override
+  String get project_board_col_in_progress => '进行中';
+
+  @override
+  String get project_board_col_ready => '就绪';
+
+  @override
+  String get project_board_col_blocked => '已阻塞';
+
+  @override
+  String get project_board_col_done => '已完成';
+
+  @override
+  String get project_board_col_other => '其他未关闭';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Epic 运行 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '已完成 $done/$total · $live 个进行中';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count 个需要你处理';
+  }
+
+  @override
+  String get project_board_run_watch => '查看';
+
+  @override
+  String get project_board_run_show_all => '显示全部';
+
+  @override
+  String get project_board_phase_queued => '排队中';
+
+  @override
+  String get project_board_phase_working => '工作中';
+
+  @override
+  String get project_board_phase_handed_off => '已移交';
+
+  @override
+  String get project_board_phase_verifying => '验证中';
+
+  @override
+  String get project_board_phase_landing => '合入中';
+
+  @override
+  String get project_board_phase_landed => '已合入';
+
+  @override
+  String get project_board_phase_done => '已完成';
+
+  @override
+  String get project_board_phase_needs_you => '需要你处理';
+
+  @override
+  String project_board_attempt(int n) {
+    return '第 $n 次尝试';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '等待 $count 个';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '解锁 $count 个';
+  }
+
+  @override
+  String get project_board_unassigned => '未分配';
+
+  @override
+  String get project_board_unsupported_title => '此 Hermes 暂不支持';
+
+  @override
+  String get project_board_unsupported_body =>
+      '此 Hermes 无法读取项目看板。请更新 Hermes，以便在此查看该项目的问题。';
+
+  @override
+  String get project_board_no_beads_title => '此项目中没有 Beads';
+
+  @override
+  String get project_board_no_beads_body =>
+      '此项目的文件夹中没有 .beads 文件夹。请让 Hermes 创建一个，或打开其他项目。';
+
+  @override
+  String get project_board_failed_title => '无法读取看板';
+
+  @override
+  String get project_board_retry => '重试';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes 分钟前的看板 · 正在重新连接';
+  }
+
+  @override
+  String get project_board_truncated => '仅显示前 500 个未关闭的问题';
+
+  @override
+  String get project_board_empty_column => '暂无内容';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '显示最新的 $shown 个，共 $total 个';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '当前 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '打开执行详情';
+
+  @override
+  String get project_issue_acceptance => '验收标准';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '已显示的 $total 项中满足 $met 项';
+  }
+
+  @override
+  String get project_issue_no_evidence => '暂无证据';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '移交证据 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => '已通过 Hermes 检查验证';
+
+  @override
+  String get project_issue_check_failed => 'Hermes 检查未通过';
+
+  @override
+  String get project_issue_description => '描述';
+
+  @override
+  String get project_issue_design => '设计';
+
+  @override
+  String get project_issue_notes => '备注';
+
+  @override
+  String get project_issue_show_more => '显示更多';
+
+  @override
+  String get project_issue_show_less => '收起';
+
+  @override
+  String get project_issue_unlocks => '解锁';
+
+  @override
+  String get project_issue_waiting_on => '等待';
+
+  @override
+  String get project_issue_part_of => '所属';
+
+  @override
+  String get project_issue_details => '详细信息';
+
+  @override
+  String get project_issue_assignee => '负责人';
+
+  @override
+  String get project_issue_created => '创建时间';
+
+  @override
+  String get project_issue_comments => '评论';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return '已关闭：$reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '复制问题 ID';
+
+  @override
+  String get project_issue_copied => '问题 ID 已复制';
+
+  @override
+  String get project_issue_failed => '无法读取此问题';
+
+  @override
+  String get project_exec_title => '执行';
+
+  @override
+  String get project_exec_so_far => '迄今';
+
+  @override
+  String get project_exec_attempts => '次尝试';
+
+  @override
+  String get project_exec_picked_up => '已领取';
+
+  @override
+  String get project_exec_worked => '已处理';
+
+  @override
+  String get project_exec_handed_off => '已移交';
+
+  @override
+  String get project_exec_verifying => '验证中';
+
+  @override
+  String get project_exec_verified => '已验证';
+
+  @override
+  String get project_exec_landed => '已合入';
+
+  @override
+  String get project_exec_closed => '已在 Beads 中关闭';
+
+  @override
+  String get project_exec_not_reported => '未上报';
+
+  @override
+  String get project_exec_not_yet => '尚未';
+
+  @override
+  String get project_exec_now => '现在';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '第 $n 次尝试 · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '运行中';
+
+  @override
+  String project_exec_files(int count) {
+    return '已更改 $count 个文件';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count 项标准有证据';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '已合入于 $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '基于 $sha 的全新检出';
+  }
+
+  @override
+  String get project_exec_landing_pending => '验证后合并到本次运行的分支';
+
+  @override
+  String get project_exec_closed_pending => 'Hermes 仅在合入后才会在 Beads 中关闭该问题';
+
+  @override
+  String get project_exec_failed_read => '无法读取此卡片';
+
+  @override
+  String get project_board_chip_open => '未关闭';
+
+  @override
+  String get project_board_entry => '看板';
 }

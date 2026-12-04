@@ -4405,4 +4405,306 @@ class AppLocalizationsJa extends AppLocalizations {
   String model_timing_tokens_per_second(String rate) {
     return '$rate トークン/秒';
   }
+
+  @override
+  String get project_board_title => 'ボード';
+
+  @override
+  String project_board_open_count(int count) {
+    return 'オープン $count件';
+  }
+
+  @override
+  String get project_board_updated_now => 'たった今更新';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes分前に更新';
+  }
+
+  @override
+  String get project_board_col_in_progress => '進行中';
+
+  @override
+  String get project_board_col_ready => '着手可能';
+
+  @override
+  String get project_board_col_blocked => 'ブロック中';
+
+  @override
+  String get project_board_col_done => '完了';
+
+  @override
+  String get project_board_col_other => 'その他のオープン';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'エピック実行 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '$total件中$done件完了 · $live件作業中';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count件が対応待ち';
+  }
+
+  @override
+  String get project_board_run_watch => '見る';
+
+  @override
+  String get project_board_run_show_all => 'すべて表示';
+
+  @override
+  String get project_board_phase_queued => '待機中';
+
+  @override
+  String get project_board_phase_working => '作業中';
+
+  @override
+  String get project_board_phase_handed_off => '引き渡し済み';
+
+  @override
+  String get project_board_phase_verifying => '検証中';
+
+  @override
+  String get project_board_phase_landing => '統合中';
+
+  @override
+  String get project_board_phase_landed => '統合済み';
+
+  @override
+  String get project_board_phase_done => '完了';
+
+  @override
+  String get project_board_phase_needs_you => '対応が必要';
+
+  @override
+  String project_board_attempt(int n) {
+    return '試行 $n';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '$count件待ち';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '$count件を解放';
+  }
+
+  @override
+  String get project_board_unassigned => '未割り当て';
+
+  @override
+  String get project_board_unsupported_title => 'このHermesではまだ利用できません';
+
+  @override
+  String get project_board_unsupported_body =>
+      'このHermesはプロジェクトボードを読み込めません。Hermesを更新すると、このプロジェクトの課題をここで確認できます。';
+
+  @override
+  String get project_board_no_beads_title => 'このプロジェクトにBeadsはありません';
+
+  @override
+  String get project_board_no_beads_body =>
+      'このプロジェクトのフォルダに.beadsフォルダがありません。Hermesに作成を依頼するか、別のプロジェクトを開いてください。';
+
+  @override
+  String get project_board_failed_title => 'ボードを読み込めませんでした';
+
+  @override
+  String get project_board_retry => '再試行';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes分前のボード · 再接続中';
+  }
+
+  @override
+  String get project_board_truncated => '最初の500件のオープンな課題を表示中';
+
+  @override
+  String get project_board_empty_column => 'ここには何もありません';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '$total件中、最新の$shown件を表示中';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '現在 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '実行を開く';
+
+  @override
+  String get project_issue_acceptance => '受け入れ基準';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '表示中の$total件中$met件を達成';
+  }
+
+  @override
+  String get project_issue_no_evidence => 'まだ証拠がありません';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '引き渡しの証拠 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => 'Hermesのチェックで検証済み';
+
+  @override
+  String get project_issue_check_failed => 'Hermesのチェックに失敗';
+
+  @override
+  String get project_issue_description => '説明';
+
+  @override
+  String get project_issue_design => '設計';
+
+  @override
+  String get project_issue_notes => 'メモ';
+
+  @override
+  String get project_issue_show_more => 'もっと見る';
+
+  @override
+  String get project_issue_show_less => '表示を減らす';
+
+  @override
+  String get project_issue_unlocks => '解放する課題';
+
+  @override
+  String get project_issue_waiting_on => '待っている課題';
+
+  @override
+  String get project_issue_part_of => '親';
+
+  @override
+  String get project_issue_details => '詳細';
+
+  @override
+  String get project_issue_assignee => '担当者';
+
+  @override
+  String get project_issue_created => '作成日';
+
+  @override
+  String get project_issue_comments => 'コメント';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return 'クローズ: $reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '課題IDをコピー';
+
+  @override
+  String get project_issue_copied => '課題IDをコピーしました';
+
+  @override
+  String get project_issue_failed => 'この課題を読み込めませんでした';
+
+  @override
+  String get project_exec_title => '実行';
+
+  @override
+  String get project_exec_so_far => 'これまで';
+
+  @override
+  String get project_exec_attempts => '試行回数';
+
+  @override
+  String get project_exec_picked_up => '着手';
+
+  @override
+  String get project_exec_worked => '作業';
+
+  @override
+  String get project_exec_handed_off => '引き渡し';
+
+  @override
+  String get project_exec_verifying => '検証中';
+
+  @override
+  String get project_exec_verified => '検証済み';
+
+  @override
+  String get project_exec_landed => '統合済み';
+
+  @override
+  String get project_exec_closed => 'Beadsでクローズ';
+
+  @override
+  String get project_exec_not_reported => '報告なし';
+
+  @override
+  String get project_exec_not_yet => 'まだ';
+
+  @override
+  String get project_exec_now => '現在';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '試行 $n · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '実行中';
+
+  @override
+  String project_exec_files(int count) {
+    return '$count個のファイルを変更';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '証拠のある基準 $count件';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '$shaで統合';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '失敗: $reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '$shaのクリーンなチェックアウト';
+  }
+
+  @override
+  String get project_exec_landing_pending => '検証後に実行のブランチへマージされます';
+
+  @override
+  String get project_exec_closed_pending => 'Hermesは統合後にのみBeadsで課題をクローズします';
+
+  @override
+  String get project_exec_failed_read => 'このカードを読み込めませんでした';
+
+  @override
+  String get project_board_chip_open => 'オープン';
+
+  @override
+  String get project_board_entry => 'ボード';
 }
