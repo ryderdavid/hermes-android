@@ -11,7 +11,7 @@ colours from the theme).
 - [x] 1.2 `projects.beads.issue`: one issue in full (D3), tests
 - [x] 1.3 `epic_runs.live`: run-to-project mapping (D4), phases from `issue_phase`, route and calls, tests on isolated boards
 - [x] 1.4 `epic_runs.card`: the journey (D5), `not_reported` sections, tests
-- [ ] 1.5 Contracts generated; all four answer -32601 on older Hermes through the probe; deploy
+- [x] 1.5 Contracts generated; all four answer -32601 on older Hermes through the probe; deploy
 
 ## 2. App (hermes-android)
 
@@ -22,5 +22,5 @@ colours from the theme).
 - [x] 2.5 Issue sheet: Now panel, acceptance with evidence, folded text, dependency chips
 - [x] 2.6 Execution journey
 - [x] 2.7 Trust states: stale with age and Retry, not available, no Beads, not reported
-- [ ] 2.8 l10n in every catalogue, widget tests, goldens (cover and unfolded, light and dark)
+- [x] 2.8 l10n in every catalogue, widget tests, goldens (cover and unfolded, light and dark)
 - [ ] 2.9 Device build, tag, install; device check
