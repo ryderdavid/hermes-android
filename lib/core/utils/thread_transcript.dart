@@ -50,7 +50,9 @@ class ThreadTranscript {
 
   /// A transcript from the child session's stored rows.
   factory ThreadTranscript.fromHistory(List<Map<String, dynamic>> rows) {
-    final messages = [for (final row in rows) Map<String, dynamic>.from(row)];
+    final messages = [
+      for (final row in rows) _withoutEchoedReasoning(Map.from(row)),
+    ];
     String? task;
     for (final message in messages) {
       if (message['role'] != 'user' || isToolResultMessage(message)) continue;
@@ -67,6 +69,29 @@ class ThreadTranscript {
       activities: toolActivitiesFromStoredMessages(messages),
       task: task,
     );
+  }
+
+  /// [row] without its reasoning when it also says something: a worker's
+  /// reasoning is a summary of the sentence it then writes, and the thread
+  /// page shows that sentence once, as the message.
+  static Map<String, dynamic> _withoutEchoedReasoning(
+    Map<String, dynamic> row,
+  ) {
+    if (row['role'] != 'assistant') return row;
+    final content = messageContentToText(row['content']).trim();
+    if (content.isEmpty) return row;
+    return row
+      ..remove('reasoning')
+      ..remove('reasoning_content');
+  }
+
+  /// The role of the first line after [index] that is not reasoning, or null.
+  static String? _nextSpokenRole(List<ThreadTailLine> lines, int index) {
+    for (var next = index + 1; next < lines.length; next++) {
+      final role = lines[next].role;
+      if (role != 'think') return role;
+    }
+    return null;
   }
 
   /// A transcript from a live tail (`subagent.tail`).
@@ -112,6 +137,9 @@ class ThreadTranscript {
             '_gateway_interim': true,
           });
         case 'think':
+          // The model's reasoning summary of the sentence it then says: show
+          // the sentence once, as the message.
+          if (_nextSpokenRole(lines, index) == 'assistant') continue;
           ensureTask();
           messages.add({
             'role': 'assistant',
