@@ -6,6 +6,7 @@ import '../models/gateway_approval.dart';
 import '../services/approval_card_controller.dart';
 import '../theme/hermes_theme.dart';
 import 'approval_code_slot.dart';
+import 'inline_request_card.dart';
 
 /// Builds the code area for a command; see [buildApprovalCodeView].
 typedef ApprovalCodeBuilder = Widget Function(String source);
@@ -226,8 +227,6 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
 
   Widget _outcome(ApprovalCardRecord record, {required bool toggle}) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final outcome = record.outcome;
     // A card-only request whose socket dropped is still pending on the
     // gateway: say so instead of "not active here".
@@ -236,73 +235,26 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
         : _outcomeText(outcome);
     final approved = outcome?.isApproval ?? false;
     final denied = outcome == ApprovalOutcome.deny;
-    final (fill, ink) = approved
-        ? (scheme.primaryContainer, scheme.onPrimaryContainer)
-        : denied
-        ? (scheme.errorContainer, scheme.onErrorContainer)
-        : (scheme.surfaceContainerHighest, scheme.onSurfaceVariant);
     final byYou = (approved || denied) && record.decidedAt != null
         ? l10n.approval_card_decided_by_you(
-            TimeOfDay.fromDateTime(record.decidedAt!.toLocal()).format(context),
+            inlineDecidedAt(context, record.decidedAt!),
           )
         : null;
-    final chip = Container(
-      key: TerminalApprovalCard.outcomeKey,
-      constraints: const BoxConstraints(minHeight: 36),
-      padding: EdgeInsetsDirectional.fromSTEB(
-        approved || denied ? 10 : 14,
-        6,
-        14,
-        6,
-      ),
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (approved || denied) ...[
-            Icon(
-              approved ? Icons.check_rounded : Icons.close_rounded,
-              size: 18,
-              color: ink,
-            ),
-            const SizedBox(width: HermesSpacing.sm),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    final outcomeRow = Semantics(
-      liveRegion: true,
-      container: true,
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          chip,
-          if (byYou != null)
-            Text(
-              byYou,
-              key: TerminalApprovalCard.decidedByKey,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-        ],
-      ),
+    final outcomeRow = InlineOutcomeChip(
+      chipKey: TerminalApprovalCard.outcomeKey,
+      byYouKey: TerminalApprovalCard.decidedByKey,
+      text: text,
+      tone: approved
+          ? InlineOutcomeTone.positive
+          : denied
+          ? InlineOutcomeTone.negative
+          : InlineOutcomeTone.neutral,
+      icon: approved
+          ? Icons.check_rounded
+          : denied
+          ? Icons.close_rounded
+          : null,
+      byYou: byYou,
     );
     if (!toggle) return outcomeRow;
     return Row(
@@ -364,23 +316,10 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
 
     // A card decided in place keeps its header's size, so the outcome lands
     // where the buttons were; only colors step back.
-    final avatarSize = expanded ? 40.0 : 32.0;
-    final avatar = Container(
-      width: avatarSize,
-      height: avatarSize,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: showsControls
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerLow,
-      ),
-      child: Icon(
-        Icons.shield_outlined,
-        size: expanded ? 22 : 18,
-        color: showsControls
-            ? scheme.onPrimaryContainer
-            : scheme.onSurfaceVariant,
-      ),
+    final avatar = InlineRequestAvatar(
+      icon: Icons.shield_outlined,
+      pending: showsControls,
+      large: expanded,
     );
 
     final description = record.description.trim().isEmpty
@@ -516,35 +455,12 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
 
     // Pending: a tonal card. Decided: outlined with no fill, so the
     // transcript reads past it.
-    final surface = DecoratedBox(
-      key: TerminalApprovalCard.surfaceKey,
-      decoration: ShapeDecoration(
-        color: showsControls ? scheme.surfaceContainerHigh : null,
-        shape: RoundedRectangleBorder(
-          borderRadius: HermesRadius.card,
-          side: showsControls
-              ? BorderSide.none
-              : BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          HermesSpacing.lg,
-          expanded ? HermesSpacing.lg : 14,
-          HermesSpacing.lg,
-          expanded ? HermesSpacing.lg : 14,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Semantics(container: true, label: '$tool: $title', child: surface),
+    return InlineRequestSurface(
+      surfaceKey: TerminalApprovalCard.surfaceKey,
+      pending: showsControls,
+      compact: !expanded,
+      semanticsLabel: '$tool: $title',
+      children: children,
     );
   }
 }

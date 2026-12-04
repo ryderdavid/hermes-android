@@ -2,13 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/approval_notice.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/widgets/gateway_clarify_card.dart';
+import 'package:hermes_android/core/widgets/gateway_secret_card.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/services/gateway_turn_application_controller.dart';
 import 'package:hermes_android/core/services/gateway_turn_coordinator.dart';
@@ -137,11 +141,18 @@ class _BatchClarifySession implements GatewayTurnApplicationSession {
     return true;
   }
 
+  /// Sudo and secret responses the chat sent (request id, value length).
+  /// Values are kept only to prove what was sent; tests use synthetic ones.
+  final List<({String requestId, String value})> sensitiveAnswers = [];
+
   @override
   Future<bool> tryRespondToSudo({
     required String requestId,
     required String password,
-  }) async => false;
+  }) async {
+    sensitiveAnswers.add((requestId: requestId, value: password));
+    return true;
+  }
 
   @override
   Future<bool> tryRespondToAgentCredential({
@@ -153,7 +164,10 @@ class _BatchClarifySession implements GatewayTurnApplicationSession {
   Future<bool> tryRespondToSecret({
     required String requestId,
     required String value,
-  }) async => false;
+  }) async {
+    sensitiveAnswers.add((requestId: requestId, value: value));
+    return true;
+  }
 
   @override
   Future<bool?> tryRespondToConnection({
@@ -336,6 +350,26 @@ void _deliverApproval(TestDesktopAsyncEventHook hook) {
   );
 }
 
+/// The inline card that holds [question].
+Finder _card(String question) => find.ancestor(
+  of: find.text(question),
+  matching: find.byType(GatewayClarifyCard),
+);
+
+/// The outcome chip text of the card that holds [question], or `null`
+/// while the card is still live.
+String? _outcomeOf(WidgetTester tester, String question) {
+  final chip = find.descendant(
+    of: _card(question),
+    matching: find.byKey(GatewayClarifyCard.outcomeKey),
+  );
+  if (chip.evaluate().isEmpty) return null;
+  return tester
+      .widgetList<Text>(find.descendant(of: chip, matching: find.byType(Text)))
+      .map((text) => text.data)
+      .join();
+}
+
 void main() {
   testWidgets('cancelled clarify below approval leaves approval open', (
     tester,
@@ -352,7 +386,9 @@ void main() {
 
     _deliverRequestCancel(hook, 'r1');
     await _pumpFrames(tester, const Duration(milliseconds: 300));
-    expect(find.text('First question?'), findsNothing);
+    // The withdrawn question stays in place, closed, with nothing sent; the
+    // rest of its batch is never shown.
+    expect(_outcomeOf(tester, 'First question?'), 'No longer needed');
     expect(find.text('Second question?'), findsNothing);
     expect(find.text('Approve command?'), findsOneWidget);
     expect(session.answers, isEmpty);
@@ -391,12 +427,23 @@ void main() {
       session.releaseHeldLock();
       await _pumpFrames(tester, const Duration(milliseconds: 300));
       expect(find.text('Approve command?'), findsOneWidget);
-      expect(find.text('First question?'), findsNothing);
+      // The answered card may sit above the fold now; bring it into view.
+      await tester.scrollUntilVisible(
+        find.text('First question?'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(_outcomeOf(tester, 'First question?'), 'One B');
       expect(find.byType(ChatScreen), findsOneWidget);
       expect(session.approvalAnswers, isEmpty);
 
       // A waiting approval card no longer holds the clarify queue: the
       // outstanding second question is presented right away.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('clarify-continue')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Second question?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('clarify-choice-0')));
       await tester.pump();
@@ -449,7 +496,9 @@ void main() {
     expect(session.answers, hasLength(2));
     expect(session.answers.last.questionId, 'q2');
     expect(session.answers.last.answer, 'Two A');
-    expect(find.text('Second question?'), findsNothing);
+    // Both cards stay in the transcript with the answers they sent.
+    expect(_outcomeOf(tester, 'First question?'), 'One B');
+    expect(_outcomeOf(tester, 'Second question?'), 'Two A');
     expect(find.byType(ChatScreen), findsOneWidget);
   });
 
@@ -482,7 +531,9 @@ void main() {
     session.expireHeldLock('r1');
     await _pumpFrames(tester, const Duration(milliseconds: 300));
 
-    expect(find.text('First question?'), findsNothing);
+    // Closed by the cancellation; the late expired lock does not turn it
+    // into an answer.
+    expect(_outcomeOf(tester, 'First question?'), 'No longer needed');
     expect(find.byType(ChatScreen), findsOneWidget);
 
     // The conversation is still usable: a later request is presented and
@@ -506,7 +557,203 @@ void main() {
     expect(session.answers.last.requestId, 'r2');
     expect(session.answers.last.questionId, 'q3');
     expect(session.answers.last.answer, 'Later A');
-    expect(find.text('Third question?'), findsNothing);
+    expect(_outcomeOf(tester, 'Third question?'), 'Later A');
     expect(find.byType(ChatScreen), findsOneWidget);
+  });
+
+  testWidgets('a question is an inline card in the transcript, not a modal', (
+    tester,
+  ) async {
+    final (session, hook) = await _pumpChat(tester);
+    session.openBatch('r2', ['q3']);
+    _deliverSingleQuestion(
+      hook,
+      requestId: 'r2',
+      qid: 'q3',
+      question: 'Which account?',
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(GatewayClarifyCard), findsOneWidget);
+    // In the chat's own scrolling transcript, on the chat's route.
+    expect(
+      find.ancestor(
+        of: find.byType(GatewayClarifyCard),
+        matching: find.byType(Scrollable),
+      ),
+      findsWidgets,
+    );
+    expect(find.text('Hermes is asking'), findsOneWidget);
+    expect(session.answers, isEmpty);
+  });
+
+  testWidgets('Skip sends the empty answer once and the card says Skipped', (
+    tester,
+  ) async {
+    final (session, hook) = await _pumpChat(tester);
+    session.openBatch('r2', ['q3']);
+    _deliverSingleQuestion(
+      hook,
+      requestId: 'r2',
+      qid: 'q3',
+      question: 'Which account?',
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+
+    await tester.tap(find.byKey(const Key('clarify-skip')));
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(session.answers, hasLength(1));
+    expect(session.answers.single.answer, '');
+    expect(session.answers.single.questionId, 'q3');
+    expect(_outcomeOf(tester, 'Which account?'), 'Skipped');
+    expect(
+      find.descendant(
+        of: _card('Which account?'),
+        matching: find.byKey(GatewayClarifyCard.decidedByKey),
+      ),
+      findsOneWidget,
+    );
+    // Settled: nothing more can be sent from it.
+    expect(find.byKey(const Key('clarify-skip')), findsNothing);
+    expect(find.byKey(const Key('clarify-continue')), findsNothing);
+  });
+
+  testWidgets('the notice is told about a waiting question and secret, and '
+      'forgets them once answered', (tester) async {
+    final (session, hook) = await _pumpChat(tester);
+    session.openBatch('r2', ['q3']);
+    _deliverSingleQuestion(
+      hook,
+      requestId: 'r2',
+      qid: 'q3',
+      question: 'Which account?',
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    final waiting = pendingInputRequests.value;
+    expect(waiting, hasLength(1));
+    expect(waiting.single.kind, PendingInputKind.question);
+    expect(waiting.single.sessionId, _sessionId);
+    expect(waiting.single.detail, 'Which account?');
+
+    await tester.tap(find.byKey(const Key('clarify-choice-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('clarify-continue')));
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(pendingInputRequests.value, isEmpty);
+
+    hook.handler?.call(
+      StreamEvent(
+        type: 'secret.request',
+        data: {
+          'request_id': 'secret-1',
+          'env_var': 'FIXTURE_TOKEN',
+          'prompt': 'Token for the fixture',
+        },
+      ),
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(pendingInputRequests.value.single.kind, PendingInputKind.secret);
+    expect(pendingInputRequests.value.single.detail, 'FIXTURE_TOKEN');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(pendingInputRequests.value, isEmpty);
+    expect(session.sensitiveAnswers, isEmpty);
+  });
+
+  testWidgets('a secret is an inline card; after Save the value is nowhere '
+      'in the widget tree or semantics', (tester) async {
+    const secretValue = 'synthetic-secret-8f3c2a91';
+    final semantics = tester.ensureSemantics();
+    final (session, hook) = await _pumpChat(tester);
+    hook.handler?.call(
+      StreamEvent(
+        type: 'secret.request',
+        data: {
+          'request_id': 'secret-1',
+          'env_var': 'FIXTURE_TOKEN',
+          'prompt': 'Token for the fixture',
+        },
+      ),
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(GatewaySecretCard), findsOneWidget);
+    expect(find.text('Hermes needs a secret'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('sensitive-prompt-field')),
+      secretValue,
+    );
+    await tester.pump();
+    // Shown on request while typing, then submitted.
+    await tester.tap(find.byKey(GatewaySecretCard.visibilityKey));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('sensitive-prompt-send')));
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+
+    expect(session.sensitiveAnswers.single.requestId, 'secret-1');
+    expect(session.sensitiveAnswers.single.value, secretValue);
+    expect(find.text('Saved, hidden'), findsOneWidget);
+
+    // Nowhere: no text, no field, no semantics label or value.
+    expect(find.textContaining(secretValue), findsNothing);
+    for (final editable in tester.widgetList<EditableText>(
+      find.byType(EditableText),
+    )) {
+      expect(editable.controller.text, isNot(contains(secretValue)));
+    }
+    for (final rich in tester.widgetList<RichText>(find.byType(RichText))) {
+      expect(rich.text.toPlainText(), isNot(contains(secretValue)));
+    }
+    final root = tester
+        .binding
+        .renderViews
+        .first
+        .owner!
+        .semanticsOwner!
+        .rootSemanticsNode!;
+    void visit(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      expect(data.label, isNot(contains(secretValue)));
+      expect(data.value, isNot(contains(secretValue)));
+      expect(data.hint, isNot(contains(secretValue)));
+      node.visitChildren((child) {
+        visit(child);
+        return true;
+      });
+    }
+
+    visit(root);
+    expect(pendingInputRequests.value, isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('an expired secret prompt closes its card without sending', (
+    tester,
+  ) async {
+    final (session, hook) = await _pumpChat(tester);
+    hook.handler?.call(
+      StreamEvent(type: 'sudo.request', data: {'request_id': 'sudo-1'}),
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(find.byType(GatewaySecretCard), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('sensitive-prompt-field')),
+      'typed-not-sent',
+    );
+    hook.handler?.call(
+      StreamEvent(
+        type: 'request.cancel',
+        data: {'id': 'sudo-1', 'method': 'sudo'},
+      ),
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(find.text('No longer needed'), findsOneWidget);
+    expect(find.byKey(const Key('sensitive-prompt-field')), findsNothing);
+    expect(find.textContaining('typed-not-sent'), findsNothing);
+    expect(session.sensitiveAnswers, isEmpty);
   });
 }

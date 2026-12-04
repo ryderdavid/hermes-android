@@ -490,11 +490,26 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
   /// Review on the notice: the chat at its card, or the list of what waits
   /// when more than one request waits elsewhere.
   void _reviewApprovalNotice(ApprovalNoticeState state) {
-    if (state.waitingElsewhere > 1) {
+    final item = state.item;
+    if (state.waitingElsewhere > 1 && state.onlyApprovals) {
       _showApprovalInbox();
       return;
     }
-    final item = state.item;
+    final open = item.open;
+    if (open != null) {
+      // A question or secret card (hmy-v3iy): its chat is open underneath
+      // whatever covers it. Bring it back and scroll to the card; nothing
+      // is answered.
+      requestApprovalReveal(
+        ApprovalRevealRequest(
+          connectionId: item.connectionId,
+          sessionId: item.sessionId,
+          requestId: item.requestId,
+        ),
+      );
+      open();
+      return;
+    }
     final connection = _connectionById(item.connectionId);
     if (connection == null) return;
     // Reveal only scrolls to the card; it never answers.

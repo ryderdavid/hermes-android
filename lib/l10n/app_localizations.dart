@@ -7317,6 +7317,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in {chat}'**
   String approval_notice_in_chat(String chat);
+
+  /// Eyebrow on an inline clarify-question card in the chat, and the notice title for a waiting question.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is asking'**
+  String get inline_ask_eyebrow;
+
+  /// Badge on the choice Hermes recommends in an inline question card.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get inline_ask_suggested;
+
+  /// Outcome chip on a question or secret card the user skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get inline_ask_skipped;
+
+  /// Outcome chip on a question or secret card Hermes withdrew before it was answered.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer needed'**
+  String get inline_ask_closed;
+
+  /// Eyebrow on an inline secret/password card, and the notice title for a waiting secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes needs a secret'**
+  String get inline_secret_eyebrow;
+
+  /// Outcome chip after a secret was sent; the value is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, hidden'**
+  String get inline_secret_saved;
+
+  /// Outcome chip after a sudo password was sent; the value is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, hidden'**
+  String get inline_secret_sent;
+
+  /// Tooltip: reveal the typed secret in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show value'**
+  String get inline_secret_show;
+
+  /// Tooltip: mask the typed secret in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide value'**
+  String get inline_secret_hide;
+
+  /// Where a secret typed into the inline card goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent straight to the Hermes gateway for its settings. This app never keeps it or shows it in the chat.'**
+  String get inline_secret_where;
+
+  /// Where a sudo password typed into the inline card goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent straight to the Hermes gateway for this command only. This app never keeps it or shows it in the chat.'**
+  String get inline_secret_where_sudo;
+
+  /// On a thread question card after the user replied inline.
+  ///
+  /// In en, this message translates to:
+  /// **'You replied · {time}'**
+  String thread_replied_at(String time);
+
+  /// Accessibility label of the send button in a thread card reply field.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get thread_reply_send;
+
+  /// Closes the inline SUDO password form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get agent_sudo_not_now;
+
+  /// Notice title when several requests (approvals, questions, secrets) wait in other chats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} requests waiting'**
+  String inline_requests_waiting(int count);
 }
 
 class _AppLocalizationsDelegate

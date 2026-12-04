@@ -1083,5 +1083,20 @@
   "approval_card_hide_command": "Ocultar comando",
   "approval_card_decided_by_you": "por ti · {time}",
   "approval_notice_title": "Aprobación pendiente",
-  "approval_notice_in_chat": "en {chat}"
+  "approval_notice_in_chat": "en {chat}",
+  "inline_ask_eyebrow": "Hermes pregunta",
+  "inline_ask_suggested": "Sugerida",
+  "inline_ask_skipped": "Omitida",
+  "inline_ask_closed": "Ya no es necesario",
+  "inline_secret_eyebrow": "Hermes necesita un secreto",
+  "inline_secret_saved": "Guardado, oculto",
+  "inline_secret_sent": "Enviado, oculto",
+  "inline_secret_show": "Mostrar valor",
+  "inline_secret_hide": "Ocultar valor",
+  "inline_secret_where": "Se envía directamente al gateway de Hermes para su configuración. Esta app nunca lo guarda ni lo muestra en el chat.",
+  "inline_secret_where_sudo": "Se envía directamente al gateway de Hermes solo para este comando. Esta app nunca la guarda ni la muestra en el chat.",
+  "thread_replied_at": "Respondiste · {time}",
+  "thread_reply_send": "Enviar respuesta",
+  "agent_sudo_not_now": "Ahora no",
+  "inline_requests_waiting": "{count} solicitudes en espera"
 }

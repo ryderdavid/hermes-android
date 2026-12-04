@@ -4459,4 +4459,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return 'in $chat';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes fragt';
+
+  @override
+  String get inline_ask_suggested => 'Empfohlen';
+
+  @override
+  String get inline_ask_skipped => 'Übersprungen';
+
+  @override
+  String get inline_ask_closed => 'Nicht mehr nötig';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes braucht ein Geheimnis';
+
+  @override
+  String get inline_secret_saved => 'Gespeichert, verborgen';
+
+  @override
+  String get inline_secret_sent => 'Gesendet, verborgen';
+
+  @override
+  String get inline_secret_show => 'Wert anzeigen';
+
+  @override
+  String get inline_secret_hide => 'Wert verbergen';
+
+  @override
+  String get inline_secret_where =>
+      'Wird direkt an das Hermes-Gateway für dessen Einstellungen gesendet. Diese App speichert ihn nie und zeigt ihn nie im Chat.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'Wird nur für diesen Befehl direkt an das Hermes-Gateway gesendet. Diese App speichert es nie und zeigt es nie im Chat.';
+
+  @override
+  String thread_replied_at(String time) {
+    return 'Du hast geantwortet · $time';
+  }
+
+  @override
+  String get thread_reply_send => 'Antwort senden';
+
+  @override
+  String get agent_sudo_not_now => 'Nicht jetzt';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count Anfragen warten';
+  }
 }

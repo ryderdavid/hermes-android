@@ -1,0 +1,152 @@
+// Inline question and secret cards (hmy-v3iy): pending and settled, in the
+// approval card's shell. Reviewed against the approved 2026-12-03 mock
+// (Question and Secret boards).
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/models/gateway_clarify.dart';
+import 'package:hermes_android/core/models/gateway_sensitive_prompt.dart';
+import 'package:hermes_android/core/models/inline_request.dart';
+import 'package:hermes_android/core/widgets/gateway_clarify_card.dart';
+import 'package:hermes_android/core/widgets/gateway_secret_card.dart';
+
+import 'golden_harness.dart';
+
+final _question = GatewayClarifyRequest.fromEventData({
+  'request_id': 'clarify-golden',
+  'question':
+      'Which Google account should I sign in with for the Antigravity login?',
+  'choices': [
+    'Your Google AI Pro account (Recommended)',
+    'Another account, I’ll tell you which',
+    'Help me find my Google accounts',
+  ],
+})!;
+
+final _secret = GatewaySensitivePromptRequest.fromEventData(
+  kind: GatewaySensitivePromptKind.secret,
+  data: {
+    'request_id': 'secret-golden',
+    'env_var': 'FASTMAIL_API_TOKEN',
+    'prompt': 'Fastmail rejects the connection with 401: no token is set.',
+  },
+)!;
+
+/// A local wall-clock time, so "by you · 7:05 PM" renders the same in every
+/// time zone.
+final _decidedAt = DateTime(2026, 12, 3, 19, 5);
+
+Widget _screen(Widget card) => Scaffold(
+  body: SafeArea(
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: Padding(padding: const EdgeInsets.only(top: 24), child: card),
+    ),
+  ),
+);
+
+void main() {
+  for (final variant in goldenMatrix) {
+    testWidgets('question card pending ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _screen(
+          GatewayClarifyCard(
+            request: _question,
+            phase: InlineRequestPhase.live,
+            onRespond: (_) {},
+          ),
+        ),
+        variant: variant,
+      );
+      await tester.tap(find.byKey(GatewayClarifyCard.choiceKey(0)));
+      await tester.pumpAndSettle();
+      await matchGolden(
+        tester,
+        'screens/question_card_pending_${variant.name}.png',
+      );
+    });
+
+    testWidgets('secret card pending ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _screen(
+          GatewaySecretCard(
+            request: _secret,
+            phase: InlineRequestPhase.live,
+            onSubmit: (_) {},
+            onSkip: () {},
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'screens/secret_card_pending_${variant.name}.png',
+      );
+    });
+  }
+
+  final lightDark = goldenMatrix.where(
+    (variant) => variant.name == 'light_blue' || variant.name == 'dark_blue',
+  );
+  for (final variant in lightDark) {
+    testWidgets('question card answered ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _screen(
+          GatewayClarifyCard(
+            request: _question,
+            phase: InlineRequestPhase.answered,
+            answer: 'Your Google AI Pro account',
+            decidedAt: _decidedAt,
+            onRespond: (_) {},
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'screens/question_card_answered_${variant.name}.png',
+      );
+    });
+
+    testWidgets('question card skipped ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _screen(
+          GatewayClarifyCard(
+            request: _question,
+            phase: InlineRequestPhase.skipped,
+            decidedAt: _decidedAt,
+            onRespond: (_) {},
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'screens/question_card_skipped_${variant.name}.png',
+      );
+    });
+
+    testWidgets('secret card saved ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _screen(
+          GatewaySecretCard(
+            request: _secret,
+            phase: InlineRequestPhase.answered,
+            decidedAt: _decidedAt,
+            onSubmit: (_) {},
+            onSkip: () {},
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'screens/secret_card_saved_${variant.name}.png',
+      );
+    });
+  }
+}

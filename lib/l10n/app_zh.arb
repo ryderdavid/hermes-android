@@ -1083,5 +1083,20 @@
   "approval_card_hide_command": "隐藏命令",
   "approval_card_decided_by_you": "由你 · {time}",
   "approval_notice_title": "等待审批",
-  "approval_notice_in_chat": "在 {chat} 中"
+  "approval_notice_in_chat": "在 {chat} 中",
+  "inline_ask_eyebrow": "Hermes 在提问",
+  "inline_ask_suggested": "建议",
+  "inline_ask_skipped": "已跳过",
+  "inline_ask_closed": "已不再需要",
+  "inline_secret_eyebrow": "Hermes 需要一个密钥",
+  "inline_secret_saved": "已保存，已隐藏",
+  "inline_secret_sent": "已发送，已隐藏",
+  "inline_secret_show": "显示值",
+  "inline_secret_hide": "隐藏值",
+  "inline_secret_where": "直接发送到 Hermes 网关用于其设置。此应用不会保存，也不会在聊天中显示。",
+  "inline_secret_where_sudo": "仅为此命令直接发送到 Hermes 网关。此应用不会保存，也不会在聊天中显示。",
+  "thread_replied_at": "你已回复 · {time}",
+  "thread_reply_send": "发送回复",
+  "agent_sudo_not_now": "暂不",
+  "inline_requests_waiting": "{count} 个请求等待中"
 }

@@ -4441,4 +4441,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return 'en $chat';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes pregunta';
+
+  @override
+  String get inline_ask_suggested => 'Sugerida';
+
+  @override
+  String get inline_ask_skipped => 'Omitida';
+
+  @override
+  String get inline_ask_closed => 'Ya no es necesario';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes necesita un secreto';
+
+  @override
+  String get inline_secret_saved => 'Guardado, oculto';
+
+  @override
+  String get inline_secret_sent => 'Enviado, oculto';
+
+  @override
+  String get inline_secret_show => 'Mostrar valor';
+
+  @override
+  String get inline_secret_hide => 'Ocultar valor';
+
+  @override
+  String get inline_secret_where =>
+      'Se envía directamente al gateway de Hermes para su configuración. Esta app nunca lo guarda ni lo muestra en el chat.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'Se envía directamente al gateway de Hermes solo para este comando. Esta app nunca la guarda ni la muestra en el chat.';
+
+  @override
+  String thread_replied_at(String time) {
+    return 'Respondiste · $time';
+  }
+
+  @override
+  String get thread_reply_send => 'Enviar respuesta';
+
+  @override
+  String get agent_sudo_not_now => 'Ahora no';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count solicitudes en espera';
+  }
 }

@@ -4317,4 +4317,55 @@ class AppLocalizationsKo extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return '$chat에서';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes의 질문';
+
+  @override
+  String get inline_ask_suggested => '추천';
+
+  @override
+  String get inline_ask_skipped => '건너뜀';
+
+  @override
+  String get inline_ask_closed => '더 이상 필요 없음';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes에 비밀 값이 필요합니다';
+
+  @override
+  String get inline_secret_saved => '저장됨, 숨김';
+
+  @override
+  String get inline_secret_sent => '전송됨, 숨김';
+
+  @override
+  String get inline_secret_show => '값 표시';
+
+  @override
+  String get inline_secret_hide => '값 숨기기';
+
+  @override
+  String get inline_secret_where =>
+      'Hermes 게이트웨이 설정으로 바로 전송됩니다. 이 앱은 값을 보관하거나 채팅에 표시하지 않습니다.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      '이 명령에만 사용되도록 Hermes 게이트웨이로 바로 전송됩니다. 이 앱은 값을 보관하거나 채팅에 표시하지 않습니다.';
+
+  @override
+  String thread_replied_at(String time) {
+    return '답장함 · $time';
+  }
+
+  @override
+  String get thread_reply_send => '답장 보내기';
+
+  @override
+  String get agent_sudo_not_now => '나중에';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '요청 $count개 대기 중';
+  }
 }

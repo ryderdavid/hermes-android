@@ -4315,4 +4315,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return '$chat 内';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes からの質問';
+
+  @override
+  String get inline_ask_suggested => 'おすすめ';
+
+  @override
+  String get inline_ask_skipped => 'スキップしました';
+
+  @override
+  String get inline_ask_closed => '不要になりました';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes がシークレットを必要としています';
+
+  @override
+  String get inline_secret_saved => '保存済み（非表示）';
+
+  @override
+  String get inline_secret_sent => '送信済み（非表示）';
+
+  @override
+  String get inline_secret_show => '値を表示';
+
+  @override
+  String get inline_secret_hide => '値を隠す';
+
+  @override
+  String get inline_secret_where =>
+      'Hermes ゲートウェイの設定用に直接送信されます。このアプリは保存せず、チャットにも表示しません。';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'このコマンドのためだけに Hermes ゲートウェイへ直接送信されます。このアプリは保存せず、チャットにも表示しません。';
+
+  @override
+  String thread_replied_at(String time) {
+    return '返信しました · $time';
+  }
+
+  @override
+  String get thread_reply_send => '返信を送信';
+
+  @override
+  String get agent_sudo_not_now => '今はしない';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count 件のリクエストが待機中';
+  }
 }

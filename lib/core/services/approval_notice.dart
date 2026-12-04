@@ -1,4 +1,5 @@
-/// The app-wide "Approval waiting" notice (hmy-jd3k).
+/// The app-wide "Approval waiting" notice (hmy-jd3k), which also points at
+/// waiting questions and secret prompts (hmy-v3iy).
 ///
 /// A request the gateway is waiting on is answered only on its chat's
 /// inline card. When that chat is the screen the user is looking at, the
@@ -108,6 +109,73 @@ class VisibleChatTracker extends ChangeNotifier {
 /// The app's one tracker.
 final VisibleChatTracker visibleChats = VisibleChatTracker();
 
+/// What kind of request a chat's inline card is waiting on.
+enum PendingInputKind { question, secret }
+
+/// A question or secret card that waits on the owner in an open chat
+/// (hmy-v3iy). It exists only while that chat is open: the chat publishes
+/// its waiting cards and withdraws them when they settle or it closes.
+@immutable
+class PendingInputRequest {
+  const PendingInputRequest({
+    required this.connectionId,
+    required this.sessionId,
+    required this.requestKey,
+    required this.kind,
+    this.detail,
+    this.open,
+  });
+
+  final String connectionId;
+  final String sessionId;
+
+  /// The card's key in its chat (what a reveal scrolls to).
+  final String requestKey;
+  final PendingInputKind kind;
+
+  /// The question, or the secret's name. Never a value.
+  final String? detail;
+
+  /// Brings the chat (open underneath whatever covers it) back to the
+  /// front.
+  final VoidCallback? open;
+}
+
+/// Every open chat's waiting question and secret cards.
+final ValueNotifier<List<PendingInputRequest>> pendingInputRequests =
+    ValueNotifier(const []);
+
+final Map<Object, List<PendingInputRequest>> _inputsByOwner = {};
+
+/// Replaces what [owner] (one chat screen) has waiting; an empty list
+/// withdraws it.
+void publishPendingInputRequests(
+  Object owner,
+  List<PendingInputRequest> requests,
+) {
+  if (requests.isEmpty) {
+    if (_inputsByOwner.remove(owner) == null) return;
+  } else {
+    final previous = _inputsByOwner[owner];
+    if (previous != null &&
+        previous.length == requests.length &&
+        [
+          for (final (i, item) in previous.indexed)
+            item.requestKey == requests[i].requestKey &&
+                item.detail == requests[i].detail,
+        ].every((same) => same)) {
+      return;
+    }
+    _inputsByOwner[owner] = List.unmodifiable(requests);
+  }
+  pendingInputRequests.value = List.unmodifiable([
+    for (final list in _inputsByOwner.values) ...list,
+  ]);
+}
+
+/// What a notice item stands for.
+enum ApprovalNoticeKind { approval, question, secret }
+
 /// A request the notice can point at.
 @immutable
 class ApprovalNoticeItem {
@@ -118,7 +186,15 @@ class ApprovalNoticeItem {
     required this.requestId,
     this.gatewayRequestId,
     this.detail,
+    this.kind = ApprovalNoticeKind.approval,
+    this.open,
   });
+
+  final ApprovalNoticeKind kind;
+
+  /// Brings the waiting card's chat to the front, when the chat is open
+  /// underneath (question and secret cards).
+  final VoidCallback? open;
 
   /// Stable per request: connection, chat and the request's id.
   final String key;
@@ -144,7 +220,12 @@ class ApprovalNoticeState {
     required this.item,
     required this.waitingElsewhere,
     this.chatTitle,
+    this.onlyApprovals = true,
   });
+
+  /// Whether everything waiting elsewhere is a command approval (the list
+  /// Review opens when several wait holds approvals only).
+  final bool onlyApprovals;
 
   /// The newest request to point at.
   final ApprovalNoticeItem item;
@@ -166,18 +247,22 @@ class ApprovalNoticeController extends ChangeNotifier {
   ApprovalNoticeController({
     ValueListenable<List<PendingApprovalItem>>? inbox,
     ValueListenable<List<PendingNotificationApproval>>? notificationTaps,
+    ValueListenable<List<PendingInputRequest>>? inputs,
     VisibleChatTracker? chats,
   }) : _inbox = inbox ?? pendingApprovalInbox,
        _taps = notificationTaps ?? pendingNotificationApprovals,
+       _inputs = inputs ?? pendingInputRequests,
        _chats = chats ?? visibleChats {
     _inbox.addListener(_recompute);
     _taps.addListener(_recompute);
+    _inputs.addListener(_recompute);
     _chats.addListener(_recompute);
     _recompute();
   }
 
   final ValueListenable<List<PendingApprovalItem>> _inbox;
   final ValueListenable<List<PendingNotificationApproval>> _taps;
+  final ValueListenable<List<PendingInputRequest>> _inputs;
   final VisibleChatTracker _chats;
 
   /// Requests the user dismissed, reviewed, or saw in their chat.
@@ -215,6 +300,21 @@ class ApprovalNoticeController extends ChangeNotifier {
             sessionId: tap.sessionId,
             requestId: tap.requestId,
           ),
+      // Questions and secret prompts waiting on an open chat's card.
+      for (final input in _inputs.value)
+        ApprovalNoticeItem(
+          key:
+              'input|${input.connectionId}|${input.sessionId}|'
+              '${input.requestKey}',
+          connectionId: input.connectionId,
+          sessionId: input.sessionId,
+          requestId: input.requestKey,
+          detail: input.detail,
+          kind: input.kind == PendingInputKind.question
+              ? ApprovalNoticeKind.question
+              : ApprovalNoticeKind.secret,
+          open: input.open,
+        ),
     ];
   }
 
@@ -252,6 +352,9 @@ class ApprovalNoticeController extends ChangeNotifier {
         : ApprovalNoticeState(
             item: candidates.last,
             waitingElsewhere: elsewhere.length,
+            onlyApprovals: elsewhere.every(
+              (item) => item.kind == ApprovalNoticeKind.approval,
+            ),
             chatTitle: _chats.titleOf(
               candidates.last.connectionId,
               candidates.last.sessionId,
@@ -265,6 +368,7 @@ class ApprovalNoticeController extends ChangeNotifier {
   static bool _same(ApprovalNoticeState? a, ApprovalNoticeState? b) =>
       a?.item.key == b?.item.key &&
       a?.waitingElsewhere == b?.waitingElsewhere &&
+      a?.onlyApprovals == b?.onlyApprovals &&
       a?.chatTitle == b?.chatTitle &&
       a?.item.detail == b?.item.detail;
 
@@ -305,6 +409,7 @@ class ApprovalNoticeController extends ChangeNotifier {
     _expiry?.cancel();
     _inbox.removeListener(_recompute);
     _taps.removeListener(_recompute);
+    _inputs.removeListener(_recompute);
     _chats.removeListener(_recompute);
     super.dispose();
   }

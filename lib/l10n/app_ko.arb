@@ -1083,5 +1083,20 @@
   "approval_card_hide_command": "명령 숨기기",
   "approval_card_decided_by_you": "나 · {time}",
   "approval_notice_title": "승인 대기 중",
-  "approval_notice_in_chat": "{chat}에서"
+  "approval_notice_in_chat": "{chat}에서",
+  "inline_ask_eyebrow": "Hermes의 질문",
+  "inline_ask_suggested": "추천",
+  "inline_ask_skipped": "건너뜀",
+  "inline_ask_closed": "더 이상 필요 없음",
+  "inline_secret_eyebrow": "Hermes에 비밀 값이 필요합니다",
+  "inline_secret_saved": "저장됨, 숨김",
+  "inline_secret_sent": "전송됨, 숨김",
+  "inline_secret_show": "값 표시",
+  "inline_secret_hide": "값 숨기기",
+  "inline_secret_where": "Hermes 게이트웨이 설정으로 바로 전송됩니다. 이 앱은 값을 보관하거나 채팅에 표시하지 않습니다.",
+  "inline_secret_where_sudo": "이 명령에만 사용되도록 Hermes 게이트웨이로 바로 전송됩니다. 이 앱은 값을 보관하거나 채팅에 표시하지 않습니다.",
+  "thread_replied_at": "답장함 · {time}",
+  "thread_reply_send": "답장 보내기",
+  "agent_sudo_not_now": "나중에",
+  "inline_requests_waiting": "요청 {count}개 대기 중"
 }

@@ -365,4 +365,178 @@ void main() {
       handle.dispose();
     });
   });
+
+  group('questions and secret prompts (hmy-v3iy)', () {
+    late ValueNotifier<List<PendingInputRequest>> inputs;
+    late VisibleChatTracker chats;
+    late ApprovalNoticeController notice;
+
+    setUp(() {
+      inputs = ValueNotifier(const []);
+      chats = VisibleChatTracker();
+      notice = ApprovalNoticeController(
+        inbox: PendingApprovalInbox(),
+        notificationTaps: ValueNotifier(const []),
+        inputs: inputs,
+        chats: chats,
+      );
+    });
+
+    tearDown(() => notice.dispose());
+
+    PendingInputRequest input(
+      String chat,
+      String key,
+      PendingInputKind kind, {
+      String? detail,
+      VoidCallback? open,
+    }) => PendingInputRequest(
+      connectionId: 'conn-1',
+      sessionId: chat,
+      requestKey: key,
+      kind: kind,
+      detail: detail,
+      open: open,
+    );
+
+    test('a waiting question raises the notice only away from its chat', () {
+      final owner = Object();
+      chats.report(owner, _chat('flights', title: 'Flights'), visible: false);
+      inputs.value = [
+        input(
+          'flights',
+          'ask:r1::q1',
+          PendingInputKind.question,
+          detail: 'Which flight?',
+        ),
+      ];
+      final state = notice.state!;
+      expect(state.item.kind, ApprovalNoticeKind.question);
+      expect(state.item.requestId, 'ask:r1::q1');
+      expect(state.item.detail, 'Which flight?');
+      expect(state.chatTitle, 'Flights');
+      expect(state.onlyApprovals, isFalse);
+
+      // In front: seen, and it does not come back on leaving.
+      chats.report(owner, _chat('flights', title: 'Flights'), visible: true);
+      expect(notice.state, isNull);
+      chats.report(owner, _chat('flights', title: 'Flights'), visible: false);
+      expect(notice.state, isNull);
+    });
+
+    test('a secret prompt is its own kind and leaves once answered', () {
+      chats.report(Object(), _chat('mail'), visible: false);
+      inputs.value = [
+        input(
+          'mail',
+          'secret:s1',
+          PendingInputKind.secret,
+          detail: 'FASTMAIL_TOKEN',
+        ),
+      ];
+      expect(notice.state!.item.kind, ApprovalNoticeKind.secret);
+      expect(notice.state!.item.detail, 'FASTMAIL_TOKEN');
+      inputs.value = const [];
+      expect(notice.state, isNull);
+    });
+
+    test('publishPendingInputRequests merges every chat and withdraws one', () {
+      final a = Object();
+      final b = Object();
+      publishPendingInputRequests(a, [
+        input('one', 'ask:1', PendingInputKind.question),
+      ]);
+      publishPendingInputRequests(b, [
+        input('two', 'secret:2', PendingInputKind.secret),
+      ]);
+      expect(
+        pendingInputRequests.value.map((item) => item.requestKey),
+        unorderedEquals(['ask:1', 'secret:2']),
+      );
+      publishPendingInputRequests(a, const []);
+      expect(pendingInputRequests.value.map((item) => item.requestKey), [
+        'secret:2',
+      ]);
+      publishPendingInputRequests(b, const []);
+      expect(pendingInputRequests.value, isEmpty);
+    });
+
+    Future<void> pumpPill(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hermesTheme(Brightness.dark),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => ApprovalNoticeHost(
+            controller: notice,
+            chats: chats,
+            onReview: (state) => state.item.open?.call(),
+            child: child!,
+          ),
+          home: const Scaffold(body: SizedBox.expand()),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the pill says "Hermes is asking" in the chat, and Review '
+        'brings that chat back', (tester) async {
+      var opened = 0;
+      chats.report(
+        Object(),
+        _chat('flights', title: 'Flights'),
+        visible: false,
+      );
+      await pumpPill(tester);
+      inputs.value = [
+        input(
+          'flights',
+          'ask:r1::q1',
+          PendingInputKind.question,
+          detail: 'Which flight?',
+          open: () => opened++,
+        ),
+      ];
+      await tester.pumpAndSettle();
+      expect(find.text('Hermes is asking'), findsOneWidget);
+      expect(find.text('in Flights · Which flight?'), findsOneWidget);
+      expect(find.byIcon(Icons.help_outline_rounded), findsOneWidget);
+      await tester.tap(find.byKey(ApprovalNoticeHost.reviewKey));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+      expect(find.byKey(ApprovalNoticeHost.noticeKey), findsNothing);
+    });
+
+    testWidgets('the pill says "Hermes needs a secret" and never a value', (
+      tester,
+    ) async {
+      chats.report(Object(), _chat('mail', title: 'Mail'), visible: false);
+      await pumpPill(tester);
+      inputs.value = [
+        input(
+          'mail',
+          'secret:s1',
+          PendingInputKind.secret,
+          detail: 'FASTMAIL_TOKEN',
+        ),
+      ];
+      await tester.pumpAndSettle();
+      expect(find.text('Hermes needs a secret'), findsOneWidget);
+      expect(find.text('in Mail · FASTMAIL_TOKEN'), findsOneWidget);
+      expect(find.byIcon(Icons.key_outlined), findsOneWidget);
+    });
+
+    testWidgets('no pill while the asking chat is in front', (tester) async {
+      chats.report(Object(), _chat('flights'), visible: true);
+      await pumpPill(tester);
+      inputs.value = [
+        input('flights', 'ask:r1::q1', PendingInputKind.question),
+      ];
+      await tester.pumpAndSettle();
+      expect(find.byKey(ApprovalNoticeHost.noticeKey), findsNothing);
+    });
+  });
 }

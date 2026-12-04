@@ -4443,6 +4443,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return 'em $chat';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'O Hermes está a perguntar';
+
+  @override
+  String get inline_ask_suggested => 'Sugerida';
+
+  @override
+  String get inline_ask_skipped => 'Ignorada';
+
+  @override
+  String get inline_ask_closed => 'Já não é necessário';
+
+  @override
+  String get inline_secret_eyebrow => 'O Hermes precisa de um segredo';
+
+  @override
+  String get inline_secret_saved => 'Guardado, oculto';
+
+  @override
+  String get inline_secret_sent => 'Enviado, oculto';
+
+  @override
+  String get inline_secret_show => 'Mostrar valor';
+
+  @override
+  String get inline_secret_hide => 'Ocultar valor';
+
+  @override
+  String get inline_secret_where =>
+      'Enviado diretamente para o gateway Hermes, para as suas definições. Esta app nunca o guarda nem o mostra no chat.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'Enviada diretamente para o gateway Hermes, só para este comando. Esta app nunca a guarda nem a mostra no chat.';
+
+  @override
+  String thread_replied_at(String time) {
+    return 'Respondeu · $time';
+  }
+
+  @override
+  String get thread_reply_send => 'Enviar resposta';
+
+  @override
+  String get agent_sudo_not_now => 'Agora não';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count pedidos em espera';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -8463,5 +8514,56 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String approval_notice_in_chat(String chat) {
     return 'em $chat';
+  }
+
+  @override
+  String get inline_ask_eyebrow => 'O Hermes está perguntando';
+
+  @override
+  String get inline_ask_suggested => 'Sugerida';
+
+  @override
+  String get inline_ask_skipped => 'Pulada';
+
+  @override
+  String get inline_ask_closed => 'Não é mais necessário';
+
+  @override
+  String get inline_secret_eyebrow => 'O Hermes precisa de um segredo';
+
+  @override
+  String get inline_secret_saved => 'Salvo, oculto';
+
+  @override
+  String get inline_secret_sent => 'Enviado, oculto';
+
+  @override
+  String get inline_secret_show => 'Mostrar valor';
+
+  @override
+  String get inline_secret_hide => 'Ocultar valor';
+
+  @override
+  String get inline_secret_where =>
+      'Enviado direto para o gateway Hermes, para as configurações dele. Este app nunca o guarda nem o mostra no chat.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'Enviada direto para o gateway Hermes, só para este comando. Este app nunca a guarda nem a mostra no chat.';
+
+  @override
+  String thread_replied_at(String time) {
+    return 'Você respondeu · $time';
+  }
+
+  @override
+  String get thread_reply_send => 'Enviar resposta';
+
+  @override
+  String get agent_sudo_not_now => 'Agora não';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count solicitações aguardando';
   }
 }

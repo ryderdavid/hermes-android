@@ -1083,5 +1083,20 @@
   "approval_card_hide_command": "Befehl ausblenden",
   "approval_card_decided_by_you": "von dir · {time}",
   "approval_notice_title": "Freigabe ausstehend",
-  "approval_notice_in_chat": "in {chat}"
+  "approval_notice_in_chat": "in {chat}",
+  "inline_ask_eyebrow": "Hermes fragt",
+  "inline_ask_suggested": "Empfohlen",
+  "inline_ask_skipped": "Übersprungen",
+  "inline_ask_closed": "Nicht mehr nötig",
+  "inline_secret_eyebrow": "Hermes braucht ein Geheimnis",
+  "inline_secret_saved": "Gespeichert, verborgen",
+  "inline_secret_sent": "Gesendet, verborgen",
+  "inline_secret_show": "Wert anzeigen",
+  "inline_secret_hide": "Wert verbergen",
+  "inline_secret_where": "Wird direkt an das Hermes-Gateway für dessen Einstellungen gesendet. Diese App speichert ihn nie und zeigt ihn nie im Chat.",
+  "inline_secret_where_sudo": "Wird nur für diesen Befehl direkt an das Hermes-Gateway gesendet. Diese App speichert es nie und zeigt es nie im Chat.",
+  "thread_replied_at": "Du hast geantwortet · {time}",
+  "thread_reply_send": "Antwort senden",
+  "agent_sudo_not_now": "Nicht jetzt",
+  "inline_requests_waiting": "{count} Anfragen warten"
 }

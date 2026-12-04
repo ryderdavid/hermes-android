@@ -4279,6 +4279,56 @@ class AppLocalizationsZh extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return '在 $chat 中';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes 在提问';
+
+  @override
+  String get inline_ask_suggested => '建议';
+
+  @override
+  String get inline_ask_skipped => '已跳过';
+
+  @override
+  String get inline_ask_closed => '已不再需要';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes 需要一个密钥';
+
+  @override
+  String get inline_secret_saved => '已保存，已隐藏';
+
+  @override
+  String get inline_secret_sent => '已发送，已隐藏';
+
+  @override
+  String get inline_secret_show => '显示值';
+
+  @override
+  String get inline_secret_hide => '隐藏值';
+
+  @override
+  String get inline_secret_where => '直接发送到 Hermes 网关用于其设置。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String get inline_secret_where_sudo =>
+      '仅为此命令直接发送到 Hermes 网关。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String thread_replied_at(String time) {
+    return '你已回复 · $time';
+  }
+
+  @override
+  String get thread_reply_send => '发送回复';
+
+  @override
+  String get agent_sudo_not_now => '暂不';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count 个请求等待中';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8133,5 +8183,55 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String approval_notice_in_chat(String chat) {
     return '在 $chat 中';
+  }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes 在提问';
+
+  @override
+  String get inline_ask_suggested => '建议';
+
+  @override
+  String get inline_ask_skipped => '已跳过';
+
+  @override
+  String get inline_ask_closed => '已不再需要';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes 需要一个密钥';
+
+  @override
+  String get inline_secret_saved => '已保存，已隐藏';
+
+  @override
+  String get inline_secret_sent => '已发送，已隐藏';
+
+  @override
+  String get inline_secret_show => '显示值';
+
+  @override
+  String get inline_secret_hide => '隐藏值';
+
+  @override
+  String get inline_secret_where => '直接发送到 Hermes 网关用于其设置。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String get inline_secret_where_sudo =>
+      '仅为此命令直接发送到 Hermes 网关。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String thread_replied_at(String time) {
+    return '你已回复 · $time';
+  }
+
+  @override
+  String get thread_reply_send => '发送回复';
+
+  @override
+  String get agent_sudo_not_now => '暂不';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count 个请求等待中';
   }
 }

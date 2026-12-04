@@ -109,9 +109,10 @@ import '../surfaces/workspace/surface_workspace.dart';
 import '../surfaces/workspace/workspace_chat_drawer.dart';
 import '../trusted_host/trusted_host_controller.dart';
 import '../widgets/chat_threads_binding.dart';
-import '../widgets/gateway_clarify_dialog.dart';
+import '../widgets/gateway_clarify_card.dart';
+import '../models/inline_request.dart';
 import '../widgets/gateway_insight_card.dart';
-import '../widgets/gateway_sensitive_prompt_dialog.dart';
+import '../widgets/gateway_secret_card.dart';
 import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
 import '../widgets/message_selection_area.dart';
@@ -653,22 +654,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final Set<String> _expiredSensitivePromptIds = {};
   final Set<String> _autoAnswerAttemptedIds = {};
   _PendingSensitivePrompt? _activeSensitivePrompt;
-  bool _sensitivePromptRouteOpen = false;
   final List<_PendingClarifyPrompt> _clarifyPromptQueue = [];
   _PendingClarifyPrompt? _activeClarifyPrompt;
-  bool _clarifyPromptRouteOpen = false;
-  Route<bool>? _clarifyPromptRoute;
-  bool _clarifyPromptClosing = false;
 
   /// Clarify prompts whose answer the user submitted from their own card.
   ///
   /// The batch transport locks one answer at a time and reports the remaining
   /// question ids while that answer is still in flight, so the reconcile sees
   /// the card's own question leave the pending set. Without this record it
-  /// would close the card a second time, and that surplus pop takes the route
-  /// underneath with it — the chat screen on the legacy transport, or the next
-  /// question of the batch once its card is open — leaving the batch
-  /// unanswerable until the chat is re-entered.
+  /// would close the card as "no longer needed" under the answer being sent,
+  /// and open the next question before the lock lands.
   final Set<String> _selfAnsweredClarifyIdentities = {};
 
   // Voice input / spoken replies
@@ -1966,6 +1961,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     answeredNotificationApprovals.removeListener(_applyAnsweredNotifications);
     approvalRevealRequests.removeListener(_onApprovalRevealRequested);
     _revealRetry?.cancel();
+    _disposeInlineRequests();
     _clearPendingReattachResync();
     widget.testDesktopConnectionHook?.handler = null;
     widget.testDesktopAsyncEventHook?.handler = null;
@@ -2480,7 +2476,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// Mirrors a clarify/sudo/secret prompt to a native notification while the
-  /// app is in the background. The dialog itself stays queued for the return.
+  /// app is in the background. Its inline card waits in the chat for the
+  /// return.
   void _notifyInputRequest({required String eventId, required String body}) {
     if (!_appInBackground) return;
     final trimmed = body.trim();
@@ -5962,8 +5959,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// Sends the answer the user submitted from a clarify card.
   ///
   /// Records the prompt as self-answered for the duration of the send so the
-  /// remaining-questions reconcile does not close the card's route a second
-  /// time (see [_selfAnsweredClarifyIdentities]).
+  /// remaining-questions reconcile does not close the card under its own
+  /// answer (see [_selfAnsweredClarifyIdentities]).
   Future<void> _answerClarifyPrompt(
     GatewayClarifyRequest request,
     String answer,
@@ -5980,43 +5977,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // own the route again.
       _selfAnsweredClarifyIdentities.remove(request.identityKey);
       rethrow;
-    }
-  }
-
-  /// Whether the open clarify card still belongs to [request].
-  ///
-  /// A `request.cancel` arriving while `clarify.lock` is pending closes the
-  /// card itself, and the drain can open the next question's card before the
-  /// late answer (the gateway reports `status: expired`) resolves. A card may
-  /// only close the route it still owns: popping otherwise takes whatever is
-  /// on top — the chat screen, or the next question's card — with it.
-  bool _ownsClarifyPromptRoute(GatewayClarifyRequest request) {
-    return _clarifyPromptRouteOpen &&
-        !_clarifyPromptClosing &&
-        _activeClarifyPrompt?.request.identityKey == request.identityKey;
-  }
-
-  void _closeClarifyPromptRoute() {
-    if (_clarifyPromptClosing) return;
-    final route = _clarifyPromptRoute;
-    if (route == null) {
-      // showDialog pushed the route but its builder has not run yet.
-      // Wait for its identity rather than popping an unrelated top route.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _clarifyPromptRouteOpen && _clarifyPromptRoute != null) {
-          _closeClarifyPromptRoute();
-        }
-      });
-      return;
-    }
-    _clarifyPromptClosing = true;
-    final navigator = Navigator.of(context, rootNavigator: true);
-    if (route.isCurrent) {
-      navigator.pop(false);
-    } else {
-      // A newer approval may be above clarify. Expiring clarify must not
-      // dismiss that independent request or send an unintended denial.
-      navigator.removeRoute(route, false);
     }
   }
 
@@ -6521,6 +6481,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         anchorMessageId: entry.record.anchorMessageId,
         createdAt: entry.record.createdAt,
       ),
+    // Question and secret cards (hmy-v3iy) use the same placement.
+    for (final entry in _inlineRequests.values)
+      ChatApprovalAnchor(
+        requestKey: entry.key,
+        anchorMessageId: entry.anchorMessageId,
+        createdAt: entry.createdAt,
+      ),
   ];
 
   /// A request that needs the owner's answer is never left behind a
@@ -6694,6 +6661,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// re-keyed it) by the gateway's own approval id.
   String? _revealCardKey(ApprovalRevealRequest request) {
     if (_approvalCards[request.requestId] != null) return request.requestId;
+    if (_inlineRequests.containsKey(request.requestId)) {
+      return request.requestId;
+    }
     final gatewayId = request.gatewayRequestId;
     if (gatewayId == null) return null;
     for (final entry in _approvalCards.entries) {
@@ -6794,6 +6764,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Widget _buildApprovalCard(ChatApprovalCardItem item) {
     final key = item.requestKey;
+    if (InlineRequestEntry.isInlineKey(key)) {
+      return _buildInlineRequestCard(key);
+    }
     final entry = _approvalCards[key];
     if (entry == null) return const SizedBox.shrink();
     return TerminalApprovalCard(
@@ -6927,6 +6900,239 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  // ── Inline question and secret cards (hmy-v3iy) ─────────────────────────
+  //
+  // A clarify question or a secret/sudo prompt is a card in the transcript,
+  // directly below the tool call that was running when it arrived (the turn
+  // that asked), never a modal. One question and one secret are open at a
+  // time, as with the dialogs they replace; the next one in the queue opens
+  // when the active card settles. A card answers only from its own explicit
+  // Continue, Skip or submit, once; a gateway cancellation or expiry closes
+  // it without sending. Settled cards stay where they are with their
+  // outcome. A secret is never kept: it leaves the card's field as it is
+  // sent and nothing about it is recorded.
+
+  /// The question and secret cards of this chat, in arrival order.
+  final Map<String, InlineRequestEntry> _inlineRequests = {};
+
+  /// The open question card, and what completes when it settles (`true`
+  /// when it was answered from the card).
+  String? _activeClarifyCardKey;
+  Completer<bool>? _clarifyCardDone;
+
+  /// The open secret card, and what completes when it settles.
+  String? _activeSecretCardKey;
+  Completer<bool>? _secretCardDone;
+
+  /// Identifies this chat's entries in [pendingInputRequests].
+  final Object _inputRequestOwner = Object();
+
+  bool _ownsCard(String key, String? activeKey, Completer<bool>? done) =>
+      activeKey == key && done != null && !done.isCompleted;
+
+  /// Puts [entry] into the transcript as a live card.
+  void _openInlineRequest(InlineRequestEntry entry) {
+    _inlineRequests[entry.key] = entry;
+    _revealChatOverWorkspace();
+    final atEnd = _stickToEnd;
+    setState(() {});
+    _publishInputRequests();
+    _keepEndAfterApprovalCardChange(atEnd);
+  }
+
+  /// Tells the app-wide notice which of this chat's cards wait on the owner,
+  /// so it can point at them while this chat is not the screen in front.
+  void _publishInputRequests() {
+    publishPendingInputRequests(_inputRequestOwner, [
+      for (final entry in _inlineRequests.values)
+        if (entry.waiting)
+          PendingInputRequest(
+            connectionId: widget.connection.id,
+            sessionId: widget.session.id,
+            requestKey: entry.key,
+            kind: entry.isClarify
+                ? PendingInputKind.question
+                : PendingInputKind.secret,
+            detail: entry.detail,
+            open: _bringChatToFront,
+          ),
+    ]);
+  }
+
+  /// Review on the notice: back to this chat (it is still open underneath
+  /// whatever covers it) with the card in view.
+  void _bringChatToFront() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isActive && !route.isCurrent) {
+      Navigator.of(context).popUntil((candidate) => candidate == route);
+    }
+    _revealChatOverWorkspace();
+  }
+
+  void _settleInlineRequest(
+    InlineRequestEntry entry,
+    InlineRequestPhase phase,
+  ) {
+    entry
+      ..phase = phase
+      ..error = null;
+    if (phase == InlineRequestPhase.answered ||
+        phase == InlineRequestPhase.skipped) {
+      entry.decidedAt = _connectionClock();
+    }
+    if (mounted) setState(() {});
+    _publishInputRequests();
+  }
+
+  Widget _buildInlineRequestCard(String key) {
+    final entry = _inlineRequests[key];
+    if (entry == null) return const SizedBox.shrink();
+    final clarify = entry.clarify;
+    if (clarify != null) {
+      return GatewayClarifyCard(
+        key: ValueKey<String>('inline-card-$key'),
+        request: clarify,
+        phase: entry.phase,
+        answer: entry.answer,
+        decidedAt: entry.decidedAt,
+        error: entry.error,
+        onRespond: (answer) => unawaited(_submitClarifyCard(entry, answer)),
+      );
+    }
+    return GatewaySecretCard(
+      key: ValueKey<String>('inline-card-$key'),
+      request: entry.secret!,
+      phase: entry.phase,
+      decidedAt: entry.decidedAt,
+      error: entry.error,
+      onSubmit: (value) => unawaited(_submitSecretCard(entry, value)),
+      onSkip: () => unawaited(_submitSecretCard(entry, '')),
+    );
+  }
+
+  /// Sends the owner's answer (empty for Skip) from the open question card,
+  /// once. A card the gateway closed meanwhile stays closed.
+  Future<void> _submitClarifyCard(
+    InlineRequestEntry entry,
+    String answer,
+  ) async {
+    if (!entry.live ||
+        !_ownsCard(entry.key, _activeClarifyCardKey, _clarifyCardDone)) {
+      return;
+    }
+    final done = _clarifyCardDone!;
+    final failure =
+        context.l10n.hermes_could_not_accept_the_answer_please_try_again;
+    setState(() {
+      entry
+        ..phase = InlineRequestPhase.sending
+        ..error = null;
+    });
+    try {
+      await _answerClarifyPrompt(entry.clarify!, answer);
+    } catch (_) {
+      if (entry.phase == InlineRequestPhase.sending) {
+        entry
+          ..phase = InlineRequestPhase.live
+          ..error = failure;
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    if (entry.phase == InlineRequestPhase.sending) {
+      entry.answer = answer.isEmpty ? null : answer;
+      _settleInlineRequest(
+        entry,
+        answer.isEmpty
+            ? InlineRequestPhase.skipped
+            : InlineRequestPhase.answered,
+      );
+    }
+    if (!done.isCompleted) done.complete(true);
+  }
+
+  /// Sends the typed value (empty for Skip) from the open secret card,
+  /// once. [value] is held only by this call; it is never logged, stored or
+  /// put in an error.
+  Future<void> _submitSecretCard(InlineRequestEntry entry, String value) async {
+    if (!entry.live ||
+        !_ownsCard(entry.key, _activeSecretCardKey, _secretCardDone)) {
+      return;
+    }
+    final done = _secretCardDone!;
+    final request = entry.secret!;
+    final failure =
+        context.l10n.hermes_did_not_accept_the_response_please_try_again;
+    setState(() {
+      entry
+        ..phase = InlineRequestPhase.sending
+        ..error = null;
+    });
+    try {
+      switch (request.kind) {
+        case GatewaySensitivePromptKind.sudo:
+          await _respondToGatewaySudo(
+            requestId: request.requestId,
+            password: value,
+          );
+        case GatewaySensitivePromptKind.secret:
+          await _respondToGatewaySecret(
+            requestId: request.requestId,
+            value: value,
+          );
+      }
+    } catch (_) {
+      // Never include the value in an error or diagnostic.
+      if (entry.phase == InlineRequestPhase.sending) {
+        entry
+          ..phase = InlineRequestPhase.live
+          ..error = failure;
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    if (entry.phase == InlineRequestPhase.sending) {
+      _settleInlineRequest(
+        entry,
+        value.isEmpty
+            ? InlineRequestPhase.skipped
+            : InlineRequestPhase.answered,
+      );
+    }
+    if (!done.isCompleted) done.complete(true);
+  }
+
+  /// The gateway withdrew the open question: its card closes without
+  /// sending anything, and the next question may open.
+  void _closeActiveClarifyCard() {
+    final done = _clarifyCardDone;
+    final entry = _inlineRequests[_activeClarifyCardKey];
+    if (entry != null && entry.waiting) {
+      _settleInlineRequest(entry, InlineRequestPhase.closed);
+    }
+    if (done != null && !done.isCompleted) done.complete(false);
+  }
+
+  /// The gateway withdrew or expired the open secret prompt.
+  void _closeActiveSecretCard() {
+    final done = _secretCardDone;
+    final entry = _inlineRequests[_activeSecretCardKey];
+    if (entry != null && entry.waiting) {
+      _settleInlineRequest(entry, InlineRequestPhase.closed);
+    }
+    if (done != null && !done.isCompleted) done.complete(false);
+  }
+
+  /// A closing chat answers nothing (as with approval cards); the waits end
+  /// so nothing is left pending on a disposed screen.
+  void _disposeInlineRequests() {
+    for (final done in [_clarifyCardDone, _secretCardDone]) {
+      if (done != null && !done.isCompleted) done.complete(false);
+    }
+    publishPendingInputRequests(_inputRequestOwner, const []);
+  }
+
   void _enqueueSensitivePrompt(
     GatewaySensitivePromptRequest request,
     int responseGeneration,
@@ -6978,54 +7184,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
 
-      _sensitivePromptRouteOpen = true;
-      final result = await showDialog<GatewaySensitivePromptDialogResult>(
-        context: context,
-        barrierDismissible: true,
-        builder: (_) => GatewaySensitivePromptDialog(
-          request: pending.request,
-          onRespond: (value) => switch (pending.request.kind) {
-            GatewaySensitivePromptKind.sudo => _respondToGatewaySudo(
-              requestId: pending.request.requestId,
-              password: value,
-            ),
-            GatewaySensitivePromptKind.secret => _respondToGatewaySecret(
-              requestId: pending.request.requestId,
-              value: value,
-            ),
-          },
-        ),
+      final entry = InlineRequestEntry.secret(
+        pending.request,
+        responseGeneration: pending.responseGeneration,
+        createdAt: _connectionClock(),
+        anchorMessageId: _noticeAnchor(),
       );
-      _sensitivePromptRouteOpen = false;
+      final done = Completer<bool>();
+      _activeSecretCardKey = entry.key;
+      _secretCardDone = done;
+      _openInlineRequest(entry);
+      await done.future;
+      if (_secretCardDone == done) {
+        _secretCardDone = null;
+        _activeSecretCardKey = null;
+      }
       _expiredSensitivePromptIds.remove(pending.request.requestId);
-
       if (_activeSensitivePrompt?.request.requestId ==
           pending.request.requestId) {
         _activeSensitivePrompt = null;
       }
-      if (result == null &&
-          mounted &&
-          pending.responseGeneration == _responseGeneration) {
-        try {
-          switch (pending.request.kind) {
-            case GatewaySensitivePromptKind.sudo:
-              await _respondToGatewaySudo(
-                requestId: pending.request.requestId,
-                password: '',
-              );
-              break;
-            case GatewaySensitivePromptKind.secret:
-              await _respondToGatewaySecret(
-                requestId: pending.request.requestId,
-                value: '',
-              );
-              break;
-          }
-        } catch (_) {
-          // The request may have expired while the route was closing. Never
-          // include a sensitive value in an error message or diagnostic.
-        }
-      }
+      if (!mounted) return;
       _drainClarifyPromptQueue();
       _drainSensitivePromptQueue();
     });
@@ -7040,11 +7219,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       (pending) => pending.request.requestId == requestId,
     );
     if (_activeSensitivePrompt?.request.requestId == requestId &&
-        _sensitivePromptRouteOpen) {
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).pop(GatewaySensitivePromptDialogResult.expired);
+        _secretCardDone != null) {
+      _closeActiveSecretCard();
     } else if (_activeSensitivePrompt?.request.requestId != requestId) {
       _expiredSensitivePromptIds.remove(requestId);
     }
@@ -7075,8 +7251,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         (pending) => pending.request.requestId == requestId,
       );
       if (_activeClarifyPrompt?.request.requestId == requestId &&
-          _clarifyPromptRouteOpen) {
-        _closeClarifyPromptRoute();
+          _clarifyCardDone != null) {
+        _closeActiveClarifyCard();
       } else if (_activeClarifyPrompt?.request.requestId != requestId) {
         _cancelledInteractiveRequestIds.remove(requestId);
       }
@@ -7099,15 +7275,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         remaining.contains(active?.request.questionId)) {
       return;
     }
-    // An answer the user sent from this card closes its own route once the
+    // An answer the user sent from this card settles its own card once the
     // lock lands. The reconcile is for questions resolved elsewhere, so leave
-    // the route alone here instead of popping it twice.
+    // the card alone here instead of closing it under the answer.
     if (_selfAnsweredClarifyIdentities.remove(active!.request.identityKey)) {
       return;
     }
     _cancelledInteractiveRequestIds.add(requestId);
-    if (_clarifyPromptRouteOpen) {
-      _closeClarifyPromptRoute();
+    if (_clarifyCardDone != null) {
+      _closeActiveClarifyCard();
     } else {
       _activeClarifyPrompt = null;
       _cancelledInteractiveRequestIds.remove(requestId);
@@ -7124,6 +7300,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     for (final request in requests) {
       final duplicate =
           _activeClarifyPrompt?.request.identityKey == request.identityKey ||
+          _inlineRequests.containsKey(
+            InlineRequestEntry.clarifyKey(request.identityKey),
+          ) ||
           _clarifyPromptQueue.any(
             (pending) => pending.request.identityKey == request.identityKey,
           );
@@ -7168,55 +7347,31 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
 
-      _clarifyPromptRouteOpen = true;
-      final responded = await showDialog<bool>(
-        context: context,
-        barrierDismissible: true,
-        builder: (dialogContext) {
-          _clarifyPromptRoute = ModalRoute.of<bool>(dialogContext);
-          return GatewayClarifyDialog(
-            request: pending.request,
-            onRespond: (answer) =>
-                _answerClarifyPrompt(pending.request, answer),
-            canCloseRoute: () => _ownsClarifyPromptRoute(pending.request),
-          );
-        },
+      final entry = InlineRequestEntry.clarify(
+        pending.request,
+        responseGeneration: pending.responseGeneration,
+        createdAt: _connectionClock(),
+        anchorMessageId: _noticeAnchor(),
       );
-      _clarifyPromptRouteOpen = false;
-      _clarifyPromptRoute = null;
-      _clarifyPromptClosing = false;
+      final done = Completer<bool>();
+      _activeClarifyCardKey = entry.key;
+      _clarifyCardDone = done;
+      _openInlineRequest(entry);
+      // The card answers only from its own Continue or Skip; there is no
+      // dismissal to map onto an answer. A gateway cancellation closes it
+      // without one.
+      await done.future;
+      if (_clarifyCardDone == done) {
+        _clarifyCardDone = null;
+        _activeClarifyCardKey = null;
+      }
       _selfAnsweredClarifyIdentities.remove(pending.request.identityKey);
-      final wasCancelled = _cancelledInteractiveRequestIds.remove(
-        pending.request.requestId,
-      );
+      _cancelledInteractiveRequestIds.remove(pending.request.requestId);
       if (_activeClarifyPrompt?.request.identityKey ==
           pending.request.identityKey) {
         _activeClarifyPrompt = null;
       }
-
-      // System Back or a barrier dismiss maps to the official empty answer,
-      // matching Hermes Desktop's Skip behavior. Batch questions skip
-      // per-question so the remaining questions can still be answered. A
-      // gateway cancellation closes the same route without answering it.
-      if (responded != true &&
-          !wasCancelled &&
-          mounted &&
-          pending.responseGeneration == _responseGeneration) {
-        try {
-          await _respondToGatewayClarify(
-            requestId: pending.request.requestId,
-            questionId: pending.request.questionId,
-            answer: '',
-          );
-        } catch (_) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.could_not_skip_the_hermes_question),
-            ),
-          );
-        }
-      }
+      if (!mounted) return;
       _drainSensitivePromptQueue();
       _drainClarifyPromptQueue();
     });

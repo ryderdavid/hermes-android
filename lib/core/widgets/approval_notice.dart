@@ -5,7 +5,9 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 
 import '../services/approval_notice.dart';
 
-/// Shows the app-wide "Approval waiting" pill over [child] (hmy-jd3k).
+/// Shows the app-wide "Approval waiting" pill over [child] (hmy-jd3k); the
+/// same pill says "Hermes is asking" or "Hermes needs a secret" for a
+/// waiting question or secret card (hmy-v3iy).
 ///
 /// A Material 3 Expressive pill under the page header (12dp below it, 16dp
 /// side margins, 56dp tall) in primaryContainer: a shield, "Approval
@@ -149,9 +151,21 @@ class _ApprovalNoticePill extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final ink = scheme.onPrimaryContainer;
+    final kind = state.item.kind;
     final title = state.waitingElsewhere > 1
-        ? l10n.pending_approvals_waiting(state.waitingElsewhere)
-        : l10n.approval_notice_title;
+        ? (state.onlyApprovals
+              ? l10n.pending_approvals_waiting(state.waitingElsewhere)
+              : l10n.inline_requests_waiting(state.waitingElsewhere))
+        : switch (kind) {
+            ApprovalNoticeKind.approval => l10n.approval_notice_title,
+            ApprovalNoticeKind.question => l10n.inline_ask_eyebrow,
+            ApprovalNoticeKind.secret => l10n.inline_secret_eyebrow,
+          };
+    final icon = switch (kind) {
+      ApprovalNoticeKind.approval => Icons.shield_outlined,
+      ApprovalNoticeKind.question => Icons.help_outline_rounded,
+      ApprovalNoticeKind.secret => Icons.key_outlined,
+    };
     final where = [
       if (state.chatTitle case final String chat when chat.trim().isNotEmpty)
         l10n.approval_notice_in_chat(chat.trim()),
@@ -175,7 +189,7 @@ class _ApprovalNoticePill extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
             child: Row(
               children: [
-                Icon(Icons.shield_outlined, size: 20, color: ink),
+                Icon(icon, size: 20, color: ink),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

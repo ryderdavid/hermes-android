@@ -4470,4 +4470,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String approval_notice_in_chat(String chat) {
     return 'в чате $chat';
   }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes спрашивает';
+
+  @override
+  String get inline_ask_suggested => 'Рекомендуется';
+
+  @override
+  String get inline_ask_skipped => 'Пропущено';
+
+  @override
+  String get inline_ask_closed => 'Больше не нужно';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes нужен секрет';
+
+  @override
+  String get inline_secret_saved => 'Сохранено, скрыто';
+
+  @override
+  String get inline_secret_sent => 'Отправлено, скрыто';
+
+  @override
+  String get inline_secret_show => 'Показать значение';
+
+  @override
+  String get inline_secret_hide => 'Скрыть значение';
+
+  @override
+  String get inline_secret_where =>
+      'Отправляется прямо в шлюз Hermes для его настроек. Приложение никогда не хранит его и не показывает в чате.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'Отправляется прямо в шлюз Hermes только для этой команды. Приложение никогда не хранит его и не показывает в чате.';
+
+  @override
+  String thread_replied_at(String time) {
+    return 'Вы ответили · $time';
+  }
+
+  @override
+  String get thread_reply_send => 'Отправить ответ';
+
+  @override
+  String get agent_sudo_not_now => 'Не сейчас';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return 'Ожидают запросов: $count';
+  }
 }

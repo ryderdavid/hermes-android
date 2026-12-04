@@ -1083,5 +1083,20 @@
   "approval_card_hide_command": "コマンドを非表示",
   "approval_card_decided_by_you": "あなた · {time}",
   "approval_notice_title": "承認待ち",
-  "approval_notice_in_chat": "{chat} 内"
+  "approval_notice_in_chat": "{chat} 内",
+  "inline_ask_eyebrow": "Hermes からの質問",
+  "inline_ask_suggested": "おすすめ",
+  "inline_ask_skipped": "スキップしました",
+  "inline_ask_closed": "不要になりました",
+  "inline_secret_eyebrow": "Hermes がシークレットを必要としています",
+  "inline_secret_saved": "保存済み（非表示）",
+  "inline_secret_sent": "送信済み（非表示）",
+  "inline_secret_show": "値を表示",
+  "inline_secret_hide": "値を隠す",
+  "inline_secret_where": "Hermes ゲートウェイの設定用に直接送信されます。このアプリは保存せず、チャットにも表示しません。",
+  "inline_secret_where_sudo": "このコマンドのためだけに Hermes ゲートウェイへ直接送信されます。このアプリは保存せず、チャットにも表示しません。",
+  "thread_replied_at": "返信しました · {time}",
+  "thread_reply_send": "返信を送信",
+  "agent_sudo_not_now": "今はしない",
+  "inline_requests_waiting": "{count} 件のリクエストが待機中"
 }
