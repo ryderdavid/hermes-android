@@ -167,6 +167,23 @@ bool shouldEstablishLegacyDesktopSession(
   required bool legacyTransportFallback,
 }) => !session.isLocalDraft || legacyTransportFallback;
 
+/// Whether a reply branch goes to the legacy gateway session. Only a new
+/// chat that the recovery transport owns has no legacy session to branch
+/// from; a new chat without one (a Project draft, a gateway with no
+/// recovery transport) is created and run through the legacy client, so it
+/// branches there like any stored chat.
+@visibleForTesting
+bool replyBranchUsesLegacySession(
+  Session session, {
+  required bool hasRecoverySession,
+  required bool legacyTransportFallback,
+}) =>
+    !hasRecoverySession ||
+    shouldEstablishLegacyDesktopSession(
+      session,
+      legacyTransportFallback: legacyTransportFallback,
+    );
+
 const _reasoningEffortOptions = <String>[
   'none',
   'minimal',
@@ -8599,8 +8616,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // A new chat that recovery v2 owns has no legacy session; the legacy
     // client would create one (a stray empty parent) to branch from, and
     // recovery v2 offers no exact branch. Nothing is sent.
-    final legacyOwned = shouldEstablishLegacyDesktopSession(
+    final legacyOwned = replyBranchUsesLegacySession(
       widget.session,
+      hasRecoverySession: _turnApplicationSession != null,
       legacyTransportFallback: _legacyTransportFallback,
     );
     final request = !legacyOwned

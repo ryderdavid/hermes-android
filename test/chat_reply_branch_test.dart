@@ -17,12 +17,14 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/chat_history_window.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/gateway_turn_application_controller.dart';
 import 'package:hermes_android/core/services/reply_branch.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/message_selection_area.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+import 'support/inert_turn_application_session.dart';
 import 'support/thread_chat_harness.dart';
 
 const _fixtureKey = 'fixture-key';
@@ -124,6 +126,7 @@ Future<void> _pumpChat(
   ReplyBranchRequest? request,
   List<ReplyBranchResult>? opened,
   Session session = _parent,
+  GatewayTurnApplicationSession? turnSession,
 }) async {
   SharedPreferences.setMockInitialValues({'verbose_mode': false});
   const picker = MethodChannel('plugins.flutter.io/image_picker');
@@ -154,6 +157,7 @@ Future<void> _pumpChat(
         ),
         testVoiceComposerAdapter: FakeVoiceComposerAdapter(),
         testReplyBranchRequest: request,
+        testTurnApplicationSession: turnSession,
         testOpenBranchedChat: opened == null
             ? null
             : (_, branch) => opened.add(branch),
@@ -558,6 +562,7 @@ void main() {
         opened: opened,
         // No legacy session exists for this chat: the legacy client would
         // have to create one (an empty parent) to branch from it.
+        turnSession: InertTurnApplicationSession(),
         session: const Session(
           id: 'local-draft',
           title: 'New chat',
@@ -579,6 +584,38 @@ void main() {
       );
       expect(calls.ids, isEmpty);
       expect(opened, isEmpty);
+    });
+
+    testWidgets('a new chat with no recovery transport (a Project draft) '
+        'branches through the legacy gateway', (tester) async {
+      final calls = _Calls();
+      final opened = <ReplyBranchResult>[];
+      await _pumpChat(
+        tester,
+        rows: _midHistory(),
+        request: calls.call,
+        opened: opened,
+        session: const Session(
+          id: 'project-draft',
+          title: 'New chat',
+          model: 'fixture-model',
+          source: 'api_server',
+          messageCount: 9,
+          isActive: false,
+          preview: '',
+          startedAt: 1,
+          isLocalDraft: true,
+        ),
+      );
+
+      await _tapBranch(tester, 19, 'last answer');
+
+      expect(
+        find.text('This gateway cannot branch from a specific reply yet'),
+        findsNothing,
+      );
+      expect(calls.ids, [19]);
+      expect(opened.single.storedSessionId, 'child-of-19');
     });
 
     testWidgets('the created child opens as a chat screen above this one', (
