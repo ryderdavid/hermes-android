@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../expressive/menu.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
@@ -87,7 +88,6 @@ class _ThreadPickerRoute extends PopupRoute<void> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    final scheme = Theme.of(context).colorScheme;
     final height = MediaQuery.sizeOf(context).height;
     final content = Stack(
       children: [
@@ -100,14 +100,8 @@ class _ThreadPickerRoute extends PopupRoute<void> {
             namesRoute: true,
             explicitChildNodes: true,
             label: semanticsLabel,
-            child: Material(
+            child: ExpressiveMenuSurface(
               key: const Key('thread-picker'),
-              color: scheme.surfaceContainerHigh,
-              elevation: 3,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
-              ),
-              clipBehavior: Clip.antiAlias,
               child: ListenableBuilder(
                 listenable: threads,
                 builder: (context, _) {
@@ -205,23 +199,9 @@ class _ThreadPickerRoute extends PopupRoute<void> {
         ),
       ],
     );
-    if (reducedMotion) {
-      return FadeTransition(opacity: animation, child: content);
-    }
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeOutCubic,
-    );
-    return AnimatedBuilder(
-      animation: curved,
-      builder: (context, child) => FadeTransition(
-        opacity: curved,
-        child: Transform.scale(
-          scaleY: 0.96 + 0.04 * curved.value,
-          alignment: Alignment.topCenter,
-          child: child,
-        ),
-      ),
+    return ExpressiveMenuTransition(
+      animation: animation,
+      reducedMotion: reducedMotion,
       child: content,
     );
   }

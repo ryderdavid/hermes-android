@@ -5,6 +5,7 @@ library;
 export 'buttons.dart';
 export 'large_header.dart';
 export 'loading.dart';
+export 'menu.dart';
 export 'segmented_list.dart';
 export 'shapes.dart';
 export 'springs.dart';
