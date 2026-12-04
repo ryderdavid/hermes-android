@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/approval_notice.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/widgets/gateway_clarify_card.dart';
 import 'package:hermes_android/core/widgets/gateway_secret_card.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
@@ -221,14 +222,18 @@ class _BatchClarifySession implements GatewayTurnApplicationSession {
 const _sessionId = 'batch-clarify-session';
 
 Future<(_BatchClarifySession, TestDesktopAsyncEventHook)> _pumpChat(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  TransitionBuilder? builder,
+  GlobalKey<NavigatorState>? navigatorKey,
+}) async {
   SharedPreferences.setMockInitialValues({'verbose_mode': false});
   final hook = TestDesktopAsyncEventHook();
   final session = _BatchClarifySession((event) => hook.handler?.call(event));
 
   await tester.pumpWidget(
     MaterialApp(
+      navigatorKey: navigatorKey,
+      builder: builder,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: ChatScreen(
@@ -754,6 +759,88 @@ void main() {
     expect(find.text('No longer needed'), findsOneWidget);
     expect(find.byKey(const Key('sensitive-prompt-field')), findsNothing);
     expect(find.textContaining('typed-not-sent'), findsNothing);
+    expect(session.sensitiveAnswers, isEmpty);
+  });
+
+  testWidgets('with the asking chat covered, the pill says "Hermes is '
+      'asking"; Review returns to the chat; closing the chat with the card '
+      'waiting withdraws it cleanly', (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    final notice = ApprovalNoticeController();
+    addTearDown(notice.dispose);
+    final (session, hook) = await _pumpChat(
+      tester,
+      navigatorKey: navigator,
+      builder: (context, child) => ApprovalNoticeHost(
+        controller: notice,
+        onReview: (state) => state.item.open?.call(),
+        child: child!,
+      ),
+    );
+    // Covered by another page when Hermes asks (a question seen in its chat
+    // does not raise the notice later, as with approvals).
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Settings page')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    session.openBatch('r2', ['q3']);
+    _deliverSingleQuestion(
+      hook,
+      requestId: 'r2',
+      qid: 'q3',
+      question: 'Which account?',
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ApprovalNoticeHost.noticeKey), findsOneWidget);
+    expect(find.text('Hermes is asking'), findsWidgets);
+
+    await tester.tap(find.byKey(ApprovalNoticeHost.reviewKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings page'), findsNothing);
+    expect(find.byType(GatewayClarifyCard), findsOneWidget);
+    expect(find.byKey(ApprovalNoticeHost.noticeKey), findsNothing);
+
+    // Answered from the card (the secret queue waits behind the open
+    // question, as it did behind the dialog).
+    await tester.tap(find.byKey(const Key('clarify-choice-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('clarify-continue')));
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    expect(session.answers.single.answer, 'Later A');
+
+    // Covered again, a secret prompt raises its own pill; then the chat is
+    // replaced while that card still waits and the pill is showing.
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Settings page')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    hook.handler?.call(
+      StreamEvent(
+        type: 'secret.request',
+        data: {'request_id': 'secret-2', 'env_var': 'FIXTURE_TOKEN'},
+      ),
+    );
+    await _pumpFrames(tester, const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Hermes needs a secret'), findsWidgets);
+    expect(find.byKey(ApprovalNoticeHost.noticeKey), findsOneWidget);
+    navigator.currentState!.pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Home')),
+      ),
+      (_) => false,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ChatScreen), findsNothing);
+    expect(pendingInputRequests.value, isEmpty);
+    expect(find.byKey(ApprovalNoticeHost.noticeKey), findsNothing);
+    // Closing the chat sent nothing for the waiting secret.
     expect(session.sensitiveAnswers, isEmpty);
   });
 }

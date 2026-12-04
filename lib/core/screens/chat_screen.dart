@@ -7130,7 +7130,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     for (final done in [_clarifyCardDone, _secretCardDone]) {
       if (done != null && !done.isCompleted) done.complete(false);
     }
-    publishPendingInputRequests(_inputRequestOwner, const []);
+    // After the frame's teardown: the notice host rebuilds on this, and the
+    // tree is locked while this screen is disposed.
+    final owner = _inputRequestOwner;
+    scheduleMicrotask(() => publishPendingInputRequests(owner, const []));
   }
 
   void _enqueueSensitivePrompt(
