@@ -378,6 +378,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conversations_in_this_project => 'Диалоги в этом проекте';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => 'Копировать код';
 
   @override

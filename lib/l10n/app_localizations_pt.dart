@@ -381,6 +381,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get conversations_in_this_project => 'Conversas neste projeto';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => 'Copiar código';
 
   @override

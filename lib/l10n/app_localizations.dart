@@ -750,6 +750,18 @@ abstract class AppLocalizations {
   /// **'Conversations in this project'**
   String get conversations_in_this_project;
 
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
   /// No description provided for @copy_code.
   ///
   /// In en, this message translates to:

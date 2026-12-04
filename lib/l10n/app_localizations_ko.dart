@@ -368,6 +368,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get conversations_in_this_project => '이 프로젝트의 대화';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => '코드 복사';
 
   @override

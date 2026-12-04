@@ -382,6 +382,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get conversations_in_this_project => 'Discussions de ce projet';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => 'Copier le code';
 
   @override

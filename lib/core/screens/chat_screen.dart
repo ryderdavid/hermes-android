@@ -120,6 +120,7 @@ import '../widgets/gateway_insight_card.dart';
 import '../widgets/gateway_secret_card.dart';
 import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
+import '../widgets/message_copy_pill.dart';
 import '../widgets/message_selection_area.dart';
 import '../widgets/sent_image_wrap.dart';
 import '../widgets/transcript_edge_fade.dart';
@@ -8938,16 +8939,16 @@ class MessageBubble extends StatelessWidget {
     // files client for a structured gateway image path.
     final filesClient = !isUser ? mediaFilesClient : null;
     final messageActionsLabel = context.l10n.message_actions;
+    // Your own messages: a long press anywhere on the bubble, prose
+    // included, opens the Copy pill instead of selecting a word.
+    final copyPill = MessageCopyTarget.maybeOf(context);
+    final VoidCallback? openCopyPill = copyPill?.open;
     Widget prose(String text) => text.trim().isEmpty
         ? const SizedBox.shrink()
         : MessageSelectionArea(
             onMessageActions: () => unawaited(_showActions(context)),
             messageActionsLabel: messageActionsLabel,
-            // Your own messages: a long press selects the whole message and
-            // pops a compact Copy that copies it exactly.
-            onCopyMessage: isUser
-                ? () => unawaited(_copyMessage(context))
-                : null,
+            onLongPress: openCopyPill,
             child: MarkdownBody(
               data: text,
               selectable: false,
@@ -9052,9 +9053,9 @@ class MessageBubble extends StatelessWidget {
                     allowPreview: mediaReferencesFinal,
                     userAuthored: true,
                     inRun: true,
-                    // Caption prose owns the bubble's long press for
-                    // selection, so each image carries the message actions.
-                    onLongPress: () => unawaited(_showActions(context)),
+                    // A long press on a photo opens the Copy pill too.
+                    onLongPress:
+                        openCopyPill ?? () => unawaited(_showActions(context)),
                   ),
               ],
             ),
@@ -9073,8 +9074,10 @@ class MessageBubble extends StatelessWidget {
               // Only photos the user attached become rounded-square thumbnails.
               userAuthored: isUser,
               // Caption prose owns the bubble's long press for selection, so
-              // the drawn image carries the message actions itself.
-              onLongPress: () => unawaited(_showActions(context)),
+              // the drawn image carries the message actions itself (the
+              // Copy pill on the user's own bubbles).
+              onLongPress:
+                  openCopyPill ?? () => unawaited(_showActions(context)),
             ),
       ];
     }
@@ -9184,7 +9187,17 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!isUser) return _buildBubble(context);
+    // Your own messages: hold anywhere on the bubble to copy it (hmy-35tl).
+    return MessageCopyTarget(
+      text: content,
+      child: Builder(builder: _buildBubble),
+    );
+  }
+
+  Widget _buildBubble(BuildContext context) {
     final theme = Theme.of(context);
+    final copyPill = MessageCopyTarget.maybeOf(context);
 
     // Bubble colors
     final userBubbleColor = hermesUserMessageBubbleBackground(
@@ -9216,122 +9229,134 @@ class MessageBubble extends StatelessWidget {
     // trailing space instead of pushing the actions toward the next item.
     final attachFooter = showReplyFooter && !isUser;
 
+    final bubblePadding = attachFooter
+        ? density.bubblePadding.copyWith(bottom: 0)
+        : density.bubblePadding;
+    final bubbleMargin = attachFooter
+        ? density.bubbleMargin.copyWith(bottom: 0)
+        : density.bubbleMargin;
+    final bubbleContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Role header keeps user and assistant prose clearly separated.
+        // Compact density drops it: alignment and colour already identify
+        // the speaker, and the label costs a line per message.
+        if (density.showsSenderLabel)
+          Padding(
+            padding: EdgeInsets.only(bottom: density.senderLabelGap),
+            child: Text(
+              isUser ? 'You' : 'Hermes',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isUser
+                    ? hermesUserMessageForeground(
+                        theme.colorScheme,
+                      ).withValues(alpha: 0.75)
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+        // Verbose metadata header
+        if (metaLines.isNotEmpty) ...[
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color:
+                  (isUser
+                          ? hermesUserMessageForeground(theme.colorScheme)
+                          : theme.colorScheme.onSurface)
+                      .withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: metaLines
+                  .map(
+                    (line) => Text(
+                      line,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                        color: isUser
+                            ? hermesUserMessageForeground(theme.colorScheme)
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ],
+        // The Hermes reply this message answered, apart from the
+        // user's own words and outside their selectable prose.
+        if (isUser && replyQuote != null)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: body.any((widget) => widget is! SizedBox) ? 6 : 0,
+            ),
+            child: ReplyQuoteView(
+              key: ReplyQuoteView.sentKey,
+              quote: replyQuote!,
+              maxLines: 4,
+              background: hermesUserMessageForeground(
+                theme.colorScheme,
+              ).withValues(alpha: 0.08),
+              foreground: hermesUserMessageForeground(theme.colorScheme),
+            ),
+          ),
+        // Assistant `MEDIA:` refs become file cards. Structured image
+        // parts render as pixels. User prose never parses MEDIA: — quoted
+        // tags in a prompt must stay verbatim.
+        ...body,
+        if (!attachFooter) SizedBox(height: density.bodyBottomGap),
+      ],
+    );
+
     final bubble = GestureDetector(
       key: const Key('message-bubble'),
-      // Prose owns the long press: it selects text in place, and its toolbar
-      // carries the message actions. Only a bubble with no prose (an image
-      // alone) opens the actions from a long press on the bubble, so two
-      // long-press recognizers never compete for the same text.
-      onLongPress: hasProse ? null : () => _showActions(context),
+      // Your own messages: a long press anywhere on the bubble (padding and
+      // label included) opens the Copy pill; prose and photos forward their
+      // long press to it as well. Hermes replies: prose owns the long press
+      // (it selects text in place, and its toolbar carries the message
+      // actions), so only a reply with no prose opens the actions here and
+      // two long-press recognizers never compete for the same text.
+      onLongPress:
+          copyPill?.open ?? (hasProse ? null : () => _showActions(context)),
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        margin: attachFooter
-            ? density.bubbleMargin.copyWith(bottom: 0)
-            : density.bubbleMargin,
-        // Material 3 Expressive chat (design D7): your messages are bubbles
-        // with a tighter corner on the sender side; Hermes replies are
-        // full-width prose with no bubble, which reads better for long
-        // markdown and code.
-        constraints: BoxConstraints(
-          maxWidth: isUser
-              ? MediaQuery.of(context).size.width - density.maxWidthInset
-              : double.infinity,
-        ),
-        padding: attachFooter
-            ? density.bubblePadding.copyWith(bottom: 0)
-            : density.bubblePadding,
-        decoration: isUser
-            ? BoxDecoration(
-                color: userBubbleColor,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(density.bubbleRadius + 6),
-                  topRight: Radius.circular(density.bubbleRadius + 6),
-                  bottomLeft: Radius.circular(density.bubbleRadius + 6),
-                  bottomRight: const Radius.circular(6),
+      // Material 3 Expressive chat (design D7): your messages are bubbles
+      // with a tighter corner on the sender side (the surface lifts while
+      // the Copy pill is open); Hermes replies are full-width prose with no
+      // bubble, which reads better for long markdown and code.
+      child: isUser
+          ? Padding(
+              padding: bubbleMargin,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth:
+                      MediaQuery.of(context).size.width - density.maxWidthInset,
                 ),
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Role header keeps user and assistant prose clearly separated.
-            // Compact density drops it: alignment and colour already identify
-            // the speaker, and the label costs a line per message.
-            if (density.showsSenderLabel)
-              Padding(
-                padding: EdgeInsets.only(bottom: density.senderLabelGap),
-                child: Text(
-                  isUser ? 'You' : 'Hermes',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isUser
-                        ? hermesUserMessageForeground(
-                            theme.colorScheme,
-                          ).withValues(alpha: 0.75)
-                        : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
+                child: MessageCopySurface(
+                  color: userBubbleColor,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(density.bubbleRadius + 6),
+                    topRight: Radius.circular(density.bubbleRadius + 6),
+                    bottomLeft: Radius.circular(density.bubbleRadius + 6),
+                    bottomRight: const Radius.circular(6),
                   ),
+                  child: Padding(padding: bubblePadding, child: bubbleContent),
                 ),
               ),
-            // Verbose metadata header
-            if (metaLines.isNotEmpty) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color:
-                      (isUser
-                              ? hermesUserMessageForeground(theme.colorScheme)
-                              : theme.colorScheme.onSurface)
-                          .withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: metaLines
-                      .map(
-                        (line) => Text(
-                          line,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontFamily: 'monospace',
-                            color: isUser
-                                ? hermesUserMessageForeground(theme.colorScheme)
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ],
-            // The Hermes reply this message answered, apart from the
-            // user's own words and outside their selectable prose.
-            if (isUser && replyQuote != null)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: body.any((widget) => widget is! SizedBox) ? 6 : 0,
-                ),
-                child: ReplyQuoteView(
-                  key: ReplyQuoteView.sentKey,
-                  quote: replyQuote!,
-                  maxLines: 4,
-                  background: hermesUserMessageForeground(
-                    theme.colorScheme,
-                  ).withValues(alpha: 0.08),
-                  foreground: hermesUserMessageForeground(theme.colorScheme),
-                ),
-              ),
-            // Assistant `MEDIA:` refs become file cards. Structured image
-            // parts render as pixels. User prose never parses MEDIA: — quoted
-            // tags in a prompt must stay verbatim.
-            ...body,
-            if (!attachFooter) SizedBox(height: density.bodyBottomGap),
-          ],
-        ),
-      ),
+            )
+          : Container(
+              margin: bubbleMargin,
+              constraints: const BoxConstraints(maxWidth: double.infinity),
+              padding: bubblePadding,
+              child: bubbleContent,
+            ),
     );
 
     // The local model's timing line, quiet under the reply (hmy-zl8d).
@@ -9353,8 +9378,11 @@ class MessageBubble extends StatelessWidget {
         // information: keep it for screen readers instead of removing it.
         label: density.showsSenderLabel ? null : (isUser ? 'You' : 'Hermes'),
         customSemanticsActions: {
-          CustomSemanticsAction(label: l10n.copy_message): () =>
-              unawaited(_copyMessage(context)),
+          // Your own messages copy straight away and say "Copied"; there is
+          // no pill to show a screen reader.
+          CustomSemanticsAction(label: l10n.copy_message): isUser
+              ? () => unawaited(copyMessageForAccessibility(context, content))
+              : () => unawaited(_copyMessage(context)),
           if (onReadAloud != null)
             CustomSemanticsAction(label: l10n.read_aloud): () =>
                 unawaited(onReadAloud!()),

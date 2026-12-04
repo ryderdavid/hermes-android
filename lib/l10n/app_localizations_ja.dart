@@ -370,6 +370,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conversations_in_this_project => 'このプロジェクトの会話';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => 'コードをコピー';
 
   @override

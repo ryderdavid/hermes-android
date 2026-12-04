@@ -7,6 +7,7 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/widgets/chat_inline_image.dart';
 import 'package:hermes_android/core/widgets/media_artifact_card.dart';
+import 'package:hermes_android/core/widgets/message_copy_pill.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 const _png =
@@ -99,7 +100,7 @@ Future<void> _decode(WidgetTester tester, Finder finder) async {
 
 void main() {
   group('a captioned image bubble keeps both gestures', () {
-    testWidgets('long press on the drawn image opens the message actions', (
+    testWidgets('long press on the drawn image opens the Copy pill', (
       tester,
     ) async {
       final png = await _pngDataUrl(tester);
@@ -121,24 +122,24 @@ void main() {
       const image = Key('chat-inline-image');
       await _decode(tester, find.byKey(image));
 
+      // Your own photo: a long press opens the Copy pill, like the rest of
+      // the bubble (hmy-35tl).
       await tester.longPress(find.byKey(image));
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.byTooltip('Copy message'), findsOneWidget);
-      expect(find.byTooltip('Edit and resend'), findsNothing);
-
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-      await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
 
-      // The caption still selects in place instead of opening the sheet.
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.byKey(MessageCopyTarget.pillKey), findsNothing);
+
+      // So does the caption; a double tap still selects it in place.
       await tester.longPressAt(
         tester.getRect(find.text('look at this')).topLeft + const Offset(6, 8),
       );
       await tester.pumpAndSettle();
+      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
-      expect(find.text('Copy'), findsOneWidget);
-      expect(find.text('Message actions'), findsOneWidget);
     });
 
     testWidgets('a gateway image keeps its own Download/Share sheet', (

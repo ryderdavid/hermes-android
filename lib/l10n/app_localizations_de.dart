@@ -382,6 +382,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unterhaltungen in diesem Projekt';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => 'Code kopieren';
 
   @override

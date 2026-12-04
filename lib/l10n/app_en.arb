@@ -120,6 +120,8 @@
   "continue_label": "Continue",
   "continue_working": "Continue working",
   "conversations_in_this_project": "Conversations in this project",
+  "copied": "Copied",
+  "copy": "Copy",
   "copy_code": "Copy code",
   "copy_message": "Copy message",
   "could_not_branch_chat": "Could not branch chat: {error}",

@@ -10,6 +10,7 @@ import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/utils/chat_inline_images.dart';
 import 'package:hermes_android/core/widgets/chat_inline_image.dart';
 import 'package:hermes_android/core/widgets/media_artifact_card.dart';
+import 'package:hermes_android/core/widgets/message_copy_pill.dart';
 import 'package:hermes_android/core/widgets/message_selection_area.dart';
 import 'package:hermes_android/core/widgets/sent_image_wrap.dart';
 import 'package:hermes_android/core/widgets/user_image_thumbnail.dart';
@@ -399,9 +400,7 @@ void main() {
       expect(viewer.fit, isNot(BoxFit.cover), reason: 'uncropped');
     });
 
-    testWidgets('long press on a tile opens the message actions', (
-      tester,
-    ) async {
+    testWidgets('long press on a tile opens the Copy pill', (tester) async {
       final photos = await _photos(tester, 2);
       await _pump(
         tester,
@@ -412,8 +411,8 @@ void main() {
         find.byKey(const Key('chat-inline-image-press')).at(1),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.byTooltip('Copy message'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
     });
 
     testWidgets('each image is its own labelled button', (tester) async {

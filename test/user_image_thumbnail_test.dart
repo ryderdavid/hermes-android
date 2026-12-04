@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
+import 'package:hermes_android/core/widgets/message_copy_pill.dart';
 import 'package:hermes_android/core/widgets/user_image_thumbnail.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart' show HermesRadius;
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -178,10 +179,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(viewer, findsNothing);
 
+      // A long press opens the Copy pill of your own bubble (hmy-35tl).
       await tester.longPress(find.byKey(key));
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.byTooltip('Copy message'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
     });
 
     testWidgets('the thumbnail is one labelled button with tap and long '

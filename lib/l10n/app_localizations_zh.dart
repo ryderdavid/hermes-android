@@ -367,6 +367,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversations_in_this_project => '此项目中的对话';
 
   @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
   String get copy_code => '复制代码';
 
   @override
