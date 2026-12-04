@@ -412,7 +412,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
+      expect(find.byKey(MessageCopyPill.pillKey), findsOneWidget);
     });
 
     testWidgets('each image is its own labelled button', (tester) async {

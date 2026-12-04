@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/widgets/message_copy_pill.dart';
+
+import 'support/app_notice_host.dart';
 
 /// Records what the app writes to the system clipboard.
 class _Clipboard {
@@ -45,7 +48,7 @@ Widget _app(Widget body, {bool reducedMotion = false}) => MaterialApp(
   supportedLocales: AppLocalizations.supportedLocales,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
-    child: child!,
+    child: withAppNoticeHost(context, child),
   ),
   home: Scaffold(body: body),
 );
@@ -59,31 +62,21 @@ Widget _roomyBubble({String content = _markdown}) => Padding(
   ),
 );
 
-Finder get _pill => find.byKey(MessageCopyTarget.pillKey);
-Finder get _surface => find.byType(MessageCopySurface);
+Finder get _pill => find.byKey(MessageCopyPill.pillKey);
 
-/// Opacity of the nearest [Opacity] above [finder].
-double _opacityAbove(WidgetTester tester, Finder finder) => tester
-    .widget<Opacity>(
-      find.ancestor(of: finder, matching: find.byType(Opacity)).first,
+/// The painted bubble (inside the bubble's margin).
+Finder get _surface => find
+    .descendant(
+      of: find.byKey(const Key('message-bubble')),
+      matching: find.byType(DecoratedBox),
     )
-    .opacity;
-
-/// The scale the surface is drawn at (its [Transform] under the anchor).
-double _surfaceScale(WidgetTester tester) {
-  final transform = tester.widget<Transform>(
-    find.descendant(of: _surface, matching: find.byType(Transform)).first,
-  );
-  // x scale; getMaxScaleOnAxis would also count the untouched z axis.
-  return transform.transform.storage[0];
-}
+    .first;
 
 /// Long-presses the bubble's bottom padding, clear of any text.
 Future<void> _longPressPadding(WidgetTester tester) async {
   final rect = tester.getRect(_surface);
   await tester.longPressAt(Offset(rect.center.dx, rect.bottom - 3));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -105,25 +98,77 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.byIcon(Icons.content_copy_rounded),
+      find.descendant(
+        of: _pill,
+        matching: find.byIcon(Icons.content_copy_rounded),
+      ),
       findsOneWidget,
-      reason: 'a rounded Material copy glyph leads the label',
     );
     // One action only: no second item, no selection step, no sheet.
+    expect(find.byType(MenuItemButton), findsOneWidget);
     expect(find.text('Message actions'), findsNothing);
     expect(find.text('Select text'), findsNothing);
     expect(find.text('Select all'), findsNothing);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.byKey(MessageCopyTarget.scrimKey), findsOneWidget);
 
-    // 48dp stadium, right-aligned 10dp above the bubble's resting edge.
+    // Right-aligned, 8dp above the bubble, which does not move.
     final pill = tester.getRect(_pill);
-    expect(pill.height, 48);
+    expect(pill.height, greaterThanOrEqualTo(kMinInteractiveDimension));
     expect(pill.right, moreOrLessEquals(surface.right, epsilon: 0.5));
-    expect(pill.bottom, moreOrLessEquals(surface.top - 10, epsilon: 0.5));
+    expect(pill.bottom, moreOrLessEquals(surface.top - 8, epsilon: 0.5));
+    expect(tester.getRect(_surface), surface);
+  });
 
-    // The bubble is lifted.
-    expect(_surfaceScale(tester), moreOrLessEquals(1.025, epsilon: 0.002));
+  testWidgets('the pill is the Expressive menu surface, with no scrim', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_roomyBubble()));
+    await _longPressPadding(tester);
+
+    expect(
+      find.ancestor(of: _pill, matching: find.byType(ExpressiveMenuTransition)),
+      findsOneWidget,
+    );
+    final material = tester.widget<Material>(
+      find.descendant(of: _pill, matching: find.byType(Material)).first,
+    );
+    final scheme = Theme.of(tester.element(_pill)).colorScheme;
+    expect(material.color, scheme.surfaceContainerHigh);
+    expect(material.elevation, 3);
+    expect(
+      (material.shape! as RoundedRectangleBorder).borderRadius,
+      BorderRadius.circular(ExpressiveMenuSurface.radius),
+    );
+    // Nothing dims the rest of the screen.
+    for (final barrier in tester.widgetList<ModalBarrier>(
+      find.byType(ModalBarrier),
+    )) {
+      expect(barrier.color, anyOf(isNull, Colors.transparent));
+    }
+  });
+
+  testWidgets('it opens in 200ms and closes in 120ms', (tester) async {
+    await tester.pumpWidget(_app(_roomyBubble()));
+    final rect = tester.getRect(_surface);
+    await tester.longPressAt(Offset(rect.center.dx, rect.bottom - 3));
+    await tester.pump();
+    final route = ModalRoute.of(tester.element(_pill))!;
+    expect(route.transitionDuration, const Duration(milliseconds: 200));
+    expect(route.reverseTransitionDuration, const Duration(milliseconds: 120));
+    await tester.pump(); // The route's ticker starts on this frame.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(route.animation!.value, inExclusiveRange(0, 1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(route.animation!.value, 1, reason: 'open after 200ms');
+
+    await tester.tapAt(const Offset(12, 560));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(_pill, findsOneWidget, reason: 'still closing');
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump();
+    expect(_pill, findsNothing, reason: 'closed after 120ms');
   });
 
   testWidgets('a long press on the text opens the pill, not a selection', (
@@ -133,8 +178,7 @@ void main() {
     await tester.longPressAt(
       tester.getRect(find.text(_rendered)).topLeft + const Offset(6, 8),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(_pill, findsOneWidget);
     expect(find.text('Select all'), findsNothing);
@@ -148,57 +192,24 @@ void main() {
     );
   });
 
-  testWidgets('holding presses the bubble in before it opens', (tester) async {
-    await tester.pumpWidget(_app(_roomyBubble()));
-    final rect = tester.getRect(_surface);
-    final gesture = await tester.startGesture(
-      Offset(rect.center.dx, rect.bottom - 3),
-    );
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(_surfaceScale(tester), moreOrLessEquals(0.985, epsilon: 0.001));
-    expect(_pill, findsNothing);
-    await gesture.up();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(_surfaceScale(tester), 1);
-    expect(_pill, findsNothing, reason: 'released before the long press');
-  });
-
-  testWidgets('Copy copies the exact text, shows Copied, then dissolves', (
+  testWidgets('Copy copies the exact text, closes, and says Message copied', (
     tester,
   ) async {
     final clipboard = _mockClipboard();
     await tester.pumpWidget(_app(_roomyBubble()));
     await _longPressPadding(tester);
 
-    await tester.tap(_pill);
+    await tester.tap(find.descendant(of: _pill, matching: find.text('Copy')));
     await tester.pump();
     expect(clipboard.text, _markdown, reason: 'markdown included, verbatim');
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(_opacityAbove(tester, find.text('Copied')), 1);
-    expect(_opacityAbove(tester, find.text('Copy')), 0);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    final pill = tester.widget<DecoratedBox>(
-      find.descendant(of: _pill, matching: find.byType(DecoratedBox)).first,
-    );
-    final scheme = Theme.of(tester.element(_pill)).colorScheme;
-    expect((pill.decoration as ShapeDecoration).color, scheme.primary);
-
-    // A second tap while it says Copied does nothing.
-    await tester.tap(_pill, warnIfMissed: false);
-    await tester.pump();
     expect(clipboard.writes, 1);
-
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(_pill, findsOneWidget, reason: 'Copied holds for ~950ms');
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump();
     expect(_pill, findsNothing);
-    expect(find.byKey(MessageCopyTarget.scrimKey), findsNothing);
-    expect(find.byType(SnackBar), findsNothing);
-    expect(_surfaceScale(tester), 1, reason: 'the bubble settles back');
+    // The app's standard copy notice, as for Hermes replies.
+    expect(find.text('Message copied'), findsOneWidget);
+    expect(find.text('Copied'), findsNothing);
   });
 
   testWidgets('a tap outside dismisses without copying', (tester) async {
@@ -208,19 +219,16 @@ void main() {
     expect(_pill, findsOneWidget);
 
     await tester.tapAt(const Offset(12, 560));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     expect(_pill, findsNothing);
     expect(clipboard.text, isNull);
+    expect(find.text('Message copied'), findsNothing);
   });
 
-  testWidgets('a scroll dismisses it', (tester) async {
-    final controller = ScrollController();
-    addTearDown(controller.dispose);
+  testWidgets('starting a scroll dismisses it', (tester) async {
     await tester.pumpWidget(
       _app(
         ListView(
-          controller: controller,
           children: [
             const SizedBox(height: 240),
             const MessageBubble(content: _markdown, isUser: true),
@@ -233,9 +241,11 @@ void main() {
     await _longPressPadding(tester);
     expect(_pill, findsOneWidget);
 
-    controller.jumpTo(40);
+    final gesture = await tester.startGesture(const Offset(200, 500));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.moveBy(const Offset(0, -120));
+    await gesture.up();
+    await tester.pumpAndSettle();
     expect(_pill, findsNothing);
   });
 
@@ -245,18 +255,14 @@ void main() {
     expect(_pill, findsOneWidget);
 
     await tester.binding.handlePopRoute();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(_pill, findsNothing);
     expect(find.byType(MessageBubble), findsOneWidget);
 
     await _longPressPadding(tester);
     expect(_pill, findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     expect(_pill, findsNothing);
   });
 
@@ -273,38 +279,8 @@ void main() {
     await _longPressPadding(tester);
     final surface = tester.getRect(_surface);
     final pill = tester.getRect(_pill);
-    expect(pill.top, moreOrLessEquals(surface.bottom + 10, epsilon: 0.5));
+    expect(pill.top, moreOrLessEquals(surface.bottom + 8, epsilon: 0.5));
     expect(pill.right, moreOrLessEquals(surface.right, epsilon: 0.5));
-  });
-
-  testWidgets('opening another bubble closes the first', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        const Padding(
-          padding: EdgeInsets.only(top: 200),
-          child: Column(
-            children: [
-              MessageBubble(content: 'First message', isUser: true),
-              SizedBox(height: 120),
-              MessageBubble(content: 'Second message', isUser: true),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.longPress(find.text('First message'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(_pill, findsOneWidget);
-
-    await tester.longPress(find.text('Second message'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(_pill, findsOneWidget);
-    final second = tester.getRect(_surface.last);
-    expect(
-      tester.getRect(_pill).bottom,
-      moreOrLessEquals(second.top - 10, epsilon: 0.5),
-    );
   });
 
   testWidgets('a reply long press opens no pill', (tester) async {
@@ -321,7 +297,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(_pill, findsNothing);
-    expect(find.byType(MessageCopySurface), findsNothing);
     expect(find.text('Copy'), findsOneWidget, reason: 'word selection toolbar');
   });
 
@@ -381,7 +356,6 @@ void main() {
     expect(clipboard.text, _markdown);
     expect(announcements, ['Copied']);
     expect(_pill, findsNothing);
-    expect(find.byType(SnackBar), findsNothing);
 
     node.owner!.performAction(
       node.id,
@@ -393,37 +367,27 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('reduced motion: no scaling, shorter Copied hold', (
+  testWidgets('reduced motion: the pill appears at once, without scaling', (
     tester,
   ) async {
     final clipboard = _mockClipboard();
     await tester.pumpWidget(_app(_roomyBubble(), reducedMotion: true));
     final rect = tester.getRect(_surface);
-    final gesture = await tester.startGesture(
-      Offset(rect.center.dx, rect.bottom - 3),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(_surfaceScale(tester), 1, reason: 'no press-in');
-    await tester.pump(const Duration(milliseconds: 300));
-    await gesture.up();
+    await tester.longPressAt(Offset(rect.center.dx, rect.bottom - 3));
     await tester.pump();
 
-    expect(_pill, findsOneWidget, reason: 'appears at once');
-    expect(_surfaceScale(tester), 1, reason: 'no lift scale');
+    expect(_pill, findsOneWidget);
+    final route = ModalRoute.of(tester.element(_pill))!;
+    expect(route.animation!.status, AnimationStatus.completed);
     expect(
       find.ancestor(of: _pill, matching: find.byType(Transform)),
       findsNothing,
-      reason: 'no spring scale on the pill',
+      reason: 'fade only',
     );
 
-    await tester.tap(_pill);
+    await tester.tap(find.descendant(of: _pill, matching: find.text('Copy')));
     await tester.pump();
     expect(clipboard.text, _markdown);
-    await tester.pump();
-    expect(_opacityAbove(tester, find.text('Copied')), 1);
-    await tester.pump(const Duration(milliseconds: 650));
-    expect(_pill, findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 100));
     await tester.pump();
     expect(_pill, findsNothing);
   });

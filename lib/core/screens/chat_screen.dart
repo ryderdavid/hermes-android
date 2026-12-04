@@ -8928,8 +8928,9 @@ class MessageBubble extends StatelessWidget {
     BuildContext context,
     ThemeData theme,
     bool isUser,
-    Color assistantTextColor,
-  ) {
+    Color assistantTextColor, {
+    VoidCallback? openCopyPill,
+  }) {
     final styleSheet = _messageStyleSheet(
       theme,
       isUser: isUser,
@@ -8939,15 +8940,13 @@ class MessageBubble extends StatelessWidget {
     // files client for a structured gateway image path.
     final filesClient = !isUser ? mediaFilesClient : null;
     final messageActionsLabel = context.l10n.message_actions;
-    // Your own messages: a long press anywhere on the bubble, prose
-    // included, opens the Copy pill instead of selecting a word.
-    final copyPill = MessageCopyTarget.maybeOf(context);
-    final VoidCallback? openCopyPill = copyPill?.open;
     Widget prose(String text) => text.trim().isEmpty
         ? const SizedBox.shrink()
         : MessageSelectionArea(
             onMessageActions: () => unawaited(_showActions(context)),
             messageActionsLabel: messageActionsLabel,
+            // Your own messages: a long press on the prose opens the Copy
+            // pill instead of selecting a word.
             onLongPress: openCopyPill,
             child: MarkdownBody(
               data: text,
@@ -9187,17 +9186,7 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isUser) return _buildBubble(context);
-    // Your own messages: hold anywhere on the bubble to copy it (hmy-35tl).
-    return MessageCopyTarget(
-      text: content,
-      child: Builder(builder: _buildBubble),
-    );
-  }
-
-  Widget _buildBubble(BuildContext context) {
     final theme = Theme.of(context);
-    final copyPill = MessageCopyTarget.maybeOf(context);
 
     // Bubble colors
     final userBubbleColor = hermesUserMessageBubbleBackground(
@@ -9222,7 +9211,25 @@ class MessageBubble extends StatelessWidget {
       }
     }
 
-    final body = _renderContent(context, theme, isUser, assistantTextColor);
+    // Your own messages: a long press anywhere on the bubble (padding,
+    // label, prose and photos) opens the Copy pill (hmy-35tl), anchored to
+    // the painted bubble, whose context the builder below records.
+    BuildContext? bubbleSurface;
+    final VoidCallback? openCopyPill = isUser
+        ? () => unawaited(
+            showMessageCopyPill(
+              bubbleSurface ?? context,
+              onCopy: () => unawaited(_copyMessage(context)),
+            ),
+          )
+        : null;
+    final body = _renderContent(
+      context,
+      theme,
+      isUser,
+      assistantTextColor,
+      openCopyPill: openCopyPill,
+    );
     final hasProse = body.any((widget) => widget is MessageSelectionArea);
     // A reply footer starts right under the reply's last line; it owns the
     // gap from there (see ReplyFooter.glyphTop), so the reply drops its own
@@ -9325,30 +9332,37 @@ class MessageBubble extends StatelessWidget {
       // actions), so only a reply with no prose opens the actions here and
       // two long-press recognizers never compete for the same text.
       onLongPress:
-          copyPill?.open ?? (hasProse ? null : () => _showActions(context)),
+          openCopyPill ?? (hasProse ? null : () => _showActions(context)),
       behavior: HitTestBehavior.opaque,
       // Material 3 Expressive chat (design D7): your messages are bubbles
-      // with a tighter corner on the sender side (the surface lifts while
-      // the Copy pill is open); Hermes replies are full-width prose with no
-      // bubble, which reads better for long markdown and code.
+      // with a tighter corner on the sender side; Hermes replies are
+      // full-width prose with no bubble, which reads better for long
+      // markdown and code.
       child: isUser
           ? Padding(
               padding: bubbleMargin,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth:
-                      MediaQuery.of(context).size.width - density.maxWidthInset,
-                ),
-                child: MessageCopySurface(
-                  color: userBubbleColor,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(density.bubbleRadius + 6),
-                    topRight: Radius.circular(density.bubbleRadius + 6),
-                    bottomLeft: Radius.circular(density.bubbleRadius + 6),
-                    bottomRight: const Radius.circular(6),
-                  ),
-                  child: Padding(padding: bubblePadding, child: bubbleContent),
-                ),
+              child: Builder(
+                builder: (surface) {
+                  bubbleSurface = surface;
+                  return Container(
+                    constraints: BoxConstraints(
+                      maxWidth:
+                          MediaQuery.of(context).size.width -
+                          density.maxWidthInset,
+                    ),
+                    padding: bubblePadding,
+                    decoration: BoxDecoration(
+                      color: userBubbleColor,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(density.bubbleRadius + 6),
+                        topRight: Radius.circular(density.bubbleRadius + 6),
+                        bottomLeft: Radius.circular(density.bubbleRadius + 6),
+                        bottomRight: const Radius.circular(6),
+                      ),
+                    ),
+                    child: bubbleContent,
+                  );
+                },
               ),
             )
           : Container(
@@ -9378,8 +9392,8 @@ class MessageBubble extends StatelessWidget {
         // information: keep it for screen readers instead of removing it.
         label: density.showsSenderLabel ? null : (isUser ? 'You' : 'Hermes'),
         customSemanticsActions: {
-          // Your own messages copy straight away and say "Copied"; there is
-          // no pill to show a screen reader.
+          // Your own messages copy straight away and say "Copied"; a screen
+          // reader does not need the pill.
           CustomSemanticsAction(label: l10n.copy_message): isUser
               ? () => unawaited(copyMessageForAccessibility(context, content))
               : () => unawaited(_copyMessage(context)),

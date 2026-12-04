@@ -12,9 +12,21 @@ import 'support/app_notice_host.dart';
 /// Opens a message's actions the way a user does now: a long press on its
 /// prose selects a word in place, and the selection toolbar's "Message
 /// actions" entry opens the sheet.
-Future<void> _openMessageActions(WidgetTester tester, String prose) async {
-  final rect = tester.getRect(find.text(prose));
-  await tester.longPressAt(rect.topLeft + const Offset(6, 8));
+/// Opens the message actions from the selection toolbar. On your own
+/// bubbles a long press opens the Copy pill, so a double tap selects there.
+Future<void> _openMessageActions(
+  WidgetTester tester,
+  String prose, {
+  bool doubleTap = false,
+}) async {
+  final at = tester.getRect(find.text(prose)).topLeft + const Offset(6, 8);
+  if (doubleTap) {
+    await tester.tapAt(at);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(at);
+  } else {
+    await tester.longPressAt(at);
+  }
   await tester.pumpAndSettle();
   // A narrow toolbar at large text sizes moves the entry into its overflow.
   if (find.text('Message actions').evaluate().isEmpty) {
@@ -148,7 +160,7 @@ void main() {
 
     expect(find.byTooltip('Copy message'), findsNothing);
     expect(find.byTooltip('Read aloud'), findsNothing);
-    await _openMessageActions(tester, 'Mesaj utilizator.');
+    await _openMessageActions(tester, 'Mesaj utilizator.', doubleTap: true);
     expect(find.byTooltip('Copy message'), findsOneWidget);
     expect(find.byTooltip('Read aloud'), findsNothing);
   });

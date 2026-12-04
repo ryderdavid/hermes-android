@@ -182,7 +182,7 @@ void main() {
       await _doubleTapFirstWord(tester, find.text('Hello there, Hermes'));
 
       expect(_actionsSheet, findsNothing);
-      expect(find.byKey(MessageCopyTarget.pillKey), findsNothing);
+      expect(find.byKey(MessageCopyPill.pillKey), findsNothing);
       expect(find.text('Copy'), findsOneWidget);
       await tester.tap(find.text('Copy'));
       await tester.pumpAndSettle();
@@ -563,14 +563,14 @@ void main() {
     await tester.pump(kDoubleTapTimeout * 2);
     await _longPressFirstWord(tester, find.text('Question about styled prose'));
     expect(_actionsSheet, findsNothing);
-    expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
-    await tester.tap(find.byKey(MessageCopyTarget.pillKey));
+    expect(find.byKey(MessageCopyPill.pillKey), findsOneWidget);
+    await tester.tap(find.byKey(MessageCopyPill.pillKey));
     await tester.pump();
     expect(clipboard.text, 'Question about **styled** prose');
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(MessageCopyTarget.pillKey), findsNothing);
+    expect(find.byKey(MessageCopyPill.pillKey), findsNothing);
 
     // A double tap still selects a word in place.
     await _doubleTapFirstWord(tester, find.text('Question about styled prose'));

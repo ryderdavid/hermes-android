@@ -127,18 +127,18 @@ void main() {
       await tester.longPress(find.byKey(image));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
+      expect(find.byKey(MessageCopyPill.pillKey), findsOneWidget);
 
       await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
-      expect(find.byKey(MessageCopyTarget.pillKey), findsNothing);
+      expect(find.byKey(MessageCopyPill.pillKey), findsNothing);
 
       // So does the caption; a double tap still selects it in place.
       await tester.longPressAt(
         tester.getRect(find.text('look at this')).topLeft + const Offset(6, 8),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
+      expect(find.byKey(MessageCopyPill.pillKey), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
     });
 

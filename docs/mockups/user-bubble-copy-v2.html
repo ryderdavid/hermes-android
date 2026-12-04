@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="hermes-color-scheme" content="adaptive">
+<title>Hold to copy — mock v2</title>
+<style>
+  /* Colours: the app's default (blue) Hermes scheme, read from hermesTheme(). */
+  :root{
+    --surface:#f9f9ff; --on-surface:#1a1b20; --on-surface-var:#44474f;
+    --container-high:#e8e7ee;
+    --primary-container:#d8e2ff; --on-primary-container:#2b4678;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --surface:#111318; --on-surface:#e2e2e9; --on-surface-var:#c4c6d0;
+      --container-high:#282a2f;
+      --primary-container:#2b4678; --on-primary-container:#d8e2ff;
+    }
+  }
+  :root[data-hermes-color-scheme="light"]{
+    --surface:#f9f9ff; --on-surface:#1a1b20; --on-surface-var:#44474f;
+    --container-high:#e8e7ee;
+    --primary-container:#d8e2ff; --on-primary-container:#2b4678;
+  }
+  :root[data-hermes-color-scheme="dark"]{
+    --surface:#111318; --on-surface:#e2e2e9; --on-surface-var:#c4c6d0;
+    --container-high:#282a2f;
+    --primary-container:#2b4678; --on-primary-container:#d8e2ff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--surface);color:var(--on-surface);
+    font:16px/1.4 "Google Sans Flex","Google Sans",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .phone{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;
+    display:flex;flex-direction:column;overflow:hidden;background:var(--surface)}
+  header{flex:none;padding:14px 20px 10px;min-height:64px}
+  header b{display:block;font-size:16px;font-weight:600}
+  header span{font-size:12px;color:var(--on-surface-var)}
+  .feed{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 120px;display:flex;flex-direction:column;gap:14px;
+    scrollbar-width:none;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .feed::-webkit-scrollbar{display:none}
+  .row{flex:none;display:flex;flex-direction:column}
+  .row.you{align-items:flex-end}
+
+  /* Your bubble, unchanged while the pill is open: primaryContainer, 24/6 corners. */
+  .bubble{max-width:86%;padding:12px 16px;border-radius:24px 24px 6px 24px;
+    background:var(--primary-container);color:var(--on-primary-container);outline:none}
+  .bubble:focus-visible{box-shadow:0 0 0 3px var(--on-primary-container)}
+  .bubble code{font:13.5px/1.4 ui-monospace,Menlo,Consolas,monospace;
+    background:rgba(127,127,127,.16);padding:1px 6px;border-radius:6px}
+  .reply{padding:2px 4px;max-width:96%}
+  .reply p{margin:0 0 8px}
+
+  /* The pill = ExpressiveMenuSurface (the thread picker's surface):
+     surfaceContainerHigh, elevation 3 (M3 level-2 shadow), 28dp corners.
+     Its one item = MenuItemButton: 48dp min height, 24dp onSurfaceVariant
+     icon, 12dp gap, Label Large, 16/20 side padding.
+     Motion = ExpressiveMenuTransition: fade + vertical unfold (0.8 -> 1) from
+     the edge nearest the bubble. Open 200ms emphasized decelerate; close
+     120ms emphasized accelerate. No overshoot. */
+  .pill{position:absolute;z-index:5;min-height:48px;min-width:64px;border-radius:28px;
+    padding:0 20px 0 16px;display:inline-flex;align-items:center;gap:12px;border:0;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:500;line-height:20px;letter-spacing:.1px;
+    background:var(--container-high);color:var(--on-surface);
+    box-shadow:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);
+    opacity:0;transform:scaleY(.8);pointer-events:none;visibility:hidden;
+    transition:opacity 120ms cubic-bezier(.3,0,.8,.15),transform 120ms cubic-bezier(.3,0,.8,.15),visibility 0s 120ms}
+  .pill.show{opacity:1;transform:none;pointer-events:auto;visibility:visible;
+    transition:opacity 200ms cubic-bezier(.05,.7,.1,1),transform 200ms cubic-bezier(.05,.7,.1,1),visibility 0s}
+  .pill:active{background-image:linear-gradient(rgba(127,127,127,.12),rgba(127,127,127,.12))}
+  .pill:focus-visible{outline:2px solid var(--on-surface);outline-offset:2px}
+  .pill svg{width:24px;height:24px;flex:none;color:var(--on-surface-var)}
+
+  /* The app's standard copy confirmation: the success toast ("Message copied"). */
+  .toast{position:absolute;z-index:6;left:16px;right:16px;top:72px;min-height:52px;border-radius:26px;
+    display:flex;align-items:center;gap:10px;padding:4px 16px;
+    background:var(--primary-container);color:var(--on-primary-container);font-size:14px;font-weight:500;
+    opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:none}
+  .toast svg{width:20px;height:20px;flex:none}
+
+  .hint{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 18px;
+    font-size:12.5px;color:var(--on-surface-var);text-align:center;pointer-events:none;
+    background:linear-gradient(transparent,var(--surface) 55%)}
+  @media (prefers-reduced-motion:reduce){
+    .pill,.pill.show{transform:none!important;transition-duration:0s!important}
+  }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <header><b>Hold to copy</b><span>Mock v2 · simulated, nothing leaves this page</span></header>
+  <div class="feed" id="feed">
+    <div class="row you"><div class="bubble" tabindex="0" role="group" aria-label="You: Can you check why the build failed?" data-text="Can you check why the build failed?">Can you check why the build failed?</div></div>
+
+    <div class="row"><div class="reply"><p>The release step fails because <code>key.properties</code> is missing in the sibling worktree. Symlinking it from the main checkout fixes the unsigned build.</p><p>I can rerun it now if you like.</p></div></div>
+
+    <div class="row you"><div class="bubble" tabindex="0" role="group" aria-label="You: Yes please, and send the APK to my Fold8 when it's verified." data-text="Yes please, and send the APK to my Fold8 when it's verified.">Yes please, and send the APK to my Fold8 when it's verified.</div></div>
+
+    <div class="row"><div class="reply"><p>On it. I'll verify the signature first, then Taildrop it.</p></div></div>
+
+    <div class="row you"><div class="bubble" tabindex="0" role="group" aria-label="You: Long press my messages and a little copy button should pop up. One tap, done." data-text="Long press my messages and a little copy button should pop up. One tap, done.">Long press my messages and a little copy button should pop up. One tap, done.</div></div>
+  </div>
+  <div class="hint">Press and hold one of your bubbles. Double tap still selects a word.</div>
+  <button class="pill" id="pill" type="button">
+    <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/></svg>
+    <span>Copy</span>
+  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>
+    <span>Message copied</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var feed=document.getElementById('feed'), pill=document.getElementById('pill'),
+      phone=document.getElementById('phone'), toast=document.getElementById('toast');
+  var HOLD=500, SLOP=10, GAP=8;   // platform long-press timeout and touch slop
+  var timer=null, sx=0, sy=0, pressed=null, active=null, toastTimer=null;
+
+  function place(bubble){
+    var p=phone.getBoundingClientRect(), b=bubble.getBoundingClientRect();
+    var h=pill.offsetHeight, w=pill.offsetWidth;
+    var top=b.top-p.top-GAP-h, above=top>=GAP;
+    if(!above) top=b.bottom-p.top+GAP;      // no room above: below the bubble
+    top=Math.max(GAP,Math.min(top,p.height-GAP-h));
+    pill.style.top=top+'px';
+    pill.style.left=Math.max(GAP,b.right-p.left-w)+'px';
+    pill.style.transformOrigin=(above?'bottom':'top')+' right';
+  }
+  function open(bubble){ active=bubble; place(bubble); pill.classList.add('show') }
+  function close(){ if(!active) return; active=null; pill.classList.remove('show') }
+  function copy(){
+    var text=active&&active.dataset.text; close();
+    try{ navigator.clipboard && navigator.clipboard.writeText(text).catch(function(){}) }catch(e){}
+    clearTimeout(toastTimer); toast.classList.add('show');
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},4000);
+  }
+
+  // Any touch outside the pill closes it as it lands (so a scroll does too).
+  document.addEventListener('pointerdown',function(e){
+    if(active && !e.target.closest('#pill')) close();
+  },true);
+  feed.addEventListener('pointerdown',function(e){
+    var b=e.target.closest('.bubble'); if(!b) return;
+    pressed=b; sx=e.clientX; sy=e.clientY;
+    timer=setTimeout(function(){ open(b); pressed=null },HOLD);
+  });
+  function cancel(){ clearTimeout(timer); pressed=null }
+  feed.addEventListener('pointermove',function(e){
+    if(pressed && Math.hypot(e.clientX-sx,e.clientY-sy)>SLOP) cancel();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(t){feed.addEventListener(t,cancel)});
+  feed.addEventListener('contextmenu',function(e){ if(e.target.closest('.bubble')) e.preventDefault() });
+  feed.addEventListener('scroll',function(){ cancel(); close() },{passive:true});
+  pill.addEventListener('click',copy);
+  feed.addEventListener('keydown',function(e){
+    var b=e.target.closest&&e.target.closest('.bubble');
+    if(b && (e.key==='Enter'||e.key==='ContextMenu')){ e.preventDefault(); open(b); pill.focus() }
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && active){ var b=active; close(); b.focus() } });
+
+  // prototype-only QA hook; inert in an opaque preview (empty hash)
+  if(location.hash.indexOf('open=')>-1){
+    var n=+location.hash.split('open=')[1]||0;
+    document.head.insertAdjacentHTML('beforeend','<style>*{transition:none!important}</style>');
+    open(feed.querySelectorAll('.bubble')[n]);
+    if(location.hash.indexOf('copied')>-1) copy();
+  }
+})();
+</script>
+</body>
+</html>

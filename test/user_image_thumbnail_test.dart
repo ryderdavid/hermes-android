@@ -183,7 +183,7 @@ void main() {
       await tester.longPress(find.byKey(key));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byKey(MessageCopyTarget.pillKey), findsOneWidget);
+      expect(find.byKey(MessageCopyPill.pillKey), findsOneWidget);
     });
 
     testWidgets('the thumbnail is one labelled button with tap and long '
