@@ -140,6 +140,9 @@ class ThreadStateBar extends StatelessWidget {
       child: SizedBox(
         height: 6,
         child: Row(
+          // Segments are empty boxes: they take the bar's height only when
+          // stretched to it.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (index, thread) in threads.indexed) ...[
               if (index > 0) const SizedBox(width: 3),
@@ -1162,7 +1165,7 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
           onRetry: bind(widget.onRetry, thread),
         );
       }
-      return _FullTrayRow(
+      return ThreadFullRow(
         thread: thread,
         now: widget.now,
         ringColor: background,
@@ -1362,8 +1365,8 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
 
 /// A thread in full in the tray (four threads or fewer): title, its
 /// question, error or step, the step's rail, meta, and its actions.
-class _FullTrayRow extends StatelessWidget {
-  const _FullTrayRow({
+class ThreadFullRow extends StatelessWidget {
+  const ThreadFullRow({
     required this.thread,
     required this.now,
     required this.ringColor,
@@ -1371,6 +1374,9 @@ class _FullTrayRow extends StatelessWidget {
     this.onAnswer,
     this.onReply,
     this.onRetry,
+    this.extraActions = const [],
+    this.trailing,
+    super.key,
   });
 
   final AgentThread thread;
@@ -1380,6 +1386,12 @@ class _FullTrayRow extends StatelessWidget {
   final VoidCallback? onAnswer;
   final ValueChanged<String>? onReply;
   final VoidCallback? onRetry;
+
+  /// More actions after the row's own.
+  final List<Widget> extraActions;
+
+  /// Replaces the row's chevron (the sheet's Stop).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -1432,12 +1444,14 @@ class _FullTrayRow extends StatelessWidget {
           style: outlined(scheme.error),
           child: Text(l10n.thread_open),
         ),
+      ...extraActions,
     ];
     final row = StartedThreadRow(
       key: ValueKey<String>('thread-row-${thread.id}'),
       thread: thread,
       now: now,
       onTap: onOpen,
+      trailing: trailing,
     );
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

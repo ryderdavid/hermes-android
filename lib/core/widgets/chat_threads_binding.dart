@@ -451,6 +451,15 @@ class ChatThreadsBinding extends ChangeNotifier {
     controller: threads,
     onOpenThread: (thread) => openThread(context, thread.id),
     onOpenKanban: (thread) => openKanbanThread(context, thread),
+    onAnswer: support.messages
+        ? (thread) => answerThread(context, thread)
+        : null,
+    onReply: support.messages
+        ? (thread, text) => replyToThread(context, thread, text)
+        : null,
+    onRetry: support.continueThreads
+        ? (thread) => retryThread(context, thread)
+        : null,
   );
 
   /// Sends [text] as the answer to [thread]'s question.
@@ -535,12 +544,7 @@ class ChatThreadsBinding extends ChangeNotifier {
       connectionLabel: connectionLabel,
       onOpenThread: (thread) => openThread(context, thread.id),
       onOpenKanban: (thread) => openKanbanThread(context, thread),
-      onManage: () => showThreadsSheet(
-        context,
-        controller: threads,
-        onOpenThread: (thread) => openThread(context, thread.id),
-        onOpenKanban: (thread) => openKanbanThread(context, thread),
-      ),
+      onManage: () => openThreadsSheet(context),
     );
   }
 

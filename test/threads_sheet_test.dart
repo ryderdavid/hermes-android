@@ -83,14 +83,14 @@ FakeThreadsGateway _gateway() => FakeThreadsGateway()
   );
 
 void main() {
-  testWidgets('states how many slots are in use out of the limit', (
+  testWidgets('Slots: the count line and how many slots are in use', (
     tester,
   ) async {
     await _open(tester, _gateway());
 
     expect(
       tester.widget<Text>(find.byKey(const Key('threads-sheet-usage'))).data,
-      '2 of 3 slots in use · claude-sonnet-5-5',
+      '2 running · 2 of 3 slots · claude-sonnet-5-5',
     );
     expect(find.text('Audit dependency licences'), findsOneWidget);
     expect(find.text('Running · 7 tools · 2m 0s'), findsOneWidget);
@@ -265,7 +265,53 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(const Key('threads-sheet-usage'))).data,
-      '2 active threads',
+      '2 running',
+    );
+  });
+
+  testWidgets('Filter: the Failed chip lists only failed threads, with its '
+      'count', (tester) async {
+    final gateway = _gateway()
+      ..roster = ThreadRosterSnapshot(
+        threads: [
+          rosterRow('licences', goal: 'Audit dependency licences', tools: 7),
+        ],
+        finished: [
+          ThreadFinishedRow(
+            subagentId: 'build',
+            status: 'error',
+            goal: 'Cut a signed build',
+          ),
+        ],
+      );
+    await _open(tester, gateway);
+
+    expect(find.text('Failed 1'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('threads-filter-failed')),
+    );
+    await _frames(tester);
+    expect(
+      find.byKey(const ValueKey<String>('thread-tile-build')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('thread-tile-licences')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Slots: eight of ten', (tester) async {
+    final gateway = _gateway()
+      ..status = const DelegationStatusSnapshot(
+        activeCount: 8,
+        paused: false,
+        maxConcurrent: 10,
+      );
+    await _open(tester, gateway);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('threads-sheet-usage'))).data,
+      contains('8 of 10 slots'),
     );
   });
 }

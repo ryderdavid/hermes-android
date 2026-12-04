@@ -96,12 +96,16 @@ class StartedThreadRow extends StatefulWidget {
     required this.thread,
     required this.now,
     this.onTap,
+    this.trailing,
     super.key,
   });
 
   final AgentThread thread;
   final DateTime now;
   final VoidCallback? onTap;
+
+  /// Replaces the chevron (the Threads sheet's Stop).
+  final Widget? trailing;
 
   static const titleKey = ValueKey<String>('started-thread-title');
   static const lineKey = ValueKey<String>('started-thread-line');
@@ -339,7 +343,9 @@ class _StartedThreadRowState extends State<StartedThreadRow>
                   ],
                 ),
               ),
-              if (widget.onTap != null)
+              if (widget.trailing != null)
+                widget.trailing!
+              else if (widget.onTap != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Icon(

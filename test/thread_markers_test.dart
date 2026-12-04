@@ -120,6 +120,15 @@ void main() {
         ),
         findsNWidgets(8),
       );
+      // Every segment is drawn at the bar's full height.
+      expect(
+        tester
+            .getSize(
+              find.byKey(const ValueKey<String>('thread-state-segment-n1')),
+            )
+            .height,
+        6,
+      );
       expect(find.byType(ThreadCompactRow), findsNothing);
 
       await tester.tap(find.byKey(ThreadGroupMarker.headerKey));
