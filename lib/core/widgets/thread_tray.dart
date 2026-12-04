@@ -758,3 +758,306 @@ class _AnswerSheetState extends State<_AnswerSheet> {
     );
   }
 }
+
+/// Which threads of each chat the user has seen end (D7), for the app
+/// session, so a reopened chat keeps them. A thread already finished when
+/// a chat first shows it counts as seen: old work never lights the pill.
+class ThreadSeenStore {
+  ThreadSeenStore._();
+
+  static final Map<String, _ChatSeen> _chats = {};
+
+  static _ChatSeen _of(String chat) => _chats.putIfAbsent(chat, _ChatSeen.new);
+
+  /// Records first sightings in [chat]: a thread first seen finished is
+  /// seen already.
+  static void observe(String chat, Iterable<AgentThread> threads) {
+    final seen = _of(chat);
+    for (final thread in threads) {
+      if (seen.known.add(thread.id) && thread.state.isFinished) {
+        seen.seen.add(thread.id);
+      }
+      // A thread that runs again (continued, retried) is news again.
+      if (thread.state.isActive) seen.seen.remove(thread.id);
+    }
+  }
+
+  static bool isSeen(String chat, String threadId) =>
+      _of(chat).seen.contains(threadId);
+
+  /// The user opened [threadId] (its page, marker or tray row).
+  static void markSeen(String chat, String threadId) =>
+      _of(chat).seen.add(threadId);
+
+  /// The user opened the tray or sent a message: every thread that has
+  /// ended so far is seen, except failures, which wait to be opened.
+  static void markEndedSeen(String chat, Iterable<AgentThread> threads) {
+    final seen = _of(chat);
+    for (final thread in threads) {
+      if (thread.state.isFinished && thread.state != AgentThreadState.failed) {
+        seen.seen.add(thread.id);
+      }
+    }
+  }
+
+  @visibleForTesting
+  static void reset() => _chats.clear();
+}
+
+class _ChatSeen {
+  final Set<String> known = {};
+  final Set<String> seen = {};
+}
+
+/// What the composer shows for a chat's threads (D5, D7): the threads that
+/// are active or ended unseen, most urgent first, and the state that
+/// colours the pill. Empty when nothing needs showing.
+class ThreadComposerSummary {
+  ThreadComposerSummary._(this.threads, this.inStartOrder);
+
+  /// [all] threads of the chat in start order; [chat] keys the seen store.
+  factory ThreadComposerSummary.of(String chat, List<AgentThread> all) {
+    ThreadSeenStore.observe(chat, all);
+    final shown = [
+      for (final thread in all)
+        if (thread.state.isActive || !ThreadSeenStore.isSeen(chat, thread.id))
+          thread,
+    ];
+    return ThreadComposerSummary._(byUrgency(shown), shown);
+  }
+
+  /// Most urgent first.
+  final List<AgentThread> threads;
+
+  /// The same threads in start order (the state bar's order).
+  final List<AgentThread> inStartOrder;
+
+  bool get isEmpty => threads.isEmpty;
+
+  /// The state that colours the pill: the most urgent present, or done when
+  /// every shown thread has ended (failures already seen do not show).
+  AgentThreadState get top =>
+      threads.isEmpty ? AgentThreadState.done : threads.first.state;
+
+  /// Every shown thread has ended and none failed: the neutral pill. An
+  /// unseen failure keeps the error colour even after the rest finish.
+  bool get allEnded => threads.every(
+    (thread) =>
+        thread.state.isFinished && thread.state != AgentThreadState.failed,
+  );
+
+  int count(AgentThreadState state) =>
+      threads.where((thread) => thread.state == state).length;
+}
+
+/// The pill joined to the top of the composer (D5, artboards 16, 18, 21):
+/// the colour of the most urgent thread, up to three marks and +N, a count
+/// line and a detail line, the state bar past three threads, and Answer
+/// when a thread needs the user.
+class ThreadComposerPill extends StatelessWidget {
+  const ThreadComposerPill({
+    required this.summary,
+    required this.onTap,
+    this.onAnswer,
+    this.open = false,
+    super.key,
+  });
+
+  final ThreadComposerSummary summary;
+  final VoidCallback onTap;
+
+  /// Answers the most urgent question; null where questions cannot be
+  /// answered from the chat.
+  final ValueChanged<AgentThread>? onAnswer;
+
+  /// The tray is open: the chevron points down.
+  final bool open;
+
+  static const pillKey = ValueKey<String>('thread-composer-pill');
+  static const firstLineKey = ValueKey<String>('thread-pill-first-line');
+  static const secondLineKey = ValueKey<String>('thread-pill-second-line');
+
+  /// The pill's container and ink for [summary]'s top state.
+  static (Color, Color) colors(
+    BuildContext context,
+    ThreadComposerSummary summary,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = HermesTokens.of(context);
+    if (summary.allEnded) {
+      return (scheme.surfaceContainerHighest, scheme.onSurface);
+    }
+    return switch (summary.top) {
+      AgentThreadState.needsYou => (
+        Color.lerp(tokens.warning, scheme.surface, 0.78)!,
+        scheme.onSurface,
+      ),
+      AgentThreadState.failed => (
+        scheme.errorContainer,
+        scheme.onErrorContainer,
+      ),
+      _ => (scheme.primaryContainer, scheme.onPrimaryContainer),
+    };
+  }
+
+  String _firstLine(BuildContext context) {
+    final l10n = context.l10n;
+    final total = summary.threads.length;
+    final needs = summary.count(AgentThreadState.needsYou);
+    final failed = summary.count(AgentThreadState.failed);
+    final running = summary.count(AgentThreadState.running);
+    final waiting = summary.count(AgentThreadState.queued);
+    if (summary.allEnded) return l10n.thread_pill_done(total);
+    final rest = [
+      if (failed > 0 && summary.top != AgentThreadState.failed)
+        l10n.thread_count_failed(failed),
+      if (running > 0 && summary.top != AgentThreadState.running)
+        l10n.thread_count_running(running),
+      if (waiting > 0) l10n.thread_count_waiting(waiting),
+    ];
+    return switch (summary.top) {
+      AgentThreadState.needsYou when total > 3 => [
+        l10n.thread_count_needs_you(needs),
+        l10n.thread_count_total(total),
+      ].join(' · '),
+      AgentThreadState.needsYou => [
+        needs > 1
+            ? l10n.thread_count_needs_you(needs)
+            : l10n.thread_state_needs_you,
+        ...rest,
+      ].join(' · '),
+      AgentThreadState.failed => [
+        l10n.thread_count_failed(failed),
+        ...rest,
+      ].join(' · '),
+      _ => [l10n.thread_pill_running(running), ...rest].join(' · '),
+    };
+  }
+
+  String _secondLine(BuildContext context) {
+    final top = summary.threads.first;
+    String? first(String? text) {
+      final line = text?.trim().split('\n').first.trim() ?? '';
+      return line.isEmpty ? null : line;
+    }
+
+    if (summary.allEnded) {
+      final newest = summary.inStartOrder.last;
+      return newest.resultLine ??
+          first(newest.summary) ??
+          threadTitle(context, newest);
+    }
+    return switch (top.state) {
+      AgentThreadState.needsYou =>
+        first(top.pendingQuestion?.text) ?? threadTitle(context, top),
+      AgentThreadState.failed =>
+        top.resultLine ?? first(top.summary) ?? threadTitle(context, top),
+      _ => () {
+        // The newest step: the latest-started running thread's.
+        final runningThreads = [
+          for (final thread in summary.inStartOrder)
+            if (thread.state == AgentThreadState.running) thread,
+        ];
+        final newest = runningThreads.isEmpty ? top : runningThreads.last;
+        return newest.step?.text ??
+            newest.runningPurpose ??
+            threadTitle(context, newest);
+      }(),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (background, ink) = colors(context, summary);
+    final first = _firstLine(context);
+    final second = _secondLine(context);
+    final answerTarget = summary.top == AgentThreadState.needsYou
+        ? summary.threads.first
+        : null;
+    final answer = answerTarget == null ? null : onAnswer;
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$first. $second',
+      hint: context.l10n.thread_pill_hint,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
+        child: Material(
+          key: pillKey,
+          color: background,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(20),
+            bottom: Radius.circular(8),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      ThreadMarkStack(
+                        threads: summary.threads,
+                        background: background,
+                        ink: ink,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ExcludeSemantics(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                first,
+                                key: firstLineKey,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                second,
+                                key: secondLineKey,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: ink.withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (answer != null && answerTarget != null)
+                        ThreadAnswerButton(
+                          onPressed: () => answer(answerTarget),
+                        )
+                      else
+                        Icon(
+                          open ? Icons.expand_more : Icons.expand_less,
+                          color: ink,
+                        ),
+                    ],
+                  ),
+                  if (summary.threads.length > 3) ...[
+                    const SizedBox(height: 7),
+                    ThreadStateBar(threads: summary.inStartOrder),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

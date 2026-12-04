@@ -363,7 +363,61 @@ class ChatThreadsBinding extends ChangeNotifier {
 
   // ── Widgets ────────────────────────────────────────────────────────────
 
+  /// The key the seen store files this chat's threads under.
+  String get seenKey => '$connectionId\u0000$sessionId';
+
+  /// The tray is raised over the composer (thread-composer-tray D6).
+  final ValueNotifier<bool> trayOpen = ValueNotifier(false);
+
+  /// What the composer shows for this chat's threads right now.
+  ThreadComposerSummary composerSummary() =>
+      ThreadComposerSummary.of(seenKey, threads.threadsInStartOrder);
+
+  /// Raises or lowers the tray. Raising it counts every ended thread as
+  /// seen except failures (D7).
+  void toggleTray() {
+    final open = !trayOpen.value;
+    if (open) {
+      ThreadSeenStore.markEndedSeen(seenKey, threads.threadsInStartOrder);
+    }
+    trayOpen.value = open;
+    notifyListeners();
+  }
+
+  void closeTray() {
+    if (!trayOpen.value) return;
+    trayOpen.value = false;
+    notifyListeners();
+  }
+
+  /// The user sent a message: an all-ended pill has done its job (D7).
+  void onUserSent() {
+    ThreadSeenStore.markEndedSeen(seenKey, threads.threadsInStartOrder);
+    closeTray();
+  }
+
+  /// The pill joined to the top of the composer, or null when no thread
+  /// needs showing.
+  Widget? buildComposerPill(BuildContext context) {
+    if (!support.roster) return null;
+    final summary = composerSummary();
+    if (summary.isEmpty) {
+      if (trayOpen.value) trayOpen.value = false;
+      return null;
+    }
+    return ThreadComposerPill(
+      summary: summary,
+      open: trayOpen.value,
+      onTap: toggleTray,
+      onAnswer: support.messages
+          ? (thread) => answerThread(context, thread)
+          : null,
+    );
+  }
+
   Future<void> openThread(BuildContext context, String threadId) {
+    ThreadSeenStore.markSeen(seenKey, threadId);
+    notifyListeners();
     return ThreadScreen.open(
       context,
       threads: threads,
@@ -680,6 +734,7 @@ class ChatThreadsBinding extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    trayOpen.dispose();
     threads.dispose();
     super.dispose();
   }

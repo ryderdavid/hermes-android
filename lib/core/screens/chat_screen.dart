@@ -4486,6 +4486,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    // An all-ended thread pill has done its job once the user writes again
+    // (thread-composer-tray D7).
+    _threads.onUserSent();
     // A reply carries the exact quoted Hermes reply ahead of the user's
     // words, in the prompt text itself (see attachReplyQuote).
     final replyQuote = withComposerQuote ? _replyQuote : quote;
@@ -8142,6 +8145,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           children: [
                             // canvas: what is selected in the open canvas.
                             CanvasSelectionChip(binding: _surfaces.canvas),
+                            // Threads on the composer (thread-composer-tray).
+                            ?_threads.buildComposerPill(context),
                             KeyedSubtree(
                               key: _chatComposerKey,
                               child: _buildInputBar(

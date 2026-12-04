@@ -328,6 +328,46 @@ void main() {
     });
   });
 
+  group('Composer pill in the chat', () {
+    setUp(ThreadSeenStore.reset);
+
+    testWidgets('a running thread puts the pill on the composer; once it ends '
+        'the pill turns to done and goes when seen', (tester) async {
+      final chat = await pumpThreadChat(
+        tester,
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'Plan the 3.2 release'},
+        ],
+      );
+      expect(find.byType(ThreadComposerPill), findsNothing);
+
+      chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
+      await threadFrames(tester);
+      expect(find.byType(ThreadComposerPill), findsOneWidget);
+      expect(find.text('1 thread running'), findsOneWidget);
+      // The pill sits in the composer overlay, above the input bar.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('chat-composer-overlay')),
+          matching: find.byType(ThreadComposerPill),
+        ),
+        findsOneWidget,
+      );
+
+      chat.emit(
+        ThreadEventType.complete,
+        _thread('a', 'Audit licences', {'status': 'completed'}),
+      );
+      await threadFrames(tester);
+      expect(find.text('1 thread done'), findsOneWidget);
+
+      await tester.tap(find.byType(ThreadComposerPill));
+      await threadFrames(tester);
+      expect(find.byType(ThreadComposerPill), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
   group('thread report card', () {
     const report =
         '[ASYNC DELEGATION COMPLETE — deleg_1]\n'
