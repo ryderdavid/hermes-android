@@ -65,11 +65,14 @@ Widget _wrap(AgentCredentialService service, DeviceAuthenticator auth) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    // Settings scrolls; the inline forms make the card taller.
     home: Scaffold(
-      body: AgentCredentialCard(
-        connection: _conn,
-        serviceFactory: () async => service,
-        gateFactory: () => BiometricGate(authenticator: auth),
+      body: SingleChildScrollView(
+        child: AgentCredentialCard(
+          connection: _conn,
+          serviceFactory: () async => service,
+          gateFactory: () => BiometricGate(authenticator: auth),
+        ),
       ),
     ),
   );
@@ -160,10 +163,11 @@ void main() {
         find.textContaining('Biometric check failed (LockedOut)'),
         findsOneWidget,
       );
+      expect(find.byType(AlertDialog), findsNothing);
       expect(
-        find.byType(AlertDialog),
+        find.byKey(const Key('agent-sudo-password')),
         findsOneWidget,
-        reason: 'on a biometric error the save dialog is the fallback gate',
+        reason: 'on a biometric error the inline save form is the fallback',
       );
     },
   );
@@ -191,5 +195,127 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.isFetchEnabled(_identity), isFalse);
     expect(tester.widget<Switch>(switches.at(1)).value, isFalse);
+  });
+
+  group('inline save and clear (hmy-v3iy)', () {
+    testWidgets('Save SUDO password opens the fields in the card; a '
+        'mismatch is refused, a match saves and never shows the password', (
+      tester,
+    ) async {
+      const password = 'synthetic-sudo-pw-41';
+      final service = await _service();
+      await tester.pumpWidget(
+        _wrap(service, _FakeAuth(supported: true, result: true)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Save SUDO password'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byKey(const Key('agent-sudo-password')), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('agent-sudo-password')))
+            .obscureText,
+        isTrue,
+      );
+      expect(find.text('Not now'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('agent-sudo-password')),
+        password,
+      );
+      await tester.enterText(
+        find.byKey(const Key('agent-sudo-password-confirm')),
+        'different',
+      );
+      await tester.tap(find.byKey(const Key('agent-sudo-save')));
+      await tester.pumpAndSettle();
+      expect(await service.hasSudoPassword(_identity), isFalse);
+      expect(find.byKey(const Key('agent-sudo-password')), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('agent-sudo-password-confirm')),
+        password,
+      );
+      await tester.tap(find.byKey(const Key('agent-sudo-save')));
+      await tester.pumpAndSettle();
+
+      expect(await service.readSudoPassword(_identity), password);
+      expect(find.byKey(const Key('agent-sudo-password')), findsNothing);
+      expect(find.textContaining(password), findsNothing);
+      for (final editable in tester.widgetList<EditableText>(
+        find.byType(EditableText),
+      )) {
+        expect(editable.controller.text, isNot(contains(password)));
+      }
+    });
+
+    testWidgets('Not now closes the form and saves nothing', (tester) async {
+      final service = await _service();
+      await tester.pumpWidget(
+        _wrap(service, _FakeAuth(supported: true, result: true)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save SUDO password'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('agent-sudo-password')),
+        'typed',
+      );
+      await tester.tap(find.byKey(const Key('agent-sudo-not-now')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('agent-sudo-password')), findsNothing);
+      expect(await service.hasSudoPassword(_identity), isFalse);
+    });
+
+    testWidgets('turning on auto-answer without a password waits on the '
+        'inline form, then gates', (tester) async {
+      final service = await _service();
+      await tester.pumpWidget(
+        _wrap(service, _FakeAuth(supported: true, result: true)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch).at(0));
+      await tester.pumpAndSettle();
+      expect(service.isAutoAnswerEnabled(_identity), isFalse);
+      await tester.enterText(
+        find.byKey(const Key('agent-sudo-password')),
+        'pw',
+      );
+      await tester.enterText(
+        find.byKey(const Key('agent-sudo-password-confirm')),
+        'pw',
+      );
+      await tester.tap(find.byKey(const Key('agent-sudo-save')));
+      await tester.pumpAndSettle();
+      expect(service.isAutoAnswerEnabled(_identity), isTrue);
+    });
+
+    testWidgets('Clear asks in the card, and clears only on confirm', (
+      tester,
+    ) async {
+      final service = await _service();
+      await service.saveSudoPassword(_identity, 'pw');
+      await tester.pumpWidget(
+        _wrap(service, _FakeAuth(supported: true, result: true)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Clear saved password'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byKey(const Key('agent-sudo-clear-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('agent-sudo-clear-cancel')));
+      await tester.pumpAndSettle();
+      expect(await service.hasSudoPassword(_identity), isTrue);
+
+      await tester.tap(find.text('Clear saved password'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('agent-sudo-clear-confirm')));
+      await tester.pumpAndSettle();
+      expect(await service.hasSudoPassword(_identity), isFalse);
+      expect(find.byKey(const Key('agent-sudo-clear-confirm')), findsNothing);
+    });
   });
 }

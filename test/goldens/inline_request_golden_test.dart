@@ -8,7 +8,11 @@ import 'package:hermes_android/core/models/gateway_clarify.dart';
 import 'package:hermes_android/core/models/gateway_sensitive_prompt.dart';
 import 'package:hermes_android/core/models/inline_request.dart';
 import 'package:hermes_android/core/widgets/gateway_clarify_card.dart';
+import 'package:hermes_android/core/services/agent_credential_service.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
+import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/widgets/agent_credential_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/widgets/gateway_secret_card.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
@@ -47,6 +51,22 @@ Widget _screen(Widget card) => Scaffold(
     ),
   ),
 );
+
+class _MemStore implements CredentialStore {
+  final Map<String, String> values = {};
+
+  @override
+  String? readCached(String key) => values[key];
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
 
 /// Thread cards live in the chat's list, where their height is unbounded.
 Widget _listScreen(Widget card) => Scaffold(
@@ -216,6 +236,41 @@ void main() {
       await matchGolden(
         tester,
         'threads/thread_question_replied_${variant.name}.png',
+      );
+    });
+  }
+
+  for (final variant in lightDark) {
+    testWidgets('sudo password save form inline ${variant.name}', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final service = AgentCredentialService(
+        store: _MemStore(),
+        preferences: preferences,
+      );
+      await pumpGolden(
+        tester,
+        _listScreen(
+          AgentCredentialCard(
+            connection: SavedConnection(
+              id: 'c1',
+              label: 'Mac Studio',
+              host: 'fixture.invalid',
+              port: 8642,
+              apiKey: 'k',
+            ),
+            serviceFactory: () async => service,
+          ),
+        ),
+        variant: variant,
+      );
+      await tester.tap(find.text('Save SUDO password'));
+      await tester.pumpAndSettle();
+      await matchGolden(
+        tester,
+        'screens/sudo_password_save_inline_${variant.name}.png',
       );
     });
   }

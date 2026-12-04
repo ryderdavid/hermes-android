@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/agent_credential_service.dart';
@@ -8,7 +10,11 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 
 /// Settings card for the stored agent SUDO password: save, enable automatic
 /// answers, review the audit trail, or clear. The password itself is never
-/// displayed, logged, or copied into state that outlives the save dialog.
+/// displayed, logged, or copied into state that outlives the save form.
+///
+/// Saving and clearing happen inside the card (hmy-v3iy): the password
+/// fields open in place with Not now and Save, and Clear asks for its
+/// confirmation in place too. Neither opens a dialog.
 class AgentCredentialCard extends StatefulWidget {
   const AgentCredentialCard({
     required this.connection,
@@ -27,7 +33,26 @@ class AgentCredentialCard extends StatefulWidget {
   State<AgentCredentialCard> createState() => _AgentCredentialCardState();
 }
 
+/// What the card shows below its rows.
+enum _CredentialForm { none, save, clearConfirm }
+
 class _AgentCredentialCardState extends State<AgentCredentialCard> {
+  static const passwordKey = Key('agent-sudo-password');
+  static const confirmKey = Key('agent-sudo-password-confirm');
+  static const notNowKey = Key('agent-sudo-not-now');
+  static const saveKey = Key('agent-sudo-save');
+  static const clearConfirmKey = Key('agent-sudo-clear-confirm');
+  static const clearCancelKey = Key('agent-sudo-clear-cancel');
+
+  final TextEditingController _first = TextEditingController();
+  final TextEditingController _second = TextEditingController();
+  _CredentialForm _form = _CredentialForm.none;
+  String _errorKey = '';
+  bool _saving = false;
+
+  /// Completes when the open save form closes: `true` once saved.
+  Completer<bool>? _saveDone;
+
   AgentCredentialService? _service;
   bool _saved = false;
   bool _autoAnswer = false;
@@ -43,6 +68,17 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _first.clear();
+    _second.clear();
+    _first.dispose();
+    _second.dispose();
+    final done = _saveDone;
+    if (done != null && !done.isCompleted) done.complete(false);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -85,7 +121,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
     }
     if (!_saved) {
       // Nothing stored yet: saving below is the gate.
-      final saved = await _showSaveDialog();
+      final saved = await _openSaveForm();
       if (!saved) {
         _showEnableCancelled(l10n.agent_sudo_enable_needs_password);
         return;
@@ -107,7 +143,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
       _showEnableCancelled(
         l10n.agent_sudo_enable_biometric_error(outcome.errorCode ?? 'unknown'),
       );
-      final saved = await _showSaveDialog();
+      final saved = await _openSaveForm();
       if (!saved) {
         _showEnableCancelled(l10n.agent_sudo_enable_needs_password);
         return;
@@ -128,7 +164,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
       return;
     }
     if (!_saved) {
-      final saved = await _showSaveDialog();
+      final saved = await _openSaveForm();
       if (!saved) {
         _showEnableCancelled(l10n.agent_sudo_enable_needs_password);
         return;
@@ -148,7 +184,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
       _showEnableCancelled(
         l10n.agent_sudo_enable_biometric_error(outcome.errorCode ?? 'unknown'),
       );
-      final saved = await _showSaveDialog();
+      final saved = await _openSaveForm();
       if (!saved) {
         _showEnableCancelled(l10n.agent_sudo_enable_needs_password);
         return;
@@ -165,119 +201,77 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Shows the two-field save dialog. Returns true when the password was saved.
-  Future<bool> _showSaveDialog() async {
-    final service = _service;
-    if (service == null || !mounted) return false;
-    final first = TextEditingController();
-    final second = TextEditingController();
-    var errorKey = '';
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final l10n = context.l10n;
-            return AlertDialog(
-              icon: const Icon(Icons.lock_outline),
-              title: Text(l10n.agent_sudo_password_dialog_title),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: first,
-                    obscureText: true,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      labelText: l10n.agent_sudo_password_dialog_hint,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: second,
-                    obscureText: true,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      labelText: l10n.agent_sudo_password_confirm_hint,
-                    ),
-                  ),
-                  if (errorKey.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      errorKey == 'mismatch'
-                          ? l10n.agent_sudo_password_mismatch
-                          : l10n.agent_sudo_password_empty,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    final a = first.text;
-                    final b = second.text;
-                    if (a.trim().isEmpty) {
-                      setDialogState(() => errorKey = 'empty');
-                      return;
-                    }
-                    if (a != b) {
-                      setDialogState(() => errorKey = 'mismatch');
-                      return;
-                    }
-                    await service.saveSudoPassword(_connectionIdentity, a);
-                    first.clear();
-                    second.clear();
-                    if (dialogContext.mounted) {
-                      Navigator.of(dialogContext).pop(true);
-                    }
-                  },
-                  child: Text(l10n.save),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-    first.dispose();
-    second.dispose();
-    if (result == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.agent_sudo_saved_snackbar)),
-      );
-      await _refresh();
-    }
-    return result == true;
+  /// Opens the two-field save form in the card. Resolves `true` once the
+  /// password was saved, `false` on Not now.
+  Future<bool> _openSaveForm() {
+    if (_service == null || !mounted) return Future.value(false);
+    final previous = _saveDone;
+    if (previous != null && !previous.isCompleted) return previous.future;
+    final done = Completer<bool>();
+    setState(() {
+      _saveDone = done;
+      _form = _CredentialForm.save;
+      _errorKey = '';
+    });
+    return done.future;
   }
 
-  Future<void> _clear() async {
+  void _closeForm({required bool saved}) {
+    _first.clear();
+    _second.clear();
+    final done = _saveDone;
+    _saveDone = null;
+    if (mounted) {
+      setState(() {
+        _form = _CredentialForm.none;
+        _errorKey = '';
+        _saving = false;
+      });
+    }
+    if (done != null && !done.isCompleted) done.complete(saved);
+  }
+
+  Future<void> _save() async {
     final service = _service;
-    if (service == null || !mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.agent_sudo_clear),
-        content: Text(context.l10n.agent_sudo_clear_confirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(context.l10n.agent_sudo_clear),
-          ),
-        ],
-      ),
+    if (service == null || _saving) return;
+    final a = _first.text;
+    final b = _second.text;
+    if (a.trim().isEmpty) {
+      setState(() => _errorKey = 'empty');
+      return;
+    }
+    if (a != b) {
+      setState(() => _errorKey = 'mismatch');
+      return;
+    }
+    setState(() => _saving = true);
+    // Out of the fields before the save completes: nothing typed outlives
+    // the save.
+    _first.clear();
+    _second.clear();
+    await service.saveSudoPassword(_connectionIdentity, a);
+    if (!mounted) {
+      _closeForm(saved: true);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.agent_sudo_saved_snackbar)),
     );
-    if (confirmed != true) return;
+    _closeForm(saved: true);
+    await _refresh();
+  }
+
+  void _clear() {
+    if (_service == null || !mounted) return;
+    // A save form waiting on an answer is closed as Not now.
+    if (_form == _CredentialForm.save) _closeForm(saved: false);
+    setState(() => _form = _CredentialForm.clearConfirm);
+  }
+
+  Future<void> _confirmClear() async {
+    final service = _service;
+    if (service == null) return;
+    setState(() => _form = _CredentialForm.none);
     await service.clearSudoPassword(_connectionIdentity);
     await service.setAutoAnswerEnabled(_connectionIdentity, false);
     await service.setFetchEnabled(_connectionIdentity, false);
@@ -287,6 +281,109 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
       );
     }
     await _refresh();
+  }
+
+  Widget _saveForm(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: passwordKey,
+            controller: _first,
+            autofocus: true,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            enabled: !_saving,
+            decoration: InputDecoration(
+              labelText: l10n.agent_sudo_password_dialog_hint,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: confirmKey,
+            controller: _second,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            enabled: !_saving,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+            decoration: InputDecoration(
+              labelText: l10n.agent_sudo_password_confirm_hint,
+            ),
+          ),
+          if (_errorKey.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              _errorKey == 'mismatch'
+                  ? l10n.agent_sudo_password_mismatch
+                  : l10n.agent_sudo_password_empty,
+              style: TextStyle(color: scheme.error),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            children: [
+              TextButton(
+                key: notNowKey,
+                onPressed: _saving ? null : () => _closeForm(saved: false),
+                child: Text(l10n.agent_sudo_not_now),
+              ),
+              FilledButton(
+                key: saveKey,
+                onPressed: _saving ? null : _save,
+                child: Text(l10n.save),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _clearConfirm(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.agent_sudo_clear_confirm,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            children: [
+              TextButton(
+                key: clearCancelKey,
+                onPressed: () => setState(() => _form = _CredentialForm.none),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                key: clearConfirmKey,
+                onPressed: _confirmClear,
+                child: Text(l10n.agent_sudo_clear),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -332,14 +429,16 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
           ListTile(
             leading: const Icon(Icons.key_outlined),
             title: Text(l10n.agent_sudo_save),
-            onTap: _showSaveDialog,
+            onTap: _openSaveForm,
           ),
+          if (_form == _CredentialForm.save) _saveForm(context),
           ListTile(
             leading: const Icon(Icons.delete_outline),
             title: Text(l10n.agent_sudo_clear),
             enabled: _saved,
             onTap: _clear,
           ),
+          if (_form == _CredentialForm.clearConfirm) _clearConfirm(context),
           ExpansionTile(
             leading: const Icon(Icons.history),
             title: Text(l10n.agent_sudo_audit_title),
