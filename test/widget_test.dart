@@ -113,7 +113,9 @@ void main() {
 
     final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
     expect(clipboard?.text, message);
-    expect(find.text('Message copied'), findsOneWidget);
+    // The in-app notice is off (kShowCopyConfirmationSnackBar).
+    await tester.pumpAndSettle();
+    expect(find.text('Message copied'), findsNothing);
   });
 
   testWidgets('assistant message exposes a read aloud action', (

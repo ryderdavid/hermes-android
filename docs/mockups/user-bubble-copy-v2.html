@@ -73,13 +73,13 @@
   .pill:focus-visible{outline:2px solid var(--on-surface);outline-offset:2px}
   .pill svg{width:24px;height:24px;flex:none;color:var(--on-surface-var)}
 
-  /* The app's standard copy confirmation: the success toast ("Message copied"). */
-  .toast{position:absolute;z-index:6;left:16px;right:16px;top:72px;min-height:52px;border-radius:26px;
-    display:flex;align-items:center;gap:10px;padding:4px 16px;
-    background:var(--primary-container);color:var(--on-primary-container);font-size:14px;font-weight:500;
-    opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s,transform .2s}
-  .toast.show{opacity:1;transform:none}
-  .toast svg{width:20px;height:20px;flex:none}
+  /* No in-app confirmation (the "Message copied" notice is switched off,
+     kShowCopyConfirmationSnackBar). This chip only stands in for Android
+     13+'s own system "Copied." confirmation, drawn by the OS, not the app. */
+  .toast{position:absolute;z-index:6;left:50%;top:66%;transform:translateX(-50%);
+    padding:8px 16px;border-radius:999px;background:rgba(80,80,80,.92);color:#fff;font-size:14px;
+    opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
 
   .hint{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 18px;
     font-size:12.5px;color:var(--on-surface-var);text-align:center;pointer-events:none;
@@ -108,10 +108,7 @@
     <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/></svg>
     <span>Copy</span>
   </button>
-  <div class="toast" id="toast" role="status" aria-live="polite">
-    <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>
-    <span>Message copied</span>
-  </div>
+  <div class="toast" id="toast" aria-hidden="true">Copied.</div>
 </div>
 
 <script>
@@ -131,13 +128,15 @@
     pill.style.left=Math.max(GAP,b.right-p.left-w)+'px';
     pill.style.transformOrigin=(above?'bottom':'top')+' right';
   }
-  function open(bubble){ active=bubble; place(bubble); pill.classList.add('show') }
+  // A light haptic tick when the hold opens the pill, and on Copy.
+  function tick(ms){ try{ navigator.vibrate && navigator.vibrate(ms) }catch(e){} }
+  function open(bubble){ active=bubble; place(bubble); pill.classList.add('show'); tick(10) }
   function close(){ if(!active) return; active=null; pill.classList.remove('show') }
   function copy(){
-    var text=active&&active.dataset.text; close();
+    var text=active&&active.dataset.text; tick(6); close();
     try{ navigator.clipboard && navigator.clipboard.writeText(text).catch(function(){}) }catch(e){}
     clearTimeout(toastTimer); toast.classList.add('show');
-    toastTimer=setTimeout(function(){toast.classList.remove('show')},4000);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2000);
   }
 
   // Any touch outside the pill closes it as it lands (so a scroll does too).

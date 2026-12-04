@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/app_notices.dart';
 import 'package:hermes_android/core/widgets/message_copy_pill.dart';
 
 import 'support/app_notice_host.dart';
@@ -13,6 +14,9 @@ import 'support/app_notice_host.dart';
 class _Clipboard {
   String? text;
   int writes = 0;
+
+  /// `HapticFeedback.vibrate` calls, by type.
+  final List<String?> haptics = [];
 }
 
 _Clipboard _mockClipboard() {
@@ -30,6 +34,9 @@ _Clipboard _mockClipboard() {
         return {'text': clipboard.text};
       case 'Clipboard.hasStrings':
         return {'value': clipboard.text != null};
+      case 'HapticFeedback.vibrate':
+        clipboard.haptics.add(call.arguments as String?);
+        return null;
       default:
         return null;
     }
@@ -119,6 +126,33 @@ void main() {
     expect(tester.getRect(_surface), surface);
   });
 
+  testWidgets('the hold ticks once as the pill opens, Copy ticks once', (
+    tester,
+  ) async {
+    final clipboard = _mockClipboard();
+    await tester.pumpWidget(_app(_roomyBubble()));
+    await _longPressPadding(tester);
+    expect(_pill, findsOneWidget);
+    expect(clipboard.haptics, ['HapticFeedbackType.lightImpact']);
+
+    await tester.tap(find.descendant(of: _pill, matching: find.text('Copy')));
+    await tester.pumpAndSettle();
+    expect(clipboard.haptics, [
+      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.selectionClick',
+    ]);
+    expect(clipboard.text, _markdown);
+  });
+
+  testWidgets('a dismissed pill adds no second tick', (tester) async {
+    final clipboard = _mockClipboard();
+    await tester.pumpWidget(_app(_roomyBubble()));
+    await _longPressPadding(tester);
+    await tester.tapAt(const Offset(12, 560));
+    await tester.pumpAndSettle();
+    expect(clipboard.haptics, ['HapticFeedbackType.lightImpact']);
+  });
+
   testWidgets('the pill is the Expressive menu surface, with no scrim', (
     tester,
   ) async {
@@ -192,7 +226,7 @@ void main() {
     );
   });
 
-  testWidgets('Copy copies the exact text, closes, and says Message copied', (
+  testWidgets('Copy copies the exact text and closes, with no notice', (
     tester,
   ) async {
     final clipboard = _mockClipboard();
@@ -207,9 +241,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump();
     expect(_pill, findsNothing);
-    // The app's standard copy notice, as for Hermes replies.
-    expect(find.text('Message copied'), findsOneWidget);
+    // No visual confirmation: no notice, toast, SnackBar or label swap.
+    await tester.pumpAndSettle();
+    expect(appNotices.toast, isNull);
+    expect(find.text('Message copied'), findsNothing);
     expect(find.text('Copied'), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(clipboard.writes, 1);
   });
 
   testWidgets('a tap outside dismisses without copying', (tester) async {

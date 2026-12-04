@@ -57,6 +57,7 @@ import '../utils/chat_header.dart';
 import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
 import '../utils/reply_quote.dart';
+import '../utils/copy_feedback.dart';
 import '../models/attachment_draft.dart';
 import '../models/chat_connection_status.dart';
 import '../models/context_window.dart';
@@ -8823,12 +8824,10 @@ class MessageBubble extends StatelessWidget {
   /// The local model's timing line under this reply (hmy-zl8d).
   final ModelTurnTimings? timings;
 
-  Future<void> _copyMessage(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: content));
-    if (!context.mounted) return;
-
-    appNotices.success(context.l10n.message_copied);
-  }
+  /// Copies the message verbatim. The in-app "Message copied" notice is
+  /// behind [kShowCopyConfirmationSnackBar] (off); Android shows its own.
+  Future<void> _copyMessage(BuildContext context) =>
+      copyMessageText(context, content);
 
   MarkdownStyleSheet _messageStyleSheet(
     ThemeData theme, {
@@ -9219,7 +9218,8 @@ class MessageBubble extends StatelessWidget {
         ? () => unawaited(
             showMessageCopyPill(
               bubbleSurface ?? context,
-              onCopy: () => unawaited(_copyMessage(context)),
+              // Copies with no notice: copying is obvious (hmy-35tl).
+              text: content,
             ),
           )
         : null;
@@ -9392,11 +9392,10 @@ class MessageBubble extends StatelessWidget {
         // information: keep it for screen readers instead of removing it.
         label: density.showsSenderLabel ? null : (isUser ? 'You' : 'Hermes'),
         customSemanticsActions: {
-          // Your own messages copy straight away and say "Copied"; a screen
-          // reader does not need the pill.
-          CustomSemanticsAction(label: l10n.copy_message): isUser
-              ? () => unawaited(copyMessageForAccessibility(context, content))
-              : () => unawaited(_copyMessage(context)),
+          // Copies straight away and says "Copied" (no visual notice); a
+          // screen reader does not need the pill.
+          CustomSemanticsAction(label: l10n.copy_message): () =>
+              unawaited(copyMessageForAccessibility(context, content)),
           if (onReadAloud != null)
             CustomSemanticsAction(label: l10n.read_aloud): () =>
                 unawaited(onReadAloud!()),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../expressive/menu.dart';
 import '../l10n/l10n.dart';
+import '../utils/copy_feedback.dart';
 
 /// The Copy pill on the user's own message bubbles (hmy-35tl).
 ///
@@ -15,6 +17,12 @@ import '../l10n/l10n.dart';
 /// bubble's top right, or below it when there is no room above. Nothing
 /// else on screen moves or dims. Any touch outside it (including the start
 /// of a scroll), Back or Esc closes it.
+///
+/// The hold that opens it gives a light haptic tick, and so does Copy.
+/// Copy puts the message on the clipboard and closes the pill with no
+/// in-app confirmation (no notice, toast or label swap): Android 13+ shows
+/// its own "Copied". The "Message copied" notice stays behind
+/// [kShowCopyConfirmationSnackBar] (off), shared with every message copy.
 abstract final class MessageCopyPill {
   static const Key pillKey = Key('message-copy-pill');
 
@@ -27,18 +35,17 @@ abstract final class MessageCopyPill {
 }
 
 /// Opens the Copy pill next to [bubble], the painted bubble's context.
-/// [onCopy] runs after Copy closes the pill.
-Future<void> showMessageCopyPill(
-  BuildContext bubble, {
-  required VoidCallback onCopy,
-}) {
+/// Copy closes the pill and puts [text] on the clipboard verbatim.
+Future<void> showMessageCopyPill(BuildContext bubble, {required String text}) {
   final navigator = Navigator.of(bubble, rootNavigator: true);
   final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
   final box = bubble.findRenderObject()! as RenderBox;
+  // The long-press hold landed: one light tick as the pill opens.
+  unawaited(HapticFeedback.lightImpact());
   return navigator.push(
     _MessageCopyPillRoute(
       anchor: box.localToGlobal(Offset.zero, ancestor: overlay) & box.size,
-      onCopy: onCopy,
+      text: text,
       label: bubble.l10n.copy,
       barrierLabel: MaterialLocalizations.of(bubble).modalBarrierDismissLabel,
       reducedMotion: MediaQuery.disableAnimationsOf(bubble),
@@ -49,14 +56,14 @@ Future<void> showMessageCopyPill(
 class _MessageCopyPillRoute extends PopupRoute<void> {
   _MessageCopyPillRoute({
     required this.anchor,
-    required this.onCopy,
+    required this.text,
     required this.label,
     required this.barrierLabel,
     required this.reducedMotion,
   });
 
   final Rect anchor;
-  final VoidCallback onCopy;
+  final String text;
   final String label;
   final bool reducedMotion;
 
@@ -123,8 +130,9 @@ class _MessageCopyPillRoute extends PopupRoute<void> {
                     ),
                   ),
                   onPressed: () {
+                    unawaited(HapticFeedback.selectionClick());
                     _close();
-                    onCopy();
+                    unawaited(copyMessageText(context, text));
                   },
                   child: Text(label),
                 ),
