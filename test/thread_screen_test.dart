@@ -1058,11 +1058,8 @@ void main() {
       expect(position().maxScrollExtent, greaterThan(900));
       expect(offsetBefore, lessThan(position().maxScrollExtent));
 
-      await tester.tap(find.byKey(const Key('chat-title-block')));
-      await threadFrames(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('thread-picker-row-a')),
-      );
+      await openThreadsSheetFromMenu(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('thread-row-a')));
       await threadFrames(tester);
       expect(find.byType(ThreadScreen), findsOneWidget);
 
@@ -1378,11 +1375,8 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await threadFrames(tester);
 
-      await tester.tap(find.byKey(const Key('chat-title-block')));
-      await threadFrames(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('thread-picker-row-a')),
-      );
+      await openThreadsSheetFromMenu(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('thread-row-a')));
       await threadFrames(tester);
       expect(find.byType(ThreadScreen), findsOneWidget);
 

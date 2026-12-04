@@ -17,7 +17,6 @@ import '../utils/chat_display_items.dart';
 import '../utils/chat_header.dart';
 import 'thread_cards.dart';
 import 'thread_tray.dart';
-import 'thread_picker.dart';
 import 'threads_sheet.dart';
 
 /// Everything a chat needs for threads and coordinator mode, kept out of
@@ -370,8 +369,39 @@ class ChatThreadsBinding extends ChangeNotifier {
   final ValueNotifier<bool> trayOpen = ValueNotifier(false);
 
   /// What the composer shows for this chat's threads right now.
-  ThreadComposerSummary composerSummary() =>
-      ThreadComposerSummary.of(seenKey, threads.threadsInStartOrder);
+  /// Running Kanban cards this chat launched (hmy-sjz.4) count as running
+  /// threads on the composer, as they did in the header; queued, blocked
+  /// and in-review cards count nowhere.
+  ThreadComposerSummary composerSummary() => ThreadComposerSummary.of(seenKey, [
+    if (showsThreads) ...threads.threadsInStartOrder,
+    for (final card in threads.kanbanThreads)
+      if (card.status == KanbanThreadStatus.running)
+        AgentThread(
+          id: '$kanbanPrefix${card.key}',
+          goal: card.title,
+          title: card.title,
+          state: AgentThreadState.running,
+          runningPurpose: card.update,
+        ),
+  ]);
+
+  /// The id prefix of a Kanban card standing in as a thread on the composer.
+  static const kanbanPrefix = 'kanban:';
+
+  /// Opens [thread]: its page, or the read-only card view for a Kanban card.
+  void _openComposerThread(BuildContext context, AgentThread thread) {
+    if (thread.id.startsWith(kanbanPrefix)) {
+      final key = thread.id.substring(kanbanPrefix.length);
+      for (final card in threads.kanbanThreads) {
+        if (card.key == key) {
+          unawaited(openKanbanThread(context, card));
+          return;
+        }
+      }
+      return;
+    }
+    unawaited(openThread(context, thread.id));
+  }
 
   /// Raises or lowers the tray. Raising it counts every ended thread as
   /// seen except failures (D7).
@@ -399,7 +429,6 @@ class ChatThreadsBinding extends ChangeNotifier {
   /// The pill joined to the top of the composer, or null when no thread
   /// needs showing.
   Widget? buildComposerPill(BuildContext context) {
-    if (!support.roster) return null;
     final summary = composerSummary();
     if (summary.isEmpty) {
       if (trayOpen.value) trayOpen.value = false;
@@ -418,12 +447,10 @@ class ChatThreadsBinding extends ChangeNotifier {
         ],
         now: threads.now,
         onClose: closeTray,
-        onOpen: showsThreads
-            ? (thread) {
-                closeTray();
-                openThread(context, thread.id);
-              }
-            : null,
+        onOpen: (thread) {
+          closeTray();
+          _openComposerThread(context, thread);
+        },
         onAnswer: answer,
         onReply: support.messages
             ? (thread, text) => replyToThread(context, thread, text)
@@ -529,22 +556,6 @@ class ChatThreadsBinding extends ChangeNotifier {
       threads: threads,
       threadKey: thread.key,
       chatTitle: chatTitle(),
-    );
-  }
-
-  Future<void> openPicker(
-    BuildContext context, {
-    required double top,
-    required String connectionLabel,
-  }) {
-    return showThreadPicker(
-      context,
-      controller: threads,
-      top: top,
-      connectionLabel: connectionLabel,
-      onOpenThread: (thread) => openThread(context, thread.id),
-      onOpenKanban: (thread) => openKanbanThread(context, thread),
-      onManage: () => openThreadsSheet(context),
     );
   }
 

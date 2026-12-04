@@ -217,24 +217,56 @@ Future<void> threadFrames(WidgetTester tester, [int frames = 12]) async {
 }
 
 /// The thread ids the picker lists, in its order.
-Finder threadPickerRows() => find.byWidgetPredicate(
-  (widget) =>
-      widget is ListTile &&
-      widget.key is ValueKey<String> &&
-      (widget.key! as ValueKey<String>).value.startsWith('thread-picker-row-'),
-);
-
-/// Opens the thread picker from the title block, reads each row as
-/// `(id, meta line)` in the picker's order, then closes it with back.
-Future<List<(String, String)>> readThreadPicker(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('chat-title-block')));
+/// Opens the Threads sheet from the chat's overflow menu (the header no
+/// longer opens a picker: thread-composer-tray D10).
+Future<void> openThreadsSheetFromMenu(WidgetTester tester) async {
+  await tester.tap(find.byIcon(Icons.more_vert).first);
   await threadFrames(tester);
-  final rows = tester.widgetList<ListTile>(threadPickerRows()).map((tile) {
-    final id = (tile.key! as ValueKey<String>).value.substring(
-      'thread-picker-row-'.length,
+  await tester.tap(find.byKey(const Key('chat-menu-threads')));
+  await threadFrames(tester);
+}
+
+/// Opens the Threads sheet, reads each thread row as `(id, meta line)` in
+/// the sheet's order (finished threads after the open ones), then closes
+/// it with back.
+Future<List<(String, String)>> readThreadPicker(WidgetTester tester) async {
+  await openThreadsSheetFromMenu(tester);
+  final earlier = find.byKey(const Key('threads-earlier'));
+  if (earlier.evaluate().isNotEmpty) {
+    await tester.ensureVisible(earlier);
+    await tester.tap(earlier);
+    await threadFrames(tester);
+  }
+  final meta = RegExp(r'^(Running|Needs you|Done|Failed|Stopped|Queued)');
+  final rows = <(String, String)>[];
+  for (final element
+      in find
+          .byWidgetPredicate(
+            (widget) =>
+                widget.key is ValueKey<String> &&
+                (widget.key! as ValueKey<String>).value.startsWith(
+                  'thread-tile-',
+                ) &&
+                !(widget.key! as ValueKey<String>).value.startsWith(
+                  'thread-tile-kanban',
+                ),
+          )
+          .evaluate()) {
+    final id = (element.widget.key! as ValueKey<String>).value.substring(
+      'thread-tile-'.length,
     );
-    return (id, (tile.subtitle! as Text).data!);
-  }).toList();
+    final line = find
+        .descendant(
+          of: find.byWidget(element.widget),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Text && meta.hasMatch(widget.data ?? ''),
+          ),
+        )
+        .evaluate()
+        .map((e) => (e.widget as Text).data!)
+        .toList();
+    rows.add((id, line.isEmpty ? '' : line.last));
+  }
   await tester.binding.handlePopRoute();
   await threadFrames(tester);
   return rows;

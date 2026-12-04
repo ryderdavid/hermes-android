@@ -34,20 +34,6 @@ Map<String, dynamic> _thread(
   ...?more,
 };
 
-const _counterKinds = ['working', 'needs-you', 'failed', 'finished'];
-
-/// The count a header counter shows, or null when it is hidden.
-String? counter(String kind) {
-  final finder = find.byKey(ValueKey('chat-thread-counter-$kind-count'));
-  if (finder.evaluate().isEmpty) return null;
-  return (finder.evaluate().single.widget as Text).data;
-}
-
-/// The visible header counters, in display order.
-Map<String, String> counters() => {
-  for (final kind in _counterKinds) kind: ?counter(kind),
-};
-
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'verbose_mode': false}));
 
@@ -63,8 +49,9 @@ void main() {
       expect(find.byType(GatewaySubagentCard), findsNothing);
     });
 
-    testWidgets('the thread summary appears when the gateway reports a '
+    testWidgets('the composer pill appears when the gateway reports a '
         'thread', (tester) async {
+      ThreadSeenStore.reset();
       final chat = await pumpThreadChat(tester);
 
       chat.emit(
@@ -73,17 +60,18 @@ void main() {
       );
       await threadFrames(tester);
 
-      expect(find.byKey(const Key('chat-thread-summary')), findsOneWidget);
-      expect(counter('working'), '1');
+      expect(find.byType(ThreadComposerPill), findsOneWidget);
+      expect(find.text('1 thread running'), findsOneWidget);
       final rows = await readThreadPicker(tester);
       expect(rows.single.$1, 'a');
       // No read-only list next to the roster.
       expect(find.byType(GatewaySubagentCard), findsNothing);
     });
 
-    testWidgets('the header counters follow live thread status', (
+    testWidgets('the pill follows live thread status, most urgent first', (
       tester,
     ) async {
+      ThreadSeenStore.reset();
       final chat = await pumpThreadChat(tester);
       for (final (id, goal) in [
         ('a', 'Audit dependency licences'),
@@ -93,7 +81,10 @@ void main() {
         chat.emit(ThreadEventType.start, _thread(id, goal));
       }
       await threadFrames(tester);
-      expect(counters(), {'working': '3'});
+      String firstLine() => tester
+          .widget<Text>(find.byKey(ThreadComposerPill.firstLineKey))
+          .data!;
+      expect(firstLine(), '3 threads running');
 
       chat.emit(ThreadEventType.question, {
         'subagent_id': 'a',
@@ -103,7 +94,7 @@ void main() {
         'text': 'Drop the AGPL packages?',
       });
       await threadFrames(tester);
-      expect(counters(), {'working': '2', 'needs-you': '1'});
+      expect(firstLine(), 'Needs you · 2 running');
 
       chat.emit(
         ThreadEventType.complete,
@@ -114,20 +105,15 @@ void main() {
         _thread('c', 'Check CI matrix', {'status': 'error'}),
       );
       await threadFrames(tester);
-      expect(counters(), {'needs-you': '1', 'failed': '1', 'finished': '1'});
-      // Order on screen: needs you, failed, finished.
-      final lefts = [
-        for (final kind in ['needs-you', 'failed', 'finished'])
-          tester
-              .getRect(find.byKey(ValueKey('chat-thread-counter-$kind')))
-              .left,
-      ];
-      expect(lefts, orderedEquals([...lefts]..sort()));
+      expect(firstLine(), 'Needs you · 1 failed');
+      // The header counts nothing (D10).
+      expect(
+        tester.widget<ChatTitleBlock>(find.byType(ChatTitleBlock)).counts,
+        isNull,
+      );
     });
 
-    testWidgets('a stopped thread is not counted but stays in the picker', (
-      tester,
-    ) async {
+    testWidgets('a stopped thread stays in the Threads sheet', (tester) async {
       final chat = await pumpThreadChat(tester);
       chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
       await threadFrames(tester);
@@ -137,24 +123,18 @@ void main() {
       );
       await threadFrames(tester);
 
-      expect(counters(), isEmpty);
-      expect(
-        find.byKey(const Key('chat-thread-summary-caret')),
-        findsOneWidget,
-      );
-      // The caret-only header still opens the picker with the row.
       final rows = await readThreadPicker(tester);
       expect(rows.single.$1, 'a');
       expect(rows.single.$2, startsWith('Stopped'));
     });
 
-    testWidgets('tapping the counters opens the thread picker', (tester) async {
+    testWidgets('Chat with threads: the overflow menu offers Threads, which '
+        'opens the sheet', (tester) async {
       final chat = await pumpThreadChat(tester);
       chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
       await threadFrames(tester);
-      await tester.tap(find.byKey(const Key('chat-thread-counter-working')));
-      await threadFrames(tester);
-      expect(find.byKey(const Key('thread-picker')), findsOneWidget);
+      await openThreadsSheetFromMenu(tester);
+      expect(find.byType(ThreadsSheet), findsOneWidget);
       await tester.binding.handlePopRoute();
       await threadFrames(tester);
     });
@@ -179,27 +159,13 @@ void main() {
       expect(rows.map((row) => row.$1), ['b', 'a']);
     });
 
-    testWidgets('Manage opens the sheet; a picker row opens the thread', (
-      tester,
-    ) async {
+    testWidgets('a Threads sheet row opens the thread', (tester) async {
       final chat = await pumpThreadChat(tester);
       chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
       await threadFrames(tester);
 
-      await tester.tap(find.byKey(const Key('chat-title-block')));
-      await threadFrames(tester);
-      await tester.tap(find.byKey(const Key('thread-picker-manage')));
-      await threadFrames(tester);
-      expect(find.byKey(const Key('thread-picker')), findsNothing);
-      expect(find.byType(ThreadsSheet), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await threadFrames(tester);
-
-      await tester.tap(find.byKey(const Key('chat-title-block')));
-      await threadFrames(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('thread-picker-row-a')),
-      );
+      await openThreadsSheetFromMenu(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('thread-row-a')));
       await threadFrames(tester);
       expect(find.byType(ThreadScreen), findsOneWidget);
     });
@@ -748,7 +714,10 @@ void main() {
       );
       expect(find.text('Let coordinator decide'), findsOneWidget);
       expect(find.text('Open thread'), findsOneWidget);
-      expect(counters(), {'needs-you': '1'});
+      expect(
+        tester.widget<Text>(find.byKey(ThreadComposerPill.firstLineKey)).data,
+        'Needs you',
+      );
       final rows = await readThreadPicker(tester);
       expect(rows.single.$2, startsWith('Needs you'));
     });

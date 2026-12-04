@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hermes_android/core/expressive/loading.dart';
+import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/screens/kanban_thread_screen.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/widgets/kanban_thread_row.dart';
+import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/thread_steer_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,15 +63,25 @@ final _queued = kanbanRow(
   status: 'queued',
 );
 
+/// What the composer pill counts of [kind] (`working`, `needs-you`,
+/// `failed`), or null when it counts none or there is no pill. The header
+/// counts nothing (thread-composer-tray D10).
 String? _count(WidgetTester tester, String kind) {
-  final finder = find.byKey(ValueKey('chat-thread-counter-$kind-count'));
-  return finder.evaluate().isEmpty ? null : tester.widget<Text>(finder).data;
+  final finder = find.byKey(ThreadComposerPill.firstLineKey);
+  if (finder.evaluate().isEmpty) return null;
+  final line = tester.widget<Text>(finder).data!;
+  final pattern = switch (kind) {
+    'working' => RegExp(r'(\d+) threads? running'),
+    'needs-you' => RegExp(r'(\d+) needs? you'),
+    _ => RegExp(r'(\d+) failed'),
+  };
+  final match = pattern.firstMatch(line);
+  if (match != null) return match.group(1);
+  return kind == 'needs-you' && line.startsWith('Needs you') ? '1' : null;
 }
 
-Future<void> _openPicker(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('chat-title-block')));
-  await threadFrames(tester);
-}
+Future<void> _openPicker(WidgetTester tester) =>
+    openThreadsSheetFromMenu(tester);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -242,17 +253,23 @@ void main() {
         await threadFrames(tester);
 
         expect(_count(tester, 'working'), '1');
+        // The pill shows the card with a turning mark.
         expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('chat-thread-counter-working-icon')),
-            matching: find.byType(ExpressiveLoadingIndicator),
-          ),
-          findsOneWidget,
+          tester
+              .widget<ThreadMark>(
+                find.descendant(
+                  of: find.byType(ThreadComposerPill),
+                  matching: find.byType(ThreadMark),
+                ),
+              )
+              .thread
+              .state,
+          AgentThreadState.running,
         );
         // No new header icon or counter.
         expect(find.byType(KanbanBadge), findsNothing);
         expect(
-          find.bySemanticsLabel(RegExp('1 working', caseSensitive: false)),
+          find.bySemanticsLabel(RegExp('1 thread running')),
           findsOneWidget,
         );
       },
@@ -277,21 +294,18 @@ void main() {
       expect(_count(tester, 'working'), '2');
     });
 
-    testWidgets('queued and blocked cards alone still open the picker', (
+    testWidgets('queued and blocked cards alone stay in the Threads sheet', (
       tester,
     ) async {
       final gateway = FakeThreadsGateway()..kanban = [_blocked, _queued];
       await pumpThreadChat(tester, gateway: gateway);
       await threadFrames(tester);
       expect(_count(tester, 'working'), isNull);
-      expect(
-        find.byKey(const Key('chat-thread-summary-caret')),
-        findsOneWidget,
-      );
+      expect(find.byType(ThreadComposerPill), findsNothing);
 
       await _openPicker(tester);
       final blockedRow = find.byKey(
-        const ValueKey('thread-picker-kanban-default/t_block'),
+        const ValueKey('thread-tile-kanban-default/t_block'),
       );
       expect(blockedRow, findsOneWidget);
       expect(
@@ -321,7 +335,7 @@ void main() {
       await pumpThreadChat(tester, gateway: gateway);
       await _openPicker(tester);
       await tester.tap(
-        find.byKey(const ValueKey('thread-picker-kanban-default/t_run')),
+        find.byKey(const ValueKey('thread-tile-kanban-default/t_run')),
       );
       await threadFrames(tester);
 
@@ -353,7 +367,7 @@ void main() {
       await pumpThreadChat(tester, gateway: gateway);
       await _openPicker(tester);
       await tester.tap(
-        find.byKey(const ValueKey('thread-picker-kanban-default/t_block')),
+        find.byKey(const ValueKey('thread-tile-kanban-default/t_block')),
       );
       await threadFrames(tester);
       expect(find.text("Why it's blocked"), findsOneWidget);
@@ -365,7 +379,7 @@ void main() {
       await threadFrames(tester);
       await _openPicker(tester);
       await tester.tap(
-        find.byKey(const ValueKey('thread-picker-kanban-default/t_queue')),
+        find.byKey(const ValueKey('thread-tile-kanban-default/t_queue')),
       );
       await threadFrames(tester);
       expect(find.byKey(KanbanThreadScreen.noRunKey), findsOneWidget);
@@ -379,8 +393,6 @@ void main() {
       chat.emit(ThreadEventType.start, _thread('d1', 'Audit licences'));
       await threadFrames(tester);
       await _openPicker(tester);
-      await tester.tap(find.byKey(const Key('thread-picker-manage')));
-      await threadFrames(tester);
 
       expect(
         find.byKey(const ValueKey('thread-tile-kanban-default/t_run')),
@@ -410,7 +422,7 @@ void main() {
       await pumpThreadChat(tester, gateway: gateway);
       await threadFrames(tester);
       expect(gateway.callCount('kanban'), greaterThanOrEqualTo(1));
-      expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
+      expect(find.byType(ThreadComposerPill), findsNothing);
       expect(find.byType(KanbanBadge), findsNothing);
     });
 
@@ -437,7 +449,7 @@ void main() {
       await pumpThreadChat(tester, gateway: gateway);
       await _openPicker(tester);
       await tester.tap(
-        find.byKey(const ValueKey('thread-picker-kanban-default/t_hist')),
+        find.byKey(const ValueKey('thread-tile-kanban-default/t_hist')),
       );
       await threadFrames(tester);
       await tester.tap(find.text('Run history'));
@@ -463,7 +475,7 @@ void main() {
       final chat = await pumpThreadChat(tester, gateway: gateway);
       await _openPicker(tester);
       await tester.tap(
-        find.byKey(const ValueKey('thread-picker-kanban-default/t_run')),
+        find.byKey(const ValueKey('thread-tile-kanban-default/t_run')),
       );
       await threadFrames(tester);
       expect(gateway.callCount('kanbanTranscript'), 1);
@@ -532,7 +544,7 @@ void main() {
         ..kanbanGate = bindRead;
       final chat = await pumpThreadChat(tester, gateway: gateway);
       expect(gateway.callCount('kanban'), 1);
-      expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
+      expect(find.byType(ThreadComposerPill), findsNothing);
 
       await chat.send(tester, 'Put the fold check on the board');
       gateway.kanban = [_running];
@@ -561,7 +573,7 @@ void main() {
 
       await _openPicker(tester);
       await tester.tap(
-        find.byKey(const ValueKey('thread-picker-kanban-default/t_run')),
+        find.byKey(const ValueKey('thread-tile-kanban-default/t_run')),
       );
       await threadFrames(tester);
       expect(find.byType(KanbanThreadScreen), findsOneWidget);
@@ -584,10 +596,7 @@ void main() {
       );
       await threadFrames(tester);
       expect(_count(tester, 'working'), isNull);
-      expect(
-        find.byKey(const Key('chat-thread-summary-caret')),
-        findsOneWidget,
-      );
+      expect(find.byType(ThreadComposerPill), findsNothing);
 
       gateway.kanban = [
         kanbanRow(
@@ -644,7 +653,7 @@ void main() {
       chat.remote.finish('The board refused it.');
       await threadFrames(tester);
       expect(gateway.callCount('kanban'), 1);
-      expect(find.byKey(const Key('chat-thread-summary')), findsNothing);
+      expect(find.byType(ThreadComposerPill), findsNothing);
     });
   });
 }

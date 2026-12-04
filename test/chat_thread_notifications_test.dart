@@ -181,10 +181,7 @@ void main() {
 
   testWidgets('a thread the user stopped does not notify', (tester) async {
     final chat = await chatWithThread(tester);
-    await tester.tap(find.byKey(const Key('chat-title-block')));
-    await threadFrames(tester);
-    await tester.tap(find.byKey(const Key('thread-picker-manage')));
-    await threadFrames(tester);
+    await openThreadsSheetFromMenu(tester);
     await tester.tap(find.byKey(const ValueKey<String>('thread-stop-notes')));
     await threadFrames(tester);
     await tester.tapAt(const Offset(10, 10));

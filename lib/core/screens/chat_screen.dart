@@ -7853,27 +7853,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  bool _threadPickerOpen = false;
-
-  /// Drops the thread picker right below the app bar (design D4).
-  Future<void> _openThreadPicker() async {
-    if (_threadPickerOpen) return;
-    final box = _appBarKey.currentContext?.findRenderObject() as RenderBox?;
-    final top = box == null || !box.hasSize
-        ? MediaQuery.paddingOf(context).top + _chatTitleToolbarHeight
-        : box.localToGlobal(Offset(0, box.size.height)).dy;
-    setState(() => _threadPickerOpen = true);
-    try {
-      await _threads.openPicker(
-        context,
-        top: top,
-        connectionLabel: widget.connection.label,
-      );
-    } finally {
-      if (mounted) setState(() => _threadPickerOpen = false);
-    }
-  }
-
   Widget _buildAppBarTitle(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
@@ -7934,16 +7913,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           child: ListenableBuilder(
             listenable: _threads.threads,
             builder: (context, _) {
-              final counts = _threads.headerCounts;
+              // Threads live on the composer and in the overflow menu
+              // (thread-composer-tray D10): the header names the chat and
+              // its project only.
               return ChatTitleBlock(
                 chatName: _sessionTitle.trim().isEmpty
                     ? l10n.untitled_chat
                     : _sessionTitle,
                 project: project,
                 connection: connection,
-                counts: counts,
-                expanded: _threadPickerOpen,
-                onTap: counts == null ? null : _openThreadPicker,
+                counts: null,
+                expanded: false,
+                onTap: null,
                 onToolbarHeightChanged: (height) {
                   if (!mounted ||
                       (height - _chatTitleToolbarHeight).abs() < 0.5) {
@@ -8012,6 +7993,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 unawaited(_threads.onMenuSelected(context));
               }
               if (action == 'new_canvas') unawaited(_newCanvas()); // canvas
+              if (action == 'threads') {
+                _threads.closeTray();
+                unawaited(_threads.openThreadsSheet(context));
+              }
             },
             itemBuilder: (_) => [
               // Spoken replies moved here from the composer (design D7).
@@ -8020,6 +8005,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 checked: _voiceReplyEnabled,
                 child: Text(context.l10n.spoken_replies),
               ),
+              if (_threads.showsThreads)
+                PopupMenuItem(
+                  key: const Key('chat-menu-threads'),
+                  value: 'threads',
+                  child: ListTile(
+                    leading: const Icon(Icons.call_split),
+                    title: Text(context.l10n.threads_title),
+                  ),
+                ),
               _threads.buildMenuItem(context),
               // canvas: only when the setting is on and the gateway serves
               // `ui.canvas.create`.

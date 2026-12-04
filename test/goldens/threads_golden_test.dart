@@ -15,7 +15,6 @@ import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
-import 'package:hermes_android/core/widgets/thread_picker.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
 
 import '../support/composer_harness.dart';
@@ -104,7 +103,8 @@ Future<AgentThreadsController> _seeded({
 }
 
 /// The chat app bar as `ChatScreen` builds it: the connection-treated mark
-/// and the two-line title block, whose tap drops the thread picker.
+/// and the title block, with no thread counts (thread-composer-tray D10).
+/// Its overflow button opens the Threads sheet, as the menu's Threads does.
 PreferredSizeWidget _chatBar(
   BuildContext context, {
   required AgentThreadsController controller,
@@ -112,18 +112,8 @@ PreferredSizeWidget _chatBar(
 }) {
   const title = 'Release 3.2 planning';
   final theme = Theme.of(context);
-  final counts = controller.hasThreads
-      ? threadCountsOf(controller.threads.map((thread) => thread.state))
-      : null;
-  void openPicker() => showThreadPicker(
-    context,
-    controller: controller,
-    top: MediaQuery.paddingOf(context).top + ChatTitleBlock.baseToolbarHeight,
-    connectionLabel: 'Home',
-    onOpenThread: (_) {},
-    onManage: () =>
-        showThreadsSheet(context, controller: controller, onOpenThread: (_) {}),
-  );
+  void openSheet() =>
+      showThreadsSheet(context, controller: controller, onOpenThread: (_) {});
   return AppBar(
     centerTitle: false,
     titleSpacing: 0,
@@ -151,13 +141,18 @@ PreferredSizeWidget _chatBar(
             chatName: title,
             project: 'hermes-android',
             connection: connection,
-            counts: counts,
-            onTap: counts == null ? null : openPicker,
+            counts: null,
           ),
         ),
       ],
     ),
-    actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert))],
+    actions: [
+      IconButton(
+        key: const Key('golden-threads-menu'),
+        onPressed: openSheet,
+        icon: const Icon(Icons.more_vert),
+      ),
+    ],
   );
 }
 
@@ -270,23 +265,6 @@ void main() {
       );
     });
 
-    testWidgets('thread picker ${variant.name}', (tester) async {
-      final controller = await _seeded(ciFailed: true);
-      await pumpGolden(
-        tester,
-        _Chat(
-          controller: controller,
-          body: (_) => _coordinatorTurn(controller),
-        ),
-        variant: variant,
-        settle: false,
-      );
-      await tester.tap(find.byKey(const Key('chat-title-block')));
-      await _frames(tester);
-      await matchGolden(tester, 'threads/thread_picker_${variant.name}.png');
-      await _dispose(tester);
-    });
-
     testWidgets('threads sheet ${variant.name}', (tester) async {
       final controller = await _seeded();
       await pumpGolden(
@@ -298,9 +276,7 @@ void main() {
         variant: variant,
         settle: false,
       );
-      await tester.tap(find.byKey(const Key('chat-title-block')));
-      await _frames(tester);
-      await tester.tap(find.byKey(const Key('thread-picker-manage')));
+      await tester.tap(find.byKey(const Key('golden-threads-menu')));
       await _frames(tester);
       await tester.tap(find.byKey(const Key('threads-earlier')));
       await _frames(tester);
