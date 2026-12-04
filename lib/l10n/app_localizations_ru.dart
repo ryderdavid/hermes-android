@@ -4889,4 +4889,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String now_line_stalled(int minutes) {
     return 'Нет прогресса $minutes мин';
   }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current из $total';
+  }
+
+  @override
+  String get live_step_show_calls => 'Показать вызовы этого шага';
+
+  @override
+  String get live_step_hide_calls => 'Скрыть вызовы этого шага';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes написал';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Один из $count вызовов в этом шаге',
+      many: 'Один из $count вызовов в этом шаге',
+      few: 'Один из $count вызовов в этом шаге',
+      one: 'Единственный вызов в этом шаге',
+    );
+    return '$_temp0';
+  }
 }

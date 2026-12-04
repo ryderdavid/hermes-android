@@ -4730,4 +4730,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String now_line_stalled(int minutes) {
     return '$minutes분째 진행 없음';
   }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => '이 단계의 도구 호출 보기';
+
+  @override
+  String get live_step_hide_calls => '이 단계의 도구 호출 숨기기';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes의 말';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 단계의 호출 $count개 중 하나',
+    );
+    return '$_temp0';
+  }
 }

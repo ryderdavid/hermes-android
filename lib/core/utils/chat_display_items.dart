@@ -70,6 +70,97 @@ class ChatActivityGroupItem {
   ];
 }
 
+/// The live card for the step a running turn is in (hmy-gz1l.1): the
+/// model's sentence ([text]) over the step's tool calls ([calls] in order).
+/// It stands in for those calls' rows while any of them runs; once the step
+/// is over they show as ordinary rows again, in the past tense.
+class ChatLiveStepItem {
+  const ChatLiveStepItem({
+    required this.id,
+    required this.calls,
+    this.text,
+    this.total = 0,
+  });
+
+  /// Stable while the step runs: its step id, or its first call's identity.
+  final String id;
+
+  /// The step's sentence, or `null` when the model wrote none.
+  final String? text;
+
+  /// The step's calls seen so far, oldest first.
+  final List<ChatActivityStep> calls;
+
+  /// How many calls the gateway says the step holds (calls not started yet
+  /// included); never fewer than [calls].
+  final int total;
+
+  int get segmentCount => total > calls.length ? total : calls.length;
+
+  /// The newest running call, which the action line shows.
+  ChatActivityStep? get current {
+    for (var i = calls.length - 1; i >= 0; i--) {
+      if (calls[i].isRunning) return calls[i];
+    }
+    return null;
+  }
+}
+
+/// [entries] of a running turn with its current step's tool rows replaced by
+/// one [ChatLiveStepItem], placed where the step's first call was. The current
+/// step is the newest call's (gateway `step` id); a gateway that sends no
+/// steps keeps plain rows. No card when none of the step's calls is running
+/// (the model is between steps). A short
+/// interim bubble that only says the step's sentence is left out: the card's
+/// header says it.
+List<dynamic> withLiveStep(List<dynamic> entries) {
+  bool isTool(Object? e) => e is ChatActivityStep && !e.isReasoning;
+  final tools = [
+    for (final (i, e) in entries.indexed)
+      if (isTool(e)) (i, e as ChatActivityStep),
+  ];
+  if (tools.isEmpty) return entries;
+  final newest = tools.last.$2;
+  final stepId = newest.activity!.step?.id;
+  if (stepId == null) return entries;
+  final members = [
+    for (final t in tools)
+      if (t.$2.activity!.step?.id == stepId) t,
+  ];
+  if (!members.any((m) => m.$2.isRunning)) return entries;
+  final step = members
+      .map((m) => m.$2.activity!.step)
+      .whereType<ToolStepInfo>()
+      .fold<ToolStepInfo?>(
+        null,
+        (best, s) => best == null || s.calls > best.calls ? s : best,
+      );
+  final text = step?.text;
+  final card = ChatLiveStepItem(
+    id: 'live-step:$stepId',
+    text: text,
+    calls: [for (final m in members) m.$2],
+    total: step?.calls ?? 0,
+  );
+  final memberIndexes = {for (final m in members) m.$1};
+  final first = members.first.$1;
+  String norm(Object? s) =>
+      (s?.toString() ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final out = <dynamic>[];
+  for (final (i, e) in entries.indexed) {
+    if (i == first) out.add(card);
+    if (memberIndexes.contains(i)) continue;
+    if (text != null &&
+        e is Map<String, dynamic> &&
+        e['_gateway_interim'] == true &&
+        norm(messageContentToText(e['content'])) == norm(text)) {
+      continue;
+    }
+    out.add(e);
+  }
+  return out;
+}
+
 /// The "Worked for…" line that stands in for a finished turn's steps.
 class ChatTurnFold {
   const ChatTurnFold({
@@ -560,7 +651,8 @@ String? messageRowId(Map<String, dynamic> message) => _rowId(message);
 ///   [ChatTurnFold], its steps only when the user unfolded it (with runs of
 ///   one tool grouped into a [ChatActivityGroupItem]), then the final answer;
 /// - a running turn, or one that ended without a final answer: user bubble,
-///   then every step as its own [ChatActivityStep] or bubble;
+///   then every step as its own [ChatActivityStep] or bubble; with
+///   [liveSteps], the running turn's current step is one [ChatLiveStepItem];
 /// - a plain reply: user bubble and answer.
 ///
 /// Bubbles are `Map<String, dynamic>` carrying `_display_content` (tool-result
@@ -614,6 +706,7 @@ List<dynamic> buildChatDisplayItems({
   List<ChatConnectionAnchor> connectionCards = const [],
   List<ChatApprovalAnchor> approvalCards = const [],
   bool turnActive = false,
+  bool liveSteps = false,
   bool olderHistoryPending = false,
   bool? Function(String turnId)? foldChoice,
 }) {
@@ -1225,7 +1318,10 @@ List<dynamic> buildChatDisplayItems({
 
     if (finalAnswer == null || activitySteps.isEmpty) {
       // Running, interrupted, or a reply that needed no tools: nothing folds.
-      displayItems.addAll(turn.entries);
+      // A running turn shows its current step as one live card.
+      displayItems.addAll(
+        running && liveSteps ? withLiveStep(turn.entries) : turn.entries,
+      );
       if (started != null) displayItems.add(startedCard(started));
       continue;
     }

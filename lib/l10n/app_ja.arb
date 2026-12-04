@@ -1218,5 +1218,10 @@
   "now_line_working": "作業中",
   "now_line_tools": "{count, plural, other{ツール{count}件}}",
   "now_line_label": "現在のステップ",
-  "now_line_stalled": "{minutes}分間進捗なし"
+  "now_line_stalled": "{minutes}分間進捗なし",
+  "live_step_count": "{current}/{total}",
+  "live_step_show_calls": "このステップのツール呼び出しを表示",
+  "live_step_hide_calls": "このステップのツール呼び出しを隠す",
+  "activity_sheet_hermes_said": "Hermesのメモ",
+  "activity_sheet_step_calls": "{count, plural, other{このステップの{count}件の呼び出しの1つ}}"
 }

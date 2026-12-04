@@ -159,8 +159,8 @@ void main() {
   });
 
   group('in the chat', () {
-    testWidgets('shows while the turn runs, follows the gateway step, and '
-        'leaves when the turn ends', (tester) async {
+    testWidgets('shows "Working" with time and tools while no step card '
+        'runs, and leaves when the turn ends', (tester) async {
       final chat = await pumpThreadChat(tester);
       expect(line, findsNothing);
       await chat.send(tester, 'Why did the deploy refuse?');
@@ -168,6 +168,7 @@ void main() {
       expect(line, findsOneWidget);
       expect(find.text('Working'), findsOneWidget);
 
+      // An older gateway: no step on the call, so no card; the line counts it.
       chat.remote.emit('tool.start', {
         'tool_id': 'call-1',
         'name': 'terminal',
@@ -175,24 +176,19 @@ void main() {
         'purpose': 'Reading the gateway log',
       });
       await tester.pump();
+      expect(line, findsOneWidget);
       expect(
-        find.descendant(
-          of: line,
-          matching: find.text('Reading the gateway log'),
-        ),
+        find.descendant(of: line, matching: find.textContaining('1 tool')),
         findsOneWidget,
       );
-
+      // The sentence belongs to the step card, never to this line.
       chat.remote.emit('status.update', {
         'kind': 'step',
         'text': 'Checking the deploy script for the refusal.',
       });
       await tester.pump();
       expect(
-        find.descendant(
-          of: line,
-          matching: find.text('Checking the deploy script for the refusal.'),
-        ),
+        find.descendant(of: line, matching: find.text('Working')),
         findsOneWidget,
       );
 

@@ -4861,6 +4861,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String now_line_stalled(int minutes) {
     return 'Sem progresso há $minutes min';
   }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get live_step_show_calls => 'Mostrar as chamadas deste passo';
+
+  @override
+  String get live_step_hide_calls => 'Ocultar as chamadas deste passo';
+
+  @override
+  String get activity_sheet_hermes_said => 'O Hermes disse';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uma de $count chamadas deste passo',
+      one: 'A única chamada deste passo',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9299,5 +9324,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String now_line_stalled(int minutes) {
     return 'Sem progresso há $minutes min';
+  }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get live_step_show_calls => 'Mostrar as chamadas desta etapa';
+
+  @override
+  String get live_step_hide_calls => 'Ocultar as chamadas desta etapa';
+
+  @override
+  String get activity_sheet_hermes_said => 'O Hermes disse';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uma de $count chamadas desta etapa',
+      one: 'A única chamada desta etapa',
+    );
+    return '$_temp0';
   }
 }

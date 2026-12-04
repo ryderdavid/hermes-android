@@ -8001,6 +8001,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No progress for {minutes} min'**
   String now_line_stalled(int minutes);
+
+  /// No description provided for @live_step_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String live_step_count(int current, int total);
+
+  /// No description provided for @live_step_show_calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this step\'s tool calls'**
+  String get live_step_show_calls;
+
+  /// No description provided for @live_step_hide_calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this step\'s tool calls'**
+  String get live_step_hide_calls;
+
+  /// No description provided for @activity_sheet_hermes_said.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes said'**
+  String get activity_sheet_hermes_said;
+
+  /// No description provided for @activity_sheet_step_calls.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{The only call in this step} other{One of {count} calls in this step}}'**
+  String activity_sheet_step_calls(int count);
 }
 
 class _AppLocalizationsDelegate

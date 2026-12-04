@@ -1802,5 +1802,27 @@
         "type": "int"
       }
     }
+  },
+  "live_step_count": "{current} of {total}",
+  "live_step_show_calls": "Show this step's tool calls",
+  "live_step_hide_calls": "Hide this step's tool calls",
+  "activity_sheet_hermes_said": "Hermes said",
+  "activity_sheet_step_calls": "{count, plural, one{The only call in this step} other{One of {count} calls in this step}}",
+  "@live_step_count": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@activity_sheet_step_calls": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

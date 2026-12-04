@@ -1218,5 +1218,10 @@
   "now_line_working": "Trabajando",
   "now_line_tools": "{count, plural, one{{count} herramienta} other{{count} herramientas}}",
   "now_line_label": "Paso actual",
-  "now_line_stalled": "Sin avances desde hace {minutes} min"
+  "now_line_stalled": "Sin avances desde hace {minutes} min",
+  "live_step_count": "{current} de {total}",
+  "live_step_show_calls": "Mostrar las llamadas de este paso",
+  "live_step_hide_calls": "Ocultar las llamadas de este paso",
+  "activity_sheet_hermes_said": "Hermes dijo",
+  "activity_sheet_step_calls": "{count, plural, one{La única llamada de este paso} other{Una de {count} llamadas de este paso}}"
 }

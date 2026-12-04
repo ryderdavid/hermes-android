@@ -4728,4 +4728,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String now_line_stalled(int minutes) {
     return '$minutes分間進捗なし';
   }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => 'このステップのツール呼び出しを表示';
+
+  @override
+  String get live_step_hide_calls => 'このステップのツール呼び出しを隠す';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermesのメモ';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このステップの$count件の呼び出しの1つ',
+    );
+    return '$_temp0';
+  }
 }

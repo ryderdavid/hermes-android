@@ -91,9 +91,10 @@ String friendlyToolName(BuildContext context, String toolName) {
 const _renamedTools = {'skill_view', 'vision_analyze'};
 
 /// A call's purpose as the row shows it: the gateway's wording with its first
-/// letter capitalized, or `null` when the gateway sent none.
+/// letter capitalized, in the past tense once the call is done (hmy-gz1l.1),
+/// or `null` when the gateway sent none.
 String? activityPurposeLine(GatewayToolActivity activity) {
-  final purpose = activity.purpose;
+  final purpose = activity.rowPurpose;
   if (purpose == null || purpose.isEmpty) return null;
   return purpose[0].toUpperCase() + purpose.substring(1);
 }

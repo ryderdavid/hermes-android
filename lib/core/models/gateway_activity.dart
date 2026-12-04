@@ -52,11 +52,26 @@ class ToolCallDisplay {
   static const maxPurposeLength = 120;
 
   final String? purpose;
+
+  /// The same purpose in the past tense, for the finished row ("Read x").
+  final String? purposeDone;
   final ToolActionCategory? category;
 
-  const ToolCallDisplay({this.purpose, this.category});
+  /// The step the call belonged to (gateway `step` / stored `tool_step`).
+  final ToolStepInfo? step;
 
-  bool get isEmpty => purpose == null && category == null;
+  const ToolCallDisplay({
+    this.purpose,
+    this.purposeDone,
+    this.category,
+    this.step,
+  });
+
+  bool get isEmpty =>
+      purpose == null &&
+      purposeDone == null &&
+      category == null &&
+      step == null;
 
   /// The display fields of a tool event, tool-result row or `tool_calls`
   /// entry, or `null` when it carries none this build can use.
@@ -73,8 +88,18 @@ class ToolCallDisplay {
     final storedCategory = ToolActionCategory.parse(stored?['action_category']);
     final display = ToolCallDisplay(
       purpose: storedPurpose ?? cleanPurpose(data['purpose']),
+      // A stored enrichment's purpose has no finished form beside it; the
+      // flat one belongs to the flat purpose, so only use it with that.
+      purposeDone: storedPurpose == null
+          ? cleanPurpose(data['purpose_done'])
+          : null,
       category:
           storedCategory ?? ToolActionCategory.parse(data['action_category']),
+      step:
+          ToolStepInfo.parse(data['step']) ??
+          ToolStepInfo.parse(
+            _storedMap(data['display_metadata'])?['tool_step'],
+          ),
     );
     return display.isEmpty ? null : display;
   }
@@ -82,6 +107,12 @@ class ToolCallDisplay {
   /// `display_metadata.tool_activity` of a stored row (gateway
   /// `agent/tool_activity.py` `METADATA_KEY`), or `null`.
   static Map<dynamic, dynamic>? _storedEnrichment(Object? metadata) {
+    final stored = _storedMap(metadata)?['tool_activity'];
+    return stored is Map ? stored : null;
+  }
+
+  /// A row's `display_metadata` as a map (it may arrive as JSON text).
+  static Map<dynamic, dynamic>? _storedMap(Object? metadata) {
     Object? map = metadata;
     if (metadata is String && metadata.trimLeft().startsWith('{')) {
       try {
@@ -90,9 +121,7 @@ class ToolCallDisplay {
         return null;
       }
     }
-    if (map is! Map) return null;
-    final stored = map['tool_activity'];
-    return stored is Map ? stored : null;
+    return map is Map ? map : null;
   }
 
   /// A one-line purpose: control characters removed, whitespace collapsed,
@@ -110,6 +139,56 @@ class ToolCallDisplay {
   }
 }
 
+/// The step a tool call belongs to (hmy-gz1l.1): the model's one-sentence
+/// narration ([text], `null` when it wrote none) and the number of calls the
+/// step holds so far ([calls]). Calls with the same [id] in one turn share a
+/// live card.
+class ToolStepInfo {
+  const ToolStepInfo({required this.id, this.text, required this.calls});
+
+  final String id;
+  final String? text;
+  final int calls;
+
+  static ToolStepInfo? parse(Object? raw) {
+    Object? map = raw;
+    if (raw is String && raw.trimLeft().startsWith('{')) {
+      try {
+        map = jsonDecode(raw);
+      } on FormatException {
+        return null;
+      }
+    }
+    if (map is! Map) return null;
+    final id = map['id'];
+    final calls = map['calls'];
+    if (id is! String || id.isEmpty || calls is! num) return null;
+    final rawText = map['text'];
+    final flat = rawText is String
+        ? rawText
+              .replaceAll(RegExp(r'[\u0000-\u001f\u007f]'), ' ')
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim()
+        : '';
+    final text = flat.isEmpty
+        ? null
+        : flat.length <= 160
+        ? flat
+        : '${flat.substring(0, 159)}…';
+    return ToolStepInfo(id: id, text: text, calls: calls.toInt());
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ToolStepInfo &&
+      other.id == id &&
+      other.text == text &&
+      other.calls == calls;
+
+  @override
+  int get hashCode => Object.hash(id, text, calls);
+}
+
 /// Display fields per tool call id, read from stored history: the flat
 /// `purpose` / `action_category` on the assistant's `tool_calls[]` entries
 /// and on tool-result rows (the result row wins when both carry a field).
@@ -122,7 +201,11 @@ Map<String, ToolCallDisplay> toolCallDisplayById(
     final known = result[id];
     result[id] = ToolCallDisplay(
       purpose: display.purpose ?? known?.purpose,
+      purposeDone: display.purpose != null
+          ? display.purposeDone
+          : known?.purposeDone ?? display.purposeDone,
       category: display.category ?? known?.category,
+      step: display.step ?? known?.step,
     );
   }
 
@@ -214,6 +297,15 @@ class GatewayToolActivity {
   /// names the tool after it; [phase] stays the authoritative state.
   final String? purpose;
 
+  /// [purpose] in the past tense ("Read gateway.log"), for the finished row.
+  final String? purposeDone;
+
+  /// The step this call belongs to: the model's sentence it ran under.
+  final ToolStepInfo? step;
+
+  /// The label a row shows: the finished form once the call is done.
+  String? get rowPurpose => isTerminal ? (purposeDone ?? purpose) : purpose;
+
   /// The gateway's allowlisted action category, when it sent a valid one.
   final ToolActionCategory? actionCategory;
 
@@ -237,6 +329,8 @@ class GatewayToolActivity {
     this.anchorMessageIndex,
     this.stopped = false,
     this.purpose,
+    this.purposeDone,
+    this.step,
     this.actionCategory,
   }) : identity =
            identity ??
@@ -361,6 +455,8 @@ class GatewayToolActivity {
           ? null
           : GatewayToolTimeSource.observed,
       purpose: display?.purpose,
+      purposeDone: display?.purposeDone,
+      step: display?.step,
       actionCategory: display?.category,
     );
   }
@@ -424,6 +520,8 @@ class GatewayToolActivity {
           ? GatewayToolTimeSource.observed
           : null,
       purpose: display?.purpose,
+      purposeDone: display?.purposeDone,
+      step: display?.step,
       actionCategory: display?.category,
     );
   }
@@ -451,6 +549,8 @@ class GatewayToolActivity {
         anchorMessageIndex: anchorMessageIndex,
         stopped: stopped,
         purpose: update.purpose ?? purpose,
+        purposeDone: update.purpose != null ? update.purposeDone : purposeDone,
+        step: update.step ?? step,
         actionCategory: update.actionCategory ?? actionCategory,
       );
     }
@@ -469,6 +569,8 @@ class GatewayToolActivity {
           update.lastActivityTimeSource ?? lastActivityTimeSource,
       anchorMessageIndex: anchorMessageIndex ?? update.anchorMessageIndex,
       purpose: update.purpose ?? purpose,
+      purposeDone: update.purpose != null ? update.purposeDone : purposeDone,
+      step: update.step ?? step,
       actionCategory: update.actionCategory ?? actionCategory,
     );
   }
@@ -497,6 +599,8 @@ class GatewayToolActivity {
           lastActivityTimeSource: lastActivityTimeSource,
           anchorMessageIndex: anchorMessageIndex,
           purpose: purpose,
+          purposeDone: purposeDone,
+          step: step,
           actionCategory: actionCategory,
         );
 
@@ -516,6 +620,8 @@ class GatewayToolActivity {
     anchorMessageIndex: index,
     stopped: stopped,
     purpose: purpose,
+    purposeDone: purposeDone,
+    step: step,
     actionCategory: actionCategory,
   );
 

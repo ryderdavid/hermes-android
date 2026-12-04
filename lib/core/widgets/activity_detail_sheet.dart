@@ -406,6 +406,43 @@ class ActivityDetailSheet extends StatelessWidget {
           ),
         ],
       ),
+      // The sentence the model wrote for the step this call ran in
+      // (hmy-gz1l.1): why it is running, in Hermes's own words.
+      if (activity.step?.text case final said?) ...[
+        const SizedBox(height: HermesSpacing.md),
+        Container(
+          key: const ValueKey('activity-sheet-hermes-said'),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: Color.lerp(
+              theme.colorScheme.primaryContainer,
+              theme.colorScheme.surface,
+              0.55,
+            ),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.activity_sheet_hermes_said,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(said, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 4),
+              Text(
+                l10n.activity_sheet_step_calls(activity.step!.calls),
+                style: theme.textTheme.bodySmall?.copyWith(color: tokens.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
       // The gateway's purpose, when it sent one, leads; the line phrased
       // from the arguments follows. A call with neither would only repeat
       // the sheet's title here.

@@ -4860,4 +4860,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String now_line_stalled(int minutes) {
     return 'Sin avances desde hace $minutes min';
   }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get live_step_show_calls => 'Mostrar las llamadas de este paso';
+
+  @override
+  String get live_step_hide_calls => 'Ocultar las llamadas de este paso';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes dijo';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Una de $count llamadas de este paso',
+      one: 'La única llamada de este paso',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,0 +1,401 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/models/gateway_activity.dart';
+import 'package:hermes_android/core/services/model_progress.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/utils/chat_display_items.dart';
+import 'package:hermes_android/core/widgets/live_step_card.dart';
+import 'package:hermes_android/core/widgets/now_line.dart';
+import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/thread_chat_harness.dart';
+
+/// One live card per step (hmy-gz1l.1).
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/image_picker'),
+          (_) async => null,
+        );
+    modelProgress.reset();
+  });
+
+  const sentence = "Comparing the app's request with what the gateway sends.";
+  ToolStepInfo step(String id, {String? text = sentence, int calls = 3}) =>
+      ToolStepInfo(id: id, text: text, calls: calls);
+
+  ChatActivityStep call(
+    String id, {
+    String name = 'read_file',
+    String? purpose,
+    String? done,
+    ToolStepInfo? inStep,
+    bool running = false,
+    bool failed = false,
+    DateTime? startedAt,
+  }) => ChatActivityStep.tool(
+    id: id,
+    activity: GatewayToolActivity(
+      name: name,
+      toolId: id,
+      phase: running
+          ? GatewayToolActivityPhase.running
+          : failed
+          ? GatewayToolActivityPhase.failed
+          : GatewayToolActivityPhase.completed,
+      purpose: purpose,
+      purposeDone: done,
+      step: inStep,
+      startedAt: startedAt,
+    ),
+  );
+
+  group('wire', () {
+    test(
+      'live frames and stored rows carry the step and the finished form',
+      () {
+        final live = GatewayToolActivity.fromGatewayEvent('tool.start', {
+          'tool_id': 'c1',
+          'name': 'read_file',
+          'purpose': 'Reading gateway.log',
+          'purpose_done': 'Read gateway.log',
+          'step': {'id': '2', 'text': sentence, 'calls': 3},
+        })!;
+        expect(live.step, step('2'));
+        expect(live.rowPurpose, 'Reading gateway.log');
+        final done = live.merge(
+          GatewayToolActivity.fromGatewayEvent('tool.complete', {
+            'tool_id': 'c1',
+            'name': 'read_file',
+            'purpose': 'Reading gateway.log',
+            'purpose_done': 'Read gateway.log',
+          })!,
+        );
+        expect(done.rowPurpose, 'Read gateway.log');
+        expect(done.step, step('2'), reason: 'kept from the start frame');
+
+        final stored = ToolCallDisplay.fromMap({
+          'purpose': 'Searching the web',
+          'purpose_done': 'Searched the web',
+          'display_metadata': {
+            'tool_step': {'id': '1', 'text': 'Looking it up.', 'calls': 1},
+          },
+        })!;
+        expect(stored.purposeDone, 'Searched the web');
+        expect(
+          stored.step,
+          const ToolStepInfo(id: '1', text: 'Looking it up.', calls: 1),
+        );
+      },
+    );
+
+    test('a refined purpose drops the stale finished form', () {
+      final start = GatewayToolActivity.fromGatewayEvent('tool.start', {
+        'tool_id': 'c1',
+        'name': 'terminal',
+        'purpose': 'Running a command',
+        'purpose_done': 'Ran a command',
+      })!;
+      final refined = start.merge(
+        GatewayToolActivity.fromGatewayEvent('tool.purpose', {
+          'tool_id': 'c1',
+          'name': 'terminal',
+          'purpose': 'Checking the deploy script',
+          'purpose_done': 'Checked the deploy script',
+          'action_category': 'read',
+        })!,
+        phaseChange: false,
+      );
+      expect(refined.purposeDone, 'Checked the deploy script');
+    });
+  });
+
+  group('grouping', () {
+    test('the newest step\'s calls become one card where its first call was, '
+        'and its one-sentence bubble goes into the header', () {
+      final entries = <dynamic>[
+        call('a', inStep: step('1', text: 'Earlier.', calls: 1)),
+        {'role': 'assistant', 'content': sentence, '_gateway_interim': true},
+        call('b', inStep: step('2')),
+        call('c', inStep: step('2'), running: true),
+      ];
+      final out = withLiveStep(entries);
+      expect(out, hasLength(2));
+      expect(out.first, same(entries.first));
+      final card = out.last as ChatLiveStepItem;
+      expect(card.text, sentence);
+      expect(card.calls.map((c) => c.id), ['b', 'c']);
+      expect(card.segmentCount, 3);
+      expect(card.current!.id, 'c');
+    });
+
+    test('a longer interim message stays a bubble', () {
+      final finding = {
+        'role': 'assistant',
+        'content': '$sentence The gateway answers with 233 issues.',
+        '_gateway_interim': true,
+      };
+      final out = withLiveStep([
+        finding,
+        call('b', inStep: step('2'), running: true),
+      ]);
+      expect(out.first, same(finding));
+    });
+
+    test('no card while nothing in the step runs (between steps)', () {
+      final entries = [call('b', inStep: step('2'))];
+      expect(withLiveStep(entries), same(entries));
+    });
+
+    test('a gateway that sends no steps keeps plain rows', () {
+      final entries = [call('b'), call('c', running: true)];
+      expect(withLiveStep(entries), same(entries));
+    });
+  });
+
+  group('card', () {
+    Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
+      MaterialApp(
+        theme: hermesTheme(Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Padding(padding: const EdgeInsets.all(16), child: child),
+        ),
+      ),
+    );
+
+    testWidgets('sentence, rail, action line; the rail lists the calls; the '
+        'action line opens the running call', (tester) async {
+      final t0 = DateTime.utc(2026, 12, 4, 10);
+      var now = t0.add(const Duration(seconds: 92));
+      ChatActivityStep? opened;
+      final item = ChatLiveStepItem(
+        id: 'live-step:2',
+        text: sentence,
+        total: 4,
+        calls: [
+          call(
+            'b',
+            purpose: 'Reading client.dart',
+            done: 'Read client.dart',
+            inStep: step('2', calls: 4),
+            startedAt: t0,
+          ),
+          call(
+            'c',
+            name: 'terminal',
+            purpose: 'Running the board tests',
+            inStep: step('2', calls: 4),
+            running: true,
+            startedAt: t0.add(const Duration(seconds: 74)),
+          ),
+        ],
+      );
+      await pump(
+        tester,
+        LiveStepCard(
+          item: item,
+          clock: () => now,
+          onOpenCall: (c) => opened = c,
+        ),
+      );
+      expect(find.text(sentence), findsOneWidget);
+      expect(find.text('2 of 4 · 1:32'), findsOneWidget);
+      expect(find.text('Running the board tests'), findsOneWidget);
+      expect(find.text('18s'), findsOneWidget);
+      expect(find.text('Read client.dart'), findsNothing);
+
+      await tester.tap(find.byKey(LiveStepCard.railKey));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('Read client.dart'),
+        findsOneWidget,
+        reason: 'past tense in the list',
+      );
+
+      await tester.tap(find.byKey(LiveStepCard.actionKey));
+      expect(opened?.id, 'c');
+
+      now = now.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.text('2 of 4 · 1:33'),
+        findsOneWidget,
+        reason: 'the clock ticks',
+      );
+    });
+
+    testWidgets('two minutes with nothing moving reads as stalled; a change '
+        'is progress', (tester) async {
+      final t0 = DateTime.utc(2026, 12, 4, 10);
+      var now = t0;
+      ChatLiveStepItem item(List<ChatActivityStep> calls) => ChatLiveStepItem(
+        id: 'live-step:1',
+        text: sentence,
+        total: 2,
+        calls: calls,
+      );
+      final first = call(
+        'b',
+        name: 'terminal',
+        purpose: 'Running the tests',
+        inStep: step('1', calls: 2),
+        running: true,
+        startedAt: t0,
+      );
+      await pump(tester, LiveStepCard(item: item([first]), clock: () => now));
+      now = t0.add(const Duration(seconds: 119));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('No progress'), findsNothing);
+      now = t0.add(const Duration(seconds: 121));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('No progress for 2 min'), findsOneWidget);
+      expect(find.text('1 of 2 · 2:01'), findsOneWidget);
+      expect(find.byIcon(Icons.hourglass_bottom_rounded), findsOneWidget);
+
+      final next = call(
+        'c',
+        purpose: 'Reading the log',
+        inStep: step('1', calls: 2),
+        running: true,
+        startedAt: now,
+      );
+      await pump(
+        tester,
+        LiveStepCard(
+          item: item([
+            call(
+              'b',
+              name: 'terminal',
+              purpose: 'Running the tests',
+              done: 'Ran the tests',
+              inStep: step('1', calls: 2),
+              startedAt: t0,
+            ),
+            next,
+          ]),
+          clock: () => now,
+        ),
+      );
+      expect(find.textContaining('No progress'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('in the chat', () {
+    final card = find.byKey(LiveStepCard.cardKey);
+    final line = find.byKey(NowLine.lineKey);
+
+    testWidgets('a running step is one card; between steps the line says '
+        'Working; finished rows read in the past tense', (tester) async {
+      final chat = await pumpThreadChat(tester);
+      await chat.send(tester, 'Why is the board empty?');
+      await tester.pump();
+      expect(line, findsOneWidget, reason: 'nothing runs yet');
+      expect(card, findsNothing);
+
+      chat.remote.emit('message.interim', {'text': sentence});
+      final s = {'id': '1', 'text': sentence, 'calls': 2};
+      chat.remote.emit('tool.start', {
+        'tool_id': 'c1',
+        'name': 'read_file',
+        'args': {'path': '/repo/client.dart'},
+        'purpose': 'Reading client.dart',
+        'purpose_done': 'Read client.dart',
+        'step': s,
+      });
+      await threadFrames(tester);
+      expect(card, findsOneWidget);
+      expect(line, findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.text(sentence)),
+        findsOneWidget,
+      );
+      expect(find.text(sentence), findsOneWidget, reason: 'no separate bubble');
+      expect(
+        find.descendant(of: card, matching: find.text('Reading client.dart')),
+        findsOneWidget,
+      );
+
+      chat.remote.emit('tool.complete', {
+        'tool_id': 'c1',
+        'name': 'read_file',
+        'purpose': 'Reading client.dart',
+        'purpose_done': 'Read client.dart',
+        'step': s,
+      });
+      chat.remote.emit('tool.start', {
+        'tool_id': 'c2',
+        'name': 'web_search',
+        'purpose': 'Searching the web',
+        'purpose_done': 'Searched the web',
+        'step': s,
+      });
+      await threadFrames(tester);
+      expect(card, findsOneWidget, reason: 'the same step: one card');
+      expect(
+        find.descendant(of: card, matching: find.text('Searching the web')),
+        findsOneWidget,
+      );
+
+      chat.remote.emit('tool.complete', {
+        'tool_id': 'c2',
+        'name': 'web_search',
+        'purpose': 'Searching the web',
+        'purpose_done': 'Searched the web',
+        'step': s,
+      });
+      await threadFrames(tester);
+      expect(card, findsNothing, reason: 'between steps');
+      expect(line, findsOneWidget);
+      expect(
+        find.textContaining('Read client.dart', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Searched the web', findRichText: true),
+        findsOneWidget,
+      );
+
+      chat.remote.finish('The app used an old field name.');
+      await threadFrames(tester);
+      expect(card, findsNothing);
+      expect(line, findsNothing);
+    });
+
+    testWidgets('a waiting approval keeps the asking call a row', (
+      tester,
+    ) async {
+      final chat = await pumpThreadChat(tester);
+      await chat.send(tester, 'Push it');
+      chat.remote.emit('tool.start', {
+        'tool_id': 'call-push',
+        'name': 'terminal',
+        'args': {'command': 'git push origin release'},
+        'step': {'id': '1', 'text': 'Pushing the branch.', 'calls': 1},
+      });
+      await threadFrames(tester);
+      expect(card, findsOneWidget);
+      chat.remote.emit('approval.request', {
+        'request_id': 'g-1',
+        'command': 'git push origin release',
+        'description': 'Pushes the release branch.',
+        'choices': ['once', 'session', 'deny'],
+      });
+      await threadFrames(tester);
+      expect(card, findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('activity-tool:call-push')),
+        findsOneWidget,
+      );
+      chat.remote.finish('Pushed.');
+      await threadFrames(tester);
+    });
+  });
+}

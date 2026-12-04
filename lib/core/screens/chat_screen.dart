@@ -71,6 +71,7 @@ import '../services/approval_notice.dart';
 import '../services/app_notices.dart';
 import '../services/model_progress.dart';
 import '../widgets/model_progress_line.dart';
+import '../widgets/live_step_card.dart';
 import '../widgets/now_line.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
@@ -3817,11 +3818,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final display = stored?.purpose != null || observed?.purpose == null
         ? ToolCallDisplay(
             purpose: stored?.purpose ?? observed?.purpose,
+            purposeDone: stored?.purpose != null
+                ? stored?.purposeDone
+                : observed?.purposeDone,
             category: stored?.category ?? observed?.actionCategory,
+            step: stored?.step ?? observed?.step,
           )
         : ToolCallDisplay(
             purpose: observed!.purpose,
+            purposeDone: observed.purposeDone,
             category: observed.actionCategory ?? stored?.category,
+            step: stored?.step ?? observed.step,
           );
     return display.isEmpty ? null : display;
   }
@@ -8228,6 +8235,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       approvalCards: _approvalAnchors,
       notices: _gatewayNotices,
       turnActive: _streaming,
+      // An approval or question anchors under the call that asked; that
+      // call stays a row while the owner answers.
+      liveSteps: !_waitingOnOwner,
       olderHistoryPending: _historyWindow.hasOlder,
       foldChoice: (turnId) => _turnFoldPins[turnId],
     );
@@ -8270,14 +8280,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       replyRows = null;
     }
     final modelProgressRow = _visibleModelProgress;
-    final nowRow = (_streaming || _sending) && !_compacting && !_waitingOnOwner
-        ? NowLineState.of(
-            displayMessages,
-            gatewayStep: _nowStepGeneration == _responseGeneration
-                ? _nowStep
-                : null,
-            startedAt: turnStartOf(_lastUserMessage()),
-          )
+    // A running call shows as the step's live card (hmy-gz1l.1); the line
+    // at the end only covers the gaps between steps, when nothing runs.
+    final hasLiveStep = displayMessages.any((i) => i is ChatLiveStepItem);
+    final nowStep = _nowStepGeneration == _responseGeneration ? _nowStep : null;
+    final nowRow =
+        (_streaming || _sending) &&
+            !_compacting &&
+            !_waitingOnOwner &&
+            !hasLiveStep
+        ? () {
+            final base = NowLineState.of(
+              displayMessages,
+              startedAt: turnStartOf(_lastUserMessage()),
+            );
+            return NowLineState(
+              startedAt: base.startedAt,
+              toolCount: base.toolCount,
+            );
+          }()
         : null;
     final hasEndRow = _compacting || modelProgressRow != null || nowRow != null;
     final list = NotificationListener<ScrollMetricsNotification>(
@@ -8336,6 +8357,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 unfolded: item.unfolded,
                 onTap: () =>
                     setState(() => _turnFoldPins.pin(item.id, !item.unfolded)),
+              );
+            }
+            if (item is ChatLiveStepItem) {
+              return Padding(
+                key: ValueKey<String>(item.id),
+                padding: EdgeInsets.symmetric(
+                  horizontal: _chatDensity.bubbleMargin.left,
+                  vertical: 4,
+                ),
+                child: LiveStepCard(
+                  item: item,
+                  fallbackText: nowStep,
+                  onOpenCall: (call) => showActivityDetailSheet(
+                    context,
+                    step: call,
+                    messages: _messages,
+                  ),
+                ),
               );
             }
             if (item is ChatActivityStep) {

@@ -4691,6 +4691,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String now_line_stalled(int minutes) {
     return '$minutes 分钟没有进展';
   }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => '显示此步骤的工具调用';
+
+  @override
+  String get live_step_hide_calls => '隐藏此步骤的工具调用';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes 说';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此步骤 $count 个调用之一',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8957,5 +8981,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String now_line_stalled(int minutes) {
     return '$minutes 分钟没有进展';
+  }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => '显示此步骤的工具调用';
+
+  @override
+  String get live_step_hide_calls => '隐藏此步骤的工具调用';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes 说';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此步骤 $count 个调用之一',
+    );
+    return '$_temp0';
   }
 }
