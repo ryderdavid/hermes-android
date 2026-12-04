@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/theme/code_block_theme.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/code_highlight.dart';
@@ -146,7 +147,7 @@ void main() {
     expect(data.flagsCollection.isLiveRegion, isTrue);
     expect(data.flagsCollection.isButton, isTrue);
     expect(find.bySemanticsLabel('Code copied'), findsOneWidget);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
 
     // Returning to rest drops the live region in the same update as the
     // label, so "Copy code" is not announced again.

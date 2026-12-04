@@ -138,7 +138,7 @@ void main() {
       await matchGolden(tester, 'components/components_${variant.name}.png');
     });
 
-    testWidgets('dialog and snackbar ${variant.name}', (tester) async {
+    testWidgets('dialog ${variant.name}', (tester) async {
       await pumpGolden(
         tester,
         Scaffold(
@@ -146,12 +146,6 @@ void main() {
             builder: (context) => Center(
               child: TextButton(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text('Chat renamed'),
-                      action: SnackBarAction(label: 'Undo', onPressed: () {}),
-                    ),
-                  );
                   showDialog<void>(
                     context: context,
                     builder: (context) => AlertDialog(

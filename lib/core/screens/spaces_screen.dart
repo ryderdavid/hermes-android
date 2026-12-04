@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../models/session.dart';
+import '../services/app_notices.dart';
 import '../services/chat_space_store.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
+
 class SpacesScreen extends StatefulWidget {
   final ChatSpaceStore store;
   final List<Session> sessions;
@@ -48,7 +51,10 @@ class _SpacesScreenState extends State<SpacesScreen> {
             autofocus: true,
             maxLength: 80,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: context.l10n.name, errorText: error),
+            decoration: InputDecoration(
+              labelText: context.l10n.name,
+              errorText: error,
+            ),
             onChanged: (value) => draft = value,
             onSubmitted: (value) {
               final normalized = value.trim();
@@ -85,9 +91,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
       await _load();
     } on FormatException catch (exception) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(exception.message.toString())));
+      appNotices.error(exception.message.toString());
     }
   }
 
@@ -124,9 +128,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
       await _load();
     } on FormatException catch (exception) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(exception.message.toString())));
+      appNotices.error(exception.message.toString());
     }
   }
 
@@ -177,73 +179,77 @@ class _SpacesScreenState extends State<SpacesScreen> {
           ),
         ],
       ),
-      body: state == null
-          ? const Center(child: ExpressiveLoadingIndicator())
-          : ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: [
-                _scopeTile(
-                  key: const Key('space-all'),
-                  icon: Icons.forum_outlined,
-                  title: context.l10n.all_chats,
-                  count: widget.sessions.length,
-                  scope: const ChatSpaceScope.all(),
-                ),
-                _scopeTile(
-                  key: const Key('space-unassigned'),
-                  icon: Icons.inbox_outlined,
-                  title: context.l10n.unassigned,
-                  count: state
-                      .sessionsFor(
-                        widget.sessions,
-                        const ChatSpaceScope.unassigned(),
-                      )
-                      .length,
-                  scope: const ChatSpaceScope.unassigned(),
-                ),
-                if (state.spaces.isNotEmpty) const Divider(),
-                for (final space in state.spaces)
+      body: HeaderNoticeArea(
+        child: state == null
+            ? const Center(child: ExpressiveLoadingIndicator())
+            : ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: [
                   _scopeTile(
-                    key: Key('space-${space.id}'),
-                    icon: Icons.folder_outlined,
-                    title: space.name,
+                    key: const Key('space-all'),
+                    icon: Icons.forum_outlined,
+                    title: context.l10n.all_chats,
+                    count: widget.sessions.length,
+                    scope: const ChatSpaceScope.all(),
+                  ),
+                  _scopeTile(
+                    key: const Key('space-unassigned'),
+                    icon: Icons.inbox_outlined,
+                    title: context.l10n.unassigned,
                     count: state
                         .sessionsFor(
                           widget.sessions,
-                          ChatSpaceScope.space(space.id),
+                          const ChatSpaceScope.unassigned(),
                         )
                         .length,
-                    scope: ChatSpaceScope.space(space.id),
-                    detail: _activityLabel(
-                      state.latestActivityFor(widget.sessions, space.id),
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      key: Key('space-menu-${space.id}'),
-                      tooltip: context.l10n.space_actions,
-                      onSelected: (action) {
-                        if (action == 'rename') _renameSpace(space);
-                      },
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: 'rename',
-                          child: ListTile(
-                            leading: Icon(Icons.edit_outlined),
-                            title: Text(context.l10n.rename),
+                    scope: const ChatSpaceScope.unassigned(),
+                  ),
+                  if (state.spaces.isNotEmpty) const Divider(),
+                  for (final space in state.spaces)
+                    _scopeTile(
+                      key: Key('space-${space.id}'),
+                      icon: Icons.folder_outlined,
+                      title: space.name,
+                      count: state
+                          .sessionsFor(
+                            widget.sessions,
+                            ChatSpaceScope.space(space.id),
+                          )
+                          .length,
+                      scope: ChatSpaceScope.space(space.id),
+                      detail: _activityLabel(
+                        state.latestActivityFor(widget.sessions, space.id),
+                      ),
+                      trailing: PopupMenuButton<String>(
+                        key: Key('space-menu-${space.id}'),
+                        tooltip: context.l10n.space_actions,
+                        onSelected: (action) {
+                          if (action == 'rename') _renameSpace(space);
+                        },
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'rename',
+                            child: ListTile(
+                              leading: Icon(Icons.edit_outlined),
+                              title: Text(context.l10n.rename),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                if (state.spaces.isEmpty)
-                  Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      context.l10n.create_a_space_to_separate_related_conversations,
-                      textAlign: TextAlign.center,
+                  if (state.spaces.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        context
+                            .l10n
+                            .create_a_space_to_separate_related_conversations,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }

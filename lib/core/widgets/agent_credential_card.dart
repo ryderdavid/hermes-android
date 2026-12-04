@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../services/app_notices.dart';
 import '../services/agent_credential_service.dart';
 import '../services/biometric_gate.dart';
 import '../services/connection_manager.dart' show SavedConnection;
@@ -196,9 +197,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
 
   void _showEnableCancelled(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    appNotices.error(message);
   }
 
   /// Opens the two-field save form in the card. Resolves `true` once the
@@ -254,9 +253,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
       _closeForm(saved: true);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.agent_sudo_saved_snackbar)),
-    );
+    appNotices.success(context.l10n.agent_sudo_saved_snackbar);
     _closeForm(saved: true);
     await _refresh();
   }
@@ -276,9 +273,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
     await service.setAutoAnswerEnabled(_connectionIdentity, false);
     await service.setFetchEnabled(_connectionIdentity, false);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.agent_sudo_cleared_snackbar)),
-      );
+      appNotices.success(context.l10n.agent_sudo_cleared_snackbar);
     }
     await _refresh();
   }

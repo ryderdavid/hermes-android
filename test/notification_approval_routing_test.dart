@@ -272,7 +272,7 @@ void main() {
       await _settle(tester);
       expect(find.byKey(ApprovalNoticeHost.noticeKey), findsOneWidget);
       expect(find.text('Approval waiting'), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
 
       await tester.tap(find.byKey(ApprovalNoticeHost.reviewKey));
       await _settle(tester);

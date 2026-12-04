@@ -14,6 +14,7 @@ import '../expressive/expressive.dart';
 
 import '../models/hermes_project.dart';
 import '../models/projects_tree_overview.dart';
+import '../services/app_notices.dart';
 import '../services/chat_space_store.dart';
 import '../services/projects_repository.dart';
 import '../services/server_folder_source.dart';
@@ -188,12 +189,8 @@ class _ProjectsPaneState extends State<ProjectsPane>
       // The Project exists; only the chosen folder is missing. Say so
       // instead of claiming the create failed.
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.project_created_folder_not_attached(error.cause),
-          ),
-        ),
+      appNotices.error(
+        context.l10n.project_created_folder_not_attached(error.cause),
       );
     } catch (error) {
       if (!mounted) return;
@@ -258,11 +255,7 @@ class _ProjectsPaneState extends State<ProjectsPane>
       'restore' => context.l10n.action_restore,
       _ => action,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.could_not_the_project(actionLabel, error)),
-      ),
-    );
+    appNotices.error(context.l10n.could_not_the_project(actionLabel, error));
   }
 
   ProjectOverviewNode? _overviewFor(String projectId) {

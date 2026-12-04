@@ -6,6 +6,7 @@ import '../widgets/surface_inspector_setting_tile.dart';
 import '../widgets/hermes_components.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/app_notices.dart';
 import '../services/config_backup_io.dart';
 import '../services/config_backup_service.dart';
 import '../services/connection_manager.dart';
@@ -26,6 +27,7 @@ import '../widgets/surfaces_setting_tile.dart';
 import '../widgets/update_available_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../widgets/approval_notice.dart';
 
 class SettingsScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -174,7 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 
@@ -1039,18 +1041,12 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
       body: context.l10n.test_notification_body,
     );
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ok
-                ? context.l10n.test_notification_sent
-                : context.l10n.test_notification_unsupported,
-          ),
-        ),
-      );
+    // A newer toast replaces the one showing.
+    if (ok) {
+      appNotices.success(context.l10n.test_notification_sent);
+    } else {
+      appNotices.error(context.l10n.test_notification_unsupported);
+    }
   }
 
   @override

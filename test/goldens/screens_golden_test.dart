@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/workspace_screen.dart';
+import 'package:hermes_android/core/services/app_notices.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
@@ -186,6 +188,33 @@ void main() {
       }
       expect(find.byKey(ComposerTextField.foldedPreviewKey), findsNothing);
       await matchGolden(tester, 'screens/chat_${variant.name}.png');
+    });
+
+    // Every toast is the pill under the header (hmy-r4d6): the transcript
+    // slides down below it, and the composer is not covered.
+    testWidgets('chat with toast ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _chat(FixtureGateway()),
+        variant: variant,
+        settle: false,
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      appNotices.success('Message copied');
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      final pill = tester.getRect(find.byKey(ApprovalNoticeHost.toastKey));
+      expect(pill.top, tester.getRect(find.byType(AppBar)).bottom + 12);
+      expect(
+        pill.bottom,
+        lessThan(
+          tester.getRect(find.byKey(const Key('chat-composer-overlay'))).top,
+        ),
+      );
+      await matchGolden(tester, 'screens/chat_toast_${variant.name}.png');
     });
 
     testWidgets('chat folded ${variant.name}', (tester) async {

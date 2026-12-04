@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
+import '../services/app_notices.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
@@ -73,28 +74,20 @@ class _ThreadsSheetState extends State<ThreadsSheet> {
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     try {
       await action();
     } catch (error) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.threads_action_failed('$error'))),
-      );
+      appNotices.error(l10n.threads_action_failed('$error'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _stop(AgentThread thread) => _run(() async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     final found = await _controller.stop(thread.id);
-    if (!found) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.threads_already_finished)),
-      );
-    }
+    if (!found) appNotices.info(l10n.threads_already_finished);
   });
 
   Future<void> _stopAll(int running) async {

@@ -7,6 +7,7 @@ import 'core/widgets/hermes_components.dart';
 import 'core/widgets/keyboard_inset_guard.dart';
 import 'core/widgets/pending_approvals_inbox.dart';
 import 'core/services/pending_approval_inbox.dart';
+import 'core/services/app_notices.dart';
 import 'core/services/approval_notice.dart';
 import 'core/widgets/approval_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -166,63 +167,66 @@ class _StartupRecoveryApp extends StatelessWidget {
       home: Builder(
         key: _rootKey,
         builder: (context) => Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.storage_rounded, size: 48),
-                  const SizedBox(height: 16),
-                  Text(
-                    context.l10n.hermes_could_not_load_your_saved_connections,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n
-                        .the_local_connection_store_looks_damaged_you_can_reset_the(
-                          error.runtimeType,
+          body: SafeArea(
+            child: HeaderNoticeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.storage_rounded, size: 48),
+                      const SizedBox(height: 16),
+                      Text(
+                        context
+                            .l10n
+                            .hermes_could_not_load_your_saved_connections,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
                         ),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: () async {
-                      try {
-                        await prefs.remove('saved_connections');
-                        final retry = await createConnectionManager(prefs);
-                        onRecovered(retry);
-                      } catch (retryError) {
-                        // Re-read the key after the await: the recovery
-                        // screen may already have been replaced by the
-                        // retried app.
-                        final rootContext = _rootKey.currentContext;
-                        if (rootContext != null) {
-                          // The context is re-read from the root key after
-                          // the await and null-checked immediately above.
-                          // ignore: use_build_context_synchronously
-                          ScaffoldMessenger.of(rootContext).showSnackBar(
-                            SnackBar(
-                              content: Builder(
-                                builder: (snackContext) => Text(
-                                  snackContext.l10n
-                                      .reset_failed_the_secure_storage_may_need_reinstall(
-                                        retryError,
-                                      ),
-                                ),
-                              ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        context.l10n
+                            .the_local_connection_store_looks_damaged_you_can_reset_the(
+                              error.runtimeType,
                             ),
-                          );
-                        }
-                      }
-                    },
-                    icon: const Icon(Icons.restart_alt),
-                    label: Text(context.l10n.reset_saved_connections),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () async {
+                          try {
+                            await prefs.remove('saved_connections');
+                            final retry = await createConnectionManager(prefs);
+                            onRecovered(retry);
+                          } catch (retryError) {
+                            // Re-read the key after the await: the recovery
+                            // screen may already have been replaced by the
+                            // retried app.
+                            final rootContext = _rootKey.currentContext;
+                            if (rootContext != null) {
+                              // The context is re-read from the root key after
+                              // the await and null-checked immediately above.
+                              appNotices.error(
+                                // ignore: use_build_context_synchronously
+                                rootContext.l10n
+                                    .reset_failed_the_secure_storage_may_need_reinstall(
+                                      retryError,
+                                    ),
+                              );
+                            }
+                          }
+                        },
+                        icon: const Icon(Icons.restart_alt),
+                        label: Text(context.l10n.reset_saved_connections),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -324,8 +328,6 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
 
   /// Lets the root surface pending approvals on any screen, not only on the
   /// owning chat (permission dialogs otherwise appear only after a back tap).
-  final GlobalKey<ScaffoldMessengerState> _messengerKey =
-      GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
@@ -647,7 +649,6 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     return MaterialApp(
       navigatorKey: _navigatorKey,
       navigatorObservers: [_routeTracker],
-      scaffoldMessengerKey: _messengerKey,
       onGenerateTitle: (context) => context.l10n.hermes_agent,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: preferredSupportedLocales(),
@@ -836,9 +837,7 @@ class HomeScreenState extends State<HomeScreen> {
       final result = await importer(contents, choice.passphrase, choice.mode);
       if (!mounted) return;
       _refresh();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(result.summary)));
+      appNotices.success(result.summary);
     } catch (error) {
       if (!mounted) return;
       _showRestoreError(error);
@@ -849,9 +848,7 @@ class HomeScreenState extends State<HomeScreen> {
     final message = error is ConfigBackupException
         ? error.message
         : context.l10n.the_backup_could_not_be_restored;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    appNotices.error(message);
   }
 
   Future<void> _closeDialogAndRefresh(BuildContext dialogContext) async {
@@ -1378,12 +1375,8 @@ class HomeScreenState extends State<HomeScreen> {
                 if (mounted) _refresh();
               } on CredentialStorageException {
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      context.l10n.the_connection_could_not_be_deleted_safely,
-                    ),
-                  ),
+                appNotices.error(
+                  context.l10n.the_connection_could_not_be_deleted_safely,
                 );
               }
             } else if (v == 'edit') {

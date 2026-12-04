@@ -8,6 +8,7 @@ import 'package:hermes_android/core/widgets/threads_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_threads_gateway.dart';
+import 'support/app_notice_host.dart';
 
 final _now = DateTime.utc(2026, 11, 11, 14, 30);
 
@@ -25,6 +26,7 @@ Future<({AgentThreadsController controller, List<String> opened})> _open(
   final opened = <String>[];
   await tester.pumpWidget(
     MaterialApp(
+      builder: withAppNoticeHost,
       theme: hermesTheme(Brightness.light),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -251,6 +253,7 @@ void main() {
     gateway.failures['status'] = StateError('no status');
     await tester.pumpWidget(
       MaterialApp(
+        builder: withAppNoticeHost,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(

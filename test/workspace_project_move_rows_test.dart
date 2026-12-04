@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/session.dart';
 import 'package:hermes_android/core/screens/workspace_sessions_screen.dart';
@@ -416,7 +417,7 @@ void main() {
       );
       await selectMove(tester, _chat.title);
       await settle(tester);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
       expect(
         find.descendant(of: row(_chat.title), matching: find.text('Project A')),
         findsOneWidget,

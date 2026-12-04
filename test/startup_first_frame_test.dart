@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/services/android_launch_intent_service.dart';
 import 'package:hermes_android/core/services/android_share_intent_service.dart';
@@ -146,7 +147,7 @@ void main() {
       await tester.tap(find.text('Reset saved connections'));
       await tester.pumpAndSettle();
       expect(find.text('Reset saved connections'), findsOneWidget);
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byKey(ApprovalNoticeHost.toastKey), findsOneWidget);
 
       await tester.tap(find.text('Reset saved connections'));
       await tester.pumpAndSettle();

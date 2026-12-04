@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../screens/kanban_thread_screen.dart';
 import '../screens/thread_screen.dart';
+import '../services/app_notices.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/coordinator_mode_store.dart';
 import '../services/remote_files_client.dart';
@@ -433,16 +434,13 @@ class ChatThreadsBinding extends ChangeNotifier {
 
   static const menuValue = 'coordinator';
 
-  /// Handles the menu item. Reports a gateway refusal in a snack bar.
+  /// Handles the menu item. Reports a gateway refusal in the app notice.
   Future<void> onMenuSelected(BuildContext context) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     try {
       await toggleCoordinator();
     } catch (error) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.coordinator_mode_failed('$error'))),
-      );
+      appNotices.error(l10n.coordinator_mode_failed('$error'));
     }
   }
 
@@ -570,7 +568,6 @@ class ChatThreadsBinding extends ChangeNotifier {
     final id = entry.subagentId;
     if (id == null || text.trim().isEmpty) return;
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.maybeOf(context);
     threads.rememberFinished(
       id: id,
       goal: entry.goal,
@@ -580,20 +577,19 @@ class ChatThreadsBinding extends ChangeNotifier {
       summary: entry.summary,
       childSessionId: entry.childSessionId,
     );
-    String notice;
     try {
       final result = await threads.continueThread(id, text.trim());
-      notice = switch (result.status) {
-        ThreadContinueStatus.dispatched => l10n.thread_continue_started,
-        ThreadContinueStatus.queued => l10n.thread_continue_queued,
-        ThreadContinueStatus.rejected => l10n.thread_continue_rejected(
-          result.error ?? '',
-        ),
-      };
+      switch (result.status) {
+        case ThreadContinueStatus.dispatched:
+          appNotices.success(l10n.thread_continue_started);
+        case ThreadContinueStatus.queued:
+          appNotices.info(l10n.thread_continue_queued);
+        case ThreadContinueStatus.rejected:
+          appNotices.error(l10n.thread_continue_rejected(result.error ?? ''));
+      }
     } catch (error) {
-      notice = l10n.thread_continue_failed('$error');
+      appNotices.error(l10n.thread_continue_failed('$error'));
     }
-    messenger?.showSnackBar(SnackBar(content: Text(notice)));
   }
 
   /// Sends [text] (an option, or what was typed into the card's inline
@@ -606,7 +602,6 @@ class ChatThreadsBinding extends ChangeNotifier {
     final questionId = message.questionId;
     if (questionId == null) return;
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.maybeOf(context);
     if (text.trim().isEmpty) return;
     try {
       await threads.reply(
@@ -617,11 +612,9 @@ class ChatThreadsBinding extends ChangeNotifier {
     } on ThreadQuestionClosedException catch (closed) {
       // Someone else answered first, or the wait ended. The gateway's text
       // says which; the card now shows the question as closed.
-      messenger?.showSnackBar(SnackBar(content: Text(closed.message)));
+      appNotices.info(closed.message);
     } catch (error) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.thread_reply_failed('$error'))),
-      );
+      appNotices.error(l10n.thread_reply_failed('$error'));
     }
   }
 

@@ -68,6 +68,7 @@ import '../services/approval_card_store.dart';
 import '../widgets/terminal_approval_card.dart';
 import '../widgets/approval_notice.dart';
 import '../services/approval_notice.dart';
+import '../services/app_notices.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
 import '../services/gateway_notice_store.dart';
@@ -1607,16 +1608,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _settleRunningTools(failed: true, stopped: true);
     });
     _scheduleThreadHistoryRefresh();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          interrupted
-              ? context.l10n.response_stopped
-              : context
-                    .l10n
-                    .response_closed_locally_no_active_gateway_turn_was_found,
-        ),
-      ),
+    appNotices.info(
+      interrupted
+          ? context.l10n.response_stopped
+          : context
+                .l10n
+                .response_closed_locally_no_active_gateway_turn_was_found,
     );
   }
 
@@ -1654,9 +1651,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
     if (!mounted) return;
     if (!created) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.canvas_new_failed)));
+      appNotices.error(context.l10n.canvas_new_failed);
       return;
     }
     _scheduleStreamingFollow();
@@ -2135,15 +2130,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final newlyPending = !_pendingReattachResync;
       _markPendingReattachResync();
       if (newlyPending) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context
-                  .l10n
-                  .connection_switched_the_running_reply_continues_on_the_server_and,
-            ),
-            persist: false,
-          ),
+        appNotices.info(
+          context
+              .l10n
+              .connection_switched_the_running_reply_continues_on_the_server_and,
         );
       }
     }
@@ -2270,9 +2260,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (mounted && applied != null) setState(() => _sessionTitle = applied);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_rename_chat(error))),
-      );
+      appNotices.error(context.l10n.could_not_rename_chat(error));
     } finally {
       if (mounted) setState(() => _renaming = false);
     }
@@ -2343,14 +2331,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _visual.snapshot.begin(_visibleSubject);
     final started = await _voiceComposer.start(localeId: _sttLocaleId);
     if (!started && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _voiceComposer.status ??
-                _voiceStatus ??
-                context.l10n.speech_recognition_is_unavailable,
-          ),
-        ),
+      appNotices.error(
+        _voiceComposer.status ??
+            _voiceStatus ??
+            context.l10n.speech_recognition_is_unavailable,
       );
     }
   }
@@ -2368,32 +2352,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final spokenText = text.trim();
     if (spokenText.isEmpty) return;
     if (announce && mounted) {
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.reading_response_aloud),
-            duration: Duration(seconds: 2),
-          ),
-        );
+      appNotices.info(context.l10n.reading_response_aloud);
     }
     try {
       await _flutterTts.stop();
       await _flutterTts.speak(spokenText);
     } catch (_) {
       if (!announce || !mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.read_aloud_is_unavailable_on_this_device,
-            ),
-            duration: Duration(seconds: 3),
-          ),
-        );
+      appNotices.info(context.l10n.read_aloud_is_unavailable_on_this_device);
     }
   }
 
@@ -4105,9 +4071,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _showAttachmentError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    appNotices.error(message);
   }
 
   Future<void> _removeAttachment(AttachmentDraft draft) async {
@@ -4171,14 +4135,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
       if (!mounted) return;
       if (receipt.atlasIntakeAccepted == false) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context
-                  .l10n
-                  .file_attached_document_catalog_registration_is_pending,
-            ),
-          ),
+        appNotices.info(
+          context.l10n.file_attached_document_catalog_registration_is_pending,
         );
       }
     } catch (error) {
@@ -4316,12 +4274,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.could_not_load_models_for_this_profile(error),
-          ),
-        ),
+      appNotices.error(
+        context.l10n.could_not_load_models_for_this_profile(error),
       );
     } finally {
       if (mounted) setState(() => _loadingModelOptions = false);
@@ -4436,9 +4390,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.model_was_not_changed(error))),
-      );
+      appNotices.error(context.l10n.model_was_not_changed(error));
     } finally {
       if (mounted) setState(() => _changingModel = false);
     }
@@ -4837,14 +4789,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         submitPrompt: (refTexts) async {
           if (!mounted || responseGeneration != _responseGeneration) return;
           if (attachments.any((draft) => draft.atlasIntakeAccepted == false)) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  context
-                      .l10n
-                      .file_attached_document_catalog_registration_is_pending,
-                ),
-              ),
+            appNotices.info(
+              context
+                  .l10n
+                  .file_attached_document_catalog_registration_is_pending,
             );
           }
           final prompt = [
@@ -5843,19 +5791,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _streaming = false;
         _gatewayTurnStatus = null;
       });
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..removeCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              error.isEmpty
-                  ? context.l10n.the_detached_reply_failed
-                  : context.l10n.the_detached_reply_failed_2(error),
-            ),
-            persist: false,
-          ),
-        );
+      appNotices.error(
+        error.isEmpty
+            ? context.l10n.the_detached_reply_failed
+            : context.l10n.the_detached_reply_failed_2(error),
+      );
       return true;
     }
 
@@ -6828,9 +6768,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 eventId: request.requestId,
                 body: autoAnsweredNotice,
               );
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(autoAnsweredNotice)));
+              appNotices.info(autoAnsweredNotice);
             }
             return;
           }
@@ -6890,9 +6828,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         );
         if (mounted) {
           _notifyInputRequest(eventId: requestId, body: fetchNotice);
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(fetchNotice)));
+          appNotices.info(fetchNotice);
         }
       }
     } catch (_) {
@@ -7452,26 +7388,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         });
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            interrupted
-                ? context.l10n.response_stopped
-                : context
-                      .l10n
-                      .response_closed_locally_no_active_gateway_turn_was_found,
-          ),
-        ),
+      appNotices.info(
+        interrupted
+            ? context.l10n.response_stopped
+            : context
+                  .l10n
+                  .response_closed_locally_no_active_gateway_turn_was_found,
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.response_closed_locally_gateway_stop_failed(error),
-          ),
-          duration: const Duration(seconds: 6),
-        ),
+      appNotices.error(
+        context.l10n.response_closed_locally_gateway_stop_failed(error),
       );
     } finally {
       _stopResponseInFlight = false;
@@ -7584,18 +7511,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
     // A dropped connection already said the reply continues on the server.
     if (!alreadyRecovering) {
-      ScaffoldMessenger.of(context)
-        ..removeCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              outcome == PromptSendOutcome.acceptedPending
-                  ? context.l10n.sent_hermes_is_still_working
-                  : context.l10n.sent_waiting_for_hermes_to_confirm,
-            ),
-            persist: false,
-          ),
-        );
+      appNotices.info(
+        outcome == PromptSendOutcome.acceptedPending
+            ? context.l10n.sent_hermes_is_still_working
+            : context.l10n.sent_waiting_for_hermes_to_confirm,
+      );
     }
     _requestImmediateReattachResync();
     unawaited(_resyncLegacyHistoryAfterResume());
@@ -7618,12 +7538,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     });
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.send_failed(e)),
-          duration: const Duration(seconds: 6),
-        ),
-      );
+      appNotices.error(context.l10n.send_failed(e));
     }
   }
 
@@ -8050,6 +7965,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             // canvas: what is selected in the open canvas.
+              // Toasts and the approval notice, under the header (hmy-r4d6).
+              const HeaderNoticeSlot(),
                             CanvasSelectionChip(binding: _surfaces.canvas),
                             KeyedSubtree(
                               key: _chatComposerKey,
@@ -8480,7 +8397,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// rather than branching the whole chat (spec: Branch from a specific
   /// reply).
   Future<void> _branchFromReply(Map<String, dynamic> reply) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     final gateway = _desktopGateway;
     // A new chat that recovery v2 owns has no legacy session; the legacy
@@ -8527,9 +8443,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           error.cause ?? error,
         ),
       };
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text)));
+      appNotices.error(text);
       return;
     }
     if (branch == null || !mounted) return;
@@ -8713,15 +8627,7 @@ class MessageBubble extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: content));
     if (!context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.message_copied),
-          duration: Duration(seconds: 2),
-        ),
-      );
+    appNotices.success(context.l10n.message_copied);
   }
 
   MarkdownStyleSheet _messageStyleSheet(

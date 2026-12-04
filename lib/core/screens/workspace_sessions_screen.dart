@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/session.dart';
 import '../services/local_chat_pin_store.dart';
+import '../services/app_notices.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/relative_time.dart';
@@ -14,6 +15,7 @@ import '../widgets/session_name_dialog.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../chat_icons/chat_mark.dart';
 
+import '../widgets/approval_notice.dart';
 const kWorkspaceSessionSearchKey = Key('workspace-session-search');
 
 enum WorkspaceSessionView { all, unassigned, archivedQuick, search }
@@ -540,11 +542,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.could_not_rename_chat(error.toString())),
-        ),
-      );
+      appNotices.error(context.l10n.could_not_rename_chat(error.toString()));
     } finally {
       _renameDialogs.remove(session.id);
       if (mounted) setState(() => _renaming.remove(session.id));
@@ -593,19 +591,14 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
           _data = _withProjectMoves(data, {session.id: projectLabel});
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.moved_to(projectLabel))),
-      );
+      appNotices.success(context.l10n.moved_to(projectLabel));
     } catch (error) {
       if (!mounted || error is QuickChatPromotionCancelled) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          persist: false,
-          content: Text('${context.l10n.couldn_t_move_conversation}: $error'),
-          action: SnackBarAction(
-            label: context.l10n.retry,
-            onPressed: () => unawaited(_promote(session)),
-          ),
+      appNotices.error(
+        '${context.l10n.couldn_t_move_conversation}: $error',
+        action: AppToastAction(
+          label: context.l10n.retry,
+          onPressed: () => unawaited(_promote(session)),
         ),
       );
     } finally {
@@ -626,9 +619,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
       if (mounted) setState(() => _pinnedIds = pins);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_save_chat_pin)),
-      );
+      appNotices.error(context.l10n.could_not_save_chat_pin);
     } finally {
       _pinChanges.remove(session.id);
     }
@@ -654,7 +645,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
     }
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
-      body: body,
+      body: HeaderNoticeArea(child: body),
     );
   }
 

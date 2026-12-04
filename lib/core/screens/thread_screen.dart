@@ -18,6 +18,7 @@ import '../widgets/thread_worker_header.dart';
 import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 import 'chat_screen.dart' show MessageBubble;
+import '../widgets/approval_notice.dart';
 
 /// One thread, full screen: the task the coordinator gave it, what it has
 /// done, and the bar that steers, stops or continues it.
@@ -180,43 +181,45 @@ class _ThreadScreenState extends State<ThreadScreen>
       // chat composer; the transcript pads its end by the input's measured
       // height. Both layers are keyed, so a layer added later cannot slide
       // into the input's slot and rebuild it (dropping focus and keyboard).
-      body: LayoutBuilder(
-        builder: (context, viewport) => Stack(
-          children: [
-            Positioned.fill(
-              key: const ValueKey<String>('thread-transcript-layer'),
-              // A tap on the transcript folds the steer bar; rows and
-              // selectable text win the tap first. The owner's own drag of
-              // the transcript folds it too.
-              child: GestureDetector(
-                key: const Key('thread-transcript-tap'),
-                onTap: _steerFocus.unfocus,
-                // Screen readers move focus themselves; no unlabelled action.
-                excludeFromSemantics: true,
-                child: NotificationListener<ScrollStartNotification>(
-                  onNotification: _onTranscriptScrollStart,
-                  child: _buildTranscript(context, thread),
+      body: HeaderNoticeArea(
+        child: LayoutBuilder(
+          builder: (context, viewport) => Stack(
+            children: [
+              Positioned.fill(
+                key: const ValueKey<String>('thread-transcript-layer'),
+                // A tap on the transcript folds the steer bar; rows and
+                // selectable text win the tap first. The owner's own drag of
+                // the transcript folds it too.
+                child: GestureDetector(
+                  key: const Key('thread-transcript-tap'),
+                  onTap: _steerFocus.unfocus,
+                  // Screen readers move focus themselves; no unlabelled action.
+                  excludeFromSemantics: true,
+                  child: NotificationListener<ScrollStartNotification>(
+                    onNotification: _onTranscriptScrollStart,
+                    child: _buildTranscript(context, thread),
+                  ),
                 ),
               ),
-            ),
-            ChatHeaderEdgeFade(
-              key: const ValueKey<String>('thread-header-fade-layer'),
-              controller: _transcriptScroll,
-            ),
-            FloatingComposerLayer(
-              key: const ValueKey<String>('thread-composer-layer'),
-              onSizeChanged: _onComposerOverlaySize,
-              child: KeyedSubtree(
-                key: const Key('thread-composer-overlay'),
-                child: ThreadSteerBar(
-                  controller: widget.threads,
-                  threadId: widget.threadId,
-                  availableHeight: viewport.maxHeight,
-                  focusNode: _steerFocus,
+              ChatHeaderEdgeFade(
+                key: const ValueKey<String>('thread-header-fade-layer'),
+                controller: _transcriptScroll,
+              ),
+              FloatingComposerLayer(
+                key: const ValueKey<String>('thread-composer-layer'),
+                onSizeChanged: _onComposerOverlaySize,
+                child: KeyedSubtree(
+                  key: const Key('thread-composer-overlay'),
+                  child: ThreadSteerBar(
+                    controller: widget.threads,
+                    threadId: widget.threadId,
+                    availableHeight: viewport.maxHeight,
+                    focusNode: _steerFocus,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

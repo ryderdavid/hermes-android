@@ -7,6 +7,7 @@ import '../theme/hermes_theme.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/kanban_thread_row.dart';
 import '../widgets/thread_markdown.dart';
+import '../widgets/approval_notice.dart';
 
 /// A chat-launched Kanban card, read only (hmy-sjz.4, approved mock
 /// kanban-in-chat-threads-v1): its status, the latest update or why it is
@@ -160,39 +161,41 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
           ],
         ),
       ),
-      body: thread == null
-          ? const SizedBox.shrink()
-          : SelectionArea(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                children: [
-                  Row(
-                    children: [
-                      KanbanStateIcon(thread.status, size: 14),
-                      const SizedBox(width: 8),
-                      Text(
-                        kanbanStatusLabel(context, thread.status),
-                        style: theme.textTheme.labelLarge,
-                      ),
-                      const SizedBox(width: 8),
-                      const KanbanBadge(),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.kanban_read_only,
-                    key: KanbanThreadScreen.readOnlyKey,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: tokens.muted,
+      body: HeaderNoticeArea(
+        child: thread == null
+            ? const SizedBox.shrink()
+            : SelectionArea(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  children: [
+                    Row(
+                      children: [
+                        KanbanStateIcon(thread.status, size: 14),
+                        const SizedBox(width: 8),
+                        Text(
+                          kanbanStatusLabel(context, thread.status),
+                          style: theme.textTheme.labelLarge,
+                        ),
+                        const SizedBox(width: 8),
+                        const KanbanBadge(),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  ..._updateSection(context, thread),
-                  ..._transcriptSection(context, thread),
-                  if (thread.runs.isNotEmpty) _history(context, thread),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.kanban_read_only,
+                      key: KanbanThreadScreen.readOnlyKey,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: tokens.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ..._updateSection(context, thread),
+                    ..._transcriptSection(context, thread),
+                    if (thread.runs.isNotEmpty) _history(context, thread),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 

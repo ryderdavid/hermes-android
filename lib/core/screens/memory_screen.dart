@@ -12,6 +12,8 @@ import '../services/connection_manager.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
+
 class MemoryScreen extends StatefulWidget {
   final SavedConnection connection;
   const MemoryScreen({required this.connection, super.key});
@@ -120,7 +122,10 @@ class _MemoryScreenState extends State<MemoryScreen> {
             if (_source != null)
               Text(
                 context.l10n.source(_source ?? ''),
-                style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
           ],
         ),
@@ -132,7 +137,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
           ),
         ],
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 
@@ -158,7 +163,11 @@ class _MemoryScreenState extends State<MemoryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.psychology, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.psychology,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               context.l10n.no_memory_entries,
@@ -166,11 +175,13 @@ class _MemoryScreenState extends State<MemoryScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              context.l10n.memory_entries_are_cross_session_facts_the_agent_remembers_they,
+              context
+                  .l10n
+                  .memory_entries_are_cross_session_facts_the_agent_remembers_they,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -205,7 +216,9 @@ class _MemoryScreenState extends State<MemoryScreen> {
                         visualDensity: VisualDensity.compact,
                         backgroundColor: target == 'user'
                             ? Theme.of(context).colorScheme.secondaryContainer
-                            : Theme.of(context).colorScheme.surfaceContainerHighest,
+                            : Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
                       ),
                     ],
                   ),

@@ -15,6 +15,7 @@ import 'package:hermes_android/core/widgets/server_folder_picker.dart';
 import 'package:hermes_android/core/widgets/space_migration_preview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'support/app_notice_host.dart';
 
 Map<String, dynamic> _projectJson({
   required String id,
@@ -242,6 +243,7 @@ Future<void> _pumpPane(
 
   await tester.pumpWidget(
     MaterialApp(
+      builder: withAppNoticeHost,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: hermesTheme(brightness),

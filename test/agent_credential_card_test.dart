@@ -7,6 +7,7 @@ import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/widgets/agent_credential_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/app_notice_host.dart';
 
 class _MemStore implements CredentialStore {
   final Map<String, String> values = <String, String>{};
@@ -63,6 +64,7 @@ Future<AgentCredentialService> _service() async => AgentCredentialService(
 
 Widget _wrap(AgentCredentialService service, DeviceAuthenticator auth) {
   return MaterialApp(
+    builder: withAppNoticeHost,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     // Settings scrolls; the inline forms make the card taller.

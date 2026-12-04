@@ -14,6 +14,7 @@ import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'support/animation_settle.dart';
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'support/app_notice_host.dart';
 
 Session _session(
   String id,
@@ -526,6 +527,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          builder: withAppNoticeHost,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: hermesTheme(Brightness.dark),

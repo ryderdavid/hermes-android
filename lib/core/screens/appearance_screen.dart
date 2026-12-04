@@ -11,6 +11,7 @@ import '../widgets/appearance_color_picker.dart';
 import '../widgets/chat_density_settings_card.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/text_size_settings_card.dart';
+import '../widgets/approval_notice.dart';
 
 /// Appearance, as its own page like Pixel's "Wallpaper & style": a live
 /// preview, the theme as a connected button group, the palette swatches and
@@ -31,46 +32,50 @@ class AppearanceScreen extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          HermesSpacing.lg,
-          0,
-          HermesSpacing.lg,
-          HermesSpacing.xl,
+      body: HeaderNoticeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            HermesSpacing.lg,
+            0,
+            HermesSpacing.lg,
+            HermesSpacing.xl,
+          ),
+          children: [
+            LargeHeader(
+              title: l10n.appearance,
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
+            ),
+            const AppearancePreview(),
+            const SizedBox(height: HermesSpacing.xl),
+            SettingsGroup(
+              title: l10n.theme_label,
+              children: const [ThemeModeSelector()],
+            ),
+            // The picker's own first row names the color, so no group title.
+            SettingsGroup(
+              children: [
+                AppearanceColorPicker(
+                  preferences: AppearancePreferences(prefs),
+                ),
+              ],
+            ),
+            ChatIconSettingsSection(
+              preferences: prefs,
+              connectionId: connectionId,
+              connectionLabel: connectionLabel,
+            ),
+            SettingsGroup(
+              title: l10n.text_and_chats,
+              children: [
+                TextSizeSettingsCard(
+                  preferences: prefs,
+                  onChanged: app.setTextSizePreference,
+                ),
+                ChatDensitySettingsCard(preferences: prefs),
+              ],
+            ),
+          ],
         ),
-        children: [
-          LargeHeader(
-            title: l10n.appearance,
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
-          ),
-          const AppearancePreview(),
-          const SizedBox(height: HermesSpacing.xl),
-          SettingsGroup(
-            title: l10n.theme_label,
-            children: const [ThemeModeSelector()],
-          ),
-          // The picker's own first row names the color, so no group title.
-          SettingsGroup(
-            children: [
-              AppearanceColorPicker(preferences: AppearancePreferences(prefs)),
-            ],
-          ),
-          ChatIconSettingsSection(
-            preferences: prefs,
-            connectionId: connectionId,
-            connectionLabel: connectionLabel,
-          ),
-          SettingsGroup(
-            title: l10n.text_and_chats,
-            children: [
-              TextSizeSettingsCard(
-                preferences: prefs,
-                onChanged: app.setTextSizePreference,
-              ),
-              ChatDensitySettingsCard(preferences: prefs),
-            ],
-          ),
-        ],
       ),
     );
   }

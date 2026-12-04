@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import '../../widgets/approval_notice.dart';
 
 /// One open workspace: a surface shown large, beside or over the chat.
 class SurfaceWorkspace {
@@ -378,17 +379,19 @@ class _WorkspacePane extends StatelessWidget {
             ? (extra.isEmpty ? null : extra)
             : [...extra, close],
       ),
-      body: footer == null
-          ? child
-          : Column(
-              children: [
-                Expanded(child: child),
-                KeyedSubtree(
-                  key: const Key('workspace-footer'),
-                  child: Builder(builder: footer),
-                ),
-              ],
-            ),
+      body: HeaderNoticeArea(
+        child: footer == null
+            ? child
+            : Column(
+                children: [
+                  Expanded(child: child),
+                  KeyedSubtree(
+                    key: const Key('workspace-footer'),
+                    child: Builder(builder: footer),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

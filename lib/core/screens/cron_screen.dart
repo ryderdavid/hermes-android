@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import '../widgets/hermes_components.dart';
 import '../theme/hermes_theme.dart';
 
+import '../services/app_notices.dart';
 import '../services/connection_manager.dart';
 import '../services/gateway_turn_application_controller.dart';
 import '../utils/relative_time.dart';
@@ -18,6 +19,8 @@ import 'chat_screen.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
+
 class CronScreen extends StatefulWidget {
   final SavedConnection connection;
 
@@ -142,15 +145,13 @@ class _CronScreenState extends State<CronScreen> {
       }
       if (mounted) {
         setState(() {});
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(paused ? context.l10n.job_resumed : context.l10n.job_paused)),
+        appNotices.success(
+          paused ? context.l10n.job_resumed : context.l10n.job_paused,
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.failed(e))),
-        );
+        appNotices.error(context.l10n.failed(e));
       }
     }
   }
@@ -172,7 +173,10 @@ class _CronScreenState extends State<CronScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             child: Text(context.l10n.delete),
           ),
         ],
@@ -185,17 +189,11 @@ class _CronScreenState extends State<CronScreen> {
       await _client.deleteJob(jobId);
       if (mounted) {
         setState(() => _jobs.removeWhere((j) => j['id'] == jobId));
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.deleted(name))));
+        appNotices.success(context.l10n.deleted(name));
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.delete_failed(e)),
-          ),
-        );
+        appNotices.error(context.l10n.delete_failed(e));
       }
     }
   }
@@ -206,15 +204,11 @@ class _CronScreenState extends State<CronScreen> {
     try {
       await _client.triggerJob(jobId);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.job_triggered)));
+        appNotices.success(context.l10n.job_triggered);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.failed(e))),
-        );
+        appNotices.error(context.l10n.failed(e));
       }
     }
   }
@@ -286,12 +280,19 @@ class _CronScreenState extends State<CronScreen> {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            Icon(Icons.error_outline, size: 16, color: Theme.of(context).colorScheme.error),
+            Icon(
+              Icons.error_outline,
+              size: 16,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 context.l10n.couldn_t_load_runs(error),
-                style: TextStyle(fontSize: 12, color: HermesTokens.of(context).warning),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: HermesTokens.of(context).warning,
+                ),
               ),
             ),
             TextButton(
@@ -308,7 +309,10 @@ class _CronScreenState extends State<CronScreen> {
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Text(
           context.l10n.no_runs_yet,
-          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
@@ -325,7 +329,9 @@ class _CronScreenState extends State<CronScreen> {
                   ? Icons.play_circle_outline
                   : Icons.check_circle_outline,
               size: 18,
-              color: run.isActive ? HermesTokens.of(context).success : Theme.of(context).colorScheme.onSurfaceVariant,
+              color: run.isActive
+                  ? HermesTokens.of(context).success
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             title: Text(
               run.title.isEmpty ? context.l10n.cron_run : run.title,
@@ -339,11 +345,17 @@ class _CronScreenState extends State<CronScreen> {
                     run.preview,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
             trailing: Text(
               formatRelativeTime(now, run.lastActive),
-              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             onTap: () => _openRun(run),
           ),
@@ -372,17 +384,11 @@ class _CronScreenState extends State<CronScreen> {
         }
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.cron_job_added)));
+      appNotices.success(context.l10n.cron_job_added);
       await _loadJobs();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.failed_to_add_job(e)),
-          ),
-        );
+        appNotices.error(context.l10n.failed_to_add_job(e));
       }
     }
   }
@@ -404,17 +410,11 @@ class _CronScreenState extends State<CronScreen> {
     try {
       await _client.updateJob(jobId, result);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.cron_job_updated)));
+      appNotices.success(context.l10n.cron_job_updated);
       await _loadJobs();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.failed_to_update_job(e)),
-          ),
-        );
+        appNotices.error(context.l10n.failed_to_update_job(e));
       }
     }
   }
@@ -491,12 +491,8 @@ class _CronScreenState extends State<CronScreen> {
                   final schedule = scheduleCtrl.text.trim();
 
                   if (name.isEmpty || prompt.isEmpty || schedule.isEmpty) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          context.l10n.name_prompt_and_schedule_are_required,
-                        ),
-                      ),
+                    appNotices.error(
+                      context.l10n.name_prompt_and_schedule_are_required,
                     );
                     return;
                   }
@@ -536,7 +532,7 @@ class _CronScreenState extends State<CronScreen> {
           ),
         ],
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.add_new_cron_job,
         onPressed: _loading ? null : _showAddJobDialog,
@@ -567,9 +563,16 @@ class _CronScreenState extends State<CronScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.schedule, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.schedule,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
-            Text(context.l10n.no_cron_jobs, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              context.l10n.no_cron_jobs,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ],
         ),
       );
@@ -609,7 +612,9 @@ class _CronScreenState extends State<CronScreen> {
                       children: [
                         Icon(
                           paused ? Icons.pause_circle : Icons.play_circle,
-                          color: paused ? HermesTokens.of(context).warning : HermesTokens.of(context).success,
+                          color: paused
+                              ? HermesTokens.of(context).warning
+                              : HermesTokens.of(context).success,
                           size: 20,
                         ),
                         const SizedBox(width: 8),
@@ -634,14 +639,18 @@ class _CronScreenState extends State<CronScreen> {
                             ),
                             margin: const EdgeInsets.only(right: 4),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.secondaryContainer,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.secondaryContainer,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               'script',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: Theme.of(context).colorScheme.onSecondaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSecondaryContainer,
                               ),
                             ),
                           ),
@@ -698,7 +707,11 @@ class _CronScreenState extends State<CronScreen> {
                                   SizedBox(width: 8),
                                   Text(
                                     context.l10n.delete,
-                                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -711,7 +724,10 @@ class _CronScreenState extends State<CronScreen> {
                       const SizedBox(height: 6),
                       Text(
                         prompt,
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -723,7 +739,9 @@ class _CronScreenState extends State<CronScreen> {
                           Icon(
                             Icons.schedule,
                             size: 14,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
@@ -732,7 +750,9 @@ class _CronScreenState extends State<CronScreen> {
                               style: TextStyle(
                                 fontFamily: 'monospace',
                                 fontSize: 12,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -743,13 +763,19 @@ class _CronScreenState extends State<CronScreen> {
                       const SizedBox(height: 2),
                       Text(
                         context.l10n.last(lastRun),
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                     if (nextRun != null && nextRun.isNotEmpty)
                       Text(
                         context.l10n.next(nextRun),
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     if (expanded) ...[
                       const Divider(height: 16),

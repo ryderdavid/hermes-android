@@ -18,6 +18,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/attachment_draft.dart';
 import '../models/hermes_project.dart';
 import '../models/projects_tree_overview.dart';
+import '../services/app_notices.dart';
 import '../services/android_share_intent_service.dart';
 import '../services/app_update_service.dart';
 import '../services/attachment_draft_service.dart';
@@ -61,6 +62,7 @@ import '../../main.dart';
 import '../chat_icons/chat_icon_labeller.dart';
 import '../chat_icons/chat_icon_store.dart';
 import '../chat_icons/chat_mark.dart';
+import '../widgets/approval_notice.dart';
 
 /// Builds the Projects repository for a connection. Injectable for tests.
 typedef ProjectsRepositoryFactory =
@@ -869,15 +871,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                 .call(payload.files);
     } on AttachmentDraftException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      appNotices.error(error.message);
       return;
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldn_t_prepare_the_shared_files)),
-      );
+      appNotices.error(context.l10n.couldn_t_prepare_the_shared_files);
       return;
     }
     if (!mounted) return;
@@ -1101,9 +1099,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     if (uri == null) return;
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (launched || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.could_not_open_the_hermes_dashboard)),
-    );
+    appNotices.error(context.l10n.could_not_open_the_hermes_dashboard);
   }
 
   void _push(Widget screen) {
@@ -1217,11 +1213,13 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     _push(
       Scaffold(
         appBar: AppBar(title: Text(context.l10n.inbox)),
-        body: ActivityPane(
-          key: _inboxKey,
-          loadFeed: _loadActivity,
-          onOpenItem: _openActivityItem,
-          actionableOnly: true,
+        body: HeaderNoticeArea(
+          child: ActivityPane(
+            key: _inboxKey,
+            loadFeed: _loadActivity,
+            onOpenItem: _openActivityItem,
+            actionableOnly: true,
+          ),
         ),
       ),
     );
@@ -1375,15 +1373,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           (draft.projectWorkingDirectory?.trim().isNotEmpty ?? false);
       if (!hasFolder) {
         if (!mounted) return;
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.hideCurrentSnackBar();
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.this_project_has_no_folder_to_open_the_chat_in,
-            ),
-            duration: Duration(seconds: 6),
-          ),
+        appNotices.error(
+          context.l10n.this_project_has_no_folder_to_open_the_chat_in,
         );
         return;
       }
@@ -1819,32 +1810,34 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             ? _buildHomeSearchBar(context)
             : _buildDestinationTitle(context),
       ),
-      body: _withChatIcons(
-        context,
-        HermesShell(
-          initialDestination: HermesDestination.home,
-          // The badge is the only attention signal visible from another
-          // destination, so blocked work has to raise it even while the user is
-          // in Projects or More.
-          badges: {
-            HermesDestination.home: _turnSignals.attention.length,
-            HermesDestination.activity: _activityBlockedCount,
-          },
-          onDestinationChanged: (destination) =>
-              setState(() => _destination = destination),
-          // The FAB belongs to the shell, not to this Scaffold: above the shell
-          // it would float over the bottom bar and swallow taps on More.
-          floatingActionButton:
-              _destination == HermesDestination.home ||
-                  _destination == HermesDestination.chats
-              ? FloatingActionButton.extended(
-                  key: kWorkspaceNewChatButtonKey,
-                  onPressed: () => unawaited(_startNewChat()),
-                  icon: const Icon(Icons.add),
-                  label: Text(context.l10n.new_label),
-                )
-              : null,
-          builder: _pane,
+      body: HeaderNoticeArea(
+        child: _withChatIcons(
+          context,
+          HermesShell(
+            initialDestination: HermesDestination.home,
+            // The badge is the only attention signal visible from another
+            // destination, so blocked work has to raise it even while the user is
+            // in Projects or More.
+            badges: {
+              HermesDestination.home: _turnSignals.attention.length,
+              HermesDestination.activity: _activityBlockedCount,
+            },
+            onDestinationChanged: (destination) =>
+                setState(() => _destination = destination),
+            // The FAB belongs to the shell, not to this Scaffold: above the shell
+            // it would float over the bottom bar and swallow taps on More.
+            floatingActionButton:
+                _destination == HermesDestination.home ||
+                    _destination == HermesDestination.chats
+                ? FloatingActionButton.extended(
+                    key: kWorkspaceNewChatButtonKey,
+                    onPressed: () => unawaited(_startNewChat()),
+                    icon: const Icon(Icons.add),
+                    label: Text(context.l10n.new_label),
+                  )
+                : null,
+            builder: _pane,
+          ),
         ),
       ),
     );

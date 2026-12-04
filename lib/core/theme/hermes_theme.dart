@@ -632,11 +632,6 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
       shape: const RoundedRectangleBorder(borderRadius: HermesRadius.sheet),
     ),
-    snackBarTheme: SnackBarThemeData(
-      backgroundColor: scheme.inverseSurface,
-      actionTextColor: scheme.inversePrimary,
-      behavior: SnackBarBehavior.floating,
-    ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: scheme.surface,
       indicatorColor: scheme.secondaryContainer,

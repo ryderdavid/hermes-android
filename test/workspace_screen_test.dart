@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/models/connection.dart';
@@ -1720,7 +1721,7 @@ void main() {
           opened.single.projectWorkingDirectory,
           '/srv/projects/hermes-android',
         );
-        expect(find.byType(SnackBar), findsNothing);
+        expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
       },
     );
 

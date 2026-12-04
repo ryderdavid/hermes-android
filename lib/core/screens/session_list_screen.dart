@@ -6,6 +6,7 @@ import '../widgets/hermes_components.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/session_search_hit.dart';
+import '../services/app_notices.dart';
 import '../services/ai_search_query_rewriter.dart';
 import '../services/chat_space_store.dart';
 import '../services/composer_draft_store.dart';
@@ -27,6 +28,7 @@ import 'workspace_screen.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
 
 export '../widgets/session_name_dialog.dart' show showSessionNameDialog;
 
@@ -399,11 +401,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       return selection;
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.could_not_load_ai_search_models(error)),
-          ),
-        );
+        appNotices.error(context.l10n.could_not_load_ai_search_models(error));
       }
       return null;
     } finally {
@@ -627,9 +625,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       await _fetchSessions();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_rename_chat(error))),
-      );
+      appNotices.error(context.l10n.could_not_rename_chat(error));
     } finally {
       if (mounted) {
         setState(() => _renamingSessionIds.remove(session.id));
@@ -675,9 +671,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                 .l10n
                 .this_chat_has_no_messages_available_in_the_desktop_session
           : context.l10n.could_not_branch_chat(error);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      appNotices.error(message);
     } finally {
       if (mounted) {
         setState(() => _branchingSessionIds.remove(session.id));
@@ -686,9 +680,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
   }
 
   void _showBranchCreated() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.branch_created_in_hermes_history)),
-    );
+    appNotices.success(context.l10n.branch_created_in_hermes_history);
   }
 
   Future<void> _handleSessionAction(String action, Session session) async {
@@ -761,9 +753,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       if (mounted) setState(() => _pinnedIds = pins);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.could_not_save_chat_pin)),
-        );
+        appNotices.error(context.l10n.could_not_save_chat_pin);
       }
     } finally {
       _pinChanges.remove(session.id);
@@ -921,9 +911,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       // Keep the loaded pages; surface the failure and allow a retry on the
       // next scroll instead of losing the list.
       setState(() => _loadingMoreSessions = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_load_more_chats(e))),
-      );
+      appNotices.error(context.l10n.could_not_load_more_chats(e));
     }
   }
 
@@ -995,17 +983,11 @@ class _SessionListScreenState extends State<SessionListScreen> {
         _sessions.removeWhere((item) => item.id == session.id);
         _deletingSessionIds.remove(session.id);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.session_deleted_from_remote_hermes),
-        ),
-      );
+      appNotices.success(context.l10n.session_deleted_from_remote_hermes);
     } catch (e) {
       if (!mounted) return;
       setState(() => _deletingSessionIds.remove(session.id));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_delete_session(e))),
-      );
+      appNotices.error(context.l10n.could_not_delete_session(e));
     }
   }
 
@@ -1131,7 +1113,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
         onPressed: _createNewSession,
         child: const Icon(Icons.chat),
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 

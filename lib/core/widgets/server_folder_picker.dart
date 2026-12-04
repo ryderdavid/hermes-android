@@ -13,6 +13,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import '../services/server_folder_source.dart';
 import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
+import 'approval_notice.dart';
 
 /// Opens the picker and resolves to the chosen absolute path, or `null` when
 /// the user backed out.
@@ -256,7 +257,7 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
                 ),
               ),
       ),
-      body: _body(),
+      body: HeaderNoticeArea(child: _body()),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(HermesSpacing.lg),

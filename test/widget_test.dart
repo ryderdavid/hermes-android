@@ -7,6 +7,8 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
+import 'support/app_notice_host.dart';
+
 /// Opens a message's actions the way a user does now: a long press on its
 /// prose selects a word in place, and the selection toolbar's "Message
 /// actions" entry opens the sheet.
@@ -84,6 +86,7 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: withAppNoticeHost,
         home: Scaffold(body: MessageBubble(content: message, isUser: false)),
       ),
     );

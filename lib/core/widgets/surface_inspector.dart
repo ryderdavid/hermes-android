@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../l10n/l10n.dart';
 import '../surfaces/surface_wire.dart';
 import '../theme/hermes_theme.dart';
+import '../services/app_notices.dart';
 
 /// What the inspector shows about one surface.
 class SurfaceInspection {
@@ -76,14 +77,7 @@ class _SurfaceInspectorSheetState extends State<SurfaceInspectorSheet> {
   Future<void> _copy(String json) async {
     await Clipboard.setData(ClipboardData(text: json));
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.surface_inspector_copied),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    appNotices.success(context.l10n.surface_inspector_copied);
   }
 
   @override

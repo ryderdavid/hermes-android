@@ -162,15 +162,16 @@ void main() {
         tester,
         ApprovalNoticeHost(
           controller: notice,
-          chats: chats,
           onReview: (_) {},
           child: Scaffold(
             appBar: AppBar(title: const Text('Weekend plans')),
-            body: const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'Saturday has a 40% chance of rain after 2 pm, so I would '
-                'do the hike in the morning.',
+            body: const HeaderNoticeArea(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Saturday has a 40% chance of rain after 2 pm, so I would '
+                  'do the hike in the morning.',
+                ),
               ),
             ),
           ),

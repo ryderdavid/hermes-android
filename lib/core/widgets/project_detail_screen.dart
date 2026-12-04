@@ -41,12 +41,14 @@ import '../models/hermes_project.dart';
 import '../models/project_sessions_tree.dart';
 import '../models/session.dart';
 import '../services/projects_repository.dart';
+import '../services/app_notices.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/relative_time.dart';
 import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 
+import 'approval_notice.dart';
 /// Reads one project's chats. Mirrors `ProjectsRepository.projectSessions` so
 /// the screen can be driven by a fake in tests without a gateway.
 typedef ProjectSessionsLoader =
@@ -392,28 +394,19 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         // The gateway could not perform this move (e.g. a stock gateway
         // files chats by folder and cannot un-file one). Report the real
         // reason instead of a generic failure with a doomed Retry.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.couldn_t_move_to(target.label, reason)),
-          ),
-        );
+        appNotices.error(context.l10n.couldn_t_move_to(target.label, reason));
         return;
       }
       await _load(refresh: true);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.moved_to(target.label))),
-      );
+      appNotices.success(context.l10n.moved_to(target.label));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          persist: false,
-          content: Text(context.l10n.couldn_t_move_conversation),
-          action: SnackBarAction(
-            label: context.l10n.retry,
-            onPressed: () => _moveSession(session, target),
-          ),
+      appNotices.error(
+        context.l10n.couldn_t_move_conversation,
+        action: AppToastAction(
+          label: context.l10n.retry,
+          onPressed: () => _moveSession(session, target),
         ),
       );
     }
@@ -518,12 +511,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       'restore' => context.l10n.action_restore,
       _ => action,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        persist: false,
-        content: Text(context.l10n.couldn_t_project(actionLabel)),
-        action: SnackBarAction(label: context.l10n.retry, onPressed: retry),
-      ),
+    appNotices.error(
+      context.l10n.couldn_t_project(actionLabel),
+      action: AppToastAction(label: context.l10n.retry, onPressed: retry),
     );
   }
 
@@ -574,14 +564,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _deleting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          persist: false,
-          content: Text(context.l10n.couldn_t_delete_project),
-          action: SnackBarAction(
-            label: context.l10n.retry,
-            onPressed: () => _deleteProject(),
-          ),
+      appNotices.error(
+        context.l10n.couldn_t_delete_project,
+        action: AppToastAction(
+          label: context.l10n.retry,
+          onPressed: () => _deleteProject(),
         ),
       );
     }
@@ -633,7 +620,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       },
       child: Scaffold(
         appBar: _buildAppBar(context),
-        body: SafeArea(top: false, bottom: false, child: _buildBody(view)),
+        body: HeaderNoticeArea(
+          child: SafeArea(top: false, bottom: false, child: _buildBody(view)),
+        ),
         bottomNavigationBar: keyboardOpen
             ? null
             : _buildBottomChrome(context, showNavigation: showNavigation),

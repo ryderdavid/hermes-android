@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/utils/model_picker_filter.dart';
@@ -157,7 +158,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
       expect(tester.state<EditableTextState>(composer), same(editor));
       expect(editor.widget.controller.text, 'Use the selected model');
 
@@ -281,7 +282,7 @@ void main() {
     });
 
     await tester.enterText(find.byType(TextField), 'First turn');
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
     await tester.pump();
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
@@ -349,8 +350,10 @@ void main() {
     await tester.tap(find.text('Apply to this chat'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    // The sheet closes first; then the chat's header slot shows the pill.
+    await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byKey(ApprovalNoticeHost.toastKey), findsOneWidget);
     expect(
       find.descendant(of: pill, matching: find.textContaining('old-model')),
       findsOneWidget,

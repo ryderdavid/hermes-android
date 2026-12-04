@@ -181,7 +181,9 @@ void main() {
       chat: _chat(id, title: title, header: 64),
       child: Scaffold(
         appBar: AppBar(title: Text(title)),
-        body: const SizedBox.expand(),
+        body: const HeaderNoticeArea(
+          child: SizedBox.expand(key: Key('chat-body')),
+        ),
         bottomNavigationBar: const SizedBox(key: Key('composer'), height: 72),
       ),
     );
@@ -199,7 +201,6 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => ApprovalNoticeHost(
             controller: notice,
-            chats: chats,
             onReview: reviewed.add,
             child: child!,
           ),
@@ -239,8 +240,10 @@ void main() {
       expect(find.byKey(ApprovalNoticeHost.reviewKey), findsOneWidget);
       expect(find.byKey(ApprovalNoticeHost.dismissKey), findsOneWidget);
       final rect = tester.getRect(pill);
-      // Status bar 24 + default header 72 + 12dp gap.
-      expect(rect.top, 24 + 72 + 12);
+      // The home screen has no header slot: the pill sits under the status
+      // bar and the page, header and all, slides down below it.
+      expect(rect.top, 24 + 12);
+      expect(tester.getRect(find.byType(AppBar)).top, rect.bottom + 4);
       expect(rect.left, 16);
       expect(rect.right, 412 - 16);
       expect(rect.height, 56);
@@ -273,8 +276,14 @@ void main() {
         find.text('in Weekend plans · Add a calendar event'),
         findsOneWidget,
       );
-      // The chat reported a 64dp header.
-      expect(tester.getRect(pill).top, 24 + 64 + 12);
+      // In the chat's own slot: 12dp under its header; the content below
+      // slides down by the pill's height, so nothing is covered.
+      final header = tester.getRect(find.byType(AppBar));
+      expect(tester.getRect(pill).top, header.bottom + 12);
+      expect(
+        tester.getRect(find.byKey(const Key('chat-body'))).top,
+        tester.getRect(pill).bottom + 4,
+      );
       expect(
         tester.getRect(pill).bottom,
         lessThan(tester.getRect(find.byKey(const Key('composer'))).top),
@@ -472,7 +481,6 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => ApprovalNoticeHost(
             controller: notice,
-            chats: chats,
             onReview: (state) => state.item.open?.call(),
             child: child!,
           ),
