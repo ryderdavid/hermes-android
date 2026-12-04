@@ -263,6 +263,51 @@ enum KanbanLaneFilter {
 
   int count(KanbanBoardSnapshot board) =>
       board.tasks.where((task) => columns.contains(task.column)).length;
+
+  /// The lanes this filter shows side by side on a wide board, left to
+  /// right. Active keeps the queue columns in one Queued lane so four lanes
+  /// stay readable; Queued opens that lane into its exact columns. A
+  /// one-lane filter has nothing to set beside it, so the board keeps its
+  /// list there.
+  List<KanbanBoardLane> get boardLanes => switch (this) {
+    active => const [
+      KanbanBoardLane([KanbanColumn.blocked]),
+      KanbanBoardLane([KanbanColumn.review]),
+      KanbanBoardLane([KanbanColumn.running]),
+      KanbanBoardLane([
+        KanbanColumn.ready,
+        KanbanColumn.todo,
+        KanbanColumn.scheduled,
+        KanbanColumn.triage,
+      ], group: KanbanLaneFilter.queued),
+    ],
+    queued => const [
+      KanbanBoardLane([KanbanColumn.ready]),
+      KanbanBoardLane([KanbanColumn.todo]),
+      KanbanBoardLane([KanbanColumn.scheduled]),
+      KanbanBoardLane([KanbanColumn.triage]),
+    ],
+    blocked || review || running || done => [KanbanBoardLane(columns)],
+  };
+}
+
+/// One lane of the wide board: a single column, or a [group] of columns
+/// whose cards each still show their exact column.
+class KanbanBoardLane {
+  const KanbanBoardLane(this.columns, {this.group});
+
+  final List<KanbanColumn> columns;
+  final KanbanLaneFilter? group;
+
+  /// A stable name for keys and tests.
+  String get id => group?.name ?? columns.first.wire;
+
+  /// The lane's cards: column by column in lane order, each column in the
+  /// server's order.
+  List<KanbanBoardTask> tasks(KanbanBoardSnapshot board) => [
+    for (final column in columns)
+      ...board.tasks.where((task) => task.column == column),
+  ];
 }
 
 /// The sections [filter] shows, in order, with empty sections omitted.
