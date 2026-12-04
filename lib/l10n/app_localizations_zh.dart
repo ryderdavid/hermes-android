@@ -4670,6 +4670,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get project_board_entry => '看板';
+
+  @override
+  String get now_line_working => '工作中';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '当前步骤';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes 分钟没有进展';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8916,4 +8937,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get project_board_entry => '看板';
+
+  @override
+  String get now_line_working => '工作中';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '当前步骤';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes 分钟没有进展';
+  }
 }

@@ -1214,5 +1214,9 @@
   "project_exec_closed_pending": "Hermesは統合後にのみBeadsで課題をクローズします",
   "project_exec_failed_read": "このカードを読み込めませんでした",
   "project_board_chip_open": "オープン",
-  "project_board_entry": "ボード"
+  "project_board_entry": "ボード",
+  "now_line_working": "作業中",
+  "now_line_tools": "{count, plural, other{ツール{count}件}}",
+  "now_line_label": "現在のステップ",
+  "now_line_stalled": "{minutes}分間進捗なし"
 }

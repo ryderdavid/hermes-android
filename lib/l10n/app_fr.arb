@@ -1214,5 +1214,9 @@
   "project_exec_closed_pending": "Hermes ne ferme le ticket dans Beads qu'après son intégration",
   "project_exec_failed_read": "Impossible de lire cette carte",
   "project_board_chip_open": "Ouvert",
-  "project_board_entry": "Tableau"
+  "project_board_entry": "Tableau",
+  "now_line_working": "En cours",
+  "now_line_tools": "{count, plural, one{{count} outil} other{{count} outils}}",
+  "now_line_label": "Étape en cours",
+  "now_line_stalled": "Aucun progrès depuis {minutes} min"
 }

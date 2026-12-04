@@ -1214,5 +1214,9 @@
   "project_exec_closed_pending": "O Hermes só fecha o issue no Beads depois que ele for integrado",
   "project_exec_failed_read": "Não foi possível ler este cartão",
   "project_board_chip_open": "Aberto",
-  "project_board_entry": "Quadro"
+  "project_board_entry": "Quadro",
+  "now_line_working": "Trabalhando",
+  "now_line_tools": "{count, plural, one{{count} ferramenta} other{{count} ferramentas}}",
+  "now_line_label": "Etapa atual",
+  "now_line_stalled": "Sem progresso há {minutes} min"
 }

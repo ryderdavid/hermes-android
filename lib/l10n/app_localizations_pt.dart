@@ -4839,6 +4839,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get project_board_entry => 'Quadro';
+
+  @override
+  String get now_line_working => 'A trabalhar';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '$count ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => 'Passo atual';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return 'Sem progresso há $minutes min';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9256,4 +9278,26 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get project_board_entry => 'Quadro';
+
+  @override
+  String get now_line_working => 'Trabalhando';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '$count ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => 'Etapa atual';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return 'Sem progresso há $minutes min';
+  }
 }

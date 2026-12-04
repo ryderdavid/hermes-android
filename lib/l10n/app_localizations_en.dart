@@ -4803,4 +4803,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get project_board_entry => 'Board';
+
+  @override
+  String get now_line_working => 'Working';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '$count tool',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => 'Current step';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return 'No progress for $minutes min';
+  }
 }

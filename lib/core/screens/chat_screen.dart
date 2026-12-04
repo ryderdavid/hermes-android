@@ -71,6 +71,7 @@ import '../services/approval_notice.dart';
 import '../services/app_notices.dart';
 import '../services/model_progress.dart';
 import '../widgets/model_progress_line.dart';
+import '../widgets/now_line.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
 import '../services/gateway_notice_store.dart';
@@ -600,6 +601,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // the running turn, the model it named, and the timing line of each
   // finished reply (by its text, so it survives a history re-read).
   ModelProgress? _modelProgress;
+
+  /// The gateway's current step for the running turn (`status.update` kind
+  /// `step`, hmy-gz1l.1) and the response it belongs to, so a step from an
+  /// earlier turn never shows under a new one.
+  String? _nowStep;
+  int _nowStepGeneration = -1;
   int _modelProgressGeneration = -1;
 
   /// The turn (by response generation) whose reply already started: its
@@ -5254,6 +5261,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// The reply's place before its first token: "Loading …" or "Reading
   /// your message" while the running turn's model reports progress, until
   /// its first text (hmy-zl8d).
+  /// The newest user message in the loaded history: the running turn's
+  /// opening row, whose time starts the Now line's clock.
+  Map<String, dynamic>? _lastUserMessage() {
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      if (_messages[i]['role'] == 'user') return _messages[i];
+    }
+    return null;
+  }
+
   ModelProgress? get _visibleModelProgress {
     final progress = _modelProgress;
     if (progress == null ||
@@ -5382,7 +5398,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       event.data,
     );
     if (turnStatus != null) {
-      setState(() => _gatewayTurnStatus = turnStatus);
+      setState(() {
+        _gatewayTurnStatus = turnStatus;
+        if (turnStatus.kind == 'step') {
+          _nowStep = turnStatus.text;
+          _nowStepGeneration = _responseGeneration;
+        }
+      });
       _scheduleStreamingFollow();
       return;
     }
@@ -6506,6 +6528,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (mounted && _scrollController.hasClients) _startEndAlignment();
     });
   }
+
+  /// A card in this chat waits for the owner's answer (an approval that can
+  /// still be answered, or a question or secret prompt). The turn is paused
+  /// on them, so the Now line steps aside: its clock and "No progress"
+  /// would blame the agent for the owner's turn.
+  bool get _waitingOnOwner =>
+      _approvalCards.entries.any(
+        (entry) => switch (_approvalCards.phaseOf(entry.key)) {
+          ApprovalCardPhase.live || ApprovalCardPhase.sending => true,
+          ApprovalCardPhase.settled || ApprovalCardPhase.inactive => false,
+        },
+      ) ||
+      _inlineRequests.values.any((entry) => entry.waiting);
 
   List<ChatApprovalAnchor> get _approvalAnchors => [
     for (final entry in _approvalCards.entries)
@@ -8235,6 +8270,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       replyRows = null;
     }
     final modelProgressRow = _visibleModelProgress;
+    final nowRow = (_streaming || _sending) && !_compacting && !_waitingOnOwner
+        ? NowLineState.of(
+            displayMessages,
+            gatewayStep: _nowStepGeneration == _responseGeneration
+                ? _nowStep
+                : null,
+            startedAt: turnStartOf(_lastUserMessage()),
+          )
+        : null;
+    final hasEndRow = _compacting || modelProgressRow != null || nowRow != null;
     final list = NotificationListener<ScrollMetricsNotification>(
       onNotification: _handleScrollMetricsNotification,
       child: NotificationListener<ScrollNotification>(
@@ -8248,13 +8293,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 (_canvasDrawerShown ? 0 : _composerOverlayHeight) +
                 _chatDensity.listEndPadding,
           ),
-          itemCount:
-              transcriptEnd + (_compacting || modelProgressRow != null ? 1 : 0),
+          itemCount: transcriptEnd + (hasEndRow ? 1 : 0),
           itemBuilder: (context, index) {
             if (index == transcriptEnd) {
               if (_compacting) return const CompactionStatusRow();
+              if (modelProgressRow == null) {
+                return NowLine(
+                  state: nowRow!,
+                  inset:
+                      (_chatDensity.bubbleMargin + _chatDensity.bubblePadding)
+                          .left,
+                );
+              }
               return ModelProgressLine(
-                progress: modelProgressRow!,
+                progress: modelProgressRow,
                 historyTokens: _contextSampleSource?.value?.used,
                 inset: (_chatDensity.bubbleMargin + _chatDensity.bubblePadding)
                     .left,

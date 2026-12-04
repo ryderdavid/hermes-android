@@ -1214,5 +1214,9 @@
   "project_exec_closed_pending": "Hermes 仅在合入后才会在 Beads 中关闭该问题",
   "project_exec_failed_read": "无法读取此卡片",
   "project_board_chip_open": "未关闭",
-  "project_board_entry": "看板"
+  "project_board_entry": "看板",
+  "now_line_working": "工作中",
+  "now_line_tools": "{count, plural, other{{count} 个工具}}",
+  "now_line_label": "当前步骤",
+  "now_line_stalled": "{minutes} 分钟没有进展"
 }

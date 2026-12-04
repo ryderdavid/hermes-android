@@ -4709,4 +4709,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get project_board_entry => '보드';
+
+  @override
+  String get now_line_working => '작업 중';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '현재 단계';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes분째 진행 없음';
+  }
 }

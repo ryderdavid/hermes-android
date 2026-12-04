@@ -1784,5 +1784,23 @@
   "project_exec_closed_pending": "Hermes closes the issue in Beads only after it lands",
   "project_exec_failed_read": "Couldn't read this card",
   "project_board_chip_open": "Open",
-  "project_board_entry": "Board"
+  "project_board_entry": "Board",
+  "now_line_working": "Working",
+  "now_line_tools": "{count, plural, one{{count} tool} other{{count} tools}}",
+  "now_line_label": "Current step",
+  "@now_line_tools": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "now_line_stalled": "No progress for {minutes} min",
+  "@now_line_stalled": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

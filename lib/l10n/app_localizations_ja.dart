@@ -4707,4 +4707,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get project_board_entry => 'ボード';
+
+  @override
+  String get now_line_working => '作業中';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ツール$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '現在のステップ';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes分間進捗なし';
+  }
 }

@@ -7977,6 +7977,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Board'**
   String get project_board_entry;
+
+  /// No description provided for @now_line_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get now_line_working;
+
+  /// No description provided for @now_line_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tool} other{{count} tools}}'**
+  String now_line_tools(int count);
+
+  /// No description provided for @now_line_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Current step'**
+  String get now_line_label;
+
+  /// No description provided for @now_line_stalled.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress for {minutes} min'**
+  String now_line_stalled(int minutes);
 }
 
 class _AppLocalizationsDelegate

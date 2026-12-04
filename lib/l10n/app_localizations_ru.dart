@@ -4865,4 +4865,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get project_board_entry => 'Доска';
+
+  @override
+  String get now_line_working => 'Работает';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count инструмента',
+      many: '$count инструментов',
+      few: '$count инструмента',
+      one: '$count инструмент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => 'Текущий шаг';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return 'Нет прогресса $minutes мин';
+  }
 }

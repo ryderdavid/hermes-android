@@ -4846,4 +4846,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get project_board_entry => 'Tableau';
+
+  @override
+  String get now_line_working => 'En cours';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outils',
+      one: '$count outil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => 'Étape en cours';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return 'Aucun progrès depuis $minutes min';
+  }
 }

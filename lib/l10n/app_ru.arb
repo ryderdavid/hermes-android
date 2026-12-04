@@ -1214,5 +1214,9 @@
   "project_exec_closed_pending": "Hermes закрывает задачу в Beads только после интеграции",
   "project_exec_failed_read": "Не удалось прочитать карточку",
   "project_board_chip_open": "Открыта",
-  "project_board_entry": "Доска"
+  "project_board_entry": "Доска",
+  "now_line_working": "Работает",
+  "now_line_tools": "{count, plural, one{{count} инструмент} few{{count} инструмента} many{{count} инструментов} other{{count} инструмента}}",
+  "now_line_label": "Текущий шаг",
+  "now_line_stalled": "Нет прогресса {minutes} мин"
 }

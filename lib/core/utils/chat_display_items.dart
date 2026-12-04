@@ -516,6 +516,10 @@ DateTime? _turnStart(Map<String, dynamic>? userMessage) {
   return observed is DateTime ? observed.toUtc() : null;
 }
 
+/// When the turn opened by [userMessage] began, for the live Now line.
+DateTime? turnStartOf(Map<String, dynamic>? userMessage) =>
+    _turnStart(userMessage);
+
 class _Turn {
   _Turn(this.index, {this.user, this.rawUser});
 
