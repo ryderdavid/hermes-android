@@ -80,6 +80,7 @@ class ChatLiveStepItem {
     required this.calls,
     this.text,
     this.total = 0,
+    this.spoken = false,
   });
 
   /// Stable while the step runs: its step id, or its first call's identity.
@@ -87,6 +88,10 @@ class ChatLiveStepItem {
 
   /// The step's sentence, or `null` when the model wrote none.
   final String? text;
+
+  /// The sentence already shows above the card as the turn's opening
+  /// message, so the card's header does not repeat it.
+  final bool spoken;
 
   /// The step's calls seen so far, oldest first.
   final List<ChatActivityStep> calls;
@@ -136,26 +141,31 @@ List<dynamic> withLiveStep(List<dynamic> entries) {
         (best, s) => best == null || s.calls > best.calls ? s : best,
       );
   final text = step?.text;
+  final memberIndexes = {for (final m in members) m.$1};
+  final first = members.first.$1;
+  String norm(Object? s) =>
+      (s?.toString() ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  bool isSentence(Object? e) =>
+      text != null &&
+      e is Map<String, dynamic> &&
+      e['_gateway_interim'] == true &&
+      norm(messageContentToText(e['content'])) == norm(text);
+  // The turn's opening sentence is its acknowledgement of the user's ask:
+  // it stays as a message, and the first card does not repeat it.
+  final opening = first == tools.first.$1;
+  final spoken = opening && entries.take(first).any(isSentence);
   final card = ChatLiveStepItem(
     id: 'live-step:$stepId',
     text: text,
     calls: [for (final m in members) m.$2],
     total: step?.calls ?? 0,
+    spoken: spoken,
   );
-  final memberIndexes = {for (final m in members) m.$1};
-  final first = members.first.$1;
-  String norm(Object? s) =>
-      (s?.toString() ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
   final out = <dynamic>[];
   for (final (i, e) in entries.indexed) {
     if (i == first) out.add(card);
     if (memberIndexes.contains(i)) continue;
-    if (text != null &&
-        e is Map<String, dynamic> &&
-        e['_gateway_interim'] == true &&
-        norm(messageContentToText(e['content'])) == norm(text)) {
-      continue;
-    }
+    if (!spoken && isSentence(e)) continue;
     out.add(e);
   }
   return out;

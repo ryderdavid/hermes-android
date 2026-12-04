@@ -133,6 +133,32 @@ void main() {
       expect(card.current!.id, 'c');
     });
 
+    test('the turn\'s opening sentence stays a message; the first card does '
+        'not repeat it', () {
+      final opening = {
+        'role': 'assistant',
+        'content': sentence,
+        '_gateway_interim': true,
+      };
+      final out = withLiveStep([
+        opening,
+        call('a', inStep: step('1'), running: true),
+      ]);
+      expect(out, hasLength(2));
+      expect(out.first, same(opening));
+      final card = out.last as ChatLiveStepItem;
+      expect(card.spoken, isTrue);
+    });
+
+    test('a later step\'s sentence is not an opening', () {
+      final out = withLiveStep([
+        call('a', inStep: step('1', text: 'Earlier.', calls: 1)),
+        {'role': 'assistant', 'content': sentence, '_gateway_interim': true},
+        call('b', inStep: step('2'), running: true),
+      ]);
+      expect((out.last as ChatLiveStepItem).spoken, isFalse);
+    });
+
     test('a longer interim message stays a bubble', () {
       final finding = {
         'role': 'assistant',
@@ -231,6 +257,70 @@ void main() {
       );
     });
 
+    testWidgets('several calls: only the running segment squiggles; one '
+        'call: a worm rides the whole rail', (tester) async {
+      final t0 = DateTime.utc(2026, 12, 4, 10);
+      ChatLiveStepItem item(List<ChatActivityStep> calls, int total) =>
+          ChatLiveStepItem(id: 'live-step:1', calls: calls, total: total);
+      await pump(
+        tester,
+        LiveStepCard(
+          item: item([
+            call('a', inStep: step('1')),
+            call('b', inStep: step('1'), running: true, startedAt: t0),
+          ], 3),
+          clock: () => t0,
+        ),
+      );
+      expect(find.byKey(LiveStepCard.squiggleKey), findsOneWidget);
+      expect(find.byKey(LiveStepCard.wormKey), findsNothing);
+
+      await pump(
+        tester,
+        LiveStepCard(
+          key: const ValueKey('one'),
+          item: item([
+            call('c', inStep: step('2', calls: 1), running: true),
+          ], 1),
+          clock: () => t0,
+        ),
+      );
+      expect(find.byKey(LiveStepCard.wormKey), findsOneWidget);
+      expect(find.byKey(LiveStepCard.squiggleKey), findsNothing);
+      // The wave keeps moving: frames keep coming while it runs.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('motion off holds the worm still', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hermesTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: LiveStepCard(
+                item: ChatLiveStepItem(
+                  id: 'live-step:1',
+                  total: 1,
+                  calls: [
+                    call('c', inStep: step('1', calls: 1), running: true),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(LiveStepCard.wormKey), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('two minutes with nothing moving reads as stalled; a change '
         'is progress', (tester) async {
       final t0 = DateTime.utc(2026, 12, 4, 10);
@@ -292,7 +382,8 @@ void main() {
     final card = find.byKey(LiveStepCard.cardKey);
     final line = find.byKey(NowLine.lineKey);
 
-    testWidgets('a running step is one card; between steps the line says '
+    testWidgets('the opening sentence is a message above the first card; '
+        'a running step is one card; between steps the line says '
         'Working; finished rows read in the past tense', (tester) async {
       final chat = await pumpThreadChat(tester);
       await chat.send(tester, 'Why is the board empty?');
@@ -315,9 +406,18 @@ void main() {
       expect(line, findsNothing);
       expect(
         find.descendant(of: card, matching: find.text(sentence)),
+        findsNothing,
+        reason: 'the card does not repeat the opening message',
+      );
+      expect(
+        find.textContaining(sentence, findRichText: true),
+        findsOneWidget,
+        reason: 'the opening sentence is a message',
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Working')),
         findsOneWidget,
       );
-      expect(find.text(sentence), findsOneWidget, reason: 'no separate bubble');
       expect(
         find.descendant(of: card, matching: find.text('Reading client.dart')),
         findsOneWidget,
