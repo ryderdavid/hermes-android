@@ -405,14 +405,98 @@ class ChatThreadsBinding extends ChangeNotifier {
       if (trayOpen.value) trayOpen.value = false;
       return null;
     }
+    final answer = support.messages
+        ? (AgentThread thread) => answerThread(context, thread)
+        : null;
+    if (trayOpen.value) {
+      final shown = {for (final thread in summary.threads) thread.id};
+      return ThreadComposerTray(
+        summary: summary,
+        finished: [
+          for (final thread in threads.threadsInStartOrder)
+            if (thread.state.isFinished && !shown.contains(thread.id)) thread,
+        ],
+        now: threads.now,
+        onClose: closeTray,
+        onOpen: showsThreads
+            ? (thread) {
+                closeTray();
+                openThread(context, thread.id);
+              }
+            : null,
+        onAnswer: answer,
+        onReply: support.messages
+            ? (thread, text) => replyToThread(context, thread, text)
+            : null,
+        onRetry: support.continueThreads
+            ? (thread) => retryThread(context, thread)
+            : null,
+        onExpand: () {
+          closeTray();
+          openThreadsSheet(context);
+        },
+      );
+    }
     return ThreadComposerPill(
       summary: summary,
-      open: trayOpen.value,
+      open: false,
       onTap: toggleTray,
-      onAnswer: support.messages
-          ? (thread) => answerThread(context, thread)
-          : null,
+      onAnswer: answer,
     );
+  }
+
+  /// The full Threads sheet (thread-composer-tray D9).
+  Future<void> openThreadsSheet(BuildContext context) => showThreadsSheet(
+    context,
+    controller: threads,
+    onOpenThread: (thread) => openThread(context, thread.id),
+    onOpenKanban: (thread) => openKanbanThread(context, thread),
+  );
+
+  /// Sends [text] as the answer to [thread]'s question.
+  Future<void> replyToThread(
+    BuildContext context,
+    AgentThread thread,
+    String text,
+  ) async {
+    final question = thread.pendingQuestion;
+    if (question == null || text.trim().isEmpty) return;
+    final l10n = context.l10n;
+    try {
+      await threads.reply(
+        subagentId: thread.id,
+        questionId: question.questionId,
+        text: text.trim(),
+      );
+    } on ThreadQuestionClosedException catch (closed) {
+      appNotices.info(closed.message);
+    } catch (error) {
+      appNotices.error(l10n.thread_reply_failed('$error'));
+    }
+  }
+
+  /// Retries a failed thread by continuing it with an instruction to try
+  /// again from where it stopped (D8).
+  Future<void> retryThread(BuildContext context, AgentThread thread) async {
+    final l10n = context.l10n;
+    ThreadSeenStore.markSeen(seenKey, thread.id);
+    try {
+      final result = await threads.continueThread(
+        thread.id,
+        threadRetryInstruction(thread),
+      );
+      switch (result.status) {
+        case ThreadContinueStatus.dispatched:
+          appNotices.success(l10n.thread_continue_started);
+        case ThreadContinueStatus.queued:
+          appNotices.info(l10n.thread_continue_queued);
+        case ThreadContinueStatus.rejected:
+          appNotices.error(l10n.thread_continue_rejected(result.error ?? ''));
+      }
+    } catch (error) {
+      appNotices.error(l10n.thread_continue_failed('$error'));
+    }
+    notifyListeners();
   }
 
   Future<void> openThread(BuildContext context, String threadId) {
@@ -695,20 +779,9 @@ class ChatThreadsBinding extends ChangeNotifier {
   Future<void> answerThread(BuildContext context, AgentThread thread) async {
     final question = thread.pendingQuestion;
     if (question == null) return;
-    final l10n = context.l10n;
     final text = await showThreadAnswerSheet(context, thread);
-    if (text == null || text.trim().isEmpty) return;
-    try {
-      await threads.reply(
-        subagentId: thread.id,
-        questionId: question.questionId,
-        text: text.trim(),
-      );
-    } on ThreadQuestionClosedException catch (closed) {
-      appNotices.info(closed.message);
-    } catch (error) {
-      appNotices.error(l10n.thread_reply_failed('$error'));
-    }
+    if (text == null || text.trim().isEmpty || !context.mounted) return;
+    await replyToThread(context, thread, text);
   }
 
   Future<void> _letCoordinatorDecide(

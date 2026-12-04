@@ -930,6 +930,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (desktopGateway != null) unawaited(_ensureDesktopSession());
     _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
       ..addListener(_onThreadsChanged);
+    // Typing closes the threads tray back to its pill before the keyboard
+    // rises (thread-composer-tray D6).
+    _composerFocus.addListener(_closeThreadTrayOnFocus);
     if (widget.testThreadsGateway != null) _threads.onSessionBound();
     // Test seam: with no real gateway, hand the same handler to the test
     // hook so it can simulate reconnect transitions.
@@ -2069,7 +2072,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     );
     _textController.dispose();
-    _composerFocus.dispose();
+    _composerFocus
+      ..removeListener(_closeThreadTrayOnFocus)
+      ..dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
@@ -2557,6 +2562,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }),
       ),
     );
+  }
+
+  void _closeThreadTrayOnFocus() {
+    if (_composerFocus.hasFocus) _threads.closeTray();
   }
 
   void _onScroll() {
@@ -8107,7 +8116,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         // _handleScrollNotification).
                         child: GestureDetector(
                           key: const Key('chat-transcript-tap'),
-                          onTap: _composerFocus.unfocus,
+                          onTap: () {
+                            _composerFocus.unfocus();
+                            _threads.closeTray();
+                          },
                           // Screen readers move focus themselves; no unlabelled action.
                           excludeFromSemantics: true,
                           // A canvas drawer shows the transcript instead

@@ -368,6 +368,74 @@ void main() {
     });
   });
 
+  group('Threads tray in the chat', () {
+    setUp(ThreadSeenStore.reset);
+
+    testWidgets('Retry continues a failed thread through the gateway', (
+      tester,
+    ) async {
+      final gateway = FakeThreadsGateway(support: ThreadSupport.full);
+      final chat = await pumpThreadChat(
+        tester,
+        gateway: gateway,
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'Cut a build'},
+        ],
+      );
+      chat.emit(ThreadEventType.start, _thread('a', 'Cut a signed build'));
+      await threadFrames(tester);
+      chat.emit(
+        ThreadEventType.complete,
+        _thread('a', 'Cut a signed build', {
+          'status': 'error',
+          'result_line': 'Signing key not found',
+        }),
+      );
+      await threadFrames(tester);
+      expect(find.text('1 failed'), findsOneWidget);
+
+      await tester.tap(find.byType(ThreadComposerPill));
+      await threadFrames(tester);
+      expect(find.byType(ThreadComposerTray), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('thread-retry')));
+      await threadFrames(tester);
+      expect(
+        gateway.calls,
+        contains(
+          'continue a|Your last attempt failed: Signing key not found. '
+          'Try again from where you stopped.',
+        ),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('Typing closes it: focusing the composer folds the tray back '
+        'to the pill', (tester) async {
+      final chat = await pumpThreadChat(
+        tester,
+        messages: [
+          {'id': 1, 'role': 'user', 'content': 'Plan it'},
+        ],
+      );
+      chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
+      await threadFrames(tester);
+      await tester.tap(find.byType(ThreadComposerPill));
+      await threadFrames(tester);
+      expect(find.byType(ThreadComposerTray), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('chat-composer-overlay')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      await threadFrames(tester);
+      expect(find.byType(ThreadComposerTray), findsNothing);
+      expect(find.byType(ThreadComposerPill), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
   group('thread report card', () {
     const report =
         '[ASYNC DELEGATION COMPLETE — deleg_1]\n'

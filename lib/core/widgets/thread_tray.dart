@@ -5,6 +5,7 @@ import '../expressive/shapes.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
+import 'thread_cards.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
 
@@ -1058,6 +1059,405 @@ class ThreadComposerPill extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The instruction Retry sends to a failed thread (D8). It goes to the
+/// model, not to the screen, so it is not translated.
+String threadRetryInstruction(AgentThread thread) {
+  final error = thread.resultLine ?? thread.outcome ?? 'it stopped';
+  return 'Your last attempt failed: $error. '
+      'Try again from where you stopped.';
+}
+
+/// The tray raised from the composer (D6, artboards 17, 19, 22): the chat's
+/// threads in sections by urgency, finished ones folded into one row, with
+/// Answer, option buttons and Retry inline.
+class ThreadComposerTray extends StatefulWidget {
+  const ThreadComposerTray({
+    required this.summary,
+    required this.finished,
+    required this.now,
+    required this.onClose,
+    this.onOpen,
+    this.onAnswer,
+    this.onReply,
+    this.onRetry,
+    this.onExpand,
+    super.key,
+  });
+
+  /// The threads the pill counts (active, or ended unseen).
+  final ThreadComposerSummary summary;
+
+  /// The chat's other ended threads, for the folded finished row.
+  final List<AgentThread> finished;
+  final DateTime now;
+  final VoidCallback onClose;
+  final ValueChanged<AgentThread>? onOpen;
+
+  /// Opens the answer sheet for a thread's question.
+  final ValueChanged<AgentThread>? onAnswer;
+
+  /// Sends [text] as the answer to a thread's question (an option button).
+  final void Function(AgentThread thread, String text)? onReply;
+
+  /// Null when the gateway cannot continue threads: failed rows offer Open.
+  final ValueChanged<AgentThread>? onRetry;
+
+  /// Opens the full Threads sheet (the handle).
+  final VoidCallback? onExpand;
+
+  static const trayKey = ValueKey<String>('thread-composer-tray');
+  static const handleKey = ValueKey<String>('thread-tray-handle');
+  static const finishedKey = ValueKey<String>('thread-tray-finished');
+
+  /// Past this many threads, rows are two lines each.
+  static const fullRowLimit = 4;
+
+  @override
+  State<ThreadComposerTray> createState() => _ThreadComposerTrayState();
+}
+
+class _ThreadComposerTrayState extends State<ThreadComposerTray> {
+  bool _showFinished = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final background = Color.lerp(
+      scheme.surfaceContainerHigh,
+      scheme.primaryContainer,
+      0.18,
+    )!;
+    final summary = widget.summary;
+    final active = [
+      for (final thread in summary.threads)
+        if (!thread.state.isFinished || thread.state == AgentThreadState.failed)
+          thread,
+    ];
+    final ended = [
+      for (final thread in summary.threads)
+        if (thread.state.isFinished && thread.state != AgentThreadState.failed)
+          thread,
+      ...widget.finished,
+    ];
+    final all = [...active, ...ended];
+    // Finished threads fold into one row, so only the open ones count.
+    final compact = active.length > ThreadComposerTray.fullRowLimit;
+    VoidCallback? bind(ValueChanged<AgentThread>? action, AgentThread t) =>
+        action == null ? null : () => action(t);
+
+    Widget row(AgentThread thread) {
+      if (compact) {
+        return ThreadCompactRow(
+          thread: thread,
+          now: widget.now,
+          ringColor: background,
+          onOpen: bind(widget.onOpen, thread),
+          onAnswer: bind(widget.onAnswer, thread),
+          onRetry: bind(widget.onRetry, thread),
+        );
+      }
+      return _FullTrayRow(
+        thread: thread,
+        now: widget.now,
+        ringColor: background,
+        onOpen: bind(widget.onOpen, thread),
+        onAnswer: bind(widget.onAnswer, thread),
+        onReply: widget.onReply == null
+            ? null
+            : (text) => widget.onReply!(thread, text),
+        onRetry: bind(widget.onRetry, thread),
+      );
+    }
+
+    final sections = <(String, Color, List<AgentThread>)>[
+      for (final state in const [
+        AgentThreadState.needsYou,
+        AgentThreadState.failed,
+        AgentThreadState.running,
+        AgentThreadState.queued,
+      ])
+        (
+          threadStateLabel(context, state),
+          state == AgentThreadState.running || state == AgentThreadState.queued
+              ? scheme.outline
+              : threadStateColor(context, state),
+          [
+            for (final thread in active)
+              if (thread.state == state) thread,
+          ],
+        ),
+    ];
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.66;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: Material(
+        key: ThreadComposerTray.trayKey,
+        color: background,
+        elevation: 2,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(24),
+          bottom: Radius.circular(8),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                button: true,
+                label: l10n.thread_tray_close,
+                child: InkWell(
+                  onTap: widget.onClose,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 12, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.thread_count_total(all.length),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.expand_more,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        ThreadStateBar(threads: all),
+                        const SizedBox(height: 4),
+                        Text(
+                          threadCountsLine(context, all),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (label, color, threads) in sections)
+                        if (threads.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+                            child: Text(
+                              '${label.toUpperCase()}  ${threads.length}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          for (final thread in threads) row(thread),
+                        ],
+                      if (ended.isNotEmpty) ...[
+                        Divider(
+                          height: 9,
+                          indent: 14,
+                          endIndent: 14,
+                          color: scheme.outlineVariant,
+                        ),
+                        InkWell(
+                          key: ThreadComposerTray.finishedKey,
+                          onTap: () =>
+                              setState(() => _showFinished = !_showFinished),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                            child: Row(
+                              children: [
+                                ThreadMarkStack(
+                                  threads: ended,
+                                  max: 2,
+                                  size: 24,
+                                  background: background,
+                                  ink: scheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l10n.thread_tray_finished(ended.length),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  _showFinished
+                                      ? MaterialLocalizations.of(
+                                          context,
+                                        ).closeButtonLabel
+                                      : l10n.thread_show,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (_showFinished)
+                          for (final thread in ended)
+                            ThreadCompactRow(
+                              thread: thread,
+                              now: widget.now,
+                              ringColor: background,
+                              onOpen: bind(widget.onOpen, thread),
+                            ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (widget.onExpand != null)
+                GestureDetector(
+                  key: ThreadComposerTray.handleKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onExpand,
+                  onVerticalDragEnd: (details) {
+                    if ((details.primaryVelocity ?? 0) < 0) widget.onExpand!();
+                  },
+                  child: SizedBox(
+                    height: 24,
+                    child: Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: scheme.outlineVariant,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A thread in full in the tray (four threads or fewer): title, its
+/// question, error or step, the step's rail, meta, and its actions.
+class _FullTrayRow extends StatelessWidget {
+  const _FullTrayRow({
+    required this.thread,
+    required this.now,
+    required this.ringColor,
+    this.onOpen,
+    this.onAnswer,
+    this.onReply,
+    this.onRetry,
+  });
+
+  final AgentThread thread;
+  final DateTime now;
+  final Color ringColor;
+  final VoidCallback? onOpen;
+  final VoidCallback? onAnswer;
+  final ValueChanged<String>? onReply;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final warning = HermesTokens.of(context).warning;
+    final needs = thread.state == AgentThreadState.needsYou;
+    final failed = thread.state == AgentThreadState.failed;
+    final options = thread.pendingQuestion?.options ?? const <String>[];
+    ButtonStyle filled(Color color) => FilledButton.styleFrom(
+      backgroundColor: color,
+      foregroundColor: scheme.surface,
+      minimumSize: const Size(64, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+    );
+    ButtonStyle outlined(Color color) => OutlinedButton.styleFrom(
+      foregroundColor: color,
+      minimumSize: const Size(64, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+    );
+    final actions = <Widget>[
+      if (needs && onReply != null)
+        for (final option in options)
+          FilledButton(
+            key: ValueKey<String>('thread-option-$option'),
+            onPressed: () => onReply!(option),
+            style: filled(warning),
+            child: Text(option),
+          ),
+      if (needs && onAnswer != null)
+        options.isEmpty
+            ? ThreadAnswerButton(onPressed: onAnswer!)
+            : OutlinedButton(
+                key: const ValueKey<String>('thread-reply-more'),
+                onPressed: onAnswer,
+                style: outlined(warning),
+                child: Text(l10n.thread_reply_more),
+              ),
+      if (failed && onRetry != null)
+        FilledButton(
+          key: const ValueKey<String>('thread-retry'),
+          onPressed: onRetry,
+          style: filled(scheme.error),
+          child: Text(l10n.thread_retry),
+        ),
+      if (failed && onOpen != null)
+        OutlinedButton(
+          onPressed: onOpen,
+          style: outlined(scheme.error),
+          child: Text(l10n.thread_open),
+        ),
+    ];
+    final row = StartedThreadRow(
+      key: ValueKey<String>('thread-row-${thread.id}'),
+      thread: thread,
+      now: now,
+      onTap: onOpen,
+    );
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        if (actions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(70, 0, 12, 10),
+            child: Wrap(spacing: 8, runSpacing: 8, children: actions),
+          ),
+      ],
+    );
+    if (!needs) return body;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Color.lerp(warning, scheme.surface, 0.86),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: body,
     );
   }
 }
