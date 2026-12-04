@@ -269,6 +269,10 @@ class CapabilityRegistry extends ChangeNotifier {
   bool get threadsMessages =>
       advertisesSessionCapability(ThreadCapabilityKey.messages);
 
+  /// `subagent.transcript`: structured worker rows. Advertised only.
+  bool get threadsTranscript =>
+      advertisesSessionCapability(ThreadCapabilityKey.transcript);
+
   /// `subagent.continue`. Advertised only.
   bool get threadsContinue =>
       advertisesSessionCapability(ThreadCapabilityKey.continueThreads);

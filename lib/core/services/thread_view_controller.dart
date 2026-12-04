@@ -190,6 +190,30 @@ class ThreadViewController extends ChangeNotifier {
     try {
       do {
         _pollAgain = false;
+        if (threads.transcriptSupported) {
+          final ThreadTranscriptSnapshot snapshot;
+          try {
+            snapshot = await threads.transcript(threadId);
+          } catch (_) {
+            if (!_disposed && _timer != null) {
+              _setLiveStatus(ThreadLiveStatus.failed);
+            }
+            break;
+          }
+          if (_disposed || _timer == null) break;
+          if (!snapshot.available) {
+            _setLiveStatus(ThreadLiveStatus.unavailable);
+            continue;
+          }
+          _tailTruncated = false;
+          _liveStatus = ThreadLiveStatus.available;
+          _live = ThreadTranscript.fromProjected(
+            snapshot,
+            fallbackTask: thread?.goal,
+          );
+          _notify();
+          continue;
+        }
         final ThreadTailSnapshot tail;
         try {
           tail = await threads.tail(threadId);
@@ -241,6 +265,9 @@ class ThreadViewController extends ChangeNotifier {
   }
 
   Future<void> _loadHistory() async {
+    // A gateway with the structured transcript gives the finished rows their
+    // past-tense labels and steps; the raw stored rows are the fallback.
+    if (threads.transcriptSupported && await _loadProjectedHistory()) return;
     final loader = loadHistory;
     final sessionId = thread?.childSessionId;
     if (loader == null || sessionId == null || sessionId.isEmpty) {
@@ -293,6 +320,33 @@ class ThreadViewController extends ChangeNotifier {
       _historyStatus = ThreadHistoryStatus.unavailable;
     }
     _notify();
+  }
+
+  /// Reads a finished thread through `subagent.transcript`. False when the
+  /// gateway could not serve it, so the stored rows are read instead.
+  Future<bool> _loadProjectedHistory() async {
+    final key = 'transcript:$threadId';
+    if (_historySessionId == key &&
+        _historyStatus != ThreadHistoryStatus.idle) {
+      return true;
+    }
+    final generation = ++_historyGeneration;
+    final ThreadTranscriptSnapshot snapshot;
+    try {
+      snapshot = await threads.transcript(threadId);
+    } catch (_) {
+      return false;
+    }
+    if (_disposed || generation != _historyGeneration) return true;
+    if (!snapshot.available || snapshot.messages.isEmpty) return false;
+    _historySessionId = key;
+    _history = ThreadTranscript.fromProjected(
+      snapshot,
+      fallbackTask: thread?.goal,
+    );
+    _historyStatus = ThreadHistoryStatus.loaded;
+    _notify();
+    return true;
   }
 
   void _notify() {

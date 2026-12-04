@@ -12,6 +12,8 @@ import '../utils/thread_transcript.dart';
 import '../widgets/activity_detail_sheet.dart';
 import '../widgets/activity_row.dart';
 import '../widgets/floating_composer.dart';
+import '../widgets/live_step_card.dart';
+import '../widgets/now_line.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
 import '../widgets/thread_worker_header.dart';
@@ -290,6 +292,19 @@ class _ThreadScreenState extends State<ThreadScreen>
             onRetry: _view.retryHistory,
           ),
         for (final item in shown) _buildItem(context, item, transcript),
+        // Between steps of a running thread, the pill the next step's card
+        // grows from, as in the chat.
+        if (live &&
+            liveStatus == ThreadLiveStatus.available &&
+            !shown.any((i) => i is ChatLiveStepItem && !i.folded))
+          NowLine(
+            key: const Key('thread-now-line'),
+            state: NowLineState(
+              startedAt: thread?.startedAt,
+              toolCount: thread?.toolCount ?? 0,
+            ),
+            clock: () => widget.threads.now,
+          ),
         if (liveStatus == ThreadLiveStatus.waiting && shown.isEmpty)
           const Padding(
             key: Key('thread-live-waiting'),
@@ -340,6 +355,18 @@ class _ThreadScreenState extends State<ThreadScreen>
     Object? item,
     ThreadTranscript transcript,
   ) {
+    if (item is ChatLiveStepItem) {
+      return LiveStepCard(
+        key: ValueKey<String>(item.id),
+        item: item,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        onOpenCall: (call) => showActivityDetailSheet(
+          context,
+          step: call,
+          messages: transcript.messages,
+        ),
+      );
+    }
     if (item is ChatTurnFold) {
       return TurnFoldLine(
         key: ValueKey<String>('turn-fold-${item.id}'),

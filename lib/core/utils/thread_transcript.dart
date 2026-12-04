@@ -45,6 +45,9 @@ class ThreadTranscript {
     messages: messages,
     toolActivities: activities,
     turnActive: running,
+    // A running thread shows its current step as one live card, as the
+    // chat does; a transcript without steps keeps plain rows.
+    liveSteps: running,
     foldChoice: (turnId) => foldChoice?.call(turnId) ?? true,
   );
 
@@ -68,6 +71,77 @@ class ThreadTranscript {
       messages: messages,
       activities: toolActivitiesFromStoredMessages(messages),
       task: task,
+    );
+  }
+
+  /// A transcript from `subagent.transcript`: the worker's stored rows as
+  /// the gateway's history projection gives them (past-tense labels, steps),
+  /// then the calls it is running now, so the view can show the step's live
+  /// card the way the chat does.
+  factory ThreadTranscript.fromProjected(
+    ThreadTranscriptSnapshot snapshot, {
+    String? fallbackTask,
+  }) {
+    final messages = <Map<String, dynamic>>[];
+    for (final row in snapshot.messages) {
+      final message = Map<String, dynamic>.from(row);
+      // The projection carries a message's words as `text`.
+      if (message['content'] == null && message['text'] is String) {
+        message['content'] = message['text'];
+      }
+      messages.add(_withoutEchoedReasoning(message));
+    }
+    String? task;
+    for (final message in messages) {
+      if (message['role'] != 'user' || isToolResultMessage(message)) continue;
+      if (isProcessCompleteRow(message)) continue;
+      final text = messageContentToText(message['content']).trim();
+      if (text.isEmpty) continue;
+      message[taskMarker] = true;
+      task = text;
+      break;
+    }
+    if (messages.isEmpty && snapshot.liveTools.isNotEmpty) {
+      messages.add({
+        'role': 'user',
+        'content': fallbackTask ?? '',
+        taskMarker: true,
+      });
+    }
+    final activities = toolActivitiesFromStoredMessages(messages);
+    final liveStep = snapshot.liveStep;
+    final stepWire = liveStep == null
+        ? null
+        : {'id': liveStep.id, 'text': ?liveStep.text, 'calls': liveStep.calls};
+    for (final tool in snapshot.liveTools) {
+      final name = tool['name'] is String ? tool['name'] as String : 'tool';
+      final toolId = tool['tool_id'] is String
+          ? tool['tool_id'] as String
+          : null;
+      final args = tool['args'] is Map
+          ? (tool['args'] as Map).cast<String, dynamic>()
+          : null;
+      final display = ToolCallDisplay.fromMap(tool);
+      activities.add(
+        GatewayToolActivity(
+          name: name,
+          phase: GatewayToolActivityPhase.running,
+          toolId: toolId,
+          summary:
+              (args == null ? null : toolActivitySummary(name, args)) ??
+              (tool['context'] is String ? tool['context'] as String : null),
+          detail: args == null || args.isEmpty ? null : jsonEncode(args),
+          anchorMessageIndex: messages.length - 1,
+          purpose: display?.purpose,
+          actionCategory: display?.category,
+          step: display?.step ?? ToolStepInfo.parse(stepWire),
+        ),
+      );
+    }
+    return ThreadTranscript(
+      messages: messages,
+      activities: activities,
+      task: task ?? fallbackTask,
     );
   }
 

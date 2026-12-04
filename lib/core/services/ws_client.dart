@@ -1795,6 +1795,19 @@ class WsClient {
     );
   }
 
+  /// A worker's structured transcript: stored rows and running calls.
+  Future<ThreadTranscriptSnapshot> transcriptSubagent({
+    required String sessionId,
+    required String subagentId,
+  }) async {
+    return ThreadTranscriptSnapshot.parse(
+      await _threadCall(ThreadRpc.transcript, {
+        'session_id': sessionId,
+        'subagent_id': subagentId,
+      }),
+    );
+  }
+
   /// Queues steer text for a running thread's next step.
   Future<ThreadSteerResult> steerSubagent({
     required String sessionId,

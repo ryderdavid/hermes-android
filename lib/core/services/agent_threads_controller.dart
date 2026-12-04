@@ -19,6 +19,7 @@ class ThreadSupport {
     this.continueThreads = false,
     this.approvals = false,
     this.coordinatorMode = false,
+    this.transcript = false,
     this.known = true,
   });
 
@@ -45,6 +46,7 @@ class ThreadSupport {
     continueThreads: registry.threadsContinue,
     approvals: registry.threadsApprovals,
     coordinatorMode: registry.coordinatorMode,
+    transcript: registry.threadsTranscript,
     known: registry.sessionCapabilitiesKnown,
   );
 
@@ -70,6 +72,10 @@ class ThreadSupport {
 
   /// The per-chat coordinator flag.
   final bool coordinatorMode;
+
+  /// `subagent.transcript`: the thread view shows structured rows (steps,
+  /// past-tense labels) instead of parsing the text tail.
+  final bool transcript;
 }
 
 /// The gateway calls the thread UI makes for one chat.
@@ -89,6 +95,9 @@ abstract class AgentThreadsGateway {
   Future<DelegationStatusSnapshot> delegationStatus();
   Future<bool> setPaused(bool paused);
   Future<ThreadTailSnapshot> tail(String subagentId);
+
+  /// A worker's structured transcript (`subagent.transcript`).
+  Future<ThreadTranscriptSnapshot> transcript(String subagentId);
   Future<ThreadSteerResult> steer(String subagentId, String text);
   Future<ThreadInterruptResult> interrupt(String subagentId);
   Future<void> reply({
@@ -152,6 +161,10 @@ class DesktopThreadsGateway implements AgentThreadsGateway {
   @override
   Future<ThreadTailSnapshot> tail(String subagentId) =>
       _client.tailThread(sessionId: sessionId, subagentId: subagentId);
+
+  @override
+  Future<ThreadTranscriptSnapshot> transcript(String subagentId) =>
+      _client.threadTranscript(sessionId: sessionId, subagentId: subagentId);
 
   @override
   Future<ThreadSteerResult> steer(String subagentId, String text) => _client
@@ -1233,6 +1246,19 @@ class AgentThreadsController extends ChangeNotifier {
       return Future.value(const ThreadTailSnapshot(available: false));
     }
     return gateway.tail(id);
+  }
+
+  /// Whether the gateway serves a thread's structured transcript.
+  bool get transcriptSupported => _gateway?.support.transcript ?? false;
+
+  /// A thread's structured transcript: its stored rows in the chat's history
+  /// projection and the calls it is running.
+  Future<ThreadTranscriptSnapshot> transcript(String id) {
+    final gateway = _gateway;
+    if (gateway == null) {
+      return Future.value(const ThreadTranscriptSnapshot(available: false));
+    }
+    return gateway.transcript(id);
   }
 
   /// Sends steer text to one thread. The returned record, also readable

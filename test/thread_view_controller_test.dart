@@ -428,4 +428,114 @@ void main() {
       s.view.setVisible(false);
     });
   });
+
+  group('structured transcript (subagent.transcript)', () {
+    const transcriptSupport = ThreadSupport(
+      roster: true,
+      steer: true,
+      messages: true,
+      continueThreads: true,
+      approvals: true,
+      coordinatorMode: true,
+      transcript: true,
+    );
+    const step = {'id': '2', 'text': 'Checking the licences', 'calls': 2};
+    final snapshot = ThreadTranscriptSnapshot.parse({
+      'available': true,
+      'title': 'Audit dependency licences',
+      'messages': [
+        {'role': 'user', 'text': 'List every runtime dependency.'},
+        {
+          'role': 'assistant',
+          'text': 'Checking the licences',
+          'reasoning': 'I will check the licences.',
+        },
+        {
+          'role': 'tool',
+          'name': 'read_file',
+          'tool_call_id': 'call-1',
+          'context': 'pubspec.lock',
+          'purpose': 'Reading pubspec.lock',
+          'purpose_done': 'Read pubspec.lock',
+          'step': step,
+        },
+      ],
+      'live': {
+        'step': step,
+        'tools': [
+          {
+            'tool_id': 'call-2',
+            'name': 'web_search',
+            'purpose': 'Searching for the pdfx licence',
+            'args': {'query': 'pdfx licence'},
+            'step': step,
+          },
+        ],
+      },
+    });
+
+    testWidgets('a running thread polls the transcript, not the tail, and '
+        'shows its step as one live card', (tester) async {
+      final s = _setUp();
+      s.gateway
+        ..support = transcriptSupport
+        ..transcriptSnapshot = snapshot;
+
+      s.view.setVisible(true);
+      await tester.pump();
+      expect(s.gateway.callCount('transcript'), 1);
+      expect(s.gateway.callCount('tail'), 0);
+
+      final items = s.view.transcript.displayItems(running: true);
+      final cards = items.whereType<ChatLiveStepItem>().toList();
+      expect(cards, hasLength(1));
+      expect(cards.single.folded, isFalse);
+      expect(cards.single.text, 'Checking the licences');
+      expect(cards.single.calls, hasLength(2));
+      expect(
+        cards.single.calls.first.activity!.rowPurpose,
+        'Read pubspec.lock',
+      );
+      expect(
+        cards.single.current!.activity!.purpose,
+        'Searching for the pdfx licence',
+      );
+      // The sentence shows once: no reasoning row beside it.
+      expect(
+        items.whereType<ChatActivityStep>().where((i) => i.isReasoning),
+        isEmpty,
+      );
+      s.view.setVisible(false);
+    });
+
+    testWidgets('a finished thread reads its rows through the transcript, '
+        'with past-tense labels', (tester) async {
+      final s = _setUp(running: false);
+      s.gateway
+        ..support = transcriptSupport
+        ..transcriptSnapshot = ThreadTranscriptSnapshot.parse({
+          'available': true,
+          'messages': [
+            {'role': 'user', 'text': 'List every runtime dependency.'},
+            {
+              'role': 'tool',
+              'name': 'read_file',
+              'tool_call_id': 'call-1',
+              'purpose': 'Reading pubspec.lock',
+              'purpose_done': 'Read pubspec.lock',
+            },
+            {'role': 'assistant', 'text': '41 of 48 are permissive.'},
+          ],
+        });
+
+      s.view.setVisible(true);
+      await tester.pump();
+      expect(s.view.historyStatus, ThreadHistoryStatus.loaded);
+      expect(s.history.reads, isEmpty);
+      final steps = s.view.transcript
+          .displayItems(running: false, foldChoice: (_) => true)
+          .whereType<ChatActivityStep>();
+      expect(steps.single.activity!.rowPurpose, 'Read pubspec.lock');
+    });
+  });
 }

@@ -1800,6 +1800,17 @@ class DesktopGatewayClient {
     ),
   );
 
+  Future<ThreadTranscriptSnapshot> threadTranscript({
+    required String sessionId,
+    required String subagentId,
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.transcriptSubagent(
+      sessionId: gateway.sessionId,
+      subagentId: subagentId,
+    ),
+  );
+
   Future<ThreadSteerResult> steerThread({
     required String sessionId,
     required String subagentId,

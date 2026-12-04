@@ -21,6 +21,11 @@ abstract final class ThreadRpc {
   /// per-chat roster, so the thread UI does not use it.
   static const roster = 'subagent.roster';
   static const tail = 'subagent.tail';
+
+  /// A worker's stored rows in the chat's own history projection (past-tense
+  /// labels, steps) plus the calls it is running now. Params: `session_id`,
+  /// `subagent_id`. Advertised as [ThreadCapabilityKey.transcript].
+  static const transcript = 'subagent.transcript';
   static const steer = 'subagent.steer';
   static const interrupt = 'subagent.interrupt';
   static const reply = 'subagent.reply';
@@ -48,6 +53,10 @@ abstract final class ThreadCapabilityKey {
   static const continueThreads = 'threads.continue';
   static const approvals = 'threads.approvals';
   static const coordinatorMode = 'coordinator_mode';
+
+  /// `subagent.transcript`: the thread view reads structured rows instead
+  /// of the text tail.
+  static const transcript = 'threads.transcript';
 
   static const all = {
     roster,
@@ -494,6 +503,41 @@ class ThreadTailSnapshot {
         text: result['text'] is String ? result['text'] as String : '',
         truncated: result['truncated'] == true,
       );
+}
+
+/// A `subagent.transcript` reply: the worker's stored rows in the chat's
+/// history projection, and what it is doing right now.
+class ThreadTranscriptSnapshot {
+  const ThreadTranscriptSnapshot({
+    required this.available,
+    this.messages = const [],
+    this.liveStep,
+    this.liveTools = const [],
+    this.title,
+  });
+
+  final bool available;
+
+  /// Stored rows as `session.history` projects them.
+  final List<Map<String, dynamic>> messages;
+
+  /// The step the worker is on, while it runs.
+  final AgentThreadStep? liveStep;
+
+  /// Calls started whose result row is not stored yet.
+  final List<Map<String, dynamic>> liveTools;
+  final String? title;
+
+  factory ThreadTranscriptSnapshot.parse(Map<String, dynamic> result) {
+    final live = _map(result['live']);
+    return ThreadTranscriptSnapshot(
+      available: result['available'] == true,
+      messages: _maps(result['messages']).toList(),
+      liveStep: parseThreadStep(live?['step']),
+      liveTools: _maps(live?['tools']).toList(),
+      title: _text(result['title'], max: 200),
+    );
+  }
 }
 
 /// One line of a live transcript: `HH:MM:SS role     | text`.

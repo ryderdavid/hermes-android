@@ -27,6 +27,9 @@ class FakeThreadsGateway extends ChangeNotifier implements AgentThreadsGateway {
     maxConcurrent: 3,
   );
   ThreadTailSnapshot tailSnapshot = const ThreadTailSnapshot(available: false);
+  ThreadTranscriptSnapshot transcriptSnapshot = const ThreadTranscriptSnapshot(
+    available: false,
+  );
   ThreadSteerResult steerResult = const ThreadSteerResult(queued: true);
   bool interruptFound = true;
   ThreadContinueResult continueResult = const ThreadContinueResult(
@@ -85,6 +88,12 @@ class FakeThreadsGateway extends ChangeNotifier implements AgentThreadsGateway {
       model: status.model,
     );
     return paused;
+  }
+
+  @override
+  Future<ThreadTranscriptSnapshot> transcript(String subagentId) async {
+    _record('transcript', subagentId);
+    return transcriptSnapshot;
   }
 
   @override
