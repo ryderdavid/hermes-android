@@ -244,4 +244,26 @@ void main() {
       ]);
     },
   );
+
+  test('one shared labeller per store, replaced once disposed', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    ChatIconStore.resetCache();
+    ChatIconLabeller.resetShared();
+    final store = ChatIconStore.forConnection(prefs, 'shared');
+    Future<String> complete({
+      required String sessionId,
+      required String system,
+      required String user,
+    }) async => '{}';
+    final first = ChatIconLabeller.forStore(store, complete: complete);
+    expect(ChatIconLabeller.forStore(store, complete: complete), same(first));
+    first.request('s1', 'A title');
+    expect(first.isPending('s1'), isTrue);
+    first.dispose();
+    expect(first.isPending('s1'), isFalse);
+    final second = ChatIconLabeller.forStore(store, complete: complete);
+    expect(second, isNot(same(first)));
+    second.dispose();
+  });
 }

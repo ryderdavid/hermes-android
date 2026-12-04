@@ -128,6 +128,7 @@ import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../chat_icons/chat_icon_labeller.dart';
 import '../chat_icons/chat_icon_store.dart';
 import '../chat_icons/chat_mark.dart';
 import '../../main.dart';
@@ -7807,8 +7808,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// Material 3 Expressive chat app bar: the project's shape mark, the chat
   /// title, and the model as a tappable subtitle that opens the per-chat
   /// model picker (design D7).
-  /// The chat's labels, read-only: an open chat shows Hermes's icon but
-  /// never asks for one (Home and Chats do).
+  /// The chat's labels, with the connection's shared labeller: a title that
+  /// arrives while the chat is open is sent to Hermes for its icon at once,
+  /// instead of at the next list refresh.
   Widget _withChatIcons(BuildContext context, Widget child) {
     final prefs = context
         .findAncestorStateOfType<HermesAppState>()
@@ -7816,8 +7818,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         .connManager
         .prefs;
     if (prefs == null) return child;
+    final store = ChatIconStore.forConnection(prefs, widget.connection.id);
+    // A new chat's "New chat" placeholder is not a topic; ask once Hermes
+    // has titled it.
+    final untitledDraft =
+        widget.session.isLocalDraft && _sessionTitle == widget.session.title;
     return ChatIconScope(
-      store: ChatIconStore.forConnection(prefs, widget.connection.id),
+      store: store,
+      labeller: untitledDraft
+          ? null
+          : ChatIconLabeller.forStore(
+              store,
+              complete:
+                  ({required sessionId, required system, required user}) =>
+                      _client.completeOnce(
+                        sessionId: sessionId,
+                        system: system,
+                        user: user,
+                      ),
+            ),
       child: child,
     );
   }

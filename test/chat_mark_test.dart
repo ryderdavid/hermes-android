@@ -127,6 +127,88 @@ void main() {
     expect(mark(tester).icon, Icons.yard_rounded);
   });
 
+  testWidgets('a title with no match holds a breathing chat glyph while '
+      'Hermes is asked, never its letter', (tester) async {
+    chatIconSelection.value = const ChatIconSettings(mode: ChatIconMode.hermes);
+    final store = ChatIconStore.forConnection(prefs, 'home');
+    final answer = Completer<String>();
+    final labeller = ChatIconLabeller(
+      store: store,
+      debounce: const Duration(milliseconds: 10),
+      complete: ({required sessionId, required system, required user}) =>
+          answer.future,
+    );
+    addTearDown(labeller.dispose);
+    const title = 'Add long-press copy button to chats';
+
+    await tester.pumpWidget(
+      _app(
+        ChatIconScope(
+          store: store,
+          labeller: labeller,
+          child: const ChatMark(
+            sessionId: 's1',
+            title: title,
+            letterStyle: MarkStyle.unassigned,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('A'), findsNothing);
+    expect(find.byKey(chatMarkPlaceholderKey), findsOneWidget);
+    expect(mark(tester).label, '');
+    double glyphOpacity() => tester
+        .widget<FadeTransition>(
+          find.descendant(
+            of: find.byKey(chatMarkPlaceholderKey),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .opacity
+        .value;
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(glyphOpacity(), lessThan(1));
+
+    answer.complete('{"s1":"code"}');
+    await tester.pumpAndSettle();
+    expect(find.byKey(chatMarkPlaceholderKey), findsNothing);
+    expect(mark(tester).icon, isNotNull);
+  });
+
+  testWidgets('when Hermes finds nothing the glyph stays, still', (
+    tester,
+  ) async {
+    chatIconSelection.value = const ChatIconSettings(mode: ChatIconMode.hermes);
+    final store = ChatIconStore.forConnection(prefs, 'home');
+    final labeller = ChatIconLabeller(
+      store: store,
+      debounce: const Duration(milliseconds: 10),
+      complete: ({required sessionId, required system, required user}) async =>
+          '{}',
+    );
+    addTearDown(labeller.dispose);
+
+    await tester.pumpWidget(
+      _app(
+        ChatIconScope(
+          store: store,
+          labeller: labeller,
+          child: const ChatMark(
+            sessionId: 's1',
+            title: 'Qwzx plover',
+            letterStyle: MarkStyle.unassigned,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pumpAndSettle();
+    expect(find.byKey(chatMarkPlaceholderKey), findsOneWidget);
+    expect(find.text('Q'), findsNothing);
+    expect(labeller.isPending('s1'), isFalse);
+  });
+
   testWidgets('a pinned chat keeps its pin as a badge on a topic mark', (
     tester,
   ) async {

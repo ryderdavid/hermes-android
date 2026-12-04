@@ -30,6 +30,23 @@ class ChatIconLabeller {
     this.batchSize = 40,
   }) : _clock = clock ?? DateTime.now;
 
+  static final Map<ChatIconStore, ChatIconLabeller> _shared = {};
+
+  /// The one labeller for [store]'s connection, made with [complete] the
+  /// first time. Home, Chats and an open chat share it, so a chat whose
+  /// title arrives while it is open is asked about at once, and only once.
+  static ChatIconLabeller forStore(
+    ChatIconStore store, {
+    required ChatIconCompletion complete,
+  }) {
+    final existing = _shared[store];
+    if (existing != null && !existing._disposed) return existing;
+    return _shared[store] = ChatIconLabeller(store: store, complete: complete);
+  }
+
+  @visibleForTesting
+  static void resetShared() => _shared.clear();
+
   static const sessionPrefix = 'hermes-android-chat-icons-';
 
   /// The hidden labelling session for the UTC day of [now].
@@ -178,7 +195,13 @@ class ChatIconLabeller {
     }
   }
 
+  /// Whether [sessionId] is queued or being asked about now.
+  bool isPending(String sessionId) =>
+      !_disposed &&
+      (_queue.containsKey(sessionId) || _inFlight.contains(sessionId));
+
   void dispose() {
+    if (identical(_shared[store], this)) _shared.remove(store);
     _disposed = true;
     _timer?.cancel();
     _queue.clear();

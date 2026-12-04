@@ -345,8 +345,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       prefs,
       widget.connection.id,
     );
-    final labeller = _chatIconLabeller ??= ChatIconLabeller(
-      store: store,
+    final labeller = _chatIconLabeller ??= ChatIconLabeller.forStore(
+      store,
       complete: ({required sessionId, required system, required user}) =>
           _sessionClient.completeOnce(
             sessionId: sessionId,
