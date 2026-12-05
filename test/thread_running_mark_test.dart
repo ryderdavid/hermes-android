@@ -132,8 +132,15 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: _row('run'), matching: find.byType(RailSquiggle)),
+      find.descendant(of: _row('run'), matching: find.byType(RailWorm)),
       findsOneWidget,
+      reason:
+          'the step does not say which call runs: a worm, not done '
+          'segments',
+    );
+    expect(
+      find.descendant(of: _row('run'), matching: find.byType(RailSquiggle)),
+      findsNothing,
     );
     expect(
       find.text('Built and signed you.77; the zip is in handoffs.'),

@@ -110,6 +110,7 @@ class StartedThreadRow extends StatefulWidget {
   static const titleKey = ValueKey<String>('started-thread-title');
   static const lineKey = ValueKey<String>('started-thread-line');
   static const railKey = ValueKey<String>('started-thread-rail');
+  static const wormKey = ValueKey<String>('started-thread-worm');
 
   @override
   State<StartedThreadRow> createState() => _StartedThreadRowState();
@@ -183,39 +184,18 @@ class _StartedThreadRowState extends State<StartedThreadRow>
     };
   }
 
+  /// The step's rail. Thread rows and events say how many calls the step
+  /// holds, but not which one is running or how many have finished, so the
+  /// rail cannot place a squiggle or grey the calls still to run. It shows
+  /// the worm crawling the whole rail instead: work in progress, without
+  /// claiming every call is done (hmy-zsoa.10).
   Widget _rail(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final step = widget.thread.step!;
-    final calls = step.calls.clamp(1, 8);
-    final running = widget.thread.runningPurpose != null;
-    if (calls == 1) {
-      return RailWorm(
-        color: scheme.primary,
-        trackColor: scheme.outlineVariant,
-        crawl: running ? _crawl : const AlwaysStoppedAnimation(0.5),
-      );
-    }
-    Widget line(Color color) => Container(
-      height: WavyRail.stroke,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(WavyRail.stroke / 2),
-      ),
-    );
-    return SizedBox(
-      height: WavyRail.height,
-      child: Row(
-        children: [
-          for (var i = 0; i < calls; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: i == calls - 1 && running
-                  ? RailSquiggle(color: scheme.primary, phase: _wave)
-                  : Center(child: line(scheme.primary)),
-            ),
-          ],
-        ],
-      ),
+    return RailWorm(
+      key: StartedThreadRow.wormKey,
+      color: scheme.primary,
+      trackColor: scheme.outlineVariant,
+      crawl: _crawl,
     );
   }
 
