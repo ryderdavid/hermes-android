@@ -1413,4 +1413,24 @@ void main() {
       );
     });
   });
+
+  testWidgets('the header shows the thread\'s own mark and its generated '
+      'title, falling back to the goal (artboard 10)', (tester) async {
+    final screen = await _pump(tester);
+    expect(find.byKey(const Key('thread-header-mark')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(ThreadWorkerTitle.goalKey)).data,
+      'Audit dependency licences',
+    );
+
+    screen.event(ThreadEventType.tool, {
+      'title': 'Licence audit for the 3.2 release',
+      'tool_name': 'terminal',
+    });
+    await threadFrames(tester);
+    expect(
+      tester.widget<Text>(find.byKey(ThreadWorkerTitle.goalKey)).data,
+      'Licence audit for the 3.2 release',
+    );
+  });
 }

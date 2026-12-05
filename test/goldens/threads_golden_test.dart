@@ -444,6 +444,13 @@ void main() {
         'answered_by': 'user',
         'answer': 'Flag them for legal',
       });
+      // Its generated title, as the gateway sends it (hermes-agent-1ag.15).
+      controller.applyEvent(ThreadEventType.tool, {
+        'subagent_id': 'licences',
+        'goal': _licences,
+        'title': 'Long-press copy menu for your messages',
+        'tool_name': 'search_files',
+      });
       await pumpGolden(
         tester,
         ThreadScreen(

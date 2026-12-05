@@ -16,6 +16,7 @@ import '../widgets/live_step_card.dart';
 import '../widgets/now_line.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
+import '../widgets/thread_tray.dart';
 import '../widgets/thread_worker_header.dart';
 import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
@@ -161,7 +162,9 @@ class _ThreadScreenState extends State<ThreadScreen>
   Widget _build(BuildContext context) {
     final l10n = context.l10n;
     final thread = _view.thread;
-    final goal = threadGoalLabel(context, thread?.goal);
+    // The thread's generated title, named like a chat's, else its goal
+    // (canvas artboard 10).
+    final goal = thread?.title ?? threadGoalLabel(context, thread?.goal);
 
     return Scaffold(
       // Compact two-line header (approved mock thread-view-expressive-v2):
@@ -171,12 +174,28 @@ class _ThreadScreenState extends State<ThreadScreen>
         leading: const BackButton(),
         titleSpacing: 0,
         toolbarHeight: ThreadWorkerTitle.toolbarHeightOf(context),
-        title: ThreadWorkerTitle(
-          goal: goal,
-          parent: widget.chatTitle.trim().isEmpty
-              ? l10n.untitled_chat
-              : widget.chatTitle,
-          state: thread?.state,
+        title: Row(
+          children: [
+            // The thread's own mark, as in its chat's started marker.
+            if (thread != null) ...[
+              ThreadMark(
+                key: const Key('thread-header-mark'),
+                thread: thread,
+                size: 40,
+                badge: false,
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: ThreadWorkerTitle(
+                goal: goal,
+                parent: widget.chatTitle.trim().isEmpty
+                    ? l10n.untitled_chat
+                    : widget.chatTitle,
+                state: thread?.state,
+              ),
+            ),
+          ],
         ),
       ),
       // The steer / follow-up input floats over the transcript like the
