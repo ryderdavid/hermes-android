@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "모두 완료",
   "thread_reports_stopped": "{count}개 중지됨",
   "thread_tray_round": "{count, plural, other{이번 라운드 · 스레드 {count}개}}",
-  "thread_tray_earlier": "{count, plural, other{이 채팅의 이전 항목 · {count}개 완료}}"
+  "thread_tray_earlier": "{count, plural, other{이 채팅의 이전 항목 · {count}개 완료}}",
+  "thread_tray_more": "+{count}개 더"
 }

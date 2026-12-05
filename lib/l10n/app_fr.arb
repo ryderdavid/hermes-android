@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "tous terminés",
   "thread_reports_stopped": "{count} arrêtés",
   "thread_tray_round": "{count, plural, one{Ce tour · {count} fil} other{Ce tour · {count} fils}}",
-  "thread_tray_earlier": "{count, plural, other{Plus tôt dans ce chat · {count} terminés}}"
+  "thread_tray_earlier": "{count, plural, other{Plus tôt dans ce chat · {count} terminés}}",
+  "thread_tray_more": "+{count} de plus"
 }

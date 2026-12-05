@@ -4907,6 +4907,11 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_tray_more(int count) {
+    return '还有 $count 个';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9383,5 +9388,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       other: '此聊天较早 · $count 个已完成',
     );
     return '$_temp0';
+  }
+
+  @override
+  String thread_tray_more(int count) {
+    return '还有 $count 个';
   }
 }

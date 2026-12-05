@@ -7,6 +7,8 @@ import 'package:hermes_android/core/widgets/thread_tray.dart';
 
 final _now = DateTime.utc(2026, 12, 4, 16);
 const _chat = 'tray\u0000chat';
+final _roundStart = _now.subtract(const Duration(minutes: 5));
+final _earlier = _now.subtract(const Duration(minutes: 30));
 
 AgentThread _thread(
   String id,
@@ -14,12 +16,13 @@ AgentThread _thread(
   String? question,
   List<String> options = const [],
   String? resultLine,
+  DateTime? startedAt,
 }) => AgentThread(
   id: id,
   goal: 'Goal $id',
   title: 'Title $id',
   state: state,
-  startedAt: _now.subtract(const Duration(minutes: 1)),
+  startedAt: startedAt ?? _now.subtract(const Duration(minutes: 1)),
   pendingQuestion: question == null
       ? null
       : AgentThreadQuestion(
@@ -82,7 +85,8 @@ void main() {
         tester,
         ThreadComposerTray(
           summary: _summary(threads),
-          finished: [_thread('d', AgentThreadState.done)],
+          finished: [_thread('d', AgentThreadState.done, startedAt: _earlier)],
+          roundStart: _roundStart,
           now: _now,
           onClose: () {},
           onOpen: (_) {},
@@ -91,6 +95,7 @@ void main() {
         ),
       );
 
+      expect(find.text('This round · 4 threads'), findsOneWidget);
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
       expect(top('NEEDS YOU  1'), lessThan(top('FAILED  1')));
       expect(top('FAILED  1'), lessThan(top('RUNNING  2')));
@@ -99,7 +104,7 @@ void main() {
         find.byKey(const ValueKey<String>('thread-retry')),
         findsOneWidget,
       );
-      expect(find.text('1 finished'), findsOneWidget);
+      expect(find.text('Earlier in this chat · 1 finished'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('thread-row-d')), findsNothing);
       await tester.ensureVisible(find.byKey(ThreadComposerTray.finishedKey));
       await tester.pump();
@@ -112,6 +117,46 @@ void main() {
         find.byKey(const ValueKey<String>('thread-row-d')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('This round only (artboard 29): threads started since the '
+        'latest message, plus older active or unseen-failed ones; the rest '
+        'fold into Earlier', (tester) async {
+      final round = [
+        _thread('old-run', AgentThreadState.running, startedAt: _earlier),
+        _thread('old-fail', AgentThreadState.failed, startedAt: _earlier),
+        for (var i = 1; i <= 4; i++)
+          _thread('d$i', AgentThreadState.done, resultLine: 'Result $i'),
+      ];
+      await _pump(
+        tester,
+        ThreadComposerTray(
+          summary: _summary(round),
+          finished: [
+            for (var i = 1; i <= 3; i++)
+              _thread('e$i', AgentThreadState.done, startedAt: _earlier),
+          ],
+          roundStart: _roundStart,
+          now: _now,
+          onClose: () {},
+          onOpen: (_) {},
+        ),
+      );
+      expect(find.text('This round · 6 threads'), findsOneWidget);
+      expect(find.text('1 failed · 1 running · 4 done'), findsOneWidget);
+      expect(find.text('DONE  4'), findsOneWidget);
+      // Two finished rows, then +2 more.
+      expect(find.text('Result 1'), findsOneWidget);
+      expect(find.text('Result 2'), findsOneWidget);
+      expect(find.text('Result 3'), findsNothing);
+      await tester.ensureVisible(find.byKey(ThreadComposerTray.moreDoneKey));
+      await tester.pump();
+      expect(find.text('+2 more'), findsOneWidget);
+      await tester.tap(find.byKey(ThreadComposerTray.moreDoneKey));
+      await tester.pump();
+      expect(find.text('Result 4'), findsOneWidget);
+      expect(find.text('Earlier in this chat · 3 finished'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('thread-row-e1')), findsNothing);
     });
 
     testWidgets('Question options: each option is a button that replies, '

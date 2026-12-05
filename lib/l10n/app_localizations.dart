@@ -8205,6 +8205,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, other{Earlier in this chat · {count} finished}}'**
   String thread_tray_earlier(int count);
+
+  /// No description provided for @thread_tray_more.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String thread_tray_more(int count);
 }
 
 class _AppLocalizationsDelegate

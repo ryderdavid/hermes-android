@@ -5087,4 +5087,9 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_tray_more(int count) {
+    return '+$count de plus';
+  }
 }

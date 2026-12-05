@@ -1236,11 +1236,18 @@ class ThreadComposerTray extends StatefulWidget {
     this.onReply,
     this.onRetry,
     this.onExpand,
+    this.roundStart,
     super.key,
   });
 
   /// The threads the pill counts (active, or ended unseen).
   final ThreadComposerSummary summary;
+
+  /// When the latest user message started its turn: the tray's header, bar,
+  /// counts and sections cover threads started since then, plus older ones
+  /// still active, needing the user, or failed and unseen (artboard 29).
+  /// Null (no user message loaded) counts every thread as this round's.
+  final DateTime? roundStart;
 
   /// The chat's other ended threads, for the folded finished row.
   final List<AgentThread> finished;
@@ -1263,6 +1270,10 @@ class ThreadComposerTray extends StatefulWidget {
   static const trayKey = ValueKey<String>('thread-composer-tray');
   static const handleKey = ValueKey<String>('thread-tray-handle');
   static const finishedKey = ValueKey<String>('thread-tray-finished');
+  static const moreDoneKey = ValueKey<String>('thread-tray-more-done');
+
+  /// This round's finished threads listed before "+N more".
+  static const doneShown = 2;
 
   /// Past this many threads, rows are two lines each.
   static const fullRowLimit = 4;
@@ -1273,6 +1284,7 @@ class ThreadComposerTray extends StatefulWidget {
 
 class _ThreadComposerTrayState extends State<ThreadComposerTray> {
   bool _showFinished = false;
+  bool _showAllDone = false;
 
   @override
   Widget build(BuildContext context) {
@@ -1285,18 +1297,51 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
       0.18,
     )!;
     final summary = widget.summary;
-    final active = [
-      for (final thread in summary.threads)
-        if (!thread.state.isFinished || thread.state == AgentThreadState.failed)
-          thread,
+    final shown = {for (final thread in summary.threads) thread.id};
+    final everyone = [
+      ...summary.inStartOrder,
+      for (final thread in widget.finished)
+        if (!shown.contains(thread.id)) thread,
     ];
+    final roundStart = widget.roundStart;
+    bool inRound(AgentThread thread) {
+      if (roundStart == null || thread.state.isActive) return true;
+      if (thread.state == AgentThreadState.failed &&
+          shown.contains(thread.id)) {
+        return true;
+      }
+      final at = thread.spawnedAt ?? thread.startedAt;
+      return at != null && !at.isBefore(roundStart);
+    }
+
+    final round = [
+      for (final thread in everyone)
+        if (inRound(thread)) thread,
+    ];
+    // In start order, for the state bar.
+    final order = {for (final (i, t) in everyone.indexed) t.id: i};
+    DateTime? at(AgentThread t) => t.spawnedAt ?? t.startedAt;
+    round.sort((a, b) {
+      final ta = at(a);
+      final tb = at(b);
+      if (ta != null && tb != null && ta != tb) return ta.compareTo(tb);
+      return order[a.id]!.compareTo(order[b.id]!);
+    });
+    final earlier = [
+      for (final thread in everyone)
+        if (!inRound(thread)) thread,
+    ];
+    final active = byUrgency([
+      for (final thread in round)
+        if (thread.state.isActive || thread.state == AgentThreadState.failed)
+          thread,
+    ]);
     final ended = [
-      for (final thread in summary.threads)
+      for (final thread in round)
         if (thread.state.isFinished && thread.state != AgentThreadState.failed)
           thread,
-      ...widget.finished,
     ];
-    final all = [...active, ...ended];
+    final all = round;
     // Finished threads fold into one row, so only the open ones count.
     final compact = active.length > ThreadComposerTray.fullRowLimit;
     VoidCallback? bind(ValueChanged<AgentThread>? action, AgentThread t) =>
@@ -1377,7 +1422,7 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
                           children: [
                             Expanded(
                               child: Text(
-                                l10n.thread_count_total(all.length),
+                                l10n.thread_tray_round(all.length),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1424,6 +1469,58 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
                           for (final thread in threads) row(thread),
                         ],
                       if (ended.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+                          child: Text(
+                            '${threadStateLabel(context, AgentThreadState.done).toUpperCase()}  ${ended.length}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.outline,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                        for (final thread
+                            in _showAllDone
+                                ? ended
+                                : ended.take(ThreadComposerTray.doneShown))
+                          ThreadCompactRow(
+                            thread: thread,
+                            now: widget.now,
+                            ringColor: background,
+                            onOpen: bind(widget.onOpen, thread),
+                          ),
+                        if (!_showAllDone &&
+                            ended.length > ThreadComposerTray.doneShown)
+                          InkWell(
+                            key: ThreadComposerTray.moreDoneKey,
+                            onTap: () => setState(() => _showAllDone = true),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 40),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  60,
+                                  8,
+                                  16,
+                                  8,
+                                ),
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    l10n.thread_tray_more(
+                                      ended.length -
+                                          ThreadComposerTray.doneShown,
+                                    ),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                      if (earlier.isNotEmpty) ...[
                         Divider(
                           height: 9,
                           indent: 14,
@@ -1434,42 +1531,44 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
                           key: ThreadComposerTray.finishedKey,
                           onTap: () =>
                               setState(() => _showFinished = !_showFinished),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-                            child: Row(
-                              children: [
-                                ThreadMarkStack(
-                                  threads: ended,
-                                  max: 2,
-                                  size: 24,
-                                  background: background,
-                                  ink: scheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    l10n.thread_tray_finished(ended.length),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: scheme.onSurfaceVariant,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.schedule_rounded,
+                                    size: 18,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.thread_tray_earlier(earlier.length),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
                                     ),
                                   ),
-                                ),
-                                Text(
-                                  _showFinished
-                                      ? MaterialLocalizations.of(
-                                          context,
-                                        ).closeButtonLabel
-                                      : l10n.thread_show,
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: scheme.primary,
+                                  Text(
+                                    _showFinished
+                                        ? MaterialLocalizations.of(
+                                            context,
+                                          ).closeButtonLabel
+                                        : l10n.thread_show,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: scheme.primary,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                         if (_showFinished)
-                          for (final thread in ended)
+                          for (final thread in earlier)
                             ThreadCompactRow(
                               thread: thread,
                               now: widget.now,

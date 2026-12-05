@@ -8176,7 +8176,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             CanvasSelectionChip(binding: _surfaces.canvas),
                             // Threads on the composer (thread-composer-tray).
                             ThreadComposerSlot(
-                              child: _threads.buildComposerPill(context),
+                              child: _threads.buildComposerPill(
+                                context,
+                                roundStart: turnStartOf(_lastUserMessage()),
+                              ),
                             ),
                             KeyedSubtree(
                               key: _chatComposerKey,

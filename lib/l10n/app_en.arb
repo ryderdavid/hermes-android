@@ -1871,5 +1871,7 @@
   "thread_tray_round": "{count, plural, one{This round · {count} thread} other{This round · {count} threads}}",
   "@thread_tray_round": {"placeholders": {"count": {"type": "int"}}},
   "thread_tray_earlier": "{count, plural, other{Earlier in this chat · {count} finished}}",
-  "@thread_tray_earlier": {"placeholders": {"count": {"type": "int"}}}
+  "@thread_tray_earlier": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_more": "+{count} more",
+  "@thread_tray_more": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -5080,6 +5080,11 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_tray_more(int count) {
+    return '+$count mais';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9731,5 +9736,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       other: 'Antes neste chat · $count concluídas',
     );
     return '$_temp0';
+  }
+
+  @override
+  String thread_tray_more(int count) {
+    return '+$count mais';
   }
 }

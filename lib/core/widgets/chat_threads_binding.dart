@@ -427,8 +427,9 @@ class ChatThreadsBinding extends ChangeNotifier {
   }
 
   /// The pill joined to the top of the composer, or null when no thread
-  /// needs showing.
-  Widget? buildComposerPill(BuildContext context) {
+  /// needs showing. [roundStart], when the latest user message's turn
+  /// started, limits the tray to this round (artboard 29).
+  Widget? buildComposerPill(BuildContext context, {DateTime? roundStart}) {
     final summary = composerSummary();
     if (summary.isEmpty) {
       if (trayOpen.value) trayOpen.value = false;
@@ -441,6 +442,7 @@ class ChatThreadsBinding extends ChangeNotifier {
       final shown = {for (final thread in summary.threads) thread.id};
       return ThreadComposerTray(
         summary: summary,
+        roundStart: roundStart,
         finished: [
           for (final thread in threads.threadsInStartOrder)
             if (thread.state.isFinished && !shown.contains(thread.id)) thread,

@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "全部完成",
   "thread_reports_stopped": "{count} 个已停止",
   "thread_tray_round": "{count, plural, other{本轮 · {count} 个线程}}",
-  "thread_tray_earlier": "{count, plural, other{此聊天较早 · {count} 个已完成}}"
+  "thread_tray_earlier": "{count, plural, other{此聊天较早 · {count} 个已完成}}",
+  "thread_tray_more": "还有 {count} 个"
 }

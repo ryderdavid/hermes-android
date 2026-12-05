@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "todos concluídos",
   "thread_reports_stopped": "{count} parados",
   "thread_tray_round": "{count, plural, one{Esta rodada · {count} thread} other{Esta rodada · {count} threads}}",
-  "thread_tray_earlier": "{count, plural, other{Antes neste chat · {count} concluídas}}"
+  "thread_tray_earlier": "{count, plural, other{Antes neste chat · {count} concluídas}}",
+  "thread_tray_more": "+{count} mais"
 }

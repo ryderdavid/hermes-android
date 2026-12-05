@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "все готовы",
   "thread_reports_stopped": "остановлено: {count}",
   "thread_tray_round": "{count, plural, one{Этот раунд · {count} поток} few{Этот раунд · {count} потока} many{Этот раунд · {count} потоков} other{Этот раунд · {count} потока}}",
-  "thread_tray_earlier": "{count, plural, other{Ранее в этом чате · завершено: {count}}}"
+  "thread_tray_earlier": "{count, plural, other{Ранее в этом чате · завершено: {count}}}",
+  "thread_tray_more": "ещё {count}"
 }

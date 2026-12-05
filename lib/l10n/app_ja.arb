@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "すべて完了",
   "thread_reports_stopped": "{count} 件停止",
   "thread_tray_round": "{count, plural, other{このラウンド · {count} 件のスレッド}}",
-  "thread_tray_earlier": "{count, plural, other{このチャットの以前 · {count} 件完了}}"
+  "thread_tray_earlier": "{count, plural, other{このチャットの以前 · {count} 件完了}}",
+  "thread_tray_more": "他 {count} 件"
 }

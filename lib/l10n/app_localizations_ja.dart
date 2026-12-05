@@ -4944,4 +4944,9 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String thread_tray_more(int count) {
+    return '他 $count 件';
+  }
 }

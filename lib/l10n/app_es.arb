@@ -1250,5 +1250,6 @@
   "thread_reports_all_done": "todos listos",
   "thread_reports_stopped": "{count} detenidos",
   "thread_tray_round": "{count, plural, one{Esta ronda · {count} hilo} other{Esta ronda · {count} hilos}}",
-  "thread_tray_earlier": "{count, plural, other{Antes en este chat · {count} terminados}}"
+  "thread_tray_earlier": "{count, plural, other{Antes en este chat · {count} terminados}}",
+  "thread_tray_more": "+{count} más"
 }
