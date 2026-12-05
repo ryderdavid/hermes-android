@@ -5085,6 +5085,86 @@ class AppLocalizationsPt extends AppLocalizations {
   String thread_tray_more(int count) {
     return '+$count mais';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Modelos · $count execuções',
+      one: 'Modelos · 1 execução',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diferentes',
+      one: '1 diferente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => 'Diferente';
+
+  @override
+  String get thread_model_same => 'Mesmo modelo';
+
+  @override
+  String get thread_model_not_reported => 'Não informado';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return 'pedido: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage =>
+      'Segundo o registo de utilização do Claude para esta execução.';
+
+  @override
+  String get thread_model_source_response =>
+      'Segundo o nome do modelo na resposta do servidor do Codex.';
+
+  @override
+  String get thread_model_source_store =>
+      'Segundo o registo do próprio agy deste turno.';
+
+  @override
+  String get thread_model_source_other =>
+      'Segundo o registo da própria CLI desta execução.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$served respondeu em vez de $requested.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'A CLI não guardou registo desta execução, por isso não se sabe que modelo respondeu. Não se assume que tenha sido o pedido.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return 'Durou $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => 'Não terminou';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9742,4 +9822,84 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String thread_tray_more(int count) {
     return '+$count mais';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Modelos · $count execuções',
+      one: 'Modelos · 1 execução',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diferentes',
+      one: '1 diferente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => 'Diferente';
+
+  @override
+  String get thread_model_same => 'Mesmo modelo';
+
+  @override
+  String get thread_model_not_reported => 'Não informado';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return 'pedido: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage =>
+      'Segundo o registro de uso do Claude para esta execução.';
+
+  @override
+  String get thread_model_source_response =>
+      'Segundo o nome do modelo na resposta do servidor do Codex.';
+
+  @override
+  String get thread_model_source_store =>
+      'Segundo o registro do próprio agy deste turno.';
+
+  @override
+  String get thread_model_source_other =>
+      'Segundo o registro da própria CLI desta execução.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$served respondeu no lugar de $requested.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'A CLI não guardou registro desta execução, então não se sabe qual modelo respondeu. Não se presume que tenha sido o pedido.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return 'Durou $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => 'Não terminou';
 }

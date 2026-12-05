@@ -1251,5 +1251,20 @@
   "thread_reports_stopped": "остановлено: {count}",
   "thread_tray_round": "{count, plural, one{Этот раунд · {count} поток} few{Этот раунд · {count} потока} many{Этот раунд · {count} потоков} other{Этот раунд · {count} потока}}",
   "thread_tray_earlier": "{count, plural, other{Ранее в этом чате · завершено: {count}}}",
-  "thread_tray_more": "ещё {count}"
+  "thread_tray_more": "ещё {count}",
+  "thread_models_header": "{count, plural, one{Модели · {count} запуск} few{Модели · {count} запуска} many{Модели · {count} запусков} other{Модели · {count} запуска}}",
+  "thread_models_different_count": "{count, plural, one{{count} отличается} few{{count} отличаются} many{{count} отличаются} other{{count} отличаются}}",
+  "thread_model_different": "Отличается",
+  "thread_model_same": "Та же модель",
+  "thread_model_not_reported": "Нет данных",
+  "thread_model_asked_for": "запрошено: {model}",
+  "thread_model_warning_count": "{count, plural, one{{count} предупреждение} few{{count} предупреждения} many{{count} предупреждений} other{{count} предупреждения}}",
+  "thread_model_source_usage": "По записи об использовании Claude для этого запуска.",
+  "thread_model_source_response": "По имени модели в ответе сервера Codex.",
+  "thread_model_source_store": "По собственной записи agy об этом ходе.",
+  "thread_model_source_other": "По собственной записи CLI об этом запуске.",
+  "thread_model_answered_instead": "Вместо {requested} ответила {served}.",
+  "thread_model_no_record": "CLI не сохранил запись об этом запуске, поэтому неизвестно, какая модель ответила. Не считается, что это была запрошенная.",
+  "thread_model_ran": "Работал {duration}",
+  "thread_model_unfinished": "Не завершён"
 }

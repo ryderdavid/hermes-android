@@ -14,6 +14,7 @@ import '../widgets/activity_row.dart';
 import '../widgets/floating_composer.dart';
 import '../widgets/live_step_card.dart';
 import '../widgets/now_line.dart';
+import '../widgets/thread_model_runs.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
 import '../widgets/thread_tray.dart';
@@ -260,6 +261,7 @@ class _ThreadScreenState extends State<ThreadScreen>
       }
     }
     final task = _view.task;
+    final modelRuns = _view.modelRuns;
     final taskDetails = thread == null
         ? ''
         : threadMetaLine(
@@ -297,6 +299,8 @@ class _ThreadScreenState extends State<ThreadScreen>
             expanded: _taskExpanded,
             onToggle: () => setState(() => _taskExpanded = !_taskExpanded),
           ),
+        // Which model actually answered each model CLI run (artboard 32).
+        if (modelRuns.isNotEmpty) ThreadModelRunsCard(runs: modelRuns),
         if (_view.tailTruncated)
           _Note(
             key: const Key('thread-tail-truncated'),

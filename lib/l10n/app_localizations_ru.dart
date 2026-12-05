@@ -5127,4 +5127,90 @@ class AppLocalizationsRu extends AppLocalizations {
   String thread_tray_more(int count) {
     return 'ещё $count';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Модели · $count запуска',
+      many: 'Модели · $count запусков',
+      few: 'Модели · $count запуска',
+      one: 'Модели · $count запуск',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count отличаются',
+      many: '$count отличаются',
+      few: '$count отличаются',
+      one: '$count отличается',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => 'Отличается';
+
+  @override
+  String get thread_model_same => 'Та же модель';
+
+  @override
+  String get thread_model_not_reported => 'Нет данных';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return 'запрошено: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count предупреждения',
+      many: '$count предупреждений',
+      few: '$count предупреждения',
+      one: '$count предупреждение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage =>
+      'По записи об использовании Claude для этого запуска.';
+
+  @override
+  String get thread_model_source_response =>
+      'По имени модели в ответе сервера Codex.';
+
+  @override
+  String get thread_model_source_store =>
+      'По собственной записи agy об этом ходе.';
+
+  @override
+  String get thread_model_source_other =>
+      'По собственной записи CLI об этом запуске.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return 'Вместо $requested ответила $served.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI не сохранил запись об этом запуске, поэтому неизвестно, какая модель ответила. Не считается, что это была запрошенная.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return 'Работал $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => 'Не завершён';
 }

@@ -9,6 +9,7 @@ library;
 import 'dart:convert';
 
 import '../models/agent_thread.dart';
+import '../models/model_run.dart';
 
 /// RPC method names.
 abstract final class ThreadRpc {
@@ -174,6 +175,47 @@ List<String> _strings(Object? value) => [
     for (final item in value) ?_text(item, max: 400),
 ];
 
+/// One `model_runs` row, or null when it lacks the CLI or requested model.
+ModelRun? parseModelRun(Object? value) {
+  final map = _map(value);
+  if (map == null) return null;
+  final cli = _text(map['cli'], max: 40);
+  final requested = _text(map['requested'], max: 200);
+  if (cli == null || requested == null) return null;
+  final rawServed = map['served'];
+  final served = rawServed is List
+      ? [for (final item in rawServed) ?_text(item, max: 200)]
+      : null;
+  final hasServed = served != null && served.isNotEmpty;
+  final mismatch = map['mismatch'];
+  final startedAt = _epoch(map['started_at']);
+  return ModelRun(
+    runId:
+        _text(map['run_id'], max: 200) ??
+        '$cli:$requested:${startedAt?.millisecondsSinceEpoch ?? ''}',
+    cli: cli,
+    requested: requested,
+    served: hasServed ? served : null,
+    servedLabel: hasServed ? _text(map['served_label'], max: 200) : null,
+    source: _text(map['source'], max: 40),
+    // A mismatch only means something against a served model.
+    mismatch: hasServed && mismatch is bool ? mismatch : null,
+    ok: map['ok'] is bool ? map['ok'] as bool : null,
+    startedAt: startedAt,
+    durationSeconds: _double(map['duration_seconds']),
+    warnings: _strings(map['warnings']).take(8).toList(),
+  );
+}
+
+/// The `model_runs` list, one entry per run, or null when absent (so a
+/// frame without it leaves what the thread already knows).
+List<ModelRun>? parseModelRuns(Object? value) {
+  if (value is! List) return null;
+  return ModelRun.merge(const [], [
+    for (final item in value) ?parseModelRun(item),
+  ]);
+}
+
 /// The `capabilities` and `coordinator_mode` fields of a `session.info`
 /// object (the event payload, or `info` of a session.create/resume result).
 class ThreadSessionInfo {
@@ -254,6 +296,7 @@ class ThreadRosterRow {
     this.title,
     this.step,
     this.runningPurpose,
+    this.modelRuns,
   });
 
   final String subagentId;
@@ -272,6 +315,7 @@ class ThreadRosterRow {
   final String? title;
   final AgentThreadStep? step;
   final String? runningPurpose;
+  final List<ModelRun>? modelRuns;
 
   static ThreadRosterRow? parse(Object? value) {
     final map = _map(value);
@@ -296,6 +340,7 @@ class ThreadRosterRow {
       title: _text(map['title'], max: 200),
       step: parseThreadStep(map['step']),
       runningPurpose: _text(map['running_purpose'], max: 200),
+      modelRuns: parseModelRuns(map['model_runs']),
     );
   }
 }
@@ -359,6 +404,7 @@ class ThreadFinishedRow {
     this.childSessionId,
     this.title,
     this.resultLine,
+    this.modelRuns,
   });
 
   final String subagentId;
@@ -368,6 +414,9 @@ class ThreadFinishedRow {
 
   /// The worker's result in one sentence.
   final String? resultLine;
+
+  /// The model CLI runs the worker made.
+  final List<ModelRun>? modelRuns;
 
   /// `completed`, `failed`, `interrupted`, `error`, `timeout`, ...
   final String status;
@@ -401,6 +450,7 @@ class ThreadFinishedRow {
       childSessionId: _text(map['child_session_id'], max: 200),
       title: _text(map['title'], max: 200),
       resultLine: _resultLine(map['result_line']),
+      modelRuns: parseModelRuns(map['model_runs']),
     );
   }
 }
@@ -526,9 +576,13 @@ class ThreadTranscriptSnapshot {
     this.liveStep,
     this.liveTools = const [],
     this.title,
+    this.modelRuns,
   });
 
   final bool available;
+
+  /// The model CLI runs the worker's stored tool results report.
+  final List<ModelRun>? modelRuns;
 
   /// Stored rows as `session.history` projects them.
   final List<Map<String, dynamic>> messages;
@@ -548,6 +602,7 @@ class ThreadTranscriptSnapshot {
       liveStep: parseThreadStep(live?['step']),
       liveTools: _maps(live?['tools']).toList(),
       title: _text(result['title'], max: 200),
+      modelRuns: parseModelRuns(result['model_runs']),
     );
   }
 }
@@ -764,7 +819,11 @@ class ThreadProgressEvent {
     this.step,
     this.runningPurpose,
     this.resultLine,
+    this.modelRuns,
   });
+
+  /// The model CLI runs the worker has made so far.
+  final List<ModelRun>? modelRuns;
 
   /// The worker's generated title, when the gateway has one.
   final String? title;
@@ -836,6 +895,7 @@ class ThreadProgressEvent {
       step: parseThreadStep(data['step']),
       runningPurpose: _text(data['running_purpose'], max: 200),
       resultLine: _resultLine(data['result_line']),
+      modelRuns: parseModelRuns(data['model_runs']),
     );
   }
 }

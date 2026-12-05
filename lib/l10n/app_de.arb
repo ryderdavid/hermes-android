@@ -1251,5 +1251,20 @@
   "thread_reports_stopped": "{count} gestoppt",
   "thread_tray_round": "{count, plural, one{Diese Runde · {count} Thread} other{Diese Runde · {count} Threads}}",
   "thread_tray_earlier": "{count, plural, other{Früher in diesem Chat · {count} fertig}}",
-  "thread_tray_more": "+{count} weitere"
+  "thread_tray_more": "+{count} weitere",
+  "thread_models_header": "{count, plural, one{Modelle · 1 Lauf} other{Modelle · {count} Läufe}}",
+  "thread_models_different_count": "{count, plural, other{{count} abweichend}}",
+  "thread_model_different": "Abweichend",
+  "thread_model_same": "Gleiches Modell",
+  "thread_model_not_reported": "Nicht gemeldet",
+  "thread_model_asked_for": "angefragt: {model}",
+  "thread_model_warning_count": "{count, plural, one{1 Warnung} other{{count} Warnungen}}",
+  "thread_model_source_usage": "Aus Claudes Nutzungsdaten für diesen Lauf.",
+  "thread_model_source_response": "Aus dem Modellnamen in der Serverantwort von Codex.",
+  "thread_model_source_store": "Aus agys eigener Aufzeichnung dieses Durchgangs.",
+  "thread_model_source_other": "Aus der eigenen Aufzeichnung der CLI für diesen Lauf.",
+  "thread_model_answered_instead": "{served} hat statt {requested} geantwortet.",
+  "thread_model_no_record": "Die CLI hat diesen Lauf nicht aufgezeichnet, daher ist unbekannt, welches Modell geantwortet hat. Es wird nicht angenommen, dass es das angefragte war.",
+  "thread_model_ran": "Lief {duration}",
+  "thread_model_unfinished": "Nicht abgeschlossen"
 }

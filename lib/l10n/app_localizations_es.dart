@@ -5084,4 +5084,84 @@ class AppLocalizationsEs extends AppLocalizations {
   String thread_tray_more(int count) {
     return '+$count más';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Modelos · $count ejecuciones',
+      one: 'Modelos · 1 ejecución',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count distintos',
+      one: '1 distinto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => 'Distinto';
+
+  @override
+  String get thread_model_same => 'Mismo modelo';
+
+  @override
+  String get thread_model_not_reported => 'Sin datos';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return 'pedido: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage =>
+      'Según el registro de uso de Claude para esta ejecución.';
+
+  @override
+  String get thread_model_source_response =>
+      'Según el nombre del modelo en la respuesta del servidor de Codex.';
+
+  @override
+  String get thread_model_source_store =>
+      'Según el propio registro de agy de este turno.';
+
+  @override
+  String get thread_model_source_other =>
+      'Según el propio registro de la CLI de esta ejecución.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return 'Respondió $served en lugar de $requested.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'La CLI no guardó registro de esta ejecución, así que no se sabe qué modelo respondió. No se da por hecho que fuera el pedido.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return 'Duró $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => 'No terminó';
 }

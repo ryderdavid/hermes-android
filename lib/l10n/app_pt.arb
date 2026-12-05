@@ -1251,5 +1251,20 @@
   "thread_reports_stopped": "{count} parados",
   "thread_tray_round": "{count, plural, one{Esta rodada · {count} thread} other{Esta rodada · {count} threads}}",
   "thread_tray_earlier": "{count, plural, other{Antes neste chat · {count} concluídas}}",
-  "thread_tray_more": "+{count} mais"
+  "thread_tray_more": "+{count} mais",
+  "thread_models_header": "{count, plural, one{Modelos · 1 execução} other{Modelos · {count} execuções}}",
+  "thread_models_different_count": "{count, plural, one{1 diferente} other{{count} diferentes}}",
+  "thread_model_different": "Diferente",
+  "thread_model_same": "Mesmo modelo",
+  "thread_model_not_reported": "Não informado",
+  "thread_model_asked_for": "pedido: {model}",
+  "thread_model_warning_count": "{count, plural, one{1 aviso} other{{count} avisos}}",
+  "thread_model_source_usage": "Segundo o registo de utilização do Claude para esta execução.",
+  "thread_model_source_response": "Segundo o nome do modelo na resposta do servidor do Codex.",
+  "thread_model_source_store": "Segundo o registo do próprio agy deste turno.",
+  "thread_model_source_other": "Segundo o registo da própria CLI desta execução.",
+  "thread_model_answered_instead": "{served} respondeu em vez de {requested}.",
+  "thread_model_no_record": "A CLI não guardou registo desta execução, por isso não se sabe que modelo respondeu. Não se assume que tenha sido o pedido.",
+  "thread_model_ran": "Durou {duration}",
+  "thread_model_unfinished": "Não terminou"
 }

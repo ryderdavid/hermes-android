@@ -4949,4 +4949,77 @@ class AppLocalizationsJa extends AppLocalizations {
   String thread_tray_more(int count) {
     return '他 $count 件';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'モデル · $count 回',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件が異なる',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '異なる';
+
+  @override
+  String get thread_model_same => '同じモデル';
+
+  @override
+  String get thread_model_not_reported => '記録なし';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '指定: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '警告 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => 'Claude の使用記録より。';
+
+  @override
+  String get thread_model_source_response => 'Codex のサーバー応答のモデル名より。';
+
+  @override
+  String get thread_model_source_store => 'agy 自身のこのターンの記録より。';
+
+  @override
+  String get thread_model_source_other => 'CLI 自身のこの実行の記録より。';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$requested ではなく $served が応答しました。';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI はこの実行を記録していないため、応答したモデルは不明です。指定したモデルだったとはみなしません。';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '実行時間 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '完了せず';
 }

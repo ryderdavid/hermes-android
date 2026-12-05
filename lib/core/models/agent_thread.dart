@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'model_run.dart';
+
 /// What a thread is doing, as the roster shows it.
 enum AgentThreadState {
   /// A follow-up waiting for a free background slot.
@@ -97,6 +99,7 @@ class AgentThread {
     this.step,
     this.runningPurpose,
     this.resultLine,
+    this.modelRuns = const [],
   });
 
   /// The gateway's `subagent_id`. It stays the same when a finished thread
@@ -170,6 +173,10 @@ class AgentThread {
   /// A finished thread's result in one sentence.
   final String? resultLine;
 
+  /// The model CLI runs the thread made, oldest first: what each asked for
+  /// and which model the CLI's record says answered.
+  final List<ModelRun> modelRuns;
+
   /// How long the thread has run, or ran.
   Duration? elapsed(DateTime now) {
     final seconds = durationSeconds;
@@ -204,6 +211,7 @@ class AgentThread {
     Object? step = _unset,
     Object? runningPurpose = _unset,
     String? resultLine,
+    List<ModelRun>? modelRuns,
   }) => AgentThread(
     id: id,
     goal: goal ?? this.goal,
@@ -231,5 +239,7 @@ class AgentThread {
         ? this.runningPurpose
         : runningPurpose as String?,
     resultLine: resultLine ?? this.resultLine,
+    // A frame reports the runs it knows; earlier runs stay.
+    modelRuns: ModelRun.merge(this.modelRuns, modelRuns),
   );
 }

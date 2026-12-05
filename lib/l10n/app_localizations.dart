@@ -8211,6 +8211,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{count} more'**
   String thread_tray_more(int count);
+
+  /// No description provided for @thread_models_header.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Models · 1 run} other{Models · {count} runs}}'**
+  String thread_models_header(int count);
+
+  /// No description provided for @thread_models_different_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} different}}'**
+  String thread_models_different_count(int count);
+
+  /// No description provided for @thread_model_different.
+  ///
+  /// In en, this message translates to:
+  /// **'Different'**
+  String get thread_model_different;
+
+  /// No description provided for @thread_model_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same model'**
+  String get thread_model_same;
+
+  /// No description provided for @thread_model_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get thread_model_not_reported;
+
+  /// No description provided for @thread_model_asked_for.
+  ///
+  /// In en, this message translates to:
+  /// **'asked for {model}'**
+  String thread_model_asked_for(String model);
+
+  /// No description provided for @thread_model_warning_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 warning} other{{count} warnings}}'**
+  String thread_model_warning_count(int count);
+
+  /// No description provided for @thread_model_source_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'From Claude\'s usage record for this run.'**
+  String get thread_model_source_usage;
+
+  /// No description provided for @thread_model_source_response.
+  ///
+  /// In en, this message translates to:
+  /// **'From the model name in Codex\'s server reply.'**
+  String get thread_model_source_response;
+
+  /// No description provided for @thread_model_source_store.
+  ///
+  /// In en, this message translates to:
+  /// **'From agy\'s own record of this turn.'**
+  String get thread_model_source_store;
+
+  /// No description provided for @thread_model_source_other.
+  ///
+  /// In en, this message translates to:
+  /// **'From the CLI\'s own record of this run.'**
+  String get thread_model_source_other;
+
+  /// No description provided for @thread_model_answered_instead.
+  ///
+  /// In en, this message translates to:
+  /// **'{served} answered instead of {requested}.'**
+  String thread_model_answered_instead(String served, String requested);
+
+  /// No description provided for @thread_model_no_record.
+  ///
+  /// In en, this message translates to:
+  /// **'The CLI kept no record of this run, so the model that answered is unknown. It is not assumed to be the one asked for.'**
+  String get thread_model_no_record;
+
+  /// No description provided for @thread_model_ran.
+  ///
+  /// In en, this message translates to:
+  /// **'Ran {duration}'**
+  String thread_model_ran(String duration);
+
+  /// No description provided for @thread_model_unfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not finish'**
+  String get thread_model_unfinished;
 }
 
 class _AppLocalizationsDelegate

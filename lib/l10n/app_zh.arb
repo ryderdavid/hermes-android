@@ -1251,5 +1251,20 @@
   "thread_reports_stopped": "{count} 个已停止",
   "thread_tray_round": "{count, plural, other{本轮 · {count} 个线程}}",
   "thread_tray_earlier": "{count, plural, other{此聊天较早 · {count} 个已完成}}",
-  "thread_tray_more": "还有 {count} 个"
+  "thread_tray_more": "还有 {count} 个",
+  "thread_models_header": "{count, plural, other{模型 · {count} 次运行}}",
+  "thread_models_different_count": "{count, plural, other{{count} 个不同}}",
+  "thread_model_different": "不同",
+  "thread_model_same": "相同模型",
+  "thread_model_not_reported": "未报告",
+  "thread_model_asked_for": "请求：{model}",
+  "thread_model_warning_count": "{count, plural, other{{count} 条警告}}",
+  "thread_model_source_usage": "来自 Claude 对本次运行的用量记录。",
+  "thread_model_source_response": "来自 Codex 服务器回复中的模型名称。",
+  "thread_model_source_store": "来自 agy 对这一轮的自身记录。",
+  "thread_model_source_other": "来自 CLI 对本次运行的自身记录。",
+  "thread_model_answered_instead": "回答的是 {served}，而不是 {requested}。",
+  "thread_model_no_record": "CLI 没有记录本次运行，因此不知道是哪个模型回答的。不会假定是所请求的模型。",
+  "thread_model_ran": "运行 {duration}",
+  "thread_model_unfinished": "未完成"
 }

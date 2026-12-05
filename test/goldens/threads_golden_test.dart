@@ -16,6 +16,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
+import 'package:hermes_android/core/widgets/thread_model_runs.dart';
 import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
 
@@ -523,6 +524,73 @@ void main() {
       await matchGolden(
         tester,
         'threads/thread_view_folded_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
+    // Artboard 32 (hmy-5zkh): which model actually answered each model CLI
+    // run, with the different one opened.
+    testWidgets('thread view models ${variant.name}', (tester) async {
+      final gateway = FakeThreadsGateway(support: ThreadSupport.full)
+        ..tailSnapshot = const ThreadTailSnapshot(
+          available: true,
+          text: '''
+14:32:01 user     | kickoff: Review the tray code with three models.
+14:32:05 tool     | -> terminal({"command": "model_cli.py run agy acp"})
+14:32:20 assistant| All three reviews are in.
+''',
+        );
+      final controller = await _seeded(gateway: gateway);
+      controller.applyEvent(ThreadEventType.tool, {
+        'subagent_id': 'licences',
+        'tool_name': 'terminal',
+        'model_runs': [
+          {
+            'run_id': 'acp:s1:1',
+            'cli': 'agy acp',
+            'requested': 'gemini-4-carbon',
+            'served': ['gemini-4-carbon'],
+            'served_label': 'Gemini 4 Carbon (High)',
+            'source': 'conversation_db',
+            'mismatch': false,
+            'ok': true,
+            'duration_seconds': 192.0,
+          },
+          {
+            'run_id': 'c0d3x',
+            'cli': 'codex',
+            'requested': 'gpt-6.2-sol',
+            'served': ['gpt-5.6-luna'],
+            'source': 'api_response',
+            'mismatch': true,
+            'ok': true,
+            'duration_seconds': 108.0,
+          },
+          {
+            'run_id': 'acp:s2:1',
+            'cli': 'agy acp',
+            'requested': 'gemini-4-hydrogen',
+            'served': null,
+            'warnings': ['agy reported capacity limits; retried twice'],
+          },
+        ],
+      });
+      await pumpGolden(
+        tester,
+        ThreadScreen(
+          threads: controller,
+          threadId: 'licences',
+          chatTitle: 'Calmer thread UI',
+          loadHistory: null,
+        ),
+        variant: variant,
+        settle: false,
+      );
+      await tester.tap(find.byKey(ThreadModelRunsCard.rowKey('c0d3x')));
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/thread_view_models_${variant.name}.png',
       );
       await _dispose(tester);
     });

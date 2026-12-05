@@ -4912,6 +4912,79 @@ class AppLocalizationsZh extends AppLocalizations {
   String thread_tray_more(int count) {
     return '还有 $count 个';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '模型 · $count 次运行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个不同',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '不同';
+
+  @override
+  String get thread_model_same => '相同模型';
+
+  @override
+  String get thread_model_not_reported => '未报告';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '请求：$model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条警告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => '来自 Claude 对本次运行的用量记录。';
+
+  @override
+  String get thread_model_source_response => '来自 Codex 服务器回复中的模型名称。';
+
+  @override
+  String get thread_model_source_store => '来自 agy 对这一轮的自身记录。';
+
+  @override
+  String get thread_model_source_other => '来自 CLI 对本次运行的自身记录。';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '回答的是 $served，而不是 $requested。';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI 没有记录本次运行，因此不知道是哪个模型回答的。不会假定是所请求的模型。';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '运行 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '未完成';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9394,4 +9467,77 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String thread_tray_more(int count) {
     return '还有 $count 个';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '模型 · $count 次运行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个不同',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '不同';
+
+  @override
+  String get thread_model_same => '相同模型';
+
+  @override
+  String get thread_model_not_reported => '未报告';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '请求：$model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条警告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => '来自 Claude 对本次运行的用量记录。';
+
+  @override
+  String get thread_model_source_response => '来自 Codex 服务器回复中的模型名称。';
+
+  @override
+  String get thread_model_source_store => '来自 agy 对这一轮的自身记录。';
+
+  @override
+  String get thread_model_source_other => '来自 CLI 对本次运行的自身记录。';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '回答的是 $served，而不是 $requested。';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI 没有记录本次运行，因此不知道是哪个模型回答的。不会假定是所请求的模型。';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '运行 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '未完成';
 }

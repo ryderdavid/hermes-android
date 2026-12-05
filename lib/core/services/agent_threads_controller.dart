@@ -717,6 +717,7 @@ class AgentThreadsController extends ChangeNotifier {
                     ? null
                     : existing?.summary,
                 outcome: null,
+                modelRuns: row.modelRuns,
               );
       _queuePositions.remove(row.subagentId);
     }
@@ -775,6 +776,7 @@ class AgentThreadsController extends ChangeNotifier {
           outcome: record.status,
           title: record.title,
           resultLine: record.resultLine,
+          modelRuns: record.modelRuns,
           step: null,
           runningPurpose: null,
         );
@@ -825,6 +827,7 @@ class AgentThreadsController extends ChangeNotifier {
               outcome: row.status,
               title: row.title,
               resultLine: row.resultLine,
+              modelRuns: row.modelRuns ?? const [],
             )
           : existing.copyWith(
               title: existing.title == null ? row.title : null,
@@ -838,6 +841,7 @@ class AgentThreadsController extends ChangeNotifier {
               durationSeconds: existing.durationSeconds ?? row.durationSeconds,
               childSessionId: existing.childSessionId ?? row.childSessionId,
               outcome: existing.outcome ?? row.status,
+              modelRuns: row.modelRuns,
             );
     }
 
@@ -992,6 +996,7 @@ class AgentThreadsController extends ChangeNotifier {
                 outcome: event.status,
                 title: event.title,
                 resultLine: event.resultLine,
+                modelRuns: event.modelRuns,
                 step: null,
                 runningPurpose: null,
               );
@@ -1047,6 +1052,7 @@ class AgentThreadsController extends ChangeNotifier {
       runningPurpose: event.step != null
           ? event.runningPurpose
           : (restarts ? null : base.runningPurpose),
+      modelRuns: event.modelRuns,
     );
     if (existing == null && !starts) unawaited(seed());
     if (restarts) _queuePositions.remove(event.subagentId);

@@ -1251,5 +1251,20 @@
   "thread_reports_stopped": "{count} arrêtés",
   "thread_tray_round": "{count, plural, one{Ce tour · {count} fil} other{Ce tour · {count} fils}}",
   "thread_tray_earlier": "{count, plural, other{Plus tôt dans ce chat · {count} terminés}}",
-  "thread_tray_more": "+{count} de plus"
+  "thread_tray_more": "+{count} de plus",
+  "thread_models_header": "{count, plural, one{Modèles · 1 exécution} other{Modèles · {count} exécutions}}",
+  "thread_models_different_count": "{count, plural, one{1 différent} other{{count} différents}}",
+  "thread_model_different": "Différent",
+  "thread_model_same": "Même modèle",
+  "thread_model_not_reported": "Non signalé",
+  "thread_model_asked_for": "demandé : {model}",
+  "thread_model_warning_count": "{count, plural, one{1 avertissement} other{{count} avertissements}}",
+  "thread_model_source_usage": "D’après le relevé d’utilisation de Claude pour cette exécution.",
+  "thread_model_source_response": "D’après le nom du modèle dans la réponse du serveur de Codex.",
+  "thread_model_source_store": "D’après l’historique propre à agy pour ce tour.",
+  "thread_model_source_other": "D’après l’historique propre à la CLI pour cette exécution.",
+  "thread_model_answered_instead": "{served} a répondu à la place de {requested}.",
+  "thread_model_no_record": "La CLI n’a gardé aucune trace de cette exécution : le modèle qui a répondu est inconnu. Il n’est pas supposé être celui demandé.",
+  "thread_model_ran": "Durée : {duration}",
+  "thread_model_unfinished": "Non terminé"
 }

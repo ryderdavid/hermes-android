@@ -4951,4 +4951,77 @@ class AppLocalizationsKo extends AppLocalizations {
   String thread_tray_more(int count) {
     return '+$count개 더';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '모델 · $count회 실행',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 다름',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '다름';
+
+  @override
+  String get thread_model_same => '같은 모델';
+
+  @override
+  String get thread_model_not_reported => '기록 없음';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '요청: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '경고 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => '이 실행에 대한 Claude 사용 기록 기준.';
+
+  @override
+  String get thread_model_source_response => 'Codex 서버 응답의 모델 이름 기준.';
+
+  @override
+  String get thread_model_source_store => '이 턴에 대한 agy 자체 기록 기준.';
+
+  @override
+  String get thread_model_source_other => '이 실행에 대한 CLI 자체 기록 기준.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$requested 대신 $served이(가) 응답했습니다.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI가 이 실행을 기록하지 않아 응답한 모델을 알 수 없습니다. 요청한 모델로 간주하지 않습니다.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '실행 시간 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '완료되지 않음';
 }

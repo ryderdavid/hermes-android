@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/agent_thread.dart';
+import '../models/model_run.dart';
 import '../utils/thread_transcript.dart';
 import 'agent_threads_controller.dart';
 import 'thread_wire.dart';
@@ -96,7 +97,16 @@ class ThreadViewController extends ChangeNotifier {
   ThreadTranscript _history = ThreadTranscript.empty;
   ThreadHistoryStatus _historyStatus = ThreadHistoryStatus.idle;
 
+  /// Model runs `subagent.transcript` reported, read from the worker's
+  /// stored tool results.
+  List<ModelRun> _transcriptRuns = const [];
+
   AgentThread? get thread => threads.thread(threadId);
+
+  /// The model CLI runs the thread made, from its events and roster rows and
+  /// from its transcript, one per run, oldest first.
+  List<ModelRun> get modelRuns =>
+      ModelRun.merge(_transcriptRuns, thread?.modelRuns);
 
   /// The view is on screen and its thread has a live agent.
   bool get isLive => thread?.state.isLive ?? false;
@@ -207,6 +217,7 @@ class ThreadViewController extends ChangeNotifier {
           }
           _tailTruncated = false;
           _liveStatus = ThreadLiveStatus.available;
+          _transcriptRuns = ModelRun.merge(_transcriptRuns, snapshot.modelRuns);
           _live = ThreadTranscript.fromProjected(
             snapshot,
             fallbackTask: thread?.goal,
@@ -338,6 +349,7 @@ class ThreadViewController extends ChangeNotifier {
       return false;
     }
     if (_disposed || generation != _historyGeneration) return true;
+    _transcriptRuns = ModelRun.merge(_transcriptRuns, snapshot.modelRuns);
     if (!snapshot.available || snapshot.messages.isEmpty) return false;
     _historySessionId = key;
     _history = ThreadTranscript.fromProjected(

@@ -5025,4 +5025,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String thread_tray_more(int count) {
     return '+$count more';
   }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Models · $count runs',
+      one: 'Models · 1 run',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count different',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => 'Different';
+
+  @override
+  String get thread_model_same => 'Same model';
+
+  @override
+  String get thread_model_not_reported => 'Not reported';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return 'asked for $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage =>
+      'From Claude\'s usage record for this run.';
+
+  @override
+  String get thread_model_source_response =>
+      'From the model name in Codex\'s server reply.';
+
+  @override
+  String get thread_model_source_store =>
+      'From agy\'s own record of this turn.';
+
+  @override
+  String get thread_model_source_other =>
+      'From the CLI\'s own record of this run.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$served answered instead of $requested.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'The CLI kept no record of this run, so the model that answered is unknown. It is not assumed to be the one asked for.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return 'Ran $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => 'Did not finish';
 }

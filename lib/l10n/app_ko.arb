@@ -1251,5 +1251,20 @@
   "thread_reports_stopped": "{count}개 중지됨",
   "thread_tray_round": "{count, plural, other{이번 라운드 · 스레드 {count}개}}",
   "thread_tray_earlier": "{count, plural, other{이 채팅의 이전 항목 · {count}개 완료}}",
-  "thread_tray_more": "+{count}개 더"
+  "thread_tray_more": "+{count}개 더",
+  "thread_models_header": "{count, plural, other{모델 · {count}회 실행}}",
+  "thread_models_different_count": "{count, plural, other{{count}개 다름}}",
+  "thread_model_different": "다름",
+  "thread_model_same": "같은 모델",
+  "thread_model_not_reported": "기록 없음",
+  "thread_model_asked_for": "요청: {model}",
+  "thread_model_warning_count": "{count, plural, other{경고 {count}개}}",
+  "thread_model_source_usage": "이 실행에 대한 Claude 사용 기록 기준.",
+  "thread_model_source_response": "Codex 서버 응답의 모델 이름 기준.",
+  "thread_model_source_store": "이 턴에 대한 agy 자체 기록 기준.",
+  "thread_model_source_other": "이 실행에 대한 CLI 자체 기록 기준.",
+  "thread_model_answered_instead": "{requested} 대신 {served}이(가) 응답했습니다.",
+  "thread_model_no_record": "CLI가 이 실행을 기록하지 않아 응답한 모델을 알 수 없습니다. 요청한 모델로 간주하지 않습니다.",
+  "thread_model_ran": "실행 시간 {duration}",
+  "thread_model_unfinished": "완료되지 않음"
 }
