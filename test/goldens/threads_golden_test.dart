@@ -191,13 +191,15 @@ class _Chat extends StatelessWidget {
                 'golden',
                 controller.threadsInStartOrder,
               );
-              return summary.isEmpty
-                  ? const SizedBox.shrink()
-                  : ThreadComposerPill(
-                      summary: summary,
-                      onTap: () {},
-                      onAnswer: (_) {},
-                    );
+              return ThreadComposerSlot(
+                child: summary.isEmpty
+                    ? null
+                    : ThreadComposerPill(
+                        summary: summary,
+                        onTap: () {},
+                        onAnswer: (_) {},
+                      ),
+              );
             },
           ),
           ComposerHost().build(),
@@ -952,23 +954,25 @@ class _TrayScene extends StatelessWidget {
       body: Column(
         children: [
           const Spacer(),
-          ThreadComposerTray(
-            summary: _fresh('tray', threads),
-            finished: [
-              _t(
-                'done1',
-                'Trace the cover-screen bug',
-                AgentThreadState.done,
-                result: 'Found the inset bug',
-              ),
-            ],
-            now: _now,
-            onClose: () {},
-            onOpen: (_) {},
-            onAnswer: (_) {},
-            onReply: (_, _) {},
-            onRetry: (_) {},
-            onExpand: () {},
+          ThreadComposerSlot(
+            child: ThreadComposerTray(
+              summary: _fresh('tray', threads),
+              finished: [
+                _t(
+                  'done1',
+                  'Trace the cover-screen bug',
+                  AgentThreadState.done,
+                  result: 'Found the inset bug',
+                ),
+              ],
+              now: _now,
+              onClose: () {},
+              onOpen: (_) {},
+              onAnswer: (_) {},
+              onReply: (_, _) {},
+              onRetry: (_) {},
+              onExpand: () {},
+            ),
           ),
           ComposerHost().build(),
         ],

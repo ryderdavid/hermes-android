@@ -905,16 +905,41 @@ class ThreadComposerSlot extends StatelessWidget {
       },
       child: child == null
           ? const SizedBox.shrink(key: ValueKey<String>('thread-slot-empty'))
-          : KeyedSubtree(
+          : _TuckedUnderComposer(
               key: ValueKey<String>(
                 child is ThreadComposerTray
-                    ? 'thread-slot-tray'
-                    : 'thread-slot-pill',
+                    ? 'thread-slot-tray-tuck'
+                    : 'thread-slot-pill-tuck',
               ),
-              child: child!,
+              child: KeyedSubtree(
+                key: ValueKey<String>(
+                  child is ThreadComposerTray
+                      ? 'thread-slot-tray'
+                      : 'thread-slot-pill',
+                ),
+                child: child!,
+              ),
             ),
     );
   }
+}
+
+/// Moves the pill or tray down so its square-ish bottom sits under the
+/// composer's top edge, joined to it as in artboards 16–22. The composer is
+/// painted after it, so it covers the overlap.
+class _TuckedUnderComposer extends StatelessWidget {
+  const _TuckedUnderComposer({required this.child, super.key});
+
+  final Widget child;
+
+  static const overlap = 10.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    // Gives back above what is tucked away below, so nothing above moves.
+    padding: const EdgeInsets.only(top: overlap),
+    child: Transform.translate(offset: const Offset(0, overlap), child: child),
+  );
 }
 
 /// What the composer shows for a chat's threads (D5, D7): the threads that
