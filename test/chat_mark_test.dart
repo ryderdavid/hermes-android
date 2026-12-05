@@ -251,10 +251,10 @@ void main() {
     expect(find.byIcon(Icons.water_drop_rounded), findsOneWidget);
     expect(morphPaints(), findsOneWidget);
 
-    double progress() =>
+    Duration progress() =>
         (tester.widget<CustomPaint>(morphPaints()).painter
                 as ExpressiveMorphPainter)
-            .progress;
+            .elapsed;
     final first = progress();
     await tester.pump(const Duration(milliseconds: 400));
     expect(progress(), greaterThan(first));

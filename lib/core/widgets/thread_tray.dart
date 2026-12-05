@@ -163,7 +163,7 @@ class ThreadStateBar extends StatelessWidget {
   }
 }
 
-/// A thread's own mark: its shape (turning while it runs, still under
+/// A thread's own mark: its shape (turning slowly while it runs, still under
 /// reduced motion), labelled like a chat's, with a state badge once it
 /// needs the user or has ended.
 class ThreadMark extends StatelessWidget {
@@ -218,9 +218,12 @@ class ThreadMark extends StatelessWidget {
             letterStyle: MarkStyle.unassigned,
             letterIcon: Icons.call_split,
             size: size,
-            busy:
+            // A running thread's shape turns slowly; anything else is still.
+            motion:
                 thread.state == AgentThreadState.running &&
-                !MediaQuery.disableAnimationsOf(context),
+                    !MediaQuery.disableAnimationsOf(context)
+                ? MarkMotion.turn
+                : MarkMotion.none,
           ),
           if (glyph case (final icon, final color))
             Positioned(

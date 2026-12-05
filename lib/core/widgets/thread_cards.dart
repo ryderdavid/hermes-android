@@ -13,7 +13,6 @@ import 'inline_request_card.dart';
 import 'thread_markdown.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
-import 'wavy_rail.dart';
 
 const _cardMargin = EdgeInsets.symmetric(horizontal: 16, vertical: 4);
 
@@ -88,10 +87,11 @@ class ThreadsStartedCard extends StatelessWidget {
 /// One thread in the started card, drawn like a chat (canvas artboard 11):
 /// the thread's own mark (its shape turns while it runs, and takes a badge
 /// when it ends), its generated title in bold, then what it is doing now —
-/// the worker's sentence for its current step over a small rail of that
-/// step's calls — or, once finished, its result in one sentence. The state,
+/// the worker's sentence for its current step — or, once finished, its
+/// result in one sentence. No rail: a running thread shows it is alive by
+/// its mark turning slowly. The state,
 /// tool count and time close the row.
-class StartedThreadRow extends StatefulWidget {
+class StartedThreadRow extends StatelessWidget {
   const StartedThreadRow({
     required this.thread,
     required this.now,
@@ -109,64 +109,9 @@ class StartedThreadRow extends StatefulWidget {
 
   static const titleKey = ValueKey<String>('started-thread-title');
   static const lineKey = ValueKey<String>('started-thread-line');
-  static const railKey = ValueKey<String>('started-thread-rail');
-  static const wormKey = ValueKey<String>('started-thread-worm');
-
-  @override
-  State<StartedThreadRow> createState() => _StartedThreadRowState();
-}
-
-class _StartedThreadRowState extends State<StartedThreadRow>
-    with TickerProviderStateMixin {
-  late final AnimationController _wave = AnimationController(
-    vsync: this,
-    duration: WavyRail.waveCycle,
-  );
-  late final AnimationController _crawl = AnimationController(
-    vsync: this,
-    duration: WavyRail.crawlCycle,
-  );
-
-  bool get _railShown {
-    final step = widget.thread.step;
-    return widget.thread.state == AgentThreadState.running &&
-        step != null &&
-        step.calls > 0;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncMotion();
-  }
-
-  @override
-  void didUpdateWidget(StartedThreadRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncMotion();
-  }
-
-  void _syncMotion() {
-    final move = _railShown && !MediaQuery.disableAnimationsOf(context);
-    if (move) {
-      if (!_wave.isAnimating) _wave.repeat();
-      if (!_crawl.isAnimating) _crawl.repeat();
-    } else {
-      _wave.stop();
-      _crawl.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _wave.dispose();
-    _crawl.dispose();
-    super.dispose();
-  }
 
   /// The second line: what the thread is doing, or what it came to.
   String? _line(BuildContext context) {
-    final thread = widget.thread;
     String? firstLine(String? text) {
       final flat = text?.trim().split('\n').first.trim() ?? '';
       return flat.isEmpty ? null : flat;
@@ -184,24 +129,8 @@ class _StartedThreadRowState extends State<StartedThreadRow>
     };
   }
 
-  /// The step's rail. Thread rows and events say how many calls the step
-  /// holds, but not which one is running or how many have finished, so the
-  /// rail cannot place a squiggle or grey the calls still to run. It shows
-  /// the worm crawling the whole rail instead: work in progress, without
-  /// claiming every call is done (hmy-zsoa.10).
-  Widget _rail(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return RailWorm(
-      key: StartedThreadRow.wormKey,
-      color: scheme.primary,
-      trackColor: scheme.outlineVariant,
-      crawl: _crawl,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final thread = widget.thread;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final title = thread.title ?? threadGoalLabel(context, thread.goal);
@@ -217,13 +146,13 @@ class _StartedThreadRowState extends State<StartedThreadRow>
       ),
       _ => null,
     };
-    final meta = threadMetaLine(context, thread, now: widget.now);
+    final meta = threadMetaLine(context, thread, now: now);
     return Semantics(
-      button: widget.onTap != null,
+      button: onTap != null,
       label: [title, ?line, meta].join('. '),
       excludeSemantics: true,
       child: InkWell(
-        onTap: widget.onTap,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 8, 12),
@@ -248,9 +177,12 @@ class _StartedThreadRowState extends State<StartedThreadRow>
                         letterStyle: MarkStyle.unassigned,
                         letterIcon: Icons.call_split,
                         size: 40,
-                        busy:
+                        // A running thread's shape turns slowly.
+                        motion:
                             thread.state.isLive &&
-                            !MediaQuery.disableAnimationsOf(context),
+                                !MediaQuery.disableAnimationsOf(context)
+                            ? MarkMotion.turn
+                            : MarkMotion.none,
                       ),
                       if (badge case (final icon, final color))
                         Positioned(
@@ -304,15 +236,6 @@ class _StartedThreadRowState extends State<StartedThreadRow>
                         ),
                       ),
                     ],
-                    if (_railShown)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8, bottom: 2),
-                        child: SizedBox(
-                          key: StartedThreadRow.railKey,
-                          width: 150,
-                          child: _rail(context),
-                        ),
-                      ),
                     const SizedBox(height: 4),
                     Text(
                       meta,
@@ -323,9 +246,9 @@ class _StartedThreadRowState extends State<StartedThreadRow>
                   ],
                 ),
               ),
-              if (widget.trailing != null)
-                widget.trailing!
-              else if (widget.onTap != null)
+              if (trailing != null)
+                trailing!
+              else if (onTap != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Icon(

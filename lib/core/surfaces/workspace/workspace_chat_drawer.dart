@@ -898,10 +898,7 @@ class _ChatHandleState extends State<_ChatHandle>
     if (pending) {
       mark = reduced
           ? CustomPaint(
-              painter: ExpressiveMorphPainter(
-                progress: 0,
-                color: scheme.primary,
-              ),
+              painter: ExpressiveMorphPainter.still(color: scheme.primary),
             )
           : const _PendingMark();
     } else if (unread > 0) {
@@ -924,9 +921,9 @@ class _ChatHandleState extends State<_ChatHandle>
                 : SizedBox.square(
                     dimension: size,
                     child: CustomPaint(
-                      painter: ExpressiveMorphPainter(
-                        progress: t,
+                      painter: ExpressiveMorphPainter.still(
                         color: scheme.primary,
+                        at: LoadingMotion.morphInterval * (t * 2),
                       ),
                     ),
                   ),
@@ -1122,30 +1119,19 @@ class _PendingMark extends StatefulWidget {
 }
 
 class _PendingMarkState extends State<_PendingMark>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1900),
-  )..repeat(reverse: true);
-
+    with SingleTickerProviderStateMixin, LoadingClock {
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    runLoadingClock(true);
   }
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => CustomPaint(
-          painter: ExpressiveMorphPainter(
-            progress: _controller.value,
-            color: color,
-          ),
-        ),
+      child: CustomPaint(
+        painter: ExpressiveMorphPainter(clock: loadingClock, color: color),
       ),
     );
   }

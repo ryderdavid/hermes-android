@@ -275,8 +275,8 @@ void main() {
       );
     });
 
-    testWidgets('several calls: only the running segment squiggles; one '
-        'call: a worm rides the whole rail', (tester) async {
+    testWidgets('several calls: a still rail, the running segment a darker '
+        'tone; one call: no rail (artboard 28)', (tester) async {
       final t0 = DateTime.utc(2026, 12, 4, 10);
       ChatLiveStepItem item(List<ChatActivityStep> calls, int total) =>
           ChatLiveStepItem(id: 'live-step:1', calls: calls, total: total);
@@ -290,8 +290,16 @@ void main() {
           clock: () => t0,
         ),
       );
-      expect(find.byKey(LiveStepCard.squiggleKey), findsOneWidget);
-      expect(find.byKey(LiveStepCard.wormKey), findsNothing);
+      final scheme = Theme.of(
+        tester.element(find.byType(LiveStepCard)),
+      ).colorScheme;
+      expect(find.byKey(LiveStepCard.railKey), findsOneWidget);
+      final running = tester.widget<Container>(
+        find.byKey(LiveStepCard.runningSegmentKey),
+      );
+      final color = (running.decoration! as BoxDecoration).color;
+      expect(color, isNot(scheme.primary));
+      expect(color, isNot(scheme.outlineVariant));
 
       await pump(
         tester,
@@ -303,15 +311,12 @@ void main() {
           clock: () => t0,
         ),
       );
-      expect(find.byKey(LiveStepCard.wormKey), findsOneWidget);
-      expect(find.byKey(LiveStepCard.squiggleKey), findsNothing);
-      // The wave keeps moving: frames keep coming while it runs.
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(tester.hasRunningAnimations, isTrue);
+      expect(find.byKey(LiveStepCard.railKey), findsNothing);
+      expect(find.byKey(LiveStepCard.runningSegmentKey), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('motion off holds the worm still', (tester) async {
+    testWidgets('motion off holds the card still', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: hermesTheme(Brightness.light),
@@ -323,9 +328,9 @@ void main() {
               body: LiveStepCard(
                 item: ChatLiveStepItem(
                   id: 'live-step:1',
-                  total: 1,
+                  total: 2,
                   calls: [
-                    call('c', inStep: step('1', calls: 1), running: true),
+                    call('c', inStep: step('1', calls: 2), running: true),
                   ],
                 ),
               ),
@@ -333,9 +338,28 @@ void main() {
           ),
         ),
       );
-      expect(find.byKey(LiveStepCard.wormKey), findsOneWidget);
+      expect(find.byKey(LiveStepCard.runningSegmentKey), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.hasRunningAnimations, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a folded card runs no timer and no animation', (tester) async {
+      await pump(
+        tester,
+        LiveStepCard(
+          item: ChatLiveStepItem(
+            id: 'live-step:1',
+            total: 1,
+            folded: true,
+            calls: [call('c', inStep: step('1', calls: 1))],
+          ),
+        ),
+      );
+      expect(find.byKey(LiveStepCard.foldedKey), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.hasRunningAnimations, isFalse);
+      // No periodic timer left behind: pumpWidget would fail on one.
       await tester.pumpWidget(const SizedBox());
     });
 

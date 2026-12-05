@@ -7,7 +7,6 @@ import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_state.dart';
-import 'package:hermes_android/core/widgets/wavy_rail.dart';
 
 final _now = DateTime.utc(2026, 11, 29, 12);
 
@@ -62,8 +61,9 @@ void main() {
     ShapeMark markOf(String id) => tester.widget<ShapeMark>(
       find.descendant(of: _row(id), matching: find.byType(ShapeMark)),
     );
-    expect(markOf('run').busy, isTrue);
-    expect(markOf('done').busy, isFalse);
+    // A running thread's mark turns slowly; a finished one is still.
+    expect(markOf('run').motion, MarkMotion.turn);
+    expect(markOf('done').motion, MarkMotion.none);
     expect(
       find.descendant(
         of: _row('done'),
@@ -125,33 +125,13 @@ void main() {
     );
     expect(find.text('Wiring the menu into the bubble'), findsOneWidget);
     expect(
-      find.descendant(
-        of: _row('run'),
-        matching: find.byKey(StartedThreadRow.railKey),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: _row('run'), matching: find.byType(RailWorm)),
-      findsOneWidget,
-      reason:
-          'the step does not say which call runs: a worm, not done '
-          'segments',
-    );
-    expect(
-      find.descendant(of: _row('run'), matching: find.byType(RailSquiggle)),
+      find.descendant(of: _row('run'), matching: find.byType(CustomPaint)),
       findsNothing,
+      reason: 'no rail, worm or squiggle: the turning mark says it runs',
     );
     expect(
       find.text('Built and signed you.77; the zip is in handoffs.'),
       findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: _row('done'),
-        matching: find.byKey(StartedThreadRow.railKey),
-      ),
-      findsNothing,
     );
     await tester.pumpWidget(const SizedBox.shrink());
   });

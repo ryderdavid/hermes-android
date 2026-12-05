@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'shapes.dart';
 
-/// The Material 3 Expressive loading indicator: an expressive shape that
-/// rotates and morphs through the shape sequence, optionally on a container.
+/// The Material 3 Expressive loading indicator, to androidx
+/// `LoadingIndicator.kt` ([LoadingMotion]): a 38 dp shape in a 48 dp box
+/// (scaled with [size]) morphing through seven shapes on a spring, a quarter
+/// turn per morph on top of a steady turn, optionally on a container.
+/// Reduced motion holds it still.
 ///
 /// Use it for indeterminate waits shorter than a few seconds (a turn
 /// starting, a reply streaming); use [WavyProgressIndicator] when progress
@@ -36,34 +39,25 @@ class ExpressiveLoadingIndicator extends StatefulWidget {
 }
 
 class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: Duration(
-      milliseconds: 650 * ExpressiveLoadingIndicator.sequence.length,
-    ),
-  )..repeat();
-
+    with SingleTickerProviderStateMixin, LoadingClock {
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion holds the first shape still.
+    runLoadingClock(!(MediaQuery.maybeDisableAnimationsOf(context) ?? false));
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color =
-        widget.color ?? (widget.contained ? scheme.primary : scheme.primary);
+    final color = widget.color ?? scheme.primary;
     final container = widget.containerColor ?? scheme.primaryContainer;
     final indicator = RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => CustomPaint(
-          painter: ExpressiveMorphPainter(
-            progress: _controller.value,
-            color: color,
-          ),
+      child: CustomPaint(
+        painter: ExpressiveMorphPainter(
+          clock: loadingClock,
+          color: color,
+          scale: LoadingMotion.activeScale,
         ),
       ),
     );
@@ -77,10 +71,7 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
                   color: container,
                   shape: BoxShape.circle,
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(widget.size * 0.19),
-                  child: indicator,
-                ),
+                child: indicator,
               )
             : indicator,
       ),

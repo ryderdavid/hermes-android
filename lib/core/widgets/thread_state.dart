@@ -79,7 +79,7 @@ class ThreadRunningMark extends StatelessWidget {
                 key: staticKey,
                 dimension: shape,
                 child: CustomPaint(
-                  painter: ExpressiveMorphPainter(progress: 0, color: color),
+                  painter: ExpressiveMorphPainter.still(color: color),
                 ),
               )
             : ExpressiveLoadingIndicator(

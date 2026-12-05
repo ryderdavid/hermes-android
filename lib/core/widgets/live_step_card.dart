@@ -10,15 +10,15 @@ import '../theme/hermes_theme.dart';
 import '../utils/chat_display_items.dart';
 import 'activity_row.dart';
 import 'turn_fold.dart';
-import 'wavy_rail.dart';
 
 /// The live card for the step a running turn is in (hmy-gz1l.1).
 ///
-/// The model's sentence heads it. Under it a rail has one segment per call
-/// in the step: a straight line when done, a dim line while it waits its
-/// turn, and a wave sliding inside the segment while it runs. A step with
-/// one call has no segments to fill, so a short worm crawls along the whole
-/// rail instead ([WavyRail]). One action line names the newest running call and swaps
+/// The model's sentence heads it, beside the M3 Expressive loading
+/// indicator. Under it a still rail has one segment per call in the step
+/// (canvas artboard 28): solid primary when done, a darker primary tone
+/// while it runs, the outline colour while it waits its turn. A call
+/// finishing only changes a colour; nothing on the rail moves. A step with
+/// one call has no rail. One action line names the newest running call and swaps
 /// in place as calls change, so the card keeps its height. Tapping the rail
 /// lists the step's calls with their times; tapping the action line opens
 /// that call's details. When neither the calls nor their states have moved
@@ -47,8 +47,10 @@ class LiveStepCard extends StatefulWidget {
   static const foldedKey = Key('live-step-folded');
   static const railKey = Key('live-step-rail');
   static const actionKey = Key('live-step-action');
-  static const squiggleKey = Key('live-step-squiggle');
-  static const wormKey = Key('live-step-worm');
+  static const runningSegmentKey = Key('live-step-running-segment');
+
+  /// The rail's line thickness (M3 Expressive progress track).
+  static const railStroke = 4.0;
 
   final ChatLiveStepItem item;
 
@@ -73,15 +75,9 @@ class LiveStepCard extends StatefulWidget {
 
 class _LiveStepCardState extends State<LiveStepCard>
     with TickerProviderStateMixin {
-  late final Timer _tick;
-  late final AnimationController _wave = AnimationController(
-    vsync: this,
-    duration: WavyRail.waveCycle,
-  );
-  late final AnimationController _crawl = AnimationController(
-    vsync: this,
-    duration: WavyRail.crawlCycle,
-  );
+  /// Ticks the clocks once a second while the card is live; a folded card
+  /// shows no clock, so it stops.
+  Timer? _tick;
   // Spring-driven, so unbounded: a spatial spring may overshoot 1.
   late final AnimationController _enter = AnimationController.unbounded(
     vsync: this,
@@ -99,9 +95,18 @@ class _LiveStepCardState extends State<LiveStepCard>
     super.initState();
     _movedAt = widget.clock();
     _signature = _signatureOf(widget.item);
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
+    _syncTick();
+  }
+
+  void _syncTick() {
+    if (widget.item.folded) {
+      _tick?.cancel();
+      _tick = null;
+    } else {
+      _tick ??= Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
   }
 
   @override
@@ -117,18 +122,6 @@ class _LiveStepCardState extends State<LiveStepCard>
         _spring(_enter, 1);
       }
     }
-    // Motion off holds the wave still and parks the worm mid-rail.
-    if (still) {
-      _wave
-        ..stop()
-        ..value = 0;
-      _crawl
-        ..stop()
-        ..value = 0.5;
-    } else {
-      if (!_wave.isAnimating) _wave.repeat();
-      if (!_crawl.isAnimating) _crawl.repeat();
-    }
   }
 
   @override
@@ -139,6 +132,7 @@ class _LiveStepCardState extends State<LiveStepCard>
       _signature = signature;
       _movedAt = widget.clock();
     }
+    _syncTick();
     if (widget.item.folded != oldWidget.item.folded) {
       final target = widget.item.folded ? 1.0 : 0.0;
       if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
@@ -170,9 +164,7 @@ class _LiveStepCardState extends State<LiveStepCard>
 
   @override
   void dispose() {
-    _tick.cancel();
-    _wave.dispose();
-    _crawl.dispose();
+    _tick?.cancel();
     _enter.dispose();
     _fold.dispose();
     super.dispose();
@@ -293,17 +285,19 @@ class _LiveStepCardState extends State<LiveStepCard>
         ? Color.lerp(tokens.warning, scheme.surface, 0.86)!
         : Color.lerp(scheme.primaryContainer, scheme.surface, 0.55)!;
 
-    // A stall freezes the moving parts, in the warning colour: nothing on
-    // the rail moves because nothing in the step has.
-    final moving = stalled ? kAlwaysCompleteAnimation : _wave;
-    final crawling = stalled ? const AlwaysStoppedAnimation(0.5) : _crawl;
-    final runColor = stalled ? tokens.warning : scheme.primary;
+    // Done calls are solid primary, the running one a darker primary tone,
+    // the ones still to run the outline colour; a stall turns the running
+    // one the warning colour.
+    final runColor = stalled
+        ? tokens.warning
+        : Color.lerp(scheme.primary, scheme.primaryContainer, 0.5)!;
 
-    Widget line(Color color) => Container(
-      height: WavyRail.stroke,
+    Widget line(Color color, {Key? key}) => Container(
+      key: key,
+      height: LiveStepCard.railStroke,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(WavyRail.stroke / 2),
+        borderRadius: BorderRadius.circular(LiveStepCard.railStroke / 2),
       ),
     );
 
@@ -312,10 +306,9 @@ class _LiveStepCardState extends State<LiveStepCard>
       return Expanded(
         child: switch (a) {
           null => line(scheme.outlineVariant),
-          _ when call!.isRunning => RailSquiggle(
-            key: LiveStepCard.squiggleKey,
-            color: runColor,
-            phase: moving,
+          _ when call!.isRunning => line(
+            runColor,
+            key: LiveStepCard.runningSegmentKey,
           ),
           _ when a.isFailed => line(scheme.error),
           _ => line(scheme.primary),
@@ -323,22 +316,11 @@ class _LiveStepCardState extends State<LiveStepCard>
       );
     }
 
-    final oneCall = item.segmentCount == 1 && item.calls.single.isRunning;
+    // A step with one call has nothing to fill: no rail.
+    final railShown = item.segmentCount > 1;
     final segments = <Widget>[
-      if (oneCall)
-        Expanded(
-          child: RailWorm(
-            key: LiveStepCard.wormKey,
-            color: runColor,
-            trackColor: scheme.outlineVariant,
-            crawl: crawling,
-          ),
-        )
-      else ...[
-        for (final call in item.calls) segment(call),
-        for (var i = item.calls.length; i < item.segmentCount; i++)
-          segment(null),
-      ],
+      for (final call in item.calls) segment(call),
+      for (var i = item.calls.length; i < item.segmentCount; i++) segment(null),
     ];
 
     final mark = stalled
@@ -387,42 +369,47 @@ class _LiveStepCardState extends State<LiveStepCard>
           ],
         ),
         const SizedBox(height: 6),
-        Semantics(
-          button: true,
-          expanded: _open,
-          label: _open ? l10n.live_step_hide_calls : l10n.live_step_show_calls,
-          excludeSemantics: true,
-          child: InkWell(
-            key: LiveStepCard.railKey,
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => setState(() => _open = !_open),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        for (final (i, s) in segments.indexed) ...[
-                          if (i > 0) const SizedBox(width: 4),
-                          s,
+        if (railShown)
+          Semantics(
+            button: true,
+            expanded: _open,
+            label: _open
+                ? l10n.live_step_hide_calls
+                : l10n.live_step_show_calls,
+            excludeSemantics: true,
+            child: InkWell(
+              key: LiveStepCard.railKey,
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => setState(() => _open = !_open),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (final (i, s) in segments.indexed) ...[
+                            if (i > 0) const SizedBox(width: 4),
+                            s,
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    railLabel,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: stalled ? tokens.warning : scheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    const SizedBox(width: 10),
+                    Text(
+                      railLabel,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: stalled
+                            ? tokens.warning
+                            : scheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         if (stall != null)
           Padding(
             padding: const EdgeInsets.only(left: 5, bottom: 2),
