@@ -708,6 +708,62 @@ void main() {
   // Unfolded: the pill and the tray keep the composer's width on the chat
   // pane (D12).
   for (final variant in goldenMatrix.take(2)) {
+    testWidgets('composer pill states unfolded ${variant.name}', (
+      tester,
+    ) async {
+      await pumpGolden(
+        tester,
+        const _PillStates(),
+        variant: variant,
+        size: const Size(884, 1104),
+        settle: false,
+      );
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/composer_pill_states_unfolded_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('thread markers unfolded ${variant.name}', (tester) async {
+      ThreadGroupMarker.resetFoldChoices();
+      await pumpGolden(
+        tester,
+        const _MarkerScene(),
+        variant: variant,
+        size: const Size(884, 1104),
+        settle: false,
+      );
+      await tester.tap(find.byKey(ThreadGroupMarker.headerKey));
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/thread_markers_unfolded_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('chat with threads unfolded ${variant.name}', (tester) async {
+      final controller = await _seeded(ciFailed: true);
+      await pumpGolden(
+        tester,
+        _Chat(
+          controller: controller,
+          body: (_) => _coordinatorTurn(controller),
+        ),
+        variant: variant,
+        size: const Size(884, 1104),
+        settle: false,
+      );
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/chat_with_threads_unfolded_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
     testWidgets('threads tray unfolded ${variant.name}', (tester) async {
       ThreadSeenStore.reset();
       await pumpGolden(
