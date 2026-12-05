@@ -51,7 +51,7 @@ class AgentThreadQuestion {
 /// has made in it (`step` on the gateway's thread rows and events).
 @immutable
 class AgentThreadStep {
-  const AgentThreadStep({required this.id, this.text, this.calls = 0});
+  const AgentThreadStep({required this.id, this.text, this.calls = 0, this.at});
 
   final String id;
 
@@ -59,15 +59,20 @@ class AgentThreadStep {
   final String? text;
   final int calls;
 
+  /// When the step began (the gateway's optional `step.at`); null from a
+  /// gateway that does not send it.
+  final DateTime? at;
+
   @override
   bool operator ==(Object other) =>
       other is AgentThreadStep &&
       other.id == id &&
       other.text == text &&
-      other.calls == calls;
+      other.calls == calls &&
+      other.at == at;
 
   @override
-  int get hashCode => Object.hash(id, text, calls);
+  int get hashCode => Object.hash(id, text, calls, at);
 }
 
 class AgentThread {
@@ -142,6 +147,25 @@ class AgentThread {
 
   /// What the call running now is doing, in the present tense.
   final String? runningPurpose;
+
+  /// A step's sentence older than this gives way to [runningPurpose].
+  static const staleStepAfter = Duration(seconds: 30);
+
+  /// What a running thread is doing now: its step's sentence, or, once that
+  /// sentence is older than [staleStepAfter] (known only when the gateway
+  /// sends `step.at`), the running call's purpose; else whichever it has.
+  String? currentAction(DateTime now) {
+    final text = step?.text;
+    final at = step?.at;
+    final purpose = runningPurpose;
+    if (text != null &&
+        at != null &&
+        purpose != null &&
+        now.difference(at) > staleStepAfter) {
+      return purpose;
+    }
+    return text ?? purpose;
+  }
 
   /// A finished thread's result in one sentence.
   final String? resultLine;

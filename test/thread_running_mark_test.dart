@@ -179,4 +179,43 @@ void main() {
     expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  group('the row names the current action', () {
+    final at = _now.subtract(const Duration(seconds: 45));
+    AgentThread running({DateTime? stepAt}) =>
+        _thread('run', AgentThreadState.running).copyWith(
+          step: AgentThreadStep(
+            id: '2',
+            text: 'Checking the page count',
+            at: stepAt,
+          ),
+          runningPurpose: 'Waiting on the agy run',
+        );
+
+    test('a sentence older than 30 s gives way to the running purpose', () {
+      expect(running(stepAt: at).currentAction(_now), 'Waiting on the agy run');
+      expect(
+        running(
+          stepAt: _now.subtract(const Duration(seconds: 10)),
+        ).currentAction(_now),
+        'Checking the page count',
+      );
+    });
+
+    test('without step.at the sentence stays, as before', () {
+      expect(running().currentAction(_now), 'Checking the page count');
+    });
+
+    testWidgets('the started-thread row shows it', (tester) async {
+      await _pump(
+        tester,
+        ThreadsStartedCard(
+          threads: [running(stepAt: at)],
+          now: _now,
+        ),
+      );
+      expect(find.text('Waiting on the agy run'), findsOneWidget);
+      expect(find.text('Checking the page count'), findsNothing);
+    });
+  });
 }

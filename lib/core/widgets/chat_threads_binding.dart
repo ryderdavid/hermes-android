@@ -468,6 +468,7 @@ class ChatThreadsBinding extends ChangeNotifier {
     }
     return ThreadComposerPill(
       summary: summary,
+      now: threads.now,
       open: false,
       onTap: toggleTray,
       onAnswer: answer,

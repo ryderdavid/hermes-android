@@ -108,7 +108,19 @@ AgentThreadStep? parseThreadStep(Object? value) {
     id: id,
     text: _text(value['text'], max: 200),
     calls: calls is int && calls > 0 ? calls : 0,
+    at: _epoch(value['at']),
   );
+}
+
+/// A result line without any `MEDIA:` attachment line a worker left in it.
+String? _resultLine(Object? value) {
+  final text = _text(value, max: 2000);
+  if (text == null) return null;
+  final kept = [
+    for (final line in text.split('\n'))
+      if (!line.trimLeft().startsWith('MEDIA:')) line,
+  ].join('\n').trim();
+  return _text(kept, max: 200);
 }
 
 int? _int(Object? value) => switch (value) {
@@ -388,7 +400,7 @@ class ThreadFinishedRow {
       completedAt: _epoch(map['completed_at']),
       childSessionId: _text(map['child_session_id'], max: 200),
       title: _text(map['title'], max: 200),
-      resultLine: _text(map['result_line'], max: 200),
+      resultLine: _resultLine(map['result_line']),
     );
   }
 }
@@ -823,7 +835,7 @@ class ThreadProgressEvent {
       title: _text(data['title'], max: 200),
       step: parseThreadStep(data['step']),
       runningPurpose: _text(data['running_purpose'], max: 200),
-      resultLine: _text(data['result_line'], max: 200),
+      resultLine: _resultLine(data['result_line']),
     );
   }
 }

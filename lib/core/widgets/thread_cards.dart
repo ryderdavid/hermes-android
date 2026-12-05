@@ -118,8 +118,7 @@ class StartedThreadRow extends StatelessWidget {
 
     return switch (thread.state) {
       AgentThreadState.running =>
-        thread.step?.text ??
-            thread.runningPurpose ??
+        thread.currentAction(now) ??
             (thread.title == null ? null : firstLine(thread.goal)),
       AgentThreadState.needsYou => firstLine(thread.pendingQuestion?.text),
       AgentThreadState.queued =>

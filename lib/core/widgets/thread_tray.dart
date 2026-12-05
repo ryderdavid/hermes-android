@@ -107,10 +107,7 @@ String? _firstLine(String? text) {
       scheme.error,
     ),
     AgentThreadState.running => (
-      withState(
-        l10n.thread_state_running,
-        thread.step?.text ?? thread.runningPurpose ?? time,
-      ),
+      withState(l10n.thread_state_running, thread.currentAction(now) ?? time),
       muted,
     ),
     AgentThreadState.queued => (l10n.thread_state_queued, muted),
@@ -490,7 +487,7 @@ class ThreadCompactRow extends StatelessWidget {
       AgentThreadState.needsYou => _firstLine(thread.pendingQuestion?.text),
       AgentThreadState.failed =>
         thread.resultLine ?? _firstLine(thread.summary),
-      AgentThreadState.running => thread.step?.text ?? thread.runningPurpose,
+      AgentThreadState.running => thread.currentAction(now),
       AgentThreadState.done => thread.resultLine ?? _firstLine(thread.summary),
       _ => null,
     };
@@ -1002,11 +999,15 @@ class ThreadComposerPill extends StatelessWidget {
     required this.onTap,
     this.onAnswer,
     this.open = false,
+    this.now,
     super.key,
   });
 
   final ThreadComposerSummary summary;
   final VoidCallback onTap;
+
+  /// The time the newest step's age is judged at (now when null).
+  final DateTime? now;
 
   /// Answers the most urgent question; null where questions cannot be
   /// answered from the chat.
@@ -1101,8 +1102,7 @@ class ThreadComposerPill extends StatelessWidget {
             if (thread.state == AgentThreadState.running) thread,
         ];
         final newest = runningThreads.isEmpty ? top : runningThreads.last;
-        return newest.step?.text ??
-            newest.runningPurpose ??
+        return newest.currentAction(now ?? DateTime.now()) ??
             threadTitle(context, newest);
       }(),
     };

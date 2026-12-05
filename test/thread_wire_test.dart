@@ -518,5 +518,34 @@ goal: Audit dependency licences
       })!;
       expect(event.resultLine, 'Built and signed you.77.');
     });
+
+    test('a step may say when it began (step.at, epoch seconds)', () {
+      final step = parseThreadStep({
+        'id': '4',
+        'text': 'Checking the page count',
+        'calls': 3,
+        'at': 1796450000,
+      })!;
+      expect(
+        step.at,
+        DateTime.fromMillisecondsSinceEpoch(1796450000 * 1000, isUtc: true),
+      );
+      expect(parseThreadStep({'id': '4'})!.at, isNull);
+    });
+
+    test('a result line loses any MEDIA: line', () {
+      final row = ThreadFinishedRow.parse({
+        'subagent_id': 'sa-1',
+        'status': 'completed',
+        'result_line': 'Wrote the handout.\nMEDIA: /tmp/handout.pdf',
+      })!;
+      expect(row.resultLine, 'Wrote the handout.');
+      final event = ThreadProgressEvent.parse('subagent.complete', {
+        'subagent_id': 'sa-1',
+        'status': 'completed',
+        'result_line': 'MEDIA:/tmp/a.png',
+      })!;
+      expect(event.resultLine, isNull);
+    });
   });
 }
