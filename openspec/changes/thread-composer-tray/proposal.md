@@ -29,6 +29,9 @@ come from the app theme). The artboards this change builds:
 | [22 · Eight: the tray groups by state](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsB8Tray) | Two-line rows, sections |
 | [23 · Eight: drag up for the full view](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsB8Full) | Full Threads sheet |
 | [24 · Eight: the grouped marker unfolded](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsB8Group) | Rows open in place |
+| [25 · An approval card raised by a thread](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsApproval) | Approval card in the B layout (unchanged card) |
+| [26 · Thread report cards](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsReport) | Done and failed reports in the B layout (unchanged cards) |
+| [27 · Thread updates and questions](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsMessages) | Update and question cards in the B layout (unchanged cards) |
 
 Row content (title, live step, rail, result line, the thread's own mark) follows the already-built
 started-thread row: [11](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-Started) and
@@ -37,7 +40,9 @@ started-thread row: [11](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artbo
 [15](https://claude.ai/artifact/MmyTYaPPkpVZEJ9GCN7WR2#artboard-ThreadsA2)) was not chosen.
 
 Frozen copies of each artboard (HTML, a 2x PNG, and the scripts that generate them) are in
-`mockups/`, named by artboard number. If the canvas and a copy disagree, the canvas wins.
+`mockups/`, named by artboard number; `10_Thread` (the thread page, from the earlier thread-page work)
+is there too for the thread view golden. Artboards 25–27 were added after the build, at Ryder's request,
+so the approval, report and message card goldens have a mockup to be compared with. If the canvas and a copy disagree, the canvas wins.
 
 ## What Changes
 
