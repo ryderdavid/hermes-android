@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../expressive/linear_indeterminate.dart';
 import '../expressive/loading.dart';
 import '../expressive/springs.dart';
 import '../l10n/l10n.dart';
@@ -15,9 +16,10 @@ import 'turn_fold.dart';
 ///
 /// The model's sentence heads it, beside the M3 Expressive loading
 /// indicator. Under it a still rail has one segment per call in the step
-/// (canvas artboard 28): solid primary when done, a darker primary tone
-/// while it runs, the outline colour while it waits its turn. A call
-/// finishing only changes a colour; nothing on the rail moves. A step with
+/// (canvas artboard 28): solid primary when done, the gentle M3
+/// indeterminate worm while it runs ([IndeterminateLinearIndicator], a
+/// darker primary line when stalled or under reduced motion), the outline
+/// colour while it waits its turn. Only the running segment moves. A step with
 /// one call has no rail. One action line names the newest running call and swaps
 /// in place as calls change, so the card keeps its height. Tapping the rail
 /// lists the step's calls with their times; tapping the action line opens
@@ -306,10 +308,15 @@ class _LiveStepCardState extends State<LiveStepCard>
       return Expanded(
         child: switch (a) {
           null => line(scheme.outlineVariant),
-          _ when call!.isRunning => line(
-            runColor,
-            key: LiveStepCard.runningSegmentKey,
-          ),
+          // The running call alone carries the gentle M3 worm (hmy-h1vj);
+          // a stall or reduced motion holds a still line.
+          _ when call!.isRunning =>
+            stalled || still
+                ? line(runColor, key: LiveStepCard.runningSegmentKey)
+                : const IndeterminateLinearIndicator(
+                    key: LiveStepCard.runningSegmentKey,
+                    thickness: LiveStepCard.railStroke,
+                  ),
           _ when a.isFailed => line(scheme.error),
           _ => line(scheme.primary),
         },

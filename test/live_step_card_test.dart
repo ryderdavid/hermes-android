@@ -6,6 +6,7 @@ import 'package:hermes_android/core/services/model_progress.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
+import 'package:hermes_android/core/expressive/linear_indeterminate.dart';
 import 'package:hermes_android/core/widgets/live_step_card.dart';
 import 'package:hermes_android/core/widgets/now_line.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -275,8 +276,8 @@ void main() {
       );
     });
 
-    testWidgets('several calls: a still rail, the running segment a darker '
-        'tone; one call: no rail (artboard 28)', (tester) async {
+    testWidgets('several calls: only the running segment carries the gentle '
+        'M3 worm; one call: no rail (hmy-h1vj)', (tester) async {
       final t0 = DateTime.utc(2026, 12, 4, 10);
       ChatLiveStepItem item(List<ChatActivityStep> calls, int total) =>
           ChatLiveStepItem(id: 'live-step:1', calls: calls, total: total);
@@ -294,12 +295,33 @@ void main() {
         tester.element(find.byType(LiveStepCard)),
       ).colorScheme;
       expect(find.byKey(LiveStepCard.railKey), findsOneWidget);
-      final running = tester.widget<Container>(
+      final worm = tester.widget<IndeterminateLinearIndicator>(
         find.byKey(LiveStepCard.runningSegmentKey),
       );
-      final color = (running.decoration! as BoxDecoration).color;
-      expect(color, isNot(scheme.primary));
-      expect(color, isNot(scheme.outlineVariant));
+      expect(worm.durationScale, 2.0);
+      expect(worm.thickness, LiveStepCard.railStroke);
+      expect(find.byType(IndeterminateLinearIndicator), findsOneWidget);
+      // It paints in its own layer: one controller, no rebuild of the card.
+      expect(
+        find.descendant(
+          of: find.byKey(LiveStepCard.runningSegmentKey),
+          matching: find.byType(RepaintBoundary),
+        ),
+        findsOneWidget,
+      );
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.descendant(
+                      of: find.byKey(LiveStepCard.runningSegmentKey),
+                      matching: find.byType(CustomPaint),
+                    ),
+                  )
+                  .painter!
+              as IndeterminateLinearPainter;
+      expect(painter.color, scheme.primary);
+      expect(painter.trackColor, scheme.secondaryContainer);
+      expect(tester.hasRunningAnimations, isTrue);
 
       await pump(
         tester,
