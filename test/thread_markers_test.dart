@@ -233,4 +233,35 @@ void main() {
       expect(find.byKey(ThreadAnswerButton.buttonKey), findsNothing);
     });
   });
+
+  testWidgets('the +N count sits after the stacked marks, never over them', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Align(
+        alignment: Alignment.centerLeft,
+        child: ThreadMarkStack(
+          threads: [
+            for (var i = 0; i < 10; i++) _thread('d$i', AgentThreadState.done),
+          ],
+          max: 2,
+          size: 24,
+          background: Colors.white,
+          ink: Colors.black,
+        ),
+      ),
+    );
+    final more = tester.getRect(
+      find.byKey(const ValueKey<String>('thread-stack-more')),
+    );
+    final marks = tester
+        .widgetList<ThreadMark>(find.byType(ThreadMark))
+        .map((mark) => tester.getRect(find.byWidget(mark)))
+        .toList();
+    expect(find.text('+8'), findsOneWidget);
+    for (final mark in marks) {
+      expect(more.left, greaterThanOrEqualTo(mark.right));
+    }
+  });
 }

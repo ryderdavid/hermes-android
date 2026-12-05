@@ -271,54 +271,60 @@ class ThreadMarkStack extends StatelessWidget {
     final shown = threads.take(max).toList();
     final more = threads.length - shown.length;
     final overlap = size * 0.35;
-    final width =
-        size +
-        (shown.length - 1) * (size - overlap) +
-        (more > 0 ? size - overlap + 2 : 0);
+    final marksWidth = size + (shown.length - 1) * (size - overlap);
+    // The marks overlap each other; the +N count sits after them with a
+    // gap, never over the last mark (hmy-zsoa.11).
     return ExcludeSemantics(
-      child: SizedBox(
-        width: width,
-        height: size,
-        child: Stack(
-          children: [
-            if (more > 0)
-              Positioned(
-                left: shown.length * (size - overlap),
-                child: Container(
-                  key: const ValueKey<String>('thread-stack-more'),
-                  height: size,
-                  constraints: BoxConstraints(minWidth: size),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: ink,
-                    borderRadius: BorderRadius.circular(size / 2),
-                    border: Border.all(color: background, width: 2),
-                  ),
-                  child: Text(
-                    '+$more',
-                    style: TextStyle(
-                      color: background,
-                      fontSize: size * 0.44,
-                      fontWeight: FontWeight.w700,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: marksWidth,
+            height: size,
+            child: Stack(
+              children: [
+                for (var i = shown.length - 1; i >= 0; i--)
+                  Positioned(
+                    left: i * (size - overlap),
+                    // A ring of the surface keeps overlapping marks apart.
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: background,
+                        shape: BoxShape.circle,
+                      ),
+                      child: ThreadMark(
+                        thread: shown[i],
+                        size: size,
+                        badge: false,
+                      ),
                     ),
                   ),
+              ],
+            ),
+          ),
+          if (more > 0) ...[
+            const SizedBox(width: 3),
+            Container(
+              key: const ValueKey<String>('thread-stack-more'),
+              height: size,
+              constraints: BoxConstraints(minWidth: size),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: ink,
+                borderRadius: BorderRadius.circular(size / 2),
+              ),
+              child: Text(
+                '+$more',
+                style: TextStyle(
+                  color: background,
+                  fontSize: size * 0.44,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            for (var i = shown.length - 1; i >= 0; i--)
-              Positioned(
-                left: i * (size - overlap),
-                // A ring of the surface keeps overlapping marks apart.
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: background,
-                    shape: BoxShape.circle,
-                  ),
-                  child: ThreadMark(thread: shown[i], size: size, badge: false),
-                ),
-              ),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
