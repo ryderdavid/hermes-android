@@ -49,6 +49,7 @@ import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'approval_notice.dart';
+import '../expressive/loading.dart';
 
 /// Reads one project's chats. Mirrors `ProjectsRepository.projectSessions` so
 /// the screen can be driven by a fake in tests without a gateway.
@@ -704,7 +705,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               padding: EdgeInsets.all(HermesSpacing.md),
               child: SizedBox.square(
                 dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: ExpressiveLoadingIndicator(contained: false),
               ),
             )
           else

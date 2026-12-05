@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/hermes_theme.dart';
+import '../expressive/loading.dart';
 
 /// The shared shell of every request Hermes puts in the transcript for the
 /// owner to answer (hmy-ksqj.1, hmy-yxf8, hmy-v3iy): command approvals,
@@ -345,7 +346,7 @@ class InlineRequestActions extends StatelessWidget {
           child: sending
               ? const SizedBox.square(
                   dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: ExpressiveLoadingIndicator(contained: false),
                 )
               : Text(commitLabel),
         ),

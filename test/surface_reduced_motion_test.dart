@@ -10,6 +10,7 @@ import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/catalog_payloads.dart';
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/expressive/loading.dart';
 
 Future<A2uiProbe> _pump(
   WidgetTester tester,
@@ -54,7 +55,7 @@ void main() {
     final probe = await _pump(tester, _busy(), reduced: false);
     expect(probe.failures, isEmpty);
     expect(tester.binding.transientCallbackCount, greaterThan(0));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('with reduced motion a streaming, running card holds still', (
@@ -66,7 +67,7 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.binding.hasScheduledFrame, isFalse);
     // The spinner is a still mark; the bars are drawn at a fixed value.
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     for (final bar in tester.widgetList<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     )) {

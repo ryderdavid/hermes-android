@@ -940,7 +940,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
             _promoting.contains(session.id)
                 ? const SizedBox.square(
                     dimension: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: ExpressiveLoadingIndicator(contained: false),
                   )
                 : IconButton(
                     tooltip: _isUnassignedSurface
@@ -953,7 +953,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
               (!showPromote && _promoting.contains(session.id)))
             const SizedBox.square(
               dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: ExpressiveLoadingIndicator(contained: false),
             ),
           if (widget.pinStore != null ||
               widget.onRename != null ||

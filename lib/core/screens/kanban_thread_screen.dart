@@ -8,6 +8,7 @@ import '../widgets/hermes_components.dart';
 import '../widgets/kanban_thread_row.dart';
 import '../widgets/thread_markdown.dart';
 import '../widgets/approval_notice.dart';
+import '../expressive/loading.dart';
 
 /// A chat-launched Kanban card, read only (hmy-sjz.4, approved mock
 /// kanban-in-chat-threads-v1): its status, the latest update or why it is
@@ -259,7 +260,7 @@ class _KanbanThreadScreenState extends State<KanbanThreadScreen> {
     } else if (_failed && transcript == null) {
       body = Text(l10n.kanban_transcript_failed);
     } else if (transcript == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Center(child: ExpressiveLoadingIndicator());
     } else if (transcript.replies.isEmpty) {
       body = Text(
         l10n.kanban_no_transcript,

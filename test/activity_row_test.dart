@@ -7,6 +7,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/expressive/loading.dart';
 
 GatewayToolActivity _tool(
   String name,
@@ -46,7 +47,7 @@ void main() {
     ]);
 
     expect(find.text('Running the test suite'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     expect(find.byIcon(Icons.terminal), findsOneWidget);
     final fade = _toolFade();
     expect(fade, findsOneWidget);
@@ -120,7 +121,7 @@ void main() {
       find.text('Read file: lib/core/theme/hermes_theme.dart'),
       findsOneWidget,
     );
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     expect(_toolFade(), findsNothing);
     expect(find.byIcon(Icons.description_outlined), findsOneWidget);
     final context = tester.element(find.byType(ActivityRow));
@@ -144,7 +145,7 @@ void main() {
     expect(find.textContaining('Failed'), findsNothing);
     expect(find.textContaining('Stopped: '), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     final context = tester.element(find.byType(ActivityRow));
     expect(_label(tester).style!.color, HermesTokens.of(context).muted);
     expect(
@@ -424,7 +425,7 @@ void main() {
     expect(find.text('Checking the service binding'), findsOneWidget);
     expect(find.text('Thinking'), findsNWidgets(2));
     expect(find.byIcon(Icons.psychology_outlined), findsNWidgets(2));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('a group row states the kind and the count', (tester) async {

@@ -29,6 +29,7 @@ import 'workspace_screen.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
+import '../expressive/loading.dart';
 
 export '../widgets/session_name_dialog.dart' show showSessionNameDialog;
 
@@ -1222,7 +1223,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
             const SizedBox(
               width: 48,
               height: 48,
-              child: CircularProgressIndicator(),
+              child: ExpressiveLoadingIndicator(),
             ),
             const SizedBox(height: 16),
             Text(
@@ -1336,7 +1337,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                   child: _loadingMoreSessions
                       ? const SizedBox.square(
                           dimension: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: ExpressiveLoadingIndicator(contained: false),
                         )
                       : Text(context.l10n.load_more),
                 ),
@@ -1365,8 +1366,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
                               padding: EdgeInsets.all(12),
                               child: SizedBox.square(
                                 dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                                child: ExpressiveLoadingIndicator(
+                                  contained: false,
                                 ),
                               ),
                             )
@@ -1400,8 +1401,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
                             icon: _loadingAiModels
                                 ? const SizedBox.square(
                                     dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
+                                    child: ExpressiveLoadingIndicator(
+                                      contained: false,
                                     ),
                                   )
                                 : const Icon(Icons.tune),
@@ -1582,7 +1583,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: ExpressiveLoadingIndicator(contained: false),
                       )
                     : PopupMenuButton<String>(
                         tooltip: context.l10n.chat_actions,

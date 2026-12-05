@@ -36,6 +36,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'core/expressive/expressive.dart';
 import 'core/surfaces/surfaces_preference.dart';
 import 'core/chat_icons/chat_icon_settings.dart';
+import 'core/expressive/loading.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1117,7 +1118,7 @@ class HomeScreenState extends State<HomeScreen> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : Text(context.l10n.save),
             ),
@@ -1326,7 +1327,7 @@ class HomeScreenState extends State<HomeScreen> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : Text(context.l10n.save),
             ),
@@ -1898,7 +1899,7 @@ class _AddDialogState extends State<_AddDialog> {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: ExpressiveLoadingIndicator(contained: false),
                 )
               : Text(
                   _isEditing ? context.l10n.save_changes : context.l10n.connect,

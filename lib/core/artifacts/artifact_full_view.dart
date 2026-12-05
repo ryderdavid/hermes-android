@@ -10,6 +10,7 @@ import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import '../widgets/html_artifact_preview.dart';
 import 'design_artifact.dart';
+import '../expressive/loading.dart';
 
 /// The document of an artifact open in full view (openspec
 /// `contextual-visual-replies`, D11, D14): the same sandboxed preview as the
@@ -139,7 +140,7 @@ class _ArtifactFullViewBodyState extends State<ArtifactFullViewBody> {
         ),
       );
     } else {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Center(child: ExpressiveLoadingIndicator());
     }
     return Semantics(
       container: true,

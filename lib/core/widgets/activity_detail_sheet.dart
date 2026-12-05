@@ -11,6 +11,7 @@ import '../utils/message_content.dart';
 import '../utils/tool_activity_summary.dart';
 import 'activity_row.dart';
 import 'markdown_code_block.dart';
+import '../expressive/loading.dart';
 
 /// Longest output excerpt the sheet shows.
 const int kActivityOutputLimit = 4096;
@@ -532,7 +533,7 @@ class _StatusIcon extends StatelessWidget {
         dimension: size,
         child: const Padding(
           padding: EdgeInsets.all(2),
-          child: CircularProgressIndicator(strokeWidth: 2),
+          child: ExpressiveLoadingIndicator(contained: false),
         ),
       );
     }

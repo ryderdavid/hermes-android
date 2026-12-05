@@ -16,6 +16,7 @@ import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import 'html_artifact_preview.dart';
 import 'user_image_thumbnail.dart';
+import '../expressive/loading.dart';
 
 /// Download a gateway path and hand it to the system share sheet. Shared by
 /// [MediaArtifactCard] and inline `media-artifact://` markdown links.
@@ -839,7 +840,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
               ? const SizedBox(
                   width: 24,
                   height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: ExpressiveLoadingIndicator(contained: false),
                 )
               : Icon(_icon, color: theme.colorScheme.primary),
           title: Text(

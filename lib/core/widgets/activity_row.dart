@@ -437,7 +437,7 @@ class ActivityRow extends StatelessWidget {
                       : running
                       ? const Padding(
                           padding: EdgeInsets.all(3),
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: ExpressiveLoadingIndicator(contained: false),
                         )
                       : Icon(
                           failed ? Icons.error_outline : rowIcon,

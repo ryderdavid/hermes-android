@@ -8436,7 +8436,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ? null
                       : _loadOlderMessages,
                   child: _loadingOlder
-                      ? const CircularProgressIndicator()
+                      ? const ExpressiveLoadingIndicator()
                       : Text(context.l10n.load_more),
                 ),
               );

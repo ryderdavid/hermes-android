@@ -8,6 +8,7 @@ import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/markdown_code_block.dart';
 
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/expressive/loading.dart';
 
 ChatActivityStep _step(
   GatewayToolActivity activity, [
@@ -204,7 +205,7 @@ void main() {
         ),
       );
       expect(find.text('Running'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
     });
 
     testWidgets('a failed call says how long it ran before failing', (

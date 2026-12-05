@@ -639,7 +639,7 @@ class _AboutCardState extends State<_AboutCard> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : const Icon(Icons.refresh),
               onTap: _checking ? null : _checkForUpdates,

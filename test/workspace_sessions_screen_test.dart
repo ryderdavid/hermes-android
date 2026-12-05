@@ -861,7 +861,7 @@ void main() {
         expect(writes, 1);
         expect(find.text(richSession.title), findsOneWidget);
         expect(find.text('Requested title'), findsNothing);
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
         await tester.tap(find.byTooltip(l10n.chat_actions));
         await tester.pump();
         await tester.pump(kThemeAnimationDuration);
@@ -898,7 +898,7 @@ void main() {
         expect(find.text('Saved title'), findsOneWidget);
         expect(find.text('Added during save'), findsOneWidget);
         expect(find.text('New project'), findsOneWidget);
-        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
         await tester.tap(find.text('Saved title'));
         expectMetadata(opened.single, latest);
       },

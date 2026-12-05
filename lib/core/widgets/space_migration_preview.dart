@@ -18,6 +18,7 @@ import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../expressive/loading.dart';
 class SpaceMigrationPreview extends StatefulWidget {
   final SpaceMigrationPlan plan;
   final VoidCallback? onDismiss;
@@ -178,7 +179,7 @@ class _SpaceMigrationPreviewState extends State<SpaceMigrationPreview> {
               icon: _migrating
                   ? const SizedBox.square(
                       dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : const Icon(Icons.swap_horiz_rounded),
               label: Text(

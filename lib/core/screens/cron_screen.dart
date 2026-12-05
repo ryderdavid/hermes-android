@@ -20,6 +20,7 @@ import 'chat_screen.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
+import '../expressive/loading.dart';
 
 class CronScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -269,7 +270,7 @@ class _CronScreenState extends State<CronScreen> {
         child: Center(
           child: SizedBox.square(
             dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: ExpressiveLoadingIndicator(contained: false),
           ),
         ),
       );

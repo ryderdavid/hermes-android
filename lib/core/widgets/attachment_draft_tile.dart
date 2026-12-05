@@ -6,6 +6,8 @@ import '../theme/hermes_theme.dart';
 import '../models/attachment_draft.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../expressive/loading.dart';
+
 class AttachmentDraftTile extends StatelessWidget {
   final AttachmentDraft draft;
   final int index;
@@ -91,7 +93,7 @@ class AttachmentDraftTile extends StatelessWidget {
     return switch (draft.status) {
       AttachmentDraftStatus.uploading => const SizedBox.square(
         dimension: 22,
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: ExpressiveLoadingIndicator(contained: false),
       ),
       AttachmentDraftStatus.attached => Icon(
         Icons.check_circle_outline,

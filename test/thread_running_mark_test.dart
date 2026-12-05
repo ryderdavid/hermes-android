@@ -173,10 +173,12 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  testWidgets('other surfaces keep the stock ring', (tester) async {
+  testWidgets('other surfaces show the M3 Expressive loading indicator too', (
+    tester,
+  ) async {
     await _pump(tester, ThreadStateIcon(AgentThreadState.running, size: 20));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

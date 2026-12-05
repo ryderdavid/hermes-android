@@ -43,7 +43,7 @@ class ThreadStateIcon extends StatelessWidget {
                   ? ThreadRunningMark(dimension: size + 2)
                   : Padding(
                       padding: const EdgeInsets.all(1),
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
             : Icon(icon, size: size + 2, color: color),
       ),

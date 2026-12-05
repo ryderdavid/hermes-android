@@ -4,6 +4,7 @@ import '../theme/hermes_theme.dart';
 import '../models/gateway_insight.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../expressive/loading.dart';
 
 class GatewaySubagentCard extends StatelessWidget {
   final List<GatewaySubagentActivity> activities;
@@ -38,7 +39,7 @@ class GatewaySubagentCard extends StatelessWidget {
                     )
                   : const SizedBox.square(
                       dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     ),
               title: Text(activity.goal),
               subtitle: Text(

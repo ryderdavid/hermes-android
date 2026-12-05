@@ -15,6 +15,7 @@ import 'hermes_diagram.dart';
 import 'hermes_image.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
+import '../../expressive/loading.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
 ///
@@ -757,8 +758,8 @@ Widget _buildStatusRow(
           ? Icon(Icons.sync, size: 20, color: tokens.running)
           : Padding(
               padding: const EdgeInsets.all(3),
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
+              child: ExpressiveLoadingIndicator(
+                contained: false,
                 color: tokens.running,
               ),
             ),
