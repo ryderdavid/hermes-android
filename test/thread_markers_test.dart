@@ -193,6 +193,18 @@ void main() {
         'Needs you: Push to origin, or keep it local?',
       );
       expect(find.byKey(ThreadAnswerButton.buttonKey), findsOneWidget);
+      // Compact to look at (32 dp), 48 dp to touch.
+      expect(
+        tester.getSize(find.byKey(ThreadAnswerButton.buttonKey)).height,
+        48,
+      );
+      final shape = tester.getSize(
+        find.descendant(
+          of: find.byKey(ThreadAnswerButton.buttonKey),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(shape.height, 32);
 
       expect(
         await lineOf(

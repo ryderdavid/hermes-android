@@ -14,7 +14,9 @@ import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
+import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
+import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
 
 import '../support/composer_harness.dart';
@@ -182,6 +184,22 @@ class _Chat extends StatelessWidget {
               children: body(context),
             ),
           ),
+          // The pill joined to the top of the composer (thread-composer-tray).
+          Builder(
+            builder: (context) {
+              final summary = ThreadComposerSummary.of(
+                'golden',
+                controller.threadsInStartOrder,
+              );
+              return summary.isEmpty
+                  ? const SizedBox.shrink()
+                  : ThreadComposerPill(
+                      summary: summary,
+                      onTap: () {},
+                      onAnswer: (_) {},
+                    );
+            },
+          ),
           ComposerHost().build(),
         ],
       ),
@@ -195,10 +213,12 @@ List<Widget> _coordinatorTurn(AgentThreadsController controller) => [
     "On it. I've split this into three threads so we can keep talking "
     'while they work. What date are you aiming to publish?',
   ),
-  ThreadsStartedCard(
+  ThreadGroupMarker(
+    id: 'golden-marker',
     threads: controller.threadsInStartOrder,
     now: _now,
-    onOpenThread: (_) {},
+    onOpen: (_) {},
+    onAnswer: (_) {},
   ),
   _user('Friday, and skip the Office preview work.'),
   _bot(
@@ -218,6 +238,7 @@ Future<void> _frames(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(ThreadSeenStore.reset);
   for (final variant in goldenMatrix) {
     for (final (state, connection, ciFailed) in [
       ('connected', HeaderConnection.normal, true),
@@ -602,7 +623,7 @@ void main() {
         200,
         scrollable: find
             .ancestor(
-              of: find.byType(ThreadsStartedCard),
+              of: find.byType(ThreadGroupMarker),
               matching: find.byType(Scrollable),
             )
             .first,
@@ -617,5 +638,385 @@ void main() {
         'threads/approval_card_thread_${variant.name}.png',
       );
     });
+
+    testWidgets('composer pill states ${variant.name}', (tester) async {
+      ThreadSeenStore.reset();
+      await pumpGolden(
+        tester,
+        const _PillStates(),
+        variant: variant,
+        settle: false,
+      );
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/composer_pill_states_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('threads tray mixed ${variant.name}', (tester) async {
+      ThreadSeenStore.reset();
+      await pumpGolden(
+        tester,
+        _TrayScene(threads: _mixedThreads()),
+        variant: variant,
+        settle: false,
+      );
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/threads_tray_mixed_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('threads tray eight ${variant.name}', (tester) async {
+      ThreadSeenStore.reset();
+      await pumpGolden(
+        tester,
+        _TrayScene(threads: _eightThreads()),
+        variant: variant,
+        settle: false,
+      );
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/threads_tray_eight_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('thread markers ${variant.name}', (tester) async {
+      ThreadSeenStore.reset();
+      ThreadGroupMarker.resetFoldChoices();
+      await pumpGolden(
+        tester,
+        const _MarkerScene(),
+        variant: variant,
+        settle: false,
+      );
+      await tester.tap(find.byKey(ThreadGroupMarker.headerKey));
+      await _frames(tester);
+      await matchGolden(tester, 'threads/thread_markers_${variant.name}.png');
+      await _dispose(tester);
+    });
+  }
+
+  // Unfolded: the pill and the tray keep the composer's width on the chat
+  // pane (D12).
+  for (final variant in goldenMatrix.take(2)) {
+    testWidgets('threads tray unfolded ${variant.name}', (tester) async {
+      ThreadSeenStore.reset();
+      await pumpGolden(
+        tester,
+        _TrayScene(threads: _mixedThreads()),
+        variant: variant,
+        size: const Size(884, 1104),
+        settle: false,
+      );
+      await _frames(tester);
+      await matchGolden(
+        tester,
+        'threads/threads_tray_unfolded_${variant.name}.png',
+      );
+      await _dispose(tester);
+    });
+  }
+}
+
+AgentThread _t(
+  String id,
+  String title,
+  AgentThreadState state, {
+  String? question,
+  List<String> options = const [],
+  String? result,
+  String? step,
+  int calls = 0,
+  Duration age = const Duration(minutes: 2),
+}) => AgentThread(
+  id: id,
+  goal: title,
+  title: title,
+  state: state,
+  toolCount: calls * 3,
+  startedAt: _now.subtract(age),
+  durationSeconds: state.isFinished ? age.inSeconds.toDouble() : null,
+  pendingQuestion: question == null
+      ? null
+      : AgentThreadQuestion(
+          questionId: 'q-$id',
+          text: question,
+          options: options,
+        ),
+  resultLine: result,
+  runningPurpose: state == AgentThreadState.running ? step : null,
+  step: step == null
+      ? null
+      : AgentThreadStep(id: '1', text: step, calls: calls),
+);
+
+/// Artboard 19: one needs you, one failed, two running.
+List<AgentThread> _mixedThreads() => [
+  _t(
+    'copy',
+    'Long-press copy menu for your messages',
+    AgentThreadState.needsYou,
+    question:
+        'Push the branch to origin, or keep it local until you have tried it?',
+    options: ['Push now', 'Keep local'],
+  ),
+  _t(
+    'build',
+    'Cut a signed Fold8 release',
+    AgentThreadState.failed,
+    result: 'Signing key not found in the release keystore',
+  ),
+  _t(
+    'tests',
+    'Run the widget tests on the copy pill',
+    AgentThreadState.running,
+    step: 'Running the bubble tests',
+    calls: 3,
+    age: const Duration(minutes: 3),
+  ),
+  _t(
+    'notes',
+    'Write the you.82 release notes',
+    AgentThreadState.running,
+    step: 'Reading the commits since you.81',
+    calls: 2,
+    age: const Duration(seconds: 41),
+  ),
+];
+
+/// Artboard 22: eight threads.
+List<AgentThread> _eightThreads() => [
+  ..._mixedThreads().take(2),
+  _t(
+    'key',
+    'Rotate the Fold8 signing key',
+    AgentThreadState.needsYou,
+    question: 'Which keystore: release or upload?',
+  ),
+  ..._mixedThreads().skip(2),
+  _t(
+    'goldens',
+    'Regenerate the thread goldens',
+    AgentThreadState.running,
+    step: 'Updating 72 golden images',
+    calls: 2,
+  ),
+  _t(
+    'bug',
+    'Trace the cover-screen keyboard bug',
+    AgentThreadState.running,
+    step: 'Reading MainActivity.kt',
+    calls: 1,
+    age: const Duration(minutes: 5),
+  ),
+  _t(
+    'upstream',
+    'Check upstream for new commits',
+    AgentThreadState.done,
+    result: 'Upstream has 3 new commits; no conflicts',
+    age: const Duration(seconds: 58),
+  ),
+];
+
+/// Every thread first seen running, so ended ones are news.
+ThreadComposerSummary _fresh(String chat, List<AgentThread> threads) {
+  ThreadSeenStore.observe(chat, [
+    for (final thread in threads)
+      AgentThread(id: thread.id, goal: '', state: AgentThreadState.running),
+  ]);
+  return ThreadComposerSummary.of(chat, threads);
+}
+
+/// Artboard 18: the pill in each state, each over a composer.
+class _PillStates extends StatelessWidget {
+  const _PillStates();
+
+  @override
+  Widget build(BuildContext context) {
+    final states = <(String, List<AgentThread>)>[
+      (
+        'running',
+        [
+          _t(
+            'a',
+            'Write the notes',
+            AgentThreadState.running,
+            step: 'Reading notes',
+            calls: 1,
+          ),
+          _t(
+            'b',
+            'Cut a build',
+            AgentThreadState.running,
+            step: 'Signing the APK',
+            calls: 1,
+          ),
+          _t(
+            'c',
+            'Run the tests',
+            AgentThreadState.running,
+            step: 'Running the bubble tests',
+            calls: 1,
+          ),
+        ],
+      ),
+      (
+        'needs',
+        [
+          _t(
+            'q',
+            'Long-press copy menu',
+            AgentThreadState.needsYou,
+            question: 'Push to origin, or keep it local?',
+          ),
+          _t('d', 'Cut a build', AgentThreadState.running, calls: 1),
+          _t('e', 'Run the tests', AgentThreadState.running, calls: 1),
+        ],
+      ),
+      (
+        'failed',
+        [
+          _t(
+            'f',
+            'Cut a signed Fold8 release',
+            AgentThreadState.failed,
+            result: 'Release build: signing key not found',
+          ),
+          _t('g', 'Run the tests', AgentThreadState.running, calls: 1),
+        ],
+      ),
+      (
+        'done',
+        [
+          _t(
+            'h',
+            'Write the notes',
+            AgentThreadState.done,
+            result: 'Notes written',
+          ),
+          _t(
+            'i',
+            'Cut a build',
+            AgentThreadState.done,
+            result: 'Built and signed you.82; tests pass',
+          ),
+        ],
+      ),
+      ('eight', _eightThreads()),
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          children: [
+            for (final (name, threads) in states) ...[
+              ThreadComposerPill(
+                summary: _fresh('pill-$name', threads),
+                onTap: () {},
+                onAnswer: (_) {},
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Artboards 19 and 22: the tray raised over the composer.
+class _TrayScene extends StatelessWidget {
+  const _TrayScene({required this.threads});
+
+  final List<AgentThread> threads;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          const Spacer(),
+          ThreadComposerTray(
+            summary: _fresh('tray', threads),
+            finished: [
+              _t(
+                'done1',
+                'Trace the cover-screen bug',
+                AgentThreadState.done,
+                result: 'Found the inset bug',
+              ),
+            ],
+            now: _now,
+            onClose: () {},
+            onOpen: (_) {},
+            onAnswer: (_) {},
+            onReply: (_, _) {},
+            onRetry: (_) {},
+            onExpand: () {},
+          ),
+          ComposerHost().build(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Artboards 20 and 24: a single marker in each state, and a grouped one.
+class _MarkerScene extends StatelessWidget {
+  const _MarkerScene();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            for (final thread in [
+              _mixedThreads()[0],
+              _mixedThreads()[1],
+              _mixedThreads()[2],
+              _t(
+                'stop',
+                'Trace the cover-screen bug',
+                AgentThreadState.stopped,
+                age: const Duration(minutes: 4, seconds: 2),
+              ),
+            ])
+              ThreadMarker(
+                thread: thread,
+                now: _now,
+                onOpen: () {},
+                onAnswer: () {},
+              ),
+            const SizedBox(height: 8),
+            ThreadGroupMarker(
+              id: 'eight',
+              threads: _eightThreads(),
+              now: _now,
+              onOpen: (_) {},
+              onAnswer: (_) {},
+              onRetry: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

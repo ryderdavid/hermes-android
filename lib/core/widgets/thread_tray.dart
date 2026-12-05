@@ -308,7 +308,14 @@ class ThreadMarkStack extends StatelessWidget {
             for (var i = shown.length - 1; i >= 0; i--)
               Positioned(
                 left: i * (size - overlap),
-                child: ThreadMark(thread: shown[i], size: size, badge: false),
+                // A ring of the surface keeps overlapping marks apart.
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: background,
+                    shape: BoxShape.circle,
+                  ),
+                  child: ThreadMark(thread: shown[i], size: size, badge: false),
+                ),
               ),
           ],
         ),
@@ -316,6 +323,25 @@ class ThreadMarkStack extends StatelessWidget {
     );
   }
 }
+
+/// The small filled button of a one- or two-line thread row, the pill and
+/// a marker: 32 dp to look at, a 48 dp target to touch (D11).
+ButtonStyle compactThreadButtonStyle(
+  BuildContext context, {
+  required Color background,
+  required Color foreground,
+}) => FilledButton.styleFrom(
+  backgroundColor: background,
+  foregroundColor: foreground,
+  minimumSize: const Size(48, 32),
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+  // No compact density: it would shrink the 48 dp touch target too.
+  visualDensity: VisualDensity.standard,
+  tapTargetSize: MaterialTapTargetSize.padded,
+  textStyle: Theme.of(
+    context,
+  ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+);
 
 /// The Answer button of a thread that needs the user.
 class ThreadAnswerButton extends StatelessWidget {
@@ -327,16 +353,13 @@ class ThreadAnswerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warning = HermesTokens.of(context).warning;
     return FilledButton(
       key: buttonKey,
       onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: warning,
-        foregroundColor: Theme.of(context).colorScheme.surface,
-        minimumSize: const Size(64, 40),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        tapTargetSize: MaterialTapTargetSize.padded,
+      style: compactThreadButtonStyle(
+        context,
+        background: HermesTokens.of(context).warning,
+        foreground: Theme.of(context).colorScheme.surface,
       ),
       child: Text(context.l10n.thread_answer),
     );
@@ -452,11 +475,18 @@ class ThreadCompactRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final title = threadTitle(context, thread);
     var (line, color) = threadStateLine(context, thread, now: now);
-    // The row's own state words are implied by its section; show the detail.
-    if (thread.state == AgentThreadState.needsYou) {
-      line = _firstLine(thread.pendingQuestion?.text) ?? line;
-      color = scheme.onSurface;
-    }
+    // The state is carried by the mark, the colour and the section; the
+    // line shows the detail (artboards 22 and 24).
+    final detail = switch (thread.state) {
+      AgentThreadState.needsYou => _firstLine(thread.pendingQuestion?.text),
+      AgentThreadState.failed =>
+        thread.resultLine ?? _firstLine(thread.summary),
+      AgentThreadState.running => thread.step?.text ?? thread.runningPurpose,
+      AgentThreadState.done => thread.resultLine ?? _firstLine(thread.summary),
+      _ => null,
+    };
+    if (detail != null) line = detail;
+    if (thread.state == AgentThreadState.needsYou) color = scheme.onSurface;
     final elapsed = thread.elapsed(now);
     final Widget? trailing = switch (thread.state) {
       AgentThreadState.needsYou when onAnswer != null => ThreadAnswerButton(
@@ -465,11 +495,10 @@ class ThreadCompactRow extends StatelessWidget {
       AgentThreadState.failed when onRetry != null => FilledButton(
         key: const ValueKey<String>('thread-retry'),
         onPressed: onRetry,
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.error,
-          foregroundColor: scheme.onError,
-          minimumSize: const Size(64, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+        style: compactThreadButtonStyle(
+          context,
+          background: scheme.error,
+          foreground: scheme.onError,
         ),
         child: Text(context.l10n.thread_retry),
       ),
@@ -804,6 +833,28 @@ class ThreadSeenStore {
     }
   }
 
+  /// The threads of [chat] that newly need the user or newly failed (and
+  /// are unseen), each returned once (D11: TalkBack hears it once). A new
+  /// question is news again; a failure already seen when first shown is not.
+  static List<AgentThread> takeAnnouncements(
+    String chat,
+    Iterable<AgentThread> threads,
+  ) {
+    final record = _of(chat);
+    final out = <AgentThread>[];
+    for (final thread in threads) {
+      final key = switch (thread.state) {
+        AgentThreadState.needsYou =>
+          'q:${thread.id}:${thread.pendingQuestion?.questionId ?? ''}',
+        AgentThreadState.failed when !record.seen.contains(thread.id) =>
+          'f:${thread.id}',
+        _ => null,
+      };
+      if (key != null && record.announced.add(key)) out.add(thread);
+    }
+    return out;
+  }
+
   @visibleForTesting
   static void reset() => _chats.clear();
 }
@@ -811,6 +862,59 @@ class ThreadSeenStore {
 class _ChatSeen {
   final Set<String> known = {};
   final Set<String> seen = {};
+  final Set<String> announced = {};
+}
+
+/// Where the composer's pill or tray appears (D11): it grows up from the
+/// composer on the spatial spring curve and fades; switching between pill
+/// and tray cross-fades as the tray rises. Under reduced motion it only
+/// fades.
+class ThreadComposerSlot extends StatelessWidget {
+  const ThreadComposerSlot({required this.child, super.key});
+
+  /// The pill, the tray, or null when nothing shows.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: reduced ? 150 : 350),
+      reverseDuration: const Duration(milliseconds: 150),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.bottomCenter,
+        children: [...previous, ?current],
+      ),
+      transitionBuilder: (child, animation) {
+        final fade = FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        );
+        if (reduced) return fade;
+        // The spatial spring's slight overshoot is for size only: opacity
+        // must stay within 0–1.
+        return SizeTransition(
+          sizeFactor: CurvedAnimation(
+            parent: animation,
+            curve: const Cubic(0.34, 1.3, 0.64, 1),
+            reverseCurve: Curves.easeIn,
+          ),
+          alignment: Alignment.bottomCenter,
+          child: fade,
+        );
+      },
+      child: child == null
+          ? const SizedBox.shrink(key: ValueKey<String>('thread-slot-empty'))
+          : KeyedSubtree(
+              key: ValueKey<String>(
+                child is ThreadComposerTray
+                    ? 'thread-slot-tray'
+                    : 'thread-slot-pill',
+              ),
+              child: child!,
+            ),
+    );
+  }
 }
 
 /// What the composer shows for a chat's threads (D5, D7): the threads that
@@ -973,7 +1077,7 @@ class ThreadComposerPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final (background, ink) = colors(context, summary);
+    final (target, ink) = colors(context, summary);
     final first = _firstLine(context);
     final second = _secondLine(context);
     final answerTarget = summary.top == AgentThreadState.needsYou
@@ -986,81 +1090,91 @@ class ThreadComposerPill extends StatelessWidget {
       label: '$first. $second',
       hint: context.l10n.thread_pill_hint,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
-        child: Material(
-          key: pillKey,
-          color: background,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(20),
-            bottom: Radius.circular(8),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+      // A change of urgency cross-fades the colour (D11).
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: target),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 250),
+        builder: (context, animated, _) {
+          final background = animated ?? target;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
+            child: Material(
+              key: pillKey,
+              color: background,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+                bottom: Radius.circular(8),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ThreadMarkStack(
-                        threads: summary.threads,
-                        background: background,
-                        ink: ink,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ExcludeSemantics(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                first,
-                                key: firstLineKey,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: ink,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                second,
-                                key: secondLineKey,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: ink.withValues(alpha: 0.85),
-                                ),
-                              ),
-                            ],
+                      Row(
+                        children: [
+                          ThreadMarkStack(
+                            threads: summary.threads,
+                            background: background,
+                            ink: ink,
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ExcludeSemantics(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    first,
+                                    key: firstLineKey,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: ink,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    second,
+                                    key: secondLineKey,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: ink.withValues(alpha: 0.85),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          if (answer != null && answerTarget != null)
+                            ThreadAnswerButton(
+                              onPressed: () => answer(answerTarget),
+                            )
+                          else
+                            Icon(
+                              open ? Icons.expand_more : Icons.expand_less,
+                              color: ink,
+                            ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      if (answer != null && answerTarget != null)
-                        ThreadAnswerButton(
-                          onPressed: () => answer(answerTarget),
-                        )
-                      else
-                        Icon(
-                          open ? Icons.expand_more : Icons.expand_less,
-                          color: ink,
-                        ),
+                      if (summary.threads.length > 3) ...[
+                        const SizedBox(height: 7),
+                        ThreadStateBar(threads: summary.inStartOrder),
+                      ],
                     ],
                   ),
-                  if (summary.threads.length > 3) ...[
-                    const SizedBox(height: 7),
-                    ThreadStateBar(threads: summary.inStartOrder),
-                  ],
-                ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -1402,16 +1516,21 @@ class ThreadFullRow extends StatelessWidget {
     final needs = thread.state == AgentThreadState.needsYou;
     final failed = thread.state == AgentThreadState.failed;
     final options = thread.pendingQuestion?.options ?? const <String>[];
+    // Compact to look at, 48 dp to touch (D11).
     ButtonStyle filled(Color color) => FilledButton.styleFrom(
       backgroundColor: color,
       foregroundColor: scheme.surface,
-      minimumSize: const Size(64, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      minimumSize: const Size(48, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
     );
     ButtonStyle outlined(Color color) => OutlinedButton.styleFrom(
       foregroundColor: color,
-      minimumSize: const Size(64, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      minimumSize: const Size(48, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
     );
     final actions = <Widget>[
       if (needs && onReply != null)
@@ -1459,8 +1578,8 @@ class ThreadFullRow extends StatelessWidget {
         row,
         if (actions.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(70, 0, 12, 10),
-            child: Wrap(spacing: 8, runSpacing: 8, children: actions),
+            padding: const EdgeInsets.fromLTRB(66, 0, 8, 6),
+            child: Wrap(spacing: 6, runSpacing: 0, children: actions),
           ),
       ],
     );

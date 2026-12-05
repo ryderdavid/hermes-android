@@ -125,6 +125,8 @@ import '../widgets/message_copy_pill.dart';
 import '../widgets/message_selection_area.dart';
 import '../widgets/sent_image_wrap.dart';
 import '../widgets/transcript_edge_fade.dart';
+import '../models/agent_thread.dart';
+import '../widgets/thread_tray.dart';
 import '../widgets/turn_fold.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -1592,6 +1594,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void _onThreadsChanged() {
     if (!mounted) return;
     setState(() {});
+    // A thread that starts needing the user, or fails, is announced once
+    // (thread-composer-tray D11). This can run during initState, so the
+    // words are looked up after the frame.
+    final announce = ThreadSeenStore.takeAnnouncements(
+      _threads.seenKey,
+      _threads.threads.threadsInStartOrder,
+    );
+    if (announce.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final l10n = context.l10n;
+        for (final thread in announce) {
+          final title = threadTitle(context, thread);
+          _announceCanvas(
+            thread.state == AgentThreadState.needsYou
+                ? l10n.thread_announce_needs_you(title)
+                : l10n.thread_announce_failed(title),
+          );
+        }
+      });
+    }
     // A card that was just placed is read and laid out after this.
     _followSurfaceContent();
     // A card at the end of the transcript that was just read grows over
@@ -8152,7 +8175,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             // canvas: what is selected in the open canvas.
                             CanvasSelectionChip(binding: _surfaces.canvas),
                             // Threads on the composer (thread-composer-tray).
-                            ?_threads.buildComposerPill(context),
+                            ThreadComposerSlot(
+                              child: _threads.buildComposerPill(context),
+                            ),
                             KeyedSubtree(
                               key: _chatComposerKey,
                               child: _buildInputBar(

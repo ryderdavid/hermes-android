@@ -79,7 +79,7 @@ void main() {
       ]);
     });
 
-    test('threads of different turns get their own cards', () {
+    test('Threads from different turns: each turn shows its own marker', () {
       final items = buildChatDisplayItems(
         messages: _threeTurns(),
         threads: [

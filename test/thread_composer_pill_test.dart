@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/shapes.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -212,9 +213,8 @@ void main() {
       );
     });
 
-    testWidgets('the pill reads as one button with its lines and hint', (
-      tester,
-    ) async {
+    testWidgets('Screen reader: the pill reads as one button with its lines '
+        'and hint', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
@@ -231,6 +231,57 @@ void main() {
         findsOneWidget,
       );
       handle.dispose();
+    });
+  });
+
+  group('Motion and accessibility for threads on the composer', () {
+    testWidgets('Reduced motion: no mark turns and the pill appears without '
+        'spring motion', (tester) async {
+      final summary = ThreadComposerSummary.of(_chat, [
+        _thread('a', AgentThreadState.running, step: 'Reading notes'),
+      ]);
+      Widget slot(Widget? child) => MaterialApp(
+        theme: hermesTheme(Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: ThreadComposerSlot(child: child),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(slot(null));
+      await tester.pumpWidget(
+        slot(ThreadComposerPill(summary: summary, onTap: () {})),
+      );
+      // Only a fade: no size transition while it appears.
+      expect(find.byType(SizeTransition), findsNothing);
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.text('1 thread running'), findsOneWidget);
+      final marks = tester.widgetList<ShapeMark>(find.byType(ShapeMark));
+      expect(marks.every((mark) => !mark.busy), isTrue);
+    });
+
+    test('a new question or failure is announced once', () {
+      final running = _thread('a', AgentThreadState.running);
+      ThreadSeenStore.observe(_chat, [running]);
+      expect(ThreadSeenStore.takeAnnouncements(_chat, [running]), isEmpty);
+      final asks = _thread('a', AgentThreadState.needsYou, question: 'Push?');
+      expect(ThreadSeenStore.takeAnnouncements(_chat, [asks]).single.id, 'a');
+      expect(ThreadSeenStore.takeAnnouncements(_chat, [asks]), isEmpty);
+      final failed = _thread('a', AgentThreadState.failed);
+      expect(ThreadSeenStore.takeAnnouncements(_chat, [failed]), hasLength(1));
+      expect(ThreadSeenStore.takeAnnouncements(_chat, [failed]), isEmpty);
+      // An old failure, first seen already failed, is not news.
+      final old = _thread('old', AgentThreadState.failed);
+      ThreadSeenStore.observe(_chat, [old]);
+      expect(ThreadSeenStore.takeAnnouncements(_chat, [old]), isEmpty);
     });
   });
 }

@@ -334,6 +334,38 @@ void main() {
     });
   });
 
+  group('Screen reader', () {
+    setUp(ThreadSeenStore.reset);
+
+    testWidgets('Screen reader: a thread starting to need the user is '
+        'announced once', (tester) async {
+      final chat = await pumpThreadChat(tester);
+      chat.emit(ThreadEventType.start, _thread('a', 'Audit licences'));
+      await threadFrames(tester);
+      tester.takeAnnouncements();
+
+      chat.emit(ThreadEventType.question, {
+        'subagent_id': 'a',
+        'question_id': 'q1',
+        'status': 'pending',
+        'goal': 'Audit licences',
+        'text': 'Drop the AGPL packages?',
+      });
+      await threadFrames(tester);
+      chat.emit(
+        ThreadEventType.tool,
+        _thread('b', 'Draft notes', {'tool_name': 'terminal'}),
+      );
+      await threadFrames(tester);
+      final heard = [
+        for (final announcement in tester.takeAnnouncements())
+          announcement.message,
+      ];
+      expect(heard, ['Audit licences needs you']);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
   group('Threads tray in the chat', () {
     setUp(ThreadSeenStore.reset);
 
