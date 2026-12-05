@@ -1245,5 +1245,10 @@
   "thread_tray_close": "스레드 트레이 닫기",
   "thread_announce_needs_you": "{title}에 응답이 필요합니다",
   "thread_announce_failed": "{title} 실패",
-  "thread_filter_all": "전체"
+  "thread_filter_all": "전체",
+  "thread_reports_batch": "{count, plural, other{스레드 보고서 {count}개}} · {outcome}",
+  "thread_reports_all_done": "모두 완료",
+  "thread_reports_stopped": "{count}개 중지됨",
+  "thread_tray_round": "{count, plural, other{이번 라운드 · 스레드 {count}개}}",
+  "thread_tray_earlier": "{count, plural, other{이 채팅의 이전 항목 · {count}개 완료}}"
 }

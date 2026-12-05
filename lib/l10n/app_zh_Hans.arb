@@ -1245,5 +1245,10 @@
   "thread_tray_close": "关闭线程托盘",
   "thread_announce_needs_you": "{title} 需要你",
   "thread_announce_failed": "{title} 失败了",
-  "thread_filter_all": "全部"
+  "thread_filter_all": "全部",
+  "thread_reports_batch": "{count, plural, other{{count} 份线程报告}} · {outcome}",
+  "thread_reports_all_done": "全部完成",
+  "thread_reports_stopped": "{count} 个已停止",
+  "thread_tray_round": "{count, plural, other{本轮 · {count} 个线程}}",
+  "thread_tray_earlier": "{count, plural, other{此聊天较早 · {count} 个已完成}}"
 }

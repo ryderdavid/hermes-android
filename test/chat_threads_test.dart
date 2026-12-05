@@ -6,7 +6,6 @@ import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/gateway_insight_card.dart';
-import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
@@ -470,19 +469,20 @@ void main() {
       ],
     };
 
+    setUp(ThreadReportCard.resetFoldChoices);
+
+    // Reports arrive folded (artboard 30): one tap opens a single report.
+    Future<void> openReport(WidgetTester tester) async {
+      await tester.tap(find.byKey(ThreadReportCard.headerKey));
+      await threadFrames(tester);
+    }
+
     testWidgets('stands in for the raw result block; the coordinator\'s '
         'reply is a normal message', (tester) async {
       await pumpThreadChat(tester, messages: history());
 
       expect(find.byType(ThreadReportCard), findsOneWidget);
-      // The report is the app's native card, outside any chat bubble.
-      expect(
-        find.descendant(
-          of: find.byType(ThreadReportCard),
-          matching: find.byType(HermesCard),
-        ),
-        findsOneWidget,
-      );
+      // The report sits outside any chat bubble, folded to one line.
       expect(
         find.ancestor(
           of: find.byType(ThreadReportCard),
@@ -491,7 +491,8 @@ void main() {
         findsNothing,
       );
       expect(find.text('Draft release notes'), findsOneWidget);
-      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Drafted docs/releases/v3.2.0-you.1.md.'), findsNothing);
+      await openReport(tester);
       expect(
         find.text('Drafted docs/releases/v3.2.0-you.1.md.'),
         findsOneWidget,
@@ -519,6 +520,7 @@ void main() {
         messages: history(metadata: annotated),
       );
 
+      await openReport(tester);
       expect(find.text('Open thread'), findsOneWidget);
       expect(find.text('Continue'), findsNothing);
     });
@@ -531,6 +533,7 @@ void main() {
         messages: history(metadata: annotated),
       );
 
+      await openReport(tester);
       await tester.tap(find.text('Continue'));
       await threadFrames(tester);
       // The follow-up field opens inside the report card, not a dialog.
@@ -577,6 +580,7 @@ void main() {
         messages: history(metadata: annotated),
       );
 
+      await openReport(tester);
       await tester.tap(find.text('Continue'));
       await threadFrames(tester);
       await tester.enterText(
@@ -604,6 +608,7 @@ void main() {
         gateway: gateway,
         messages: history(),
       );
+      await openReport(tester);
       expect(find.text('Open thread'), findsNothing);
 
       chat.emit(

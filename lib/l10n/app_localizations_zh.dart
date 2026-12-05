@@ -4869,6 +4869,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get thread_filter_all => '全部';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 份线程报告',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => '全部完成';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count 个已停止';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本轮 · $count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此聊天较早 · $count 个已完成',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9308,4 +9346,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get thread_filter_all => '全部';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 份线程报告',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => '全部完成';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count 个已停止';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本轮 · $count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此聊天较早 · $count 个已完成',
+    );
+    return '$_temp0';
+  }
 }

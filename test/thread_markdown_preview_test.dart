@@ -285,6 +285,7 @@ void main() {
             body: ListView(
               children: [
                 ThreadReportCard(
+                  initiallyOpen: true,
                   report: ThreadReportAnnotation(
                     entries: [
                       ThreadReportEntry(

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hermes_android/core/expressive/segmented_list.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
-import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
+import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/thread_markdown.dart';
 
 /// The finished worker report from the bug screenshot: a paragraph, a bold
@@ -128,6 +127,7 @@ void main() {
         await _pump(
           tester,
           ThreadReportCard(
+            initiallyOpen: true,
             report: ThreadReportAnnotation(entries: [_entry(summary: report)]),
           ),
         );
@@ -143,6 +143,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: _screenshotReport)],
           ),
@@ -187,6 +188,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: _screenshotReport)],
           ),
@@ -220,6 +222,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [
               _entry(
@@ -254,6 +257,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(entries: [_entry()]),
           onOpenThread: (_) {},
         ),
@@ -290,6 +294,7 @@ void main() {
         await _pump(
           tester,
           ThreadReportCard(
+            initiallyOpen: true,
             report: ThreadReportAnnotation(entries: [_entry(summary: long)]),
             onOpenThread: (_) {},
             onContinue: (_, _) {},
@@ -306,8 +311,9 @@ void main() {
         final line =
             TextScaler.linear(scale).scale(body.fontSize!) * body.height!;
         final height = tester.getSize(summary).height;
-        expect(height, lessThanOrEqualTo(16 * line + 0.5));
-        expect(height, greaterThan(10 * line));
+        // Five lines (artboard 30).
+        expect(height, lessThanOrEqualTo(5 * line + 0.5));
+        expect(height, greaterThan(3 * line));
         final box = tester.renderObject<RenderThreadMarkdownBound>(summary);
         expect(box.overflows, isTrue);
 
@@ -328,6 +334,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: 'Done: **2** files, `ok`.')],
           ),
@@ -340,17 +347,123 @@ void main() {
     });
   });
 
-  group('ThreadReportCard is a native Hermes card', () {
-    Color fillOf(WidgetTester tester, Finder hermesCard) => tester
-        .widget<Material>(
-          find
-              .descendant(of: hermesCard, matching: find.byType(Material))
-              .first,
-        )
-        .color!;
+  group('ThreadReportCard starts folded (artboard 30)', () {
+    final header = find.byKey(ThreadReportCard.headerKey);
+    final batch = ThreadReportAnnotation(
+      entries: [
+        _entry(summary: _screenshotReport),
+        const ThreadReportEntry(
+          subagentId: 'w2',
+          goal: 'Draft release notes',
+          status: 'completed',
+          toolCount: 4,
+          durationSeconds: 233,
+          summary: 'Drafted the notes with **two** sections.',
+        ),
+        const ThreadReportEntry(
+          subagentId: 'w3',
+          goal: 'Check CI matrix',
+          status: 'completed',
+          toolCount: 3,
+          durationSeconds: 61,
+          summary: 'All green.',
+        ),
+      ],
+    );
 
-    testWidgets('one report is one HermesCard with outcome chip, metrics, '
-        'Markdown summary and actions', (tester) async {
+    setUp(ThreadReportCard.resetFoldChoices);
+
+    testWidgets('a batch arrives as one line with its state bar; tap lists '
+        'the threads, tap a thread for its summary', (tester) async {
+      final opened = <String?>[];
+      await _pump(
+        tester,
+        ThreadReportCard(
+          id: 'report-1',
+          report: batch,
+          onOpenThread: (entry) => opened.add(entry.subagentId),
+          onContinue: (_, _) {},
+        ),
+      );
+      expect(find.text('3 thread reports · all done'), findsOneWidget);
+      expect(find.byKey(ThreadStateBar.barKey), findsOneWidget);
+      // The longest run.
+      expect(find.text('3m 53s'), findsOneWidget);
+      expect(find.text('Draft release notes'), findsNothing);
+      expect(find.byKey(const Key('thread-report-summary')), findsNothing);
+      expect(tester.getSize(header).height, greaterThanOrEqualTo(56));
+
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expect(find.text('Draft release notes'), findsOneWidget);
+      expect(find.text(_goal), findsOneWidget);
+      expect(find.byKey(const Key('thread-report-summary')), findsNothing);
+
+      await tester.tap(find.text('Draft release notes'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('thread-report-summary')), findsOneWidget);
+      expect(find.text('Open thread'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('thread-report-open')));
+      expect(opened, ['w2']);
+      _expectNoRawMarkdown(_texts(tester, reportCard));
+
+      // Another thread's summary replaces it.
+      await tester.tap(find.text('Check CI matrix'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('thread-report-summary')), findsOneWidget);
+      expect(find.text('All green.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('what was opened stays open when the card is rebuilt (the '
+        'chat scrolled it away and back)', (tester) async {
+      Widget card() => ThreadReportCard(id: 'report-1', report: batch);
+      await _pump(tester, card());
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Draft release notes'));
+      await tester.pumpAndSettle();
+
+      await _pump(tester, const SizedBox.shrink());
+      await _pump(tester, card());
+      expect(find.text('Draft release notes'), findsOneWidget);
+      expect(find.byKey(const Key('thread-report-summary')), findsOneWidget);
+    });
+
+    testWidgets('a mixed batch names its outcomes and is tinted', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [
+              _entry(summary: 'Done.'),
+              const ThreadReportEntry(
+                subagentId: 'w2',
+                goal: 'Check CI matrix',
+                status: 'error',
+                summary: '`gh` is not installed on the runner.',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('2 thread reports · 1 done, 1 failed'), findsOneWidget);
+      final scheme = Theme.of(tester.element(reportCard)).colorScheme;
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      final fill = tester
+          .widget<Material>(
+            find.descendant(of: reportCard, matching: find.byType(Material)),
+          )
+          .color;
+      expect(fill, isNot(scheme.surfaceContainerLow));
+    });
+
+    testWidgets('one report is one line: its goal, opening to the summary', (
+      tester,
+    ) async {
       await _pump(
         tester,
         ThreadReportCard(
@@ -361,30 +474,11 @@ void main() {
           onContinue: (_, _) {},
         ),
       );
-
-      final hermesCard = find.descendant(
-        of: reportCard,
-        matching: find.byType(HermesCard),
-      );
-      expect(hermesCard, findsOneWidget);
-      // Not the stock Card, and not grouped when alone.
-      expect(
-        find.descendant(of: reportCard, matching: find.byType(Card)),
-        findsNothing,
-      );
-      expect(find.byType(SegmentedListGroup), findsNothing);
-
-      final scheme = Theme.of(tester.element(reportCard)).colorScheme;
-      expect(fillOf(tester, hermesCard), scheme.surfaceContainerLow);
-
-      // Header: goal, outcome chip, metrics; then summary; then actions.
-      final chip = find.descendant(
-        of: hermesCard,
-        matching: find.byType(StatusChip),
-      );
-      expect(chip, findsOneWidget);
-      expect(tester.widget<StatusChip>(chip).status, HermesStatus.completed);
-      expect(tester.widget<StatusChip>(chip).label, 'Done');
+      expect(find.byKey(const Key('thread-report-title')), findsOneWidget);
+      expect(find.text(_goal), findsOneWidget);
+      expect(find.byKey(const Key('thread-report-summary')), findsNothing);
+      await tester.tap(header);
+      await tester.pumpAndSettle();
       final title = tester.getRect(
         find.byKey(const Key('thread-report-title')),
       );
@@ -393,15 +487,11 @@ void main() {
         find.byKey(const Key('thread-report-summary')),
       );
       final open = tester.getRect(find.byKey(const Key('thread-report-open')));
-      final card = tester.getRect(hermesCard);
-      expect(tester.getRect(chip).left, greaterThan(title.right - 1));
+      final card = tester.getRect(reportCard);
       expect(meta.top, greaterThanOrEqualTo(title.bottom));
       expect(summary.top, greaterThan(meta.bottom));
       expect(open.top, greaterThanOrEqualTo(summary.bottom));
       expect(card.contains(open.center), isTrue);
-      // The card spans the chat width less the 16dp margins.
-      expect(card.left, 16);
-      expect(card.width, 412 - 32);
       expect(tester.takeException(), isNull);
     });
 
@@ -430,6 +520,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: _screenshotReport)],
           ),
@@ -463,6 +554,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: 'Done.', subagentId: null)],
           ),
@@ -471,87 +563,7 @@ void main() {
         ),
       );
       expect(find.byType(TextButton), findsNothing);
-      expect(find.byType(HermesCard), findsOneWidget);
-    });
-
-    testWidgets('a failed thread tints its card and says Failed', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        const ThreadReportCard(
-          report: ThreadReportAnnotation(
-            entries: [
-              ThreadReportEntry(
-                goal: 'Check CI matrix',
-                status: 'error',
-                toolCount: 3,
-                durationSeconds: 61,
-                summary: '`gh` is not installed on the runner.',
-              ),
-            ],
-          ),
-        ),
-      );
-      final hermesCard = find.byType(HermesCard);
-      final context = tester.element(reportCard);
-      final scheme = Theme.of(context).colorScheme;
-      final tokens = HermesTokens.of(context);
-      expect(tester.widget<HermesCard>(hermesCard).status, HermesStatus.failed);
-      expect(
-        fillOf(tester, hermesCard),
-        Color.alphaBlend(
-          tokens.danger.withValues(alpha: 0.12),
-          scheme.surfaceContainerLow,
-        ),
-      );
-      final chip = tester.widget<StatusChip>(find.byType(StatusChip));
-      expect((chip.status, chip.label), (HermesStatus.failed, 'Failed'));
-      _expectNoRawMarkdown(_texts(tester, reportCard));
-    });
-
-    testWidgets('a report of several threads is a segmented group of cards', (
-      tester,
-    ) async {
-      final opened = <String?>[];
-      await _pump(
-        tester,
-        ThreadReportCard(
-          report: ThreadReportAnnotation(
-            entries: [
-              _entry(summary: _screenshotReport),
-              const ThreadReportEntry(
-                subagentId: 'w2',
-                goal: 'Draft release notes',
-                status: 'interrupted',
-                toolCount: 4,
-                durationSeconds: 12,
-                summary: 'Stopped before **publishing**.',
-              ),
-            ],
-          ),
-          onOpenThread: (entry) => opened.add(entry.subagentId),
-        ),
-      );
-
-      expect(find.byType(SegmentedListGroup), findsOneWidget);
-      final cards = find.byType(HermesCard);
-      expect(cards, findsNWidgets(2));
-      final first = tester.getRect(cards.at(0));
-      final second = tester.getRect(cards.at(1));
-      expect(second.top - first.bottom, closeTo(2, 0.01));
-      expect(
-        tester
-            .widgetList<StatusChip>(find.byType(StatusChip))
-            .map((chip) => chip.label),
-        ['Done', 'Stopped'],
-      );
-      await tester.tap(
-        find.descendant(of: cards.at(1), matching: find.text('Open thread')),
-      );
-      expect(opened, ['w2']);
-      _expectNoRawMarkdown(_texts(tester, reportCard));
-      expect(tester.takeException(), isNull);
+      expect(find.text('Done.'), findsOneWidget);
     });
   });
 
@@ -599,6 +611,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: sourceCapped, subagentId: null)],
           ),
@@ -716,6 +729,7 @@ void main() {
             body: ListView(
               children: [
                 ThreadReportCard(
+                  initiallyOpen: true,
                   report: ThreadReportAnnotation(
                     entries: [_entry(summary: sourceCapped)],
                   ),
@@ -741,7 +755,7 @@ void main() {
 
     // Under the source budget, so only wrapping at a narrow width clips it.
     final wrapping = [
-      for (var i = 1; i <= 6; i++) 'Finding $i: checked a module and it is ok.',
+      for (var i = 1; i <= 2; i++) 'Finding $i: checked a module and it is ok.',
       sentinel,
     ].join('\n\n');
 
@@ -752,6 +766,7 @@ void main() {
         await _pump(
           tester,
           ThreadReportCard(
+            initiallyOpen: true,
             report: ThreadReportAnnotation(
               entries: [_entry(summary: wrapping)],
             ),
@@ -789,6 +804,7 @@ void main() {
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [_entry(summary: 'Done: **2** files, `ok`.')],
           ),
@@ -801,13 +817,14 @@ void main() {
       expect(find.text('Show full report'), findsNothing);
     });
 
-    testWidgets('only the tapped entry expands; Open and Continue still '
-        'address it after expanding', (tester) async {
+    testWidgets('only the opened entry shows its summary; Open and Continue '
+        'still address it after expanding', (tester) async {
       final opened = <String?>[];
       final continued = <String?>[];
       await _pump(
         tester,
         ThreadReportCard(
+          initiallyOpen: true,
           report: ThreadReportAnnotation(
             entries: [
               _entry(summary: sourceCapped),
@@ -829,23 +846,16 @@ void main() {
           onContinue: (entry, _) => continued.add(entry.subagentId),
         ),
       );
-      await tester.pump();
-      // Collapsed: every preview is bounded; short ones get no disclosure.
-      expect(disclosure, findsNWidgets(2));
-      expect(
-        tester
-            .renderObjectList<RenderThreadMarkdownBound>(
-              find.byType(ThreadMarkdownBound),
-            )
-            .length,
-        3,
-      );
+      // Listed: one line per thread, no summary yet.
+      expect(find.byType(ThreadMarkdownBound), findsNothing);
+      await tester.tap(find.text(_goal));
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadMarkdownBound), findsOneWidget);
+      expect(disclosure, findsOneWidget);
 
-      await tester.tap(disclosure.first);
+      await tester.tap(disclosure);
       await tester.pump();
       expect(find.text('Show less'), findsOneWidget);
-      expect(find.text('Show full report'), findsOneWidget);
-      expect(find.byType(ThreadMarkdownBound), findsNWidgets(2));
       expect(find.text(sentinel), findsOneWidget);
 
       final first = find.byKey(const ValueKey<String>('thread-report-entry-0'));

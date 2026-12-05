@@ -1245,5 +1245,10 @@
   "thread_tray_close": "Fechar a bandeja de threads",
   "thread_announce_needs_you": "{title} precisa de você",
   "thread_announce_failed": "{title} falhou",
-  "thread_filter_all": "Todas"
+  "thread_filter_all": "Todas",
+  "thread_reports_batch": "{count, plural, one{{count} relatório de thread} other{{count} relatórios de threads}} · {outcome}",
+  "thread_reports_all_done": "todos concluídos",
+  "thread_reports_stopped": "{count} parados",
+  "thread_tray_round": "{count, plural, one{Esta rodada · {count} thread} other{Esta rodada · {count} threads}}",
+  "thread_tray_earlier": "{count, plural, other{Antes neste chat · {count} concluídas}}"
 }

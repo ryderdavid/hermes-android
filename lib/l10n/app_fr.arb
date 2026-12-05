@@ -1245,5 +1245,10 @@
   "thread_tray_close": "Fermer le panneau des fils",
   "thread_announce_needs_you": "{title} a besoin de vous",
   "thread_announce_failed": "{title} a échoué",
-  "thread_filter_all": "Tous"
+  "thread_filter_all": "Tous",
+  "thread_reports_batch": "{count, plural, one{{count} rapport de fil} other{{count} rapports de fils}} · {outcome}",
+  "thread_reports_all_done": "tous terminés",
+  "thread_reports_stopped": "{count} arrêtés",
+  "thread_tray_round": "{count, plural, one{Ce tour · {count} fil} other{Ce tour · {count} fils}}",
+  "thread_tray_earlier": "{count, plural, other{Plus tôt dans ce chat · {count} terminés}}"
 }

@@ -4908,4 +4908,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get thread_filter_all => '전체';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 보고서 $count개',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => '모두 완료';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count개 중지됨';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이번 라운드 · 스레드 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 채팅의 이전 항목 · $count개 완료',
+    );
+    return '$_temp0';
+  }
 }

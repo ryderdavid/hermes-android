@@ -5040,6 +5040,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get thread_filter_all => 'Todos';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relatórios de threads',
+      one: '$count relatório de thread',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => 'todos concluídos';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count parados';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Esta rodada · $count threads',
+      one: 'Esta rodada · $count thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Antes neste chat · $count concluídas',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9652,4 +9692,44 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get thread_filter_all => 'Todas';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relatórios de threads',
+      one: '$count relatório de thread',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => 'todos concluídos';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count parados';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Esta rodada · $count threads',
+      one: 'Esta rodada · $count thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Antes neste chat · $count concluídas',
+    );
+    return '$_temp0';
+  }
 }

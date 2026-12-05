@@ -5078,4 +5078,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get thread_filter_all => 'Все';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count отчёта потоков',
+      many: '$count отчётов потоков',
+      few: '$count отчёта потоков',
+      one: '$count отчёт потока',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => 'все готовы';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return 'остановлено: $count';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Этот раунд · $count потока',
+      many: 'Этот раунд · $count потоков',
+      few: 'Этот раунд · $count потока',
+      one: 'Этот раунд · $count поток',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ранее в этом чате · завершено: $count',
+    );
+    return '$_temp0';
+  }
 }

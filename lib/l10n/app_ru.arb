@@ -1245,5 +1245,10 @@
   "thread_tray_close": "Закрыть панель потоков",
   "thread_announce_needs_you": "{title}: нужен ваш ответ",
   "thread_announce_failed": "{title}: ошибка",
-  "thread_filter_all": "Все"
+  "thread_filter_all": "Все",
+  "thread_reports_batch": "{count, plural, one{{count} отчёт потока} few{{count} отчёта потоков} many{{count} отчётов потоков} other{{count} отчёта потоков}} · {outcome}",
+  "thread_reports_all_done": "все готовы",
+  "thread_reports_stopped": "остановлено: {count}",
+  "thread_tray_round": "{count, plural, one{Этот раунд · {count} поток} few{Этот раунд · {count} потока} many{Этот раунд · {count} потоков} other{Этот раунд · {count} потока}}",
+  "thread_tray_earlier": "{count, plural, other{Ранее в этом чате · завершено: {count}}}"
 }

@@ -1245,5 +1245,10 @@
   "thread_tray_close": "スレッドトレイを閉じる",
   "thread_announce_needs_you": "{title} が対応を求めています",
   "thread_announce_failed": "{title} が失敗しました",
-  "thread_filter_all": "すべて"
+  "thread_filter_all": "すべて",
+  "thread_reports_batch": "{count, plural, other{スレッドレポート {count} 件}} · {outcome}",
+  "thread_reports_all_done": "すべて完了",
+  "thread_reports_stopped": "{count} 件停止",
+  "thread_tray_round": "{count, plural, other{このラウンド · {count} 件のスレッド}}",
+  "thread_tray_earlier": "{count, plural, other{このチャットの以前 · {count} 件完了}}"
 }

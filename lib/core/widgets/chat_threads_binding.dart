@@ -638,6 +638,7 @@ class ChatThreadsBinding extends ChangeNotifier {
       final report = _resolved(item.report);
       return ThreadReportCard(
         key: ValueKey<String>(item.id),
+        id: item.id,
         report: report,
         onOpenThread: showsThreads
             ? (entry) => _openReported(context, entry)

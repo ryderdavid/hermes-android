@@ -1245,5 +1245,10 @@
   "thread_tray_close": "Cerrar la bandeja de hilos",
   "thread_announce_needs_you": "{title} te necesita",
   "thread_announce_failed": "{title} falló",
-  "thread_filter_all": "Todos"
+  "thread_filter_all": "Todos",
+  "thread_reports_batch": "{count, plural, one{{count} informe de hilo} other{{count} informes de hilos}} · {outcome}",
+  "thread_reports_all_done": "todos listos",
+  "thread_reports_stopped": "{count} detenidos",
+  "thread_tray_round": "{count, plural, one{Esta ronda · {count} hilo} other{Esta ronda · {count} hilos}}",
+  "thread_tray_earlier": "{count, plural, other{Antes en este chat · {count} terminados}}"
 }

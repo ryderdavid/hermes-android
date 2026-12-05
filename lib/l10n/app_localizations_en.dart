@@ -4980,4 +4980,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thread_filter_all => 'All';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thread reports',
+      one: '$count thread report',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => 'all done';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count stopped';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This round · $count threads',
+      one: 'This round · $count thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Earlier in this chat · $count finished',
+    );
+    return '$_temp0';
+  }
 }

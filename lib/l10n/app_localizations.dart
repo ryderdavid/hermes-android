@@ -8175,6 +8175,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get thread_filter_all;
+
+  /// No description provided for @thread_reports_batch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread report} other{{count} thread reports}} · {outcome}'**
+  String thread_reports_batch(int count, String outcome);
+
+  /// No description provided for @thread_reports_all_done.
+  ///
+  /// In en, this message translates to:
+  /// **'all done'**
+  String get thread_reports_all_done;
+
+  /// No description provided for @thread_reports_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stopped'**
+  String thread_reports_stopped(int count);
+
+  /// No description provided for @thread_tray_round.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{This round · {count} thread} other{This round · {count} threads}}'**
+  String thread_tray_round(int count);
+
+  /// No description provided for @thread_tray_earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Earlier in this chat · {count} finished}}'**
+  String thread_tray_earlier(int count);
 }
 
 class _AppLocalizationsDelegate

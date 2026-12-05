@@ -1862,5 +1862,14 @@
   "@thread_announce_needs_you": {"placeholders": {"title": {"type": "String"}}},
   "thread_announce_failed": "{title} failed",
   "@thread_announce_failed": {"placeholders": {"title": {"type": "String"}}},
-  "thread_filter_all": "All"
+  "thread_filter_all": "All",
+  "thread_reports_batch": "{count, plural, one{{count} thread report} other{{count} thread reports}} · {outcome}",
+  "@thread_reports_batch": {"placeholders": {"count": {"type": "int"}, "outcome": {"type": "String"}}},
+  "thread_reports_all_done": "all done",
+  "thread_reports_stopped": "{count} stopped",
+  "@thread_reports_stopped": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_round": "{count, plural, one{This round · {count} thread} other{This round · {count} threads}}",
+  "@thread_tray_round": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_earlier": "{count, plural, other{Earlier in this chat · {count} finished}}",
+  "@thread_tray_earlier": {"placeholders": {"count": {"type": "int"}}}
 }

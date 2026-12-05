@@ -4906,4 +4906,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get thread_filter_all => 'すべて';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'スレッドレポート $count 件',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => 'すべて完了';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count 件停止';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このラウンド · $count 件のスレッド',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このチャットの以前 · $count 件完了',
+    );
+    return '$_temp0';
+  }
 }
