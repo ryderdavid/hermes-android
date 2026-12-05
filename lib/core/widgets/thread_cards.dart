@@ -175,6 +175,14 @@ class StartedThreadRow extends StatelessWidget {
                         letterStyle: MarkStyle.unassigned,
                         letterIcon: Icons.call_split,
                         size: 40,
+                        // A shape that turns like the loading indicator
+                        // takes its colour, so it shows on the tray
+                        // (hmy-5bvf).
+                        colors: thread.state.isLive
+                            ? HermesProgressRoles.runningMark(
+                                Theme.of(context).colorScheme,
+                              )
+                            : null,
                         // A running thread's shape turns slowly.
                         motion:
                             thread.state.isLive &&

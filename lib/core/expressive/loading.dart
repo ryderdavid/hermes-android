@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/hermes_theme.dart';
 import 'shapes.dart';
 
 /// The Material 3 Expressive loading indicator, to androidx
@@ -50,8 +51,15 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = widget.color ?? scheme.primary;
-    final container = widget.containerColor ?? scheme.primaryContainer;
+    // The M3E pairs (hmy-5bvf): primary alone, or on-primary-container on
+    // primary container when contained.
+    final color =
+        widget.color ??
+        (widget.contained
+            ? HermesProgressRoles.containedIndicator(scheme)
+            : HermesProgressRoles.indicator(scheme));
+    final container =
+        widget.containerColor ?? HermesProgressRoles.container(scheme);
     final indicator = RepaintBoundary(
       child: CustomPaint(
         painter: ExpressiveMorphPainter(

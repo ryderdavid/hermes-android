@@ -5,6 +5,7 @@ import '../expressive/shapes.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
+import 'floating_composer.dart';
 import 'thread_cards.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
@@ -169,6 +170,8 @@ class ThreadMark extends StatelessWidget {
     this.size = 40,
     this.badge = true,
     this.ringColor,
+    this.on,
+    this.ink,
     super.key,
   });
 
@@ -180,6 +183,13 @@ class ThreadMark extends StatelessWidget {
 
   /// The ring around the badge: the surface the mark sits on.
   final Color? ringColor;
+
+  /// A tinted container the mark sits on (the pill) and its ink. A running
+  /// mark turns like the loading indicator, so it takes the indicator's
+  /// colours for that container (HermesProgressRoles.runningMark): a
+  /// container-filled shape on a container fades to about 1.1:1 (hmy-5bvf).
+  final Color? on;
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) {
@@ -215,6 +225,9 @@ class ThreadMark extends StatelessWidget {
             letterStyle: MarkStyle.unassigned,
             letterIcon: Icons.call_split,
             size: size,
+            colors: thread.state == AgentThreadState.running
+                ? HermesProgressRoles.runningMark(scheme, on: on, ink: ink)
+                : null,
             // A running thread's shape turns slowly; anything else is still.
             motion:
                 thread.state == AgentThreadState.running &&
@@ -296,6 +309,8 @@ class ThreadMarkStack extends StatelessWidget {
                         thread: shown[i],
                         size: size,
                         badge: false,
+                        on: background,
+                        ink: ink,
                       ),
                     ),
                   ),
@@ -899,13 +914,12 @@ class ThreadComposerSlot extends StatelessWidget {
         if (reduced) return fade;
         // The spatial spring's slight overshoot is for size only: opacity
         // must stay within 0–1.
-        return SizeTransition(
+        return _RiseFromComposer(
           sizeFactor: CurvedAnimation(
             parent: animation,
             curve: const Cubic(0.34, 1.3, 0.64, 1),
             reverseCurve: Curves.easeIn,
           ),
-          alignment: Alignment.bottomCenter,
           child: fade,
         );
       },
@@ -930,21 +944,68 @@ class ThreadComposerSlot extends StatelessWidget {
   }
 }
 
+/// Grows the pill or tray up out of the composer: like a [SizeTransition]
+/// anchored at the bottom, but its clip stays open below the slot, so the
+/// part tucked under the composer card is never cut off (hmy-tpmt). A
+/// clipped tuck left a flat edge and a strip of the band between the pill
+/// and the card, which read as the pill being clipped by the fade.
+class _RiseFromComposer extends AnimatedWidget {
+  const _RiseFromComposer({
+    required Animation<double> sizeFactor,
+    required this.child,
+  }) : super(listenable: sizeFactor);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final factor = (listenable as Animation<double>).value;
+    return ClipRect(
+      clipper: const _OpenBelowClipper(),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: factor < 0 ? 0 : factor,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Clips above the slot only: below it the tucked part runs on under the
+/// composer card, which is painted after it.
+class _OpenBelowClipper extends CustomClipper<Rect> {
+  const _OpenBelowClipper();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, 0, size.width, size.height + _TuckedUnderComposer.tuck);
+
+  @override
+  bool shouldReclip(_OpenBelowClipper oldClipper) => false;
+}
+
 /// Moves the pill or tray down so its square-ish bottom sits under the
-/// composer's top edge, joined to it as in artboards 16–22. The composer is
+/// composer card's top edge, joined to it as in artboards 16–22: past the
+/// card's top margin, then [overlap] under the card. The composer is
 /// painted after it, so it covers the overlap.
 class _TuckedUnderComposer extends StatelessWidget {
   const _TuckedUnderComposer({required this.child, super.key});
 
   final Widget child;
 
+  /// How far the pill runs on under the card itself.
   static const overlap = 10.0;
+
+  /// How far below the slot the pill's bottom sits: the composer card's
+  /// top margin, then [overlap].
+  static const tuck = FloatingComposerCard.topMargin + overlap;
 
   @override
   Widget build(BuildContext context) => Padding(
-    // Gives back above what is tucked away below, so nothing above moves.
-    padding: const EdgeInsets.only(top: overlap),
-    child: Transform.translate(offset: const Offset(0, overlap), child: child),
+    // The pill's top stays 2 × overlap below the slot's top, as before;
+    // the slot ends at the card's top margin.
+    padding: const EdgeInsets.only(top: 2 * overlap - tuck),
+    child: Transform.translate(offset: const Offset(0, tuck), child: child),
   );
 }
 
@@ -1145,7 +1206,15 @@ class ThreadComposerPill extends StatelessWidget {
               child: InkWell(
                 onTap: onTap,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                  // The bottom [_TuckedUnderComposer.overlap] runs on under
+                  // the composer card; 8 dp shows under the text and marks,
+                  // as above them.
+                  padding: const EdgeInsets.fromLTRB(
+                    10,
+                    8,
+                    10,
+                    8 + _TuckedUnderComposer.overlap,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1602,6 +1671,9 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
                     ),
                   ),
                 ),
+              // What runs on under the composer card, so the last row or
+              // the handle is not on the card's edge.
+              const SizedBox(height: _TuckedUnderComposer.overlap),
             ],
           ),
         ),

@@ -71,6 +71,41 @@ abstract final class HermesSpacing {
   static const double xxl = 32;
 }
 
+/// Colour roles of Material 3 Expressive progress (hmy-5bvf, hmy-h1vj), as
+/// the androidx material3 tokens set them (LoadingIndicatorTokens and
+/// LinearProgressIndicatorTokens, VERSION 41.1.19).
+abstract final class HermesProgressRoles {
+  /// The uncontained loading indicator (ActiveIndicatorColor).
+  static Color indicator(ColorScheme scheme) => scheme.primary;
+
+  /// The contained loading indicator's shape (ContainedActiveColor) on
+  /// [container]: on-primary-container on primary container, over 7:1.
+  static Color containedIndicator(ColorScheme scheme) =>
+      scheme.onPrimaryContainer;
+
+  /// The contained loading indicator's container (ContainedContainerColor).
+  static Color container(ColorScheme scheme) => scheme.primaryContainer;
+
+  /// A running mark that turns like the loading indicator, as (fill, glyph).
+  /// On a tinted container ([on] given as its colour and [ink] its "on"
+  /// role) the shape takes the container's ink, the contained pair; on a
+  /// neutral surface it takes the uncontained indicator colour. A mark
+  /// filled with a container role vanishes on a container (about 1.1:1).
+  static (Color, Color) runningMark(
+    ColorScheme scheme, {
+    Color? on,
+    Color? ink,
+  }) => on != null && ink != null
+      ? (ink, on)
+      : (indicator(scheme), scheme.onPrimary);
+
+  /// The linear indicator's active part (ActiveIndicatorColor).
+  static Color linearIndicator(ColorScheme scheme) => scheme.primary;
+
+  /// The linear indicator's track (TrackColor).
+  static Color linearTrack(ColorScheme scheme) => scheme.secondaryContainer;
+}
+
 /// Corner radii, growing from small controls to full sheets.
 abstract final class HermesRadius {
   static const double sm = 8;
