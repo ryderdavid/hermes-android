@@ -592,6 +592,7 @@
   "days_ago": "{count} 天前",
   "now_label": "刚刚",
   "latest_label": "最新",
+  "new_activity_label": "新动态",
   "new_count_indicator": "{count} 条新消息",
   "new_messages": "{count, plural, other{{count} 条新消息}}",
   "delegated_tasks_completed": "已完成 {count} 个委派任务",

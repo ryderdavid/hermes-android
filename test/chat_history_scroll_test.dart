@@ -105,7 +105,15 @@ void main() {
       expect(controller.registerMaterializedMessage(willFollow: false), isTrue);
       expect(controller.newMessageCount, 1);
 
+      // Near the end it still shows while something new waits below
+      // (hmy-cf2g)...
       controller.updatePosition(pixels: 850, maxScrollExtent: 1000);
+      expect(controller.isVisible, isTrue);
+      expect(controller.newMessageCount, 1);
+
+      // ...but not within the follow threshold, where new content is
+      // followed anyway.
+      controller.updatePosition(pixels: 960, maxScrollExtent: 1000);
       expect(controller.isVisible, isFalse);
       expect(controller.newMessageCount, 1);
 
@@ -116,6 +124,50 @@ void main() {
       controller.updatePosition(pixels: 999.5, maxScrollExtent: 1000);
       expect(controller.isAtEnd, isTrue);
       expect(controller.newMessageCount, 0);
+    });
+
+    test('new activity below a reader shows the button until the end', () {
+      final controller = ChatEndAffordanceController();
+      controller.updatePosition(pixels: 900, maxScrollExtent: 1000);
+      expect(controller.isVisible, isFalse);
+
+      expect(controller.registerActivity(willFollow: true), isFalse);
+      expect(controller.registerActivity(willFollow: false), isTrue);
+      expect(controller.hasNewActivity, isTrue);
+      expect(controller.isVisible, isTrue);
+      // Once is enough.
+      expect(controller.registerActivity(willFollow: false), isFalse);
+
+      controller.updatePosition(pixels: 1000, maxScrollExtent: 1000);
+      expect(controller.hasNewActivity, isFalse);
+      expect(controller.isVisible, isFalse);
+
+      // Within the follow threshold nothing counts as new.
+      controller.updatePosition(pixels: 970, maxScrollExtent: 1000);
+      expect(controller.registerActivity(willFollow: false), isFalse);
+    });
+
+    test('a turn that is already streaming keeps its follow choice', () {
+      final coordinator = ChatScrollCoordinator();
+      coordinator.beginStreaming(isNearEnd: true);
+      // A later update of the same turn, after a live card grew the list.
+      coordinator.continueStreaming(isNearEnd: false);
+      expect(coordinator.streamingContentChanged(), isNotNull);
+
+      coordinator.updateFromUserScroll(isNearEnd: false);
+      expect(coordinator.streamingContentChanged(), isNull);
+      // The end button follows again.
+      coordinator.resumeFollowing();
+      expect(coordinator.streamingContentChanged(), isNotNull);
+    });
+
+    test('the follow threshold is about two lines', () {
+      final coordinator = ChatScrollCoordinator();
+      expect(coordinator.isNearEnd(pixels: 960, maxScrollExtent: 1000), isTrue);
+      expect(
+        coordinator.isNearEnd(pixels: 900, maxScrollExtent: 1000),
+        isFalse,
+      );
     });
 
     test('followed messages never create transient unread state', () {

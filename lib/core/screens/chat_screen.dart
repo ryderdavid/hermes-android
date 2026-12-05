@@ -9,7 +9,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
-    show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
+    show
+        RenderSliverMultiBoxAdaptor,
+        ScrollDirection,
+        SliverMultiBoxAdaptorParentData;
 import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, FocusSemanticEvent, SemanticsService;
 import '../artifacts/artifact_full_view.dart';
@@ -2595,9 +2598,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
+    // At its end (within about two lines) the transcript follows what
+    // arrives; farther up it holds still for the reader (hmy-cf2g).
     _stickToEnd =
         position.maxScrollExtent - position.pixels <=
-        _endAffordanceController.endTolerance;
+        ChatScrollCoordinator.followThreshold;
     _syncEndAffordance(position);
   }
 
@@ -2759,6 +2764,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (changed && mounted) setState(() {});
   }
 
+  /// The owner's own scroll (a drag and the fling after it) is under way.
+  bool _ownerScrolling = false;
+
   void _registerMaterializedAssistantMessage() {
     _endAffordanceController.registerMaterializedMessage(
       willFollow: _scrollCoordinator.shouldFollowStreaming,
@@ -2779,6 +2787,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             notification.dragDetails != null) ||
         (notification is OverscrollNotification &&
             notification.dragDetails != null);
+    // A fling keeps moving after the finger lifts: the follow choice is
+    // made again until the owner's scroll comes to rest, so a flick up
+    // from the end is not pulled back by the next streamed line
+    // (hmy-cf2g).
+    if (notification is UserScrollNotification) {
+      _ownerScrolling = notification.direction != ScrollDirection.idle;
+    }
+    final ownerMotion =
+        _ownerScrolling ||
+        (notification is UserScrollNotification &&
+            notification.direction == ScrollDirection.idle);
+    if (ownerMotion && !isDirectUserScroll) {
+      _scrollCoordinator.updateFromUserScroll(
+        isNearEnd: _isNearEnd(notification.metrics),
+      );
+    }
     if (isDirectUserScroll) {
       _scrollCoordinator.updateFromUserScroll(
         isNearEnd: _isNearEnd(notification.metrics),
@@ -2836,6 +2860,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   void _goToEnd() {
+    // The owner asked for the end: what streams in next is followed again.
+    _scrollCoordinator.resumeFollowing();
     _applyScrollTarget(const ChatScrollTarget.end());
     // An explicit "go to end" should stay pinned through late layout settling
     // (async bubble sizing, composer tween), same as the initial open.
@@ -2889,6 +2915,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _applyScrollTarget(target);
       } else if (_scrollController.hasClients) {
         _syncEndAffordance(_scrollController.position, clearUnreadAtEnd: false);
+        // Something arrived below a reader who is above it: offer the way
+        // down, "New activity" (hmy-cf2g).
+        if (_endAffordanceController.registerActivity(willFollow: false)) {
+          setState(() {});
+        }
       }
     });
   }
@@ -3528,7 +3559,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (materialized) _registerMaterializedAssistantMessage();
     if (speakTerminalResponse) unawaited(_speakAssistantText(nextText));
     if (projection.isActive) {
-      _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
+      _scrollCoordinator.continueStreaming(isNearEnd: _isNearEnd());
       _scheduleStreamingFollow();
     } else {
       _scheduleScrollTarget(_scrollCoordinator.endStreaming());
@@ -8188,22 +8219,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       // Latest floats above the band and its fade, over
                       // them, and only while it clears the header too
                       // (artboard 31).
-                      if (_endAffordanceController.isVisible &&
-                          _composerOverlayHeight +
-                                  FloatingComposerLayer.bandFadeHeight +
-                                  ChatEndAffordance.height +
-                                  FloatingComposerLayer.bandFadeHeight <=
-                              viewport.maxHeight)
+                      // It scales and fades in and out (M3 FAB motion,
+                      // hmy-cf2g).
+                      if (_composerOverlayHeight +
+                              FloatingComposerLayer.bandFadeHeight +
+                              ChatEndAffordance.height +
+                              FloatingComposerLayer.bandFadeHeight <=
+                          viewport.maxHeight)
                         Positioned(
                           key: const ValueKey<String>('chat-end-layer'),
                           right: 12,
                           bottom:
                               _composerOverlayHeight +
                               FloatingComposerLayer.bandFadeHeight / 2,
-                          child: ChatEndAffordance(
-                            newMessageCount:
-                                _endAffordanceController.newMessageCount,
-                            onPressed: _goToEnd,
+                          child: ChatEndAffordanceMotion(
+                            visible: _endAffordanceController.isVisible,
+                            child: ChatEndAffordance(
+                              newMessageCount:
+                                  _endAffordanceController.newMessageCount,
+                              newActivity:
+                                  _endAffordanceController.hasNewActivity,
+                              onPressed: _goToEnd,
+                            ),
                           ),
                         ),
                     ],

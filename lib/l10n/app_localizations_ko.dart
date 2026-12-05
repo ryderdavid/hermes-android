@@ -2215,6 +2215,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get latest_label => '최신';
 
   @override
+  String get new_activity_label => '새 활동';
+
+  @override
   String new_count_indicator(Object count) {
     return '새 항목 $count개';
   }

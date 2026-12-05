@@ -592,6 +592,7 @@
   "days_ago": "{count}日前",
   "now_label": "たった今",
   "latest_label": "最新",
+  "new_activity_label": "新しいアクティビティ",
   "new_count_indicator": "新着{count}件",
   "new_messages": "{count, plural, other{新着メッセージ{count}件}}",
   "delegated_tasks_completed": "委任タスク{count}件が完了",

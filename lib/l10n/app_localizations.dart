@@ -3849,6 +3849,12 @@ abstract class AppLocalizations {
   /// **'Latest'**
   String get latest_label;
 
+  /// Label of the scroll-to-end button when something other than a message arrived below while the reader was scrolled up.
+  ///
+  /// In en, this message translates to:
+  /// **'New activity'**
+  String get new_activity_label;
+
   /// No description provided for @new_count_indicator.
   ///
   /// In en, this message translates to:

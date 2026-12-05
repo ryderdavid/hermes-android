@@ -2274,6 +2274,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get latest_label => 'Последнее';
 
   @override
+  String get new_activity_label => 'Новая активность';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count новых';
   }

@@ -592,6 +592,7 @@
   "days_ago": "há {count} d",
   "now_label": "agora",
   "latest_label": "Mais recente",
+  "new_activity_label": "Nova atividade",
   "new_count_indicator": "{count} novos",
   "new_messages": "{count, plural, one{{count} nova mensagem} other{{count} novas mensagens}}",
   "delegated_tasks_completed": "{count} tarefa(s) delegada(s) concluída(s)",

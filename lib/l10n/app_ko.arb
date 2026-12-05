@@ -592,6 +592,7 @@
   "days_ago": "{count}일 전",
   "now_label": "지금",
   "latest_label": "최신",
+  "new_activity_label": "새 활동",
   "new_count_indicator": "새 항목 {count}개",
   "new_messages": "{count, plural, other{새 메시지 {count}개}}",
   "delegated_tasks_completed": "위임된 작업 {count}개 완료",

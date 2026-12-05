@@ -2195,6 +2195,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get latest_label => '最新';
 
   @override
+  String get new_activity_label => '新动态';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count 条新消息';
   }
@@ -7107,6 +7110,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get latest_label => '最新';
+
+  @override
+  String get new_activity_label => '新动态';
 
   @override
   String new_count_indicator(Object count) {

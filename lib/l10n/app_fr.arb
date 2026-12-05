@@ -592,6 +592,7 @@
   "days_ago": "il y a {count} j",
   "now_label": "maintenant",
   "latest_label": "Dernier",
+  "new_activity_label": "Nouvelle activité",
   "new_count_indicator": "{count} nouveaux",
   "new_messages": "{count, plural, one{{count} nouveau message} other{{count} nouveaux messages}}",
   "delegated_tasks_completed": "{count} tâche(s) déléguée(s) terminée(s)",

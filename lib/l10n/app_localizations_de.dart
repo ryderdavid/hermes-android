@@ -2280,6 +2280,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get latest_label => 'Neueste';
 
   @override
+  String get new_activity_label => 'Neue Aktivität';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count neu';
   }

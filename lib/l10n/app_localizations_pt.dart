@@ -2275,6 +2275,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get latest_label => 'Mais recente';
 
   @override
+  String get new_activity_label => 'Nova atividade';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count novos';
   }
@@ -7367,6 +7370,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get latest_label => 'Mais recente';
+
+  @override
+  String get new_activity_label => 'Nova atividade';
 
   @override
   String new_count_indicator(Object count) {

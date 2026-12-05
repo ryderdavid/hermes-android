@@ -2214,6 +2214,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get latest_label => '最新';
 
   @override
+  String get new_activity_label => '新しいアクティビティ';
+
+  @override
   String new_count_indicator(Object count) {
     return '新着$count件';
   }

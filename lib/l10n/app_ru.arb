@@ -592,6 +592,7 @@
   "days_ago": "{count} дн назад",
   "now_label": "сейчас",
   "latest_label": "Последнее",
+  "new_activity_label": "Новая активность",
   "new_count_indicator": "{count} новых",
   "new_messages": "{count, plural, one{{count} новое сообщение} few{{count} новых сообщения} many{{count} новых сообщений} other{{count} нового сообщения}}",
   "delegated_tasks_completed": "{count} делегированных задач выполнено",
