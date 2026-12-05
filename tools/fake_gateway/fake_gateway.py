@@ -78,6 +78,8 @@ class GatewayState:
         self.api_key = api_key
         self.log_path = log_path
         self.log_lock = threading.Lock()
+        # Session id -> subagent id -> roster row, for subagent.list.
+        self.live_threads: dict[str, dict[str, dict[str, object]]] = {}
         self.deleted_session_ids: set[str] = set()
         self.messages = json.loads(json.dumps(MESSAGES))
         self.ws_tickets: set[str] = set()
@@ -631,6 +633,18 @@ async def handle_rpc(
         await ws.send_str(rpc_result(request_id, {"session_id": session_id}))
         return
 
+    if method == "subagent.list":
+        # The thread roster: the live round's running threads, so the app's
+        # roster probe passes and threads show on the composer pill.
+        live = state.live_threads.get(session_id, {})
+        await ws.send_str(
+            rpc_result(
+                request_id,
+                {"subagents": list(live.values()), "finished": []},
+            )
+        )
+        return
+
     if method == "session.resume":
         if session_id not in state.messages:
             state.log({**log_record, "found": False})
@@ -873,6 +887,10 @@ async def handle_rpc(
             secret_test = "secret test" in text.lower()
             secret_expire_test = "secret expire test" in text.lower()
             activity_test = "activity test" in text.lower()
+            # A long live round: two running threads (the composer pill),
+            # one step of three calls (the live card's rail and worm), then
+            # a slow, long streamed reply to scroll away from.
+            live_round_test = "live round test" in text.lower()
             reasoning_test = "reasoning interim test" in text.lower()
             notification_test = "notification subagent test" in text.lower()
             response_text = base_response_text
@@ -972,6 +990,114 @@ async def handle_rpc(
                     response_text = (
                         "Final result: Android continued in a new message."
                     )
+                elif live_round_test:
+                    thread_ids = []
+                    for index, goal in enumerate(
+                        ("Audit the release notes", "Check the build script"),
+                        start=1,
+                    ):
+                        thread_id = state.next_prompt_id("subagent")
+                        thread_ids.append((thread_id, goal))
+                        state.live_threads.setdefault(session_id, {})[
+                            thread_id
+                        ] = {
+                            "subagent_id": thread_id,
+                            "goal": goal,
+                            "status": "running",
+                            "depth": 1,
+                            "model": "hermes-android-fixture",
+                            "started_at": time.time(),
+                            "accepting_steer": True,
+                        }
+                        await ws.send_str(
+                            gateway_event(
+                                "subagent.start",
+                                session_id,
+                                {
+                                    "subagent_id": thread_id,
+                                    "goal": goal,
+                                    "task_index": index,
+                                    "task_count": 2,
+                                    "model": "hermes-android-fixture",
+                                },
+                            )
+                        )
+                    await ws.send_str(
+                        gateway_event(
+                            "status.update",
+                            session_id,
+                            {"kind": "working", "text": "Reading the project"},
+                        )
+                    )
+                    await asyncio.sleep(0.6)
+                    step = {
+                        "id": "fixture-step-1",
+                        "calls": 3,
+                        "text": "Reading the release files",
+                    }
+                    for name, preview in (
+                        ("read_file", "docs/releases/v2.1.31-you.90.md"),
+                        ("search_files", "EXPECTED_VERSION_NAME"),
+                        ("read_file", "pubspec.yaml"),
+                    ):
+                        tool_id = state.next_prompt_id("tool")
+                        await ws.send_str(
+                            gateway_event(
+                                "tool.start",
+                                session_id,
+                                {
+                                    "tool_id": tool_id,
+                                    "name": name,
+                                    "context": preview,
+                                    "args_text": json.dumps({"path": preview}),
+                                    "step": step,
+                                },
+                            )
+                        )
+                        await asyncio.sleep(6.0)
+                        await ws.send_str(
+                            gateway_event(
+                                "tool.complete",
+                                session_id,
+                                {
+                                    "tool_id": tool_id,
+                                    "name": name,
+                                    "summary": f"Read {preview}",
+                                    "duration_s": 6.0,
+                                    "step": step,
+                                },
+                            )
+                        )
+                    paragraph = (
+                        "This synthetic reply streams slowly so the transcript "
+                        "can be scrolled while it grows. "
+                    )
+                    for line in range(1, 41):
+                        await ws.send_str(
+                            gateway_event(
+                                "message.delta",
+                                session_id,
+                                {"text": f"{line}. {paragraph}\n\n"},
+                            )
+                        )
+                        await asyncio.sleep(0.7)
+                    for thread_id, goal in thread_ids:
+                        state.live_threads.get(session_id, {}).pop(
+                            thread_id, None
+                        )
+                        await ws.send_str(
+                            gateway_event(
+                                "subagent.complete",
+                                session_id,
+                                {
+                                    "subagent_id": thread_id,
+                                    "goal": goal,
+                                    "summary": f"{goal}: done.",
+                                    "status": "completed",
+                                },
+                            )
+                        )
+                    response_text = "Live round finished."
                 elif activity_test:
                     await ws.send_str(
                         gateway_event(
