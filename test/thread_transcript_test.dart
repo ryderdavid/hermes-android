@@ -63,4 +63,65 @@ void main() {
       expect(steps.single.reasoning, contains('menu placement'));
     });
   });
+
+  test('a projected later step sentence shows once: in its live card, not '
+      'again as a message above it', () {
+    const step = {
+      'id': '3',
+      'text': 'Reading how messages handle long-press',
+      'calls': 2,
+    };
+    final transcript = ThreadTranscript.fromProjected(
+      ThreadTranscriptSnapshot.parse({
+        'available': true,
+        'messages': [
+          {'role': 'user', 'text': 'Add a copy menu'},
+          // The opening sentence stays a message, as in the chat.
+          {'role': 'assistant', 'text': 'Loading the skills first.'},
+          {
+            'role': 'tool',
+            'name': 'skill_view',
+            'tool_call_id': 'c0',
+            'purpose': 'Read the skill',
+            'purpose_done': 'Read the skill',
+            'step': {
+              'id': '1',
+              'text': 'Loading the skills first.',
+              'calls': 1,
+            },
+          },
+          {'role': 'assistant', 'text': step['text']},
+          {
+            'role': 'tool',
+            'name': 'read_file',
+            'tool_call_id': 'c1',
+            'purpose': 'Read message_bubble.dart',
+            'purpose_done': 'Read message_bubble.dart',
+            'step': step,
+          },
+        ],
+        'live': {
+          'step': step,
+          'tools': [
+            {
+              'tool_id': 'c2',
+              'name': 'search_files',
+              'purpose': 'Searching',
+              'step': step,
+            },
+          ],
+        },
+      }),
+    );
+    final items = transcript.displayItems(running: true);
+    expect(items.whereType<ChatLiveStepItem>().single.text, step['text']);
+    expect(
+      items.whereType<Map<String, dynamic>>().where(
+        (m) =>
+            m['_display_content'] == step['text'] ||
+            m['content'] == step['text'],
+      ),
+      isEmpty,
+    );
+  });
 }

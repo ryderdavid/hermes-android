@@ -91,6 +91,20 @@ class ThreadTranscript {
       }
       messages.add(_withoutEchoedReasoning(message));
     }
+    // A worker's sentence that tool calls follow is a step's interim text,
+    // as live frames mark it: the step's live card then says it once
+    // instead of the message saying it again above the card.
+    var callsFollow = snapshot.liveTools.isNotEmpty;
+    for (var i = messages.length - 1; i >= 0; i--) {
+      final message = messages[i];
+      if (isToolResultMessage(message)) {
+        callsFollow = true;
+      } else if (message['role'] == 'assistant' && callsFollow) {
+        message['_gateway_interim'] = true;
+      } else if (message['role'] == 'user') {
+        callsFollow = false;
+      }
+    }
     String? task;
     for (final message in messages) {
       if (message['role'] != 'user' || isToolResultMessage(message)) continue;

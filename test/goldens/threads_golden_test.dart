@@ -352,6 +352,115 @@ void main() {
       await _dispose(tester);
     });
 
+    // Artboard 10: a gateway with the structured transcript shows the
+    // step's live card and past-tense rows (hmy-gz1l.8).
+    testWidgets('thread view live ${variant.name}', (tester) async {
+      const step1 = {
+        'id': '1',
+        'text':
+            "I'll load the relevant skills and your screenshot, then set up the worktree.",
+        'calls': 3,
+      };
+      const step2 = {
+        'id': '2',
+        'text': 'Setting up a worktree from the you.76 tag.',
+        'calls': 2,
+      };
+      const step3 = {
+        'id': '3',
+        'text': 'Reading how messages handle long-press today',
+        'calls': 3,
+      };
+      Map<String, dynamic> row(
+        String id,
+        String name,
+        String done,
+        Map<String, Object> step,
+      ) => {
+        'role': 'tool',
+        'name': name,
+        'tool_call_id': id,
+        'purpose': done,
+        'purpose_done': done,
+        'step': step,
+      };
+      final gateway =
+          FakeThreadsGateway(
+              support: const ThreadSupport(
+                roster: true,
+                steer: true,
+                messages: true,
+                continueThreads: true,
+                approvals: true,
+                coordinatorMode: true,
+                transcript: true,
+              ),
+            )
+            ..transcriptSnapshot = ThreadTranscriptSnapshot.parse({
+              'available': true,
+              'messages': [
+                {
+                  'role': 'user',
+                  'text': 'Add a long-press copy menu for my own messages.',
+                },
+                {'role': 'assistant', 'text': step1['text']},
+                row('c1', 'skill_view', 'Read the chat rendering skill', step1),
+                row('c2', 'skill_view', 'Read the fork release skill', step1),
+                row(
+                  'c3',
+                  'vision_analyze',
+                  'Looked at your screenshot of the popup',
+                  step1,
+                ),
+                {'role': 'assistant', 'text': step2['text']},
+                row('c4', 'terminal', 'Fetched from the remote', step2),
+                row(
+                  'c5',
+                  'terminal',
+                  'Created the worktree feat/user-bubble-copy',
+                  step2,
+                ),
+                {'role': 'assistant', 'text': step3['text']},
+                row('c6', 'read_file', 'Read message_bubble.dart', step3),
+              ],
+              'live': {
+                'step': step3,
+                'tools': [
+                  {
+                    'tool_id': 'c7',
+                    'name': 'search_files',
+                    'purpose': 'Searching for onLongPress',
+                    'args': {'pattern': 'onLongPress'},
+                    'step': step3,
+                  },
+                ],
+              },
+            });
+      final controller = await _seeded(gateway: gateway);
+      controller.applyEvent(ThreadEventType.question, {
+        'subagent_id': 'licences',
+        'question_id': 'q1',
+        'status': 'answered',
+        'answered_by': 'user',
+        'answer': 'Flag them for legal',
+      });
+      await pumpGolden(
+        tester,
+        ThreadScreen(
+          threads: controller,
+          threadId: 'licences',
+          chatTitle: 'Release 3.2 planning',
+          loadHistory: null,
+        ),
+        variant: variant,
+        settle: false,
+      );
+      await _frames(tester);
+      await _frames(tester);
+      await matchGolden(tester, 'threads/thread_view_live_${variant.name}.png');
+      await _dispose(tester);
+    });
+
     testWidgets('thread view folded ${variant.name}', (tester) async {
       final gateway = FakeThreadsGateway(support: ThreadSupport.full)
         ..tailSnapshot = const ThreadTailSnapshot(
