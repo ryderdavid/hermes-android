@@ -580,7 +580,31 @@ void main() {
           body: (_) => [
             _user('Friday, and skip the Office preview work.'),
             _bot("Friday it is. I've told the release-notes thread."),
+            // Artboard 30: a batch arrives folded to one line ...
+            const ThreadReportCard(
+              report: ThreadReportAnnotation(
+                entries: [
+                  ThreadReportEntry(
+                    goal: 'Post-mortem from Gemini 4 Carbon',
+                    status: 'completed',
+                    durationSeconds: 233,
+                  ),
+                  ThreadReportEntry(
+                    goal: 'Post-mortem from Claude Opus 5.5',
+                    status: 'completed',
+                    durationSeconds: 62,
+                  ),
+                  ThreadReportEntry(
+                    goal: 'Post-mortem from GPT-6.2 Astra',
+                    status: 'completed',
+                    durationSeconds: 138,
+                  ),
+                ],
+              ),
+            ),
+            // ... and one opened shows its five-line summary.
             ThreadReportCard(
+              initiallyOpen: true,
               report: const ThreadReportAnnotation(
                 delegationId: 'deleg_1',
                 entries: [
