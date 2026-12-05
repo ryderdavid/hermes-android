@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
+import 'markdown_tables.dart';
+
 /// Markdown for a worker's completion report in the main chat.
 ///
 /// It renders prose, bold and italic, inline code, lists and links in the
@@ -606,6 +608,11 @@ MarkdownStyleSheet threadMarkdownStyleSheet(ThemeData theme, TextStyle base) {
     listBullet: base,
     tableBody: base,
     tableHead: base.copyWith(fontWeight: FontWeight.bold),
+    tableHeadAlign: TextAlign.start,
+    // Wide tables scroll sideways in their own box (artboard 31).
+    tableColumnWidth: MarkdownTables.columnWidth,
+    tableBorder: MarkdownTables.border(scheme),
+    tableCellsPadding: MarkdownTables.cellPadding,
     strong: base.copyWith(fontWeight: FontWeight.bold),
     em: base.copyWith(fontStyle: FontStyle.italic),
     del: base.copyWith(decoration: TextDecoration.lineThrough),

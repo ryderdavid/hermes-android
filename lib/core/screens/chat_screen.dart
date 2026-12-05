@@ -18,6 +18,7 @@ import '../artifacts/chat_visual_scope.dart';
 import '../artifacts/design_artifact.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
+import '../widgets/markdown_tables.dart';
 import '../widgets/reply_footer.dart';
 import '../widgets/reply_quote_view.dart';
 import '../widgets/hermes_components.dart';
@@ -8153,19 +8154,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         key: const ValueKey<String>('chat-header-fade-layer'),
                         controller: _scrollController,
                       ),
-                      if (_endAffordanceController.isVisible)
-                        Positioned(
-                          key: const ValueKey<String>('chat-end-layer'),
-                          right: 12,
-                          bottom: _composerOverlayHeight + 4,
-                          child: ChatEndAffordance(
-                            newMessageCount:
-                                _endAffordanceController.newMessageCount,
-                            onPressed: _goToEnd,
-                          ),
-                        ),
                       FloatingComposerLayer(
                         key: const ValueKey<String>('chat-composer-layer'),
+                        // One solid band under the pill or tray and the
+                        // composer (artboard 31).
+                        band: true,
+                        scrollController: _scrollController,
                         onSizeChanged: _onComposerOverlaySize,
                         child: Column(
                           key: const Key('chat-composer-overlay'),
@@ -8191,6 +8185,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           ],
                         ),
                       ),
+                      // Latest floats above the band and its fade, over
+                      // them, and only while it clears the header too
+                      // (artboard 31).
+                      if (_endAffordanceController.isVisible &&
+                          _composerOverlayHeight +
+                                  FloatingComposerLayer.bandFadeHeight +
+                                  ChatEndAffordance.height +
+                                  FloatingComposerLayer.bandFadeHeight <=
+                              viewport.maxHeight)
+                        Positioned(
+                          key: const ValueKey<String>('chat-end-layer'),
+                          right: 12,
+                          bottom:
+                              _composerOverlayHeight +
+                              FloatingComposerLayer.bandFadeHeight / 2,
+                          child: ChatEndAffordance(
+                            newMessageCount:
+                                _endAffordanceController.newMessageCount,
+                            onPressed: _goToEnd,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -8985,6 +9000,12 @@ class MessageBubble extends StatelessWidget {
               color: hermesUserMessageForeground(theme.colorScheme),
             )
           : prose?.copyWith(fontWeight: FontWeight.bold),
+      // Wide tables scroll sideways in their own box instead of squeezing
+      // their columns (artboard 31).
+      tableHeadAlign: TextAlign.start,
+      tableColumnWidth: MarkdownTables.columnWidth,
+      tableBorder: MarkdownTables.border(theme.colorScheme),
+      tableCellsPadding: MarkdownTables.cellPadding,
     );
   }
 

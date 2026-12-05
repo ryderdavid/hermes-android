@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 /// Accessible floating action that returns a chat to its current end.
 class ChatEndAffordance extends StatelessWidget {
   static const buttonKey = Key('chat-go-to-end');
   static const countKey = Key('chat-new-message-count');
+
+  /// The extended floating action button's height.
+  static const height = 56.0;
 
   final int newMessageCount;
   final VoidCallback onPressed;

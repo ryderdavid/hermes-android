@@ -631,11 +631,33 @@ class FloatingComposerLayer extends StatelessWidget {
   const FloatingComposerLayer({
     required this.onSizeChanged,
     required this.child,
+    this.band = false,
+    this.scrollController,
     super.key,
   });
 
   final ValueChanged<Size> onSizeChanged;
   final Widget child;
+
+  /// Paints one solid band of the app surface behind the whole overlay,
+  /// from its top (a threads pill or tray, else the card) down to the
+  /// bottom edge, so transcript text never shows between the pill and the
+  /// card or around the card; above the band the transcript fades out over
+  /// [bandFadeHeight] (canvas artboard 31, the chat).
+  final bool band;
+
+  /// The transcript's scroll position: the fade above the [band] clears as
+  /// the transcript reaches its end, so the last row is never masked.
+  final ScrollController? scrollController;
+
+  /// How far above the band the transcript fades out.
+  static const double bandFadeHeight = 32;
+
+  /// Key of the solid band behind the composer overlay.
+  static const Key bandKey = Key('floating-composer-band');
+
+  /// Key of the fade above the band.
+  static const Key bandFadeKey = Key('floating-composer-band-fade');
 
   /// Height of the transparent-to-opaque ramp above the navigation inset:
   /// the gap below the card plus a little behind its rounded bottom.
@@ -680,9 +702,85 @@ class FloatingComposerLayer extends StatelessWidget {
               ),
             ),
           ),
+          if (band) ...[
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: ColoredBox(key: bandKey, color: surface),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: -bandFadeHeight,
+              height: bandFadeHeight,
+              child: _BandFade(controller: scrollController, color: surface),
+            ),
+          ],
           MeasureSize(onChange: onSizeChanged, child: child),
         ],
       ),
+    );
+  }
+}
+
+/// The ramp above the composer band: full while transcript remains below
+/// the viewport, gone at the transcript's end.
+class _BandFade extends StatefulWidget {
+  const _BandFade({required this.controller, required this.color});
+
+  final ScrollController? controller;
+  final Color color;
+
+  @override
+  State<_BandFade> createState() => _BandFadeState();
+}
+
+class _BandFadeState extends State<_BandFade> {
+  bool _waiting = false;
+  int _rechecks = 0;
+
+  /// The transcript attaches after this layer first builds, and attaching
+  /// does not notify: look again once the frame is laid out, a couple of
+  /// times at most, so a transcript that is not shown (the canvas drawer)
+  /// never keeps frames coming. The next scroll notifies anyway.
+  void _recheck() {
+    if (_waiting || _rechecks >= 2) return;
+    _rechecks++;
+    _waiting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _waiting = false;
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fade(double opacity) => TranscriptEdgeFade(
+      key: FloatingComposerLayer.bandFadeKey,
+      edge: TranscriptEdge.bottom,
+      color: widget.color,
+      fadeExtent: FloatingComposerLayer.bandFadeHeight,
+      opacity: opacity,
+    );
+    final controller = widget.controller;
+    if (controller == null) return fade(1);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (!controller.hasClients ||
+            controller.positions.length != 1 ||
+            !controller.position.hasContentDimensions) {
+          _recheck();
+          return fade(0);
+        }
+        _rechecks = 0;
+        final after = controller.position.extentAfter;
+        return fade(
+          (after / FloatingComposerLayer.bandFadeHeight).clamp(0.0, 1.0),
+        );
+      },
     );
   }
 }
