@@ -105,7 +105,7 @@ void main() {
           ),
         ),
         variant: variant,
-        size: const Size(412, 640),
+        size: const Size(412, 680),
         settle: false,
       );
       await tester.tap(

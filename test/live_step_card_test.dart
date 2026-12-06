@@ -264,6 +264,11 @@ void main() {
         reason: 'past tense in the list',
       );
 
+      // The tap row meets the 48 dp touch target (hmy-fipa).
+      expect(
+        tester.getSize(find.byKey(LiveStepCard.actionKey)).height,
+        greaterThanOrEqualTo(48),
+      );
       await tester.tap(find.byKey(LiveStepCard.actionKey));
       expect(opened?.id, 'c');
 

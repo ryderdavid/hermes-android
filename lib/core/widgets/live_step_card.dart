@@ -5,6 +5,7 @@ import 'package:flutter/physics.dart';
 
 import '../expressive/linear_indeterminate.dart';
 import '../expressive/loading.dart';
+import '../expressive/spring_widgets.dart';
 import '../expressive/springs.dart';
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
@@ -77,6 +78,13 @@ class LiveStepCard extends StatefulWidget {
 
 class _LiveStepCardState extends State<LiveStepCard>
     with TickerProviderStateMixin {
+  /// The default effects spring over the step switch's duration, at its
+  /// real speed (it settles in the first ~200 ms).
+  static const Curve _fadeIn = SpringCurve(
+    HermesSprings.effectsDefault,
+    settleSeconds: 0.5,
+  );
+
   /// Ticks the clocks once a second while the card is live; a folded card
   /// shows no clock, so it stops.
   Timer? _tick;
@@ -427,37 +435,20 @@ class _LiveStepCardState extends State<LiveStepCard>
               ),
             ),
           ),
-        // AnimatedSize asserts with a zero duration, so motion off
-        // swaps the list in without it.
-        if (still)
-          _open
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Column(
-                    children: [
-                      for (final call in item.calls)
-                        if (call != current) _historyLine(context, call),
-                    ],
-                  ),
-                )
-              : const SizedBox(width: double.infinity)
-        else
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _open
-                ? Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Column(
-                      children: [
-                        for (final call in item.calls)
-                          if (call != current) _historyLine(context, call),
-                      ],
-                    ),
-                  )
-                : const SizedBox(width: double.infinity),
+        // The earlier calls open on the default spatial spring and
+        // retarget if tapped mid-way (hmy-fipa); reduced motion swaps them.
+        SpringReveal(
+          open: _open,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Column(
+              children: [
+                for (final call in item.calls)
+                  if (call != current) _historyLine(context, call),
+              ],
+            ),
           ),
+        ),
       ],
     );
 
@@ -511,21 +502,35 @@ class _LiveStepCardState extends State<LiveStepCard>
                           onTap: widget.onOpenCall == null
                               ? null
                               : () => widget.onOpenCall!(current),
+                          // 48 dp: the M3 minimum touch target.
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 40),
+                            constraints: const BoxConstraints(minHeight: 48),
+                            // A new step rises on the default spatial
+                            // spring and fades in on the default effects
+                            // spring, each at its real speed over the
+                            // switch (HermesSprings.spatialDuration).
                             child: AnimatedSwitcher(
                               duration: still
                                   ? Duration.zero
-                                  : const Duration(milliseconds: 280),
-                              switchInCurve: Curves.easeOutCubic,
+                                  : HermesSprings.spatialDuration,
                               transitionBuilder: (child, animation) =>
                                   FadeTransition(
-                                    opacity: animation,
+                                    opacity: CurvedAnimation(
+                                      parent: animation,
+                                      curve: _fadeIn,
+                                      reverseCurve: _fadeIn.flipped,
+                                    ),
                                     child: SlideTransition(
-                                      position: Tween(
-                                        begin: const Offset(0, 0.35),
-                                        end: Offset.zero,
-                                      ).animate(animation),
+                                      position:
+                                          Tween(
+                                            begin: const Offset(0, 0.35),
+                                            end: Offset.zero,
+                                          ).animate(
+                                            CurvedAnimation(
+                                              parent: animation,
+                                              curve: HermesSprings.spatial,
+                                            ),
+                                          ),
                                       child: child,
                                     ),
                                   ),
