@@ -23,5 +23,5 @@ Branch: hermes-android `feature/now-line`. App only; no gateway change.
 ## 4. Build
 
 - [x] 4.1 Conformance check before the build: the end button's motion matches D2; no new deviation without a record
-- [ ] 4.2 Signed ARM64 release you.92, tagged; Taildrop to the Fold8 (not installed)
+- [x] 4.2 Signed ARM64 release you.92, tagged; Taildrop to the Fold8 (not installed)
 - [ ] 4.3 Device check on the Fold8: the end button's show, hide and turn-around feel (bead hmy-7apd, `needs-device-check`)
