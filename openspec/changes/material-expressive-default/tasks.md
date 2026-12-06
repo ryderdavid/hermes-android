@@ -14,7 +14,7 @@ Branch: hermes-android `feature/now-line`. App only; no gateway change.
 - [x] 2.1 New capability `material-expressive-design`
 - [x] 2.2 Widen `expressive-components` "Spring motion"; add the end-button scenario
 - [x] 2.3 `openspec/config.yaml`: context and rules for UI proposals, designs and tasks
-- [ ] 2.4 One-line pointer in the app repository's `CLAUDE.md` to `material-expressive-design` (needs Ryder's direct OK; see the report)
+- [x] 2.4 One-line pointer in the app repository's `CLAUDE.md` to `material-expressive-design` (Ryder approved directly)
 
 ## 3. Audit
 

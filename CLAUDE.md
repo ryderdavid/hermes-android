@@ -147,6 +147,10 @@ re-skins it as a Material You app; see `docs/FORK.md` and
 
 ## Conventions & Patterns
 
+- Before any UI work, read `openspec/specs/material-expressive-design/spec.md`
+  (until archived: `openspec/changes/material-expressive-default/specs/`):
+  new UI defaults to the Material 3 Expressive spec, and any deviation is
+  recorded with its reason.
 - Colors come from `Theme.of(context).colorScheme` or `HermesTokens.of(context)`;
   never hardcode `Color(0x…)` or `Colors.*` outside `lib/core/theme/`.
 - Set component styling once in `hermesTheme`; delete per-call-site styling
