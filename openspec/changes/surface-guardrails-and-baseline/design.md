@@ -151,10 +151,11 @@ including Gemini (owner decision 2026-12-06). A provider moves to Express
 only on a clear win on the Step 0 harness: Pass@1 validation accuracy no
 lower than Direct JSON, and either fewer repair turns or a median time to
 first control at least 20% faster (the 20% is proposed). A mixed result
-stays on Direct JSON. Express is compiled as a whole message today
-(genUI D7), so its streaming advantage does not apply yet; if
-`a2ui-agent-sdk` adds incremental streaming for Express, re-run the
-harness and flip the flag. The table lives in gateway
+stays on Direct JSON. Correction 2026-12-06: the SDK already streams
+both forms; Hermes compiled the whole tool argument instead. Change
+`surface-streaming` adds streaming for both forms, and the harness runs
+again with streaming on when it ships (its task 4.1); the clear-win rule
+then applies to those numbers. The table lives in gateway
 config, keyed by provider, so a re-run changes it without code. Both forms
 stay accepted on input. *Alternative:* "Express first" from Google's
 numbers. Rejected: those are Gemini numbers; an independent reading found
