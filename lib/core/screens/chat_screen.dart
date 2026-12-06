@@ -4373,9 +4373,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           effortOptions: _reasoningEffortOptions,
           defaultChoice: defaultChoice,
           providerChoiceRequired: providerChoiceRequired,
-          profileDefaultText:
-              'Profile default: ${modelInfo['model'] ?? 'unknown'}'
-              '${modelInfo['provider'] == null ? '' : ' • ${modelInfo['provider']}'}',
+          profileDefaultModel: defaultModel.isEmpty ? 'unknown' : defaultModel,
+          profileDefaultProvider: defaultProvider.isEmpty
+              ? null
+              : defaultProvider,
           contextWindow: _contextSampleSource == null
               ? null
               : _contextWindowView,
