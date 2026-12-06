@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="hermes-color-scheme" content="adaptive">
+<title>Reply actions and model feedback</title>
+<style>
+:root{--page:#f6f5fc;--card:#efeff7;--ink:#191a22;--muted:#484957;--accent:#dbe2ff;--accent-ink:#162750;--line:#dcdde8;--toast:#31313c;--toast-ink:#fff}
+@media(prefers-color-scheme:dark){:root{--page:#15151d;--card:#22232e;--ink:#e9e9f2;--muted:#c3c5d4;--accent:#35436d;--accent-ink:#e0e6ff;--line:#404252;--toast:#e7e6f1;--toast-ink:#20212b}}
+:root[data-hermes-color-scheme=light]{color-scheme:light;--page:#f6f5fc;--card:#efeff7;--ink:#191a22;--muted:#484957;--accent:#dbe2ff;--accent-ink:#162750;--line:#dcdde8;--toast:#31313c;--toast-ink:#fff}
+:root[data-hermes-color-scheme=dark]{color-scheme:dark;--page:#15151d;--card:#22232e;--ink:#e9e9f2;--muted:#c3c5d4;--accent:#35436d;--accent-ink:#e0e6ff;--line:#404252;--toast:#e7e6f1;--toast-ink:#20212b}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.4 system-ui,sans-serif}main{max-width:440px;margin:auto;padding:8px 12px 16px}button,textarea{font:inherit;color:inherit}button{border:0;background:transparent;min-height:48px;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}nav{display:flex;gap:2px;margin:0 44px 8px 0;border:1px solid var(--line);border-radius:28px;padding:2px}nav button{flex:1;border-radius:24px;padding:0 8px;font-weight:650}h1{font-size:14px;margin:0 0 6px 8px}.chat{overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--page);--prose:32px;--footer:4px;--icon-offset:15px}.chat[data-view=proposed]{--footer:calc(var(--prose) - var(--icon-offset))}.reply{padding-top:10px}.prose{margin:0 var(--prose)}.speaker{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px}.prose p{margin:0}.actions{display:flex;flex-wrap:wrap;align-items:center;margin:9px 8px 0 var(--footer);color:var(--muted)}.actions button{flex:0 0 48px;width:48px;display:grid;place-items:center;border-radius:50%;padding:0}.actions button:active{background:var(--card)}.actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}time{font-size:.75rem;padding:0 8px;min-width:0}.composer{position:relative;margin:8px;padding:5px 8px;background:var(--card);border:1px solid var(--line);border-radius:25px}.composer textarea{width:100%;min-height:48px;height:48px;display:block;resize:none;background:transparent;border:0;padding:12px 8px;line-height:24px}.controls{display:flex;align-items:center;gap:5px}.pill{padding:0 10px;border-radius:24px;background:var(--accent);color:var(--accent-ink);font-size:.78rem;font-weight:650;min-width:0}.round{width:48px;border-radius:24px;border:1px solid var(--line);flex:none}.spacer{flex:1}.toast{position:absolute;inset:6px 7px auto;padding:13px 12px;border-radius:9px;background:var(--toast);color:var(--toast-ink);font-size:.8rem;z-index:1}.note{color:var(--muted);font-size:.75rem;margin:6px 8px 0}
+.chat[data-view=proposed] .actions button:nth-child(2) svg{transform:translateX(-3px)}
+.chat[data-view=proposed] .actions button:nth-child(3) svg{transform:translateX(-6px)}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Comparison"><button id="current" aria-pressed="false">Current</button><button id="proposed" aria-pressed="true">Proposed</button></nav>
+<h1>Nightly backup · sample chat</h1>
+<div class="chat" data-view="proposed">
+  <div class="reply">
+    <div class="prose"><span class="speaker">Hermes</span><p>The backup finished in <strong>4 min 12 s</strong>.</p></div>
+    <div class="actions" aria-label="Reply actions">
+      <button type="button" title="Copy message" aria-label="Copy message" data-action="Copy message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M5 7H4v12a2 2 0 0 0 2 2h10"/></svg></button>
+      <button type="button" title="Branch in new chat" aria-label="Branch in new chat" data-action="Branch in new chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7l6-6M12 13 6 7M6 11V7h4m4 0h4v4"/></svg></button>
+      <button type="button" title="Search the web" aria-label="Search the web" data-action="Search the web"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14m-7-7c3 4 3 10 0 14m0-14c-3 4-3 10 0 14m5-2 5 5"/></svg></button>
+      <time>5:26 PM</time>
+    </div>
+  </div>
+  <div class="composer">
+    <textarea aria-label="Message Hermes" placeholder="Message Hermes…">Schedule it for 2am.</textarea>
+    <div class="controls"><button type="button" class="round" data-action="Attach" aria-label="Attach">＋</button><button type="button" class="pill" aria-label="Simulate applying a different model setting">gpt-oss-20b · High ▾</button><span class="spacer"></span><button type="button" class="round" data-action="Send" aria-label="Send">➤</button></div>
+    <div class="toast" hidden role="status">High applied to gpt-oss-20b</div>
+  </div>
+</div>
+<p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+const chat=document.querySelector('.chat');
+const toast=document.querySelector('.toast');
+const pill=document.querySelector('.pill');
+const note=document.querySelector('#note');
+let effort='High';
+let applied=true;
+function render(){
+  const view=chat.dataset.view;
+  for(const id of ['current','proposed'])document.getElementById(id).setAttribute('aria-pressed',String(id===view));
+  pill.textContent=`gpt-oss-20b · ${effort} ▾`;
+  toast.textContent=`${effort} applied to gpt-oss-20b`;
+  toast.hidden=view!=='current'||!applied;
+  note.textContent=view==='proposed'?'Icons align with the text and sit closer together. No success toast.':'Icons sit left of the text. The success message overlaps the draft.';
+}
+for(const id of ['current','proposed'])document.getElementById(id).addEventListener('click',()=>{chat.dataset.view=id;render()});
+pill.addEventListener('click',()=>{effort=effort==='High'?'Medium':'High';applied=true;render()});
+for(const button of document.querySelectorAll('[data-action]'))button.addEventListener('click',()=>{note.textContent=`${button.dataset.action} is unchanged (preview only).`});
+render();
+</script>
+</body>
+</html>

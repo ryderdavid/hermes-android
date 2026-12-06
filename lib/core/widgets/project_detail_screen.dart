@@ -1,9 +1,16 @@
-/// The project detail screen: Overview and Chats for one server-owned project.
+/// The project detail screen: Chats, Overview, Files, Assets and Activity for
+/// one server-owned project.
 ///
 /// `ProjectsRepository.projectSessions` and the `projects.project_sessions`
 /// RPC beneath it were both delivered before anything rendered them, so a
 /// project card in [ProjectsPane] had nowhere to go. This screen is that
 /// destination.
+///
+/// Layout (hmy-1um, approved prototype `hermes-project-detail-v1`): a small
+/// project-identity app bar (Back, project mark and name, overflow actions),
+/// a roomy title per destination, and a short bottom bar of five stable,
+/// labelled destinations. There are no top tabs: the bottom bar is the only
+/// navigation, so the screen never stacks two nav systems.
 ///
 /// Two decisions are worth stating because they are easy to get wrong later:
 ///
@@ -19,18 +26,30 @@
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md` (Phase 1).
 library;
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'model_progress_line.dart';
+import '../chat_icons/chat_mark.dart';
+import '../expressive/buttons.dart';
+import '../expressive/segmented_list.dart';
+import '../expressive/shapes.dart';
+import '../screens/workspace_sessions_screen.dart';
 
 import '../models/hermes_project.dart';
 import '../models/project_sessions_tree.dart';
 import '../models/session.dart';
+import '../services/app_notices.dart';
 import '../services/projects_repository.dart';
 import '../theme/hermes_theme.dart';
-import '../utils/project_session_filter.dart';
 import '../utils/relative_time.dart';
 import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'approval_notice.dart';
+import '../expressive/loading.dart';
 
 /// Reads one project's chats. Mirrors `ProjectsRepository.projectSessions` so
 /// the screen can be driven by a fake in tests without a gateway.
@@ -44,6 +63,43 @@ typedef ProjectDeleter = Future<void> Function();
 
 const kProjectNewChatButtonKey = Key('project-detail-new-chat');
 const kProjectSearchFieldKey = Key('project-detail-search');
+const kProjectSearchToggleKey = Key('project-detail-search-toggle');
+const kProjectFilterButtonKey = Key('project-detail-filter');
+const kProjectShowAllKey = Key('project-detail-show-all');
+const kProjectNavigationBarKey = Key('project-detail-navigation');
+const kProjectDestinationTitleKey = Key('project-detail-destination-title');
+const kProjectFolderPathKey = Key('project-detail-folder-path');
+
+/// The project's bottom-bar destinations, in bar order.
+///
+/// This is the single place a destination is declared: its label, icons and
+/// test key live here, and [_ProjectDetailScreenState] switches over the
+/// enum to build its body. A future destination (for example a Board) is one
+/// more value plus one more case in that switch; nothing else indexes the
+/// destinations by position.
+enum ProjectDestination {
+  chats(Icons.forum_outlined, Icons.forum),
+  overview(Icons.dashboard_outlined, Icons.dashboard),
+  files(Icons.folder_outlined, Icons.folder),
+  assets(Icons.photo_library_outlined, Icons.photo_library),
+  activity(Icons.timeline_outlined, Icons.timeline);
+
+  const ProjectDestination(this.icon, this.selectedIcon);
+
+  final IconData icon;
+  final IconData selectedIcon;
+
+  /// Key of this destination's bottom-bar item.
+  Key get navKey => Key('project-destination-$name');
+
+  String label(AppLocalizations l10n) => switch (this) {
+    ProjectDestination.chats => l10n.chats,
+    ProjectDestination.overview => l10n.overview,
+    ProjectDestination.files => l10n.files,
+    ProjectDestination.assets => l10n.assets,
+    ProjectDestination.activity => l10n.activity,
+  };
+}
 
 class ProjectDetailScreen extends StatefulWidget {
   final String projectId;
@@ -55,8 +111,10 @@ class ProjectDetailScreen extends StatefulWidget {
   final ProjectSessionsLoader loadSessions;
 
   /// Opens one chat. When null the rows are drawn inert rather than
-  /// fake-tappable.
-  final ValueChanged<Session>? onOpenSession;
+  /// fake-tappable. When it returns a Future that completes as the chat
+  /// closes, the screen re-reads its chats then: the chat may have left or
+  /// joined this Project while it was open (hmy-s90m).
+  final FutureOr<void> Function(Session session)? onOpenSession;
 
   /// Starts a chat already scoped to this Project.
   final Future<void> Function()? onNewChat;
@@ -73,6 +131,13 @@ class ProjectDetailScreen extends StatefulWidget {
   /// become Unassigned because the Gateway deletes only their assignments.
   final ProjectDeleter? onDeleteProject;
 
+  /// Opens this project's Beads board (hmy-cc3m); no Board button when null.
+  final VoidCallback? onOpenBoard;
+
+  /// The current time, for date groups, the Recent filter and relative
+  /// times. Tests pin it so a fixture never crosses midnight.
+  final DateTime Function() clock;
+
   const ProjectDetailScreen({
     required this.projectId,
     required this.projectName,
@@ -84,6 +149,8 @@ class ProjectDetailScreen extends StatefulWidget {
     this.onRenameProject,
     this.onArchiveProject,
     this.onDeleteProject,
+    this.onOpenBoard,
+    this.clock = DateTime.now,
     super.key,
   });
 
@@ -91,19 +158,45 @@ class ProjectDetailScreen extends StatefulWidget {
   State<ProjectDetailScreen> createState() => _ProjectDetailScreenState();
 }
 
-class _ProjectDetailScreenState extends State<ProjectDetailScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 5, vsync: this);
-
+class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   ProjectSessionsView? _view;
 
   /// True until the first read resolves, which is what separates a retryable
   /// first failure from a refresh failure over content.
   bool _loading = true;
 
+  /// The visible destination. Every destination stays mounted (see
+  /// [_buildDestinations]), so switching keeps each one's scroll position,
+  /// search, filter and folder.
+  ProjectDestination _destination = ProjectDestination.chats;
+
+  /// One scroll controller per destination, so the views never share the
+  /// primary controller and Chats can reveal its search field.
+  final Map<ProjectDestination, ScrollController> _scrollControllers = {
+    for (final destination in ProjectDestination.values)
+      destination: ScrollController(),
+  };
+
   /// Per-Project search: filters the sessions the server already returned.
+  /// The field opens on demand from the Chats title row.
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode(debugLabel: 'project-search');
+  bool _searchOpen = false;
   String _searchQuery = '';
+  WorkspaceChatsFilter _filter = WorkspaceChatsFilter.all;
+
+  /// The project view's filter options. Unassigned cannot occur here — every
+  /// row is claimed by this project — so that option is not offered.
+  static const _projectFilters = [
+    WorkspaceChatsFilter.all,
+    WorkspaceChatsFilter.recent,
+    WorkspaceChatsFilter.archived,
+  ];
+
+  /// The Files breadcrumb below the project folder: node ids, outermost
+  /// first. Empty means the project folder itself.
+  List<String> _folderTrail = const [];
+
   bool _deleting = false;
   bool _managing = false;
   late String _projectName;
@@ -118,12 +211,100 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   @override
   void dispose() {
     _searchController.dispose();
-    _tabs.dispose();
+    _searchFocus.dispose();
+    for (final controller in _scrollControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
   void _onSearchChanged(String value) {
     setState(() => _searchQuery = value);
+  }
+
+  void _openSearch() {
+    setState(() => _searchOpen = true);
+    // The field sits at the top of the list; bring it into view before it
+    // takes focus, so the keyboard never opens over an off-screen field.
+    final controller = _scrollControllers[ProjectDestination.chats]!;
+    if (controller.hasClients) controller.jumpTo(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _searchOpen) _searchFocus.requestFocus();
+    });
+  }
+
+  /// Closing the search also clears it: a hidden query must never keep
+  /// narrowing the list with no visible cause.
+  void _closeSearch() {
+    _searchFocus.unfocus();
+    _searchController.clear();
+    setState(() {
+      _searchOpen = false;
+      _searchQuery = '';
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    _onSearchChanged('');
+    _searchFocus.requestFocus();
+  }
+
+  /// The app-bar Back: leave the project for the route that opened it.
+  void _leaveProject() => Navigator.of(context).pop();
+
+  void _selectDestination(ProjectDestination destination) {
+    if (destination == _destination) return;
+    // Leaving Chats drops the keyboard; the query itself is kept.
+    if (_searchFocus.hasFocus) _searchFocus.unfocus();
+    setState(() => _destination = destination);
+  }
+
+  Future<void> _chooseFilter() async {
+    final chosen = await showModalBottomSheet<WorkspaceChatsFilter>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            HermesSpacing.xl,
+            0,
+            HermesSpacing.xl,
+            HermesSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  sheetContext.l10n.project_filter_chats,
+                  style: Theme.of(sheetContext).textTheme.titleLarge,
+                ),
+              ),
+              const SizedBox(height: HermesSpacing.lg),
+              ConnectedButtonGroup<WorkspaceChatsFilter>(
+                semanticsLabel: sheetContext.l10n.project_filter_chats,
+                selected: _filter,
+                expand: true,
+                height: 48,
+                onSelected: (filter) => Navigator.pop(sheetContext, filter),
+                buttons: [
+                  for (final filter in _projectFilters)
+                    ConnectedButton(
+                      value: filter,
+                      label: filter.label(sheetContext.l10n),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _filter = chosen);
   }
 
   Future<void> _load({required bool refresh}) async {
@@ -145,6 +326,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     }
   }
 
+  Future<void> _openSession(Session session) async {
+    final opened = widget.onOpenSession?.call(session);
+    if (opened is! Future) return;
+    await opened;
+    if (mounted) await _load(refresh: true);
+  }
+
   Future<void> _chooseMoveDestination(Session session) async {
     final target = await showModalBottomSheet<_MoveTarget>(
       context: context,
@@ -162,24 +350,40 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
               ),
               child: Text(context.l10n.move_conversation),
             ),
-            ListTile(
-              leading: const Icon(Icons.inbox_outlined),
-              title: Text(context.l10n.unassigned),
-              onTap: () => Navigator.pop(
-                context,
-                _MoveTarget(projectId: null, label: context.l10n.unassigned),
+            Flexible(
+              child: ListView(
+                key: const Key('move-conversation-destinations'),
+                shrinkWrap: true,
+                primary: false,
+                padding: EdgeInsets.zero,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.inbox_outlined),
+                    title: Text(context.l10n.unassigned),
+                    onTap: () => Navigator.pop(
+                      context,
+                      _MoveTarget(
+                        projectId: null,
+                        label: context.l10n.unassigned,
+                      ),
+                    ),
+                  ),
+                  for (final project in widget.projects)
+                    if (!project.archived && project.id != widget.projectId)
+                      ListTile(
+                        leading: const Icon(Icons.folder_outlined),
+                        title: Text(project.name),
+                        onTap: () => Navigator.pop(
+                          context,
+                          _MoveTarget(
+                            projectId: project.id,
+                            label: project.name,
+                          ),
+                        ),
+                      ),
+                ],
               ),
             ),
-            for (final project in widget.projects)
-              if (!project.archived && project.id != widget.projectId)
-                ListTile(
-                  leading: const Icon(Icons.folder_outlined),
-                  title: Text(project.name),
-                  onTap: () => Navigator.pop(
-                    context,
-                    _MoveTarget(projectId: project.id, label: project.name),
-                  ),
-                ),
           ],
         ),
       ),
@@ -196,28 +400,19 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         // The gateway could not perform this move (e.g. a stock gateway
         // files chats by folder and cannot un-file one). Report the real
         // reason instead of a generic failure with a doomed Retry.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.couldn_t_move_to(target.label, reason)),
-          ),
-        );
+        appNotices.error(context.l10n.couldn_t_move_to(target.label, reason));
         return;
       }
       await _load(refresh: true);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.moved_to(target.label))),
-      );
+      appNotices.success(context.l10n.moved_to(target.label));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          persist: false,
-          content: Text(context.l10n.couldn_t_move_conversation),
-          action: SnackBarAction(
-            label: context.l10n.retry,
-            onPressed: () => _moveSession(session, target),
-          ),
+      appNotices.error(
+        context.l10n.couldn_t_move_conversation,
+        action: AppToastAction(
+          label: context.l10n.retry,
+          onPressed: () => _moveSession(session, target),
         ),
       );
     }
@@ -322,12 +517,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
       'restore' => context.l10n.action_restore,
       _ => action,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        persist: false,
-        content: Text(context.l10n.couldn_t_project(actionLabel)),
-        action: SnackBarAction(label: context.l10n.retry, onPressed: retry),
-      ),
+    appNotices.error(
+      context.l10n.couldn_t_project(actionLabel),
+      action: AppToastAction(label: context.l10n.retry, onPressed: retry),
     );
   }
 
@@ -378,117 +570,242 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     } catch (_) {
       if (!mounted) return;
       setState(() => _deleting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          persist: false,
-          content: Text(context.l10n.couldn_t_delete_project),
-          action: SnackBarAction(
-            label: context.l10n.retry,
-            onPressed: () => _deleteProject(),
-          ),
+      appNotices.error(
+        context.l10n.couldn_t_delete_project,
+        action: AppToastAction(
+          label: context.l10n.retry,
+          onPressed: () => _deleteProject(),
         ),
       );
     }
   }
 
+  /// A first read that has nothing to show replaces every destination: an
+  /// older gateway or a failed first read is a whole-screen state, and a
+  /// bottom bar over it would offer five ways to see the same message.
+  bool _isWholeScreenState(ProjectSessionsView? view) {
+    if (_loading || view == null) return false;
+    if (view.support == ProjectsSupport.unsupported) return true;
+    return view.error != null && view.sessions.isEmpty && !view.isStale;
+  }
+
+  /// Whether the Chats list builds its search field. [_searchOpen] alone is
+  /// not enough: the field is dropped while there is nothing to search (an
+  /// empty project, or a refresh that removed the last chat), yet the open
+  /// search and its query are kept so they return with the chats.
+  bool _showsSearchField(ProjectSessionsView? view) =>
+      _searchOpen &&
+      !_loading &&
+      view != null &&
+      view.sessions.isNotEmpty &&
+      !_isWholeScreenState(view);
+
+  /// Whether the user can see the search field right now: built, and on the
+  /// visible destination. The one predicate system Back consults, so Back
+  /// never spends a press on a search the user cannot see.
+  bool _searchVisible(ProjectSessionsView? view) =>
+      _destination == ProjectDestination.chats && _showsSearchField(view);
+
   @override
   Widget build(BuildContext context) {
     final view = _view;
-    final title = _projectName;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final showNavigation = !_isWholeScreenState(view) && !keyboardOpen;
+    final showNewChat =
+        widget.onNewChat != null &&
+        _destination == ProjectDestination.chats &&
+        !keyboardOpen;
+    final searchVisible = _searchVisible(view);
+
+    return PopScope(
+      // System Back closes a visible search before it leaves the project; a
+      // search kept on a hidden destination never holds Back.
+      canPop: !searchVisible,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _searchVisible(_view)) _closeSearch();
+      },
+      child: Scaffold(
+        appBar: _buildAppBar(context),
+        body: HeaderNoticeArea(
+          child: SafeArea(top: false, bottom: false, child: _buildBody(view)),
+        ),
+        bottomNavigationBar: keyboardOpen
+            ? null
+            : _buildBottomChrome(context, showNavigation: showNavigation),
+        floatingActionButton: showNewChat
+            ? FloatingActionButton.extended(
+                key: kProjectNewChatButtonKey,
+                onPressed: () async {
+                  await widget.onNewChat?.call();
+                  if (mounted) await _load(refresh: true);
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: Text(context.l10n.new_chat_2),
+              )
+            : null,
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
     final hasActions =
         widget.onRenameProject != null ||
         widget.onArchiveProject != null ||
         widget.onDeleteProject != null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          if (hasActions)
-            if (_deleting || _managing)
-              const Padding(
-                padding: EdgeInsets.all(HermesSpacing.md),
-                child: SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            else
-              PopupMenuButton<String>(
-                tooltip: context.l10n.project_actions,
-                onSelected: (action) {
-                  switch (action) {
-                    case 'rename':
-                      _renameProject();
-                    case 'archive':
-                      _confirmArchive();
-                    case 'delete':
-                      _confirmDelete();
-                  }
-                },
-                itemBuilder: (context) => [
-                  if (widget.onRenameProject != null)
-                    PopupMenuItem<String>(
-                      value: 'rename',
-                      child: Text(context.l10n.rename_project),
-                    ),
-                  if (widget.onArchiveProject != null)
-                    PopupMenuItem<String>(
-                      value: 'archive',
-                      child: Text(context.l10n.archive_project),
-                    ),
-                  if (widget.onDeleteProject != null)
-                    PopupMenuItem<String>(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.delete_outline,
+    // Beside Back the mark sits close; as a root screen it keeps the
+    // standard leading inset instead of touching the edge.
+    final route = ModalRoute.of(context);
+    final hasBack = route?.impliesAppBarDismissal ?? false;
+    final fullscreenDialog = route is PageRoute && route.fullscreenDialog;
+
+    return AppBar(
+      titleSpacing: hasBack ? 0 : null,
+      // The app-bar Back is the explicit way out of the project, as in the
+      // approved prototype: it pops the route directly instead of asking
+      // the PopScope, so an open search never costs it a tap. System Back
+      // keeps closing a visible search first. Only drawn over a real
+      // previous route; a root mount keeps the AppBar's own (empty) leading.
+      leading: !hasBack
+          ? null
+          : fullscreenDialog
+          ? CloseButton(onPressed: _leaveProject)
+          : BackButton(onPressed: _leaveProject),
+      title: Row(
+        children: [
+          // The project's expressive mark, the same shape and colour as on
+          // Home and in the Projects pane.
+          ShapeMark(
+            style: MarkStyle.forKey(_projectName),
+            icon: Icons.folder_rounded,
+            size: 32,
+          ),
+          const SizedBox(width: HermesSpacing.md),
+          Flexible(
+            child: Text(
+              _projectName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (widget.onOpenBoard != null)
+          IconButton(
+            key: const Key('project-open-board'),
+            tooltip: context.l10n.project_board_entry,
+            icon: const Icon(Icons.view_kanban_outlined),
+            onPressed: widget.onOpenBoard,
+          ),
+        if (hasActions)
+          if (_deleting || _managing)
+            const Padding(
+              padding: EdgeInsets.all(HermesSpacing.md),
+              child: SizedBox.square(
+                dimension: 20,
+                child: ExpressiveLoadingIndicator(contained: false),
+              ),
+            )
+          else
+            PopupMenuButton<String>(
+              tooltip: context.l10n.project_actions,
+              onSelected: (action) {
+                switch (action) {
+                  case 'rename':
+                    _renameProject();
+                  case 'archive':
+                    _confirmArchive();
+                  case 'delete':
+                    _confirmDelete();
+                }
+              },
+              itemBuilder: (context) => [
+                if (widget.onRenameProject != null)
+                  PopupMenuItem<String>(
+                    value: 'rename',
+                    child: Text(context.l10n.rename_project),
+                  ),
+                if (widget.onArchiveProject != null)
+                  PopupMenuItem<String>(
+                    value: 'archive',
+                    child: Text(context.l10n.archive_project),
+                  ),
+                if (widget.onDeleteProject != null)
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.delete_outline,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        const SizedBox(width: HermesSpacing.sm),
+                        Text(
+                          context.l10n.delete_project,
+                          style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
                           ),
-                          const SizedBox(width: HermesSpacing.sm),
-                          Text(
-                            context.l10n.delete_project,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                ],
-              ),
-        ],
-        bottom: TabBar(
-          controller: _tabs,
-          tabs: [
-            Tab(text: context.l10n.chats),
-            Tab(text: context.l10n.overview),
-            Tab(text: context.l10n.files),
-            Tab(text: context.l10n.assets),
-            Tab(text: context.l10n.activity),
-          ],
-          isScrollable: true,
-        ),
-      ),
-      body: _buildBody(view),
-      floatingActionButton: widget.onNewChat == null
-          ? null
-          : FloatingActionButton.extended(
-              key: kProjectNewChatButtonKey,
-              onPressed: () async {
-                await widget.onNewChat?.call();
-                if (mounted) await _load(refresh: true);
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: Text(context.l10n.new_chat_2),
+                  ),
+              ],
             ),
+        const SizedBox(width: HermesSpacing.xs),
+      ],
+    );
+  }
+
+  Widget _buildBottomChrome(
+    BuildContext context, {
+    required bool showNavigation,
+  }) {
+    final media = MediaQuery.of(context);
+    final background = Theme.of(
+      context,
+    ).colorScheme.surfaceContainer.withAlpha(255);
+    // Let NavigationBar's SafeArea reserve the largest inset once, even
+    // when edge-to-edge reports the gesture area separately from padding.
+    final bottom = math.max(
+      media.systemGestureInsets.bottom,
+      math.max(media.viewPadding.bottom, media.padding.bottom),
+    );
+    // Keep content above the system gesture area even when a whole-screen
+    // state replaces the destinations. Android can keep its system bar clear.
+    if (!showNavigation) {
+      return ColoredBox(
+        color: background,
+        child: SizedBox(height: bottom),
+      );
+    }
+    return MediaQuery(
+      data: media.copyWith(padding: media.padding.copyWith(bottom: bottom)),
+      child: NavigationBar(
+        key: kProjectNavigationBarKey,
+        backgroundColor: background,
+        selectedIndex: _destination.index,
+        onDestinationSelected: (index) =>
+            _selectDestination(ProjectDestination.values[index]),
+        destinations: [
+          for (final destination in ProjectDestination.values)
+            NavigationDestination(
+              key: destination.navKey,
+              icon: Icon(destination.icon),
+              selectedIcon: Icon(destination.selectedIcon),
+              label: destination.label(context.l10n),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _buildBody(ProjectSessionsView? view) {
     if (_loading || view == null) {
-      return const Padding(
+      // Clipped, not overflowing, in a short landscape window.
+      return const SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
         padding: EdgeInsets.only(top: HermesSpacing.lg),
         child: LoadingSkeleton(rows: 4),
       );
@@ -497,77 +814,149 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     // An older gateway is not a crash and not an empty project: saying "no
     // chats" here would state something this gateway cannot actually know.
     if (view.support == ProjectsSupport.unsupported) {
-      return ErrorState.unsupported(
-        title: context.l10n.project_chats_unavailable,
-        message: context
-            .l10n
-            .this_hermes_gateway_does_not_support_opening_a_project_yet,
+      return _CenteredScrollable(
+        child: ErrorState.unsupported(
+          title: context.l10n.project_chats_unavailable,
+          message: context
+              .l10n
+              .this_hermes_gateway_does_not_support_opening_a_project_yet,
+        ),
       );
     }
 
     // Only a *first* read with nothing to show is an error screen.
     if (view.error != null && view.sessions.isEmpty && !view.isStale) {
-      return ErrorState(
-        title: context.l10n.could_not_open_this_project,
-        message: context
-            .l10n
-            .check_that_the_gateway_is_running_and_reachable_then_try,
-        onRetry: () => _load(refresh: true),
+      return _CenteredScrollable(
+        child: ErrorState(
+          title: context.l10n.could_not_open_this_project,
+          message: context
+              .l10n
+              .check_that_the_gateway_is_running_and_reachable_then_try,
+          onRetry: () => _load(refresh: true),
+        ),
       );
     }
 
-    return TabBarView(
-      controller: _tabs,
+    return _buildDestinations(view);
+  }
+
+  /// Every destination stays mounted so each keeps its own scroll position
+  /// and state; only the selected one is painted, hit-tested and exposed to
+  /// accessibility, and the others' animations (busy chat marks) pause.
+  Widget _buildDestinations(ProjectSessionsView view) {
+    return IndexedStack(
+      index: _destination.index,
+      sizing: StackFit.expand,
       children: [
-        _buildChats(view),
-        _buildOverview(view),
-        _buildFiles(view),
-        _buildAssets(view),
-        _buildActivity(view),
+        for (final destination in ProjectDestination.values)
+          TickerMode(
+            enabled: destination == _destination,
+            child: switch (destination) {
+              ProjectDestination.chats => _buildChats(view),
+              ProjectDestination.overview => _buildOverview(view),
+              ProjectDestination.files => _buildFiles(view),
+              ProjectDestination.assets => _buildAssets(view),
+              ProjectDestination.activity => _buildActivity(view),
+            },
+          ),
       ],
     );
   }
 
+  ScrollController _scrollFor(ProjectDestination destination) =>
+      _scrollControllers[destination]!;
+
   Widget _buildChats(ProjectSessionsView view) {
     final sessions = view.sessions;
-    final filtered = filterProjectSessions(sessions, _searchQuery);
+    final now = widget.clock();
+    // Same machinery as the main Chats destination: filter + search,
+    // most-recent-first, then date buckets.
+    final filtered = filterChats(
+      sessions: sessions,
+      filter: _filter,
+      query: _searchQuery,
+      now: now,
+    );
     final querying = _searchQuery.trim().isNotEmpty;
+    final groups = groupChatsByDate(now, filtered);
+    final pad = _horizontalPadding(context);
+    final filtering = _filter != WorkspaceChatsFilter.all;
+    final searchLabel = _searchOpen
+        ? context.l10n.project_close_search
+        : context.l10n.search_chats;
 
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: CustomScrollView(
+        controller: _scrollFor(ProjectDestination.chats),
         // Always scrollable, so pull-to-refresh works on an empty project too.
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (view.isStale) const SliverToBoxAdapter(child: _OfflineNotice()),
-          // The search field exists only when there is something to search.
-          // An empty project keeps its honest "No chats yet" state.
-          if (sessions.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _DestinationHeader(
+              title: context.l10n.chats,
+              // Search and filter exist only when there is something to
+              // search. An empty project keeps its honest "No chats yet".
+              actions: [
+                if (sessions.isNotEmpty) ...[
+                  IconButton.filledTonal(
+                    key: kProjectSearchToggleKey,
+                    tooltip: searchLabel,
+                    isSelected: _searchOpen,
+                    onPressed: _searchOpen ? _closeSearch : _openSearch,
+                    icon: const Icon(Icons.search),
+                    selectedIcon: const Icon(Icons.close),
+                  ),
+                  IconButton.filledTonal(
+                    key: kProjectFilterButtonKey,
+                    tooltip: context.l10n.project_filter_chats,
+                    isSelected: filtering,
+                    onPressed: _chooseFilter,
+                    icon: const Icon(Icons.tune),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // Same predicate system Back reads, so the two never disagree.
+          if (_showsSearchField(view))
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  HermesSpacing.lg,
-                  HermesSpacing.md,
-                  HermesSpacing.lg,
-                  HermesSpacing.sm,
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, HermesSpacing.md),
+                child: CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.escape):
+                        _closeSearch,
+                  },
+                  child: SearchBar(
+                    key: kProjectSearchFieldKey,
+                    controller: _searchController,
+                    focusNode: _searchFocus,
+                    onChanged: _onSearchChanged,
+                    hintText: context.l10n.search_chats,
+                    textInputAction: TextInputAction.search,
+                    leading: const Icon(Icons.search),
+                    trailing: [
+                      if (querying)
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          tooltip: context.l10n.clear_search,
+                          onPressed: _clearSearch,
+                        ),
+                    ],
+                  ),
                 ),
-                child: SearchBar(
-                  key: kProjectSearchFieldKey,
-                  controller: _searchController,
-                  onChanged: _onSearchChanged,
-                  hintText: context.l10n.search_chats,
-                  leading: const Icon(Icons.search),
-                  trailing: [
-                    if (querying)
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: context.l10n.clear_search,
-                        onPressed: () {
-                          _searchController.clear();
-                          _onSearchChanged('');
-                        },
-                      ),
-                  ],
+              ),
+            ),
+          if (filtering && sessions.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, HermesSpacing.sm),
+                child: _FilterNote(
+                  label: _filter.label(context.l10n),
+                  onShowAll: () =>
+                      setState(() => _filter = WorkspaceChatsFilter.all),
                 ),
               ),
             ),
@@ -582,7 +971,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                     .chats_you_start_in_this_project_will_appear_here_on,
               ),
             )
-          else if (filtered.isEmpty)
+          else if (filtered.isEmpty && querying)
             // A query that matches nothing is not the same as an empty
             // project: saying "No chats yet" would tell the user the chat
             // they are looking for does not exist.
@@ -596,31 +985,54 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                 ),
               ),
             )
-          else
-            SliverList.builder(
-              itemCount: filtered.length,
-              itemBuilder: (context, index) {
-                final session = filtered[index];
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    HermesSpacing.lg,
-                    HermesSpacing.sm,
-                    HermesSpacing.lg,
-                    0,
-                  ),
-                  child: _SessionCard(
-                    session: session,
-                    onTap: widget.onOpenSession == null
-                        ? null
-                        : () => widget.onOpenSession!(session),
-                    onMove: widget.onMoveSession == null
-                        ? null
-                        : () => _chooseMoveDestination(session),
-                  ),
-                );
-              },
+          else if (filtered.isEmpty)
+            // No query, so only the filter emptied the list. That includes
+            // the default All, which hides archived chats: a project holding
+            // only archived chats lands here with no Show all note above
+            // (that note appears only for a non-default filter). So say the
+            // filter is empty, keep the copy filter-neutral, and offer the
+            // filter sheet, which reaches Archived from any filter.
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: Icons.filter_list_off,
+                title: context.l10n.project_no_filtered_chats,
+                message: context.l10n.project_no_filtered_chats_message,
+                actionLabel: context.l10n.project_filter_chats,
+                onAction: _chooseFilter,
+              ),
+            )
+          else ...[
+            // Material 3 Expressive segmented groups: one per date bucket,
+            // same as the main Chats destination.
+            for (final group in groups)
+              SliverToBoxAdapter(
+                child: SegmentedListGroup(
+                  title: group.key.label(context.l10n),
+                  padding: EdgeInsets.fromLTRB(pad, 0, pad, HermesSpacing.lg),
+                  children: [
+                    for (final session in group.value)
+                      _SessionCard(
+                        session: session,
+                        projectName: _projectName,
+                        now: now,
+                        onTap: widget.onOpenSession == null
+                            ? null
+                            : () => _openSession(session),
+                        onMove: widget.onMoveSession == null
+                            ? null
+                            : () => _chooseMoveDestination(session),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+          // Room for the New chat button, so it never covers the last row.
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: widget.onNewChat == null ? HermesSpacing.xl : 88,
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: HermesSpacing.lg)),
+          ),
         ],
       ),
     );
@@ -628,142 +1040,169 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
 
   Widget _buildOverview(ProjectSessionsView view) {
     final tree = view.tree;
+    final pad = _horizontalPadding(context);
     final tokens = HermesTokens.of(context);
 
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: ListView(
+        controller: _scrollFor(ProjectDestination.overview),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          SectionHeader(title: context.l10n.chats),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: HermesSpacing.lg),
-            child: HermesCard(
-              child: Row(
-                children: [
-                  Icon(Icons.forum_outlined, color: tokens.muted, size: 20),
-                  const SizedBox(width: HermesSpacing.md),
-                  Expanded(
-                    child: Text(
-                      context.l10n.conversations_in_this_project,
-                      style: tokens.typography.body.copyWith(
-                        color: tokens.onSurface,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    // The server's count, not the rows we happen to hold.
-                    '${tree?.sessionCount ?? view.sessions.length}',
-                    style: tokens.typography.title.copyWith(
-                      color: tokens.accent,
-                    ),
-                  ),
-                ],
+          _DestinationHeader(title: context.l10n.overview),
+          SegmentedListGroup(
+            title: context.l10n.chats,
+            padding: EdgeInsets.fromLTRB(pad, 0, pad, HermesSpacing.xl),
+            children: [
+              // The server's count, not the rows we happen to hold.
+              _ChatCountSummary(
+                count: tree?.sessionCount ?? view.sessions.length,
               ),
-            ),
+            ],
           ),
-          if (tree != null && tree.repos.isNotEmpty) ...[
-            SectionHeader(title: context.l10n.repositories),
-            for (final repo in tree.repos)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  HermesSpacing.lg,
-                  0,
-                  HermesSpacing.lg,
-                  HermesSpacing.md,
-                ),
-                child: _RepoCard(repo: repo),
-              ),
-          ],
-          if (tree?.path != null) ...[
-            SectionHeader(title: context.l10n.location),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: HermesSpacing.lg),
-              child: HermesCard(
-                child: Text(
-                  tree!.path!,
-                  style: tokens.typography.mono.copyWith(color: tokens.muted),
-                ),
-              ),
+          if (tree != null && tree.repos.isNotEmpty)
+            SegmentedListGroup(
+              title: context.l10n.repositories,
+              padding: EdgeInsets.fromLTRB(pad, 0, pad, HermesSpacing.xl),
+              children: [
+                for (final repo in tree.repos)
+                  _RepoCard(
+                    repo: repo,
+                    onTap: _hasFolder(view, repo.id)
+                        ? () => setState(() {
+                            _folderTrail = [repo.id];
+                            _destination = ProjectDestination.files;
+                          })
+                        : null,
+                  ),
+              ],
             ),
-          ],
+          if (tree?.path != null)
+            SegmentedListGroup(
+              title: context.l10n.location,
+              padding: EdgeInsets.symmetric(horizontal: pad),
+              children: [
+                HermesCard(
+                  child: Text(
+                    tree!.path!,
+                    style: tokens.typography.mono.copyWith(color: tokens.muted),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
   }
 
+  bool _hasFolder(ProjectSessionsView view, String repoId) =>
+      _FolderNode.fromView(
+        view,
+        _projectName,
+      ).children.any((node) => node.id == repoId);
+
   /// The project's folders, exactly as the server described them.
   ///
   /// Paths come from `projects.project_sessions` (project, repos, lanes); the
   /// screen never scans local storage and never invents a tree of its own.
+  /// The breadcrumb walks that reported hierarchy only: project folder,
+  /// repository, work lane.
   Widget _buildFiles(ProjectSessionsView view) {
     final tokens = HermesTokens.of(context);
-    final paths = <String>[];
-    void add(String? path) {
-      if (path != null && path.trim().isNotEmpty && !paths.contains(path)) {
-        paths.add(path);
-      }
-    }
+    final pad = _horizontalPadding(context);
+    final root = _FolderNode.fromView(view, _projectName);
 
-    final tree = view.tree;
-    add(tree?.path);
-    for (final repo in tree?.repos ?? const <ProjectRepo>[]) {
-      add(repo.path);
-      for (final lane in repo.lanes) {
-        add(lane.path);
-      }
+    // Resolve the trail against the latest data; a folder that disappeared on
+    // refresh falls back to its nearest surviving parent.
+    final chain = <_FolderNode>[root];
+    for (final id in _folderTrail) {
+      final next = chain.last.children.where((node) => node.id == id);
+      if (next.isEmpty) break;
+      chain.add(next.first);
     }
+    final here = chain.last;
 
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: ListView(
+        controller: _scrollFor(ProjectDestination.files),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          if (paths.isEmpty)
-            Padding(
-              padding: EdgeInsets.only(top: HermesSpacing.xl),
-              child: EmptyState(
-                icon: Icons.folder_open_outlined,
-                title: context.l10n.no_folders_yet,
-                message: context
-                    .l10n
-                    .the_server_has_not_reported_folders_for_this_project_yet,
-              ),
+          _DestinationHeader(title: context.l10n.files),
+          if (!root.hasAnyPath)
+            EmptyState(
+              icon: Icons.folder_open_outlined,
+              title: context.l10n.no_folders_yet,
+              message: context
+                  .l10n
+                  .the_server_has_not_reported_folders_for_this_project_yet,
             )
           else ...[
-            SectionHeader(title: context.l10n.folders),
-            for (final path in paths)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: pad - HermesSpacing.sm),
+              child: _Breadcrumbs(
+                chain: chain,
+                onSelect: (depth) => setState(
+                  () => _folderTrail = [
+                    for (final node in chain.skip(1).take(depth)) node.id,
+                  ],
+                ),
+              ),
+            ),
+            if (here.path != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
+                  pad,
+                  HermesSpacing.xs,
+                  pad,
                   HermesSpacing.lg,
-                  0,
-                  HermesSpacing.lg,
-                  HermesSpacing.sm,
                 ),
-                child: HermesCard(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.folder_outlined,
-                        size: 18,
-                        color: tokens.muted,
-                      ),
-                      const SizedBox(width: HermesSpacing.md),
-                      Expanded(
-                        child: Text(
-                          path,
-                          style: tokens.typography.mono.copyWith(
-                            color: tokens.onSurface,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: Text(
+                  here.path!,
+                  key: kProjectFolderPathKey,
+                  style: tokens.typography.mono.copyWith(color: tokens.muted),
                 ),
+              ),
+            if (here.children.isNotEmpty)
+              SegmentedListGroup(
+                title: context.l10n.folders,
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                children: [
+                  for (final child in here.children)
+                    SegmentedTile(
+                      key: Key('project-folder-${child.id}'),
+                      leading: TonalIcon(
+                        child.isLane ? Icons.call_split : Icons.folder_outlined,
+                      ),
+                      title: child.label,
+                      subtitle: child.path,
+                      subtitleMaxLines: 3,
+                      minHeight: 64,
+                      trailing: child.children.isEmpty
+                          ? null
+                          : Icon(Icons.chevron_right, color: tokens.muted),
+                      onTap: () => setState(
+                        () => _folderTrail = [
+                          for (final node in chain.skip(1)) node.id,
+                          child.id,
+                        ],
+                      ),
+                    ),
+                ],
+              )
+            else
+              // A leaf of the reported hierarchy. Without this the screen
+              // would end at a bare path and read as an empty folder; it is
+              // only the end of what the gateway reported. The breadcrumb
+              // above stays the way back.
+              EmptyState(
+                icon: Icons.folder_outlined,
+                title: context.l10n.project_no_reported_subfolders,
+                message: context.l10n.project_no_reported_subfolders_message,
               ),
           ],
         ],
@@ -776,18 +1215,17 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: ListView(
+        controller: _scrollFor(ProjectDestination.assets),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          Padding(
-            padding: EdgeInsets.only(top: HermesSpacing.xl),
-            child: ErrorState.unsupported(
-              title: context.l10n.assets_unavailable,
-              message: context
-                  .l10n
-                  .assets_need_a_server_authoritative_assets_index_in_the_hermes,
-            ),
+          _DestinationHeader(title: context.l10n.assets),
+          ErrorState.unsupported(
+            title: context.l10n.assets_unavailable,
+            message: context
+                .l10n
+                .assets_need_a_server_authoritative_assets_index_in_the_hermes,
           ),
         ],
       ),
@@ -795,75 +1233,441 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   }
 
   /// The project's own activity: every chat with its current state and when
-  /// it was last active, newest first.
+  /// it was last active, newest first, as a timeline.
   Widget _buildActivity(ProjectSessionsView view) {
-    final tokens = HermesTokens.of(context);
-    final now = DateTime.now();
+    final now = widget.clock();
+    final pad = _horizontalPadding(context);
     final sessions = [...view.sessions]
       ..sort((a, b) => b.lastActive.compareTo(a.lastActive));
 
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: ListView(
+        controller: _scrollFor(ProjectDestination.activity),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
+          _DestinationHeader(title: context.l10n.activity),
           if (sessions.isEmpty)
-            Padding(
-              padding: EdgeInsets.only(top: HermesSpacing.xl),
-              child: EmptyState(
-                icon: Icons.bolt_outlined,
-                title: context.l10n.no_activity_yet,
-                message: context
-                    .l10n
-                    .chats_in_this_project_will_show_their_state_and_last,
-              ),
+            EmptyState(
+              icon: Icons.bolt_outlined,
+              title: context.l10n.no_activity_yet,
+              message: context
+                  .l10n
+                  .chats_in_this_project_will_show_their_state_and_last,
             )
           else
-            for (final session in sessions)
+            for (var i = 0; i < sessions.length; i++)
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  HermesSpacing.lg,
-                  0,
-                  HermesSpacing.lg,
-                  HermesSpacing.sm,
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                child: _ActivityTimelineRow(
+                  session: sessions[i],
+                  now: now,
+                  first: i == 0,
+                  last: i == sessions.length - 1,
+                  onTap: widget.onOpenSession == null
+                      ? null
+                      : () => _openSession(sessions[i]),
                 ),
-                child: HermesCard(
-                  onTap: () => widget.onOpenSession?.call(session),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              session.title.trim().isEmpty
-                                  ? context.l10n.untitled_chat
-                                  : session.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: HermesSpacing.xs),
-                            Text(
-                              formatRelativeTime(now, session.lastActive),
-                              style: tokens.typography.label.copyWith(
-                                color: tokens.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      StatusChip(
-                        status: session.isActive
-                            ? HermesStatus.running
-                            : HermesStatus.completed,
-                        label: session.isActive ? 'Running' : 'Done',
-                      ),
-                    ],
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Side padding that grows from 16dp on a folded cover screen to 24dp on a
+/// regular phone, like the prototype's `clamp(16px, 5vw, 24px)`.
+double _horizontalPadding(BuildContext context) =>
+    (MediaQuery.sizeOf(context).width * 0.05).clamp(
+      HermesSpacing.lg,
+      HermesSpacing.xl,
+    );
+
+/// Short landscape windows (and a phone with the keyboard up) trade the roomy
+/// title spacing for content.
+bool _isShort(BuildContext context) => MediaQuery.sizeOf(context).height < 480;
+
+/// Centres a whole-screen state, and scrolls it instead of overflowing when a
+/// short landscape window or large text makes it taller than the screen.
+class _CenteredScrollable extends StatelessWidget {
+  final Widget child;
+
+  const _CenteredScrollable({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// The roomy per-destination title, with the destination's own actions at the
+/// end of the row.
+class _DestinationHeader extends StatelessWidget {
+  final String title;
+  final List<Widget> actions;
+
+  const _DestinationHeader({required this.title, this.actions = const []});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final short = _isShort(context);
+    final pad = _horizontalPadding(context);
+    final style = short
+        ? theme.textTheme.headlineMedium
+        : theme.textTheme.displaySmall;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        pad,
+        short ? HermesSpacing.sm : HermesSpacing.xl,
+        pad - HermesSpacing.xs,
+        short ? HermesSpacing.sm : HermesSpacing.xl,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              // Titles are already large; past 1.5× they would push the
+              // content off a cover screen without reading any better.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.5,
+                child: Text(
+                  title,
+                  key: kProjectDestinationTitleKey,
+                  style: style?.copyWith(color: theme.colorScheme.onSurface),
+                ),
+              ),
+            ),
+          ),
+          for (final action in actions) ...[
+            const SizedBox(width: HermesSpacing.xs),
+            action,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The one visible trace of a non-default filter: what is applied, and the
+/// way back to every chat.
+class _FilterNote extends StatelessWidget {
+  final String label;
+  final VoidCallback onShowAll;
+
+  const _FilterNote({required this.label, required this.onShowAll});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Row(
+      children: [
+        Icon(Icons.filter_list, size: 18, color: scheme.onSurfaceVariant),
+        const SizedBox(width: HermesSpacing.sm),
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ),
+        TextButton(
+          key: kProjectShowAllKey,
+          onPressed: onShowAll,
+          child: Text(context.l10n.project_show_all),
+        ),
+      ],
+    );
+  }
+}
+
+/// The server's chat count, on the primary container: the one number that
+/// matters most on Overview.
+class _ChatCountSummary extends StatelessWidget {
+  final int count;
+
+  const _ChatCountSummary({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final radius = SegmentScope.maybeOf(context)?.radius() ?? HermesRadius.card;
+
+    return Material(
+      color: scheme.primaryContainer,
+      borderRadius: radius,
+      child: Padding(
+        padding: const EdgeInsets.all(HermesSpacing.lg + 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.conversations_in_this_project,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: HermesSpacing.xs),
+                  Text(
+                    '$count',
+                    style: theme.textTheme.displayMedium?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.forum_outlined,
+              size: 28,
+              color: scheme.onPrimaryContainer,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A folder in the hierarchy the gateway reported: the project folder, its
+/// repositories, and their work lanes. Nothing below a lane is invented.
+class _FolderNode {
+  final String id;
+  final String label;
+  final String? path;
+  final bool isLane;
+  final bool isMain;
+  final List<_FolderNode> children;
+
+  const _FolderNode({
+    required this.id,
+    required this.label,
+    this.path,
+    this.isLane = false,
+    this.isMain = false,
+    this.children = const [],
+  });
+
+  bool get hasAnyPath =>
+      path != null || children.any((child) => child.hasAnyPath);
+
+  factory _FolderNode.fromView(ProjectSessionsView view, String projectName) {
+    final tree = view.tree;
+    String? clean(String? path) =>
+        path == null || path.trim().isEmpty ? null : path;
+    final repos = <_FolderNode>[];
+    for (final repo in tree?.repos ?? const <ProjectRepo>[]) {
+      final lanes = [
+        for (final lane in repo.lanes)
+          if (clean(lane.path) != null)
+            _FolderNode(
+              id: lane.id,
+              label: lane.label,
+              path: clean(lane.path),
+              isLane: true,
+              isMain: lane.isMain,
+            ),
+      ];
+      final node = _FolderNode(
+        id: repo.id,
+        label: repo.label,
+        path: clean(repo.path),
+        children: lanes,
+      );
+      if (node.hasAnyPath) repos.add(node);
+    }
+    return _FolderNode(
+      id: '',
+      label: projectName,
+      path: clean(tree?.path),
+      children: repos,
+    );
+  }
+}
+
+/// The Files location: one 48dp target per ancestor, the current folder as
+/// plain text.
+class _Breadcrumbs extends StatelessWidget {
+  final List<_FolderNode> chain;
+  final ValueChanged<int> onSelect;
+
+  const _Breadcrumbs({required this.chain, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (var i = 0; i < chain.length; i++) ...[
+          if (i > 0)
+            ExcludeSemantics(
+              child: Icon(
+                Icons.chevron_right,
+                size: 16,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          if (i < chain.length - 1)
+            TextButton(
+              key: Key('project-crumb-$i'),
+              onPressed: () => onSelect(i),
+              child: Text(chain[i].label),
+            )
+          else
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HermesSpacing.sm,
+                ),
+                child: Align(
+                  widthFactor: 1,
+                  child: Semantics(
+                    selected: true,
+                    child: Text(
+                      chain[i].label,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+                    ),
                   ),
                 ),
               ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One chat on the Activity timeline: a stem with a status dot, then the
+/// chat's title, when it was last active, and its state.
+class _ActivityTimelineRow extends StatelessWidget {
+  final Session session;
+  final DateTime now;
+  final bool first;
+  final bool last;
+  final VoidCallback? onTap;
+
+  const _ActivityTimelineRow({
+    required this.session,
+    required this.now,
+    required this.first,
+    required this.last,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = HermesTokens.of(context);
+    final running = session.isActive;
+    final stem = scheme.outlineVariant;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 20,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 30,
+                    child: Center(
+                      child: Container(width: 2, color: first ? null : stem),
+                    ),
+                  ),
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: running
+                          ? tokens.colorForStatus(HermesStatus.running)
+                          : scheme.outline,
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(width: 2, color: last ? null : stem),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: HermesSpacing.md),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: HermesSpacing.sm),
+              child: HermesCard(
+                onTap: onTap,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HermesSpacing.lg,
+                  vertical: HermesSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            session.title.trim().isEmpty
+                                ? context.l10n.untitled_chat
+                                : session.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.onSurface,
+                                ),
+                          ),
+                          const SizedBox(height: HermesSpacing.xs),
+                          Text(
+                            formatRelativeTime(now, session.lastActive),
+                            style: tokens.typography.label.copyWith(
+                              color: tokens.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: HermesSpacing.sm),
+                    StatusChip(
+                      status: running
+                          ? HermesStatus.running
+                          : HermesStatus.completed,
+                      label: running
+                          ? context.l10n.status_running
+                          : context.l10n.status_done,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -877,14 +1681,10 @@ class _OfflineNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = HermesTokens.of(context);
+    final pad = _horizontalPadding(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        HermesSpacing.lg,
-        HermesSpacing.md,
-        HermesSpacing.lg,
-        0,
-      ),
+      padding: EdgeInsets.fromLTRB(pad, HermesSpacing.md, pad, 0),
       child: Row(
         children: [
           Icon(Icons.cloud_off_outlined, size: 16, color: tokens.warning),
@@ -910,10 +1710,21 @@ class _MoveTarget {
 
 class _SessionCard extends StatelessWidget {
   final Session session;
+
+  /// The owning project's name: the letter-mode mark style, so a chat's
+  /// mark matches the project's mark on Home and in the Projects pane.
+  final String projectName;
+  final DateTime now;
   final VoidCallback? onTap;
   final VoidCallback? onMove;
 
-  const _SessionCard({required this.session, this.onTap, this.onMove});
+  const _SessionCard({
+    required this.session,
+    required this.projectName,
+    required this.now,
+    this.onTap,
+    this.onMove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -922,44 +1733,93 @@ class _SessionCard extends StatelessWidget {
     return HermesCard(
       onTap: onTap,
       status: session.isActive ? HermesStatus.running : null,
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(
+        HermesSpacing.lg,
+        HermesSpacing.md,
+        HermesSpacing.xs,
+        HermesSpacing.md,
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  session.title,
-                  maxLines: 1,
+          // The chat's mark: the topic shape hash-picked from the session id
+          // (or the project's letter mark); while the session is active it
+          // morphs like the chat screen's app-bar mark.
+          // A ring around the mark while the chat's model loads (hmy-zl8d).
+          ModelLoadingRing(
+            sessionId: session.id,
+            size: 44,
+            child: ChatMark(
+              sessionId: session.id,
+              title: session.title,
+              letterStyle: MarkStyle.forKey(projectName),
+              letterIcon: session.pinned
+                  ? Icons.push_pin_outlined
+                  : Icons.chat_bubble_outline,
+              badge: session.pinned ? Icons.push_pin_outlined : null,
+              size: 44,
+              busy: session.isActive,
+            ),
+          ),
+          const SizedBox(width: HermesSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  session.title.isEmpty
+                      ? context.l10n.untitled_chat
+                      : session.title,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.body.copyWith(
-                    color: tokens.onSurface,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
+                    color: tokens.onSurface,
                   ),
                 ),
-              ),
-              if (session.isActive) ...[
-                const SizedBox(width: HermesSpacing.sm),
-                const StatusChip(status: HermesStatus.running),
-              ],
-              if (onMove != null) ...[
-                const SizedBox(width: HermesSpacing.xs),
-                IconButton(
-                  key: Key('move-session-${session.id}'),
-                  tooltip: context.l10n.move_conversation,
-                  onPressed: onMove,
-                  icon: const Icon(Icons.drive_file_move_outline, size: 20),
+                ModelLoadingSubtitle(
+                  sessionId: session.id,
+                  child: session.preview.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(
+                          session.preview,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: tokens.muted),
+                        ),
+                ),
+                const SizedBox(height: HermesSpacing.xs),
+                Wrap(
+                  spacing: HermesSpacing.sm,
+                  runSpacing: HermesSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    StatusChip(
+                      status: session.isActive
+                          ? HermesStatus.running
+                          : HermesStatus.completed,
+                      label: session.isActive
+                          ? context.l10n.status_running
+                          : context.l10n.status_done,
+                    ),
+                    Text(
+                      formatRelativeTime(now, session.lastActive),
+                      style: tokens.typography.label.copyWith(
+                        color: tokens.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ],
+            ),
           ),
-          if (session.preview.isNotEmpty) ...[
-            const SizedBox(height: HermesSpacing.xs),
-            Text(
-              session.preview,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.label.copyWith(color: tokens.muted),
+          if (onMove != null) ...[
+            const SizedBox(width: HermesSpacing.xs),
+            IconButton(
+              key: Key('move-session-${session.id}'),
+              tooltip: context.l10n.move_conversation,
+              onPressed: onMove,
+              icon: const Icon(Icons.drive_file_move_outline, size: 20),
             ),
           ],
         ],
@@ -971,7 +1831,11 @@ class _SessionCard extends StatelessWidget {
 class _RepoCard extends StatelessWidget {
   final ProjectRepo repo;
 
-  const _RepoCard({required this.repo});
+  /// Opens this repository in Files; null when the gateway reported no
+  /// folder for it.
+  final VoidCallback? onTap;
+
+  const _RepoCard({required this.repo, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -979,6 +1843,7 @@ class _RepoCard extends StatelessWidget {
     final lanes = repo.lanes;
 
     return HermesCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1000,6 +1865,10 @@ class _RepoCard extends StatelessWidget {
                 '${repo.sessionCount}',
                 style: tokens.typography.label.copyWith(color: tokens.muted),
               ),
+              if (onTap != null) ...[
+                const SizedBox(width: HermesSpacing.xs),
+                Icon(Icons.chevron_right, size: 18, color: tokens.muted),
+              ],
             ],
           ),
           if (lanes.isNotEmpty) ...[

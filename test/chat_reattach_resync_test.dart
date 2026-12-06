@@ -19,6 +19,7 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -807,8 +808,13 @@ void main() {
       );
       expect(
         tester
-            .widget<TextButton>(find.widgetWithIcon(TextButton, Icons.tune))
-            .onPressed,
+            .widget<InkWell>(
+              find.descendant(
+                of: find.byKey(ChatComposer.modelPillKey),
+                matching: find.byType(InkWell),
+              ),
+            )
+            .onTap,
         isNull,
         reason: 'model changes must not race the authoritative history fetch',
       );

@@ -5,18 +5,43 @@
 /// Keep rendering resilient when the gateway adds new part types.
 String messageContentToText(dynamic content) {
   if (content == null) return '';
-  if (content is String) return normaliseDisplayText(content);
+  if (content is String) {
+    return stripOutOfBandMarkers(normaliseDisplayText(content));
+  }
 
   if (content is List) {
-    return normaliseDisplayText(
-      content
-          .map(_contentPartToText)
-          .where((part) => part.isNotEmpty)
-          .join('\n\n'),
+    return stripOutOfBandMarkers(
+      normaliseDisplayText(
+        content
+            .map(_contentPartToText)
+            .where((part) => part.isNotEmpty)
+            .join('\n\n'),
+      ),
     );
   }
 
-  return normaliseDisplayText(_contentPartToText(content));
+  return stripOutOfBandMarkers(
+    normaliseDisplayText(_contentPartToText(content)),
+  );
+}
+
+/// Remove the harness's out-of-band user-message wrapper from display text.
+///
+/// Mid-turn steering arrives wrapped in
+/// `[OUT-OF-BAND USER MESSAGE — …] … [/OUT-OF-BAND USER MESSAGE]`; the gateway
+/// can store that verbatim, so without this the raw marker block renders in
+/// the bubble. The inner text is the user's actual message and is kept.
+String stripOutOfBandMarkers(String text) {
+  final stripped = text.replaceAllMapped(
+    RegExp(
+      r'\[OUT-OF-BAND USER MESSAGE\b[^\]]*\]([\s\S]*?)\[/OUT-OF-BAND USER MESSAGE\]',
+    ),
+    (m) => m.group(1) ?? '',
+  );
+  // A lone half of the wrapper (truncated history) still shouldn't render.
+  return stripped
+      .replaceAll(RegExp(r'\[/?OUT-OF-BAND USER MESSAGE\b[^\]]*\]'), '')
+      .trim();
 }
 
 /// Normalise common JSON-escaped line endings that can survive one decode layer.
@@ -43,9 +68,40 @@ bool isToolResultMessage(Map<String, dynamic> message) {
       role.contains('tool')) {
     return true;
   }
+  // The gateway's report of a finished background process is a user row
+  // whatever its text looks like.
+  if (isProcessCompleteRow(message)) return false;
 
   return looksLikeToolResultText(messageContentToText(message['content']));
 }
+
+/// `display_kind` of the user row the gateway writes to wake the agent when
+/// a background process it watched has ended
+/// (`tools/process_registry_notifications.py` `PROCESS_COMPLETE_DISPLAY_KIND`).
+abstract final class ProcessDisplayKind {
+  static const complete = 'process_complete';
+}
+
+/// True when the gateway typed [message] as a background-process completion.
+/// Only the annotation counts, never the text.
+bool isProcessCompleteRow(Map<String, dynamic> message) =>
+    message['role'] == 'user' &&
+    message['display_kind'] == ProcessDisplayKind.complete;
+
+/// `display_kind` of the display-only assistant row the gateway stores for a
+/// finished background self-improvement review (`agent/review_lesson.py`
+/// `REVIEW_DISPLAY_KIND`). Its `display_metadata` is the same record the live
+/// `review.summary` frame carried (`review_id`, `text`, `receipt`, optional
+/// `headline` / `explanation`); its content is the legacy receipt.
+abstract final class ReviewDisplayKind {
+  static const summary = 'review_summary';
+}
+
+/// True when the gateway typed [message] as a stored review record. It is an
+/// improvement card, never an assistant reply. Only the annotation counts.
+bool isReviewSummaryRow(Map<String, dynamic> message) =>
+    (message['role'] == 'assistant' || message['role'] == 'agent') &&
+    message['display_kind'] == ReviewDisplayKind.summary;
 
 /// True when message text contains Hermes' raw tool-result wrapper.
 bool looksLikeToolResultText(String text) {
@@ -85,6 +141,8 @@ String _contentPartToText(dynamic part) {
   if (text is String && text.isNotEmpty) return normaliseDisplayText(text);
 
   final type = part['type']?.toString() ?? 'unknown';
+  // Text extraction only. A resolvable raster is drawn from the original
+  // parts in the bubble; this placeholder is the copy/select fallback.
   if (type.contains('image') || part.containsKey('image_url')) {
     return '[Image]';
   }

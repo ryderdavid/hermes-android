@@ -24,7 +24,12 @@ class ChatScrollCoordinator {
   bool _streaming = false;
   bool _followStreaming = false;
 
-  ChatScrollCoordinator({this.nearEndThreshold = 200});
+  ChatScrollCoordinator({this.nearEndThreshold = followThreshold});
+
+  /// How close to its end the transcript counts as at its end, and so keeps
+  /// following new content (hmy-cf2g): about two lines. Farther up the
+  /// owner is reading, and nothing moves under them.
+  static const double followThreshold = 48;
 
   bool get initialEndAlignmentConsumed => _initialEndAlignmentConsumed;
   bool get shouldFollowStreaming => _streaming && _followStreaming;
@@ -43,6 +48,21 @@ class ChatScrollCoordinator {
   void beginStreaming({required bool isNearEnd}) {
     _streaming = true;
     _followStreaming = isNearEnd;
+  }
+
+  /// [beginStreaming] for an update of a turn that may already be
+  /// streaming: a turn under way keeps its choice. Every update of a gateway
+  /// turn calls this, and content that grew since the last frame (a live
+  /// card appearing) must not count as the owner leaving the end
+  /// (hmy-cf2g). Only the owner's scroll changes it.
+  void continueStreaming({required bool isNearEnd}) {
+    if (_streaming) return;
+    beginStreaming(isNearEnd: isNearEnd);
+  }
+
+  /// The owner asked to go to the end (the end button): follow again.
+  void resumeFollowing() {
+    if (_streaming) _followStreaming = true;
   }
 
   /// Only direct user scrolling changes the sticky streaming-follow choice.
@@ -74,21 +94,38 @@ class ChatScrollCoordinator {
 /// The affordance has a generous visibility threshold, while unread state is
 /// cleared only at the actual end (within [endTolerance]). Merely requesting a
 /// jump never clears the indicator; the subsequent position update does.
+///
+/// While the owner reads above the end (past [revealThreshold]) and
+/// something new arrives below, it shows too, nearer the end than
+/// [showThreshold] (hmy-cf2g): a message counts, anything else (streamed
+/// text, a tool row) is "new activity".
 class ChatEndAffordanceController {
   final double showThreshold;
+  final double revealThreshold;
   final double endTolerance;
   bool _isAtEnd = true;
   bool _isVisible = false;
   int _newMessageCount = 0;
+  bool _newActivity = false;
+  double _distance = 0;
 
   ChatEndAffordanceController({
     this.showThreshold = 200,
+    this.revealThreshold = ChatScrollCoordinator.followThreshold,
     this.endTolerance = 1,
   });
 
   bool get isAtEnd => _isAtEnd;
   bool get isVisible => _isVisible;
   int get newMessageCount => _newMessageCount;
+
+  /// Something other than a whole message arrived below while the owner
+  /// was reading above it.
+  bool get hasNewActivity => _newActivity;
+
+  bool _visibleNow() =>
+      _distance > showThreshold ||
+      (_distance > revealThreshold && (_newMessageCount > 0 || _newActivity));
 
   /// Returns whether observable affordance state changed.
   bool updatePosition({
@@ -99,15 +136,31 @@ class ChatEndAffordanceController {
     final previousAtEnd = _isAtEnd;
     final previousVisible = _isVisible;
     final previousCount = _newMessageCount;
-    final distance = (maxScrollExtent - pixels).clamp(0, double.infinity);
+    final previousActivity = _newActivity;
+    _distance = (maxScrollExtent - pixels).clamp(0, double.infinity).toDouble();
 
-    _isAtEnd = distance <= endTolerance;
-    _isVisible = distance > showThreshold;
-    if (_isAtEnd && clearUnreadAtEnd) _newMessageCount = 0;
+    _isAtEnd = _distance <= endTolerance;
+    if (_isAtEnd && clearUnreadAtEnd) {
+      _newMessageCount = 0;
+      _newActivity = false;
+    }
+    _isVisible = _visibleNow();
 
     return previousAtEnd != _isAtEnd ||
         previousVisible != _isVisible ||
-        previousCount != _newMessageCount;
+        previousCount != _newMessageCount ||
+        previousActivity != _newActivity;
+  }
+
+  /// New content other than a message arrived below. Followed content
+  /// reaches the end at once, so it never counts.
+  bool registerActivity({required bool willFollow}) {
+    if (willFollow || _newActivity || _distance <= revealThreshold) {
+      return false;
+    }
+    _newActivity = true;
+    _isVisible = _visibleNow();
+    return true;
   }
 
   /// Registers one newly materialized message, never individual stream deltas.
@@ -117,6 +170,7 @@ class ChatEndAffordanceController {
   bool registerMaterializedMessage({required bool willFollow}) {
     if (willFollow) return false;
     _newMessageCount += 1;
+    _isVisible = _visibleNow();
     return true;
   }
 }

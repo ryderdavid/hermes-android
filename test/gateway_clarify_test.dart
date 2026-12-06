@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_clarify.dart';
-import 'package:hermes_android/core/widgets/gateway_clarify_dialog.dart';
+import 'package:hermes_android/core/models/inline_request.dart';
+import 'package:hermes_android/core/widgets/gateway_clarify_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 void main() {
@@ -151,28 +152,78 @@ void main() {
     });
   });
 
-  group('GatewayClarifyDialog', () {
+  group('recommended choice', () {
+    test('a choice ending in (Recommended) is marked and shown plain', () {
+      final requests = GatewayClarifyRequest.fromEventDataList({
+        'request_id': 'r',
+        'questions': [
+          {
+            'qid': 'q1',
+            'question': 'Which account?',
+            'choices': ['Work', 'Personal (Recommended)', 'Other'],
+          },
+        ],
+      });
+      expect(requests.single.choices, ['Work', 'Personal', 'Other']);
+      expect(requests.single.recommendedIndex, 1);
+    });
+
+    test('a recommended field names the choice by index or text', () {
+      expect(
+        GatewayClarifyRequest.fromEventData({
+          'request_id': 'r',
+          'question': 'Q',
+          'choices': ['A', 'B'],
+          'recommended': 0,
+        })!.recommendedIndex,
+        0,
+      );
+      expect(
+        GatewayClarifyRequest.fromEventData({
+          'request_id': 'r',
+          'question': 'Q',
+          'choices': ['A', 'B'],
+          'recommended': 'B',
+        })!.recommendedIndex,
+        1,
+      );
+      expect(
+        GatewayClarifyRequest.fromEventData({
+          'request_id': 'r',
+          'question': 'Q',
+          'choices': ['A', 'B'],
+        })!.recommendedIndex,
+        isNull,
+      );
+    });
+  });
+
+  group('GatewayClarifyCard', () {
+    Widget host(Widget card) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: ListView(children: [card])),
+    );
+
     testWidgets('stages a choice and sends it only after Continue', (
       tester,
     ) async {
       String? sentAnswer;
       await tester.pumpWidget(
-        MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayClarifyDialog(
-              request: GatewayClarifyRequest.fromEventData({
-                'request_id': 'clarify-123',
-                'question': 'Which interface?',
-                'choices': ['Compact', 'Balanced'],
-              })!,
-              onRespond: (answer) async => sentAnswer = answer,
-            ),
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'clarify-123',
+              'question': 'Which interface?',
+              'choices': ['Compact', 'Balanced'],
+            })!,
+            phase: InlineRequestPhase.live,
+            onRespond: (answer) => sentAnswer = answer,
           ),
         ),
       );
 
+      expect(find.byType(AlertDialog), findsNothing);
       expect(
         tester
             .widget<FilledButton>(find.byKey(const Key('clarify-continue')))
@@ -184,8 +235,34 @@ void main() {
       expect(sentAnswer, isNull);
 
       await tester.tap(find.byKey(const Key('clarify-continue')));
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(sentAnswer, 'Balanced');
+    });
+
+    testWidgets('typing an Other answer enables Continue and replaces the '
+        'choice', (tester) async {
+      String? sentAnswer;
+      await tester.pumpWidget(
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'clarify-123',
+              'question': 'Which interface?',
+              'choices': ['Compact', 'Balanced'],
+            })!,
+            phase: InlineRequestPhase.live,
+            onRespond: (answer) => sentAnswer = answer,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('clarify-choice-0')));
+      await tester.enterText(
+        find.byKey(const Key('clarify-other-field')),
+        'Something else',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('clarify-continue')));
+      expect(sentAnswer, 'Something else');
     });
 
     testWidgets('combines multiple choices in source order with Other', (
@@ -193,19 +270,16 @@ void main() {
     ) async {
       String? sentAnswer;
       await tester.pumpWidget(
-        MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayClarifyDialog(
-              request: GatewayClarifyRequest.fromEventData({
-                'request_id': 'clarify-multi',
-                'question': 'Choose several',
-                'choices': ['Compact', 'Balanced', 'Detailed'],
-                'multi_select': true,
-              })!,
-              onRespond: (answer) async => sentAnswer = answer,
-            ),
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'clarify-multi',
+              'question': 'Choose several',
+              'choices': ['Compact', 'Balanced', 'Detailed'],
+              'multi_select': true,
+            })!,
+            phase: InlineRequestPhase.live,
+            onRespond: (answer) => sentAnswer = answer,
           ),
         ),
       );
@@ -218,7 +292,7 @@ void main() {
       );
       await tester.pump();
       await tester.tap(find.byKey(const Key('clarify-continue')));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(sentAnswer, 'Compact, Detailed, Large text');
     });
@@ -226,56 +300,146 @@ void main() {
     testWidgets('Skip sends the official empty answer', (tester) async {
       String? sentAnswer;
       await tester.pumpWidget(
-        MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayClarifyDialog(
-              request: GatewayClarifyRequest.fromEventData({
-                'request_id': 'clarify-free',
-                'question': 'Describe the desired interface',
-              })!,
-              onRespond: (answer) async => sentAnswer = answer,
-            ),
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'clarify-free',
+              'question': 'Describe the desired interface',
+            })!,
+            phase: InlineRequestPhase.live,
+            onRespond: (answer) => sentAnswer = answer,
           ),
         ),
       );
 
       await tester.tap(find.byKey(const Key('clarify-skip')));
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(sentAnswer, '');
     });
 
-    testWidgets('keeps the dialog open with a generic transport error', (
-      tester,
-    ) async {
+    testWidgets('marks the suggested choice', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayClarifyDialog(
-              request: GatewayClarifyRequest.fromEventData({
-                'request_id': 'clarify-error',
-                'question': 'What should Hermes do?',
-              })!,
-              onRespond: (_) async => throw Exception('raw gateway detail'),
-            ),
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'r',
+              'question': 'Which account?',
+              'choices': ['Work (Recommended)', 'Personal'],
+            })!,
+            phase: InlineRequestPhase.live,
+            onRespond: (_) {},
           ),
         ),
       );
-
-      await tester.enterText(
-        find.byKey(const Key('clarify-other-field')),
-        'Try the mobile layout',
+      expect(find.text('Hermes is asking'), findsOneWidget);
+      expect(find.text('Suggested'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('clarify-choice-0')),
+          matching: find.byKey(GatewayClarifyCard.suggestedKey),
+        ),
+        findsOneWidget,
       );
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('clarify-continue')));
-      await tester.pumpAndSettle();
+      expect(find.text('Work'), findsOneWidget);
+    });
 
-      final error = tester.widget<Text>(find.byKey(const Key('clarify-error')));
-      expect(error.data, isNot(contains('raw gateway detail')));
+    testWidgets('a sending card offers nothing and sends nothing more', (
+      tester,
+    ) async {
+      final sent = <String>[];
+      await tester.pumpWidget(
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'r',
+              'question': 'Q?',
+              'choices': ['A'],
+            })!,
+            phase: InlineRequestPhase.sending,
+            onRespond: sent.add,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('clarify-choice-0')));
+      await tester.tap(find.byKey(const Key('clarify-skip')));
+      await tester.pump();
+      expect(sent, isEmpty);
+    });
+
+    testWidgets('shows the error the screen reports, inside the card', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'clarify-error',
+              'question': 'What should Hermes do?',
+            })!,
+            phase: InlineRequestPhase.live,
+            error: 'Hermes could not accept the answer.',
+            onRespond: (_) {},
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('clarify-error')), findsOneWidget);
       expect(find.byKey(const Key('clarify-question')), findsOneWidget);
+    });
+
+    testWidgets('settled: the card stays, outlined, with the answer and '
+        'by you', (tester) async {
+      await tester.pumpWidget(
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'r',
+              'question': 'Which account?',
+              'choices': ['Work', 'Personal'],
+            })!,
+            phase: InlineRequestPhase.answered,
+            answer: 'Personal',
+            decidedAt: DateTime(2026, 12, 3, 19, 5),
+            onRespond: (_) {},
+          ),
+        ),
+      );
+      expect(find.text('Which account?'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(GatewayClarifyCard.outcomeKey),
+          matching: find.text('Personal'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(GatewayClarifyCard.decidedByKey), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(GatewayClarifyCard.decidedByKey)).data,
+        startsWith('by you · '),
+      );
+      expect(find.byKey(const Key('clarify-continue')), findsNothing);
+      expect(find.byKey(const Key('clarify-other-field')), findsNothing);
+      final surface = tester.widget<DecoratedBox>(
+        find.byKey(GatewayClarifyCard.surfaceKey),
+      );
+      expect((surface.decoration as ShapeDecoration).color, isNull);
+    });
+
+    testWidgets('settled by Skip says Skipped', (tester) async {
+      await tester.pumpWidget(
+        host(
+          GatewayClarifyCard(
+            request: GatewayClarifyRequest.fromEventData({
+              'request_id': 'r',
+              'question': 'Q?',
+            })!,
+            phase: InlineRequestPhase.skipped,
+            decidedAt: DateTime(2026, 12, 3, 19, 5),
+            onRespond: (_) {},
+          ),
+        ),
+      );
+      expect(find.text('Skipped'), findsOneWidget);
+      expect(find.byKey(GatewayClarifyCard.decidedByKey), findsOneWidget);
     });
   });
 }

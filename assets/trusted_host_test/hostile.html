@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  Test page for the trusted host WebView. It behaves like a compromised
+  page: it tries everything the host must refuse and reports each outcome
+  over the bridge. Packaged only into the Android instrumentation test APK
+  (see android/app/build.gradle.kts); it is not a Flutter asset.
+  It has no Content-Security-Policy of its own on purpose: the host's
+  response header has to hold without help from the page.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hostile</title>
+    <script src="./hostile.js"></script>
+  </head>
+  <body>
+    <div id="sink"></div>
+  </body>
+</html>

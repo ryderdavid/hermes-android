@@ -4,10 +4,16 @@
 // Wire protocol: newline-delimited JSON-RPC 2.0, same as the TUI gateway.
 // After submitting a prompt, the server pushes stream events and finally
 // a JSON-RPC response with the same id.
+import 'model_progress.dart';
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:web_socket_channel/io.dart';
+
+import '../surfaces/canvas/canvas_wire.dart';
+import '../surfaces/surface_wire.dart';
+import '../surfaces/surfaces_preference.dart';
+import 'thread_wire.dart';
 
 Object? _deepFreezeJson(Object? value) {
   if (value is Map) {
@@ -40,6 +46,91 @@ Object? _canonicalJsonValue(Object? value) {
 }
 
 String _canonicalJson(Object? value) => jsonEncode(_canonicalJsonValue(value));
+
+/// How long a `prompt.submit` may wait for the gateway's admission ack.
+/// A genuine rejection answers immediately; only a busy gateway (a turn
+/// running, ordered admission writes queued) stretches the wait. The stock
+/// 30s [WsClient.send] default was short enough to surface
+/// 'Send failed: JsonRpcError(prompt.submit): Timeout' for submissions the
+/// gateway had actually accepted.
+const Duration promptSubmitAckTimeout = Duration(seconds: 120);
+
+/// The `prompt.submit` param carrying a client-generated diagnostic id for
+/// one send (hmy-mf90). The gateway logs it with each phase of the send, so a
+/// send whose outcome the phone could not observe can be matched to what the
+/// gateway did. Sent only to a gateway advertising
+/// [PromptCapabilityKey.clientSendId]: an older one refuses unknown params,
+/// and the message with them.
+const String promptSubmitClientSendIdParam = 'client_send_id';
+
+/// `session.info.capabilities` keys for `prompt.submit` features.
+abstract final class PromptCapabilityKey {
+  /// `prompt.submit` takes [promptSubmitClientSendIdParam].
+  static const clientSendId = 'prompt.submit.client_send_id';
+}
+
+/// Which part of a `prompt.submit` went unobserved.
+enum PromptSubmitOutcomePhase {
+  /// The request was written, but no admission answer arrived: the gateway
+  /// may or may not have accepted it.
+  acknowledgment,
+
+  /// The gateway accepted the turn, but no terminal turn event arrived: the
+  /// turn may still be running, or its final event was lost.
+  completion,
+}
+
+/// A written `prompt.submit` whose outcome the client could not observe.
+///
+/// This is never a rejection: the gateway may have accepted (and even
+/// finished) the turn. Callers keep the user's message and reconcile from
+/// server history; they must never resubmit it automatically. It extends
+/// [JsonRpcError] so existing transport-ambiguity checks (message `Timeout`,
+/// reason `connection_closed`) keep classifying it as ambiguous.
+class PromptSubmitOutcomeUnknown extends JsonRpcError {
+  final PromptSubmitOutcomePhase phase;
+
+  /// The diagnostic id this send carried, when one was generated.
+  final String? clientSendId;
+
+  PromptSubmitOutcomeUnknown(
+    super.method,
+    super.message, {
+    required this.phase,
+    this.clientSendId,
+    super.reason,
+  });
+
+  factory PromptSubmitOutcomeUnknown.from(
+    JsonRpcError error, {
+    required PromptSubmitOutcomePhase phase,
+    String? clientSendId,
+  }) => PromptSubmitOutcomeUnknown(
+    error.method,
+    error.message,
+    phase: phase,
+    clientSendId: clientSendId,
+    reason: error.reason,
+  );
+
+  /// The gateway acknowledged the turn; only its end was not seen.
+  bool get accepted => phase == PromptSubmitOutcomePhase.completion;
+}
+
+/// Whether [error] is a transport-level ambiguity (no answer, socket gone)
+/// rather than an answer from the gateway. An ambiguous failure of a written
+/// request never proves the request was refused.
+bool jsonRpcFailureIsAmbiguous(JsonRpcError error) {
+  if (error is PromptSubmitOutcomeUnknown) return true;
+  if (error.message == 'Timeout') return true;
+  return const <String>{
+    'connection_closed',
+    'transport_closed',
+    'transport_error',
+    'websocket_error',
+    'socket_error',
+  }.contains(error.reason);
+}
 
 /// A JSON-RPC error response from the gateway.
 class JsonRpcError implements Exception {
@@ -153,9 +244,13 @@ class CreatedGatewaySession {
   final String runtimeSessionId;
   final String storedSessionId;
 
+  /// The `info` object of the result (the session.info shape), when present.
+  final Map<String, dynamic>? info;
+
   const CreatedGatewaySession({
     required this.runtimeSessionId,
     required this.storedSessionId,
+    this.info,
   });
 }
 
@@ -171,12 +266,21 @@ class ResumedGatewaySession {
   final Map<String, dynamic>? inflight;
   final List<dynamic> openRequests;
 
+  /// The `info` object of the result (the session.info shape), when present.
+  final Map<String, dynamic>? info;
+
+  /// The session's open connection operation (`pending_connection`) as its
+  /// `connection.request` payload, when one is open.
+  final Map<String, dynamic>? pendingConnection;
+
   const ResumedGatewaySession({
     required this.runtimeSessionId,
     this.running,
     this.status,
     this.inflight,
     this.openRequests = const [],
+    this.info,
+    this.pendingConnection,
   });
 }
 
@@ -252,6 +356,15 @@ class WsClient {
   JsonRpcError? _gatewayReadyFailure;
   bool _serverRequestsAdvertised = false;
 
+  /// The answers to this socket's `client.capabilities` frames, once they
+  /// are sent (on `gateway.ready`); `null` before that or when none are.
+  Future<void>? _capabilitiesAnswered;
+
+  /// The `surfaces` value to advertise in `client.capabilities`, or `null`
+  /// to advertise none. Read once per socket, after `gateway.ready`.
+  Map<String, dynamic>? Function() surfaceCapabilities =
+      currentSurfaceCapabilities;
+
   /// Global stream listener (receives all untargeted events).
   StreamCallback? onStreamEvent;
   ServerRequestCallback? onServerRequest;
@@ -309,6 +422,7 @@ class WsClient {
     _gatewayReadyCanonical = null;
     _gatewayReadyFailure = null;
     _serverRequestsAdvertised = false;
+    _capabilitiesAnswered = null;
     final readyCompleter = Completer<Map<String, dynamic>>();
     _gatewayReadyCompleter = readyCompleter;
     // A transport can close before a caller starts waiting for gateway.ready.
@@ -560,7 +674,12 @@ class WsClient {
           return;
         }
         final event = parseGatewayEvent(params);
-        if (event != null) _dispatchEvent(event);
+        if (event != null) {
+          // The chat list's model-loading ring (hmy-zl8d) follows every
+          // chat, open or not.
+          modelProgress.noteEvent(event);
+          _dispatchEvent(event);
+        }
         return;
       }
 
@@ -599,11 +718,43 @@ class WsClient {
     _serverRequestsAdvertised = true;
     // This method is connection-scoped, not profile-scoped. Older gateways
     // answer -32601; deliberately ignore that response so they keep working.
-    unawaited(
+    final answers = <Future<void>>[
       send('client.capabilities', const {
         'server_requests': true,
       }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
-    );
+    ];
+    // UI surfaces, only while the owner's setting is on. A second frame, so
+    // a gateway that rejects the unknown key keeps the first one's
+    // server_requests. The value is read once per socket: a changed setting
+    // takes effect on the next connection.
+    final surfaces = surfaceCapabilities();
+    if (surfaces != null) {
+      answers.add(
+        send('client.capabilities', {
+          'server_requests': true,
+          'surfaces': surfaces,
+        }, includeProfile: false).then<void>((_) {}, onError: (_, _) {}),
+      );
+    }
+    _capabilitiesAnswered = Future.wait(answers).then<void>((_) {});
+  }
+
+  /// Waits until this socket has told the gateway what it can do: its
+  /// `gateway.ready` has arrived and the `client.capabilities` frames sent
+  /// then are answered. A session opened before that is built without
+  /// what the client advertises: the gateway gives an agent its surface
+  /// and canvas tools once, when it builds it, from the viewers' adverts.
+  /// Never throws; a gateway that sends no `gateway.ready` or never
+  /// answers costs at most [timeout] each.
+  Future<void> waitForClientCapabilities({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    try {
+      await waitForGatewayReady(timeout: timeout);
+      await _capabilitiesAnswered?.timeout(timeout);
+    } catch (_) {
+      // The caller goes on as before; at worst the session lacks the tools.
+    }
   }
 
   void _deliverServerRequest(
@@ -723,6 +874,14 @@ class WsClient {
       }
     }
     if (sessionId != null && sessionId.isNotEmpty) {
+      // The envelope names the runtime session; a payload may name the
+      // stored key it is about (session.title). Keep that identity.
+      final payloadSession = data['session_id'];
+      if (payloadSession is String &&
+          payloadSession.isNotEmpty &&
+          payloadSession != sessionId) {
+        data['payload_session_id'] = payloadSession;
+      }
       data['session_id'] = sessionId;
     }
     final rawTurnId = params['turn_id'];
@@ -901,12 +1060,36 @@ class WsClient {
   /// Sends `prompt.submit`, then waits for the gateway's terminal turn event.
   /// The RPC acknowledgement only confirms that the turn was accepted; it is
   /// not the end of streamed model output.
+  ///
+  /// Outcomes (hmy-mf90):
+  /// - an error answer from the gateway is an explicit rejection
+  ///   ([JsonRpcError]); so is a `turn.error`/`error` terminal frame;
+  /// - a failure before the request was written leaves it unsent and is
+  ///   rethrown as-is;
+  /// - a written request with no answer (ack timeout, socket closed) throws
+  ///   [PromptSubmitOutcomeUnknown] with phase `acknowledgment`;
+  /// - an acknowledged turn whose terminal frame does not arrive (socket
+  ///   closed, or [timeout] of silence) throws [PromptSubmitOutcomeUnknown]
+  ///   with phase `completion`.
+  ///
+  /// [timeout] bounds silence, not the turn: every event of the session
+  /// restarts it, so a long turn that keeps reporting progress never times
+  /// out here. [ackTimeout] bounds the wait for the admission answer.
+  ///
+  /// [surfaceContext] is the optional `surface_context` param (a canvas
+  /// selection), and [clientSendId] the optional diagnostic id
+  /// ([promptSubmitClientSendIdParam]). Each is sent only when given; the
+  /// caller checks that the gateway advertised it, because a gateway that
+  /// does not know the param refuses the whole call.
   Future<void> submitPrompt(
     String message, {
     required String sessionId,
     required StreamCallback onEvent,
     void Function()? onSent,
     Duration timeout = const Duration(minutes: 10),
+    Duration ackTimeout = promptSubmitAckTimeout,
+    Map<String, dynamic>? surfaceContext,
+    String? clientSendId,
   }) async {
     final completion = Completer<void>();
     final terminalFuture = completion.future;
@@ -916,19 +1099,39 @@ class WsClient {
     terminalFuture.ignore();
     late final StreamCallback listener;
     Timer? timer;
+    var written = false;
     final closeListenerToken = _addConnectionClosedListener(() {
       if (!completion.isCompleted) {
         completion.completeError(
-          JsonRpcError(
+          PromptSubmitOutcomeUnknown(
             'prompt.submit',
             'Desktop gateway connection closed',
+            phase: PromptSubmitOutcomePhase.completion,
+            clientSendId: clientSendId,
             reason: 'connection_closed',
           ),
         );
       }
     });
 
+    void armSilenceTimer() {
+      timer?.cancel();
+      timer = Timer(timeout, () {
+        if (!completion.isCompleted) {
+          completion.completeError(
+            PromptSubmitOutcomeUnknown(
+              'prompt.submit',
+              'Timeout',
+              phase: PromptSubmitOutcomePhase.completion,
+              clientSendId: clientSendId,
+            ),
+          );
+        }
+      });
+    }
+
     listener = (event) {
+      if (!completion.isCompleted) armSilenceTimer();
       if (event.isComplete && !completion.isCompleted) {
         if (event.type == 'error' || event.type == 'turn.error') {
           completion.completeError(
@@ -950,17 +1153,34 @@ class WsClient {
 
     final listeners = _sessionStreams.putIfAbsent(sessionId, () => []);
     listeners.add(listener);
-    timer = Timer(timeout, () {
-      if (!completion.isCompleted) {
-        completion.completeError(JsonRpcError('prompt.submit', 'Timeout'));
-      }
-    });
+    armSilenceTimer();
 
     try {
-      final response = await send('prompt.submit', {
-        'session_id': sessionId,
-        'text': message,
-      }, onSent: onSent);
+      final Map<String, dynamic> response;
+      try {
+        response = await send(
+          'prompt.submit',
+          {
+            'session_id': sessionId,
+            'text': message,
+            'surface_context': ?surfaceContext,
+            promptSubmitClientSendIdParam: ?clientSendId,
+          },
+          onSent: () {
+            written = true;
+            onSent?.call();
+          },
+          timeout: ackTimeout,
+        );
+      } on JsonRpcError catch (error) {
+        // Written but unanswered: the gateway may have accepted it.
+        if (!written) rethrow;
+        throw PromptSubmitOutcomeUnknown.from(
+          error,
+          phase: PromptSubmitOutcomePhase.acknowledgment,
+          clientSendId: clientSendId,
+        );
+      }
       final error = response['error'];
       if (error != null) {
         throw _gatewayResponseError(
@@ -971,7 +1191,7 @@ class WsClient {
       }
       await terminalFuture;
     } finally {
-      timer.cancel();
+      timer?.cancel();
       _removeConnectionClosedListener(closeListenerToken);
       final current = _sessionStreams[sessionId];
       current?.remove(listener);
@@ -1043,6 +1263,35 @@ class WsClient {
       valueKey: 'value',
       value: value,
     );
+  }
+
+  /// Answers an `agent_credential.request` from the paired Mac with the
+  /// stored SUDO password. Only ever sent on the paired gateway connection.
+  Future<void> respondToAgentCredential({
+    required String requestId,
+    required String value,
+  }) {
+    return _respondToSensitivePrompt(
+      method: 'agent_credential.respond',
+      requestId: requestId,
+      valueKey: 'value',
+      value: value,
+    );
+  }
+
+  /// Refuses an `agent_credential.request` without any credential material.
+  Future<void> refuseAgentCredential({required String requestId}) async {
+    if (requestId.trim().isEmpty) {
+      throw ArgumentError.value(
+        requestId,
+        'requestId',
+        'A Hermes request ID is required',
+      );
+    }
+    await send('agent_credential.respond', {
+      'request_id': requestId,
+      'error': 'fetch_disabled',
+    });
   }
 
   Future<Map<String, dynamic>> respondToClarify({
@@ -1152,6 +1401,12 @@ class WsClient {
       openRequests: payload['open_requests'] is List
           ? List<dynamic>.from(payload['open_requests'] as List)
           : const [],
+      info: payload['info'] is Map
+          ? Map<String, dynamic>.from(payload['info'] as Map)
+          : null,
+      pendingConnection: payload['pending_connection'] is Map
+          ? Map<String, dynamic>.from(payload['pending_connection'] as Map)
+          : null,
     );
   }
 
@@ -1175,14 +1430,26 @@ class WsClient {
     }
   }
 
+  /// `session.branch`. Without [throughMessageId] the child copies the whole
+  /// history. With it, the child keeps the history through that stored
+  /// assistant row; send it only to a gateway that advertises
+  /// [branchThroughMessageCapability], and the reply must echo it.
+  ///
+  /// A [timeout] or a closed connection fails with a [JsonRpcError] that has
+  /// no gateway `code`: the gateway may still have made the child.
   Future<Map<String, dynamic>> branchSession(
     String sessionId, {
-    required String name,
+    String? name,
+    int? throughMessageId,
+    String? idempotencyKey,
+    Duration timeout = const Duration(seconds: 30),
   }) async {
     final response = await send('session.branch', {
       'session_id': sessionId,
-      'name': name,
-    });
+      'name': ?name,
+      'through_message_id': ?throughMessageId,
+      'idempotency_key': ?idempotencyKey,
+    }, timeout: timeout);
     final error = response['error'];
     if (error != null) {
       throw _gatewayResponseError(
@@ -1192,9 +1459,24 @@ class WsClient {
       );
     }
     final result = response['result'];
-    if (result is Map<String, dynamic>) return result;
-    throw JsonRpcError('session.branch', 'Gateway returned no branch');
+    if (result is! Map<String, dynamic>) {
+      throw JsonRpcError('session.branch', 'Gateway returned no branch');
+    }
+    if (throughMessageId != null &&
+        result['through_message_id'] != throughMessageId) {
+      // Never open a child the gateway did not cut at the requested reply.
+      throw JsonRpcError(
+        'session.branch',
+        'Gateway did not confirm the branch boundary',
+      );
+    }
+    return result;
   }
+
+  /// The `session.info.capabilities` key of a gateway whose `session.branch`
+  /// takes `through_message_id`.
+  static const branchThroughMessageCapability =
+      'session.branch.through_message';
 
   /// Submit a message to the active session with streaming.
   /// Returns the final response and streams events via callback.
@@ -1311,6 +1593,9 @@ class WsClient {
     return CreatedGatewaySession(
       runtimeSessionId: runtimeSessionId,
       storedSessionId: storedSessionId,
+      info: payload['info'] is Map
+          ? Map<String, dynamic>.from(payload['info'] as Map)
+          : null,
     );
   }
 
@@ -1430,6 +1715,370 @@ class WsClient {
   bool get isConnected => _connected;
 
   /// Close the connection.
+  // ── Threads (background subagents) ───────────────────────────────────
+
+  /// Sends a thread RPC and returns its result object. A gateway error is
+  /// thrown as a [JsonRpcError]; a response without a result object is one
+  /// too, so a caller never reads fields off a missing payload.
+  Future<Map<String, dynamic>> _threadCall(
+    String method,
+    Map<String, dynamic> params,
+  ) async {
+    final response = await send(method, params);
+    final error = response['error'];
+    if (error != null) {
+      throw _gatewayResponseError(
+        method,
+        error,
+        fallbackMessage: 'The gateway rejected $method',
+      );
+    }
+    final result = response['result'];
+    if (result is! Map) {
+      throw JsonRpcError(method, 'Gateway returned no result');
+    }
+    return Map<String, dynamic>.from(result);
+  }
+
+  /// The live threads of one chat (`subagent.list`).
+  Future<ThreadRosterSnapshot> listSubagents(String sessionId) async {
+    return ThreadRosterSnapshot.parse(
+      await _threadCall(ThreadRpc.list, {'session_id': sessionId}),
+    );
+  }
+
+  /// One page of the Kanban cards this chat launched (`kanban.threads`).
+  Future<KanbanThreadsPage> listKanbanThreads(
+    String sessionId, {
+    String? cursor,
+  }) async {
+    return KanbanThreadsPage.parse(
+      await _threadCall(ThreadRpc.kanbanThreads, {
+        'session_id': sessionId,
+        'cursor': ?cursor,
+      }),
+    );
+  }
+
+  /// A linked Kanban card's worker transcript (`kanban.thread.transcript`).
+  Future<KanbanTranscriptSnapshot> kanbanTranscript({
+    required String sessionId,
+    required String board,
+    required String taskId,
+    int? runId,
+  }) async {
+    return KanbanTranscriptSnapshot.parse(
+      await _threadCall(ThreadRpc.kanbanTranscript, {
+        'session_id': sessionId,
+        'board': board,
+        'task_id': taskId,
+        'run_id': ?runId,
+      }),
+    );
+  }
+
+  /// The app-wide `subagent.roster` read: live work counted per stored
+  /// conversation. It is not a chat's roster; that is [listSubagents].
+  Future<Map<String, dynamic>> subagentRoster() =>
+      _threadCall(ThreadRpc.roster, const {});
+
+  /// The last 16 KB of a running thread's live transcript.
+  Future<ThreadTailSnapshot> tailSubagent({
+    required String sessionId,
+    required String subagentId,
+  }) async {
+    return ThreadTailSnapshot.parse(
+      await _threadCall(ThreadRpc.tail, {
+        'session_id': sessionId,
+        'subagent_id': subagentId,
+      }),
+    );
+  }
+
+  /// A worker's structured transcript: stored rows and running calls.
+  Future<ThreadTranscriptSnapshot> transcriptSubagent({
+    required String sessionId,
+    required String subagentId,
+  }) async {
+    return ThreadTranscriptSnapshot.parse(
+      await _threadCall(ThreadRpc.transcript, {
+        'session_id': sessionId,
+        'subagent_id': subagentId,
+      }),
+    );
+  }
+
+  /// Queues steer text for a running thread's next step.
+  Future<ThreadSteerResult> steerSubagent({
+    required String sessionId,
+    required String subagentId,
+    required String text,
+  }) async {
+    return ThreadSteerResult.parse(
+      await _threadCall(
+        ThreadRpc.steer,
+        ThreadSteerResult.params(
+          sessionId: sessionId,
+          subagentId: subagentId,
+          text: text,
+        ),
+      ),
+    );
+  }
+
+  /// Interrupts one thread.
+  Future<ThreadInterruptResult> interruptSubagent({
+    required String sessionId,
+    required String subagentId,
+  }) async {
+    return ThreadInterruptResult.parse(
+      await _threadCall(ThreadRpc.interrupt, {
+        'session_id': sessionId,
+        'subagent_id': subagentId,
+      }),
+    );
+  }
+
+  /// Gateway-wide delegation state: slots in use, the limit, and the pause.
+  Future<DelegationStatusSnapshot> delegationStatus() async {
+    return DelegationStatusSnapshot.parse(
+      await _threadCall(ThreadRpc.delegationStatus, const {}),
+    );
+  }
+
+  /// Pauses or resumes new threads for the whole gateway. Returns the new
+  /// state.
+  Future<bool> setDelegationPaused(bool paused) async {
+    final result = await _threadCall(ThreadRpc.delegationPause, {
+      'paused': paused,
+    });
+    return result['paused'] == true;
+  }
+
+  /// Sets the session's coordinator flag.
+  Future<CoordinatorModeResult> setCoordinatorMode({
+    required String sessionId,
+    required bool coordinator,
+  }) async {
+    return CoordinatorModeResult.parse(
+      await _threadCall(
+        ThreadRpc.sessionModeSet,
+        CoordinatorModeResult.params(
+          sessionId: sessionId,
+          coordinator: coordinator,
+        ),
+      ),
+    );
+  }
+
+  /// Answers a thread's open question as the user. A closed question is a
+  /// [JsonRpcError] with code [ThreadReplyWire.closedCode].
+  Future<void> replyToSubagent({
+    required String sessionId,
+    required String subagentId,
+    required String questionId,
+    required String text,
+  }) async {
+    final result = await _threadCall(
+      ThreadRpc.reply,
+      ThreadReplyWire.params(
+        sessionId: sessionId,
+        subagentId: subagentId,
+        questionId: questionId,
+        text: text,
+      ),
+    );
+    if (!ThreadReplyWire.accepted(result)) {
+      throw JsonRpcError(ThreadRpc.reply, 'The reply was not accepted');
+    }
+  }
+
+  /// Sends a follow-up to a finished thread.
+  Future<ThreadContinueResult> continueSubagent({
+    required String sessionId,
+    required String subagentId,
+    required String text,
+  }) async {
+    return ThreadContinueResult.parse(
+      await _threadCall(
+        ThreadRpc.continueThread,
+        ThreadContinueResult.params(
+          sessionId: sessionId,
+          subagentId: subagentId,
+          text: text,
+        ),
+      ),
+    );
+  }
+
+  // ── UI surfaces ──────────────────────────────────────────────────────
+  //
+  // A refusal is a [JsonRpcError] whose `data` carries the contract's
+  // `reason`; read it with [SurfaceRefusal.fromErrorData].
+
+  /// One surface with its payload (`ui.surface.get`).
+  Future<SurfaceEnvelope> getSurface({
+    required String sessionId,
+    required String surfaceId,
+  }) async {
+    final result = await _threadCall(SurfaceRpc.get, {
+      'session_id': sessionId,
+      'surface_id': surfaceId,
+    });
+    final surface = SurfaceEnvelope.parse(result['surface']);
+    if (surface == null) {
+      throw JsonRpcError(SurfaceRpc.get, 'Gateway returned no surface');
+    }
+    return surface;
+  }
+
+  /// The session's surfaces without payloads, and its open asks
+  /// (`ui.surface.list`).
+  Future<SurfaceListResult> listSurfaces(String sessionId) async {
+    return SurfaceListResult.parse(
+      await _threadCall(SurfaceRpc.list, {'session_id': sessionId}),
+    );
+  }
+
+  /// Sends one action on a surface (`ui.surface.action`). [requestId] makes
+  /// it idempotent: a retry must reuse it.
+  Future<SurfaceActionResult> sendSurfaceAction({
+    required String sessionId,
+    required String surfaceId,
+    required int revision,
+    required String action,
+    required String requestId,
+    required Map<String, dynamic> context,
+  }) async {
+    return SurfaceActionResult.parse(
+      await _threadCall(
+        SurfaceRpc.action,
+        SurfaceActionWire.params(
+          sessionId: sessionId,
+          surfaceId: surfaceId,
+          revision: revision,
+          action: action,
+          requestId: requestId,
+          context: context,
+        ),
+      ),
+    );
+  }
+
+  // ── Canvas (ui.canvas.*) ─────────────────────────────────────────────
+  //
+  // A refusal is a [JsonRpcError] whose `data` carries the contract's
+  // `reason`; read it with [CanvasRefusal.fromErrorData].
+
+  /// Applies one batch of operations (`ui.canvas.apply`) and returns the
+  /// new revision. [requestId] makes it idempotent: a retry must reuse it.
+  /// Creates an empty canvas (`ui.canvas.create`). Reuse [requestId] on a
+  /// retry: a repeat returns the canvas the first call made.
+  Future<SurfaceEnvelope> createCanvas({
+    required String sessionId,
+    required String title,
+    required String requestId,
+  }) async {
+    final result = await _threadCall(
+      CanvasRpc.create,
+      CanvasCreateWire.params(
+        sessionId: sessionId,
+        title: title,
+        requestId: requestId,
+      ),
+    );
+    final surface = SurfaceEnvelope.parse(result['surface']);
+    if (surface == null) {
+      throw JsonRpcError(CanvasRpc.create, 'Gateway returned no surface');
+    }
+    return surface;
+  }
+
+  Future<int> applyCanvasOps({
+    required String sessionId,
+    required String surfaceId,
+    required int baseRevision,
+    required String requestId,
+    required List<Map<String, dynamic>> ops,
+  }) async {
+    final result = await _threadCall(
+      CanvasRpc.apply,
+      CanvasApplyWire.params(
+        sessionId: sessionId,
+        surfaceId: surfaceId,
+        baseRevision: baseRevision,
+        requestId: requestId,
+        ops: ops,
+      ),
+    );
+    final revision = CanvasApplyWire.revision(result);
+    if (revision == null) {
+      throw JsonRpcError(CanvasRpc.apply, 'Gateway returned no revision');
+    }
+    return revision;
+  }
+
+  /// Says this connection has the canvas open (`ui.canvas.watch`): facts
+  /// are pushed from now on. Must be sent again after every reconnect.
+  Future<CanvasWatchResult> watchCanvas({
+    required String sessionId,
+    required String surfaceId,
+  }) async => CanvasWatchResult.parse(
+    await _threadCall(CanvasRpc.watch, {
+      'session_id': sessionId,
+      'surface_id': surfaceId,
+    }),
+  );
+
+  /// `ui.canvas.unwatch`.
+  Future<void> unwatchCanvas({
+    required String sessionId,
+    required String surfaceId,
+  }) async {
+    await _threadCall(CanvasRpc.unwatch, {
+      'session_id': sessionId,
+      'surface_id': surfaceId,
+    });
+  }
+
+  /// Stores an image for a canvas (`ui.canvas.image.put`).
+  Future<CanvasImageResult> putCanvasImage({
+    required String sessionId,
+    required String surfaceId,
+    required String dataBase64,
+  }) async {
+    final image = CanvasImageResult.parse(
+      await _threadCall(CanvasRpc.imagePut, {
+        'session_id': sessionId,
+        'surface_id': surfaceId,
+        'data_base64': dataBase64,
+      }),
+    );
+    if (image == null) {
+      throw JsonRpcError(CanvasRpc.imagePut, 'Gateway returned no image id');
+    }
+    return image;
+  }
+
+  /// Reads a stored image (`ui.canvas.image.get`).
+  Future<CanvasImageResult> getCanvasImage({
+    required String sessionId,
+    required String surfaceId,
+    required String imageId,
+  }) async {
+    final image = CanvasImageResult.parse(
+      await _threadCall(CanvasRpc.imageGet, {
+        'session_id': sessionId,
+        'surface_id': surfaceId,
+        'image_id': imageId,
+      }),
+    );
+    if (image == null || image.dataBase64 == null) {
+      throw JsonRpcError(CanvasRpc.imageGet, 'Gateway returned no image');
+    }
+    return image;
+  }
+
   void close() {
     if (!_connected && _channel == null) return;
     final generation = _connectionGeneration;

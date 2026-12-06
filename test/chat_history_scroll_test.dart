@@ -8,11 +8,16 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/utils/chat_history_scroll.dart';
 import 'package:hermes_android/core/widgets/chat_end_affordance.dart';
-import 'package:hermes_android/core/widgets/gateway_insight_card.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
+import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
+import 'package:hermes_android/core/widgets/activity_row.dart';
+import 'package:hermes_android/core/widgets/transcript_edge_fade.dart';
+import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 void main() {
@@ -100,7 +105,15 @@ void main() {
       expect(controller.registerMaterializedMessage(willFollow: false), isTrue);
       expect(controller.newMessageCount, 1);
 
+      // Near the end it still shows while something new waits below
+      // (hmy-cf2g)...
       controller.updatePosition(pixels: 850, maxScrollExtent: 1000);
+      expect(controller.isVisible, isTrue);
+      expect(controller.newMessageCount, 1);
+
+      // ...but not within the follow threshold, where new content is
+      // followed anyway.
+      controller.updatePosition(pixels: 960, maxScrollExtent: 1000);
       expect(controller.isVisible, isFalse);
       expect(controller.newMessageCount, 1);
 
@@ -111,6 +124,50 @@ void main() {
       controller.updatePosition(pixels: 999.5, maxScrollExtent: 1000);
       expect(controller.isAtEnd, isTrue);
       expect(controller.newMessageCount, 0);
+    });
+
+    test('new activity below a reader shows the button until the end', () {
+      final controller = ChatEndAffordanceController();
+      controller.updatePosition(pixels: 900, maxScrollExtent: 1000);
+      expect(controller.isVisible, isFalse);
+
+      expect(controller.registerActivity(willFollow: true), isFalse);
+      expect(controller.registerActivity(willFollow: false), isTrue);
+      expect(controller.hasNewActivity, isTrue);
+      expect(controller.isVisible, isTrue);
+      // Once is enough.
+      expect(controller.registerActivity(willFollow: false), isFalse);
+
+      controller.updatePosition(pixels: 1000, maxScrollExtent: 1000);
+      expect(controller.hasNewActivity, isFalse);
+      expect(controller.isVisible, isFalse);
+
+      // Within the follow threshold nothing counts as new.
+      controller.updatePosition(pixels: 970, maxScrollExtent: 1000);
+      expect(controller.registerActivity(willFollow: false), isFalse);
+    });
+
+    test('a turn that is already streaming keeps its follow choice', () {
+      final coordinator = ChatScrollCoordinator();
+      coordinator.beginStreaming(isNearEnd: true);
+      // A later update of the same turn, after a live card grew the list.
+      coordinator.continueStreaming(isNearEnd: false);
+      expect(coordinator.streamingContentChanged(), isNotNull);
+
+      coordinator.updateFromUserScroll(isNearEnd: false);
+      expect(coordinator.streamingContentChanged(), isNull);
+      // The end button follows again.
+      coordinator.resumeFollowing();
+      expect(coordinator.streamingContentChanged(), isNotNull);
+    });
+
+    test('the follow threshold is about two lines', () {
+      final coordinator = ChatScrollCoordinator();
+      expect(coordinator.isNearEnd(pixels: 960, maxScrollExtent: 1000), isTrue);
+      expect(
+        coordinator.isNearEnd(pixels: 900, maxScrollExtent: 1000),
+        isFalse,
+      );
     });
 
     test('followed messages never create transient unread state', () {
@@ -144,18 +201,30 @@ void main() {
             'Add attachment',
             'Message',
             'Start voice input',
-            'Spoken replies',
             'Send message',
           ]) {
             expect(find.bySemanticsLabel(label), findsOneWidget);
           }
+          // 44dp tonal controls in the floating composer, each inside a
+          // padded 48dp touch target.
           for (final tooltip in const [
             'Attach image or file',
             'Speak to Hermes',
             'Send',
           ]) {
-            expect(tester.getSize(find.byTooltip(tooltip)), const Size(48, 48));
+            expect(tester.getSize(find.byTooltip(tooltip)), const Size(44, 44));
           }
+          final semantics = tester.ensureSemantics();
+          for (final label in const [
+            'Add attachment',
+            'Start voice input',
+            'Send message',
+          ]) {
+            final rect = tester.getSemantics(find.bySemanticsLabel(label)).rect;
+            expect(rect.width, greaterThanOrEqualTo(48), reason: label);
+            expect(rect.height, greaterThanOrEqualTo(48), reason: label);
+          }
+          semantics.dispose();
           final messageField = tester.widget<TextField>(
             find.descendant(
               of: find.bySemanticsLabel('Message'),
@@ -196,6 +265,47 @@ void main() {
         expect(controller.position.maxScrollExtent, greaterThan(0));
         expect(controller.position.pixels, controller.position.maxScrollExtent);
         expect(find.bySemanticsLabel('Go to end'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'the header edge fade sits under the header, scrolled away from the '
+      'start only (hmy-sjz.3)',
+      (tester) async {
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'header-fade',
+          sessionId: 'header-fade',
+        );
+        final controller = _chatListController(tester);
+        expect(controller.position.pixels, controller.position.maxScrollExtent);
+
+        final header = tester.getRect(find.byType(AppBar));
+        final fadeFinder = find.byKey(ChatHeaderEdgeFade.fadeKey);
+        expect(fadeFinder, findsOneWidget);
+        final fade = tester.getRect(fadeFinder);
+        expect(fade.top, header.bottom);
+        expect(fade.height, TranscriptEdgeFade.defaultFadeExtent);
+        expect(fade.width, header.width);
+        final painted = tester.widget<TranscriptEdgeFade>(fadeFinder);
+        expect(painted.edge, TranscriptEdge.top);
+        expect(painted.opacity, 1);
+        expect(
+          painted.color,
+          effectiveAppBarBackground(
+            tester.element(find.byType(AppBar)),
+            scrolledUnder: true,
+          ),
+        );
+
+        // At the start of history the first message is unfaded, and the
+        // header keeps its size either way.
+        controller.jumpTo(0);
+        await tester.pumpAndSettle();
+        expect(fadeFinder, findsNothing);
+        expect(tester.getRect(find.byType(AppBar)), header);
+        expect(find.textContaining('message 0'), findsOneWidget);
       },
     );
 
@@ -418,6 +528,7 @@ void main() {
     testWidgets(
       'Remote previewed or reused completion appears once per turn, not once per chat',
       (tester) async {
+        _useTallView(tester);
         final remote = _ControlledRemotePrompt();
         await _pumpChat(
           tester,
@@ -625,7 +736,7 @@ void main() {
 
     for (final event in ['reasoning.delta', 'reasoning.available']) {
       testWidgets(
-        'Remote completed preview preserves late $event and verbose display',
+        'Remote completed preview preserves late $event in its reasoning row',
         (tester) async {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = const Size(800, 1200);
@@ -644,24 +755,17 @@ void main() {
           await tester.pump();
           await remote.started.future;
           remote.emit('message.delta', {'text': 'Answer for $event'});
-          final lateVerbose = event == 'reasoning.delta';
-          remote.emit('reasoning.delta', {
-            'text': 'Partial reasoning. ',
-            'verbose': !lateVerbose,
-          });
+          remote.emit('reasoning.delta', {'text': 'Partial reasoning. '});
           remote.emit('message.interim', {
             'text': 'Answer for $event',
             'already_streamed': true,
           });
-          remote.emit(event, {
-            'text': 'Reasoning for $event',
-            'verbose': lateVerbose,
-          });
+          remote.emit(event, {'text': 'Reasoning for $event'});
           await tester.pump(const Duration(milliseconds: 300));
-          expect(
-            find.text('Reasoning for $event'),
-            lateVerbose ? findsOneWidget : findsNothing,
-          );
+          // While the turn runs, each reasoning block is its own row.
+          expect(find.text('Partial reasoning.'), findsOneWidget);
+          expect(find.text('Reasoning for $event'), findsOneWidget);
+
           remote.emit('message.complete', {
             'text': 'Answer for $event',
             'response_previewed': true,
@@ -671,17 +775,23 @@ void main() {
           final completedReasoning = event == 'reasoning.available'
               ? 'Reasoning for $event'
               : 'Partial reasoning. Reasoning for $event';
-          expect(
-            tester
-                .widget<GatewayReasoningCard>(find.byType(GatewayReasoningCard))
-                .initiallyExpanded,
-            lateVerbose,
-          );
-          if (!lateVerbose) {
-            await tester.tap(find.text('Reasoning'));
-            await tester.pumpAndSettle();
-          }
+
+          // The finished turn folds its reasoning above the answer.
+          expect(find.byType(ActivityRow), findsNothing);
+          await tester.tap(find.byType(TurnFoldLine));
+          await tester.pumpAndSettle();
+          expect(find.byType(ActivityRow), findsOneWidget);
           expect(find.text(completedReasoning), findsOneWidget);
+
+          await tester.tap(find.byType(ActivityRow));
+          await tester.pumpAndSettle();
+          expect(
+            find.descendant(
+              of: find.byType(ActivityDetailSheet),
+              matching: find.text(completedReasoning),
+            ),
+            findsOneWidget,
+          );
           expect(find.text('Partial reasoning. '), findsNothing);
           expect(
             find.text('Answer for $event', findRichText: true),
@@ -690,6 +800,72 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      'five more tool calls do not move what the user scrolled up to read',
+      (tester) async {
+        final remote = _ControlledRemotePrompt();
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'no-jump',
+          sessionId: 'no-jump',
+          remoteSubmit: remote.submit,
+        );
+        await tester.enterText(find.byType(TextField), 'run a long turn');
+        await tester.tap(find.byTooltip('Send'));
+        await tester.pump();
+        await remote.started.future;
+        Map<String, dynamic> call(int index) => {
+          'tool_id': 'call-$index',
+          'name': 'terminal',
+          'args': {'command': 'flutter test'},
+        };
+        remote.emit('message.delta', {'text': 'Starting the work'});
+        remote.emit('tool.start', call(0));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Scroll up to read earlier text, as a user dragging the list would.
+        final controller = _chatListController(tester);
+        await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          controller.position.pixels,
+          lessThan(controller.position.maxScrollExtent - 200),
+        );
+        final reading = find.textContaining('message 1', findRichText: true);
+        final firstVisible = reading.first;
+        final before = tester.getTopLeft(firstVisible);
+        final offset = controller.position.pixels;
+        for (var index = 1; index <= 5; index++) {
+          remote.emit('tool.complete', call(index - 1));
+          remote.emit('tool.start', call(index));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        expect(controller.position.pixels, closeTo(offset, 0.01));
+        expect(tester.getTopLeft(firstVisible), before);
+        // The jump-to-latest control is there for the new activity.
+        expect(find.bySemanticsLabel('Go to end'), findsOneWidget);
+
+        // Each call added exactly one row at the end. The list lays rows out
+        // lazily, so reaching its real end takes a few jumps.
+        for (var attempt = 0; attempt < 6; attempt++) {
+          controller.jumpTo(controller.position.maxScrollExtent);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(find.byType(ActivityRow), findsNWidgets(6));
+
+        remote.emit('tool.complete', call(5));
+        remote.emit('message.complete', {'text': 'Finished'});
+        remote.finish();
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets(
       'end action stays above compact composer, IME, and attachment panel',
@@ -720,6 +896,343 @@ void main() {
           lessThanOrEqualTo(tester.getRect(inputBar).top),
         );
         expect(tester.getRect(button).bottom, lessThanOrEqualTo(500));
+        expect(tester.takeException(), isNull);
+      },
+    );
+    // chat-review-and-compose D7: the composer folds to one row while the
+    // field does not have focus; its height change keeps the end.
+    testWidgets(
+      'folding and expanding the composer at the end keep the transcript '
+      'at its end, just above the card',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(412, 892);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'fold-at-end',
+          sessionId: 'fold-at-end',
+        );
+        final controller = _chatListController(tester);
+        final preview = find.byKey(ComposerTextField.foldedPreviewKey);
+        final card = find.byKey(ChatComposer.cardKey);
+        final field = find.byKey(const Key('chat-message-composer'));
+        Rect lastBubble() =>
+            tester.getRect(find.byKey(const Key('message-bubble')).last);
+        double? endGap;
+        void expectAtEndAboveCard(String reason) {
+          expect(
+            controller.position.pixels,
+            moreOrLessEquals(controller.position.maxScrollExtent),
+            reason: reason,
+          );
+          // The last message keeps its place relative to the card (its
+          // reply footer sits between them).
+          final gap = tester.getRect(card).top - lastBubble().bottom;
+          expect(gap, greaterThanOrEqualTo(0), reason: reason);
+          endGap ??= gap;
+          expect(gap, moreOrLessEquals(endGap!, epsilon: 1), reason: reason);
+        }
+
+        expect(preview, findsOneWidget);
+        final foldedHeight = tester.getSize(card).height;
+        expectAtEndAboveCard('folded at open');
+
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        expect(preview, findsNothing);
+        expect(tester.getSize(card).height, greaterThan(foldedHeight));
+        expectAtEndAboveCard('expanded');
+
+        // A tap on blank transcript just above the card, clear of the reply
+        // footer's actions at the start of the row.
+        await tester.tapAt(Offset(380, tester.getRect(card).top - 12));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .state<EditableTextState>(find.byType(EditableText))
+              .widget
+              .focusNode
+              .hasFocus,
+          isFalse,
+        );
+        expect(preview, findsOneWidget);
+        expect(tester.getSize(card).height, foldedHeight);
+        expectAtEndAboveCard('folded again');
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('a tap between messages folds the composer', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(_longHistory()),
+        connectionId: 'fold-on-tap',
+        sessionId: 'fold-on-tap',
+      );
+      final preview = find.byKey(ComposerTextField.foldedPreviewKey);
+      bool focused() => tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus;
+
+      // Away from the end, so two bubbles sit clear of the composer.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chat-message-composer')));
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // A tap on the blank space between two messages gives it up. (Taps on
+      // selectable message text go to the selection first and keep it.)
+      final bubbles = find.byKey(const Key('message-bubble'));
+      final upper = tester.getRect(bubbles.at(1));
+      final lower = tester.getRect(bubbles.at(2));
+      expect(lower.top - upper.bottom, greaterThan(4));
+      await tester.tapAt(Offset(206, (upper.bottom + lower.top) / 2));
+      await tester.pumpAndSettle();
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+    });
+
+    testWidgets('dragging the transcript folds the composer; automatic '
+        'movement does not, and a tap opens it again (hmy-x1qy)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(412, 892);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
+
+      await _pumpChat(
+        tester,
+        client: _ControlledChatHttpClient(_longHistory()),
+        connectionId: 'fold-on-drag',
+        sessionId: 'fold-on-drag',
+        viewInsets: null,
+      );
+      final preview = find.byKey(ComposerTextField.foldedPreviewKey);
+      final field = find.byKey(const Key('chat-message-composer'));
+      final card = find.byKey(ChatComposer.cardKey);
+      bool focused() => tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus;
+      TextEditingController text() =>
+          tester.widget<TextField>(find.byType(TextField)).controller!;
+      final controller = _chatListController(tester);
+      expect(controller.position.maxScrollExtent, greaterThan(600));
+
+      /// A point on message text that is clear of the composer card.
+      Offset onMessageText() {
+        for (var index = 23; index >= 0; index--) {
+          final words = find.textContaining(
+            'message $index',
+            findRichText: true,
+          );
+          if (words.evaluate().isEmpty) continue;
+          final center = tester.getCenter(words.first);
+          if (center.dy > 150 && center.dy < tester.getRect(card).top - 40) {
+            return center;
+          }
+        }
+        fail('no message text on screen');
+      }
+
+      // An empty draft opens folded.
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+
+      // An explicit tap opens it before anything is typed.
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // Movement the owner did not make keeps it open: jumps, the end
+      // alignment's animation, and the keyboard coming and going.
+      controller.jumpTo(controller.position.maxScrollExtent - 400);
+      await tester.pumpAndSettle();
+      unawaited(
+        controller.animateTo(
+          controller.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
+      );
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // The owner's own drag, starting on message text, folds it.
+      final before = controller.position.pixels;
+      await tester.dragFrom(onMessageText(), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(controller.position.pixels, lessThan(before));
+      expect(focused(), isFalse);
+      expect(preview, findsOneWidget);
+
+      // The next tap opens it again.
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(preview, findsNothing);
+
+      // A draft folds to its first line and keeps text and selection.
+      await tester.enterText(field, 'First line\nsecond line');
+      const selection = TextSelection(baseOffset: 0, extentOffset: 5);
+      text().selection = selection;
+      await tester.pump();
+      await tester.dragFrom(onMessageText(), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(focused(), isFalse);
+      expect(find.text('First line…', findRichText: true), findsOneWidget);
+      expect(text().text, 'First line\nsecond line');
+      expect(text().selection, selection);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(focused(), isTrue);
+      expect(text().text, 'First line\nsecond line');
+      expect(text().selection, selection);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'opening the keyboard short of the end keeps the composer focused '
+      '(hmy-j89)',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(412, 892);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetViewInsets);
+
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'keyboard-short-of-end',
+          sessionId: 'keyboard-short-of-end',
+          viewInsets: null,
+        );
+        final controller = _chatListController(tester);
+        // A little short of the end: the end button is still hidden.
+        controller.jumpTo(controller.position.maxScrollExtent - 100);
+        await tester.pumpAndSettle();
+        final button = find.byKey(ChatEndAffordance.buttonKey);
+        expect(button, findsNothing);
+
+        await tester.tap(find.byKey(const Key('chat-message-composer')));
+        await tester.pump();
+        final field = find.byType(EditableText);
+        final fieldState = tester.state<EditableTextState>(field);
+        expect(fieldState.widget.focusNode.hasFocus, isTrue);
+
+        // The keyboard opens: the list is now far from its end and the end
+        // button appears over it.
+        tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+        await tester.pumpAndSettle();
+        expect(button, findsOneWidget);
+
+        // The field was not rebuilt and still holds the focus, so the
+        // keyboard it asked for stays open.
+        expect(tester.state<EditableTextState>(field), same(fieldState));
+        expect(fieldState.widget.focusNode.hasFocus, isTrue);
+        expect(
+          tester.getRect(find.byKey(const Key('chat-input-bar'))).bottom,
+          892 - 340,
+        );
+
+        // Closing it again (the button goes away) keeps the field as well.
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpAndSettle();
+        expect(tester.state<EditableTextState>(field), same(fieldState));
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      'transcript scrolls under the floating composer; the end clears it',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(412, 892);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'floating-composer',
+          sessionId: 'floating-composer',
+        );
+        final controller = _chatListController(tester);
+        expect(controller.position.pixels, controller.position.maxScrollExtent);
+
+        final overlay = tester.getRect(
+          find.byKey(const Key('chat-composer-overlay')),
+        );
+        final card = tester.getRect(find.byKey(ChatComposer.cardKey));
+        final list = tester.getRect(find.byType(ListView).first);
+
+        // A detached card: 12dp side gutters, 12dp above the bottom edge.
+        expect(card.left, ChatComposer.sideMargin);
+        expect(412 - card.right, ChatComposer.sideMargin);
+        expect(892 - card.bottom, ChatComposer.bottomMargin);
+
+        // The transcript runs underneath the card...
+        expect(list.bottom, greaterThan(card.top));
+        // ...and pads its end by the whole composer region.
+        final padding =
+            tester.widget<ListView>(find.byType(ListView).first).padding!
+                as EdgeInsets;
+        expect(padding.bottom, greaterThanOrEqualTo(overlay.height));
+
+        // At the end, the last message sits above the card.
+        final last = find.ancestor(
+          of: find.textContaining('message 23', findRichText: true),
+          matching: find.byType(MessageBubble),
+        );
+        expect(last, findsWidgets);
+        expect(tester.getRect(last.first).bottom, lessThanOrEqualTo(card.top));
+
+        // A taller draft grows the card; the list padding follows and the
+        // transcript stays at its end.
+        await tester.enterText(
+          find.byType(TextField),
+          List.generate(4, (i) => 'draft line $i').join('\n'),
+        );
+        await tester.pumpAndSettle();
+        final grownOverlay = tester.getRect(
+          find.byKey(const Key('chat-composer-overlay')),
+        );
+        expect(grownOverlay.height, greaterThan(overlay.height));
+        final grownPadding =
+            tester.widget<ListView>(find.byType(ListView).first).padding!
+                as EdgeInsets;
+        expect(grownPadding.bottom, greaterThanOrEqualTo(grownOverlay.height));
+        expect(controller.position.pixels, controller.position.maxScrollExtent);
+        expect(
+          tester.getRect(last.first).bottom,
+          lessThanOrEqualTo(
+            tester.getRect(find.byKey(ChatComposer.cardKey)).top,
+          ),
+        );
         expect(tester.takeException(), isNull);
       },
     );
@@ -754,7 +1267,9 @@ Future<void> _pumpChat(
   required String connectionId,
   required String sessionId,
   double textScale = 1,
-  EdgeInsets viewInsets = EdgeInsets.zero,
+  // Null leaves the test view's own insets in place, so a test can move the
+  // keyboard with `tester.view.viewInsets`.
+  EdgeInsets? viewInsets = EdgeInsets.zero,
   TestRemotePromptSubmit? remoteSubmit,
   Future<String?> Function()? serverFilePicker,
   List<AttachmentDraft> initialDrafts = const [],
@@ -940,4 +1455,12 @@ class _ControlledChatHttpClient extends http.BaseClient {
       headers: {'content-type': 'application/json'},
     );
   }
+}
+
+/// A view tall enough for every row of these short chats: each finished
+/// reply carries its footer, and the transcript only builds visible rows.
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }

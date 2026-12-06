@@ -4,6 +4,44 @@ All notable changes since v1.0.7 are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The [README](README.md)
 shows only the three latest releases.
 
+## [2.1.31] - 2026-11-04
+
+### Added
+
+- Agent SUDO password: save the Mac admin (sudo) password once under Settings,
+  stored Keystore-protected on the device in a dedicated namespace. Per
+  connection, "Answer sudo automatically" can be enabled (default off) after a
+  biometric/PIN confirmation; while enabled, gateway `sudo` requests on that
+  connection are answered without the manual dialog, at most once per request,
+  falling back to the dialog on any failure. Every auto-answer is recorded in
+  a local audit trail (timestamp, connection, request id — never the value) and
+  mirrored to a notification when the app is backgrounded. The password is only
+  ever sent as the answer to a `sudo` request on the connection it was saved
+  for, never logged, displayed, backed up, or sent over the legacy API. Clearing
+  the password takes effect immediately.
+- Inline HTML artifact preview: `MEDIA:`-delivered `.html`/`.htm` artifacts now
+  render as a live sandboxed preview inside the chat card (final messages, up
+  to 5 MiB) — JavaScript on, file access off, no host JS bridge, all top-level
+  navigation blocked, strict injected CSP. Download/share stays on the card.
+- Fullscreen artifact canvas: the preview header's maximize button opens the
+  artifact in a fullscreen sandboxed viewport with pinch-zoom/pan enabled, and
+  the in-bubble pane is taller (min 240dp) so boards are readable inline.
+- Tool activity cards show what Hermes is doing, not just which tool: each row
+  reads "Tool name: summary" (e.g. "Read file: lib/main.dart", "Terminal:
+  flutter analyze"), phrased client-side from the tool call's own arguments.
+- Tool card summaries are plain language, not raw commands: "Terminal: running
+  the test suite" instead of "flutter test …", and file tools name the file
+  ("Patch: …/gateway_activity_card.dart").
+- Terminal summaries now state the command's purpose: "installing
+  speedtest-cli" for `pip install speedtest-cli`, "checking if X is installed"
+  for `which X`, "running a speed test" for `speedtest-cli`, compound
+  commands summarize each step, and unknown tools at least get named
+  ("running `mytool`") instead of "running a shell command".
+
+### Thanks
+
+- Hermes Agent assisted with implementation, review and regression tests.
+
 ## [2.1.30] - 2026-10-22
 
 ### Fixed

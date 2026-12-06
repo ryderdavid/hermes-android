@@ -375,6 +375,7 @@ GatewayTurnCoordinator _coordinator({
   GatewayTurnIdFactory? uuidFactory,
   GatewayTurnClock? clock,
   String localSessionId = 'local-a',
+  Duration submitAckTimeout = promptSubmitAckTimeout,
 }) => GatewayTurnCoordinator(
   connectionId: 'connection-a',
   endpointDigest: _digest,
@@ -385,6 +386,7 @@ GatewayTurnCoordinator _coordinator({
   clock:
       clock ??
       (() => DateTime.fromMillisecondsSinceEpoch(_baseMs + 1000, isUtc: true)),
+  submitAckTimeout: submitAckTimeout,
 );
 
 String _uuidFor(int value) =>
@@ -4605,5 +4607,133 @@ void main() {
         }
       },
     );
+  });
+
+  // hmy-mf90: the coordinated (recovery-v2) route treats an unanswered or
+  // unfinished submit as unknown and resolves it from server authority. It
+  // never writes prompt.submit twice.
+  group('GatewayTurnCoordinator submit outcomes (hmy-mf90)', () {
+    test('delayed acknowledgement reconciles the accepted turn once', () async {
+      final lateAck = Completer<void>();
+      late _GatewayFixture fixture;
+      fixture = await _GatewayFixture.start(
+        handler: (request, connectionIndex) async {
+          final params = request['params'] as Map<String, dynamic>;
+          if (request['method'] == 'session.open') {
+            return _openResult(
+              mobileSessionId: params['mobile_session_id'] as String,
+              connectionIndex: connectionIndex,
+            );
+          }
+          if (request['method'] == 'prompt.submit') {
+            await lateAck.future;
+            return <String, dynamic>{
+              'accepted': true,
+              'automatic_resubmit': false,
+              'client_turn_id': params['client_turn_id'],
+              'turn_id': 'turn-1',
+              'status': 'completed',
+              'last_seq': 1,
+              'created': true,
+            };
+          }
+          if (request['method'] == 'turn.reconcile') {
+            return _snapshotPage(
+              clientTurnId: _clientA,
+              text: 'Accepted while the ACK was late.',
+            );
+          }
+          throw StateError('Unexpected method ${request['method']}');
+        },
+      );
+      final journal = GatewayTurnJournal(store: _MemoryJournalStore());
+      final coordinator = _coordinator(
+        fixture: fixture,
+        journal: journal,
+        submitAckTimeout: const Duration(milliseconds: 150),
+      );
+
+      try {
+        final state = await coordinator.submit(text: 'late ack');
+        expect(state.status, GatewayRecoveryTurnStatus.completed);
+        expect(
+          state.terminalResult?.assistantText,
+          'Accepted while the ACK was late.',
+        );
+        expect(state.isFailClosed, isFalse);
+        lateAck.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect(
+          fixture.requests.where((r) => r['method'] == 'prompt.submit'),
+          hasLength(1),
+        );
+      } finally {
+        if (!lateAck.isCompleted) lateAck.complete();
+        await coordinator.close();
+        await fixture.close();
+      }
+    });
+
+    test('an accepted turn with no final event stays unresolved, never '
+        'resubmitted, and completes when its long run ends', () async {
+      final fixture = await _GatewayFixture.start();
+      final journal = GatewayTurnJournal(store: _MemoryJournalStore());
+      final coordinator = _coordinator(
+        fixture: fixture,
+        journal: journal,
+        submitAckTimeout: const Duration(milliseconds: 150),
+      );
+      final states = <GatewayTurnRecoveryState>[];
+
+      try {
+        final accepted = await coordinator.submit(
+          text: 'long run',
+          onState: states.add,
+        );
+        expect(accepted.turnId, 'turn-1');
+        expect(accepted.isFailClosed, isFalse);
+        expect(accepted.status, isNot(GatewayRecoveryTurnStatus.completed));
+        expect(coordinator.hasActiveTurn, isTrue);
+
+        // Far longer than the ack bound, with progress trickling in.
+        for (var seq = 1; seq <= 4; seq += 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 120));
+          fixture.sendEvent(
+            _liveEventParams(
+              type: seq == 1 ? 'message.start' : 'message.delta',
+              turnId: 'turn-1',
+              seq: seq,
+              payload: seq == 1
+                  ? <String, dynamic>{}
+                  : <String, dynamic>{'text': 'part $seq '},
+            ),
+          );
+        }
+        await _waitFor(() => coordinator.stateFor(_clientA)?.lastSeq == 4);
+        expect(coordinator.stateFor(_clientA)?.isFailClosed, isFalse);
+        expect(coordinator.hasActiveTurn, isTrue);
+
+        fixture.sendEvent(
+          _liveEventParams(
+            type: 'turn.status',
+            turnId: 'turn-1',
+            seq: 5,
+            payload: <String, dynamic>{'status': 'completed'},
+          ),
+        );
+        await _waitFor(() => !coordinator.hasActiveTurn);
+        expect(
+          coordinator.stateFor(_clientA)?.status,
+          GatewayRecoveryTurnStatus.completed,
+        );
+        expect(
+          fixture.requests.where((r) => r['method'] == 'prompt.submit'),
+          hasLength(1),
+        );
+      } finally {
+        await coordinator.close();
+        await fixture.close();
+      }
+    });
   });
 }

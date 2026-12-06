@@ -1,8 +1,12 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/chat_icons/chat_mark.dart';
+import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/attachment_draft_service.dart';
@@ -28,6 +32,28 @@ class _AttachmentFixture extends AttachmentDraftService {
 
   @override
   Future<void> removeCachedFile(AttachmentDraft draft) async {}
+}
+
+/// Behaves like the real service: once an upload has removed the cached file,
+/// it can no longer be read.
+class _DeletingAttachmentFixture extends AttachmentDraftService {
+  final _removed = <String>{};
+
+  static const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  @override
+  Future<String> readDataUrl(AttachmentDraft draft) async {
+    if (_removed.contains(draft.id)) {
+      throw const FileSystemException('cached file was removed');
+    }
+    return png;
+  }
+
+  @override
+  Future<void> removeCachedFile(AttachmentDraft draft) async {
+    _removed.add(draft.id);
+  }
 }
 
 Future<void> _pumpChat(
@@ -94,7 +120,49 @@ void _expectEditable(WidgetTester tester) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'verbose_mode': false}));
 
-  testWidgets('Enter inserts a newline; only the send button submits', (
+  testWidgets(
+    'a posted image shows as a picture after its upload removed the file',
+    (tester) async {
+      final attachment = AttachmentDraft(
+        id: 'pic',
+        cachedPath: '/fixture/pic.png',
+        name: 'pic.png',
+        byteLength: 68,
+        mediaType: 'image/png',
+        kind: AttachmentDraftKind.image,
+        sanitized: true,
+      );
+      await _pumpChat(
+        tester,
+        attachments: [attachment],
+        attachmentService: _DeletingAttachmentFixture(),
+        upload: ({required draft, required dataUrl}) async =>
+            const AttachmentUploadReceipt(refText: '@file:fixture'),
+        remoteSubmit:
+            ({
+              required sessionId,
+              required text,
+              required onEvent,
+              required onSent,
+            }) async {
+              onSent();
+            },
+      );
+      await tester.enterText(find.byKey(_composerKey), 'Testing');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(
+        find.textContaining('Attached file', findRichText: true),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('chat-inline-image')), findsOneWidget);
+    },
+  );
+
+  testWidgets('software keyboard Return inserts a newline without sending', (
     tester,
   ) async {
     final submitted = <String>[];
@@ -141,6 +209,106 @@ void main() {
     expect(submitted, ['First paragraph\nSecond paragraph']);
     expect(_draft(tester), isEmpty);
   });
+
+  testWidgets('physical Shift+Return inserts a newline; Enter sends once', (
+    tester,
+  ) async {
+    final submitted = <String>[];
+    final pending = Completer<void>();
+    await _pumpChat(
+      tester,
+      remoteSubmit:
+          ({
+            required sessionId,
+            required text,
+            required onEvent,
+            required onSent,
+          }) async {
+            onSent();
+            submitted.add(text);
+            await pending.future;
+          },
+    );
+    final composer = find.byKey(_composerKey);
+    await tester.enterText(composer, 'FirstSecond');
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'FirstSecond',
+        selection: TextSelection.collapsed(offset: 5),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(_draft(tester), 'First\nSecond');
+    expect(submitted, isEmpty);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.pump();
+    await tester.enterText(composer, 'Another draft');
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.numpadEnter);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(submitted, ['First\nSecond']);
+    expect(_draft(tester), 'Another draft');
+  });
+
+  testWidgets(
+    'a running turn animates the app-bar session mark, not a corner spinner',
+    (tester) async {
+      final turn = Completer<void>();
+      await _pumpChat(
+        tester,
+        remoteSubmit:
+            ({
+              required sessionId,
+              required text,
+              required onEvent,
+              required onSent,
+            }) async {
+              onSent();
+              await turn.future;
+            },
+      );
+      await tester.enterText(find.byKey(_composerKey), 'hello');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      await tester.pump();
+
+      final appBar = find.byType(AppBar);
+      // No corner spinner while the turn runs; the session mark is busy.
+      expect(
+        find.descendant(
+          of: appBar,
+          matching: find.byType(ExpressiveLoadingIndicator),
+        ),
+        findsNothing,
+      );
+      final appBarMark = find.descendant(
+        of: appBar,
+        matching: find.byType(ChatMark),
+      );
+      expect(appBarMark, findsOneWidget);
+      expect(tester.widget<ChatMark>(appBarMark).busy, isTrue);
+      // The live turn-status text still rides a semantics label on the mark.
+      expect(
+        tester
+            .widgetList<Semantics>(
+              find.ancestor(of: appBarMark, matching: find.byType(Semantics)),
+            )
+            .where((s) => s.properties.label?.isNotEmpty ?? false),
+        isNotEmpty,
+      );
+
+      // When the turn settles, the mark goes back to its static shape.
+      turn.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.widget<ChatMark>(appBarMark).busy, isFalse);
+    },
+  );
 
   testWidgets('typing during project setup survives submit and completion', (
     tester,

@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../services/app_notices.dart';
 import '../services/remote_files_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../widgets/approval_notice.dart';
+
 class FilesScreen extends StatefulWidget {
   final RemoteFilesDataSource files;
   final ValueChanged<String>? onAddToChat;
@@ -151,14 +154,10 @@ class _FilesScreenState extends State<FilesScreen> {
         );
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.downloaded(download.filename))),
-      );
+      appNotices.success(context.l10n.downloaded(download.filename));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.download_failed(error))));
+      appNotices.error(context.l10n.download_failed(error));
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -170,7 +169,8 @@ class _FilesScreenState extends State<FilesScreen> {
         child: EmptyState(
           icon: Icons.folder_open_outlined,
           title: context.l10n.folder_is_empty,
-          message: context.l10n.there_are_no_visible_files_in_this_server_folder,
+          message:
+              context.l10n.there_are_no_visible_files_in_this_server_folder,
         ),
       );
     }
@@ -239,7 +239,9 @@ class _FilesScreenState extends State<FilesScreen> {
               child: SingleChildScrollView(
                 child: SelectableText(
                   preview?.binary == true
-                      ? context.l10n.binary_preview_is_unavailable_download_the_file_to_open_it
+                      ? context
+                            .l10n
+                            .binary_preview_is_unavailable_download_the_file_to_open_it
                       : preview?.text ?? context.l10n.preview_unavailable,
                   style: tokens.typography.body.copyWith(
                     fontFamily: 'monospace',
@@ -265,10 +267,8 @@ class _FilesScreenState extends State<FilesScreen> {
                   child: FilledButton.icon(
                     onPressed: () {
                       widget.onAddToChat!(selected.path);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.l10n.file_reference_added_to_chat),
-                        ),
+                      appNotices.success(
+                        context.l10n.file_reference_added_to_chat,
                       );
                     },
                     icon: const Icon(Icons.add_comment_outlined),
@@ -306,7 +306,11 @@ class _FilesScreenState extends State<FilesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: IconButton(onPressed: _back, icon: const Icon(Icons.arrow_back)),
+      leading: IconButton(
+        onPressed: _back,
+        icon: const Icon(Icons.arrow_back),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      ),
       title: Text(context.l10n.files),
       bottom: _selected == null && _path != null
           ? PreferredSize(
@@ -338,6 +342,6 @@ class _FilesScreenState extends State<FilesScreen> {
             )
           : null,
     ),
-    body: _body(),
+    body: HeaderNoticeArea(child: _body()),
   );
 }

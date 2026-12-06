@@ -9,6 +9,9 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get summarizing_conversation => '대화를 요약하는 중…';
+
+  @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
       '일회성 질문입니다. 72시간 후에 자동으로 보관 처리되며, 보관할 가치가 있는 내용은 기억에 유지됩니다.';
 
@@ -275,9 +278,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get choose_an_active_project_next => '다음으로 활성 프로젝트 선택';
 
   @override
-  String get choose_chat_model => '채팅 모델 선택';
-
-  @override
   String get choose_files => '파일 선택';
 
   @override
@@ -297,6 +297,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get code_copied => '코드가 복사되었습니다';
+
+  @override
+  String approval_code_formatted(String language) {
+    return '$language 서식 적용';
+  }
+
+  @override
+  String get approval_code_original => '원본';
+
+  @override
+  String get approval_code_copy_original => '원본 복사';
+
+  @override
+  String get approval_code_copied => '복사됨';
+
+  @override
+  String get approval_code_layout => '코드 레이아웃';
 
   @override
   String get coming_next => '예정된 기능';
@@ -349,6 +366,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get conversations_in_this_project => '이 프로젝트의 대화';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
 
   @override
   String get copy_code => '코드 복사';
@@ -809,9 +832,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'Hermes 프로필은 경로가 아닌 \"sol\"과 같은 일반적인 프로필 이름이어야 합니다.';
 
   @override
-  String get hermes_reasoning_details => 'Hermes 추론 세부 정보';
-
-  @override
   String hermes_recovery_is_unavailable(Object error) {
     return 'Hermes 복구를 사용할 수 없습니다: $error';
   }
@@ -930,6 +950,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get message_hermes => 'Hermes에게 메시지 보내기…';
+
+  @override
+  String get composer_tap_to_type => '탭하여 입력…';
 
   @override
   String get message_actions => '메시지 작업';
@@ -1538,6 +1561,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      '전송됨 — Hermes의 확인을 기다리는 중입니다.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      '전송됨 — Hermes가 아직 작업 중입니다. 완료되면 답변이 여기에 표시됩니다.';
+
+  @override
   String get send_message => '메시지 보내기';
 
   @override
@@ -1567,8 +1598,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get show_passphrase => '패스프레이즈 표시';
 
   @override
-  String get show_tool_calls_thinking_and_message_metadata =>
-      '도구 호출, 추론 및 메시지 메타데이터 표시';
+  String get show_message_metadata_description => '디버깅용: 각 메시지에 저장된 필드를 표시합니다';
 
   @override
   String get signal_messages => 'Signal 메시지';
@@ -1629,10 +1659,105 @@ class AppLocalizationsKo extends AppLocalizations {
   String get starting_hermes => 'Hermes 시작 중…';
 
   @override
+  String chat_header_working(int count) {
+    return '$count working';
+  }
+
+  @override
+  String chat_header_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count need you',
+      one: '$count needs you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_header_failed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String chat_header_finished(int count) {
+    return '$count finished';
+  }
+
+  @override
+  String get chat_connection_reconnecting => 'Reconnecting';
+
+  @override
+  String get chat_connection_disconnected => 'Disconnected';
+
+  @override
+  String chat_title_project(String name) {
+    return 'Project $name';
+  }
+
+  @override
+  String get chat_title_show_threads => 'Show threads';
+
+  @override
+  String get thread_picker_manage => 'Manage';
+
+  @override
+  String thread_picker_slots(int used, int limit) {
+    return '$used of $limit slots';
+  }
+
+  @override
+  String get media_card_share => 'Share';
+
+  @override
   String get media_card_download => 'Download file';
 
   @override
   String get media_card_tap_to_download => 'Tap to download';
+
+  @override
+  String get media_card_maximize => 'Maximize preview';
+
+  @override
+  String get media_card_close_preview => 'Close preview';
+
+  @override
+  String design_artifact_revision(int n) {
+    return '리비전 $n';
+  }
+
+  @override
+  String get design_artifact_superseded => '대체됨';
+
+  @override
+  String get design_artifact_latest => '최신';
+
+  @override
+  String get design_artifact_current => '표시 중';
+
+  @override
+  String get design_artifact_revisions => '리비전';
+
+  @override
+  String get design_artifact_open_full_view => '전체 보기로 열기';
+
+  @override
+  String design_artifact_based_on(int n) {
+    return '리비전 $n 기반';
+  }
+
+  @override
+  String design_artifact_card_semantics(String title, int n) {
+    return '$title, 리비전 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics_superseded(String title, int n) {
+    return '$title, 리비전 $n, 대체됨';
+  }
+
+  @override
+  String get full_view_reply => '답장';
 
   @override
   String get still_loading_your_projects => '프로젝트를 불러오는 중입니다.';
@@ -1827,9 +1952,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get titles_previews_and_models => '제목, 미리보기 및 모델';
 
   @override
-  String get tool_activity => '도구 활동';
-
-  @override
   String get trigger_now => '지금 트리거';
 
   @override
@@ -1923,7 +2045,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get verbose_mode => '상세 모드';
+  String get show_message_metadata => '메시지 메타데이터 표시';
 
   @override
   String get voice => '음성';
@@ -1984,11 +2106,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String downloaded(Object filename) {
     return '$filename 다운로드 완료';
-  }
-
-  @override
-  String activity_name_status(Object displayName, Object statusLabel) {
-    return '$displayName: $statusLabel';
   }
 
   @override
@@ -2071,11 +2188,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String model_scope_label(Object model, Object scope) {
-    return '$model • $scope';
-  }
-
-  @override
   String get this_chat => '현재 채팅';
 
   @override
@@ -2103,6 +2215,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get latest_label => '최신';
 
   @override
+  String get new_activity_label => '새 활동';
+
+  @override
   String new_count_indicator(Object count) {
     return '새 항목 $count개';
   }
@@ -2115,42 +2230,6 @@ class AppLocalizationsKo extends AppLocalizations {
       other: '새 메시지 $count개',
     );
     return '$_temp0';
-  }
-
-  @override
-  String activity_failed_summary(Object failures, Object total) {
-    return '$failures개 실패 • 총 $total개';
-  }
-
-  @override
-  String activity_completed_summary(Object count) {
-    return '$count개 완료';
-  }
-
-  @override
-  String tool_start_observed(Object time) {
-    return '시작 관측 $time (현지 시간)';
-  }
-
-  @override
-  String tool_last_observed(Object time) {
-    return '마지막 관측 $time (현지 시간)';
-  }
-
-  @override
-  String tool_result_recorded(Object time) {
-    return '결과 기록 $time (현지 시간)';
-  }
-
-  @override
-  String get tool_time_unavailable => '시간 정보 없음';
-
-  @override
-  String get hermes_is_using_a_tool => 'Hermes가 도구를 사용 중입니다';
-
-  @override
-  String hermes_is_using_tools(Object count) {
-    return 'Hermes가 $count개의 도구를 사용 중입니다';
   }
 
   @override
@@ -2474,4 +2553,2502 @@ class AppLocalizationsKo extends AppLocalizations {
   String
   get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
       '컴팩트는 You 및 Hermes 라벨을 없애고 말풍선 여백, 간격, 좌우 여백을 줄입니다.';
+
+  @override
+  String get material_you_fork_build => 'Material You 포크';
+
+  @override
+  String get fork_repository_on_github => 'GitHub의 포크';
+
+  @override
+  String get upstream_project => '업스트림 프로젝트';
+
+  @override
+  String get color_label => '색상';
+
+  @override
+  String get color_wallpaper => '배경화면';
+
+  @override
+  String get color_hermes_gold => 'Hermes 골드';
+
+  @override
+  String get color_blue => '파란색';
+
+  @override
+  String get color_green => '초록색';
+
+  @override
+  String get color_purple => '보라색';
+
+  @override
+  String get color_pink => '분홍색';
+
+  @override
+  String get color_wallpaper_description => '배경화면에 맞춤';
+
+  @override
+  String get color_wallpaper_unavailable => '배경화면 색상은 Android 12 이상이 필요합니다';
+
+  @override
+  String get pure_black => '완전한 검정';
+
+  @override
+  String get pure_black_description => '어두운 테마에서 검은색 배경 사용';
+
+  @override
+  String search_connection(String label) {
+    return '$label 검색';
+  }
+
+  @override
+  String get more_approval_options => '다른 허용 방법';
+
+  @override
+  String get appearance_summary => '테마, 색상, 텍스트 크기, 채팅 밀도';
+
+  @override
+  String get theme_label => '테마';
+
+  @override
+  String get text_and_chats => '텍스트 및 채팅';
+
+  @override
+  String get appearance_preview_question => '답장은 어떻게 보이나요?';
+
+  @override
+  String get appearance_preview_answer => '이렇게요. 내 색상과 텍스트 크기로요.';
+
+  @override
+  String get chat_icons => '채팅 아이콘';
+
+  @override
+  String get chat_icons_letter => '글자';
+
+  @override
+  String get chat_icons_on_device => '기기에서';
+
+  @override
+  String get chat_icons_by_hermes => 'Hermes가 선택';
+
+  @override
+  String get chat_icons_letter_blurb => '채팅 제목의 첫 글자를 모든 채팅에 같은 모양으로 표시합니다.';
+
+  @override
+  String get chat_icons_on_device_blurb =>
+      '이 휴대전화에서 채팅 제목에 맞는 아이콘을 고릅니다. 즉시 표시되고 비공개이지만 흔한 주제만 알아봅니다.';
+
+  @override
+  String get chat_icons_hermes_blurb =>
+      'Hermes가 각 채팅 제목을 읽고 Material 아이콘 중에서 고릅니다. 새 채팅은 Hermes가 답할 때까지 기기에서 고른 아이콘을 표시합니다.';
+
+  @override
+  String get chat_icons_mixed_shapes => '다양한 모양';
+
+  @override
+  String get chat_icons_mixed_shapes_description => '채팅마다 무작위로 고른 모양을 유지합니다';
+
+  @override
+  String get chat_icons_relabel => '모든 채팅 다시 지정';
+
+  @override
+  String chat_icons_relabel_status(int labelled, int waiting) {
+    return 'Hermes가 $labelled개 지정 · $waiting개 대기 중';
+  }
+
+  @override
+  String chat_icons_privacy(String connection) {
+    return '채팅 제목만 $connection의 숨겨진 채팅으로 묶어서 보냅니다. 이 프로필의 기본 모델을 사용합니다.';
+  }
+
+  @override
+  String get agent_sudo_credential_title => 'Agent SUDO password';
+
+  @override
+  String get agent_sudo_credential_subtitle_saved =>
+      'Saved on this device (Keystore-protected). Never shown or logged.';
+
+  @override
+  String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
+
+  @override
+  String get agent_sudo_auto_answer => 'Answer sudo automatically';
+
+  @override
+  String get agent_sudo_auto_answer_subtitle =>
+      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+
+  @override
+  String get agent_sudo_save => 'Save SUDO password';
+
+  @override
+  String get agent_sudo_clear => 'Clear saved password';
+
+  @override
+  String get agent_sudo_audit_title => 'Auto-answered requests';
+
+  @override
+  String get agent_sudo_audit_empty => 'None yet';
+
+  @override
+  String get agent_sudo_password_dialog_title => 'Save SUDO password';
+
+  @override
+  String get agent_sudo_password_dialog_hint => 'Mac admin (sudo) password';
+
+  @override
+  String get agent_sudo_password_confirm_hint => 'Repeat the password';
+
+  @override
+  String get agent_sudo_password_mismatch => 'The passwords do not match';
+
+  @override
+  String get agent_sudo_password_empty => 'Enter a password';
+
+  @override
+  String get agent_sudo_biometric_reason =>
+      'Confirm to enable automatic sudo answers';
+
+  @override
+  String get agent_sudo_auto_answered_notice =>
+      'Sudo request answered automatically';
+
+  @override
+  String get agent_sudo_clear_confirm =>
+      'Clear the saved SUDO password? Automatic answers stop immediately.';
+
+  @override
+  String get agent_sudo_saved_snackbar => 'SUDO password saved';
+
+  @override
+  String get agent_sudo_cleared_snackbar => 'SUDO password cleared';
+
+  @override
+  String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
+
+  @override
+  String get agent_sudo_fetch_subtitle =>
+      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+
+  @override
+  String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
+
+  @override
+  String get agent_sudo_audit_kind_fetch => 'fetch';
+
+  @override
+  String get agent_sudo_audit_kind_auto => 'auto-answer';
+
+  @override
+  String get agent_sudo_enable_cancelled =>
+      'Enable cancelled — the toggle stays off.';
+
+  @override
+  String get agent_sudo_enable_needs_password =>
+      'Save the SUDO password first to enable this.';
+
+  @override
+  String agent_sudo_enable_biometric_error(String code) {
+    return 'Biometric check failed ($code) — re-enter the SUDO password to enable instead.';
+  }
+
+  @override
+  String get activity_thinking => '생각 중';
+
+  @override
+  String activity_failed_label(String summary) {
+    return '실패: $summary';
+  }
+
+  @override
+  String activity_stopped_label(String summary) {
+    return '중지됨: $summary';
+  }
+
+  @override
+  String get activity_state_running => '실행 중';
+
+  @override
+  String get activity_state_completed => '완료';
+
+  @override
+  String get activity_state_failed => '실패';
+
+  @override
+  String get activity_show_details => '세부정보 보기';
+
+  @override
+  String get improvement_label => '개선:';
+
+  @override
+  String get activity_hide_details => '세부정보 숨기기';
+
+  @override
+  String activity_completed_in(String duration) {
+    return '$duration 만에 완료';
+  }
+
+  @override
+  String activity_failed_after(String duration) {
+    return '$duration 후 실패';
+  }
+
+  @override
+  String turn_fold_worked_for(String duration) {
+    return '$duration 동안 작업함';
+  }
+
+  @override
+  String turn_fold_steps(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count단계 수행',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turn_fold_failed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count건 실패',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turn_fold_show_steps => '단계 표시';
+
+  @override
+  String get turn_fold_hide_steps => '단계 숨기기';
+
+  @override
+  String duration_hours_minutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String duration_minutes_seconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초';
+  }
+
+  @override
+  String duration_seconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String activity_group_commands(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '명령 $count개 실행',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_read(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개 읽음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_edited(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개 수정',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_searches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '검색 $count회 실행',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_generic(String tool, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$tool $count회 사용',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activity_sheet_command_executions => '명령 실행';
+
+  @override
+  String get activity_sheet_arguments => '인수';
+
+  @override
+  String get activity_sheet_output => '출력';
+
+  @override
+  String get activity_sheet_output_truncated => '출력이 잘림';
+
+  @override
+  String get activity_sheet_details => '세부정보';
+
+  @override
+  String get thread_state_running => '실행 중';
+
+  @override
+  String get thread_state_needs_you => '확인 필요';
+
+  @override
+  String get thread_state_done => '완료';
+
+  @override
+  String get thread_state_failed => '실패';
+
+  @override
+  String get thread_state_stopped => '중지됨';
+
+  @override
+  String get thread_state_queued => '대기 중';
+
+  @override
+  String thread_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_untitled => '스레드';
+
+  @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '실행 중';
+
+  @override
+  String get kanban_status_queued => '대기 중';
+
+  @override
+  String get kanban_status_blocked => '차단됨';
+
+  @override
+  String get kanban_status_review => '검토 중';
+
+  @override
+  String get kanban_status_done => '완료';
+
+  @override
+  String get kanban_read_only => '여기서는 읽기 전용 · 조정이나 중지 불가';
+
+  @override
+  String get kanban_latest_update => '최신 업데이트';
+
+  @override
+  String get kanban_why_blocked => '차단된 이유';
+
+  @override
+  String get kanban_run_transcript => '실행 기록';
+
+  @override
+  String get kanban_run_history => '실행 내역';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '실행 $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '중단됨';
+
+  @override
+  String get kanban_run_failed => '실패';
+
+  @override
+  String get kanban_run_timed_out => '시간 초과';
+
+  @override
+  String get kanban_run_released => '대기열로 반환됨';
+
+  @override
+  String get kanban_run_unknown => '상태 알 수 없음';
+
+  @override
+  String get kanban_no_run_yet => '아직 실행 없음';
+
+  @override
+  String get kanban_no_run_yet_body => '작업이 대기 중입니다. 워커가 시작하면 여기에 활동이 표시됩니다.';
+
+  @override
+  String get kanban_no_transcript => '이 실행의 기록이 없습니다.';
+
+  @override
+  String get kanban_transcript_failed => '기록을 불러오지 못했습니다.';
+
+  @override
+  String get threads_all => '전체';
+
+  @override
+  String get threads_paused_chip => '일시 중지됨';
+
+  @override
+  String get threads_title => '스레드';
+
+  @override
+  String threads_slots_in_use(int used, int limit) {
+    return '슬롯 $limit개 중 $used개 사용 중';
+  }
+
+  @override
+  String threads_active_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '활성 스레드 $count개',
+      zero: '실행 중인 스레드 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_earlier => '이전 스레드';
+
+  @override
+  String threads_earlier_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 채팅에서 $count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_stop_tooltip => '스레드 중지';
+
+  @override
+  String get threads_stop_all => '모두 중지';
+
+  @override
+  String get threads_stop_all_title => '모든 스레드를 중지할까요?';
+
+  @override
+  String threads_stop_all_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 채팅에서 실행 중인 스레드 $count개를 중단합니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_pause_new => '새 스레드 일시 중지';
+
+  @override
+  String get threads_resume_new => '새 스레드 다시 허용';
+
+  @override
+  String get threads_pause_gateway_wide =>
+      '이 게이트웨이의 모든 채팅에서 새 스레드를 일시 중지합니다. 실행 중인 스레드는 계속됩니다.';
+
+  @override
+  String get threads_paused_gateway_wide =>
+      '이 게이트웨이의 모든 채팅에서 새 스레드가 일시 중지되었습니다.';
+
+  @override
+  String threads_action_failed(String error) {
+    return '게이트웨이에 연결할 수 없습니다: $error';
+  }
+
+  @override
+  String get threads_already_finished => '해당 스레드는 이미 끝났습니다.';
+
+  @override
+  String thread_of_chat(String chat) {
+    return '$chat의 스레드';
+  }
+
+  @override
+  String get thread_live => '실시간';
+
+  @override
+  String get thread_task_title => '코디네이터가 맡긴 작업';
+
+  @override
+  String get thread_history_unavailable => '저장된 기록을 불러오지 못했습니다.';
+
+  @override
+  String get thread_history_partial => '이전 단계는 불러올 수 없습니다.';
+
+  @override
+  String get thread_live_tail_truncated =>
+      '최근 활동만 표시합니다. 이전 단계는 스레드가 끝나면 표시됩니다.';
+
+  @override
+  String get thread_no_activity_yet => '이 스레드에는 아직 활동이 없습니다.';
+
+  @override
+  String get thread_live_unavailable =>
+      '지금은 이 스레드의 실시간 진행 상황을 볼 수 없습니다. 전체 기록은 스레드가 끝나면 표시됩니다.';
+
+  @override
+  String get thread_live_failed => '실시간 진행 상황을 불러오지 못했습니다. 자동으로 다시 시도합니다.';
+
+  @override
+  String get thread_queued_waiting => '빈 슬롯을 기다리는 중';
+
+  @override
+  String thread_queue_position(int position) {
+    return '대기 순서 $position번';
+  }
+
+  @override
+  String get thread_steer_hint => '이 스레드에 방향 지시…';
+
+  @override
+  String get thread_steer_send => '방향 지시';
+
+  @override
+  String get thread_steer_sent => '스레드의 다음 단계에 지시가 전달되도록 대기 중입니다.';
+
+  @override
+  String get thread_steer_acknowledged => '스레드가 지시를 받았습니다.';
+
+  @override
+  String get thread_steer_did_not_land =>
+      '지시가 전달되기 전에 스레드가 끝났습니다. 내용은 그대로 남아 있어 후속 요청으로 보낼 수 있습니다.';
+
+  @override
+  String get thread_steer_unsupported => '이 스레드는 방향 지시를 받지 않습니다.';
+
+  @override
+  String get thread_steer_unavailable_gateway =>
+      '이 게이트웨이는 스레드 방향 지시를 지원하지 않습니다.';
+
+  @override
+  String thread_steer_failed(String error) {
+    return '지시를 보내지 못했습니다: $error';
+  }
+
+  @override
+  String get thread_follow_up_hint => '후속 요청 보내기…';
+
+  @override
+  String get thread_follow_up_send => '스레드 계속하기';
+
+  @override
+  String get thread_continue_queued => '후속 요청이 대기열에 들어갔습니다. 슬롯이 비면 시작합니다.';
+
+  @override
+  String get thread_continue_started => '스레드가 다시 실행 중입니다.';
+
+  @override
+  String thread_continue_rejected(String reason) {
+    return '게이트웨이가 후속 요청을 거부했습니다: $reason';
+  }
+
+  @override
+  String thread_continue_failed(String error) {
+    return '후속 요청을 보내지 못했습니다: $error';
+  }
+
+  @override
+  String threads_started(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개 시작',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_report_finished(String goal) {
+    return '$goal · 완료';
+  }
+
+  @override
+  String thread_report_failed(String goal) {
+    return '$goal · 실패';
+  }
+
+  @override
+  String thread_report_stopped(String goal) {
+    return '$goal · 중지됨';
+  }
+
+  @override
+  String get thread_report_no_summary => '스레드가 요약을 남기지 않았습니다.';
+
+  @override
+  String get thread_report_show_full => '전체 보고서 보기';
+
+  @override
+  String get thread_report_show_less => '간단히 보기';
+
+  @override
+  String get thread_open => '스레드 열기';
+
+  @override
+  String thread_continue_dialog_title(String goal) {
+    return '$goal 계속하기';
+  }
+
+  @override
+  String get thread_continue_dialog_hint => '다음에 무엇을 할까요?';
+
+  @override
+  String thread_update_title(String goal) {
+    return '$goal · 진행 상황';
+  }
+
+  @override
+  String thread_question_title(String goal) {
+    return '$goal의 질문';
+  }
+
+  @override
+  String thread_updates_merged(int count) {
+    return '진행 상황 $count건을 합쳤습니다';
+  }
+
+  @override
+  String get thread_reply => '답장';
+
+  @override
+  String get thread_let_coordinator_decide => '코디네이터가 결정';
+
+  @override
+  String thread_reply_dialog_title(String goal) {
+    return '$goal에 답장';
+  }
+
+  @override
+  String get thread_reply_hint => '답변';
+
+  @override
+  String thread_question_answered_by_you(String answer) {
+    return '내 답변: $answer';
+  }
+
+  @override
+  String thread_question_answered_by_coordinator(String answer) {
+    return '코디네이터의 답변: $answer';
+  }
+
+  @override
+  String get thread_question_answered => '답변 완료.';
+
+  @override
+  String get thread_question_answered_coordinator_plain => '코디네이터가 답변했습니다.';
+
+  @override
+  String get thread_question_deciding => '코디네이터에게 결정을 요청했습니다…';
+
+  @override
+  String get thread_question_expired => '답변 없이 만료되었습니다. 스레드는 작업을 이어갔습니다.';
+
+  @override
+  String get thread_question_cancelled => '스레드가 더 이상 기다리지 않습니다.';
+
+  @override
+  String get thread_question_closed => '더 이상 답변을 기다리지 않습니다.';
+
+  @override
+  String thread_reply_failed(String error) {
+    return '답장을 보내지 못했습니다: $error';
+  }
+
+  @override
+  String get coordinator_mode => '코디네이터 모드';
+
+  @override
+  String get coordinator_mode_subtitle => '긴 작업을 스레드에 맡기기';
+
+  @override
+  String get coordinator_mode_unavailable => '게이트웨이를 업데이트해야 합니다';
+
+  @override
+  String get coordinator_default_new_chats => '새 채팅에서 코디네이터 모드 사용';
+
+  @override
+  String get coordinator_default_new_chats_subtitle =>
+      '메인 채팅이 오래 걸리는 작업을 백그라운드 스레드에 맡깁니다.';
+
+  @override
+  String coordinator_mode_failed(String error) {
+    return '코디네이터 모드를 변경하지 못했습니다: $error';
+  }
+
+  @override
+  String approval_from_thread(String goal) {
+    return '스레드: $goal';
+  }
+
+  @override
+  String get thread_notification_finished_title => '스레드 완료';
+
+  @override
+  String get thread_notification_failed_title => '스레드 실패';
+
+  @override
+  String get thread_notification_question_title => '스레드에 확인이 필요합니다';
+
+  @override
+  String get thread_notification_private_finished => '스레드가 끝났습니다.';
+
+  @override
+  String get thread_notification_private_attention => '스레드에 확인이 필요합니다.';
+
+  @override
+  String get notification_hide_content => '알림 내용 숨기기';
+
+  @override
+  String get notification_hide_content_subtitle =>
+      '스레드 알림에는 스레드가 끝났거나 확인이 필요하다는 사실만 표시합니다.';
+
+  @override
+  String get surfaces_setting_title => 'Hermes가 대화형 카드를 표시하도록 허용';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      '답변이 조작할 수 있는 카드로 올 수 있습니다. 다음 연결부터 적용됩니다.';
+
+  @override
+  String get surface_untitled => '카드';
+
+  @override
+  String get surface_status_streaming => 'Hermes가 이 카드를 그리는 중…';
+
+  @override
+  String get surface_status_waiting => 'Hermes가 답변을 기다리고 있습니다';
+
+  @override
+  String get surface_status_answered => '답변 완료';
+
+  @override
+  String get surface_status_loading => '카드 불러오는 중…';
+
+  @override
+  String get surface_note_unsupported => '텍스트 표시 중: 이 앱은 아직 이 카드를 그릴 수 없습니다.';
+
+  @override
+  String get surface_note_failed => '텍스트 표시 중: 이 카드를 그릴 수 없었습니다.';
+
+  @override
+  String get surface_note_removed => '이 카드는 삭제되었습니다.';
+
+  @override
+  String get surface_note_error => 'Hermes가 이 카드를 완성하지 못했습니다.';
+
+  @override
+  String get surface_note_unavailable => '텍스트 표시 중: 카드를 불러올 수 없었습니다.';
+
+  @override
+  String get surface_action_failed => '전송하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get surface_action_busy => 'Hermes가 작업 중입니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get surface_action_stale => '이 카드가 변경되었습니다. 최신 버전을 표시합니다.';
+
+  @override
+  String get surface_action_closed => '이 카드는 더 이상 동작을 받지 않습니다.';
+
+  @override
+  String get surface_action_sent => 'Hermes에 보냈습니다';
+
+  @override
+  String get surface_a11y_status_ok => '정상';
+
+  @override
+  String get surface_a11y_status_warning => '경고';
+
+  @override
+  String get surface_a11y_status_error => '오류';
+
+  @override
+  String get surface_a11y_status_info => '정보';
+
+  @override
+  String get surface_a11y_status_pending => '대기 중';
+
+  @override
+  String get surface_a11y_status_running => '실행 중';
+
+  @override
+  String get surface_a11y_trend_up => '상승';
+
+  @override
+  String get surface_a11y_trend_down => '하락';
+
+  @override
+  String get surface_a11y_trend_flat => '변화 없음';
+
+  @override
+  String get surface_a11y_progress_unknown => '진행 중';
+
+  @override
+  String get surface_expand => '확대';
+
+  @override
+  String get canvas_empty => '이 캔버스는 비어 있습니다. 열어서 그리기를 시작하세요.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '요소: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return '연결: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '$time에 편집됨';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return '이 미리보기에 표시되지 않음: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return '캔버스 미리보기. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => '오래됨';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '오래됨 · 마지막 읽기 $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '오래됨 · 읽은 적 없음';
+
+  @override
+  String get canvas_status_running => '실행 중';
+
+  @override
+  String get canvas_status_waiting => '대기 중';
+
+  @override
+  String get canvas_status_done => '완료';
+
+  @override
+  String get canvas_status_failed => '실패';
+
+  @override
+  String get canvas_status_open => '열림';
+
+  @override
+  String get canvas_status_closed => '닫힘';
+
+  @override
+  String get canvas_status_unknown => '알 수 없음';
+
+  @override
+  String get canvas_mode_edit => '편집 중';
+
+  @override
+  String get canvas_mode_read => '읽기 전용';
+
+  @override
+  String get canvas_read_unsupported => '이 게이트웨이는 캔버스 편집을 저장할 수 없습니다.';
+
+  @override
+  String get canvas_read_closed => '이 캔버스는 닫혔습니다.';
+
+  @override
+  String get canvas_read_offline => '오프라인입니다. 다시 연결하면 계속 편집할 수 있습니다.';
+
+  @override
+  String get canvas_offline_queued => '오프라인입니다. 다시 연결되면 편집 내용이 저장됩니다.';
+
+  @override
+  String get canvas_note_edits_lost => '일부 편집을 저장하지 못했습니다. 저장된 캔버스를 표시합니다.';
+
+  @override
+  String get canvas_note_refused => '해당 편집이 거부되었습니다. 저장된 캔버스를 표시합니다.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return '해당 편집은 캔버스 한도를 넘습니다: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      '이 게이트웨이는 아직 캔버스에서 이 작업을 받을 수 없습니다.';
+
+  @override
+  String get canvas_note_ref_unavailable => '열 수 없습니다.';
+
+  @override
+  String get canvas_note_export_failed => '캔버스를 내보낼 수 없습니다.';
+
+  @override
+  String get canvas_note_image_failed => '이미지를 추가할 수 없습니다.';
+
+  @override
+  String get canvas_note_dismiss => '닫기';
+
+  @override
+  String get canvas_share => '이미지로 공유';
+
+  @override
+  String get canvas_add_image => '이미지 추가';
+
+  @override
+  String get canvas_unavailable => '이 기기에서는 캔버스를 표시할 수 없습니다.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '대상: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '대상: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => '캔버스 선택 해제';
+
+  @override
+  String get canvas_selection_not_sent =>
+      '이 게이트웨이는 아직 캔버스 선택을 받을 수 없습니다. 메시지는 선택 없이 전송됩니다.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '마지막 읽기 $time';
+  }
+
+  @override
+  String get canvas_ref_thread => '스레드';
+
+  @override
+  String get canvas_ref_bead => '작업';
+
+  @override
+  String get canvas_ref_session => '채팅';
+
+  @override
+  String get canvas_ref_artifact => '파일';
+
+  @override
+  String get canvas_ref_close => '닫기';
+
+  @override
+  String get workspace_close => '작업 공간 닫기';
+
+  @override
+  String get workspace_divider_label => '창 크기 조절';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '선택: $choice';
+  }
+
+  @override
+  String get surface_image_load => '이미지 불러오기';
+
+  @override
+  String get surface_image_placeholder => '이미지';
+
+  @override
+  String get surface_table_yes => '예';
+
+  @override
+  String get surface_table_no => '아니요';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '표, $rows행. 열: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '최신 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '값 $count개, $low에서 $high까지';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '값: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return '노드: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '연결: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from에서 $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return '그룹 $name: $members';
+  }
+
+  @override
+  String get surface_recommended => '추천';
+
+  @override
+  String get surface_choose => '선택';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '$option 선택';
+  }
+
+  @override
+  String get surface_a11y_file => '파일';
+
+  @override
+  String get surface_a11y_file_image => '이미지 파일';
+
+  @override
+  String get surface_a11y_file_artifact => '아티팩트';
+
+  @override
+  String get surface_form_closed_interrupted => '이 양식은 닫혔습니다. 턴이 중지되었습니다.';
+
+  @override
+  String get surface_form_closed_timeout => '이 양식은 닫혔습니다. 제시간에 답변되지 않았습니다.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return '내 답변: $answer';
+  }
+
+  @override
+  String get surface_inspector_setting_title => '카드 검사기';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      '대화형 카드를 길게 눌러 ID, 리비전, 페이로드를 확인합니다. 디버깅용입니다.';
+
+  @override
+  String get surface_inspector_title => '카드 세부정보';
+
+  @override
+  String get surface_inspector_id => '서피스 ID';
+
+  @override
+  String get surface_inspector_name => '이름';
+
+  @override
+  String get surface_inspector_renderer => '렌더러';
+
+  @override
+  String get surface_inspector_catalog => '카탈로그';
+
+  @override
+  String get surface_inspector_revision => '리비전';
+
+  @override
+  String get surface_inspector_status => '상태';
+
+  @override
+  String get surface_inspector_validation => '검증';
+
+  @override
+  String get surface_inspector_valid => '유효: 그려짐';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return '대체 텍스트 표시 중 ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => '페이로드 (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => '이 카드의 페이로드가 없습니다.';
+
+  @override
+  String get surface_inspector_fallback_text => '대체 텍스트';
+
+  @override
+  String get surface_inspector_show_fallback => '대체 텍스트 보기';
+
+  @override
+  String get surface_inspector_hide_fallback => '대체 텍스트 숨기기';
+
+  @override
+  String get surface_inspector_copy => 'JSON 복사';
+
+  @override
+  String get surface_inspector_copied => 'JSON을 복사했습니다';
+
+  @override
+  String surface_list_more(Object count) {
+    return '$count개 더 보기';
+  }
+
+  @override
+  String get surface_form_closed => '이 양식은 답변 없이 닫혔습니다.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes가 이 카드가 가리키는 대상을 읽지 못해 열 수 있는 것이 없습니다.';
+
+  @override
+  String get canvas_note_action_sent => 'Hermes에 보냈습니다. 답변은 채팅에 표시됩니다.';
+
+  @override
+  String get canvas_note_action_failed => '전송되지 않았습니다. 다시 시도하세요.';
+
+  @override
+  String get canvas_stopped => '캔버스가 중지되었습니다. 내용은 그대로입니다. 다시 불러와 계속하세요.';
+
+  @override
+  String get canvas_reload => '캔버스 다시 불러오기';
+
+  @override
+  String get canvas_ask_selection => '선택 항목에 대해 질문';
+
+  @override
+  String get canvas_open_ref_title => '이 항목을 열까요?';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes가 읽은 제목이 없습니다.';
+
+  @override
+  String get canvas_open_ref_open => '열기';
+
+  @override
+  String get canvas_open_ref_cancel => '취소';
+
+  @override
+  String get canvas_new => '새 캔버스';
+
+  @override
+  String get canvas_new_title_label => '캔버스 제목';
+
+  @override
+  String get canvas_new_create => '만들기';
+
+  @override
+  String get canvas_new_failed => '캔버스를 만들지 못했습니다.';
+
+  @override
+  String get project_folder_label => '폴더';
+
+  @override
+  String get project_folder_new_default => '새 폴더(자동 생성)';
+
+  @override
+  String get project_folder_use_existing => '기존 폴더 사용';
+
+  @override
+  String get project_folder_clear => '새 폴더로 되돌리기';
+
+  @override
+  String get folder_picker_title => '폴더 선택';
+
+  @override
+  String get folder_picker_use_this => '이 폴더 사용';
+
+  @override
+  String get folder_picker_up => '한 단계 위로';
+
+  @override
+  String get folder_picker_empty_title => '폴더가 없습니다';
+
+  @override
+  String get folder_picker_empty_message =>
+      '이 폴더에는 하위 폴더가 없습니다. 그래도 사용할 수 있습니다.';
+
+  @override
+  String get folder_picker_error_title => '폴더를 불러올 수 없습니다';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return '프로젝트는 만들어졌지만 폴더를 연결하지 못했습니다: $error';
+  }
+
+  @override
+  String get model_and_effort => 'Model and effort';
+
+  @override
+  String search_models_count(Object count) {
+    return 'Search $count models';
+  }
+
+  @override
+  String get model_default_badge => 'Default';
+
+  @override
+  String no_models_match_query(Object query) {
+    return 'No models match “$query”';
+  }
+
+  @override
+  String get no_models_match_filters => 'No models match these filters';
+
+  @override
+  String get clear_filters => 'Clear filters';
+
+  @override
+  String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => '채팅 필터';
+
+  @override
+  String get project_show_all => '모두 보기';
+
+  @override
+  String get project_close_search => '검색 닫기';
+
+  @override
+  String get project_no_filtered_chats => '이 필터에 해당하는 채팅이 없습니다';
+
+  @override
+  String get project_no_filtered_chats_message => '다른 필터를 선택하세요.';
+
+  @override
+  String get project_no_reported_subfolders => '보고된 하위 폴더가 없습니다';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      '파일에는 게이트웨이가 보고한 폴더 경로가 표시되며, 호스트 파일 시스템의 내용이 아닙니다.';
+
+  @override
+  String get process_complete_kind => '백그라운드 프로세스';
+
+  @override
+  String get process_complete_fallback => '백그라운드 프로세스 완료';
+
+  @override
+  String get process_complete_report => 'Hermes에 보낸 보고서';
+
+  @override
+  String get process_complete_report_empty => '저장된 보고서 텍스트가 없습니다';
+
+  @override
+  String get user_image_open => '이미지 열기';
+
+  @override
+  String get reply_branch_new_chat => '새 채팅으로 분기';
+
+  @override
+  String get reply_branch_unavailable => '이 게이트웨이는 아직 특정 답변에서 분기할 수 없습니다';
+
+  @override
+  String get reply_branch_not_saved => '이 답변은 아직 저장 중입니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get reply_branch_refused => '이 답변에서는 분기할 수 없습니다';
+
+  @override
+  String get reply_branch_uncertain =>
+      '분기를 확인하지 못했습니다. \'새 채팅으로 분기\'를 다시 탭하면 열립니다.';
+
+  @override
+  String get reply_to_message => '답장';
+
+  @override
+  String get reply_quote_label => 'Hermes에게 답장';
+
+  @override
+  String get reply_quote_remove => '인용 삭제';
+
+  @override
+  String get connection_card_title => 'Connection request';
+
+  @override
+  String connection_card_install(String name) {
+    return 'Install $name?';
+  }
+
+  @override
+  String connection_card_enable(String name) {
+    return 'Enable $name?';
+  }
+
+  @override
+  String connection_card_connect(String name) {
+    return 'Connect $name';
+  }
+
+  @override
+  String get connection_kind_mcp => 'MCP server';
+
+  @override
+  String get connection_kind_plugin => 'Plugin';
+
+  @override
+  String get connection_kind_skill => 'Skill';
+
+  @override
+  String get connection_kind_connector => 'Account';
+
+  @override
+  String connection_runs(String command) {
+    return 'Runs: $command';
+  }
+
+  @override
+  String connection_contacts(String url) {
+    return 'Connects to: $url';
+  }
+
+  @override
+  String connection_source(String repo) {
+    return 'Source: $repo';
+  }
+
+  @override
+  String get connection_state_pending => 'Waiting for your answer';
+
+  @override
+  String get connection_state_initiated => 'Working…';
+
+  @override
+  String get connection_state_connected => 'Done';
+
+  @override
+  String get connection_state_skipped => 'Declined';
+
+  @override
+  String get connection_state_failed => 'Failed';
+
+  @override
+  String get connection_state_expired => 'Expired';
+
+  @override
+  String get connection_approve => 'Approve';
+
+  @override
+  String get connection_decline => 'Decline';
+
+  @override
+  String connection_approve_semantics(String name) {
+    return 'Approve $name';
+  }
+
+  @override
+  String connection_decline_semantics(String name) {
+    return 'Decline $name';
+  }
+
+  @override
+  String get connection_continue => 'Continue without connecting';
+
+  @override
+  String get connection_unsupported_credentials =>
+      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+
+  @override
+  String get connection_unsupported_sign_in =>
+      'Sign-in for this continues on the desktop. You can decline it here.';
+
+  @override
+  String get connection_unsupported_unknown =>
+      'Android cannot approve this kind of request. You can decline it here.';
+
+  @override
+  String get connection_directory_unsupported =>
+      'The connections directory is not available on Android.';
+
+  @override
+  String connection_deadline(int minutes) {
+    return 'Answer within $minutes min';
+  }
+
+  @override
+  String get connection_timed_out => 'Timed out. Ask Hermes again to retry.';
+
+  @override
+  String get connection_settled => 'Request finished';
+
+  @override
+  String get connection_closed => 'This request is no longer open.';
+
+  @override
+  String get connection_sending => 'Sending your answer…';
+
+  @override
+  String connection_respond_failed(String error) {
+    return 'Your answer was not delivered: $error';
+  }
+
+  @override
+  String get connection_answered => 'Answered';
+
+  @override
+  String get connection_waiting_gateway =>
+      'Not answerable here until the gateway resends it';
+
+  @override
+  String get connection_state_unknown => 'Result not received';
+
+  @override
+  String get connection_outcome_approved => 'Approved';
+
+  @override
+  String get connection_outcome_declined => 'Declined';
+
+  @override
+  String get connection_outcome_continued => 'Continued';
+
+  @override
+  String get connection_outcome_timed_out => 'Timed out';
+
+  @override
+  String get connection_outcome_closed => 'No longer open';
+
+  @override
+  String get connection_outcome_unanswered => 'Not answered';
+
+  @override
+  String get connection_outcome_elsewhere => 'Not answered here';
+
+  @override
+  String connection_outcome_semantics(String outcome, String request) {
+    return '$outcome: $request';
+  }
+
+  @override
+  String get approval_card_tool_terminal => '터미널';
+
+  @override
+  String get approval_card_title => '이 명령을 허용할까요?';
+
+  @override
+  String get approval_card_title_action => '이 작업을 허용할까요?';
+
+  @override
+  String get approval_outcome_once => '한 번 허용됨';
+
+  @override
+  String get approval_outcome_session => '이 세션 동안 허용됨';
+
+  @override
+  String get approval_outcome_always => '항상 허용됨';
+
+  @override
+  String get approval_outcome_deny => '거부됨';
+
+  @override
+  String get approval_outcome_expired => '만료됨 — 허용되지 않음';
+
+  @override
+  String get approval_outcome_withdrawn => '철회됨 — 허용되지 않음';
+
+  @override
+  String get approval_outcome_resolved => '다른 곳에서 응답됨 — 여기서는 선택 내용을 알 수 없음';
+
+  @override
+  String get approval_outcome_unknown => '종료됨 — 여기서는 결과를 알 수 없음';
+
+  @override
+  String get approval_card_inactive => '여기서는 비활성 — 보낸 응답 없음';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count줄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => '코드는 이 기기에 저장되지 않습니다';
+
+  @override
+  String get approval_card_card_only => 'Only a tap on this card answers it';
+
+  @override
+  String approval_card_expires_at(String time) {
+    return 'Expires $time';
+  }
+
+  @override
+  String get approval_card_reconnecting =>
+      'Reconnecting — Hermes is still waiting, nothing was sent';
+
+  @override
+  String get pending_approvals_title => 'Pending approvals';
+
+  @override
+  String pending_approvals_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count approvals waiting',
+      one: '1 approval waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pending_approvals_reconnecting => 'Reconnecting';
+
+  @override
+  String get pending_approvals_empty => 'Nothing is waiting for approval';
+
+  @override
+  String get pending_approvals_review => 'Review';
+
+  @override
+  String get context_window_title => 'Context';
+
+  @override
+  String context_window_about_left(int percent) {
+    return 'About $percent% left';
+  }
+
+  @override
+  String context_window_low_about_left(int percent) {
+    return 'Low · about $percent% left';
+  }
+
+  @override
+  String get context_window_summarizing => 'Summarizing now';
+
+  @override
+  String get context_window_not_reported => 'Not reported';
+
+  @override
+  String get context_window_room_left =>
+      'Room left in this chat\'s model window';
+
+  @override
+  String get context_window_estimated_room_left =>
+      'Estimated room left in this chat\'s model window';
+
+  @override
+  String get context_window_summarizing_detail =>
+      'Remaining space shows again when Hermes reports it';
+
+  @override
+  String get context_window_not_reported_detail =>
+      'Hermes hasn\'t reported remaining context for this chat';
+
+  @override
+  String context_window_semantics_left(int percent) {
+    return 'Context: about $percent% left';
+  }
+
+  @override
+  String context_window_semantics_low(int percent) {
+    return 'Context: low, about $percent% left';
+  }
+
+  @override
+  String get context_window_semantics_summarizing =>
+      'Context: summarizing conversation';
+
+  @override
+  String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String context_window_percent_left(int percent) {
+    return '$percent% left';
+  }
+
+  @override
+  String get model_for_this_chat => 'Model for this chat';
+
+  @override
+  String model_sheet_default(String model) {
+    return 'Default: $model';
+  }
+
+  @override
+  String model_sheet_default_via(String provider) {
+    return 'via $provider';
+  }
+
+  @override
+  String get model_sheet_thinking => 'Thinking';
+
+  @override
+  String get model_sheet_apply => 'Apply';
+
+  @override
+  String get canvas_chat_title => '채팅';
+
+  @override
+  String get canvas_chat_waiting => 'Hermes 응답 대기 중…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Hermes 응답 대기 중';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '새 답장 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '읽지 않은 답장 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '읽지 않은 답장 없음';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return '채팅. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => '열기';
+
+  @override
+  String get canvas_chat_collapse => '접기';
+
+  @override
+  String get canvas_chat_hide => '채팅 숨기기';
+
+  @override
+  String get canvas_chat_show => '채팅 보기';
+
+  @override
+  String get canvas_chat_expand => '채팅 펼치기';
+
+  @override
+  String get canvas_chat_show_less => '채팅 줄이기';
+
+  @override
+  String get canvas_chat_new_divider => '새 메시지';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes가 답장했습니다. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes가 답장했습니다.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return '$label에 대해 Hermes에게 물었습니다. 답장을 기다리는 중입니다.';
+  }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return '도구: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => '터미널';
+
+  @override
+  String get tool_name_read_file => '파일 읽기';
+
+  @override
+  String get tool_name_write_file => '파일 쓰기';
+
+  @override
+  String get tool_name_edit_file => '파일 편집';
+
+  @override
+  String get tool_name_search_files => '파일 검색';
+
+  @override
+  String get tool_name_session_search => '이전 채팅 검색';
+
+  @override
+  String get tool_name_web_search => '웹 검색';
+
+  @override
+  String get tool_name_web_page => '웹 페이지';
+
+  @override
+  String get tool_name_browser => '브라우저';
+
+  @override
+  String get tool_name_code => '코드';
+
+  @override
+  String get tool_name_read_skill => '스킬 읽기';
+
+  @override
+  String get tool_name_inspect_image => '이미지 검사';
+
+  @override
+  String get approval_action_approve_once => '한 번 승인';
+
+  @override
+  String get approval_action_session => '이 세션 동안';
+
+  @override
+  String get approval_card_title_decided => '명령 승인';
+
+  @override
+  String get approval_card_title_action_decided => '작업 승인';
+
+  @override
+  String get approval_card_show_command => '명령 보기';
+
+  @override
+  String get approval_card_hide_command => '명령 숨기기';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return '나 · $time';
+  }
+
+  @override
+  String get approval_notice_title => '승인 대기 중';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '$chat에서';
+  }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes의 질문';
+
+  @override
+  String get inline_ask_suggested => '추천';
+
+  @override
+  String get inline_ask_skipped => '건너뜀';
+
+  @override
+  String get inline_ask_closed => '더 이상 필요 없음';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes에 비밀 값이 필요합니다';
+
+  @override
+  String get inline_secret_saved => '저장됨, 숨김';
+
+  @override
+  String get inline_secret_sent => '전송됨, 숨김';
+
+  @override
+  String get inline_secret_show => '값 표시';
+
+  @override
+  String get inline_secret_hide => '값 숨기기';
+
+  @override
+  String get inline_secret_where =>
+      'Hermes 게이트웨이 설정으로 바로 전송됩니다. 이 앱은 값을 보관하거나 채팅에 표시하지 않습니다.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      '이 명령에만 사용되도록 Hermes 게이트웨이로 바로 전송됩니다. 이 앱은 값을 보관하거나 채팅에 표시하지 않습니다.';
+
+  @override
+  String thread_replied_at(String time) {
+    return '답장함 · $time';
+  }
+
+  @override
+  String get thread_reply_send => '답장 보내기';
+
+  @override
+  String get agent_sudo_not_now => '나중에';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '요청 $count개 대기 중';
+  }
+
+  @override
+  String model_progress_loading(String model) {
+    return '$model 불러오는 중';
+  }
+
+  @override
+  String get model_progress_loading_model => '모델 불러오는 중';
+
+  @override
+  String get model_progress_reading => '메시지를 읽는 중';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '채팅 기록 $tokens토큰';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '$seconds초 만에 불러옴';
+  }
+
+  @override
+  String get model_timing_already_loaded => '이미 불러옴';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '$seconds초 만에 읽음';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '초당 $rate토큰';
+  }
+
+  @override
+  String get project_board_title => '보드';
+
+  @override
+  String project_board_open_count(int count) {
+    return '열림 $count개';
+  }
+
+  @override
+  String get project_board_updated_now => '방금 업데이트됨';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes분 전 업데이트됨';
+  }
+
+  @override
+  String get project_board_col_in_progress => '진행 중';
+
+  @override
+  String get project_board_col_ready => '준비됨';
+
+  @override
+  String get project_board_col_blocked => '차단됨';
+
+  @override
+  String get project_board_col_done => '완료';
+
+  @override
+  String get project_board_col_other => '기타 열림';
+
+  @override
+  String project_board_run_title(String epic) {
+    return '에픽 실행 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '$total개 중 $done개 완료 · $live개 작업 중';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count개가 확인 필요';
+  }
+
+  @override
+  String get project_board_run_watch => '보기';
+
+  @override
+  String get project_board_run_show_all => '모두 보기';
+
+  @override
+  String get project_board_phase_queued => '대기 중';
+
+  @override
+  String get project_board_phase_working => '작업 중';
+
+  @override
+  String get project_board_phase_handed_off => '인계됨';
+
+  @override
+  String get project_board_phase_verifying => '검증 중';
+
+  @override
+  String get project_board_phase_landing => '통합 중';
+
+  @override
+  String get project_board_phase_landed => '통합됨';
+
+  @override
+  String get project_board_phase_done => '완료';
+
+  @override
+  String get project_board_phase_needs_you => '확인 필요';
+
+  @override
+  String project_board_attempt(int n) {
+    return '시도 $n';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '$count개 대기 중';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '$count개 해제';
+  }
+
+  @override
+  String get project_board_unassigned => '담당자 없음';
+
+  @override
+  String get project_board_unsupported_title => '이 Hermes에서는 아직 사용할 수 없습니다';
+
+  @override
+  String get project_board_unsupported_body =>
+      '이 Hermes는 프로젝트 보드를 읽을 수 없습니다. 이 프로젝트의 이슈를 여기서 보려면 Hermes를 업데이트하세요.';
+
+  @override
+  String get project_board_no_beads_title => '이 프로젝트에 Beads가 없습니다';
+
+  @override
+  String get project_board_no_beads_body =>
+      '이 프로젝트 폴더에 .beads 폴더가 없습니다. Hermes에 설정을 요청하거나 다른 프로젝트를 여세요.';
+
+  @override
+  String get project_board_failed_title => '보드를 읽을 수 없습니다';
+
+  @override
+  String get project_board_retry => '재시도';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes분 전 보드 · 다시 연결 중';
+  }
+
+  @override
+  String get project_board_truncated => '열린 이슈 처음 500개를 표시 중';
+
+  @override
+  String get project_board_empty_column => '항목 없음';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '$total개 중 최신 $shown개 표시 중';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '지금 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '실행 열기';
+
+  @override
+  String get project_issue_acceptance => '인수 조건';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '표시된 $total개 중 $met개 충족';
+  }
+
+  @override
+  String get project_issue_no_evidence => '아직 증거 없음';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '인계 증거 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => 'Hermes 검사로 검증됨';
+
+  @override
+  String get project_issue_check_failed => 'Hermes 검사 실패';
+
+  @override
+  String get project_issue_description => '설명';
+
+  @override
+  String get project_issue_design => '설계';
+
+  @override
+  String get project_issue_notes => '메모';
+
+  @override
+  String get project_issue_show_more => '더 보기';
+
+  @override
+  String get project_issue_show_less => '간략히 보기';
+
+  @override
+  String get project_issue_unlocks => '해제 대상';
+
+  @override
+  String get project_issue_waiting_on => '대기 대상';
+
+  @override
+  String get project_issue_part_of => '상위 항목';
+
+  @override
+  String get project_issue_details => '세부 정보';
+
+  @override
+  String get project_issue_assignee => '담당자';
+
+  @override
+  String get project_issue_created => '생성일';
+
+  @override
+  String get project_issue_comments => '댓글';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return '닫힘: $reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '이슈 ID 복사';
+
+  @override
+  String get project_issue_copied => '이슈 ID가 복사되었습니다';
+
+  @override
+  String get project_issue_failed => '이 이슈를 읽을 수 없습니다';
+
+  @override
+  String get project_exec_title => '실행';
+
+  @override
+  String get project_exec_so_far => '지금까지';
+
+  @override
+  String get project_exec_attempts => '시도';
+
+  @override
+  String get project_exec_picked_up => '착수';
+
+  @override
+  String get project_exec_worked => '작업';
+
+  @override
+  String get project_exec_handed_off => '인계';
+
+  @override
+  String get project_exec_verifying => '검증 중';
+
+  @override
+  String get project_exec_verified => '검증됨';
+
+  @override
+  String get project_exec_landed => '통합됨';
+
+  @override
+  String get project_exec_closed => 'Beads에서 닫힘';
+
+  @override
+  String get project_exec_not_reported => '보고되지 않음';
+
+  @override
+  String get project_exec_not_yet => '아직 없음';
+
+  @override
+  String get project_exec_now => '지금';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '시도 $n · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '실행 중';
+
+  @override
+  String project_exec_files(int count) {
+    return '파일 $count개 변경';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '증거가 있는 기준 $count개';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '$sha에 통합됨';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '실패: $reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '$sha의 새 체크아웃';
+  }
+
+  @override
+  String get project_exec_landing_pending => '검증되면 실행 브랜치에 병합됩니다';
+
+  @override
+  String get project_exec_closed_pending => 'Hermes는 통합된 후에만 Beads에서 이슈를 닫습니다';
+
+  @override
+  String get project_exec_failed_read => '이 카드를 읽을 수 없습니다';
+
+  @override
+  String get project_board_chip_open => '열림';
+
+  @override
+  String get project_board_entry => '보드';
+
+  @override
+  String get now_line_working => '작업 중';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '현재 단계';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes분째 진행 없음';
+  }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => '이 단계의 도구 호출 보기';
+
+  @override
+  String get live_step_hide_calls => '이 단계의 도구 호출 숨기기';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes의 말';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 단계의 호출 $count개 중 하나',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_marker_started(String title) {
+    return '스레드 시작: $title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '응답 필요: $question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '실패: $error';
+  }
+
+  @override
+  String get thread_marker_stopped => '내가 중지함';
+
+  @override
+  String get thread_answer => '답하기';
+
+  @override
+  String get thread_reply_more => '답장…';
+
+  @override
+  String get thread_retry => '다시 시도';
+
+  @override
+  String get thread_show => '보기';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 응답 필요',
+      one: '$count개 응답 필요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 실패',
+      one: '$count개 실패',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 실행 중',
+      one: '$count개 실행 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 대기 중',
+      one: '$count개 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 완료',
+      one: '$count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개',
+      one: '스레드 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개 실행 중',
+      one: '스레드 $count개 실행 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 $count개 완료',
+      one: '스레드 $count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => '스레드 트레이를 엽니다';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 완료',
+      one: '$count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => '스레드 트레이 닫기';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title에 응답이 필요합니다';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title 실패';
+  }
+
+  @override
+  String get thread_filter_all => '전체';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스레드 보고서 $count개',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => '모두 완료';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count개 중지됨';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이번 라운드 · 스레드 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 채팅의 이전 항목 · $count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_more(int count) {
+    return '+$count개 더';
+  }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '모델 · $count회 실행',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 다름',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '다름';
+
+  @override
+  String get thread_model_same => '같은 모델';
+
+  @override
+  String get thread_model_not_reported => '기록 없음';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '요청: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '경고 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => '이 실행에 대한 Claude 사용 기록 기준.';
+
+  @override
+  String get thread_model_source_response => 'Codex 서버 응답의 모델 이름 기준.';
+
+  @override
+  String get thread_model_source_store => '이 턴에 대한 agy 자체 기록 기준.';
+
+  @override
+  String get thread_model_source_other => '이 실행에 대한 CLI 자체 기록 기준.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$requested 대신 $served이(가) 응답했습니다.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI가 이 실행을 기록하지 않아 응답한 모델을 알 수 없습니다. 요청한 모델로 간주하지 않습니다.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '실행 시간 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '완료되지 않음';
 }

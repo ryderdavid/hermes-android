@@ -1,87 +1,10 @@
 import 'package:flutter/material.dart';
+import '../theme/hermes_theme.dart';
 
 import '../models/gateway_insight.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
-class GatewayReasoningCard extends StatelessWidget {
-  final String text;
-  final bool initiallyExpanded;
-
-  const GatewayReasoningCard({
-    required this.text,
-    this.initiallyExpanded = false,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        key: PageStorageKey<String>('gateway-reasoning-${text.hashCode}'),
-        initiallyExpanded: initiallyExpanded,
-        leading: const Icon(Icons.psychology_outlined),
-        title: Text(context.l10n.reasoning),
-        subtitle: Text(context.l10n.hermes_reasoning_details),
-        children: [
-          const Divider(height: 1),
-          SelectionArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Align(alignment: Alignment.centerLeft, child: Text(text)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class GatewayNoticeCard extends StatelessWidget {
-  final GatewayNotice notice;
-
-  const GatewayNoticeCard({required this.notice, super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final isBackground = notice.kind == GatewayNoticeKind.background;
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              isBackground
-                  ? Icons.task_alt_outlined
-                  : Icons.fact_check_outlined,
-              size: 21,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SelectionArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      notice.title,
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(notice.text),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+import '../expressive/loading.dart';
 
 class GatewaySubagentCard extends StatelessWidget {
   final List<GatewaySubagentActivity> activities;
@@ -110,10 +33,13 @@ class GatewaySubagentCard extends StatelessWidget {
             ListTile(
               dense: true,
               leading: activity.isComplete
-                  ? const Icon(Icons.check_circle_outline, color: Colors.green)
+                  ? Icon(
+                      Icons.check_circle_outline,
+                      color: HermesTokens.of(context).success,
+                    )
                   : const SizedBox.square(
                       dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     ),
               title: Text(activity.goal),
               subtitle: Text(

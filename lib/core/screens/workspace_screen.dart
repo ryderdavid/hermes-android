@@ -8,6 +8,7 @@
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md`.
 library;
 
+import 'project_board_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/attachment_draft.dart';
 import '../models/hermes_project.dart';
 import '../models/projects_tree_overview.dart';
+import '../services/app_notices.dart';
 import '../services/android_share_intent_service.dart';
 import '../services/app_update_service.dart';
 import '../services/attachment_draft_service.dart';
@@ -29,9 +31,11 @@ import '../services/gateway_turn_journal.dart';
 import '../services/local_chat_pin_store.dart';
 import '../services/project_folder_provisioner.dart';
 import '../services/projects_repository.dart';
+import '../services/server_folder_source.dart';
 import '../services/quick_chat_store.dart';
 import '../services/remote_files_client.dart';
 import '../services/shared_attachment_preparer.dart';
+import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/activity_feed.dart';
 import '../utils/home_turn_signals.dart';
@@ -55,6 +59,11 @@ import '../widgets/update_available_dialog.dart';
 import 'workspace_sessions_screen.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../../main.dart';
+import '../chat_icons/chat_icon_labeller.dart';
+import '../chat_icons/chat_icon_store.dart';
+import '../chat_icons/chat_mark.dart';
+import '../widgets/approval_notice.dart';
 
 /// Builds the Projects repository for a connection. Injectable for tests.
 typedef ProjectsRepositoryFactory =
@@ -239,6 +248,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   ApiClient? _sessionsApi;
   DashboardClient? _archivedSessionsClient;
   bool _ownsRepository = false;
+
+  /// Browses server folders for "New project"; null when this connection
+  /// has no dashboard client to ask.
+  ServerFolderSource? _folderSource;
   bool _initialized = false;
   late final Future<void> _initialization;
 
@@ -314,6 +327,35 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
 
   late final WorkspaceTurnSignalsLoader _loadTurnSignals =
       widget.turnSignalsLoader ?? _loadTurnSignalsFromJournal;
+
+  ChatIconStore? _chatIconStore;
+  ChatIconLabeller? _chatIconLabeller;
+
+  /// Hands this connection's chat icon labels to every [ChatMark] on Home and
+  /// in Chats, with a labeller that asks Hermes for missing ones (it only
+  /// sends anything in By Hermes mode).
+  Widget _withChatIcons(BuildContext context, Widget child) {
+    final prefs = context
+        .findAncestorStateOfType<HermesAppState>()
+        ?.widget
+        .connManager
+        .prefs;
+    if (prefs == null) return child;
+    final store = _chatIconStore ??= ChatIconStore.forConnection(
+      prefs,
+      widget.connection.id,
+    );
+    final labeller = _chatIconLabeller ??= ChatIconLabeller.forStore(
+      store,
+      complete: ({required sessionId, required system, required user}) =>
+          _sessionClient.completeOnce(
+            sessionId: sessionId,
+            system: system,
+            user: user,
+          ),
+    );
+    return ChatIconScope(store: store, labeller: labeller, child: child);
+  }
 
   ApiClient get _sessionClient {
     final connection = widget.connection;
@@ -830,15 +872,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                 .call(payload.files);
     } on AttachmentDraftException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      appNotices.error(error.message);
       return;
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldn_t_prepare_the_shared_files)),
-      );
+      appNotices.error(context.l10n.couldn_t_prepare_the_shared_files);
       return;
     }
     if (!mounted) return;
@@ -884,6 +922,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
     // Screen-owned transport clients close with the screen — both hold live
     // http.Client pools that leak otherwise.
+    _chatIconLabeller?.dispose();
     _sessionsApi?.close();
     _archivedSessionsClient?.close();
     super.dispose();
@@ -939,6 +978,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           folderProvisioner: DashboardFolderProvisioner(gateway.dashboard),
         );
         _spaceStore = spaceStore;
+        _folderSource = DashboardFolderSource(gateway.dashboard);
         _ownsRepository = true;
         _initialized = true;
       });
@@ -1003,6 +1043,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           repository: repository,
           onProjectSelected: (projectId) => _openProject(repository, projectId),
           spaceStore: _spaceStore,
+          folderSource: _folderSource,
         );
       case HermesDestination.home:
         return HomePane(
@@ -1059,9 +1100,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     if (uri == null) return;
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (launched || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.could_not_open_the_hermes_dashboard)),
-    );
+    appNotices.error(context.l10n.could_not_open_the_hermes_dashboard);
   }
 
   void _push(Widget screen) {
@@ -1143,6 +1182,17 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         builder: (_) => ProjectDetailScreen(
           projectId: projectId,
           projectName: project.name,
+          onOpenBoard: _ownedGateway == null
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProjectBoardScreen(
+                      client: _ownedGateway!.projectBoard,
+                      projectId: projectId,
+                      projectName: project.name,
+                    ),
+                  ),
+                ),
           loadSessions: ({required bool refresh}) =>
               repository.projectSessions(projectId, refresh: refresh),
           onOpenSession: (session) => _openSession(
@@ -1175,11 +1225,13 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     _push(
       Scaffold(
         appBar: AppBar(title: Text(context.l10n.inbox)),
-        body: ActivityPane(
-          key: _inboxKey,
-          loadFeed: _loadActivity,
-          onOpenItem: _openActivityItem,
-          actionableOnly: true,
+        body: HeaderNoticeArea(
+          child: ActivityPane(
+            key: _inboxKey,
+            loadFeed: _loadActivity,
+            onOpenItem: _openActivityItem,
+            actionableOnly: true,
+          ),
         ),
       ),
     );
@@ -1333,15 +1385,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           (draft.projectWorkingDirectory?.trim().isNotEmpty ?? false);
       if (!hasFolder) {
         if (!mounted) return;
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.hideCurrentSnackBar();
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.this_project_has_no_folder_to_open_the_chat_in,
-            ),
-            duration: Duration(seconds: 6),
-          ),
+        appNotices.error(
+          context.l10n.this_project_has_no_folder_to_open_the_chat_in,
         );
         return;
       }
@@ -1517,7 +1562,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         pinStore: _pinStore,
         refreshInterval: widget.sessionsRefreshInterval,
         load: _loadWorkspaceSessionsData,
-        onOpenSession: (session) => unawaited(_openSession(session)),
+        // The chat may leave or join a Project while it is open
+        // (hmy-s90m); re-read this list when it closes.
+        onOpenSession: (session) => unawaited(
+          _openSession(session).then((_) => key.currentState?.refresh()),
+        ),
         onRename: _renameSession,
         onPromote: (session) =>
             _moveChatToProject(session, sourceContext: key.currentContext),
@@ -1688,21 +1737,33 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final tokens = HermesTokens.of(context);
-
-    return Scaffold(
-      backgroundColor: tokens.surface,
-      appBar: AppBar(
-        title: Text(widget.connection.label),
-        centerTitle: false,
-        actions: [
-          if (_destination == HermesDestination.home) ...[
+  /// Home leads with a Material 3 Expressive search bar that opens the
+  /// global chat search; the inbox sits inside it.
+  Widget _buildHomeSearchBar(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Tooltip(
+        message: l10n.search_all_chats,
+        excludeFromSemantics: true,
+        child: SearchBar(
+          hintText: l10n.search_connection(widget.connection.label),
+          elevation: const WidgetStatePropertyAll(0),
+          backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),
+          constraints: const BoxConstraints(minHeight: 56, maxHeight: 56),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.only(left: 16, right: 4),
+          ),
+          leading: Icon(Icons.search, color: scheme.onSurfaceVariant),
+          onTap: () => _openWorkspaceSessionView(WorkspaceSessionView.search),
+          // Read-only: tapping hands off to the Chats search field.
+          keyboardType: TextInputType.none,
+          trailing: [
             IconButton(
               tooltip: _inboxActionCount == 0
-                  ? context.l10n.open_inbox
-                  : context.l10n.open_inbox_2(_inboxActionCount),
+                  ? l10n.open_inbox
+                  : l10n.open_inbox_2(_inboxActionCount),
               onPressed: _openInbox,
               icon: Badge(
                 isLabelVisible: _inboxActionCount > 0,
@@ -1710,39 +1771,86 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                 child: const Icon(Icons.inbox_outlined),
               ),
             ),
-            IconButton(
-              tooltip: context.l10n.search_all_chats,
-              onPressed: () =>
-                  _openWorkspaceSessionView(WorkspaceSessionView.search),
-              icon: const Icon(Icons.search),
+            Semantics(
+              label: widget.connection.label,
+              child: ShapeMark(
+                style: MarkStyle.forKey(widget.connection.id),
+                label: widget.connection.label,
+                size: 36,
+              ),
             ),
           ],
-        ],
+        ),
       ),
-      body: HermesShell(
-        initialDestination: HermesDestination.home,
-        // The badge is the only attention signal visible from another
-        // destination, so blocked work has to raise it even while the user is
-        // in Projects or More.
-        badges: {
-          HermesDestination.home: _turnSignals.attention.length,
-          HermesDestination.activity: _activityBlockedCount,
-        },
-        onDestinationChanged: (destination) =>
-            setState(() => _destination = destination),
-        // The FAB belongs to the shell, not to this Scaffold: above the shell
-        // it would float over the bottom bar and swallow taps on More.
-        floatingActionButton:
-            _destination == HermesDestination.home ||
-                _destination == HermesDestination.chats
-            ? FloatingActionButton.extended(
-                key: kWorkspaceNewChatButtonKey,
-                onPressed: () => unawaited(_startNewChat()),
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.new_label),
-              )
-            : null,
-        builder: _pane,
+    );
+  }
+
+  /// Other destinations: the destination name, emphasized and left-aligned,
+  /// with the connection as the Material 3 Expressive app bar subtitle.
+  Widget _buildDestinationTitle(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          _destination.label(context.l10n),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          widget.connection.label,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = HermesTokens.of(context);
+
+    return Scaffold(
+      backgroundColor: tokens.surface,
+      appBar: AppBar(
+        toolbarHeight: 72,
+        titleSpacing: _destination == HermesDestination.home ? 4 : null,
+        title: _destination == HermesDestination.home
+            ? _buildHomeSearchBar(context)
+            : _buildDestinationTitle(context),
+      ),
+      body: HeaderNoticeArea(
+        child: _withChatIcons(
+          context,
+          HermesShell(
+            initialDestination: HermesDestination.home,
+            // The badge is the only attention signal visible from another
+            // destination, so blocked work has to raise it even while the user is
+            // in Projects or More.
+            badges: {
+              HermesDestination.home: _turnSignals.attention.length,
+              HermesDestination.activity: _activityBlockedCount,
+            },
+            onDestinationChanged: (destination) =>
+                setState(() => _destination = destination),
+            // The FAB belongs to the shell, not to this Scaffold: above the shell
+            // it would float over the bottom bar and swallow taps on More.
+            floatingActionButton:
+                _destination == HermesDestination.home ||
+                    _destination == HermesDestination.chats
+                ? FloatingActionButton.extended(
+                    key: kWorkspaceNewChatButtonKey,
+                    onPressed: () => unawaited(_startNewChat()),
+                    icon: const Icon(Icons.add),
+                    label: Text(context.l10n.new_label),
+                  )
+                : null,
+            builder: _pane,
+          ),
+        ),
       ),
     );
   }

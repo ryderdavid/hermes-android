@@ -136,14 +136,14 @@ void main() {
         },
       );
 
-      expect(find.text('Unassigned'), findsOneWidget);
+      // Unassigned: the title line names no project.
+      expect(find.byKey(const Key('chat-title-project')), findsNothing);
 
       session.bind('recovery-session', 'stored-session');
       await tester.pumpAndSettle();
 
       expect(loads, greaterThanOrEqualTo(2));
       expect(find.text('Hermes Android'), findsOneWidget);
-      expect(find.text('Unassigned'), findsNothing);
     },
   );
 
@@ -213,14 +213,14 @@ void main() {
             },
       );
 
-      expect(find.text('Unassigned'), findsOneWidget);
+      // Unassigned: the title line names no project.
+      expect(find.byKey(const Key('chat-title-project')), findsNothing);
       await tester.enterText(find.byType(TextField), 'Persist this draft');
       await tester.tap(find.byTooltip('Send'));
       await tester.pumpAndSettle();
 
       expect(loads, greaterThanOrEqualTo(2));
       expect(find.text('Hermes Android'), findsOneWidget);
-      expect(find.text('Unassigned'), findsNothing);
     },
   );
 
@@ -242,7 +242,8 @@ void main() {
     );
 
     expect(loads, 1);
-    expect(find.text('Unassigned'), findsOneWidget);
+    // Unassigned: the title line names no project.
+    expect(find.byKey(const Key('chat-title-project')), findsNothing);
 
     connectionHook.handler?.call(DesktopConnectionState.connected);
     await tester.pumpAndSettle();
@@ -293,7 +294,7 @@ void main() {
 
     expect(session.recoverCount, 1);
     expect(session.submitCount, 0);
-    expect(find.text('Recovering Hermes…'), findsOneWidget);
+    expect(find.bySemanticsLabel('Recovering Hermes…'), findsOneWidget);
 
     for (final state in const <AppLifecycleState>[
       AppLifecycleState.inactive,
@@ -390,6 +391,182 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
   });
 
+  group('bound local draft history (hmy-fig)', () {
+    const draft = Session(
+      id: 'mob-draft',
+      title: 'Draft chat',
+      model: 'fixture-model',
+      source: 'mobile',
+      messageCount: 0,
+      isActive: true,
+      preview: '',
+      startedAt: 1,
+      isLocalDraft: true,
+    );
+
+    Future<(_FakeTurnSession, _BoundDraftHistoryHttpClient)> openBoundDraft(
+      WidgetTester tester,
+    ) async {
+      final history = _BoundDraftHistoryHttpClient('stored-draft');
+      final session = _FakeTurnSession([
+        const <GatewayTurnRecoveryState>[],
+      ], submitResult: _completedState('Done'));
+      // The first prompt binds the phone's draft to the gateway's stored
+      // session; from then on the server answers only to the stored id.
+      session.onSubmit = () {
+        session.bind('mob-draft', 'stored-draft');
+        history.rows = [
+          {'id': 1, 'role': 'user', 'content': 'First prompt'},
+          {'id': 2, 'role': 'assistant', 'content': 'Done'},
+        ];
+      };
+      await _pumpChat(
+        tester,
+        turnSession: session,
+        chatSession: draft,
+        apiClient: ApiClient(
+          baseUrl: 'http://recovery.fixture',
+          apiKey: 'fixture-key',
+          httpClient: history,
+        ),
+      );
+      // Unbound: the draft reads history under its own id.
+      expect(history.requestedSessionIds, ['mob-draft']);
+
+      await tester.enterText(find.byType(TextField), 'First prompt');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      expect(session.submitCount, 1);
+      expect(find.text('Done'), findsOneWidget);
+      return (session, history);
+    }
+
+    /// A turn the chat did not submit (a worker finishing wakes the parent
+    /// coordinator) runs to completion while the chat sits idle.
+    Future<void> finishExternalTurn(
+      WidgetTester tester,
+      _FakeTurnSession session,
+    ) async {
+      session.emitAsync(
+        'mob-draft',
+        StreamEvent(
+          type: 'message.start',
+          data: const {'turn_id': 'external-wake'},
+          sessionId: 'stored-draft',
+        ),
+      );
+      await tester.pump();
+      session.emitAsync(
+        'mob-draft',
+        StreamEvent(
+          type: 'message.complete',
+          data: const {'text': 'Parent reply after the worker'},
+          isComplete: true,
+          sessionId: 'stored-draft',
+        ),
+      );
+      await tester.pump();
+      // The debounced history read falls due.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'external completion reads history by the bound id and shows the '
+      'reply exactly once without user input',
+      (tester) async {
+        final (session, history) = await openBoundDraft(tester);
+        final requestsBefore = history.messageRequests.length;
+        history.rows = [
+          ...history.rows,
+          {
+            'id': 3,
+            'role': 'assistant',
+            'content': 'Parent reply after the worker',
+          },
+        ];
+
+        await finishExternalTurn(tester, session);
+
+        final refreshIds = history.requestedSessionIds.sublist(requestsBefore);
+        expect(refreshIds, isNotEmpty);
+        expect(refreshIds, everyElement('stored-draft'));
+        expect(history.notFoundCount, 1, reason: 'only the unbound open 404s');
+        expect(find.text('Parent reply after the worker'), findsOneWidget);
+        expect(find.text('First prompt'), findsOneWidget);
+        expect(find.text('Done'), findsOneWidget);
+        // No tap, send or refresh by the user.
+        expect(session.submitCount, 1);
+      },
+    );
+
+    testWidgets('Load more pages a bound draft by its stored id', (
+      tester,
+    ) async {
+      final (session, history) = await openBoundDraft(tester);
+      history.rows = [
+        for (var i = 1; i <= 130; i++)
+          {
+            'id': i,
+            'role': i.isOdd ? 'user' : 'assistant',
+            'content': i == 1 ? 'Earliest bound row' : 'Bound row $i',
+          },
+      ];
+      await finishExternalTurn(tester, session);
+      expect(find.text('Bound row 130'), findsOneWidget);
+
+      final olderButton = find.byKey(const Key('chat-load-older'));
+      tester
+          .widget<ListView>(find.byType(ListView).first)
+          .controller!
+          .jumpTo(0);
+      await tester.pump();
+      await tester.pump();
+      expect(olderButton, findsOneWidget);
+      final requestsBefore = history.messageRequests.length;
+      await tester.tap(olderButton);
+      await tester.pumpAndSettle();
+
+      final older = history.messageRequests.sublist(requestsBefore);
+      expect(older, isNotEmpty);
+      expect(
+        older.map(_BoundDraftHistoryHttpClient.sessionIdOf),
+        everyElement('stored-draft'),
+      );
+      expect(older.first.queryParameters['offset'], isNotNull);
+      expect(history.notFoundCount, 1);
+    });
+
+    testWidgets('a binding for another chat does not redirect history', (
+      tester,
+    ) async {
+      final history = _BoundDraftHistoryHttpClient('mob-draft');
+      final session = _FakeTurnSession([const <GatewayTurnRecoveryState>[]]);
+      history.rows = [
+        {'id': 1, 'role': 'assistant', 'content': 'Draft row'},
+      ];
+      await _pumpChat(
+        tester,
+        turnSession: session,
+        chatSession: draft,
+        apiClient: ApiClient(
+          baseUrl: 'http://recovery.fixture',
+          apiKey: 'fixture-key',
+          httpClient: history,
+        ),
+      );
+      session.bind('mob-other', 'stored-other');
+      history.rows = [
+        ...history.rows,
+        {'id': 2, 'role': 'assistant', 'content': 'Own reply'},
+      ];
+      await finishExternalTurn(tester, session);
+
+      expect(history.requestedSessionIds, everyElement('mob-draft'));
+      expect(find.text('Own reply'), findsOneWidget);
+    });
+  });
+
   testWidgets('a recovery-v2 turn never arms legacy reattach polling', (
     tester,
   ) async {
@@ -442,7 +619,7 @@ void main() {
     final sendButton = tester.widget<IconButton>(
       find.widgetWithIcon(IconButton, Icons.send),
     );
-    expect(find.text('Recovering Hermes…'), findsOneWidget);
+    expect(find.bySemanticsLabel('Recovering Hermes…'), findsOneWidget);
     expect(sendButton.onPressed, isNull);
     expect(session.submitCount, 0);
     final composer = find.byKey(const Key('chat-message-composer'));
@@ -498,6 +675,43 @@ void main() {
       isNotNull,
     );
   });
+
+  // hmy-mf90: on the coordinated route an unanswered submit is unknown, not
+  // failed: the bubble stays, the draft is not handed back for a resend, and
+  // recovery resolves it from the server.
+  for (final ambiguous in <Object>[
+    JsonRpcError('prompt.submit', 'Timeout'),
+    JsonRpcError(
+      'prompt.submit',
+      'Desktop gateway connection closed',
+      reason: 'connection_closed',
+    ),
+  ]) {
+    testWidgets('unknown v2 outcome keeps the bubble and never says failed '
+        '($ambiguous)', (tester) async {
+      final session = _FakeTurnSession([
+        const <GatewayTurnRecoveryState>[],
+      ], submitError: ambiguous);
+      await _pumpChat(tester, turnSession: session);
+
+      await tester.enterText(find.byType(TextField), 'Maybe delivered');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      // The unresolved reply keeps animating, so settle by time.
+      for (var i = 0; i < 5; i += 1) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(session.submitCount, 1);
+      expect(find.textContaining('Send failed'), findsNothing);
+      expect(find.text('Maybe delivered'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      expect(session.recoverCount, greaterThan(1));
+    });
+  }
 
   for (final rejected in [false, true]) {
     testWidgets('v2 submit preserves a newer draft (rejected=$rejected)', (
@@ -1045,19 +1259,35 @@ class _FakeTurnSession implements GatewayTurnApplicationSession {
   final List<String> submittedTexts = [];
   GatewayTurnSessionBoundCallback? _onSessionBound;
   Object? _sessionBoundRegistration;
+  DesktopAsyncEventCallback? asyncListener;
+
+  /// Runs at the start of [submit], before its result: the gateway binds a
+  /// draft to its stored session while the first prompt is admitted.
+  void Function()? onSubmit;
 
   void bind(String localSessionId, String storedSessionId) {
     _onSessionBound?.call(localSessionId, storedSessionId);
+  }
+
+  /// Delivers [event] the way the gateway's async listener does: frames of
+  /// a turn this chat did not submit (a worker's parent wake, say).
+  void emitAsync(String localSessionId, StreamEvent event) {
+    asyncListener?.call(localSessionId, event);
   }
 
   @override
   Object setAsyncEventListener(
     String localSessionId,
     DesktopAsyncEventCallback listener,
-  ) => Object();
+  ) {
+    asyncListener = listener;
+    return Object();
+  }
 
   @override
-  void removeAsyncEventListener(String localSessionId, Object registration) {}
+  void removeAsyncEventListener(String localSessionId, Object registration) {
+    asyncListener = null;
+  }
 
   @override
   Object setTurnSettledListener(
@@ -1095,10 +1325,24 @@ class _FakeTurnSession implements GatewayTurnApplicationSession {
   }) async => false;
 
   @override
+  Future<bool> tryRespondToAgentCredential({
+    required String requestId,
+    required String? value,
+  }) async => false;
+
+  @override
   Future<bool> tryRespondToSecret({
     required String requestId,
     required String value,
   }) async => false;
+
+  @override
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  }) async => null;
 
   _FakeTurnSession(
     this._recoverResults, {
@@ -1140,6 +1384,7 @@ class _FakeTurnSession implements GatewayTurnApplicationSession {
   }) async {
     submitCount += 1;
     submittedTexts.add(text);
+    onSubmit?.call();
     await submitGate?.future;
     if (submitError case final error?) throw error;
     final state = submitResult ?? _completedState('Done');
@@ -1299,4 +1544,48 @@ class _ResyncChatHttpClient extends http.BaseClient {
       headers: {'content-type': 'application/json'},
     );
   }
+}
+
+/// The REST history endpoint as the gateway serves it: rows are stored
+/// under one session id ([storedSessionId]); any other id, such as a
+/// phone draft's `mob-` id, is unknown and answers 404.
+class _BoundDraftHistoryHttpClient extends http.BaseClient {
+  _BoundDraftHistoryHttpClient(this.storedSessionId);
+
+  final String storedSessionId;
+  List<Map<String, dynamic>> rows = [];
+  final List<Uri> messageRequests = [];
+  int notFoundCount = 0;
+
+  static String sessionIdOf(Uri uri) =>
+      uri.pathSegments[uri.pathSegments.length - 2];
+
+  List<String> get requestedSessionIds =>
+      messageRequests.map(sessionIdOf).toList();
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request.method == 'GET' && request.url.path.endsWith('/messages')) {
+      messageRequests.add(request.url);
+      if (sessionIdOf(request.url) != storedSessionId) {
+        notFoundCount += 1;
+        return _json({'error': 'Session not found'}, 404);
+      }
+      final query = request.url.queryParameters;
+      final limit = int.parse(query['limit'] ?? '${rows.length}');
+      final offset = int.parse(query['offset'] ?? '0');
+      final end = rows.length - offset;
+      final page = end <= 0
+          ? <Map<String, dynamic>>[]
+          : rows.sublist((end - limit).clamp(0, end), end);
+      return _json({'data': page}, 200);
+    }
+    return _json({'error': 'unexpected request'}, 404);
+  }
+
+  http.StreamedResponse _json(Object body, int status) => http.StreamedResponse(
+    Stream.value(utf8.encode(jsonEncode(body))),
+    status,
+    headers: {'content-type': 'application/json'},
+  );
 }

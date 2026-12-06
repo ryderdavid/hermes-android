@@ -1,8 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
-import 'package:hermes_android/core/widgets/gateway_activity_card.dart';
-import 'package:hermes_android/l10n/app_localizations.dart';
 
 void main() {
   group('GatewayToolActivity', () {
@@ -20,6 +17,66 @@ void main() {
       expect(activity.displayName, 'Search files');
       expect(activity.phase, GatewayToolActivityPhase.running);
       expect(activity.detail, 'Hermes Android workspace');
+      // `context` is the detail line, not the title summary — no duplication.
+      expect(activity.summary, isNull);
+      expect(activity.displayTitle, 'Search files');
+    });
+
+    test('phrases a semantic summary from the shipped tool args', () {
+      final activity = GatewayToolActivity.fromGatewayEvent('tool.start', {
+        'tool_id': 'tool-9',
+        'name': 'read_file',
+        'args': {'path': '/Users/ryder/Code/hermes-android/lib/main.dart'},
+      });
+
+      expect(
+        activity!.summary,
+        '/Users/ryder/Code/hermes-android/lib/main.dart',
+      );
+      expect(
+        activity.displayTitle,
+        'Read file: /Users/ryder/Code/hermes-android/lib/main.dart',
+      );
+    });
+
+    test('uses the redacted REST label preview when no args are shipped', () {
+      final running = GatewayToolActivity.fromGatewayEvent('tool.start', {
+        'tool': 'terminal',
+        'toolCallId': 'call-1',
+        'label': 'flutter analyze',
+        'status': 'running',
+      });
+      expect(running!.name, 'terminal');
+      expect(running.summary, 'checking the code for issues');
+      expect(running.displayTitle, 'Terminal: checking the code for issues');
+
+      // A label that is just the tool name adds nothing.
+      final bare = GatewayToolActivity.fromGatewayEvent('tool.start', {
+        'tool': 'terminal',
+        'toolCallId': 'call-2',
+        'label': 'terminal',
+        'status': 'running',
+      });
+      expect(bare!.summary, isNull);
+      expect(bare.displayTitle, 'Terminal');
+    });
+
+    test('merge keeps the start summary when progress carries no args', () {
+      final start = GatewayToolActivity.fromGatewayEvent('tool.start', {
+        'tool_id': 'tool-1',
+        'name': 'terminal',
+        'args': {'command': 'flutter test'},
+      })!;
+      final progress = GatewayToolActivity.fromGatewayEvent('tool.progress', {
+        'tool_id': 'tool-1',
+        'name': 'terminal',
+        'preview': '42 tests passed',
+      })!;
+
+      final merged = start.merge(progress);
+      expect(merged.summary, 'running the test suite');
+      expect(merged.displayTitle, 'Terminal: running the test suite');
+      expect(merged.detail, '42 tests passed');
     });
 
     test('parses progress without inventing an id', () {
@@ -177,6 +234,74 @@ void main() {
         expect(unknown.lastActivityTimeSource, isNull);
       }
     });
+    test(
+      'stored result phrases its summary from args or the context preview',
+      () {
+        final withArgs = GatewayToolActivity.fromStoredResult(
+          name: 'read_file',
+          timestamp: 1792544523,
+          args: {'path': 'lib/core/models/gateway_activity.dart'},
+        );
+        expect(withArgs.summary, 'lib/core/models/gateway_activity.dart');
+        expect(
+          withArgs.displayTitle,
+          'Read file: lib/core/models/gateway_activity.dart',
+        );
+
+        final withContext = GatewayToolActivity.fromStoredResult(
+          name: 'terminal',
+          timestamp: 1792544523,
+          contextPreview: 'flutter analyze',
+        );
+        expect(withContext.summary, 'checking the code for issues');
+        expect(
+          withContext.displayTitle,
+          'Terminal: checking the code for issues',
+        );
+      },
+    );
+  });
+
+  group('stored form result (stopped after restart)', () {
+    GatewayToolActivity stored(String name, String? content) =>
+        GatewayToolActivity.fromStoredResult(
+          name: name,
+          toolId: 'call_1',
+          timestamp: 1750000000,
+          resultContent: content,
+        );
+
+    test('a form closed because the turn was stopped reads Stopped, not '
+        'Completed or Failed', () {
+      final activity = stored(
+        'ui_ask',
+        '{"answered": false, "reason": "interrupted", "message": "The turn '
+            'was stopped before the user answered.", "surface_id": "s1"}',
+      );
+      expect(activity.stopped, isTrue);
+      expect(activity.isFailed, isFalse);
+      expect(activity.isTerminal, isTrue);
+    });
+
+    test('answered, timed out, other tools and malformed results are not '
+        'stops', () {
+      for (final (name, content) in [
+        ('ui_ask', '{"answered": true, "action": "ok"}'),
+        ('ui_ask', '{"answered": false, "reason": "timeout"}'),
+        ('ui_ask', '{"error": "This chat cannot show forms."}'),
+        ('ui_ask', '{"answered": false, "reason": "interrupted"'),
+        ('ui_ask', 'interrupted'),
+        ('ui_ask', '[1, 2]'),
+        ('ui_ask', null),
+        ('terminal', '{"answered": false, "reason": "interrupted"}'),
+      ]) {
+        expect(
+          stored(name, content).stopped,
+          isFalse,
+          reason: '$name $content',
+        );
+      }
+    });
   });
 
   group('GatewayTurnStatus', () {
@@ -191,99 +316,6 @@ void main() {
       expect(thinking!.kind, 'thinking');
       expect(thinking.text, 'Planning the next step');
       expect(compacting!.text, 'Compacting conversation context…');
-    });
-  });
-
-  group('GatewayActivityCard', () {
-    testWidgets('shows active tool name, status, and safe detail', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayActivityCard(
-              activities: [
-                GatewayToolActivity(
-                  toolId: 'tool-1',
-                  name: 'search_files',
-                  phase: GatewayToolActivityPhase.progress,
-                  detail: 'Scanning gateway event handlers',
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.text('Tool activity'), findsOneWidget);
-      expect(find.textContaining('Search files'), findsOneWidget);
-      expect(find.text('Working'), findsOneWidget);
-      expect(find.text('Scanning gateway event handlers'), findsOneWidget);
-    });
-
-    testWidgets('surfaces completed failures without raw result text', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayActivityCard(
-              verbose: true,
-              activities: [
-                GatewayToolActivity(
-                  toolId: 'tool-2',
-                  name: 'terminal',
-                  phase: GatewayToolActivityPhase.failed,
-                  detail: 'Synthetic command failed',
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.text('1 failed • 1 total'), findsOneWidget);
-      expect(find.textContaining('Terminal'), findsOneWidget);
-      expect(find.text('Failed'), findsOneWidget);
-      expect(find.text('Synthetic command failed'), findsOneWidget);
-    });
-    testWidgets('expanded tool card exposes duration and full safe output', (
-      tester,
-    ) async {
-      const detail =
-          'Line one with a detailed result that must remain readable. '
-          'Line two with additional context. Line three. Line four.';
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GatewayActivityCard(
-              verbose: true,
-              activities: [
-                GatewayToolActivity(
-                  toolId: 'tool-duration',
-                  name: 'read_file',
-                  phase: GatewayToolActivityPhase.completed,
-                  durationSeconds: 1.25,
-                  detail: detail,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Completed in 1.3 s'), findsOneWidget);
-      final detailWidget = tester.widget<Text>(find.text(detail));
-      expect(detailWidget.maxLines, isNull);
     });
   });
 }

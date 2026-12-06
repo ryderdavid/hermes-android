@@ -59,9 +59,26 @@ abstract interface class GatewayTurnApplicationSession {
     required String password,
   });
 
+  /// Answers an `agent_credential.request` owned by this session. A null
+  /// [value] sends a value-free refusal instead.
+  Future<bool> tryRespondToAgentCredential({
+    required String requestId,
+    required String? value,
+  });
+
   Future<bool> tryRespondToSecret({
     required String requestId,
     required String value,
+  });
+
+  /// Answers a connection operation (`connection.respond`) that arrived on
+  /// this session's sockets. Returns null without sending when it did not;
+  /// otherwise whether the answer settled the operation.
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
   });
 
   Future<GatewayTurnAttachmentReceipt> stageAttachment({
@@ -392,6 +409,24 @@ class _CoordinatorGatewayTurnApplicationSession
   }
 
   @override
+  Future<bool> tryRespondToAgentCredential({
+    required String requestId,
+    required String? value,
+  }) async {
+    _requireOpen();
+    if (!_client.ownsServerRequest(requestId, 'agent_credential')) return false;
+    if (value == null) {
+      await _client.refuseAgentCredential(requestId: requestId);
+    } else {
+      await _client.respondToAgentCredential(
+        requestId: requestId,
+        value: value,
+      );
+    }
+    return true;
+  }
+
+  @override
   Future<bool> tryRespondToSecret({
     required String requestId,
     required String value,
@@ -400,6 +435,23 @@ class _CoordinatorGatewayTurnApplicationSession
     if (!_client.ownsServerRequest(requestId, 'secret')) return false;
     await _client.respondToSecret(requestId: requestId, value: value);
     return true;
+  }
+
+  @override
+  Future<bool?> tryRespondToConnection({
+    required String sessionId,
+    required String opId,
+    required Map<String, dynamic> result,
+    String? gatewaySessionId,
+  }) async {
+    _requireOpen();
+    if (!_client.ownsConnectionOperation(opId)) return null;
+    return _client.respondToConnection(
+      sessionId: sessionId,
+      opId: opId,
+      result: result,
+      gatewaySessionId: gatewaySessionId,
+    );
   }
 
   @override

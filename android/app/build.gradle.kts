@@ -29,13 +29,20 @@ android {
            "versionCode ${flutter.versionCode} must be greater than " +
                "$minimumInstalledVersionCode to upgrade the accepted Hermes APK"
        }
-       applicationId = "com.hermesagent.hermes_android"
+       // Material You fork: a distinct id so it installs beside upstream.
+       // The Kotlin namespace stays upstream's to keep rebases cheap.
+       applicationId = "com.ryderdavid.hermes_you"
        minSdk = 24
        targetSdk = 36
        versionCode = flutter.versionCode
        versionName = flutter.versionName
-       manifestPlaceholders["appLabel"] = "Hermes Agent"
+       manifestPlaceholders["appLabel"] = "Hermes"
+       testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
    }
+
+   // The hostile page for the trusted-host WebView test. It is packaged
+   // only into the instrumentation test APK, never into the app.
+   sourceSets.getByName("androidTest").assets.srcDir("../../assets/trusted_host_test")
 
    signingConfigs {
        create("release") {
@@ -55,7 +62,7 @@ android {
            // verifies the packaged arm64 code against that scheme.
            applicationIdSuffix = ".dev"
            versionNameSuffix = "-dev"
-           manifestPlaceholders["appLabel"] = "Hermes Agent Dev"
+           manifestPlaceholders["appLabel"] = "Hermes Dev"
        }
        release {
            // CI/local analysis may build a release artifact without access to
@@ -101,4 +108,11 @@ android.applicationVariants.configureEach {
 
 dependencies {
    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+   // Material You fork: themed launch splash on every API level.
+   implementation("androidx.core:core-splashscreen:1.0.1")
+   // Origin-scoped WebView messaging for the trusted host view. The same
+   // version webview_flutter_android already brings in.
+   implementation("androidx.webkit:webkit:1.15.0")
+   androidTestImplementation("androidx.test:runner:1.7.0")
+   androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }

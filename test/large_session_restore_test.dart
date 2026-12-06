@@ -79,7 +79,10 @@ void main() {
       expect(
         tester
             .widget<IconButton>(
-              find.widgetWithIcon(IconButton, Icons.attach_file),
+              find.ancestor(
+                of: find.byTooltip('Attach image or file'),
+                matching: find.byType(IconButton),
+              ),
             )
             .onPressed,
         isNotNull,
@@ -200,6 +203,7 @@ void main() {
   testWidgets(
     'a newer turn prevents an older deferred refresh from replacing it',
     (tester) async {
+      _useTallView(tester);
       final httpClient = _MultiTurnRaceHttpClient();
       addTearDown(httpClient.releaseAll);
       var submitted = 0;
@@ -480,4 +484,12 @@ class _MultiTurnRaceHttpClient extends http.BaseClient {
         200,
         headers: {'content-type': 'application/json'},
       );
+}
+
+/// A view tall enough for every row of these short chats: each finished
+/// reply carries its footer, and the transcript only builds visible rows.
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }

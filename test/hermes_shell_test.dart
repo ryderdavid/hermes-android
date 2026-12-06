@@ -10,17 +10,14 @@ import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 /// The test environment's default font is Ahem (1em squares), which makes
-/// label measurements meaningless. Load the real Roboto so widths match
-/// devices; CJK stays on fallback boxes, which the short labels still pass.
-Future<void> _loadRoboto() async {
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root == null) return;
-  final file = File(
-    '$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
-  );
+/// label measurements meaningless. Load the bundled Google Sans Flex and its
+/// Roboto fallback so widths match devices; CJK stays on fallback boxes,
+/// which the short labels still pass.
+Future<void> _loadFont(String family, String path) async {
+  final file = File(path);
   if (!file.existsSync()) return;
   final bytes = file.readAsBytesSync();
-  final loader = FontLoader('Roboto')
+  final loader = FontLoader(family)
     ..addFont(
       Future.value(
         ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes),
@@ -29,13 +26,21 @@ Future<void> _loadRoboto() async {
   await loader.load();
 }
 
-/// The app ships the platform font (family null); the test environment's
-/// default is Ahem (1em squares). Pin the loaded Roboto so measurements
-/// match devices. CJK keeps the fallback boxes, which the short labels pass.
-ThemeData _testTheme(Brightness brightness) {
-  final base = hermesTheme(brightness);
-  return base.copyWith(textTheme: base.textTheme.apply(fontFamily: 'Roboto'));
+Future<void> _loadRealFonts() async {
+  await _loadFont(
+    HermesTypography.uiFamily,
+    'assets/fonts/GoogleSansFlex-Variable.ttf',
+  );
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return;
+  await _loadFont(
+    'Roboto',
+    '$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
+  );
 }
+
+/// The app's own theme: its text is Google Sans Flex, loaded above.
+ThemeData _testTheme(Brightness brightness) => hermesTheme(brightness);
 
 Future<void> _pumpShell(
   WidgetTester tester, {
@@ -85,7 +90,7 @@ void main() {
 
   setUpAll(() async {
     l10n = await loadTestL10n();
-    await _loadRoboto();
+    await _loadRealFonts();
   });
   group('HermesDestination', () {
     test('declares the five validated top-level destinations in order', () {
@@ -262,7 +267,8 @@ void main() {
       (tester) async {
         // The app's largest text-size preference (1.30x) at the narrowest
         // supported widths: every shipped label must render one line and fit
-        // inside its destination.
+        // inside its destination, measured in the real Google Sans Flex.
+        final narrowed = <String>{};
         for (final locale in AppLocalizations.supportedLocales) {
           for (final width in const [320.0, 360.0]) {
             await _pumpShell(
@@ -285,6 +291,23 @@ void main() {
                     )
                     .first,
               );
+              final variations = para.text.style!.fontVariations;
+              if (variations != null) {
+                narrowed.add('$locale@$width');
+                expect(
+                  variations.firstWhere((v) => v.axis == 'wdth').value,
+                  lessThan(100),
+                );
+                // The explicit list keeps the label's weight on the wght axis.
+                expect(
+                  variations.firstWhere((v) => v.axis == 'wght').value,
+                  para.text.style!.fontWeight!.value,
+                );
+              }
+              if (locale.languageCode == 'en') {
+                // English already fits: no narrowing.
+                expect(variations, isNull, reason: '$locale "$label"');
+              }
               final boxes = para.getBoxesForSelection(
                 TextSelection(baseOffset: 0, extentOffset: label.length),
               );
@@ -304,6 +327,8 @@ void main() {
             }
           }
         }
+        // French "Discussions" only fits by narrowing the width axis.
+        expect(narrowed, containsAll(['fr@320.0', 'fr@360.0']));
       },
     );
 

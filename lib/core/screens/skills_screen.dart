@@ -1,8 +1,13 @@
 // Skills browser — list installed skills with enabled/disabled status.
 import 'package:flutter/material.dart';
+import '../widgets/hermes_components.dart';
+import '../theme/hermes_theme.dart';
 import '../services/connection_manager.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
+
 class SkillsScreen extends StatefulWidget {
   final SavedConnection connection;
   const SkillsScreen({required this.connection, super.key});
@@ -67,38 +72,24 @@ class _SkillsScreenState extends State<SkillsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _load,
           ),
         ],
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const Center(child: ExpressiveLoadingIndicator());
     if (_error != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.orange),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.failed_to_load_skills,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(onPressed: _load, child: Text(context.l10n.retry)),
-            ],
+        child: SingleChildScrollView(
+          child: ErrorState(
+            title: context.l10n.failed_to_load_skills,
+            message: _error!,
+            onRetry: _load,
           ),
         ),
       );
@@ -108,7 +99,11 @@ class _SkillsScreenState extends State<SkillsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.extension_off, size: 48, color: Colors.grey[600]),
+            Icon(
+              Icons.extension_off,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               context.l10n.no_skills_found,
@@ -146,7 +141,9 @@ class _SkillsScreenState extends State<SkillsScreen> {
                   : null,
               trailing: Icon(
                 enabled ? Icons.check_circle : Icons.block,
-                color: enabled ? Colors.green : Colors.orange,
+                color: enabled
+                    ? HermesTokens.of(context).success
+                    : HermesTokens.of(context).warning,
                 size: 18,
               ),
             ),

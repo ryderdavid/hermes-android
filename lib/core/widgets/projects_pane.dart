@@ -10,14 +10,18 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../expressive/expressive.dart';
 
 import '../models/hermes_project.dart';
 import '../models/projects_tree_overview.dart';
+import '../services/app_notices.dart';
 import '../services/chat_space_store.dart';
 import '../services/projects_repository.dart';
+import '../services/server_folder_source.dart';
 import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
 import 'hermes_shell.dart';
+import 'server_folder_picker.dart';
 import 'space_migration_preview.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -32,10 +36,17 @@ class ProjectsPane extends StatefulWidget {
   /// written to from here.
   final ChatSpaceStore? spaceStore;
 
+  /// Lists folders on the server so "New project" can adopt an existing one.
+  ///
+  /// Null when the connection has no dashboard to browse; the dialog then
+  /// offers only the default new folder.
+  final ServerFolderSource? folderSource;
+
   const ProjectsPane({
     required this.repository,
     this.onProjectSelected,
     this.spaceStore,
+    this.folderSource,
     super.key,
   });
 
@@ -162,14 +173,25 @@ class _ProjectsPaneState extends State<ProjectsPane>
   bool get _hasLocalSpaces => _spaces?.spaces.isNotEmpty ?? false;
 
   Future<void> _createProject() async {
-    final name = await showDialog<String>(
+    final request = await showDialog<_CreateProjectRequest>(
       context: context,
-      builder: (dialogContext) => const _CreateProjectDialog(),
+      builder: (dialogContext) =>
+          _CreateProjectDialog(folderSource: widget.folderSource),
     );
-    if (name == null || !mounted) return;
+    if (request == null || !mounted) return;
 
     try {
-      await widget.repository.create(name);
+      await widget.repository.create(
+        request.name,
+        folderPath: request.folderPath,
+      );
+    } on ProjectFolderBindException catch (error) {
+      // The Project exists; only the chosen folder is missing. Say so
+      // instead of claiming the create failed.
+      if (!mounted) return;
+      appNotices.error(
+        context.l10n.project_created_folder_not_attached(error.cause),
+      );
     } catch (error) {
       if (!mounted) return;
       _showMutationError('create', error);
@@ -233,11 +255,7 @@ class _ProjectsPaneState extends State<ProjectsPane>
       'restore' => context.l10n.action_restore,
       _ => action,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.could_not_the_project(actionLabel, error)),
-      ),
-    );
+    appNotices.error(context.l10n.could_not_the_project(actionLabel, error));
   }
 
   ProjectOverviewNode? _overviewFor(String projectId) {
@@ -314,43 +332,47 @@ class _ProjectsPaneState extends State<ProjectsPane>
                   : null,
               onAction: _hasLocalSpaces ? _showMigrationPreview : null,
             ),
-            for (final project in view.projects)
-              Padding(
+            SegmentedListGroup(
+              padding: const EdgeInsets.fromLTRB(
+                HermesSpacing.lg,
+                0,
+                HermesSpacing.lg,
+                HermesSpacing.md,
+              ),
+              children: [
+                for (final project in view.projects)
+                  _ProjectCard(
+                    project: project,
+                    isActive: project.id == view.activeId,
+                    onTap: () => unawaited(_openProject(project.id)),
+                    overview: _overviewFor(project.id),
+                    onRename: () => _renameProject(project),
+                    onArchive: () => _archiveProject(project),
+                  ),
+              ],
+            ),
+            if (view.archived.isNotEmpty) ...[
+              SectionHeader(
+                title: context.l10n.archived,
+                count: view.archived.length,
+              ),
+              SegmentedListGroup(
                 padding: const EdgeInsets.fromLTRB(
                   HermesSpacing.lg,
                   0,
                   HermesSpacing.lg,
                   HermesSpacing.md,
                 ),
-                child: _ProjectCard(
-                  project: project,
-                  isActive: project.id == view.activeId,
-                  onTap: () => unawaited(_openProject(project.id)),
-                  overview: _overviewFor(project.id),
-                  onRename: () => _renameProject(project),
-                  onArchive: () => _archiveProject(project),
-                ),
+                children: [
+                  for (final project in view.archived)
+                    _ProjectCard(
+                      project: project,
+                      isActive: false,
+                      onTap: () {},
+                      onRestore: () => _restoreProject(project),
+                    ),
+                ],
               ),
-            if (view.archived.isNotEmpty) ...[
-              SectionHeader(
-                title: context.l10n.archived,
-                count: view.archived.length,
-              ),
-              for (final project in view.archived)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    HermesSpacing.lg,
-                    0,
-                    HermesSpacing.lg,
-                    HermesSpacing.md,
-                  ),
-                  child: _ProjectCard(
-                    project: project,
-                    isActive: false,
-                    onTap: () {},
-                    onRestore: () => _restoreProject(project),
-                  ),
-                ),
             ],
           ],
         ),
@@ -433,19 +455,21 @@ class _CompatibilityMode extends StatelessWidget {
               title: context.l10n.on_this_device,
               count: localSpaces.length,
             ),
-            for (final space in localSpaces)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  HermesSpacing.lg,
-                  0,
-                  HermesSpacing.lg,
-                  HermesSpacing.md,
-                ),
-                child: _LocalSpaceCard(
-                  space: space,
-                  sessionCount: counts[space.id] ?? 0,
-                ),
+            SegmentedListGroup(
+              padding: const EdgeInsets.fromLTRB(
+                HermesSpacing.lg,
+                0,
+                HermesSpacing.lg,
+                HermesSpacing.md,
               ),
+              children: [
+                for (final space in localSpaces)
+                  _LocalSpaceCard(
+                    space: space,
+                    sessionCount: counts[space.id] ?? 0,
+                  ),
+              ],
+            ),
           ],
         ],
       ),
@@ -468,19 +492,7 @@ class _LocalSpaceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: tokens.muted.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(HermesRadius.sm),
-            ),
-            child: Icon(
-              Icons.phone_android_rounded,
-              size: 20,
-              color: tokens.muted,
-            ),
-          ),
+          const TonalIcon(Icons.phone_android_rounded),
           const SizedBox(width: HermesSpacing.md),
           Expanded(
             child: Column(
@@ -573,14 +585,11 @@ class _ProjectCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: tokens.accent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(HermesRadius.sm),
-            ),
-            child: Icon(Icons.folder_rounded, size: 20, color: tokens.accent),
+          // The project's expressive mark: the same shape and colour it
+          // has on Home, in Chats and in the chat app bar.
+          ShapeMark(
+            style: MarkStyle.forKey(project.name),
+            icon: Icons.folder_rounded,
           ),
           const SizedBox(width: HermesSpacing.md),
           Expanded(
@@ -719,41 +728,138 @@ class _RenameProjectDialogState extends State<_RenameProjectDialog> {
   }
 }
 
+/// What the "New project" dialog hands back.
+class _CreateProjectRequest {
+  final String name;
+
+  /// An existing server folder to bind, or null for a freshly created one.
+  final String? folderPath;
+
+  const _CreateProjectRequest({required this.name, this.folderPath});
+}
+
 class _CreateProjectDialog extends StatefulWidget {
-  const _CreateProjectDialog();
+  final ServerFolderSource? folderSource;
+
+  const _CreateProjectDialog({this.folderSource});
 
   @override
   State<_CreateProjectDialog> createState() => _CreateProjectDialogState();
 }
 
 class _CreateProjectDialogState extends State<_CreateProjectDialog> {
-  String _draft = '';
+  final _name = TextEditingController();
+  String? _folderPath;
   String? _error;
 
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
   void _submit() {
-    final name = _draft.trim();
+    final name = _name.text.trim();
     if (name.isEmpty) {
       setState(() => _error = context.l10n.enter_a_name);
       return;
     }
-    Navigator.pop(context, name);
+    Navigator.pop(
+      context,
+      _CreateProjectRequest(name: name, folderPath: _folderPath),
+    );
+  }
+
+  Future<void> _pickFolder() async {
+    final source = widget.folderSource;
+    if (source == null) return;
+    final path = await showServerFolderPicker(context, source: source);
+    if (path == null || !mounted) return;
+    setState(() {
+      _folderPath = path;
+      if (_name.text.trim().isEmpty) {
+        final suggestion = serverFolderName(path);
+        if (suggestion.isNotEmpty) {
+          _name.text = suggestion;
+          _error = null;
+        }
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final tokens = HermesTokens.of(context);
+    final folder = _folderPath;
+
     return AlertDialog(
       title: Text(context.l10n.new_project),
-      content: TextField(
-        key: const Key('project-name'),
-        autofocus: true,
-        maxLength: 80,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          labelText: context.l10n.name,
-          errorText: _error,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('project-name'),
+              controller: _name,
+              autofocus: true,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: context.l10n.name,
+                errorText: _error,
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: HermesSpacing.sm),
+            Text(
+              context.l10n.project_folder_label,
+              style: tokens.typography.label.copyWith(color: tokens.muted),
+            ),
+            const SizedBox(height: HermesSpacing.xs),
+            Row(
+              children: [
+                Icon(
+                  folder == null
+                      ? Icons.create_new_folder_outlined
+                      : Icons.folder_outlined,
+                  size: 20,
+                  color: tokens.muted,
+                ),
+                const SizedBox(width: HermesSpacing.sm),
+                Expanded(
+                  child: Text(
+                    folder ?? context.l10n.project_folder_new_default,
+                    key: const Key('project-folder-value'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: folder == null
+                        ? tokens.typography.body.copyWith(
+                            color: tokens.onSurface,
+                          )
+                        : tokens.typography.mono.copyWith(
+                            color: tokens.onSurface,
+                          ),
+                  ),
+                ),
+                if (folder != null)
+                  IconButton(
+                    key: const Key('project-folder-clear'),
+                    onPressed: () => setState(() => _folderPath = null),
+                    icon: const Icon(Icons.close),
+                    tooltip: context.l10n.project_folder_clear,
+                  ),
+              ],
+            ),
+            if (widget.folderSource != null)
+              TextButton.icon(
+                key: const Key('project-folder-pick'),
+                onPressed: _pickFolder,
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(context.l10n.project_folder_use_existing),
+              ),
+          ],
         ),
-        onChanged: (value) => _draft = value,
-        onSubmitted: (_) => _submit(),
       ),
       actions: [
         TextButton(

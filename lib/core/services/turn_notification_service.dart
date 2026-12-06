@@ -477,6 +477,72 @@ class TurnNotificationService {
     return true;
   }
 
+  /// Posts a notification for a thread that finished, failed, or asked the
+  /// user a question while its parent chat was not on screen.
+  ///
+  /// It follows the same per-kind preferences as turn notifications: a
+  /// finished thread is a completed turn, a failed one a failed turn, and a
+  /// question an input request. With the privacy setting on
+  /// ([NotificationPrefs.hideContent]) the notification says only that a
+  /// thread finished or needs attention: no chat title, goal, summary or
+  /// question text.
+  ///
+  /// The payload names the parent chat, so a tap opens it; the card for the
+  /// thread is at the end of that chat.
+  Future<bool> showThreadEvent({
+    required ThreadNotificationEvent event,
+    required ThreadNotificationText text,
+    required String threadId,
+    required String chatTitle,
+    required String goal,
+    String? detail,
+    String? eventId,
+    String? sessionId,
+    String? connectionId,
+  }) {
+    final private = notificationPrefs.value.hideContent;
+    final title = switch (event) {
+      ThreadNotificationEvent.finished => text.finishedTitle,
+      ThreadNotificationEvent.failed => text.failedTitle,
+      ThreadNotificationEvent.question => text.questionTitle,
+    };
+    final String body;
+    if (private) {
+      body = event == ThreadNotificationEvent.question
+          ? text.privateAttention
+          : text.privateFinished;
+    } else {
+      final trimmedDetail = detail?.trim() ?? '';
+      final clipped = trimmedDetail.length > 140
+          ? '${trimmedDetail.substring(0, 140)}…'
+          : trimmedDetail;
+      body = [
+        if (goal.trim().isNotEmpty) goal.trim(),
+        if (clipped.isNotEmpty) clipped,
+      ].join('\n');
+    }
+    return showKind(
+      kind: switch (event) {
+        ThreadNotificationEvent.finished => HermesNotificationKind.turnDone,
+        ThreadNotificationEvent.failed => HermesNotificationKind.turnError,
+        ThreadNotificationEvent.question => HermesNotificationKind.input,
+      },
+      title: private || chatTitle.trim().isEmpty
+          ? title
+          : '$title — ${chatTitle.trim()}',
+      body: body.isEmpty ? title : body,
+      eventId: 'thread:${event.name}:$threadId:${eventId ?? ''}',
+      sessionId: sessionId,
+      connectionId: connectionId,
+      payload: jsonEncode({
+        if (sessionId != null && sessionId.isNotEmpty) 'sessionId': sessionId,
+        if (connectionId != null && connectionId.isNotEmpty)
+          'connectionId': connectionId,
+        'threadId': threadId,
+      }),
+    );
+  }
+
   /// Settings "send test": bypasses gating like the desktop panel does, so a
   /// silent OS-level permission failure can be told apart from a dead feature.
   Future<bool> sendTestNotification({
@@ -532,6 +598,31 @@ class TurnNotificationService {
   static int notificationIdFor(String turnId) => turnId.hashCode & 0x7fffffff;
 }
 
+/// What a thread notification is about.
+enum ThreadNotificationEvent { finished, failed, question }
+
+/// The localized text of thread notifications. The service has no
+/// `BuildContext`; the chat passes these in.
+class ThreadNotificationText {
+  const ThreadNotificationText({
+    required this.finishedTitle,
+    required this.failedTitle,
+    required this.questionTitle,
+    required this.privateFinished,
+    required this.privateAttention,
+  });
+
+  final String finishedTitle;
+  final String failedTitle;
+  final String questionTitle;
+
+  /// Body used instead of the goal and summary when content is hidden.
+  final String privateFinished;
+
+  /// Body used instead of the question when content is hidden.
+  final String privateAttention;
+}
+
 /// A notification tap or action, parsed from the platform response payload.
 ///
 /// Current payloads are JSON (`sessionId`/`connectionId`/`requestId`); older
@@ -542,19 +633,30 @@ class NotificationRoute {
   final String? sessionId;
   final String? connectionId;
   final String? requestId;
+
+  /// The gateway's own approval id for an approval notification, when the
+  /// payload carried it (newer builds); survives a reconnect re-key.
+  final String? gatewayRequestId;
   final String? actionId;
+
+  /// The approval is card-only: no notification action may answer it.
+  final bool cardOnly;
 
   const NotificationRoute({
     this.sessionId,
     this.connectionId,
     this.requestId,
+    this.gatewayRequestId,
     this.actionId,
+    this.cardOnly = false,
   });
 
   static NotificationRoute fromResponse(NotificationResponse response) {
     String? sessionId;
     String? connectionId;
     String? requestId;
+    String? gatewayRequestId;
+    var cardOnly = false;
     final raw = response.payload;
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -563,6 +665,8 @@ class NotificationRoute {
           sessionId = decoded['sessionId']?.toString();
           connectionId = decoded['connectionId']?.toString();
           requestId = decoded['requestId']?.toString();
+          gatewayRequestId = decoded['gatewayRequestId']?.toString();
+          cardOnly = decoded['cardOnly'] == true;
         }
       } catch (_) {
         // A plain-string payload (older turns) carries only the turn id.
@@ -572,7 +676,9 @@ class NotificationRoute {
       sessionId: sessionId,
       connectionId: connectionId,
       requestId: requestId,
+      gatewayRequestId: gatewayRequestId,
       actionId: response.actionId,
+      cardOnly: cardOnly,
     );
   }
 
@@ -633,4 +739,90 @@ void removePendingNotificationApproval(PendingNotificationApproval approval) {
           item.requestId != approval.requestId)
         item,
   ];
+}
+
+/// Notification answers the gateway acknowledged without a chat's help: the
+/// app-level turn controller owned the request and answered it directly.
+///
+/// The chat that shows the request's inline card moves the card to its
+/// outcome from here (hmy-ksqj.1, design D6), so the card never keeps
+/// offering controls for a request that was answered from the notification.
+/// Kept briefly and bounded: a chat that opens later reads what it missed.
+final ValueNotifier<List<PendingNotificationApproval>>
+answeredNotificationApprovals = ValueNotifier(const []);
+
+/// The most acknowledged notification answers kept for chats to read.
+const maxAnsweredNotificationApprovals = 32;
+
+/// Records that [approval] was acknowledged by the gateway.
+void recordAnsweredNotificationApproval(PendingNotificationApproval approval) {
+  final kept = [
+    for (final item in answeredNotificationApprovals.value)
+      if (item.connectionId != approval.connectionId ||
+          item.sessionId != approval.sessionId ||
+          item.requestId != approval.requestId)
+        item,
+    approval,
+  ];
+  answeredNotificationApprovals.value =
+      kept.length > maxAnsweredNotificationApprovals
+      ? kept.sublist(kept.length - maxAnsweredNotificationApprovals)
+      : kept;
+}
+
+/// A notification tap asking the owning chat to bring a request's inline
+/// approval card into view (hmy-ksqj.1, task 1.5).
+///
+/// Revealing only scrolls: it never answers, focuses a control or opens a
+/// prompt. A body tap carries no choice at all; an action tap answers only
+/// through [PendingNotificationApproval] and the live-request guard.
+@immutable
+class ApprovalRevealRequest {
+  final String connectionId;
+  final String sessionId;
+
+  /// The transport request id the notification was posted for (the card's
+  /// key for a peer-to-peer request).
+  final String requestId;
+
+  /// The gateway's own approval id, when the notification carried it: it
+  /// still names the card after a reconnect re-keyed it.
+  final String? gatewayRequestId;
+
+  const ApprovalRevealRequest({
+    required this.connectionId,
+    required this.sessionId,
+    required this.requestId,
+    this.gatewayRequestId,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is ApprovalRevealRequest &&
+      other.connectionId == connectionId &&
+      other.sessionId == sessionId &&
+      other.requestId == requestId &&
+      other.gatewayRequestId == gatewayRequestId;
+
+  @override
+  int get hashCode =>
+      Object.hash(connectionId, sessionId, requestId, gatewayRequestId);
+}
+
+/// The newest reveal request a notification tap left for the owning chat.
+/// The chat clears it once the card is in view (or it gives up), so a
+/// later open of the same chat does not jump again.
+final ValueNotifier<ApprovalRevealRequest?> approvalRevealRequests =
+    ValueNotifier(null);
+
+/// Asks the chat that owns [request] to show its approval card.
+void requestApprovalReveal(ApprovalRevealRequest request) {
+  approvalRevealRequests.value = request;
+}
+
+/// Clears [request] if it is still the pending reveal.
+void clearApprovalReveal(ApprovalRevealRequest request) {
+  if (approvalRevealRequests.value == request) {
+    approvalRevealRequests.value = null;
+  }
 }

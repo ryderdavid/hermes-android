@@ -1,0 +1,17 @@
+{
+  "description": "sha256 of each fixture file. App-authored cases that add to the gateway's canonical fixtures, which are copied byte for byte under gateway/ with their own manifest.",
+  "files": {
+    "envelope_valid.json": "fb3f51e287dda7e0562f820ea04fdc9db813453ad2e0f9eb2111b00a54afc512",
+    "envelopes_invalid.json": "dcca3c0c9fee5cd69dbe81dcb782f1155323a9df3f35b6a7599cc2c10ef6cab8",
+    "sequence_in_order.json": "7c2e53d56e816e84616ae98f559d7f0cdc718b3ec1ac69b46a0337c0dfc01c68",
+    "sequence_duplicate.json": "dac8f1a8572b801988f83d2a54b25f7762bb39474f02e77814bbad447c8f0dc9",
+    "sequence_gap.json": "ae39e260cf24a307d9a2c4eec6d498ac4e2fe30a8070a40ae6b98a6cf4f2acbd",
+    "sequence_out_of_order.json": "8cad1f0d453f9ecd9e6255d2e9d7bb9e01a52b5dadd1ecd5f49fd57c78cb4502",
+    "sequence_unknown_type.json": "cc50af852b2ce1155ecfe07f06f5aecbfb41b301861c3754172e088a6e917bc1",
+    "sequence_removed.json": "602e499f506982a9552d93f25fda70419fe60b652102e686ffbbef4d3b7a3af6",
+    "fallback_unsupported_renderer.json": "7a7323c3dc41684a8978e4b3370e8c79b04b1ddbb1fa6b976e4c539ec947c1db",
+    "action_refusal_stale.json": "cc32fbf51fe7666ce6b8fc046410dda39a880e5894d67ab03f81555efaec92e8",
+    "persisted_snapshot.json": "d7917e129f9c2f37c30f0b119b9bf2e545b2338bdc2bfd7294ed589fd352dbee",
+    "streaming_staged.json": "de73d09735be6f9c1cc9a7e92b05e2c959604ff584073a8731ae4eb0a3f2e2a7"
+  }
+}

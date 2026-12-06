@@ -20,6 +20,9 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../surfaces/canvas/canvas_wire.dart';
+import '../surfaces/surface_wire.dart';
+import 'thread_wire.dart';
 import 'ws_client.dart';
 
 /// What the registry currently knows about one gateway method.
@@ -40,7 +43,31 @@ enum CapabilitySupport {
 /// verdict, and only notifies when a verdict actually changed to avoid UI
 /// churn on repeated identical observations.
 class CapabilityRegistry extends ChangeNotifier {
+  /// [memoryKey] names the gateway (its address and profile). The session
+  /// capability keys last learned from that gateway in this app run answer
+  /// for a new connection to it until that connection's own `session.info`
+  /// arrives: a chat that has not bound a session yet (a new chat before
+  /// its first message) still knows what the gateway offers.
+  CapabilityRegistry({this.memoryKey});
+
   static const _unknownMethodCode = -32601;
+
+  /// Names the gateway whose capabilities are remembered, or `null`.
+  final String? memoryKey;
+  static final Map<String, Set<String>> _remembered = {};
+
+  /// A `session.info` was read on this connection.
+  bool _sessionInfoSeen = false;
+
+  /// Forgets what every gateway advertised earlier in this run.
+  @visibleForTesting
+  static void debugForgetRemembered() => _remembered.clear();
+
+  /// Whether anything is known about the session capabilities: this
+  /// connection read a `session.info`, or an earlier one to the same
+  /// gateway did. While false, an absent capability is not a "no".
+  bool get sessionCapabilitiesKnown =>
+      _sessionInfoSeen || _remembered.containsKey(memoryKey);
 
   /// Method prefixes that a differently named capability family covers.
   static const _familyAliases = <String, String>{'turn': 'turn_recovery'};
@@ -49,6 +76,17 @@ class CapabilityRegistry extends ChangeNotifier {
   int? _protocolMajor;
   final Map<String, Map<String, dynamic>> _advertised = {};
   final Map<String, CapabilitySupport> _probed = {};
+  final Set<String> _sessionCapabilities = {};
+  bool _threadRosterProbeStarted = false;
+  int _connectionEpoch = 0;
+
+  String? _replayEpoch;
+
+  /// The `replay_epoch` of the newest `gateway.ready` frame, or `null` when
+  /// no gateway has sent one. It is kept across [reset], so a consumer can
+  /// tell a reconnect to the same gateway process from one to a restarted
+  /// gateway.
+  String? get replayEpoch => _replayEpoch;
 
   /// The protocol name from the last accepted `gateway.ready` frame.
   String? get protocolName => _protocolName;
@@ -75,6 +113,12 @@ class CapabilityRegistry extends ChangeNotifier {
     _protocolMajor = protocol?['major'] is int
         ? protocol!['major'] as int
         : null;
+
+    // Not a capability: the id of the gateway's event replay ring. It
+    // changes when the gateway restarted and lost what it had sent.
+    final epoch = payload?['replay_epoch'];
+    if (epoch is String && epoch.isNotEmpty) _replayEpoch = epoch;
+    if (epoch is num) _replayEpoch = epoch.toString();
 
     _advertised.clear();
     if (capabilities != null) {
@@ -151,7 +195,152 @@ class CapabilityRegistry extends ChangeNotifier {
     _protocolMajor = null;
     _advertised.clear();
     _probed.clear();
+    _sessionCapabilities.clear();
+    _sessionInfoSeen = false;
+    _threadRosterProbeStarted = false;
+    _connectionEpoch += 1;
     notifyListeners();
+  }
+
+  // ── Threads and coordinator mode ───────────────────────────────────────
+  //
+  // These capabilities are advertised as a list of keys in `session.info`
+  // rather than in `gateway.ready`. A stock gateway advertises none of them
+  // but already serves the roster, tail, steer and interrupt RPCs, so thread
+  // support there is proven by one `subagent.list` probe per connection.
+
+  /// Reads the capability keys of a `session.info` object: the event
+  /// payload, or the `info` of a session.create / session.resume result.
+  ///
+  /// An object without a `capabilities` list is a stock gateway's and leaves
+  /// what is known untouched; only [reset] (a new connection) forgets keys.
+  void ingestSessionInfo(Object? info) {
+    final parsed = ThreadSessionInfo.parse(info);
+    final memoryKey = this.memoryKey;
+    if (parsed == null || parsed.capabilities.isEmpty) {
+      // The first session.info of a connection without the list: a stock
+      // gateway. What an earlier gateway at this address said is void.
+      if (info is Map && !_sessionInfoSeen) {
+        final answeredFromMemory =
+            memoryKey != null && _remembered.remove(memoryKey) != null;
+        _sessionInfoSeen = true;
+        if (answeredFromMemory) notifyListeners();
+      }
+      return;
+    }
+    final before = _sessionCapabilities.length;
+    final wasSeen = _sessionInfoSeen;
+    _sessionInfoSeen = true;
+    _sessionCapabilities.addAll(parsed.capabilities);
+    if (memoryKey != null) {
+      _remembered[memoryKey] = Set.of(_sessionCapabilities);
+    }
+    if (_sessionCapabilities.length != before || !wasSeen) notifyListeners();
+  }
+
+  /// Whether `session.info` advertised [key] on this connection, or, before
+  /// this connection has read one, on the last connection to this gateway.
+  bool advertisesSessionCapability(String key) =>
+      _sessionCapabilities.contains(key) ||
+      (!_sessionInfoSeen && (_remembered[memoryKey]?.contains(key) ?? false));
+
+  /// Whether this connection's own `session.info` advertised [key]. Unlike
+  /// [advertisesSessionCapability] it never answers from an earlier
+  /// connection, for a capability that must not be assumed of a gateway that
+  /// may have been replaced by an older one.
+  bool advertisesSessionCapabilityOnConnection(String key) =>
+      _sessionCapabilities.contains(key);
+
+  bool get _threadRosterProbed => isSupported(ThreadRpc.list);
+
+  /// The roster, tail, slot status and pause are available: advertised, or
+  /// proven by the probe.
+  bool get threadsRoster =>
+      advertisesSessionCapability(ThreadCapabilityKey.roster) ||
+      _threadRosterProbed;
+
+  /// Steer and stop are available. A stock gateway that passes the roster
+  /// probe serves both.
+  bool get threadsSteer =>
+      advertisesSessionCapability(ThreadCapabilityKey.steer) ||
+      _threadRosterProbed;
+
+  /// Thread updates and questions, and `subagent.reply`. Advertised only.
+  bool get threadsMessages =>
+      advertisesSessionCapability(ThreadCapabilityKey.messages);
+
+  /// `subagent.transcript`: structured worker rows. Advertised only.
+  bool get threadsTranscript =>
+      advertisesSessionCapability(ThreadCapabilityKey.transcript);
+
+  /// `subagent.continue`. Advertised only.
+  bool get threadsContinue =>
+      advertisesSessionCapability(ThreadCapabilityKey.continueThreads);
+
+  /// Thread attribution on approval requests. Advertised only.
+  bool get threadsApprovals =>
+      advertisesSessionCapability(ThreadCapabilityKey.approvals);
+
+  /// `session.mode.set`. Advertised only: the app never imitates it.
+  bool get coordinatorMode =>
+      advertisesSessionCapability(ThreadCapabilityKey.coordinatorMode);
+
+  // ── UI surfaces ────────────────────────────────────────────────────────
+
+  /// The gateway serves the surface envelope, reads, actions, events and
+  /// history rows. Advertised only: a stock gateway has none of them.
+  bool get uiSurfaces =>
+      advertisesSessionCapability(SurfaceCapabilityKey.surfaces);
+
+  /// The gateway serves renderer `a2ui`. Advertised only.
+  bool get uiA2ui => advertisesSessionCapability(SurfaceCapabilityKey.a2ui);
+
+  /// The gateway serves renderer `canvas` and the `ui.canvas.*` calls and
+  /// events. Advertised only.
+  bool get uiCanvas => advertisesSessionCapability(CanvasCapabilityKey.canvas);
+
+  /// The gateway serves `ui.canvas.create`. Advertised only.
+  bool get uiCanvasCreate =>
+      advertisesSessionCapability(CanvasCapabilityKey.create);
+
+  /// The gateway takes `surface_context` on `prompt.submit`. Advertised
+  /// only: without the key the param is refused, and the message with it.
+  bool get uiCanvasSelection =>
+      advertisesSessionCapability(CanvasCapabilityKey.selection);
+
+  /// The gateway takes `client_send_id` on `prompt.submit` (hmy-mf90). Read
+  /// from this connection only: an older gateway at the same address refuses
+  /// the unknown param, and the message with it.
+  bool get promptClientSendId =>
+      advertisesSessionCapabilityOnConnection(PromptCapabilityKey.clientSendId);
+
+  /// Probes `subagent.list` (the per-chat roster) once per connection on a
+  /// gateway that has not advertised thread support. [call] performs the RPC.
+  ///
+  /// A result, or a domain error, proves the method exists. An unknown-method
+  /// error proves it does not, and the app keeps the read-only task list. A
+  /// transport failure proves nothing, so a later call may probe again.
+  /// [reset] re-arms the probe for the next connection.
+  Future<void> probeThreadRoster(Future<Object?> Function() call) async {
+    if (_threadRosterProbeStarted ||
+        advertisesSessionCapability(ThreadCapabilityKey.roster)) {
+      return;
+    }
+    _threadRosterProbeStarted = true;
+    final epoch = _connectionEpoch;
+    try {
+      await call();
+      // An answer from a connection that has since been replaced says
+      // nothing about the current one.
+      if (epoch != _connectionEpoch) return;
+      recordSuccess(ThreadRpc.list);
+    } catch (error) {
+      if (epoch != _connectionEpoch) return;
+      recordFailure(ThreadRpc.list, error);
+      if (supportFor(ThreadRpc.list) == CapabilitySupport.unknown) {
+        _threadRosterProbeStarted = false;
+      }
+    }
   }
 
   void _record(String method, CapabilitySupport support) {

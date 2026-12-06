@@ -9,6 +9,9 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get summarizing_conversation => 'Unterhaltung wird zusammengefasst…';
+
+  @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
       'Eine einmalige Frage. Wird nach 72 Stunden automatisch archiviert; alles, was es wert ist, bleibt im Gedächtnis.';
 
@@ -287,9 +290,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle als Nächstes ein aktives Projekt';
 
   @override
-  String get choose_chat_model => 'Chat-Modell wählen';
-
-  @override
   String get choose_files => 'Dateien wählen';
 
   @override
@@ -309,6 +309,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get code_copied => 'Code kopiert';
+
+  @override
+  String approval_code_formatted(String language) {
+    return '$language formatiert';
+  }
+
+  @override
+  String get approval_code_original => 'Original';
+
+  @override
+  String get approval_code_copy_original => 'Original kopieren';
+
+  @override
+  String get approval_code_copied => 'Kopiert';
+
+  @override
+  String get approval_code_layout => 'Code-Layout';
 
   @override
   String get coming_next => 'Demnächst';
@@ -363,6 +380,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get conversations_in_this_project =>
       'Unterhaltungen in diesem Projekt';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
 
   @override
   String get copy_code => 'Code kopieren';
@@ -842,9 +865,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Hermes-Profil muss ein einfacher Profilname wie „sol“ sein, kein Pfad.';
 
   @override
-  String get hermes_reasoning_details => 'Hermes-Reasoning-Details';
-
-  @override
   String hermes_recovery_is_unavailable(Object error) {
     return 'Hermes-Wiederherstellung ist nicht verfügbar: $error';
   }
@@ -965,6 +985,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get message_hermes => 'Nachricht an Hermes…';
+
+  @override
+  String get composer_tap_to_type => 'Zum Schreiben tippen…';
 
   @override
   String get message_actions => 'Nachrichtenaktionen';
@@ -1585,6 +1608,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm =>
+      'Gesendet — warte auf Bestätigung von Hermes.';
+
+  @override
+  String get sent_hermes_is_still_working =>
+      'Gesendet — Hermes arbeitet noch. Die Antwort erscheint hier, sobald sie fertig ist.';
+
+  @override
   String get send_message => 'Nachricht senden';
 
   @override
@@ -1615,8 +1646,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get show_passphrase => 'Passphrase anzeigen';
 
   @override
-  String get show_tool_calls_thinking_and_message_metadata =>
-      'Tool-Aufrufe, Reasoning und Nachrichten-Metadaten anzeigen';
+  String get show_message_metadata_description =>
+      'Zur Fehlersuche: zeigt die gespeicherten Felder jeder Nachricht';
 
   @override
   String get signal_messages => 'Signal-Nachrichten';
@@ -1679,10 +1710,105 @@ class AppLocalizationsDe extends AppLocalizations {
   String get starting_hermes => 'Hermes wird gestartet…';
 
   @override
+  String chat_header_working(int count) {
+    return '$count working';
+  }
+
+  @override
+  String chat_header_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count need you',
+      one: '$count needs you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_header_failed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String chat_header_finished(int count) {
+    return '$count finished';
+  }
+
+  @override
+  String get chat_connection_reconnecting => 'Reconnecting';
+
+  @override
+  String get chat_connection_disconnected => 'Disconnected';
+
+  @override
+  String chat_title_project(String name) {
+    return 'Project $name';
+  }
+
+  @override
+  String get chat_title_show_threads => 'Show threads';
+
+  @override
+  String get thread_picker_manage => 'Manage';
+
+  @override
+  String thread_picker_slots(int used, int limit) {
+    return '$used of $limit slots';
+  }
+
+  @override
+  String get media_card_share => 'Share';
+
+  @override
   String get media_card_download => 'Download file';
 
   @override
   String get media_card_tap_to_download => 'Tap to download';
+
+  @override
+  String get media_card_maximize => 'Maximize preview';
+
+  @override
+  String get media_card_close_preview => 'Close preview';
+
+  @override
+  String design_artifact_revision(int n) {
+    return 'Revision $n';
+  }
+
+  @override
+  String get design_artifact_superseded => 'Überholt';
+
+  @override
+  String get design_artifact_latest => 'Neueste';
+
+  @override
+  String get design_artifact_current => 'Angezeigt';
+
+  @override
+  String get design_artifact_revisions => 'Revisionen';
+
+  @override
+  String get design_artifact_open_full_view => 'In Vollansicht öffnen';
+
+  @override
+  String design_artifact_based_on(int n) {
+    return 'Basiert auf Revision $n';
+  }
+
+  @override
+  String design_artifact_card_semantics(String title, int n) {
+    return '$title, Revision $n';
+  }
+
+  @override
+  String design_artifact_card_semantics_superseded(String title, int n) {
+    return '$title, Revision $n, überholt';
+  }
+
+  @override
+  String get full_view_reply => 'Antwort';
 
   @override
   String get still_loading_your_projects =>
@@ -1885,9 +2011,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titles_previews_and_models => 'Titel, Vorschauen und Modelle';
 
   @override
-  String get tool_activity => 'Tool-Aktivität';
-
-  @override
   String get trigger_now => 'Jetzt auslösen';
 
   @override
@@ -1984,7 +2107,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get verbose_mode => 'Ausführlicher Modus';
+  String get show_message_metadata => 'Nachrichten-Metadaten anzeigen';
 
   @override
   String get voice => 'Sprache';
@@ -2045,11 +2168,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String downloaded(Object filename) {
     return '$filename heruntergeladen';
-  }
-
-  @override
-  String activity_name_status(Object displayName, Object statusLabel) {
-    return '$displayName: $statusLabel';
   }
 
   @override
@@ -2135,11 +2253,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String model_scope_label(Object model, Object scope) {
-    return '$model • $scope';
-  }
-
-  @override
   String get this_chat => 'dieser Chat';
 
   @override
@@ -2167,6 +2280,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get latest_label => 'Neueste';
 
   @override
+  String get new_activity_label => 'Neue Aktivität';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count neu';
   }
@@ -2180,42 +2296,6 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '$count neue Nachricht',
     );
     return '$_temp0';
-  }
-
-  @override
-  String activity_failed_summary(Object failures, Object total) {
-    return '$failures fehlgeschlagen • $total gesamt';
-  }
-
-  @override
-  String activity_completed_summary(Object count) {
-    return '$count abgeschlossen';
-  }
-
-  @override
-  String tool_start_observed(Object time) {
-    return 'Start beobachtet um $time (Ortszeit)';
-  }
-
-  @override
-  String tool_last_observed(Object time) {
-    return 'Zuletzt beobachtet um $time (Ortszeit)';
-  }
-
-  @override
-  String tool_result_recorded(Object time) {
-    return 'Ergebnis erfasst um $time (Ortszeit)';
-  }
-
-  @override
-  String get tool_time_unavailable => 'Uhrzeit nicht verfügbar';
-
-  @override
-  String get hermes_is_using_a_tool => 'Hermes verwendet ein Tool';
-
-  @override
-  String hermes_is_using_tools(Object count) {
-    return 'Hermes verwendet $count Tools';
   }
 
   @override
@@ -2544,4 +2624,2564 @@ class AppLocalizationsDe extends AppLocalizations {
   String
   get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
       'Kompakt entfernt die Beschriftungen „You“ und „Hermes“ und verringert Blasenabstand, Abstände und Seitenränder.';
+
+  @override
+  String get material_you_fork_build => 'Material-You-Fork';
+
+  @override
+  String get fork_repository_on_github => 'Fork auf GitHub';
+
+  @override
+  String get upstream_project => 'Upstream-Projekt';
+
+  @override
+  String get color_label => 'Farbe';
+
+  @override
+  String get color_wallpaper => 'Hintergrund';
+
+  @override
+  String get color_hermes_gold => 'Hermes-Gold';
+
+  @override
+  String get color_blue => 'Blau';
+
+  @override
+  String get color_green => 'Grün';
+
+  @override
+  String get color_purple => 'Lila';
+
+  @override
+  String get color_pink => 'Pink';
+
+  @override
+  String get color_wallpaper_description => 'Passt sich deinem Hintergrund an';
+
+  @override
+  String get color_wallpaper_unavailable =>
+      'Hintergrundfarben erfordern Android 12 oder höher';
+
+  @override
+  String get pure_black => 'Reines Schwarz';
+
+  @override
+  String get pure_black_description =>
+      'Schwarzer Hintergrund im dunklen Design';
+
+  @override
+  String search_connection(String label) {
+    return '$label durchsuchen';
+  }
+
+  @override
+  String get more_approval_options => 'Weitere Freigabeoptionen';
+
+  @override
+  String get appearance_summary => 'Design, Farbe, Textgröße und Chatdichte';
+
+  @override
+  String get theme_label => 'Design';
+
+  @override
+  String get text_and_chats => 'Text und Chats';
+
+  @override
+  String get appearance_preview_question => 'Wie sehen Antworten aus?';
+
+  @override
+  String get appearance_preview_answer => 'So – deine Farben, deine Textgröße.';
+
+  @override
+  String get chat_icons => 'Chat-Symbole';
+
+  @override
+  String get chat_icons_letter => 'Buchstabe';
+
+  @override
+  String get chat_icons_on_device => 'Auf dem Gerät';
+
+  @override
+  String get chat_icons_by_hermes => 'Von Hermes';
+
+  @override
+  String get chat_icons_letter_blurb =>
+      'Der erste Buchstabe des Chat-Titels, für jeden Chat in derselben Form.';
+
+  @override
+  String get chat_icons_on_device_blurb =>
+      'Ein Symbol, das auf diesem Telefon zum Chat-Titel passend gewählt wird. Sofort und privat, kennt aber nur gängige Themen.';
+
+  @override
+  String get chat_icons_hermes_blurb =>
+      'Hermes liest jeden Chat-Titel und wählt ein Symbol aus dem Material-Satz. Ein neuer Chat zeigt die Zuordnung auf dem Gerät, bis Hermes antwortet.';
+
+  @override
+  String get chat_icons_mixed_shapes => 'Gemischte Formen';
+
+  @override
+  String get chat_icons_mixed_shapes_description =>
+      'Jeder Chat behält eine zufällig gewählte Form';
+
+  @override
+  String get chat_icons_relabel => 'Alle Chats neu zuordnen';
+
+  @override
+  String chat_icons_relabel_status(int labelled, int waiting) {
+    return '$labelled von Hermes zugeordnet · $waiting ausstehend';
+  }
+
+  @override
+  String chat_icons_privacy(String connection) {
+    return 'Nur Chat-Titel werden gebündelt an einen verborgenen Chat auf $connection gesendet. Dabei wird das Standardmodell dieses Profils verwendet.';
+  }
+
+  @override
+  String get agent_sudo_credential_title => 'Agent SUDO password';
+
+  @override
+  String get agent_sudo_credential_subtitle_saved =>
+      'Saved on this device (Keystore-protected). Never shown or logged.';
+
+  @override
+  String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
+
+  @override
+  String get agent_sudo_auto_answer => 'Answer sudo automatically';
+
+  @override
+  String get agent_sudo_auto_answer_subtitle =>
+      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+
+  @override
+  String get agent_sudo_save => 'Save SUDO password';
+
+  @override
+  String get agent_sudo_clear => 'Clear saved password';
+
+  @override
+  String get agent_sudo_audit_title => 'Auto-answered requests';
+
+  @override
+  String get agent_sudo_audit_empty => 'None yet';
+
+  @override
+  String get agent_sudo_password_dialog_title => 'Save SUDO password';
+
+  @override
+  String get agent_sudo_password_dialog_hint => 'Mac admin (sudo) password';
+
+  @override
+  String get agent_sudo_password_confirm_hint => 'Repeat the password';
+
+  @override
+  String get agent_sudo_password_mismatch => 'The passwords do not match';
+
+  @override
+  String get agent_sudo_password_empty => 'Enter a password';
+
+  @override
+  String get agent_sudo_biometric_reason =>
+      'Confirm to enable automatic sudo answers';
+
+  @override
+  String get agent_sudo_auto_answered_notice =>
+      'Sudo request answered automatically';
+
+  @override
+  String get agent_sudo_clear_confirm =>
+      'Clear the saved SUDO password? Automatic answers stop immediately.';
+
+  @override
+  String get agent_sudo_saved_snackbar => 'SUDO password saved';
+
+  @override
+  String get agent_sudo_cleared_snackbar => 'SUDO password cleared';
+
+  @override
+  String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
+
+  @override
+  String get agent_sudo_fetch_subtitle =>
+      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+
+  @override
+  String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
+
+  @override
+  String get agent_sudo_audit_kind_fetch => 'fetch';
+
+  @override
+  String get agent_sudo_audit_kind_auto => 'auto-answer';
+
+  @override
+  String get agent_sudo_enable_cancelled =>
+      'Enable cancelled — the toggle stays off.';
+
+  @override
+  String get agent_sudo_enable_needs_password =>
+      'Save the SUDO password first to enable this.';
+
+  @override
+  String agent_sudo_enable_biometric_error(String code) {
+    return 'Biometric check failed ($code) — re-enter the SUDO password to enable instead.';
+  }
+
+  @override
+  String get activity_thinking => 'Denkt nach';
+
+  @override
+  String activity_failed_label(String summary) {
+    return 'Fehlgeschlagen: $summary';
+  }
+
+  @override
+  String activity_stopped_label(String summary) {
+    return 'Gestoppt: $summary';
+  }
+
+  @override
+  String get activity_state_running => 'Läuft';
+
+  @override
+  String get activity_state_completed => 'Abgeschlossen';
+
+  @override
+  String get activity_state_failed => 'Fehlgeschlagen';
+
+  @override
+  String get activity_show_details => 'Details anzeigen';
+
+  @override
+  String get improvement_label => 'Verbesserung:';
+
+  @override
+  String get activity_hide_details => 'Details ausblenden';
+
+  @override
+  String activity_completed_in(String duration) {
+    return 'Abgeschlossen in $duration';
+  }
+
+  @override
+  String activity_failed_after(String duration) {
+    return 'Fehlgeschlagen nach $duration';
+  }
+
+  @override
+  String turn_fold_worked_for(String duration) {
+    return '$duration gearbeitet';
+  }
+
+  @override
+  String turn_fold_steps(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schritte ausgeführt',
+      one: '$count Schritt ausgeführt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turn_fold_failed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fehlgeschlagen',
+      one: '$count fehlgeschlagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turn_fold_show_steps => 'Schritte anzeigen';
+
+  @override
+  String get turn_fold_hide_steps => 'Schritte ausblenden';
+
+  @override
+  String duration_hours_minutes(int hours, int minutes) {
+    return '$hours Std. $minutes Min.';
+  }
+
+  @override
+  String duration_minutes_seconds(int minutes, int seconds) {
+    return '$minutes Min. $seconds Sek.';
+  }
+
+  @override
+  String duration_seconds(int seconds) {
+    return '$seconds Sek.';
+  }
+
+  @override
+  String activity_group_commands(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Befehle ausgeführt',
+      one: '$count Befehl ausgeführt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_read(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien gelesen',
+      one: '$count Datei gelesen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_edited(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien bearbeitet',
+      one: '$count Datei bearbeitet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_searches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Suchen ausgeführt',
+      one: '$count Suche ausgeführt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_generic(String tool, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$tool $count-mal verwendet',
+      one: '$tool $count-mal verwendet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activity_sheet_command_executions => 'Befehlsausführungen';
+
+  @override
+  String get activity_sheet_arguments => 'Argumente';
+
+  @override
+  String get activity_sheet_output => 'Ausgabe';
+
+  @override
+  String get activity_sheet_output_truncated => 'Ausgabe gekürzt';
+
+  @override
+  String get activity_sheet_details => 'Details';
+
+  @override
+  String get thread_state_running => 'Läuft';
+
+  @override
+  String get thread_state_needs_you => 'Braucht dich';
+
+  @override
+  String get thread_state_done => 'Fertig';
+
+  @override
+  String get thread_state_failed => 'Fehlgeschlagen';
+
+  @override
+  String get thread_state_stopped => 'Gestoppt';
+
+  @override
+  String get thread_state_queued => 'In Warteschlange';
+
+  @override
+  String thread_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tools',
+      one: '$count Tool',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_untitled => 'Thread';
+
+  @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => 'Läuft';
+
+  @override
+  String get kanban_status_queued => 'In Warteschlange';
+
+  @override
+  String get kanban_status_blocked => 'Blockiert';
+
+  @override
+  String get kanban_status_review => 'In Prüfung';
+
+  @override
+  String get kanban_status_done => 'Fertig';
+
+  @override
+  String get kanban_read_only => 'Hier nur lesbar · kein Steuern oder Stoppen';
+
+  @override
+  String get kanban_latest_update => 'Letztes Update';
+
+  @override
+  String get kanban_why_blocked => 'Warum es blockiert ist';
+
+  @override
+  String get kanban_run_transcript => 'Lauf-Transkript';
+
+  @override
+  String get kanban_run_history => 'Laufverlauf';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return 'Lauf $number · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => 'Unterbrochen';
+
+  @override
+  String get kanban_run_failed => 'Fehlgeschlagen';
+
+  @override
+  String get kanban_run_timed_out => 'Zeitüberschreitung';
+
+  @override
+  String get kanban_run_released => 'Zurück in der Warteschlange';
+
+  @override
+  String get kanban_run_unknown => 'Status unbekannt';
+
+  @override
+  String get kanban_no_run_yet => 'Noch kein Lauf';
+
+  @override
+  String get kanban_no_run_yet_body =>
+      'Die Aufgabe wartet. Aktivität erscheint hier, sobald ein Worker startet.';
+
+  @override
+  String get kanban_no_transcript =>
+      'Für diesen Lauf ist kein Transkript verfügbar.';
+
+  @override
+  String get kanban_transcript_failed =>
+      'Das Transkript konnte nicht geladen werden.';
+
+  @override
+  String get threads_all => 'Alle';
+
+  @override
+  String get threads_paused_chip => 'Pausiert';
+
+  @override
+  String get threads_title => 'Threads';
+
+  @override
+  String threads_slots_in_use(int used, int limit) {
+    return '$used von $limit Plätzen belegt';
+  }
+
+  @override
+  String threads_active_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktive Threads',
+      one: '$count aktiver Thread',
+      zero: 'Keine Threads aktiv',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_earlier => 'Frühere Threads';
+
+  @override
+  String threads_earlier_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in diesem Chat beendet',
+      one: '$count in diesem Chat beendet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_stop_tooltip => 'Thread stoppen';
+
+  @override
+  String get threads_stop_all => 'Alle stoppen';
+
+  @override
+  String get threads_stop_all_title => 'Alle Threads stoppen?';
+
+  @override
+  String threads_stop_all_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dadurch werden alle $count laufenden Threads in diesem Chat unterbrochen.',
+      one:
+          'Dadurch wird der $count laufende Thread in diesem Chat unterbrochen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_pause_new => 'Neue Threads pausieren';
+
+  @override
+  String get threads_resume_new => 'Neue Threads fortsetzen';
+
+  @override
+  String get threads_pause_gateway_wide =>
+      'Pausiert neue Threads für jeden Chat auf diesem Gateway. Laufende Threads arbeiten weiter.';
+
+  @override
+  String get threads_paused_gateway_wide =>
+      'Neue Threads sind für jeden Chat auf diesem Gateway pausiert.';
+
+  @override
+  String threads_action_failed(String error) {
+    return 'Gateway nicht erreichbar: $error';
+  }
+
+  @override
+  String get threads_already_finished => 'Dieser Thread war bereits beendet.';
+
+  @override
+  String thread_of_chat(String chat) {
+    return 'Thread von $chat';
+  }
+
+  @override
+  String get thread_live => 'Live';
+
+  @override
+  String get thread_task_title => 'Aufgabe vom Koordinator';
+
+  @override
+  String get thread_history_unavailable =>
+      'Das gespeicherte Protokoll konnte nicht geladen werden.';
+
+  @override
+  String get thread_history_partial => 'Frühere Schritte sind nicht verfügbar.';
+
+  @override
+  String get thread_live_tail_truncated =>
+      'Es wird die neueste Aktivität angezeigt. Frühere Schritte erscheinen, sobald der Thread fertig ist.';
+
+  @override
+  String get thread_no_activity_yet => 'Noch nichts von diesem Thread.';
+
+  @override
+  String get thread_live_unavailable =>
+      'Der Live-Fortschritt dieses Threads ist gerade nicht verfügbar. Das vollständige Protokoll erscheint, sobald der Thread fertig ist.';
+
+  @override
+  String get thread_live_failed =>
+      'Der Live-Fortschritt konnte nicht geladen werden. Es wird automatisch erneut versucht.';
+
+  @override
+  String get thread_queued_waiting => 'Wartet auf einen freien Platz';
+
+  @override
+  String thread_queue_position(int position) {
+    return 'Position $position in der Warteschlange';
+  }
+
+  @override
+  String get thread_steer_hint => 'Diesen Thread lenken …';
+
+  @override
+  String get thread_steer_send => 'Lenken';
+
+  @override
+  String get thread_steer_sent =>
+      'Hinweis für den nächsten Schritt des Threads eingereiht.';
+
+  @override
+  String get thread_steer_acknowledged =>
+      'Der Thread hat deinen Hinweis übernommen.';
+
+  @override
+  String get thread_steer_did_not_land =>
+      'Der Thread war fertig, bevor dein Hinweis ankam. Der Text bleibt erhalten, damit du ihn als Folgeauftrag senden kannst.';
+
+  @override
+  String get thread_steer_unsupported =>
+      'Dieser Thread nimmt keine Hinweise an.';
+
+  @override
+  String get thread_steer_unavailable_gateway =>
+      'Dieses Gateway kann Threads nicht lenken.';
+
+  @override
+  String thread_steer_failed(String error) {
+    return 'Hinweis konnte nicht gesendet werden: $error';
+  }
+
+  @override
+  String get thread_follow_up_hint => 'Folgeauftrag senden …';
+
+  @override
+  String get thread_follow_up_send => 'Thread fortsetzen';
+
+  @override
+  String get thread_continue_queued =>
+      'Folgeauftrag eingereiht. Er startet, sobald ein Platz frei wird.';
+
+  @override
+  String get thread_continue_started => 'Der Thread läuft wieder.';
+
+  @override
+  String thread_continue_rejected(String reason) {
+    return 'Das Gateway hat den Folgeauftrag abgelehnt: $reason';
+  }
+
+  @override
+  String thread_continue_failed(String error) {
+    return 'Folgeauftrag konnte nicht gesendet werden: $error';
+  }
+
+  @override
+  String threads_started(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Threads gestartet',
+      one: '$count Thread gestartet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_report_finished(String goal) {
+    return '$goal · fertig';
+  }
+
+  @override
+  String thread_report_failed(String goal) {
+    return '$goal · fehlgeschlagen';
+  }
+
+  @override
+  String thread_report_stopped(String goal) {
+    return '$goal · gestoppt';
+  }
+
+  @override
+  String get thread_report_no_summary =>
+      'Der Thread hat keine Zusammenfassung geliefert.';
+
+  @override
+  String get thread_report_show_full => 'Vollständigen Bericht anzeigen';
+
+  @override
+  String get thread_report_show_less => 'Weniger anzeigen';
+
+  @override
+  String get thread_open => 'Thread öffnen';
+
+  @override
+  String thread_continue_dialog_title(String goal) {
+    return '$goal fortsetzen';
+  }
+
+  @override
+  String get thread_continue_dialog_hint => 'Was soll er als Nächstes tun?';
+
+  @override
+  String thread_update_title(String goal) {
+    return '$goal · Zwischenstand';
+  }
+
+  @override
+  String thread_question_title(String goal) {
+    return '$goal fragt';
+  }
+
+  @override
+  String thread_updates_merged(int count) {
+    return '$count Zwischenstände zusammengefasst';
+  }
+
+  @override
+  String get thread_reply => 'Antworten';
+
+  @override
+  String get thread_let_coordinator_decide => 'Koordinator entscheiden lassen';
+
+  @override
+  String thread_reply_dialog_title(String goal) {
+    return 'Auf $goal antworten';
+  }
+
+  @override
+  String get thread_reply_hint => 'Deine Antwort';
+
+  @override
+  String thread_question_answered_by_you(String answer) {
+    return 'Deine Antwort: $answer';
+  }
+
+  @override
+  String thread_question_answered_by_coordinator(String answer) {
+    return 'Der Koordinator hat geantwortet: $answer';
+  }
+
+  @override
+  String get thread_question_answered => 'Beantwortet.';
+
+  @override
+  String get thread_question_answered_coordinator_plain =>
+      'Der Koordinator hat geantwortet.';
+
+  @override
+  String get thread_question_deciding =>
+      'Koordinator wurde um Entscheidung gebeten …';
+
+  @override
+  String get thread_question_expired =>
+      'Ohne Antwort abgelaufen. Der Thread hat weitergemacht.';
+
+  @override
+  String get thread_question_cancelled => 'Der Thread wartet nicht mehr.';
+
+  @override
+  String get thread_question_closed => 'Wartet nicht mehr auf eine Antwort.';
+
+  @override
+  String thread_reply_failed(String error) {
+    return 'Antwort konnte nicht gesendet werden: $error';
+  }
+
+  @override
+  String get coordinator_mode => 'Koordinatormodus';
+
+  @override
+  String get coordinator_mode_subtitle => 'Lange Arbeit an Threads abgeben';
+
+  @override
+  String get coordinator_mode_unavailable =>
+      'Das Gateway muss aktualisiert werden';
+
+  @override
+  String get coordinator_default_new_chats =>
+      'Neue Chats nutzen den Koordinatormodus';
+
+  @override
+  String get coordinator_default_new_chats_subtitle =>
+      'Der Hauptchat gibt längere Arbeit an Hintergrund-Threads ab.';
+
+  @override
+  String coordinator_mode_failed(String error) {
+    return 'Koordinatormodus konnte nicht geändert werden: $error';
+  }
+
+  @override
+  String approval_from_thread(String goal) {
+    return 'Von Thread: $goal';
+  }
+
+  @override
+  String get thread_notification_finished_title => 'Thread fertig';
+
+  @override
+  String get thread_notification_failed_title => 'Thread fehlgeschlagen';
+
+  @override
+  String get thread_notification_question_title => 'Ein Thread braucht dich';
+
+  @override
+  String get thread_notification_private_finished => 'Ein Thread ist fertig.';
+
+  @override
+  String get thread_notification_private_attention =>
+      'Ein Thread braucht deine Aufmerksamkeit.';
+
+  @override
+  String get notification_hide_content =>
+      'Inhalte in Benachrichtigungen ausblenden';
+
+  @override
+  String get notification_hide_content_subtitle =>
+      'Thread-Benachrichtigungen melden nur, dass ein Thread fertig ist oder Aufmerksamkeit braucht.';
+
+  @override
+  String get surfaces_setting_title => 'Hermes darf interaktive Karten zeigen';
+
+  @override
+  String get surfaces_setting_subtitle =>
+      'Antworten können als Karten mit Bedienelementen kommen. Gilt ab der nächsten Verbindung.';
+
+  @override
+  String get surface_untitled => 'Karte';
+
+  @override
+  String get surface_status_streaming => 'Hermes zeichnet diese Karte…';
+
+  @override
+  String get surface_status_waiting => 'Hermes wartet auf deine Antwort';
+
+  @override
+  String get surface_status_answered => 'Beantwortet';
+
+  @override
+  String get surface_status_loading => 'Karte wird geladen…';
+
+  @override
+  String get surface_note_unsupported =>
+      'Text wird angezeigt: Diese App kann diese Karte noch nicht darstellen.';
+
+  @override
+  String get surface_note_failed =>
+      'Text wird angezeigt: Diese Karte konnte nicht dargestellt werden.';
+
+  @override
+  String get surface_note_removed => 'Diese Karte wurde entfernt.';
+
+  @override
+  String get surface_note_error =>
+      'Hermes konnte diese Karte nicht fertigstellen.';
+
+  @override
+  String get surface_note_unavailable =>
+      'Text wird angezeigt: Die Karte konnte nicht geladen werden.';
+
+  @override
+  String get surface_action_failed =>
+      'Das hat nicht geklappt. Versuch es noch einmal.';
+
+  @override
+  String get surface_action_busy =>
+      'Hermes ist beschäftigt. Versuch es gleich noch einmal.';
+
+  @override
+  String get surface_action_stale =>
+      'Diese Karte hat sich geändert. Die neueste Version wird angezeigt.';
+
+  @override
+  String get surface_action_closed =>
+      'Diese Karte nimmt keine Aktionen mehr an.';
+
+  @override
+  String get surface_action_sent => 'An Hermes gesendet';
+
+  @override
+  String get surface_a11y_status_ok => 'OK';
+
+  @override
+  String get surface_a11y_status_warning => 'Warnung';
+
+  @override
+  String get surface_a11y_status_error => 'Fehler';
+
+  @override
+  String get surface_a11y_status_info => 'Info';
+
+  @override
+  String get surface_a11y_status_pending => 'Ausstehend';
+
+  @override
+  String get surface_a11y_status_running => 'Läuft';
+
+  @override
+  String get surface_a11y_trend_up => 'gestiegen';
+
+  @override
+  String get surface_a11y_trend_down => 'gefallen';
+
+  @override
+  String get surface_a11y_trend_flat => 'unverändert';
+
+  @override
+  String get surface_a11y_progress_unknown => 'In Arbeit';
+
+  @override
+  String get surface_expand => 'Erweitern';
+
+  @override
+  String get canvas_empty =>
+      'Dieses Canvas ist leer. Öffne es, um zu zeichnen.';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return 'Elemente: $count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return 'Verbindungen: $count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return 'Bearbeitet $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return 'In dieser Vorschau nicht gezeigt: $count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return 'Canvas-Vorschau. $summary';
+  }
+
+  @override
+  String get canvas_card_stale => 'Veraltet';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return 'Veraltet · zuletzt gelesen $time';
+  }
+
+  @override
+  String get canvas_card_never_read => 'Veraltet · nie gelesen';
+
+  @override
+  String get canvas_status_running => 'Läuft';
+
+  @override
+  String get canvas_status_waiting => 'Wartet';
+
+  @override
+  String get canvas_status_done => 'Fertig';
+
+  @override
+  String get canvas_status_failed => 'Fehlgeschlagen';
+
+  @override
+  String get canvas_status_open => 'Offen';
+
+  @override
+  String get canvas_status_closed => 'Geschlossen';
+
+  @override
+  String get canvas_status_unknown => 'Unbekannt';
+
+  @override
+  String get canvas_mode_edit => 'Bearbeiten';
+
+  @override
+  String get canvas_mode_read => 'Schreibgeschützt';
+
+  @override
+  String get canvas_read_unsupported =>
+      'Dieses Gateway kann Canvas-Änderungen nicht speichern.';
+
+  @override
+  String get canvas_read_closed => 'Dieses Canvas ist geschlossen.';
+
+  @override
+  String get canvas_read_offline =>
+      'Offline. Verbinde dich neu, um weiterzuarbeiten.';
+
+  @override
+  String get canvas_offline_queued =>
+      'Offline. Deine Änderungen werden nach dem Verbinden gespeichert.';
+
+  @override
+  String get canvas_note_edits_lost =>
+      'Einige Änderungen konnten nicht gespeichert werden. Das gespeicherte Canvas wird gezeigt.';
+
+  @override
+  String get canvas_note_refused =>
+      'Diese Änderung wurde abgelehnt. Das gespeicherte Canvas wird gezeigt.';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return 'Diese Änderung überschreitet ein Canvas-Limit: $limit.';
+  }
+
+  @override
+  String get canvas_note_action_unavailable =>
+      'Dieses Gateway kann das von einem Canvas noch nicht annehmen.';
+
+  @override
+  String get canvas_note_ref_unavailable => 'Das ließ sich nicht öffnen.';
+
+  @override
+  String get canvas_note_export_failed =>
+      'Das Canvas konnte nicht exportiert werden.';
+
+  @override
+  String get canvas_note_image_failed =>
+      'Das Bild konnte nicht hinzugefügt werden.';
+
+  @override
+  String get canvas_note_dismiss => 'Schließen';
+
+  @override
+  String get canvas_share => 'Als Bild teilen';
+
+  @override
+  String get canvas_add_image => 'Bild hinzufügen';
+
+  @override
+  String get canvas_unavailable =>
+      'Das Canvas kann auf diesem Gerät nicht angezeigt werden.';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return 'Zu: $label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return 'Zu: $label, +$count';
+  }
+
+  @override
+  String get canvas_selection_clear => 'Canvas-Auswahl entfernen';
+
+  @override
+  String get canvas_selection_not_sent =>
+      'Dieses Gateway kann eine Canvas-Auswahl noch nicht empfangen. Deine Nachricht wird ohne sie gesendet.';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return 'Zuletzt gelesen $time';
+  }
+
+  @override
+  String get canvas_ref_thread => 'Thread';
+
+  @override
+  String get canvas_ref_bead => 'Aufgabe';
+
+  @override
+  String get canvas_ref_session => 'Chat';
+
+  @override
+  String get canvas_ref_artifact => 'Datei';
+
+  @override
+  String get canvas_ref_close => 'Schließen';
+
+  @override
+  String get workspace_close => 'Arbeitsbereich schließen';
+
+  @override
+  String get workspace_divider_label => 'Bereichsgröße ändern';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return 'Deine Wahl: $choice';
+  }
+
+  @override
+  String get surface_image_load => 'Bild laden';
+
+  @override
+  String get surface_image_placeholder => 'Bild';
+
+  @override
+  String get surface_table_yes => 'Ja';
+
+  @override
+  String get surface_table_no => 'Nein';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return 'Tabelle, $rows Zeilen. Spalten: $columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return 'zuletzt $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count Werte von $low bis $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return 'Werte: $values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return 'Knoten: $nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return 'Verbindungen: $edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from nach $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return 'Gruppe $name: $members';
+  }
+
+  @override
+  String get surface_recommended => 'Empfohlen';
+
+  @override
+  String get surface_choose => 'Wählen';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '$option wählen';
+  }
+
+  @override
+  String get surface_a11y_file => 'Datei';
+
+  @override
+  String get surface_a11y_file_image => 'Bilddatei';
+
+  @override
+  String get surface_a11y_file_artifact => 'Artefakt';
+
+  @override
+  String get surface_form_closed_interrupted =>
+      'Dieses Formular wurde geschlossen: Der Turn wurde gestoppt.';
+
+  @override
+  String get surface_form_closed_timeout =>
+      'Dieses Formular wurde geschlossen: Es wurde nicht rechtzeitig beantwortet.';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return 'Deine Antwort: $answer';
+  }
+
+  @override
+  String get surface_inspector_setting_title => 'Karten-Inspektor';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      'Halte eine interaktive Karte gedrückt, um ID, Revision und Payload zu sehen. Zur Fehlersuche.';
+
+  @override
+  String get surface_inspector_title => 'Kartendetails';
+
+  @override
+  String get surface_inspector_id => 'Surface-ID';
+
+  @override
+  String get surface_inspector_name => 'Name';
+
+  @override
+  String get surface_inspector_renderer => 'Renderer';
+
+  @override
+  String get surface_inspector_catalog => 'Katalog';
+
+  @override
+  String get surface_inspector_revision => 'Revision';
+
+  @override
+  String get surface_inspector_status => 'Status';
+
+  @override
+  String get surface_inspector_validation => 'Validierung';
+
+  @override
+  String get surface_inspector_valid => 'Gültig: gezeichnet';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return 'Fallback wird gezeigt ($reason)';
+  }
+
+  @override
+  String get surface_inspector_payload => 'Payload (JSON)';
+
+  @override
+  String get surface_inspector_no_payload =>
+      'Für diese Karte liegt kein Payload vor.';
+
+  @override
+  String get surface_inspector_fallback_text => 'Fallback-Text';
+
+  @override
+  String get surface_inspector_show_fallback => 'Fallback zeigen';
+
+  @override
+  String get surface_inspector_hide_fallback => 'Fallback ausblenden';
+
+  @override
+  String get surface_inspector_copy => 'JSON kopieren';
+
+  @override
+  String get surface_inspector_copied => 'JSON kopiert';
+
+  @override
+  String surface_list_more(Object count) {
+    return '$count weitere anzeigen';
+  }
+
+  @override
+  String get surface_form_closed =>
+      'Dieses Formular wurde ohne Antwort geschlossen.';
+
+  @override
+  String get canvas_note_ref_stale =>
+      'Hermes konnte nicht lesen, worauf diese Karte verweist. Es gibt nichts zu öffnen.';
+
+  @override
+  String get canvas_note_action_sent =>
+      'An Hermes gesendet. Die Antwort steht im Chat.';
+
+  @override
+  String get canvas_note_action_failed =>
+      'Das hat nicht geklappt. Versuch es noch einmal.';
+
+  @override
+  String get canvas_stopped =>
+      'Das Canvas wurde angehalten. Nichts ist verloren: Lade es neu, um weiterzuarbeiten.';
+
+  @override
+  String get canvas_reload => 'Canvas neu laden';
+
+  @override
+  String get canvas_ask_selection => 'Zur Auswahl fragen';
+
+  @override
+  String get canvas_open_ref_title => 'Das öffnen?';
+
+  @override
+  String get canvas_open_ref_untitled =>
+      'Hermes hat dafür keinen Titel gelesen.';
+
+  @override
+  String get canvas_open_ref_open => 'Öffnen';
+
+  @override
+  String get canvas_open_ref_cancel => 'Abbrechen';
+
+  @override
+  String get canvas_new => 'Neues Canvas';
+
+  @override
+  String get canvas_new_title_label => 'Canvas-Titel';
+
+  @override
+  String get canvas_new_create => 'Erstellen';
+
+  @override
+  String get canvas_new_failed => 'Das Canvas konnte nicht erstellt werden.';
+
+  @override
+  String get project_folder_label => 'Ordner';
+
+  @override
+  String get project_folder_new_default =>
+      'Neuer Ordner (wird für dich erstellt)';
+
+  @override
+  String get project_folder_use_existing => 'Vorhandenen Ordner verwenden';
+
+  @override
+  String get project_folder_clear => 'Stattdessen neuen Ordner verwenden';
+
+  @override
+  String get folder_picker_title => 'Ordner auswählen';
+
+  @override
+  String get folder_picker_use_this => 'Diesen Ordner verwenden';
+
+  @override
+  String get folder_picker_up => 'Eine Ebene nach oben';
+
+  @override
+  String get folder_picker_empty_title => 'Keine Ordner hier';
+
+  @override
+  String get folder_picker_empty_message =>
+      'Dieser Ordner hat keine Unterordner. Du kannst ihn trotzdem verwenden.';
+
+  @override
+  String get folder_picker_error_title => 'Ordner konnten nicht geladen werden';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return 'Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: $error';
+  }
+
+  @override
+  String get model_and_effort => 'Model and effort';
+
+  @override
+  String search_models_count(Object count) {
+    return 'Search $count models';
+  }
+
+  @override
+  String get model_default_badge => 'Default';
+
+  @override
+  String no_models_match_query(Object query) {
+    return 'No models match “$query”';
+  }
+
+  @override
+  String get no_models_match_filters => 'No models match these filters';
+
+  @override
+  String get clear_filters => 'Clear filters';
+
+  @override
+  String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => 'Chats filtern';
+
+  @override
+  String get project_show_all => 'Alle anzeigen';
+
+  @override
+  String get project_close_search => 'Suche schließen';
+
+  @override
+  String get project_no_filtered_chats => 'Keine Chats in diesem Filter';
+
+  @override
+  String get project_no_filtered_chats_message => 'Wähle einen anderen Filter.';
+
+  @override
+  String get project_no_reported_subfolders => 'Keine gemeldeten Unterordner';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      'Dateien zeigt die vom Gateway gemeldeten Ordnerpfade, nicht den Inhalt des Host-Dateisystems.';
+
+  @override
+  String get process_complete_kind => 'Hintergrundprozess';
+
+  @override
+  String get process_complete_fallback => 'Hintergrundprozess beendet';
+
+  @override
+  String get process_complete_report => 'An Hermes gesendeter Bericht';
+
+  @override
+  String get process_complete_report_empty =>
+      'Es wurde kein Berichtstext gespeichert';
+
+  @override
+  String get user_image_open => 'Bild öffnen';
+
+  @override
+  String get reply_branch_new_chat => 'In neuem Chat abzweigen';
+
+  @override
+  String get reply_branch_unavailable =>
+      'Dieses Gateway kann noch nicht ab einer bestimmten Antwort abzweigen';
+
+  @override
+  String get reply_branch_not_saved =>
+      'Diese Antwort wird noch gespeichert. Versuche es gleich noch einmal.';
+
+  @override
+  String get reply_branch_refused =>
+      'Von dieser Antwort kann nicht abgezweigt werden';
+
+  @override
+  String get reply_branch_uncertain =>
+      'Die Abzweigung konnte nicht bestätigt werden. Tippe erneut auf „In neuem Chat abzweigen“, um sie zu öffnen.';
+
+  @override
+  String get reply_to_message => 'Antworten';
+
+  @override
+  String get reply_quote_label => 'Antwort an Hermes';
+
+  @override
+  String get reply_quote_remove => 'Zitat entfernen';
+
+  @override
+  String get connection_card_title => 'Connection request';
+
+  @override
+  String connection_card_install(String name) {
+    return 'Install $name?';
+  }
+
+  @override
+  String connection_card_enable(String name) {
+    return 'Enable $name?';
+  }
+
+  @override
+  String connection_card_connect(String name) {
+    return 'Connect $name';
+  }
+
+  @override
+  String get connection_kind_mcp => 'MCP server';
+
+  @override
+  String get connection_kind_plugin => 'Plugin';
+
+  @override
+  String get connection_kind_skill => 'Skill';
+
+  @override
+  String get connection_kind_connector => 'Account';
+
+  @override
+  String connection_runs(String command) {
+    return 'Runs: $command';
+  }
+
+  @override
+  String connection_contacts(String url) {
+    return 'Connects to: $url';
+  }
+
+  @override
+  String connection_source(String repo) {
+    return 'Source: $repo';
+  }
+
+  @override
+  String get connection_state_pending => 'Waiting for your answer';
+
+  @override
+  String get connection_state_initiated => 'Working…';
+
+  @override
+  String get connection_state_connected => 'Done';
+
+  @override
+  String get connection_state_skipped => 'Declined';
+
+  @override
+  String get connection_state_failed => 'Failed';
+
+  @override
+  String get connection_state_expired => 'Expired';
+
+  @override
+  String get connection_approve => 'Approve';
+
+  @override
+  String get connection_decline => 'Decline';
+
+  @override
+  String connection_approve_semantics(String name) {
+    return 'Approve $name';
+  }
+
+  @override
+  String connection_decline_semantics(String name) {
+    return 'Decline $name';
+  }
+
+  @override
+  String get connection_continue => 'Continue without connecting';
+
+  @override
+  String get connection_unsupported_credentials =>
+      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+
+  @override
+  String get connection_unsupported_sign_in =>
+      'Sign-in for this continues on the desktop. You can decline it here.';
+
+  @override
+  String get connection_unsupported_unknown =>
+      'Android cannot approve this kind of request. You can decline it here.';
+
+  @override
+  String get connection_directory_unsupported =>
+      'The connections directory is not available on Android.';
+
+  @override
+  String connection_deadline(int minutes) {
+    return 'Answer within $minutes min';
+  }
+
+  @override
+  String get connection_timed_out => 'Timed out. Ask Hermes again to retry.';
+
+  @override
+  String get connection_settled => 'Request finished';
+
+  @override
+  String get connection_closed => 'This request is no longer open.';
+
+  @override
+  String get connection_sending => 'Sending your answer…';
+
+  @override
+  String connection_respond_failed(String error) {
+    return 'Your answer was not delivered: $error';
+  }
+
+  @override
+  String get connection_answered => 'Answered';
+
+  @override
+  String get connection_waiting_gateway =>
+      'Not answerable here until the gateway resends it';
+
+  @override
+  String get connection_state_unknown => 'Result not received';
+
+  @override
+  String get connection_outcome_approved => 'Approved';
+
+  @override
+  String get connection_outcome_declined => 'Declined';
+
+  @override
+  String get connection_outcome_continued => 'Continued';
+
+  @override
+  String get connection_outcome_timed_out => 'Timed out';
+
+  @override
+  String get connection_outcome_closed => 'No longer open';
+
+  @override
+  String get connection_outcome_unanswered => 'Not answered';
+
+  @override
+  String get connection_outcome_elsewhere => 'Not answered here';
+
+  @override
+  String connection_outcome_semantics(String outcome, String request) {
+    return '$outcome: $request';
+  }
+
+  @override
+  String get approval_card_tool_terminal => 'Terminal';
+
+  @override
+  String get approval_card_title => 'Diesen Befehl erlauben?';
+
+  @override
+  String get approval_card_title_action => 'Diese Aktion erlauben?';
+
+  @override
+  String get approval_outcome_once => 'Einmal erlaubt';
+
+  @override
+  String get approval_outcome_session => 'Für diese Sitzung erlaubt';
+
+  @override
+  String get approval_outcome_always => 'Immer erlaubt';
+
+  @override
+  String get approval_outcome_deny => 'Abgelehnt';
+
+  @override
+  String get approval_outcome_expired => 'Abgelaufen – nicht erlaubt';
+
+  @override
+  String get approval_outcome_withdrawn => 'Zurückgezogen – nicht erlaubt';
+
+  @override
+  String get approval_outcome_resolved =>
+      'Anderswo beantwortet – Auswahl hier unbekannt';
+
+  @override
+  String get approval_outcome_unknown => 'Beendet – Ergebnis hier unbekannt';
+
+  @override
+  String get approval_card_inactive =>
+      'Hier nicht aktiv – keine Antwort gesendet';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen',
+      one: '1 Zeile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept =>
+      'Der Code wird auf diesem Gerät nicht gespeichert';
+
+  @override
+  String get approval_card_card_only => 'Only a tap on this card answers it';
+
+  @override
+  String approval_card_expires_at(String time) {
+    return 'Expires $time';
+  }
+
+  @override
+  String get approval_card_reconnecting =>
+      'Reconnecting — Hermes is still waiting, nothing was sent';
+
+  @override
+  String get pending_approvals_title => 'Pending approvals';
+
+  @override
+  String pending_approvals_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count approvals waiting',
+      one: '1 approval waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pending_approvals_reconnecting => 'Reconnecting';
+
+  @override
+  String get pending_approvals_empty => 'Nothing is waiting for approval';
+
+  @override
+  String get pending_approvals_review => 'Review';
+
+  @override
+  String get context_window_title => 'Context';
+
+  @override
+  String context_window_about_left(int percent) {
+    return 'About $percent% left';
+  }
+
+  @override
+  String context_window_low_about_left(int percent) {
+    return 'Low · about $percent% left';
+  }
+
+  @override
+  String get context_window_summarizing => 'Summarizing now';
+
+  @override
+  String get context_window_not_reported => 'Not reported';
+
+  @override
+  String get context_window_room_left =>
+      'Room left in this chat\'s model window';
+
+  @override
+  String get context_window_estimated_room_left =>
+      'Estimated room left in this chat\'s model window';
+
+  @override
+  String get context_window_summarizing_detail =>
+      'Remaining space shows again when Hermes reports it';
+
+  @override
+  String get context_window_not_reported_detail =>
+      'Hermes hasn\'t reported remaining context for this chat';
+
+  @override
+  String context_window_semantics_left(int percent) {
+    return 'Context: about $percent% left';
+  }
+
+  @override
+  String context_window_semantics_low(int percent) {
+    return 'Context: low, about $percent% left';
+  }
+
+  @override
+  String get context_window_semantics_summarizing =>
+      'Context: summarizing conversation';
+
+  @override
+  String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String context_window_percent_left(int percent) {
+    return '$percent% left';
+  }
+
+  @override
+  String get model_for_this_chat => 'Model for this chat';
+
+  @override
+  String model_sheet_default(String model) {
+    return 'Default: $model';
+  }
+
+  @override
+  String model_sheet_default_via(String provider) {
+    return 'via $provider';
+  }
+
+  @override
+  String get model_sheet_thinking => 'Thinking';
+
+  @override
+  String get model_sheet_apply => 'Apply';
+
+  @override
+  String get canvas_chat_title => 'Chat';
+
+  @override
+  String get canvas_chat_waiting => 'Warte auf Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => 'Warte auf Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Antworten',
+      one: '$count neue Antwort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ungelesene Antworten',
+      one: '$count ungelesene Antwort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => 'Keine ungelesenen Antworten';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return 'Chat. $status. $action';
+  }
+
+  @override
+  String get canvas_chat_open => 'Öffnen';
+
+  @override
+  String get canvas_chat_collapse => 'Einklappen';
+
+  @override
+  String get canvas_chat_hide => 'Chat ausblenden';
+
+  @override
+  String get canvas_chat_show => 'Chat einblenden';
+
+  @override
+  String get canvas_chat_expand => 'Chat vergrößern';
+
+  @override
+  String get canvas_chat_show_less => 'Weniger vom Chat zeigen';
+
+  @override
+  String get canvas_chat_new_divider => 'Neu';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes hat geantwortet. $status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes hat geantwortet.';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return 'Hermes nach $label gefragt. Warte auf eine Antwort.';
+  }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '($tool)';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return 'Werkzeug: $tool';
+  }
+
+  @override
+  String get tool_name_terminal => 'Terminal';
+
+  @override
+  String get tool_name_read_file => 'Datei lesen';
+
+  @override
+  String get tool_name_write_file => 'Datei schreiben';
+
+  @override
+  String get tool_name_edit_file => 'Datei bearbeiten';
+
+  @override
+  String get tool_name_search_files => 'Dateien durchsuchen';
+
+  @override
+  String get tool_name_session_search => 'Frühere Chats durchsuchen';
+
+  @override
+  String get tool_name_web_search => 'Websuche';
+
+  @override
+  String get tool_name_web_page => 'Webseite';
+
+  @override
+  String get tool_name_browser => 'Browser';
+
+  @override
+  String get tool_name_code => 'Code';
+
+  @override
+  String get tool_name_read_skill => 'Skill lesen';
+
+  @override
+  String get tool_name_inspect_image => 'Bild prüfen';
+
+  @override
+  String get approval_action_approve_once => 'Einmal erlauben';
+
+  @override
+  String get approval_action_session => 'Für diese Sitzung';
+
+  @override
+  String get approval_card_title_decided => 'Befehlsfreigabe';
+
+  @override
+  String get approval_card_title_action_decided => 'Aktionsfreigabe';
+
+  @override
+  String get approval_card_show_command => 'Befehl anzeigen';
+
+  @override
+  String get approval_card_hide_command => 'Befehl ausblenden';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return 'von dir · $time';
+  }
+
+  @override
+  String get approval_notice_title => 'Freigabe ausstehend';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return 'in $chat';
+  }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes fragt';
+
+  @override
+  String get inline_ask_suggested => 'Empfohlen';
+
+  @override
+  String get inline_ask_skipped => 'Übersprungen';
+
+  @override
+  String get inline_ask_closed => 'Nicht mehr nötig';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes braucht ein Geheimnis';
+
+  @override
+  String get inline_secret_saved => 'Gespeichert, verborgen';
+
+  @override
+  String get inline_secret_sent => 'Gesendet, verborgen';
+
+  @override
+  String get inline_secret_show => 'Wert anzeigen';
+
+  @override
+  String get inline_secret_hide => 'Wert verbergen';
+
+  @override
+  String get inline_secret_where =>
+      'Wird direkt an das Hermes-Gateway für dessen Einstellungen gesendet. Diese App speichert ihn nie und zeigt ihn nie im Chat.';
+
+  @override
+  String get inline_secret_where_sudo =>
+      'Wird nur für diesen Befehl direkt an das Hermes-Gateway gesendet. Diese App speichert es nie und zeigt es nie im Chat.';
+
+  @override
+  String thread_replied_at(String time) {
+    return 'Du hast geantwortet · $time';
+  }
+
+  @override
+  String get thread_reply_send => 'Antwort senden';
+
+  @override
+  String get agent_sudo_not_now => 'Nicht jetzt';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count Anfragen warten';
+  }
+
+  @override
+  String model_progress_loading(String model) {
+    return '$model wird geladen';
+  }
+
+  @override
+  String get model_progress_loading_model => 'Modell wird geladen';
+
+  @override
+  String get model_progress_reading => 'Deine Nachricht wird gelesen';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens Token Chatverlauf';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return 'in $seconds s geladen';
+  }
+
+  @override
+  String get model_timing_already_loaded => 'bereits geladen';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return 'in $seconds s gelesen';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '$rate Token/s';
+  }
+
+  @override
+  String get project_board_title => 'Board';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count offen';
+  }
+
+  @override
+  String get project_board_updated_now => 'gerade aktualisiert';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return 'vor $minutes Min. aktualisiert';
+  }
+
+  @override
+  String get project_board_col_in_progress => 'In Arbeit';
+
+  @override
+  String get project_board_col_ready => 'Bereit';
+
+  @override
+  String get project_board_col_blocked => 'Blockiert';
+
+  @override
+  String get project_board_col_done => 'Erledigt';
+
+  @override
+  String get project_board_col_other => 'Weitere offene';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Epic-Lauf · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '$done von $total erledigt · $live in Arbeit';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count brauchen dich';
+  }
+
+  @override
+  String get project_board_run_watch => 'Ansehen';
+
+  @override
+  String get project_board_run_show_all => 'Alle anzeigen';
+
+  @override
+  String get project_board_phase_queued => 'In Warteschlange';
+
+  @override
+  String get project_board_phase_working => 'In Arbeit';
+
+  @override
+  String get project_board_phase_handed_off => 'Übergeben';
+
+  @override
+  String get project_board_phase_verifying => 'Wird geprüft';
+
+  @override
+  String get project_board_phase_landing => 'Wird integriert';
+
+  @override
+  String get project_board_phase_landed => 'Integriert';
+
+  @override
+  String get project_board_phase_done => 'Erledigt';
+
+  @override
+  String get project_board_phase_needs_you => 'Braucht dich';
+
+  @override
+  String project_board_attempt(int n) {
+    return 'Versuch $n';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return 'Wartet auf $count';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return 'Gibt $count frei';
+  }
+
+  @override
+  String get project_board_unassigned => 'Nicht zugewiesen';
+
+  @override
+  String get project_board_unsupported_title =>
+      'Auf diesem Hermes noch nicht verfügbar';
+
+  @override
+  String get project_board_unsupported_body =>
+      'Dieser Hermes kann keine Projekt-Boards lesen. Aktualisiere Hermes, um die Issues dieses Projekts hier zu sehen.';
+
+  @override
+  String get project_board_no_beads_title => 'Kein Beads in diesem Projekt';
+
+  @override
+  String get project_board_no_beads_body =>
+      'Der Ordner dieses Projekts hat keinen .beads-Ordner. Bitte Hermes, einen einzurichten, oder öffne ein anderes Projekt.';
+
+  @override
+  String get project_board_failed_title => 'Board konnte nicht gelesen werden';
+
+  @override
+  String get project_board_retry => 'Erneut versuchen';
+
+  @override
+  String project_board_stale(int minutes) {
+    return 'Board von vor $minutes Min. · verbinde neu';
+  }
+
+  @override
+  String get project_board_truncated =>
+      'Die ersten 500 offenen Issues werden angezeigt';
+
+  @override
+  String get project_board_empty_column => 'Nichts hier';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return 'Die neuesten $shown von $total werden angezeigt';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return 'Jetzt · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => 'Ausführung öffnen';
+
+  @override
+  String get project_issue_acceptance => 'Akzeptanzkriterien';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '$met von $total angezeigten erfüllt';
+  }
+
+  @override
+  String get project_issue_no_evidence => 'Noch keine Nachweise';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return 'Übergabe-Nachweis · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => 'Von Hermes\' Prüfung bestätigt';
+
+  @override
+  String get project_issue_check_failed => 'Hermes\' Prüfung fehlgeschlagen';
+
+  @override
+  String get project_issue_description => 'Beschreibung';
+
+  @override
+  String get project_issue_design => 'Design';
+
+  @override
+  String get project_issue_notes => 'Notizen';
+
+  @override
+  String get project_issue_show_more => 'Mehr anzeigen';
+
+  @override
+  String get project_issue_show_less => 'Weniger anzeigen';
+
+  @override
+  String get project_issue_unlocks => 'Gibt frei';
+
+  @override
+  String get project_issue_waiting_on => 'Wartet auf';
+
+  @override
+  String get project_issue_part_of => 'Teil von';
+
+  @override
+  String get project_issue_details => 'Details';
+
+  @override
+  String get project_issue_assignee => 'Zuständig';
+
+  @override
+  String get project_issue_created => 'Erstellt';
+
+  @override
+  String get project_issue_comments => 'Kommentare';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return 'Geschlossen: $reason';
+  }
+
+  @override
+  String get project_issue_copy_id => 'Issue-ID kopieren';
+
+  @override
+  String get project_issue_copied => 'Issue-ID kopiert';
+
+  @override
+  String get project_issue_failed => 'Issue konnte nicht gelesen werden';
+
+  @override
+  String get project_exec_title => 'Ausführung';
+
+  @override
+  String get project_exec_so_far => 'bisher';
+
+  @override
+  String get project_exec_attempts => 'Versuche';
+
+  @override
+  String get project_exec_picked_up => 'Übernommen';
+
+  @override
+  String get project_exec_worked => 'Bearbeitet';
+
+  @override
+  String get project_exec_handed_off => 'Übergeben';
+
+  @override
+  String get project_exec_verifying => 'Wird geprüft';
+
+  @override
+  String get project_exec_verified => 'Geprüft';
+
+  @override
+  String get project_exec_landed => 'Integriert';
+
+  @override
+  String get project_exec_closed => 'In Beads geschlossen';
+
+  @override
+  String get project_exec_not_reported => 'Nicht gemeldet';
+
+  @override
+  String get project_exec_not_yet => 'Noch nicht';
+
+  @override
+  String get project_exec_now => 'jetzt';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return 'Versuch $n · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => 'läuft';
+
+  @override
+  String project_exec_files(int count) {
+    return '$count Dateien geändert';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count Kriterien mit Nachweis';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return 'Integriert bei $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return 'Fehlgeschlagen: $reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return 'frischer Checkout von $sha';
+  }
+
+  @override
+  String get project_exec_landing_pending =>
+      'Wird nach der Prüfung in den Branch des Laufs gemergt';
+
+  @override
+  String get project_exec_closed_pending =>
+      'Hermes schließt das Issue in Beads erst, nachdem es integriert ist';
+
+  @override
+  String get project_exec_failed_read => 'Karte konnte nicht gelesen werden';
+
+  @override
+  String get project_board_chip_open => 'Offen';
+
+  @override
+  String get project_board_entry => 'Board';
+
+  @override
+  String get now_line_working => 'Arbeitet';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werkzeuge',
+      one: '$count Werkzeug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => 'Aktueller Schritt';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return 'Seit $minutes Min. kein Fortschritt';
+  }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current von $total';
+  }
+
+  @override
+  String get live_step_show_calls => 'Werkzeugaufrufe dieses Schritts anzeigen';
+
+  @override
+  String get live_step_hide_calls =>
+      'Werkzeugaufrufe dieses Schritts ausblenden';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes sagte';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Einer von $count Aufrufen in diesem Schritt',
+      one: 'Der einzige Aufruf in diesem Schritt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_marker_started(String title) {
+    return 'Thread gestartet: $title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return 'Braucht dich: $question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return 'Fehlgeschlagen: $error';
+  }
+
+  @override
+  String get thread_marker_stopped => 'Von dir gestoppt';
+
+  @override
+  String get thread_answer => 'Antworten';
+
+  @override
+  String get thread_reply_more => 'Antworten…';
+
+  @override
+  String get thread_retry => 'Erneut versuchen';
+
+  @override
+  String get thread_show => 'Anzeigen';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brauchen dich',
+      one: '$count braucht dich',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    return '$count fehlgeschlagen';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    return '$count laufen';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    return '$count warten';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    return '$count fertig';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Threads',
+      one: '$count Thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Threads laufen',
+      one: '$count Thread läuft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Threads fertig',
+      one: '$count Thread fertig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => 'Öffnet die Thread-Leiste';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fertig',
+      one: '$count fertig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => 'Thread-Leiste schließen';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title braucht dich';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title ist fehlgeschlagen';
+  }
+
+  @override
+  String get thread_filter_all => 'Alle';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Thread-Berichte',
+      one: '$count Thread-Bericht',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => 'alle fertig';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count gestoppt';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diese Runde · $count Threads',
+      one: 'Diese Runde · $count Thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Früher in diesem Chat · $count fertig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_more(int count) {
+    return '+$count weitere';
+  }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Modelle · $count Läufe',
+      one: 'Modelle · 1 Lauf',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abweichend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => 'Abweichend';
+
+  @override
+  String get thread_model_same => 'Gleiches Modell';
+
+  @override
+  String get thread_model_not_reported => 'Nicht gemeldet';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return 'angefragt: $model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Warnungen',
+      one: '1 Warnung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage =>
+      'Aus Claudes Nutzungsdaten für diesen Lauf.';
+
+  @override
+  String get thread_model_source_response =>
+      'Aus dem Modellnamen in der Serverantwort von Codex.';
+
+  @override
+  String get thread_model_source_store =>
+      'Aus agys eigener Aufzeichnung dieses Durchgangs.';
+
+  @override
+  String get thread_model_source_other =>
+      'Aus der eigenen Aufzeichnung der CLI für diesen Lauf.';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '$served hat statt $requested geantwortet.';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'Die CLI hat diesen Lauf nicht aufgezeichnet, daher ist unbekannt, welches Modell geantwortet hat. Es wird nicht angenommen, dass es das angefragte war.';
+
+  @override
+  String thread_model_ran(String duration) {
+    return 'Lief $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => 'Nicht abgeschlossen';
 }

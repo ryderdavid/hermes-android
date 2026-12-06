@@ -1,9 +1,19 @@
 import 'dart:async';
 
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'core/widgets/hermes_components.dart';
+import 'core/widgets/keyboard_inset_guard.dart';
+import 'core/widgets/pending_approvals_inbox.dart';
+import 'core/services/pending_approval_inbox.dart';
+import 'core/services/app_notices.dart';
+import 'core/services/approval_notice.dart';
+import 'core/widgets/approval_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/services/android_launch_intent_service.dart';
 import 'core/services/android_share_intent_service.dart';
+import 'core/services/appearance_preferences.dart';
 import 'core/services/composer_draft_store.dart';
 import 'core/services/config_backup.dart';
 import 'core/services/config_backup_io.dart';
@@ -23,9 +33,15 @@ import 'core/widgets/config_backup_card.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'core/expressive/expressive.dart';
+import 'core/surfaces/surfaces_preference.dart';
+import 'core/chat_icons/chat_icon_settings.dart';
+import 'core/expressive/loading.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Draw under transparent system bars; hermesSystemUiStyle sets their icons.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const StartupApp());
 }
 
@@ -118,7 +134,7 @@ class _StartupAppState extends State<StartupApp> {
       debugShowCheckedModeBanner: false,
       theme: hermesTheme(Brightness.light),
       darkTheme: hermesTheme(Brightness.dark),
-      home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+      home: const Scaffold(body: Center(child: ExpressiveLoadingIndicator())),
     );
   }
 }
@@ -152,63 +168,66 @@ class _StartupRecoveryApp extends StatelessWidget {
       home: Builder(
         key: _rootKey,
         builder: (context) => Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.storage_rounded, size: 48),
-                  const SizedBox(height: 16),
-                  Text(
-                    context.l10n.hermes_could_not_load_your_saved_connections,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n
-                        .the_local_connection_store_looks_damaged_you_can_reset_the(
-                          error.runtimeType,
+          body: SafeArea(
+            child: HeaderNoticeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.storage_rounded, size: 48),
+                      const SizedBox(height: 16),
+                      Text(
+                        context
+                            .l10n
+                            .hermes_could_not_load_your_saved_connections,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
                         ),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: () async {
-                      try {
-                        await prefs.remove('saved_connections');
-                        final retry = await createConnectionManager(prefs);
-                        onRecovered(retry);
-                      } catch (retryError) {
-                        // Re-read the key after the await: the recovery
-                        // screen may already have been replaced by the
-                        // retried app.
-                        final rootContext = _rootKey.currentContext;
-                        if (rootContext != null) {
-                          // The context is re-read from the root key after
-                          // the await and null-checked immediately above.
-                          // ignore: use_build_context_synchronously
-                          ScaffoldMessenger.of(rootContext).showSnackBar(
-                            SnackBar(
-                              content: Builder(
-                                builder: (snackContext) => Text(
-                                  snackContext.l10n
-                                      .reset_failed_the_secure_storage_may_need_reinstall(
-                                        retryError,
-                                      ),
-                                ),
-                              ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        context.l10n
+                            .the_local_connection_store_looks_damaged_you_can_reset_the(
+                              error.runtimeType,
                             ),
-                          );
-                        }
-                      }
-                    },
-                    icon: const Icon(Icons.restart_alt),
-                    label: Text(context.l10n.reset_saved_connections),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () async {
+                          try {
+                            await prefs.remove('saved_connections');
+                            final retry = await createConnectionManager(prefs);
+                            onRecovered(retry);
+                          } catch (retryError) {
+                            // Re-read the key after the await: the recovery
+                            // screen may already have been replaced by the
+                            // retried app.
+                            final rootContext = _rootKey.currentContext;
+                            if (rootContext != null) {
+                              // The context is re-read from the root key after
+                              // the await and null-checked immediately above.
+                              appNotices.error(
+                                // ignore: use_build_context_synchronously
+                                rootContext.l10n
+                                    .reset_failed_the_secure_storage_may_need_reinstall(
+                                      retryError,
+                                    ),
+                              );
+                            }
+                          }
+                        },
+                        icon: const Icon(Icons.restart_alt),
+                        label: Text(context.l10n.reset_saved_connections),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -233,27 +252,13 @@ class HermesApp extends StatefulWidget {
   State<HermesApp> createState() => HermesAppState();
 
   static ThemeMode getThemeMode(SharedPreferences prefs) {
-    final stored = prefs.getString('theme_mode') ?? 'system';
-    switch (stored) {
-      case 'dark':
-        return ThemeMode.dark;
-      case 'light':
-        return ThemeMode.light;
-      default:
-        return ThemeMode.system;
-    }
+    return AppearancePreferences.themeModeFromStorage(
+      prefs.getString(AppearancePreferences.themeModeKey),
+    );
   }
 
-  static Future<void> setThemeMode(
-    SharedPreferences prefs,
-    ThemeMode mode,
-  ) async {
-    final value = mode == ThemeMode.dark
-        ? 'dark'
-        : mode == ThemeMode.light
-        ? 'light'
-        : 'system';
-    await prefs.setString('theme_mode', value);
+  static Future<void> setThemeMode(SharedPreferences prefs, ThemeMode mode) {
+    return AppearancePreferences(prefs).setThemeMode(mode);
   }
 
   static TextSizePreference getTextSizePreference(SharedPreferences prefs) {
@@ -261,8 +266,53 @@ class HermesApp extends StatefulWidget {
   }
 }
 
+/// Tracks the root navigator's stack by route so notification-driven pushes
+/// can tell whether their route is already on it. `ModalRoute.of` on the
+/// navigator's overlay context is always null for the root navigator, and the
+/// approval sheet is a route ABOVE the chat it belongs to, so neither "the
+/// overlay context" nor "the top route's name" alone can answer that.
+class RootRouteTracker extends NavigatorObserver {
+  final List<Route<dynamic>> _stack = [];
+
+  bool containsNamed(String name) =>
+      _stack.any((route) => route.settings.name == name);
+
+  bool get hasNotificationRoute => _stack.any(
+    (route) => route.settings.name?.startsWith('notification-') == true,
+  );
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _stack.add(route);
+    super.didPush(route, previousRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _stack.remove(route);
+    super.didPop(route, previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _stack.remove(route);
+    super.didRemove(route, previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (oldRoute != null) _stack.remove(oldRoute);
+    if (newRoute != null) _stack.add(newRoute);
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+  }
+}
+
 class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
   late final GatewayTurnApplicationController _turnApplicationController;
+
+  /// Observes the root navigator so notification pushes can detect a route
+  /// they already own (see [_openNotificationSession]).
+  final RootRouteTracker _routeTracker = RootRouteTracker();
 
   /// Android foreground keep-alive: while the app is backgrounded with an
   /// unresolved chat turn, a foreground service holds the process so
@@ -277,11 +327,19 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
   /// MaterialApp this state builds.
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Lets the root surface pending approvals on any screen, not only on the
+  /// owning chat (permission dialogs otherwise appear only after a back tap).
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    AppearancePreferences(widget.connManager.prefs).read();
+    ChatIconPreferences(widget.connManager.prefs).read();
+    SurfacesPreferenceStore(widget.connManager.prefs).read();
+    SurfaceInspectorPreferenceStore(widget.connManager.prefs).read();
     _turnApplicationController = GatewayTurnApplicationController();
+    _approvalNotice = ApprovalNoticeController();
     // The keep-alive follows the work: a turn settling (or starting) while
     // backgrounded must end (or earn) the foreground service immediately,
     // not wait for the next resume.
@@ -323,12 +381,29 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     return preferred ?? (connections.length == 1 ? connections.single : null);
   }
 
+  String? _lastNotificationTapKey;
+  DateTime? _lastNotificationTapAt;
+
   /// Routes a notification tap (or one of its action buttons) into the app.
   ///
   /// Approval actions answer through the turn controller when it owns the
   /// request; otherwise the action is left pending for the chat that does, and
   /// every response lands the user on the session the notification was about.
   void _handleNotificationResponse(NotificationResponse response) {
+    // A cold-launch tap is delivered twice on some Android/plugin builds —
+    // once via getNotificationAppLaunchDetails, once via
+    // onDidReceiveNotificationResponse. Handling it twice pushes the session
+    // route twice, and the second push covers the approval sheet the first
+    // chat opened (the card "disappears" until back is pressed). Dedupe.
+    final tapKey = '${response.id}|${response.actionId}|${response.payload}';
+    final now = DateTime.now();
+    if (tapKey == _lastNotificationTapKey &&
+        _lastNotificationTapAt != null &&
+        now.difference(_lastNotificationTapAt!) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastNotificationTapKey = tapKey;
+    _lastNotificationTapAt = now;
     final route = NotificationRoute.fromResponse(response);
     // An explicit connection id must resolve: falling back to another backend
     // could answer an approval against the wrong gateway. Only legacy
@@ -340,9 +415,23 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
         : _notificationConnection();
     if (connection == null) return;
 
-    final choice = route.approvalChoice;
+    // Card-only approvals are posted without actions; a choice arriving for
+    // one anyway (stale or forged intent) is ignored and only opens the chat.
+    final choice = route.cardOnly ? null : route.approvalChoice;
     final sessionId = route.sessionId;
     final requestId = route.requestId;
+    if (sessionId != null && requestId != null) {
+      // Bring the request's inline card into view in the chat that opens.
+      // Revealing only scrolls; a body tap never answers anything.
+      requestApprovalReveal(
+        ApprovalRevealRequest(
+          connectionId: connection.id,
+          sessionId: sessionId,
+          requestId: requestId,
+          gatewayRequestId: route.gatewayRequestId,
+        ),
+      );
+    }
     if (choice != null && sessionId != null && requestId != null) {
       final approval = PendingNotificationApproval(
         // Saved connection ids remain distinct even when two profiles point
@@ -364,7 +453,12 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
               .then((answered) {
                 // The request belongs to an open chat's route-local gateway:
                 // leave it pending so that screen answers it normally.
-                if (!answered) addPendingNotificationApproval(approval);
+                if (!answered) {
+                  addPendingNotificationApproval(approval);
+                  return;
+                }
+                // Acknowledged: the chat's inline card shows the outcome.
+                recordAnsweredNotificationApproval(approval);
               })
               .catchError((_) {
                 // A throw is unresolved, not answered: keep the tap pending
@@ -388,6 +482,79 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
         .getConnections()
         .where((connection) => connection.id == id)
         .firstOrNull;
+  }
+
+  /// The app-wide "Approval waiting" pill (hmy-jd3k). It replaces the
+  /// floating snackbars: nothing is shown while the waiting card's chat is
+  /// the screen in front, and elsewhere a pill under the page header points
+  /// at that chat. Answering still happens only on the chat's card.
+  late final ApprovalNoticeController _approvalNotice;
+
+  /// Review on the notice: the chat at its card, or the list of what waits
+  /// when more than one request waits elsewhere.
+  void _reviewApprovalNotice(ApprovalNoticeState state) {
+    final item = state.item;
+    if (state.waitingElsewhere > 1 && state.onlyApprovals) {
+      _showApprovalInbox();
+      return;
+    }
+    final open = item.open;
+    if (open != null) {
+      // A question or secret card (hmy-v3iy): its chat is open underneath
+      // whatever covers it. Bring it back and scroll to the card; nothing
+      // is answered.
+      requestApprovalReveal(
+        ApprovalRevealRequest(
+          connectionId: item.connectionId,
+          sessionId: item.sessionId,
+          requestId: item.requestId,
+        ),
+      );
+      open();
+      return;
+    }
+    final connection = _connectionById(item.connectionId);
+    if (connection == null) return;
+    // Reveal only scrolls to the card; it never answers.
+    requestApprovalReveal(
+      ApprovalRevealRequest(
+        connectionId: item.connectionId,
+        sessionId: item.sessionId,
+        requestId: item.requestId,
+        gatewayRequestId: item.gatewayRequestId,
+      ),
+    );
+    unawaited(_openNotificationSession(connection, item.sessionId));
+  }
+
+  void _showApprovalInbox() {
+    pendingApprovalInbox.pruneExpired(DateTime.now());
+    final navigatorContext = _navigatorKey.currentContext;
+    if (navigatorContext == null) return;
+    showModalBottomSheet<void>(
+      context: navigatorContext,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: PendingApprovalsInbox(
+          inbox: pendingApprovalInbox,
+          onOpen: (item) {
+            Navigator.of(sheetContext).pop();
+            final connection = _connectionById(item.connectionId);
+            if (connection == null) return;
+            // Reveal only scrolls to the card; it never answers.
+            requestApprovalReveal(
+              ApprovalRevealRequest(
+                connectionId: item.connectionId,
+                sessionId: item.sessionId,
+                requestId: item.gatewayRequestId,
+                gatewayRequestId: item.gatewayRequestId,
+              ),
+            );
+            unawaited(_openNotificationSession(connection, item.sessionId));
+          },
+        ),
+      ),
+    );
   }
 
   /// Opens the chat a notification was about; falls back to the workspace when
@@ -418,8 +585,15 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
       connection.id,
     );
     if (session == null) {
+      // Named per connection+session so a repeated open of the same
+      // notification (Review action, second tap) is recognised as the route
+      // this call already pushed, never stacked on top of it.
+      final workspaceRouteName =
+          'notification-workspace:${connection.id}:${sessionId ?? ''}';
+      if (_routeTracker.containsNamed(workspaceRouteName)) return;
       _navigatorKey.currentState?.push(
         MaterialPageRoute(
+          settings: RouteSettings(name: workspaceRouteName),
           builder: (_) => WorkspaceScreen(
             connection: connection,
             turnApplicationController: _turnApplicationController,
@@ -428,8 +602,14 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
       );
       return;
     }
+    // Never stack a second copy of the same chat: the top route showing this
+    // session would cover the approval sheet the first copy opened. The sheet
+    // itself is a route above the chat, so consult the whole stack.
+    final chatRouteName = 'notification-chat:${connection.id}:${session.id}';
+    if (_routeTracker.containsNamed(chatRouteName)) return;
     _navigatorKey.currentState?.push(
       MaterialPageRoute(
+        settings: RouteSettings(name: chatRouteName),
         builder: (_) => ChatScreen(
           connection: connection,
           session: session!,
@@ -446,25 +626,74 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // The wallpaper palette on Android 12+; null elsewhere, which falls back
+    // to the seeded scheme inside hermesColorScheme. Appearance changes from
+    // Settings or a config restore arrive through appearanceSelection.
+    return ValueListenableBuilder<AppearanceSettings>(
+      valueListenable: appearanceSelection,
+      builder: (context, appearance, _) => DynamicColorBuilder(
+        builder: (lightDynamic, darkDynamic) => _buildApp(
+          appearance,
+          lightDynamic: lightDynamic,
+          darkDynamic: darkDynamic,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildApp(
+    AppearanceSettings appearance, {
+    ColorScheme? lightDynamic,
+    ColorScheme? darkDynamic,
+  }) {
+    final seed = appearance.colorSource.seed;
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      navigatorObservers: [_routeTracker],
       onGenerateTitle: (context) => context.l10n.hermes_agent,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: preferredSupportedLocales(),
       localeListResolutionCallback: resolvePreferredLocale,
-      themeMode: HermesApp.getThemeMode(widget.connManager.prefs),
-      theme: hermesTheme(Brightness.light),
-      darkTheme: hermesTheme(Brightness.dark),
+      themeMode: appearance.themeMode,
+      theme: hermesTheme(
+        Brightness.light,
+        colorScheme: hermesColorScheme(
+          Brightness.light,
+          dynamicScheme: lightDynamic,
+          seed: seed,
+        ),
+      ),
+      darkTheme: hermesTheme(
+        Brightness.dark,
+        colorScheme: hermesColorScheme(
+          Brightness.dark,
+          dynamicScheme: darkDynamic,
+          seed: seed,
+          pureBlack: appearance.pureBlack,
+        ),
+      ),
       builder: (context, child) {
         final systemMediaQuery = MediaQuery.of(context);
         final preference = HermesApp.getTextSizePreference(
           widget.connManager.prefs,
         );
-        return MediaQuery(
-          data: systemMediaQuery.copyWith(
-            textScaler: preference.applyTo(systemMediaQuery.textScaler),
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          // A bottom inset means Flutter draws behind the navigation bar.
+          value: hermesSystemUiStyle(
+            Theme.of(context).colorScheme,
+            edgeToEdge: systemMediaQuery.viewPadding.bottom > 0,
           ),
-          child: child!,
+          child: KeyboardInsetGuard(
+            // The guard owns the MediaQuery below the root: it applies the
+            // text-size preference and clamps a stale keyboard inset (see
+            // keyboard_inset_guard.dart).
+            textScaler: preference.applyTo(systemMediaQuery.textScaler),
+            child: ApprovalNoticeHost(
+              controller: _approvalNotice,
+              onReview: _reviewApprovalNotice,
+              child: child!,
+            ),
+          ),
         );
       },
       home: HomeScreen(
@@ -472,12 +701,14 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
         turnApplicationController: _turnApplicationController,
         shareIntents: widget.shareIntents,
         launchIntents: widget.launchIntents,
+        notificationRouteTracker: _routeTracker,
       ),
     );
   }
 
   @override
   void dispose() {
+    _approvalNotice.dispose();
     WidgetsBinding.instance.removeObserver(this);
     final token = _keepAliveTurnActivityToken;
     if (token != null) {
@@ -499,14 +730,13 @@ class HermesHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
-      decoration: const BoxDecoration(
-        color: Colors.black,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFD4AF37), width: 0.5),
-        ),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,7 +748,7 @@ class HermesHeader extends StatelessWidget {
               fontFamily: 'Cinzel',
               fontSize: 28,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFFD4AF37),
+              color: scheme.primary,
               letterSpacing: 6,
             ),
           ),
@@ -528,7 +758,7 @@ class HermesHeader extends StatelessWidget {
               subtitle!,
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.grey[600],
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1,
               ),
             ),
@@ -544,6 +774,7 @@ class HomeScreen extends StatefulWidget {
   final GatewayTurnApplicationController turnApplicationController;
   final AndroidShareIntentService? shareIntents;
   final AndroidLaunchIntentService? launchIntents;
+  final RootRouteTracker? notificationRouteTracker;
   final Future<String?> Function()? pickBackupFile;
   final Future<ConfigImportResult> Function(
     String contents,
@@ -557,6 +788,7 @@ class HomeScreen extends StatefulWidget {
     required this.turnApplicationController,
     this.shareIntents,
     this.launchIntents,
+    this.notificationRouteTracker,
     this.pickBackupFile,
     this.importBackup,
     super.key,
@@ -606,9 +838,7 @@ class HomeScreenState extends State<HomeScreen> {
       final result = await importer(contents, choice.passphrase, choice.mode);
       if (!mounted) return;
       _refresh();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(result.summary)));
+      appNotices.success(result.summary);
     } catch (error) {
       if (!mounted) return;
       _showRestoreError(error);
@@ -619,9 +849,7 @@ class HomeScreenState extends State<HomeScreen> {
     final message = error is ConfigBackupException
         ? error.message
         : context.l10n.the_backup_could_not_be_restored;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    appNotices.error(message);
   }
 
   Future<void> _closeDialogAndRefresh(BuildContext dialogContext) async {
@@ -659,6 +887,9 @@ class HomeScreenState extends State<HomeScreen> {
 
   void _onSharedText() {
     if (!mounted || widget.shareIntents?.pendingShare.value == null) return;
+    // A notification tap that already navigated owns the stack; pushing a
+    // workspace here would cover the approval sheet that chat opened.
+    if (widget.notificationRouteTracker?.hasNotificationRoute == true) return;
     final connection = _connectionForExternalAction();
     if (connection == null) return;
     _autoNavigated = true;
@@ -669,6 +900,8 @@ class HomeScreenState extends State<HomeScreen> {
     if (!mounted || widget.launchIntents?.pendingQuickChat.value != true) {
       return;
     }
+    // Same guard as the share path: never stack over a notification route.
+    if (widget.notificationRouteTracker?.hasNotificationRoute == true) return;
     final connection = _connectionForExternalAction();
     if (connection == null) return;
     _autoNavigated = true;
@@ -685,9 +918,12 @@ class HomeScreenState extends State<HomeScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_autoNavigated && _connections.isNotEmpty) {
+    // Auto-open the last workspace only at launch. Later dependency changes
+    // (theme, color, locale, text size) must not push a second Workspace
+    // after the user has added a connection and navigated themselves.
+    if (!_autoNavigated) {
       _autoNavigated = true;
-      _maybeAutoNavigate();
+      if (_connections.isNotEmpty) _maybeAutoNavigate();
     }
   }
 
@@ -698,6 +934,10 @@ class HomeScreenState extends State<HomeScreen> {
         widget.launchIntents?.pendingQuickChat.value == true) {
       return;
     }
+    // A notification tap may already have pushed the session (or its
+    // workspace) onto the navigator; stacking the last-connection Workspace
+    // on top would cover the approval sheet that chat opened.
+    if (Navigator.of(context).canPop()) return;
     final lastId = widget.connManager.prefs.getString(_lastConnectionKey);
     if (lastId == null) return;
     final conn = _connections.where((c) => c.id == lastId).firstOrNull;
@@ -804,38 +1044,7 @@ class HomeScreenState extends State<HomeScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (error != null)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Colors.red.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          error!,
-                          style: const TextStyle(
-                            color: Colors.red,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              if (error != null) InlineErrorBanner(message: error!),
               TextField(
                 controller: ctrl,
                 decoration: InputDecoration(
@@ -909,10 +1118,7 @@ class HomeScreenState extends State<HomeScreen> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : Text(context.l10n.save),
             ),
@@ -953,41 +1159,13 @@ class HomeScreenState extends State<HomeScreen> {
                     context
                         .l10n
                         .used_for_hosted_path_prefixes_and_for_the_settings_memory,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
-                if (error != null)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: Colors.red.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            error!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                if (error != null) InlineErrorBanner(message: error!),
                 TextField(
                   controller: gatewayPrefixCtrl,
                   decoration: InputDecoration(
@@ -1149,10 +1327,7 @@ class HomeScreenState extends State<HomeScreen> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : Text(context.l10n.save),
             ),
@@ -1172,14 +1347,19 @@ class HomeScreenState extends State<HomeScreen> {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
-        leading: const Icon(Icons.router, color: Color(0xFFD4AF37)),
+        leading: Icon(
+          Icons.router,
+          color: Theme.of(context).colorScheme.primary,
+        ),
         title: Text(conn.label),
         subtitle: Text(
           context.l10n.connection_address_key(
             '${conn.host}:${conn.port}${conn.gatewayPrefix != null && conn.gatewayPrefix!.isNotEmpty ? conn.gatewayPrefix! : ''}',
             conn.apiKey.isNotEmpty ? "\u2713" : "\u2717",
           ),
-          style: TextStyle(color: Colors.grey[600]),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         trailing: PopupMenuButton<String>(
           onSelected: (v) async {
@@ -1196,12 +1376,8 @@ class HomeScreenState extends State<HomeScreen> {
                 if (mounted) _refresh();
               } on CredentialStorageException {
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      context.l10n.the_connection_could_not_be_deleted_safely,
-                    ),
-                  ),
+                appNotices.error(
+                  context.l10n.the_connection_could_not_be_deleted_safely,
                 );
               }
             } else if (v == 'edit') {
@@ -1229,7 +1405,7 @@ class HomeScreenState extends State<HomeScreen> {
               value: 'delete',
               child: Text(
                 context.l10n.delete,
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
           ],
@@ -1243,16 +1419,9 @@ class HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'HERMES',
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontWeight: FontWeight.w700,
-            letterSpacing: 6,
-            fontSize: 22,
-          ),
-        ),
-        centerTitle: true,
+        // Pixel-style app bar: plain, left-aligned app name. The Cinzel
+        // wordmark is kept for HermesHeader only.
+        title: const Text('Hermes'),
         actions: [
           if (_connections.isNotEmpty)
             IconButton(
@@ -1268,7 +1437,11 @@ class HomeScreenState extends State<HomeScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.cloud_outlined, size: 64, color: Colors.grey[800]),
+                  Icon(
+                    Icons.cloud_outlined,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     context.l10n.no_connections,
@@ -1279,9 +1452,9 @@ class HomeScreenState extends State<HomeScreen> {
                     context
                         .l10n
                         .tap_to_add_a_remote_hermes_gateway_api_server_port,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
@@ -1319,7 +1492,7 @@ class HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.add_connection,
         onPressed: _showAddDialog,
-        child: const Icon(Icons.add, color: Colors.black),
+        child: const Icon(Icons.add),
       ),
     );
   }
@@ -1559,34 +1732,7 @@ class _AddDialogState extends State<_AddDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (_error != null) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color: Colors.red,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: Colors.red, fontSize: 13),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            if (_error != null) ...[InlineErrorBanner(message: _error!)],
             TextField(
               controller: _label,
               decoration: InputDecoration(labelText: context.l10n.label),
@@ -1633,12 +1779,15 @@ class _AddDialogState extends State<_AddDialog> {
                     Icon(
                       _showDashboard ? Icons.expand_less : Icons.expand_more,
                       size: 20,
-                      color: Colors.grey[500],
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       context.l10n.custom_proxy_and_dashboard_details,
-                      style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -1679,7 +1828,10 @@ class _AddDialogState extends State<_AddDialog> {
                   context
                       .l10n
                       .optional_for_the_memory_cron_skills_settings_tabs_leave_blank,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ),
               TextField(
@@ -1747,10 +1899,7 @@ class _AddDialogState extends State<_AddDialog> {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
+                  child: ExpressiveLoadingIndicator(contained: false),
                 )
               : Text(
                   _isEditing ? context.l10n.save_changes : context.l10n.connect,

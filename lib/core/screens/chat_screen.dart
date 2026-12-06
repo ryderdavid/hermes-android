@@ -2,9 +2,29 @@
 // Uses REST endpoints: POST /api/sessions/{id}/chat and
 // GET /api/sessions/{id}/messages.
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart'
+    show
+        RenderSliverMultiBoxAdaptor,
+        ScrollDirection,
+        SliverMultiBoxAdaptorParentData;
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, FocusSemanticEvent, SemanticsService;
+import '../artifacts/artifact_full_view.dart';
+import '../artifacts/chat_visual_controller.dart';
+import '../artifacts/chat_visual_scope.dart';
+import '../artifacts/design_artifact.dart';
+import '../expressive/expressive.dart';
+import '../theme/hermes_theme.dart';
+import '../widgets/markdown_tables.dart';
+import '../widgets/reply_footer.dart';
+import '../widgets/reply_quote_view.dart';
+import '../widgets/hermes_components.dart';
 import '../widgets/session_name_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -19,9 +39,12 @@ import '../services/connection_manager.dart';
 import '../services/attachment_draft_service.dart';
 import '../services/composer_draft_store.dart';
 import '../services/chat_model_override_store.dart';
+import '../services/agent_credential_service.dart';
+import '../services/agent_threads_controller.dart';
 import '../services/chat_density_preference.dart';
 import '../services/chat_history_window.dart';
 import '../services/desktop_gateway_client.dart';
+import '../services/reply_branch.dart';
 import '../services/gateway_turn_application_controller.dart';
 import '../services/gateway_turn_coordinator.dart';
 import '../services/gateway_turn_recovery.dart';
@@ -29,42 +52,104 @@ import '../services/gateway_turn_ui_projection.dart';
 import '../services/remote_files_client.dart';
 import '../services/turn_notification_service.dart';
 import '../services/notification_prefs.dart';
+import '../services/thread_wire.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
+import '../utils/session_title_sync.dart';
+import '../utils/prompt_send_outcome.dart';
+import '../utils/chat_header.dart';
+import '../utils/chat_inline_images.dart';
 import '../utils/media_tags.dart';
+import '../utils/reply_quote.dart';
+import '../utils/copy_feedback.dart';
 import '../models/attachment_draft.dart';
+import '../models/chat_connection_status.dart';
+import '../models/context_window.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
+import '../models/connection_card_record.dart';
+import '../services/approval_card_controller.dart';
+import '../services/approval_card_store.dart';
+import '../widgets/terminal_approval_card.dart';
+import '../widgets/approval_notice.dart';
+import '../services/approval_notice.dart';
+import '../services/app_notices.dart';
+import '../services/model_progress.dart';
+import '../widgets/model_progress_line.dart';
+import '../widgets/live_step_card.dart';
+import '../widgets/now_line.dart';
+import '../models/gateway_connection_request.dart';
+import '../services/connection_card_store.dart';
+import '../services/gateway_notice_store.dart';
+import '../widgets/gateway_connection_card.dart';
 import '../models/gateway_clarify.dart';
 import '../models/gateway_insight.dart';
 import '../models/gateway_sensitive_prompt.dart';
 import '../models/gateway_turn_contract.dart';
 import '../models/projects_tree_overview.dart';
-import '../services/tool_activity_group_pins.dart';
+import '../services/turn_fold_pins.dart';
 import '../utils/chat_display_items.dart';
 import '../utils/chat_history_scroll.dart';
 import '../utils/message_content.dart';
 import '../utils/responsive.dart';
+import '../utils/tool_activity_summary.dart';
 import '../utils/turn_recovery_fallback.dart';
 import 'files_screen.dart';
-import '../widgets/gateway_activity_card.dart';
-import '../widgets/chat_context_header.dart';
+import '../widgets/activity_detail_sheet.dart';
+import '../widgets/activity_row.dart';
+import '../widgets/improvement_bubble.dart';
+import '../widgets/chat_title_block.dart';
 import '../widgets/markdown_code_block.dart';
-import '../widgets/attachment_draft_tile.dart';
+import '../widgets/chat_composer.dart';
+import '../widgets/chat_model_sheet.dart';
+import '../widgets/floating_composer.dart';
+import '../utils/model_picker_filter.dart';
 import '../widgets/chat_end_affordance.dart';
-import '../widgets/gateway_approval_dialog.dart';
-import '../widgets/gateway_clarify_dialog.dart';
+import '../surfaces/canvas/canvas_binding.dart';
+import '../surfaces/canvas/canvas_chrome.dart';
+import '../surfaces/canvas/canvas_gateway.dart';
+import '../surfaces/canvas/canvas_reply_tracker.dart';
+import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
+import '../surfaces/chat_surfaces_binding.dart';
+import '../surfaces/surface_file_ref.dart';
+import '../surfaces/surface_follow_up.dart';
+import '../surfaces/surface_wire.dart'
+    show SurfaceCloseReason, SurfaceEvent, SurfaceStatus, SurfaceStatusEvent;
+import '../surfaces/workspace/surface_workspace.dart';
+import '../surfaces/workspace/workspace_chat_drawer.dart';
+import '../trusted_host/trusted_host_controller.dart';
+import '../widgets/chat_threads_binding.dart';
+import '../widgets/gateway_clarify_card.dart';
+import '../models/inline_request.dart';
 import '../widgets/gateway_insight_card.dart';
-import '../widgets/gateway_sensitive_prompt_dialog.dart';
+import '../widgets/gateway_secret_card.dart';
+import '../widgets/chat_inline_image.dart';
 import '../widgets/media_artifact_card.dart';
-import '../widgets/voice_composer_controls.dart';
+import '../widgets/message_copy_pill.dart';
+import '../widgets/message_selection_area.dart';
+import '../widgets/sent_image_wrap.dart';
+import '../widgets/transcript_edge_fade.dart';
+import '../models/agent_thread.dart';
+import '../widgets/thread_tray.dart';
+import '../widgets/turn_fold.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../chat_icons/chat_icon_labeller.dart';
+import '../chat_icons/chat_icon_store.dart';
+import '../chat_icons/chat_mark.dart';
+import '../../main.dart';
 
-/// These colors remain identical in light and dark themes. Their 8.15:1
-/// contrast ratio keeps normal user-message text above WCAG AA.
-const hermesUserMessageBubbleBackground = Color(0xFFD4AF37);
-const hermesUserMessageForeground = Color(0xFF1C1B1F);
+/// The user's bubble sits on the scheme's primary container with its paired
+/// on-color, so it follows the active palette and keeps the contrast Material
+/// guarantees for that pair.
+Color hermesUserMessageBubbleBackground(ColorScheme scheme) =>
+    scheme.primaryContainer;
+Color hermesUserMessageForeground(ColorScheme scheme) =>
+    scheme.onPrimaryContainer;
+
+/// The assistant's bubble: a tonal surface container with on-surface text.
+Color hermesAssistantMessageBubbleBackground(ColorScheme scheme) =>
+    scheme.surfaceContainerHigh;
 
 /// Recovery v2 opens a new server session and cannot yet target an existing
 /// Gateway session. Keep it confined to locally-created drafts; a session from
@@ -89,19 +174,22 @@ bool shouldEstablishLegacyDesktopSession(
   required bool legacyTransportFallback,
 }) => !session.isLocalDraft || legacyTransportFallback;
 
-class _ModelChoice {
-  final String provider;
-  final String model;
-
-  const _ModelChoice({required this.provider, required this.model});
-}
-
-class _ModelSelection {
-  final _ModelChoice choice;
-  final String reasoningEffort;
-
-  const _ModelSelection({required this.choice, required this.reasoningEffort});
-}
+/// Whether a reply branch goes to the legacy gateway session. Only a new
+/// chat that the recovery transport owns has no legacy session to branch
+/// from; a new chat without one (a Project draft, a gateway with no
+/// recovery transport) is created and run through the legacy client, so it
+/// branches there like any stored chat.
+@visibleForTesting
+bool replyBranchUsesLegacySession(
+  Session session, {
+  required bool hasRecoverySession,
+  required bool legacyTransportFallback,
+}) =>
+    !hasRecoverySession ||
+    shouldEstablishLegacyDesktopSession(
+      session,
+      legacyTransportFallback: legacyTransportFallback,
+    );
 
 const _reasoningEffortOptions = <String>[
   'none',
@@ -114,21 +202,15 @@ const _reasoningEffortOptions = <String>[
   'ultra',
 ];
 
-String _reasoningEffortLabel(BuildContext context, String effort) {
-  return switch (effort) {
-    'none' => context.l10n.off_no_thinking,
-    'minimal' => context.l10n.reasoning_minimal,
-    'low' => context.l10n.reasoning_low,
-    'medium' => context.l10n.reasoning_medium,
-    'high' => context.l10n.reasoning_high,
-    'xhigh' => context.l10n.extra_high,
-    'max' => context.l10n.reasoning_max,
-    'ultra' => context.l10n.reasoning_ultra,
-    _ => effort,
-  };
-}
-
 enum _ResponseTransport { none, rest, desktop }
+
+/// How far the chat's own turn has got on the gateway, read from the order
+/// of the session's frames: none seen yet (`idle`), its `message.start` seen
+/// (`started`), its terminal frame seen (`ended`), or another turn started
+/// after that (`passed`). The gateway runs one turn of a session at a time,
+/// so a turn that starts after `ended` is another turn, even while the chat
+/// is still settling its own.
+enum _OwnTurnWire { idle, started, ended, passed }
 
 @visibleForTesting
 typedef TestRemotePromptSubmit =
@@ -218,6 +300,10 @@ class TestDesktopConnectionHook {
 @visibleForTesting
 class TestDesktopAsyncEventHook {
   void Function(StreamEvent event)? handler;
+
+  /// The same handler with the mobile session id the transport resolved,
+  /// so a test can deliver another chat's event.
+  void Function(String mobileSessionId, StreamEvent event)? sessionHandler;
 }
 
 class _PendingSensitivePrompt {
@@ -297,7 +383,18 @@ class ChatScreen extends StatefulWidget {
   final TestDesktopConnectionHook? testDesktopConnectionHook;
 
   @visibleForTesting
+  final ChatConnectionStatus? testChatConnectionStatus;
+
+  @visibleForTesting
   final TestDesktopAsyncEventHook? testDesktopAsyncEventHook;
+
+  /// Test seam: the chat's remaining-context samples, in place of the
+  /// desktop gateway's tracker.
+  @visibleForTesting
+  final ValueListenable<ContextWindowSample?>? testContextWindow;
+
+  /// Test hook: the clock the connection card's deadline is read against.
+  final DateTime Function()? testConnectionClock;
 
   /// Supplies an authoritative Projects tree without a real gateway.
   @visibleForTesting
@@ -313,6 +410,12 @@ class ChatScreen extends StatefulWidget {
   final Future<void> Function(String sessionId, String cwd)?
   testLegacyProjectSessionEnsure;
 
+  /// Stands in for the REST read of the stored session the title sync
+  /// reconciles against.
+  @visibleForTesting
+  final Future<Map<String, dynamic>> Function(String storedSessionId)?
+  testSessionTitleReader;
+
   /// Test seam mirroring `DesktopGatewayClient.storedSessionKeyFor`: maps
   /// the mobile session id to the gateway's stored DB key so a test can
   /// assert the reattach history refetch targets the stored identity.
@@ -324,6 +427,32 @@ class ChatScreen extends StatefulWidget {
   @visibleForTesting
   final RemoteFilesDataSource Function(String storedSessionId)?
   testMediaFilesClient;
+
+  /// Stands in for the artifact WebView in full view (widget tests cannot
+  /// run a platform view).
+  @visibleForTesting
+  final Widget Function(Uint8List bytes)? testArtifactPreviewBuilder;
+
+  /// Stands in for the gateway's thread and coordinator-mode calls. The
+  /// screen treats the session as bound from the start.
+  @visibleForTesting
+  final AgentThreadsGateway? testThreadsGateway;
+
+  /// Test seam: stands in for the gateway's UI surface calls.
+  final SurfacesGateway? testSurfacesGateway;
+
+  /// Stands in for the canvas page's WebView (tests).
+  final TrustedHostBackend Function()? testCanvasPageBackend;
+
+  /// Stands in for the gateway's exact branch at a reply.
+  @visibleForTesting
+  final ReplyBranchRequest? testReplyBranchRequest;
+
+  /// Observes opening the chat a reply branch created, instead of pushing
+  /// a real chat screen.
+  @visibleForTesting
+  final void Function(BuildContext context, ReplyBranchResult branch)?
+  testOpenBranchedChat;
 
   const ChatScreen({
     required this.connection,
@@ -344,12 +473,22 @@ class ChatScreen extends StatefulWidget {
     this.testVoiceComposerAdapter,
     this.testTurnNotifications,
     this.testDesktopConnectionHook,
+    this.testChatConnectionStatus,
     this.testDesktopAsyncEventHook,
+    this.testContextWindow,
+    this.testConnectionClock,
     this.testProjectOverviewLoader,
     this.testDesktopSessionEnsured,
     this.testLegacyProjectSessionEnsure,
     this.testStoredSessionKey,
+    this.testSessionTitleReader,
     this.testMediaFilesClient,
+    this.testArtifactPreviewBuilder,
+    this.testThreadsGateway,
+    this.testSurfacesGateway,
+    this.testCanvasPageBackend,
+    this.testReplyBranchRequest,
+    this.testOpenBranchedChat,
     super.key,
   });
 
@@ -362,16 +501,75 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final ChatHistoryWindow _historyWindow = ChatHistoryWindow();
   bool _loadingOlder = false;
   final List<GatewayToolActivity> _toolActivities = [];
+  final ReplyBranchController _replyBranches = ReplyBranchController();
 
-  /// Expansion choices for tool-activity cards, keyed by group id so they
-  /// survive the list reordering and row eviction that a streaming turn causes.
-  final ToolActivityGroupPins _toolActivityPins = ToolActivityGroupPins();
-  final List<GatewaySubagentActivity> _subagentActivities = [];
+  /// Which finished turns the user unfolded or re-folded, keyed by turn id so
+  /// the choice survives row eviction and a history refresh.
+  final TurnFoldPins _turnFoldPins = TurnFoldPins();
+
+  /// The chat's threads and coordinator-mode setting.
+  late final ChatThreadsBinding _threads;
+  late final ChatSurfacesBinding _surfaces;
+  final GlobalKey _appBarKey = GlobalKey();
+  double _chatTitleToolbarHeight = ChatTitleBlock.baseToolbarHeight;
+
+  /// Held here, above the layout switch in [SurfaceWorkspaceHost], so an
+  /// open workspace survives folding, unfolding and rotation.
+  final SurfaceWorkspaceController _workspace = SurfaceWorkspaceController();
+
+  /// Contextual visual replies: artifact history, what is on screen, the
+  /// draft's referent and the artifact full view.
+  final ChatVisualController _visual = ChatVisualController();
+  final GlobalKey _transcriptKey = GlobalKey(debugLabel: 'chat-transcript');
+  final GlobalKey _chatComposerKey = GlobalKey(debugLabel: 'chat-composer');
+  final GlobalKey _fullViewComposerKey = GlobalKey(
+    debugLabel: 'full-view-composer',
+  );
+  String? _lastWorkspaceId;
+
+  // Canvas chat drawer (openspec android-canvas-chat-drawer).
+  final WorkspaceChatDrawerController _canvasDrawer =
+      WorkspaceChatDrawerController();
+  final CanvasReplyTracker _canvasReplies = CanvasReplyTracker();
+  final Expando<BuildContext> _canvasReplyProbes = Expando(
+    'canvas-reply-probe',
+  );
+  bool _lastCanvasDrawerShown = false;
+  bool _canvasDrawerWasOpen = false;
+  bool _canvasReadCheckScheduled = false;
+  bool _canvasScrollToEndOnOpen = false;
+
+  /// The reply the "New" line is above, by its place after the ask.
+  int? _canvasNewDividerIndex;
+  Timer? _canvasSettleTimer;
+  late final Listenable _threadsChanges;
+  Timer? _threadHistoryRefreshTimer;
+  bool _threadHistoryRefreshOwed = false;
+
+  /// Whether a turn we did not submit has started on this session. Its
+  /// history, not a potentially suppressed status notification, tells us
+  /// whether it contains a process report.
+  bool _externalTurnStarted = false;
+
+  /// The own turn's place on the wire (see [_OwnTurnWire]), for the submit
+  /// of [_ownTurnWireGeneration]; a new submit starts again at `idle`.
+  _OwnTurnWire _ownTurnWire = _OwnTurnWire.idle;
+  int _ownTurnWireGeneration = -1;
+
+  /// The `turn_id`s the own turn's `message.start` carried, so a replayed
+  /// copy of it is never taken for another turn's start.
+  final Set<String> _ownTurnIds = {};
   final Map<String, GatewayNotification> _gatewayNotifications = {};
   final Map<String, Timer> _notificationTimers = {};
   late final List<GatewayNotice> _gatewayNotices;
+
+  /// Display ids of the improvement bubbles the user opened; kept here so a
+  /// bubble scrolled out of view and back keeps its state.
+  final Set<String> _expandedNotices = {};
   bool _loading = true;
   late String _sessionTitle;
+  late final SessionTitleSync _titleSync;
+  Timer? _titleReadDebounce;
   bool _renaming = false;
   String? _error;
   late final ApiClient _client;
@@ -379,6 +577,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   late final AttachmentDraftService _attachmentDraftService;
   late final AttachmentDraftSendCoordinator _attachmentSendCoordinator;
   late final Future<ChatModelOverrideStore> _chatModelStore;
+  late final Future<AgentCredentialService> _agentCredentials;
   late final Future<void> _sessionModelRestore;
   DesktopGatewayClient? _desktopGateway;
   GatewayTurnApplicationSession? _turnApplicationSession;
@@ -391,9 +590,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // Chat sending state
   final _textController = TextEditingController();
+
+  /// Focus of the chat composer's field. The composer folds to one row
+  /// while it does not have focus (chat-review-and-compose D7); a tap on
+  /// the transcript that no message control takes gives it up.
+  final _composerFocus = FocusNode();
   int _composerRevision = 0;
   int _clearedComposerRevision = 0;
   String? _pendingComposerPrompt;
+
+  /// The Hermes reply the next message answers, shown above the draft
+  /// (assistant-reply-actions: Reply to a specific reply). In memory only:
+  /// a new chat screen starts without one.
+  ReplyQuote? _replyQuote;
   final _imagePicker = ImagePicker();
   final List<AttachmentDraft> _attachmentDrafts = [];
   String? _sessionModel;
@@ -402,6 +611,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String? _projectName;
   String? _storedSessionId;
   int _projectNameRefreshGeneration = 0;
+  Timer? _projectNameRefreshDebounce;
+
+  /// The workspace (cwd and Project id) the last `session.info` for this
+  /// chat named. `null` until the first one, which always re-reads.
+  String? _sessionInfoPlacement;
   bool _sessionModelOverride = false;
   bool _loadingModelOptions = false;
   bool _changingModel = false;
@@ -409,6 +623,39 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _streaming = false;
   bool _preparingSend = false;
   GatewayTurnStatus? _gatewayTurnStatus;
+
+  // Local model progress (hmy-zl8d): the latest `model.progress` report of
+  // the running turn, the model it named, and the timing line of each
+  // finished reply (by its text, so it survives a history re-read).
+  ModelProgress? _modelProgress;
+
+  /// The gateway's current step for the running turn (`status.update` kind
+  /// `step`, hmy-gz1l.1) and the response it belongs to, so a step from an
+  /// earlier turn never shows under a new one.
+  String? _nowStep;
+  int _nowStepGeneration = -1;
+  int _modelProgressGeneration = -1;
+
+  /// The turn (by response generation) whose reply already started: its
+  /// later reports (a read after a tool call) show nothing.
+  int _modelProgressEndedGeneration = -1;
+  String? _turnModelName;
+  final Map<String, ModelTurnTimings> _timingsByReply = {};
+  bool _compactingValue = false;
+  bool get _compacting => _compactingValue;
+  set _compacting(bool value) {
+    if (_compactingValue == value) return;
+    _compactingValue = value;
+    _syncContextWindowView();
+  }
+
+  /// The gateway's remaining-context sample for this chat; null without a
+  /// desktop gateway, which hides the ring.
+  ValueListenable<ContextWindowSample?>? _contextSampleSource;
+  final ValueNotifier<ContextWindowView> _contextWindowView = ValueNotifier(
+    ContextWindowView.unavailable,
+  );
+  bool _contextWindowDisposed = false;
   _ResponseTransport _activeResponseTransport = _ResponseTransport.none;
   String? _activeClientTurnId;
   bool _recoveringTurn = false;
@@ -424,6 +671,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _reattachResyncing = false;
   bool _reattachImmediateRetryRequested = false;
   bool _legacyDesktopPromptSubmitted = false;
+
+  /// The pending reattach follows a send whose admission was never answered
+  /// (hmy-mf90): until server history shows a user row past the watermark,
+  /// history without it must not replace the local bubble.
+  bool _reattachAwaitingUserTurn = false;
   int _reattachGeneration = 0;
   int _reattachMessageIdWatermark = 0;
   int _reattachLegacyTerminalWatermark = 0;
@@ -446,29 +698,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _deferredHistoryRefreshPending = false;
   bool _deferredHistoryRefreshing = false;
   bool _stopResponseInFlight = false;
-  bool _approvalDialogOpen = false;
-  bool _approvalRouteOpen = false;
-  String? _activeApprovalServerRequestId;
   final Set<String> _cancelledInteractiveRequestIds = {};
   final List<_PendingSensitivePrompt> _sensitivePromptQueue = [];
   final Set<String> _expiredSensitivePromptIds = {};
+  final Set<String> _autoAnswerAttemptedIds = {};
   _PendingSensitivePrompt? _activeSensitivePrompt;
-  bool _sensitivePromptRouteOpen = false;
   final List<_PendingClarifyPrompt> _clarifyPromptQueue = [];
   _PendingClarifyPrompt? _activeClarifyPrompt;
-  bool _clarifyPromptRouteOpen = false;
-  Route<bool>? _clarifyPromptRoute;
-  bool _clarifyPromptClosing = false;
 
   /// Clarify prompts whose answer the user submitted from their own card.
   ///
   /// The batch transport locks one answer at a time and reports the remaining
   /// question ids while that answer is still in flight, so the reconcile sees
   /// the card's own question leave the pending set. Without this record it
-  /// would close the card a second time, and that surplus pop takes the route
-  /// underneath with it — the chat screen on the legacy transport, or the next
-  /// question of the batch once its card is open — leaving the batch
-  /// unanswerable until the chat is re-entered.
+  /// would close the card as "no longer needed" under the answer being sent,
+  /// and open the next question before the lock lands.
   final Set<String> _selfAnsweredClarifyIdentities = {};
 
   // Voice input / spoken replies
@@ -490,11 +734,33 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final _scrollCoordinator = ChatScrollCoordinator();
   final _endAffordanceController = ChatEndAffordanceController();
   bool _streamFollowScheduled = false;
+
+  /// The transcript was at its end the last time its position moved, so it
+  /// is kept there when the keyboard opens, the history is read again or a
+  /// card is laid out. Scrolling away by hand clears it; content that grows
+  /// below the viewport does not.
+  bool _stickToEnd = true;
+
+  /// Height of the floating composer region (card plus its margins and any
+  /// canvas selection chip), measured after layout. The transcript pads its
+  /// end by this much. Starts at a one-line estimate so the first frame is
+  /// close.
+  double _composerOverlayHeight = 132;
+  double? _lastViewportDimension;
+
+  /// The identity of each drawn transcript item, by list index, for
+  /// [_holdScrollAnchor].
+  List<String?> _displayItemIds = const [];
+  int _displayIndexOffset = 0;
   bool _initialEndFrameScheduled = false;
   double? _initialEndLastExtent;
   int _initialEndStableFrames = 0;
   int _initialEndFramesRemaining = 0;
-  static const _initialEndFrameBudget = 12;
+  // Frame budget for the initial jump-to-end: covers composer/text-field
+  // layout settling at open (the composer's startup padding tween can move
+  // the list extent for more frames than this once the turn-status bar is
+  // gone), stopping early once the extent is stable.
+  static const _initialEndFrameBudget = 30;
   static const _requiredStableEndFrames = 2;
   static const _stableExtentTolerance = 0.5;
   static final Map<String, List<GatewayNotice>> _savedGatewayNotices = {};
@@ -505,9 +771,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _sessionTitle = widget.session.title;
+    _titleSync = SessionTitleSync(_sessionTitle);
     WidgetsBinding.instance.addObserver(this);
     _projectName = _normalisedProjectName(widget.projectName);
     _textController.addListener(_onComposerChanged);
+    _workspace.addListener(_onWorkspaceChanged);
+    _canvasDrawer.addListener(_onCanvasDrawerChanged);
     if (widget.initialComposerText case final shared?) {
       _textController.text = shared;
       _textController.selection = TextSelection.collapsed(
@@ -576,6 +845,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _savedGatewayNotices[_gatewayNoticeIdentity] ?? const [],
     );
     _chatModelStore = ChatModelOverrideStore.open();
+    _agentCredentials = AgentCredentialService.open();
     _sessionModelRestore = _restoreSessionModelOverride();
     final hasDashboardAuth =
         widget.connection.dashboardProxied ||
@@ -589,20 +859,96 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         );
         _desktopGateway!.setAsyncEventListener(_handleDesktopAsyncEvent);
         _desktopGateway!.setConnectionListener(_onDesktopConnectionChanged);
-        _desktopGateway!.setSessionBoundListener(_onSessionBound);
-        unawaited(_ensureDesktopSession());
+        _desktopGateway!.setSessionBoundListener(_onDesktopSessionBound);
+        _desktopGateway!.setRunningTurnListener(_onDesktopRunningTurn);
       } on ArgumentError {
         // The regular mobile chat remains usable; selection surfaces the
         // actionable configuration error when Desktop attachments are needed.
         _desktopGateway = null;
       }
     }
+    final desktopGateway = _desktopGateway;
+    _threads = ChatThreadsBinding(
+      gateway:
+          widget.testThreadsGateway ??
+          (desktopGateway == null
+              ? null
+              : DesktopThreadsGateway(
+                  desktopGateway,
+                  sessionId: widget.session.id,
+                  workingDirectory: widget.projectWorkingDirectory,
+                )),
+      connectionIdentity: _connectionIdentity,
+      connectionId: widget.connection.id,
+      sessionId: widget.session.id,
+      isNewChat: widget.session.isLocalDraft,
+      chatTitle: () => _sessionTitle,
+      isAppInBackground: () => _appInBackground,
+      notifications: _turnNotifications,
+      notificationText: () => ThreadNotificationText(
+        finishedTitle: context.l10n.thread_notification_finished_title,
+        failedTitle: context.l10n.thread_notification_failed_title,
+        questionTitle: context.l10n.thread_notification_question_title,
+        privateFinished: context.l10n.thread_notification_private_finished,
+        privateAttention: context.l10n.thread_notification_private_attention,
+      ),
+      loadHistory: (childSessionId, {required limit, required offset}) =>
+          _client.getMessages(
+            childSessionId,
+            limit: limit,
+            offset: offset,
+            latest: true,
+          ),
+      sendCoordinatorPrompt: _sendThreadCoordinatorPrompt,
+      onThreadActivity: _scheduleThreadHistoryRefresh,
+      mediaFilesClient: () =>
+          widget.testMediaFilesClient?.call(_storedSessionKey) ??
+          RemoteFilesClient.fromConnection(
+            widget.connection,
+            sessionId: _storedSessionKey,
+          ),
+    );
+    _surfaces =
+        ChatSurfacesBinding(
+            gateway:
+                widget.testSurfacesGateway ??
+                (desktopGateway == null
+                    ? null
+                    : DesktopSurfacesGateway(
+                        desktopGateway,
+                        sessionId: widget.session.id,
+                      )),
+            connectionIdentity: _connectionIdentity,
+            fileRefBuilder: mediaFileRefBuilder(
+              () =>
+                  widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                  RemoteFilesClient.fromConnection(
+                    widget.connection,
+                    sessionId: _storedSessionKey,
+                  ),
+            ),
+          )
+          ..workspace = _workspace
+          ..subjectRegistry = _visual.registry;
+    _attachCanvas(desktopGateway); // canvas
+    // Only now: opening the socket reports "connecting" to the listeners
+    // above before this call returns, and they use the bindings just made.
+    if (desktopGateway != null) unawaited(_ensureDesktopSession());
+    _threadsChanges = Listenable.merge([_threads, _threads.threads, _surfaces])
+      ..addListener(_onThreadsChanged);
+    // Typing closes the threads tray back to its pill before the keyboard
+    // rises (thread-composer-tray D6).
+    _composerFocus.addListener(_closeThreadTrayOnFocus);
+    if (widget.testThreadsGateway != null) _threads.onSessionBound();
     // Test seam: with no real gateway, hand the same handler to the test
     // hook so it can simulate reconnect transitions.
     widget.testDesktopConnectionHook?.handler = _onDesktopConnectionChanged;
-    widget.testDesktopAsyncEventHook?.handler = (event) {
-      _handleDesktopAsyncEvent(widget.session.id, event);
-    };
+    widget.testDesktopAsyncEventHook
+      ?..handler = (event) {
+        _handleDesktopAsyncEvent(widget.session.id, event);
+      }
+      ..sessionHandler = _handleDesktopAsyncEvent;
+    _watchContextWindow();
     // The experimental recovery-v2 session.open contract carries no cwd.
     // Project drafts must use stock session.create(cwd), or the server files
     // them as unassigned even when their header names a Project.
@@ -628,6 +974,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_initializeChat());
     _loadVerboseMode();
     _loadChatDensity();
+    unawaited(_loadConnectionCards());
+    unawaited(_loadApprovalCards());
+    answeredNotificationApprovals.addListener(_applyAnsweredNotifications);
+    // A notification tap may ask this chat to show a request's card.
+    approvalRevealRequests.addListener(_onApprovalRevealRequested);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _onApprovalRevealRequested(),
+    );
+    unawaited(_loadGatewayNotices());
     chatDensitySelection.addListener(_onChatDensityChanged);
     _initVoice();
     _recoverLostImage();
@@ -642,12 +997,554 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String get _gatewayNoticeIdentity =>
       '$_connectionIdentity|${widget.session.id}';
 
-  void _onComposerChanged() => _composerRevision += 1;
+  void _onComposerChanged() {
+    _composerRevision += 1;
+    // D5 / R8: the referent is fixed when a draft begins and dropped when
+    // the draft is cleared without sending.
+    if (_textController.text.isNotEmpty) {
+      _visual.snapshot.begin(_visibleSubject);
+    } else if (!_voiceComposer.listening) {
+      _visual.snapshot.clear();
+    }
+  }
+
+  /// What is on screen (design D5): the artifact or surface open in full
+  /// view first, otherwise the card or surface most visible in the
+  /// transcript above the composer, otherwise none.
+  ChatReferent? _visibleSubject() {
+    final open = _workspace.current;
+    if (open != null) {
+      return _visual.fullViewReferent(
+        open.id,
+        (surfaceId) => _surfaces.store.entry(surfaceId)?.revision,
+      );
+    }
+    final box = _transcriptKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return null;
+    final origin = box.localToGlobal(Offset.zero);
+    final height = (box.size.height - _composerOverlayHeight).clamp(
+      0.0,
+      box.size.height,
+    );
+    return _visual.registry.mostVisible(origin & Size(box.size.width, height));
+  }
+
+  /// Opens an artifact in the workspace with the composer (D11, R4, R12).
+  void _openArtifactFullView(
+    MediaTagRef ref,
+    DesignArtifactRef? design,
+    BuildContext origin,
+  ) {
+    final id = artifactWorkspaceId(ref, design);
+    final view = ArtifactFullView(
+      workspaceId: id,
+      ref: ref,
+      design: design,
+      origin: origin,
+    );
+    _visual.openFullView(view);
+    RemoteFilesDataSource filesClient() =>
+        widget.testMediaFilesClient?.call(_storedSessionKey) ??
+        RemoteFilesClient.fromConnection(
+          widget.connection,
+          sessionId: _storedSessionKey,
+        );
+    _workspace.open(
+      SurfaceWorkspace(
+        id: id,
+        title: design?.slug ?? ref.filename,
+        builder: (context) => ArtifactFullViewBody(
+          shown: view.shown,
+          filesClient: filesClient,
+          previewBuilder: widget.testArtifactPreviewBuilder,
+        ),
+        // Full view adds no button beyond the composer and close (D11):
+        // Download and Share stay in the artifact's actions sheet, opened
+        // by a long press on the title as on the card, and are screen
+        // reader actions on the title.
+        onTitleLongPress: () => unawaited(
+          _showFullViewActions(filesClient: filesClient, view: view),
+        ),
+        titleSemanticsActions: {
+          CustomSemanticsAction(label: context.l10n.media_card_download): () =>
+              unawaited(_shareFullViewDocument(filesClient, view)),
+          CustomSemanticsAction(label: context.l10n.media_card_share): () =>
+              unawaited(_shareFullViewDocument(filesClient, view)),
+        },
+      ),
+    );
+  }
+
+  Future<void> _showFullViewActions({
+    required RemoteFilesDataSource Function() filesClient,
+    required ArtifactFullView view,
+  }) async {
+    final action = await showMediaActionsSheet(
+      context,
+      filename: view.shown.value.filename,
+    );
+    if (!mounted || action == null) return;
+    await _shareFullViewDocument(filesClient, view);
+  }
+
+  Future<void> _shareFullViewDocument(
+    RemoteFilesDataSource Function() filesClient,
+    ArtifactFullView view,
+  ) =>
+      downloadAndShareMediaFile(
+        filesClient: filesClient,
+        ref: view.shown.value,
+      ).catchError((Object e) {
+        debugPrint('full view share failed: $e');
+      });
+
+  /// Shows another revision from a card's actions sheet: scrolls to its
+  /// card, paging the transcript when it is not built yet.
+  void _openArtifactRevision(DesignArtifactRef ref) =>
+      _scrollToRevision(ref, _revisionScrollMaxSteps, null);
+
+  /// Pages through the lazily built transcript towards [ref]'s card (D6:
+  /// choosing a sibling scrolls to its card, even when it is far away and
+  /// not built yet). Revision numbers rise with time, so a lower number is
+  /// further up. Opens full view only when the card cannot be reached.
+  static const int _revisionScrollMaxSteps = 60;
+
+  void _scrollToRevision(DesignArtifactRef ref, int stepsLeft, bool? up) {
+    if (!mounted) return;
+    final target = _visual.registry.contextForPath(ref.path);
+    if (target != null) {
+      final reduceMotion =
+          MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      unawaited(
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.2,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 300),
+        ),
+      );
+      return;
+    }
+    final siblings = [
+      for (final path in _visual.registry.builtPaths)
+        if (DesignArtifactRef.fromPath(path) case final built?
+            when built.artifactKey == ref.artifactKey)
+          built.n,
+    ];
+    final direction = siblings.isEmpty
+        ? up
+        : siblings.every((n) => n > ref.n)
+        ? true
+        : siblings.every((n) => n < ref.n)
+        ? false
+        : null;
+    final position = _scrollController.hasClients
+        ? _scrollController.position
+        : null;
+    final atLimit =
+        position == null ||
+        direction == null ||
+        (direction && position.pixels <= position.minScrollExtent) ||
+        (!direction && position.pixels >= position.maxScrollExtent);
+    if (stepsLeft <= 0 || atLimit) {
+      _openArtifactFullView(MediaTagRef(path: ref.path), ref, context);
+      return;
+    }
+    // From here on the reader is looking at history, not the end.
+    _stickToEnd = false;
+    _initialEndFramesRemaining = 0;
+    final step = position.viewportDimension * 0.8;
+    position.jumpTo(
+      (position.pixels + (direction ? -step : step)).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToRevision(ref, stepsLeft - 1, direction),
+    );
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void _onWorkspaceChanged() {
+    final drawer = _canvasDrawerShown;
+    if (drawer != _lastCanvasDrawerShown) {
+      _lastCanvasDrawerShown = drawer;
+      if (!drawer) {
+        _canvasReplies.reset();
+        _canvasNewDividerIndex = null;
+        _canvasDrawer.setStatus(pending: false, unread: 0);
+      }
+      // The transcript moves between the chat and the drawer in the same
+      // frame as the host changes layout (design D3).
+      if (mounted) setState(() {});
+    }
+    final id = _workspace.current?.id;
+    final previous = _lastWorkspaceId;
+    _lastWorkspaceId = id;
+    if (previous == null || previous == id) return;
+    // Full view closed or replaced: Back restores the chat (D11, R10). The
+    // transcript kept its place underneath; the draft and its snapshot live
+    // in the shared composer and are untouched.
+    // Opening another artifact already replaced the view (see
+    // _openArtifactFullView); anything else ends it.
+    final closed = id == null || !isArtifactWorkspaceId(id)
+        ? _visual.closeFullView()
+        : null;
+    if (id != null) return;
+    final hadFocus = _visual.footerComposerFocused;
+    _visual.footerComposerFocused = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (hadFocus) {
+        _focusComposerIn(_chatComposerKey);
+        return;
+      }
+      final origin = closed?.origin;
+      if (origin != null && origin.mounted) {
+        origin.findRenderObject()?.sendSemanticsEvent(
+          const FocusSemanticEvent(),
+        );
+      }
+    });
+  }
+
+  /// Puts the keyboard focus in the composer under [key].
+  void _focusComposerIn(GlobalKey key) {
+    final root = key.currentContext;
+    if (root is! Element) return;
+    EditableTextState? field;
+    void visit(Element element) {
+      if (field != null) return;
+      if (element is StatefulElement && element.state is EditableTextState) {
+        field = element.state as EditableTextState;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    root.visitChildren(visit);
+    field?.requestKeyboard();
+  }
+
+  /// The chat's composer under full view, with the reply to a message sent
+  /// there above it (D11, R11).
+  Widget _buildFullViewFooter(BuildContext context) {
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (focused) => _visual.footerComposerFocused = focused,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FullViewReply(reply: _visual.fullViewReply),
+          KeyedSubtree(
+            key: _fullViewComposerKey,
+            child: SafeArea(
+              top: false,
+              child: _buildInputBar(
+                availableHeight: MediaQuery.sizeOf(context).height * 0.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// After the transcript changed: the reply shown in full view and the
+  /// in-place swap (D11, D14).
+  void _syncFullView() {
+    _visual.syncWithMessages(
+      _messages,
+      openWorkspaceId: _workspace.current?.id,
+    );
+  }
+
+  // ── Canvas chat drawer (openspec android-canvas-chat-drawer) ─────────
+
+  /// The open workspace is a canvas shown with the chat drawer.
+  bool get _canvasDrawerShown => _workspace.current?.chatDrawer ?? false;
+
+  /// A turn that could still bring the awaited reply is running.
+  bool get _canvasReplyBusy =>
+      _sending || _streaming || _surfaces.followUpReplyAwaited;
+
+  /// The drawer around the canvas: the chat's own transcript (moved here
+  /// by its GlobalKey) and the shared composer with the selection chip.
+  Widget _buildCanvasDrawer(BuildContext context, Widget canvas) {
+    return WorkspaceChatDrawer(
+      controller: _canvasDrawer,
+      canvas: canvas,
+      preview: _canvasDrawerPreview(),
+      transcript: GestureDetector(
+        key: const Key('canvas-chat-transcript-tap'),
+        // A tap on the transcript folds the composer, as in the chat.
+        onTap: () {
+          if (_visual.footerComposerFocused) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+        },
+        excludeFromSemantics: true,
+        child: _buildBody(),
+      ),
+      composer: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (focused) => _visual.footerComposerFocused = focused,
+        child: Column(
+          key: const Key('canvas-chat-composer'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CanvasSelectionChip(binding: _surfaces.canvas),
+            KeyedSubtree(
+              key: _fullViewComposerKey,
+              child: _buildInputBar(
+                availableHeight: MediaQuery.sizeOf(context).height * 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The last message, for the handle when nothing is awaited or unread.
+  String _canvasDrawerPreview() {
+    for (final message in _messages.reversed) {
+      final role = message['role'];
+      if (role != 'assistant' && role != 'user') continue;
+      if (role == 'user' && message['display_kind'] != null) continue;
+      final text = stripToolResultText(
+        messageContentToText(message['content']),
+      );
+      final shown = role == 'user'
+          ? splitReplyQuote(stripReferentContext(text)).body
+          : text;
+      final line = shown.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (line.isEmpty) continue;
+      return line.length > 80 ? '${line.substring(0, 80)}…' : line;
+    }
+    return '';
+  }
+
+  /// System Back over the canvas: the keyboard, then a page dialog, then
+  /// the drawer; otherwise the workspace closes (design D9).
+  bool _onCanvasDrawerBack() {
+    if (_visual.footerComposerFocused) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      return true;
+    }
+    final id = _workspace.current?.id;
+    final session = id == null ? null : _surfaces.canvas.session(id);
+    if (session != null && session.dismissPageDialog()) return true;
+    if (_canvasDrawer.isOpen) {
+      _canvasDrawer.collapse();
+      return true;
+    }
+    return false;
+  }
+
+  /// The gateway accepted Ask on a canvas element: the reply is awaited
+  /// and the drawer opens to peek with the end of the transcript in view.
+  ///
+  /// Returns whether the drawer shows it, so the canvas adds no note.
+  bool _onCanvasActionAccepted(String surfaceId, String action) {
+    if (!mounted || action != CanvasAction.askAbout) return false;
+    if (!_canvasDrawerShown || _workspace.current?.id != surfaceId) {
+      return false;
+    }
+    _canvasReplies.expect(_messages, busy: _canvasReplyBusy);
+    _openCanvasDrawerAtEnd();
+    final session = _surfaces.canvas.session(surfaceId);
+    final labels = session?.selectionLabels ?? const <String>[];
+    final label = labels.isEmpty ? '' : labels.first;
+    _announceCanvas(
+      label.isEmpty
+          ? context.l10n.canvas_chat_waiting
+          : context.l10n.canvas_chat_asked(label),
+    );
+    return true;
+  }
+
+  /// A message is being sent from the drawer's composer.
+  void _onCanvasDrawerSend() {
+    _canvasReplies.expect(_messages, busy: true);
+    _openCanvasDrawerAtEnd();
+  }
+
+  void _openCanvasDrawerAtEnd() {
+    _canvasDrawer.setStatus(
+      pending: _canvasReplies.pending,
+      unread: _canvasReplies.unread,
+    );
+    if (_canvasDrawer.isOpen) {
+      _stickToEnd = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _goToEnd();
+      });
+      return;
+    }
+    _canvasScrollToEndOnOpen = true;
+    _canvasDrawer.open();
+  }
+
+  /// The drawer opened or collapsed. Opening brings the first unread reply
+  /// into view under a "New" line, or the end after Ask; otherwise the
+  /// transcript is where the owner left it (design D7).
+  void _onCanvasDrawerChanged() {
+    if (!mounted) return;
+    final open = _canvasDrawer.isOpen;
+    if (open == _canvasDrawerWasOpen) return;
+    _canvasDrawerWasOpen = open;
+    _canvasSettleTimer?.cancel();
+    if (!open) {
+      _canvasScrollToEndOnOpen = false;
+      if (_canvasNewDividerIndex != null) {
+        setState(() => _canvasNewDividerIndex = null);
+      }
+      return;
+    }
+    final first = _canvasReplies.firstUnreadIndex;
+    // The row as it is when placing: a live reply may have been replaced
+    // by its stored row in the meantime.
+    Map<String, dynamic>? firstRow() => first == null
+        ? null
+        : _canvasReplies.replyAt(
+            _messages,
+            busy: _canvasReplyBusy,
+            index: first,
+          );
+    final toEnd = _canvasScrollToEndOnOpen;
+    _canvasScrollToEndOnOpen = false;
+    void place() {
+      if (!mounted || !_canvasDrawer.isOpen) return;
+      if (first != null) {
+        _stickToEnd = false;
+        final row = firstRow();
+        final probe = row == null ? null : _canvasReplyProbes[row];
+        if (probe != null && probe.mounted) {
+          Scrollable.ensureVisible(probe, alignment: 0.0);
+        } else if (_scrollController.hasClients) {
+          _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final again = firstRow();
+            final againProbe = again == null ? null : _canvasReplyProbes[again];
+            if (mounted && againProbe != null && againProbe.mounted) {
+              Scrollable.ensureVisible(againProbe, alignment: 0.0);
+            }
+          });
+        }
+      } else if (toEnd) {
+        _stickToEnd = true;
+        _goToEnd();
+      }
+      _scheduleCanvasReadCheck();
+    }
+
+    if (first != null) setState(() => _canvasNewDividerIndex = first);
+    WidgetsBinding.instance.addPostFrameCallback((_) => place());
+    // Once the drawer has finished moving.
+    _canvasSettleTimer = Timer(const Duration(milliseconds: 320), place);
+  }
+
+  /// After the transcript changed: replies that arrived, and the handle.
+  void _syncCanvasDrawer() {
+    if (!_canvasDrawerShown) return;
+    final sync = _canvasReplies.sync(
+      _messages,
+      busy: _canvasReplyBusy,
+      visible: _canvasReplyVisible,
+    );
+    final l10n = context.l10n;
+    if (sync.arrivedUnread > 0) {
+      _canvasDrawer.cueArrival();
+      _announceCanvas(
+        l10n.canvas_chat_replied(
+          l10n.canvas_chat_unread_semantics(_canvasReplies.unread),
+        ),
+      );
+    } else if (sync.any) {
+      _announceCanvas(l10n.canvas_chat_replied_read);
+    }
+    _canvasDrawer.setStatus(
+      pending: _canvasReplies.pending,
+      unread: _canvasReplies.unread,
+    );
+  }
+
+  void _announceCanvas(String message) {
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      ),
+    );
+  }
+
+  /// Checks once, after the next frame, which unread replies are on screen.
+  void _scheduleCanvasReadCheck() {
+    if (_canvasReadCheckScheduled) return;
+    _canvasReadCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _canvasReadCheckScheduled = false;
+      if (!mounted || !_canvasDrawerShown) return;
+      if (_canvasReplies.markVisible(_canvasReplyVisible)) {
+        _canvasDrawer.setStatus(
+          pending: _canvasReplies.pending,
+          unread: _canvasReplies.unread,
+        );
+      }
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Whether [reply] is on screen in the open drawer: at least half of it,
+  /// or half the transcript's visible height (at most 90dp), shows (D7).
+  bool _canvasReplyVisible(Map<String, dynamic> reply) {
+    if (!_canvasDrawer.isOpen) return false;
+    final probe = _canvasReplyProbes[reply];
+    if (probe == null || !probe.mounted) return false;
+    final box = probe.findRenderObject();
+    final viewport = _transcriptKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+    if (viewport is! RenderBox || !viewport.attached || !viewport.hasSize) {
+      return false;
+    }
+    final item = box.localToGlobal(Offset.zero) & box.size;
+    final view = viewport.localToGlobal(Offset.zero) & viewport.size;
+    final overlap =
+        math.min(item.bottom, view.bottom) - math.max(item.top, view.top);
+    if (overlap <= 0) return false;
+    final needed = math.min(
+      math.min(item.height * 0.5, view.height * 0.5),
+      90.0,
+    );
+    return overlap >= needed;
+  }
 
   String get _storedSessionKey =>
       _desktopGateway?.storedSessionKeyFor(widget.session.id) ??
       widget.testStoredSessionKey?.call(widget.session.id) ??
       widget.session.id;
+
+  /// The id this chat's stored transcript is read under. A phone draft
+  /// keeps its local `mob-` id after the gateway binds it, but the server
+  /// files its rows under the stored id, so a read by the local id 404s.
+  /// The recovery-v2 transport reports the binding only through
+  /// [_onSessionBound], never to `storedSessionKeyFor`, so the bound id is
+  /// checked first. A chat that was never bound keeps its own id.
+  String get _historySessionId => _storedSessionId ?? _storedSessionKey;
+
+  /// The id a full transcript read uses. A chat opened from the server
+  /// list is addressed by its own explicit id, as before; only a phone
+  /// draft switches to the id it was bound to.
+  String get _openedHistorySessionId =>
+      widget.session.isLocalDraft ? _historySessionId : widget.session.id;
 
   static String? _normalisedProjectName(String? value) {
     final trimmed = value?.trim() ?? '';
@@ -687,11 +1584,401 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// The legacy Desktop transport bound this chat's session: on open and
+  /// after every reconnect. That is when the roster is read and coordinator
+  /// mode re-applied.
+  void _onDesktopSessionBound(String localSessionId, String storedSessionId) {
+    _onSessionBound(localSessionId, storedSessionId);
+    if (localSessionId == widget.session.id) {
+      _threads.onSessionBound(storedSessionId);
+      _surfaces.onSessionBound();
+    }
+  }
+
+  void _onThreadsChanged() {
+    if (!mounted) return;
+    setState(() {});
+    // A thread that starts needing the user, or fails, is announced once
+    // (thread-composer-tray D11). This can run during initState, so the
+    // words are looked up after the frame.
+    final announce = ThreadSeenStore.takeAnnouncements(
+      _threads.seenKey,
+      _threads.threads.threadsInStartOrder,
+    );
+    if (announce.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final l10n = context.l10n;
+        for (final thread in announce) {
+          final title = threadTitle(context, thread);
+          _announceCanvas(
+            thread.state == AgentThreadState.needsYou
+                ? l10n.thread_announce_needs_you(title)
+                : l10n.thread_announce_failed(title),
+          );
+        }
+      });
+    }
+    // A card that was just placed is read and laid out after this.
+    _followSurfaceContent();
+    // A card at the end of the transcript that was just read grows over
+    // the next frames: a transcript that is at its end stays there.
+    if (_stickToEnd &&
+        _surfaces.active &&
+        _scrollCoordinator.initialEndAlignmentConsumed) {
+      _startEndAlignment();
+    }
+  }
+
+  /// The session was resumed while a turn is running in it. When that turn
+  /// is not one this screen submitted (the app was restarted while a form
+  /// waited, say), its reply is followed live and Stop is offered.
+  void _onDesktopRunningTurn(String localSessionId, String partialText) {
+    if (!mounted || localSessionId != widget.session.id || _ownTurnRunning) {
+      return;
+    }
+    _surfaces.attachRunningTurn(partialText: partialText);
+  }
+
+  /// Ends the rows of tool calls that are still shown as running: nothing
+  /// more will be heard of them. After Stop the turn's later events are not
+  /// read, and a form that closed has no call waiting on it any more.
+  /// Call inside `setState`.
+  void _settleRunningTools({
+    required bool failed,
+    bool stopped = false,
+    String? named,
+  }) {
+    for (var i = 0; i < _toolActivities.length; i++) {
+      final activity = _toolActivities[i];
+      if (activity.isTerminal || (named != null && activity.name != named)) {
+        continue;
+      }
+      _toolActivities[i] = activity.settled(failed: failed, stopped: stopped);
+    }
+  }
+
+  /// A turn this screen did not submit is being followed.
+  bool get _attachedTurnRunning =>
+      _surfaces.attachedTurnRunning && !_ownTurnRunning;
+
+  /// Stop, for a turn found running: it is interrupted on the gateway.
+  Future<void> _stopAttachedTurn() async {
+    var interrupted = false;
+    try {
+      interrupted =
+          await _desktopGateway?.interruptPrompt(
+            sessionId: widget.session.id,
+          ) ??
+          false;
+    } catch (_) {
+      interrupted = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _surfaces.detachRunningTurn(_messages);
+      _settleRunningTools(failed: true, stopped: true);
+    });
+    _scheduleThreadHistoryRefresh();
+    appNotices.info(
+      interrupted
+          ? context.l10n.response_stopped
+          : context
+                .l10n
+                .response_closed_locally_no_active_gateway_turn_was_found,
+    );
+  }
+
+  // canvas: begin
+  /// "New canvas": asks for a title, creates an empty canvas with the
+  /// gateway, places it in the transcript and opens it in the workspace.
+  Future<void> _newCanvas() async {
+    // The composer gives up the focus first. Otherwise the menu's and the
+    // dialog's routes hand it back when they close, and the keyboard stays
+    // open over the new canvas. The chat's own focus scope is asked: the
+    // menu that was just closed may still hold the primary focus.
+    FocusScope.of(context).focusedChild?.unfocus();
+    final title = await askCanvasTitle(context);
+    if (title == null || !mounted) return;
+    FocusScope.of(context).focusedChild?.unfocus();
+    // A chat with no message yet has no session on the gateway: it is made
+    // now, the way the first send makes it (a project chat with its cwd).
+    final gateway = _desktopGateway;
+    if (gateway != null &&
+        widget.session.isLocalDraft &&
+        _storedSessionId == null) {
+      try {
+        await gateway.ensureSession(
+          widget.session.id,
+          workingDirectory: widget.projectWorkingDirectory,
+        );
+      } catch (_) {
+        // createCanvas below reports the failure.
+      }
+      if (!mounted) return;
+    }
+    final created = await _surfaces.createCanvas(
+      title,
+      anchor: () => _anchorForToolActivity(seal: false),
+    );
+    if (!mounted) return;
+    if (!created) {
+      appNotices.error(context.l10n.canvas_new_failed);
+      return;
+    }
+    _scheduleStreamingFollow();
+  }
+
+  /// "New canvas" is in the menu. A new chat that will open its session
+  /// through the recovery transport has none the canvas could belong to
+  /// until its first message; the entry waits for that.
+  bool get _offersNewCanvas =>
+      _surfaces.canCreateCanvas &&
+      (!widget.session.isLocalDraft ||
+          _storedSessionId != null ||
+          _turnApplicationSession == null ||
+          _legacyTransportFallback);
+
+  /// What the canvas's "Add live card" picker offers: this chat's threads,
+  /// newest first, then the chat itself.
+  List<CanvasRefOption> _canvasRefOptions() {
+    final sessionKey = _storedSessionId ?? _storedSessionKey;
+    return [
+      for (final thread in _threads.threads.threadsInStartOrder.reversed)
+        CanvasRefOption(kind: 'thread', id: thread.id, title: thread.goal),
+      if (sessionKey.isNotEmpty)
+        CanvasRefOption(kind: 'session', id: sessionKey, title: _sessionTitle),
+    ];
+  }
+
+  /// Gives the chat's canvases their gateway and the native screens a live
+  /// card opens.
+  void _attachCanvas(DesktopGatewayClient? desktopGateway) {
+    final Object? test = widget.testSurfacesGateway;
+    final CanvasGateway? gateway = test is CanvasGateway
+        ? test
+        : desktopGateway == null
+        ? null
+        : DesktopCanvasGateway(desktopGateway, sessionId: widget.session.id);
+    final pageBackend = widget.testCanvasPageBackend;
+    if (pageBackend != null) {
+      _surfaces.canvas.newController = () =>
+          TrustedHostController(backend: pageBackend());
+    }
+    _surfaces.canvas
+      ..gateway = gateway
+      ..pickImage = pickCanvasImage
+      ..refOptions = _canvasRefOptions
+      // A selection travels on the legacy prompt.submit only: the
+      // recovery transport's submit has no such param.
+      ..selectionTransport = (() =>
+          (_desktopGateway != null || widget.testRemotePromptSubmit != null) &&
+          (_turnApplicationSession == null || _legacyTransportFallback))
+      // Full view keeps the chat's composer (contextual visual replies,
+      // owner decision R4): focus it there instead of closing the
+      // workspace. Beside the chat the chat's composer is on screen.
+      ..onActionAccepted = _onCanvasActionAccepted
+      ..returnToComposer = () {
+        if (!mounted) return;
+        if (_canvasDrawerShown) {
+          _focusComposerIn(_fullViewComposerKey);
+          return;
+        }
+        if (MediaQuery.sizeOf(context).width <
+            SurfaceWorkspaceHost.splitBreakpoint) {
+          _focusComposerIn(_fullViewComposerKey);
+        } else {
+          _focusComposerIn(_chatComposerKey);
+        }
+      }
+      ..openers = CanvasRefOpeners(
+        openThread: (context, subagentId) async {
+          if (_threads.threads.thread(subagentId) == null) return false;
+          unawaited(_threads.openThread(context, subagentId));
+          return true;
+        },
+        openSession: (context, sessionId) async {
+          // One direct read of that session. The id was written on a card:
+          // it is never looked for by paging through the whole chat list.
+          final Session session;
+          try {
+            session = Session.fromJson(await _client.getSession(sessionId));
+          } catch (_) {
+            return false;
+          }
+          if (session.id != sessionId || !context.mounted) return false;
+          unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ChatScreen(
+                  connection: widget.connection,
+                  session: session,
+                  turnApplicationController: widget.turnApplicationController,
+                ),
+              ),
+            ),
+          );
+          return true;
+        },
+        openArtifact: (context, path) async {
+          unawaited(
+            showCanvasArtifactSheet(
+              context,
+              path: path,
+              filesClient: () =>
+                  widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                  RemoteFilesClient.fromConnection(
+                    widget.connection,
+                    sessionId: _storedSessionKey,
+                  ),
+            ),
+          );
+          return true;
+        },
+      );
+  }
+  // canvas: end
+
+  /// A thread finished or sent a message, so the gateway starts a parent
+  /// turn this chat did not submit. Read the history once the chat is idle
+  /// so the turn's card and the coordinator's reply appear.
+  ///
+  /// [keepWhileBusy]: a known external completion must be read even if a
+  /// turn of the chat's own is still settling when the refresh falls due.
+  void _scheduleThreadHistoryRefresh({bool keepWhileBusy = false}) {
+    if (keepWhileBusy) _threadHistoryRefreshOwed = true;
+    _threadHistoryRefreshTimer?.cancel();
+    _threadHistoryRefreshTimer = Timer(const Duration(seconds: 2), () {
+      final owed = _threadHistoryRefreshOwed;
+      _threadHistoryRefreshOwed = false;
+      if (!mounted) return;
+      if (_sending || _streaming || _loading || _pendingReattachResync) {
+        // A turn of the chat's own refreshes the history when it settles,
+        // unless it was over before the read became due: then the read
+        // waits for it to settle.
+        if (owed) _deferHistoryRefresh();
+        return;
+      }
+      unawaited(_fetchMessages());
+    });
+  }
+
+  /// Sends [prompt] to the coordinator as the user, without disturbing an
+  /// unsent draft. Returns false when the chat cannot send right now.
+  Future<bool> _sendThreadCoordinatorPrompt(String prompt) async {
+    if (_sending ||
+        _streaming ||
+        _preparingSend ||
+        _pendingReattachResync ||
+        _voiceComposer.listening ||
+        _attachmentDrafts.isNotEmpty) {
+      return false;
+    }
+    final draft = _textController.text;
+    _textController.text = prompt;
+    // _sendMessage captures and clears the composer before its first await.
+    // The prompt is the coordinator's, so the draft's quote stays put.
+    final sending = _sendMessage(withComposerQuote: false);
+    if (draft.isNotEmpty) {
+      _textController
+        ..text = draft
+        ..selection = TextSelection.collapsed(offset: draft.length);
+    }
+    await sending;
+    return true;
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A reply quote belongs to the chat it was taken in; never carry it
+    // into another session's composer.
+    if (oldWidget.session.id != widget.session.id) {
+      _replyQuote = null;
+      _compacting = false;
+    }
+  }
+
   void _onSessionBound(String localSessionId, String storedSessionId) {
     if (localSessionId != widget.session.id) return;
     if (!mounted) return;
     setState(() => _storedSessionId = storedSessionId);
     unawaited(_refreshProjectName());
+    // Open, reconnect, resume or rebind: adopt the stored title.
+    unawaited(_reconcileStoredTitle());
+  }
+
+  /// The ids this chat's own session goes by: stored id and key, and the
+  /// mobile id a draft starts with.
+  List<String> get _ownSessionKeys => [
+    ?_storedSessionId,
+    _storedSessionKey,
+    widget.session.id,
+  ];
+
+  void _showTitle(String? title) {
+    if (title == null || !mounted) return;
+    setState(() => _sessionTitle = title);
+  }
+
+  /// Reads the authoritative stored title and shows it when it is newer
+  /// than what the header has. A failed read (an older or offline gateway)
+  /// keeps the current title.
+  Future<void> _reconcileStoredTitle() async {
+    // A local draft has no stored row to read until its first bind.
+    if (widget.session.isLocalDraft && _storedSessionId == null) return;
+    final id = _storedSessionId ?? _storedSessionKey;
+    final token = _titleSync.beginRead();
+    try {
+      final session =
+          await (widget.testSessionTitleReader?.call(id) ??
+              _client.getSession(id));
+      if (!mounted) return;
+      _showTitle(
+        _titleSync.applyRead(
+          token,
+          responseSessionId: session['id']?.toString(),
+          ownKeys: _ownSessionKeys,
+          title: session['title'],
+        ),
+      );
+    } catch (_) {
+      // Title sync is additive; the current title stays usable.
+    }
+  }
+
+  void _scheduleStoredTitleRead() {
+    _titleReadDebounce?.cancel();
+    _titleReadDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => unawaited(_reconcileStoredTitle()),
+    );
+  }
+
+  /// Coalesces the signals that the chat's Project may have changed into one
+  /// read of the Projects tree, the same source the header uses on open.
+  void _scheduleProjectNameRefresh() {
+    _projectNameRefreshDebounce?.cancel();
+    _projectNameRefreshDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => unawaited(_refreshProjectName()),
+    );
+  }
+
+  /// A `session.info` for this chat carries its live workspace: the cwd and
+  /// the Project owning it (`null` when none). `desktop_project` and the
+  /// sidebar's move send one when they re-home an open chat (hmy-s90m); the
+  /// gateway also sends one at every turn end. The tree stays the authority
+  /// for the label (it also files worktrees and auto-grouped repos), so a
+  /// changed workspace only triggers a read of it.
+  void _noteSessionInfoPlacement(Map<String, dynamic> info) {
+    final project = info['project'];
+    if (project != null && project is! Map) return;
+    final projectId = project is Map ? project['id']?.toString() ?? '' : '';
+    final placement = '${info['cwd'] ?? ''}\u0000$projectId';
+    if (placement == _sessionInfoPlacement) return;
+    _sessionInfoPlacement = placement;
+    _scheduleProjectNameRefresh();
   }
 
   Future<void> _restoreSessionModelOverride() async {
@@ -732,14 +2019,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _connectionDeadlineTimer?.cancel();
     chatDensitySelection.removeListener(_onChatDensityChanged);
     _projectNameRefreshGeneration += 1;
     pendingNotificationApprovals.removeListener(
       _consumePendingNotificationApproval,
     );
+    answeredNotificationApprovals.removeListener(_applyAnsweredNotifications);
+    approvalRevealRequests.removeListener(_onApprovalRevealRequested);
+    _revealRetry?.cancel();
+    _disposeInlineRequests();
     _clearPendingReattachResync();
     widget.testDesktopConnectionHook?.handler = null;
     widget.testDesktopAsyncEventHook?.handler = null;
+    _contextSampleSource?.removeListener(_onContextSample);
+    _contextWindowDisposed = true;
+    _contextWindowView.dispose();
     _savedGatewayNotices[_gatewayNoticeIdentity] = List.unmodifiable(
       _gatewayNotices,
     );
@@ -758,8 +2053,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         List<AttachmentDraft>.from(_attachmentDrafts),
       ),
     );
+    _threadHistoryRefreshTimer?.cancel();
+    _threadsChanges.removeListener(_onThreadsChanged);
+    _threads.dispose();
+    _surfaces.dispose();
+    _workspace.removeListener(_onWorkspaceChanged);
+    _workspace.dispose();
+    _canvasSettleTimer?.cancel();
+    _canvasDrawer
+      ..removeListener(_onCanvasDrawerChanged)
+      ..dispose();
+    _visual.dispose();
     _desktopGateway?.setAsyncEventListener(null);
+    _titleReadDebounce?.cancel();
+    _projectNameRefreshDebounce?.cancel();
     _desktopGateway?.setSessionBoundListener(null);
+    _desktopGateway?.setRunningTurnListener(null);
     _desktopGateway?.close();
     final registration = _turnApplicationAsyncEventRegistration;
     if (registration != null) {
@@ -790,6 +2099,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     );
     _textController.dispose();
+    _composerFocus
+      ..removeListener(_closeThreadTrayOnFocus)
+      ..dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
@@ -827,6 +2139,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
       _appInBackground = true;
+      unawaited(_surfaces.flushLocalState());
       // Persist the draft on the way out: a process kill must not lose it.
       unawaited(
         ComposerDraftStore.save(
@@ -842,6 +2155,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.resumed) {
       _appInBackground = false;
       unawaited(_turnNotifications.cancelAll());
+      unawaited(_threads.threads.seed());
       if (_pendingReattachResync) {
         // The transport's autonomous loop is normally enough, but an app
         // resume is also an explicit recovery signal. Force the session path
@@ -863,6 +2177,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _initializeChat() async {
     await _fetchMessages();
     if (!mounted) return;
+    // Restoring a chat adopts its stored title on every transport.
+    unawaited(_reconcileStoredTitle());
     await _recoverPendingTurn(allowLegacyFallback: true);
   }
 
@@ -888,20 +2204,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final newlyPending = !_pendingReattachResync;
       _markPendingReattachResync();
       if (newlyPending) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context
-                  .l10n
-                  .connection_switched_the_running_reply_continues_on_the_server_and,
-            ),
-            persist: false,
-          ),
+        appNotices.info(
+          context
+              .l10n
+              .connection_switched_the_running_reply_continues_on_the_server_and,
         );
       }
     }
-    if (state != DesktopConnectionState.connected) _pauseReattachRetry();
+    if (state != DesktopConnectionState.connected) {
+      _externalTurnStarted = false;
+      _compacting = false;
+      _pauseReattachRetry();
+    }
     setState(() => _desktopConnectionState = state);
+    // canvas: edits made while disconnected wait in the canvas's queue.
+    _surfaces.canvas.setConnected(state == DesktopConnectionState.connected);
     if (connectionChanged && state == DesktopConnectionState.connected) {
       unawaited(_refreshProjectName());
       _requestImmediateReattachResync();
@@ -937,13 +2254,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_refreshProjectName());
   }
 
-  void _editAndResend(String text) {
+  /// Puts a sent message back in the composer for editing: the user's own
+  /// words in the draft and, when it replied to a Hermes reply, that quote
+  /// above it. The draft is replaced as a whole, so its quote is too.
+  void _editAndResend(String text, {ReplyQuote? quote}) {
     _textController
       ..text = text
       ..selection = TextSelection.collapsed(offset: text.length);
+    setState(() => _replyQuote = quote);
     FocusScope.of(context).nextFocus();
   }
 
+  /// Regenerate: resends [text], the stored prompt. A quote it carried goes
+  /// again as part of it; the composer's own quote is neither sent nor
+  /// cleared, and the raw quote never appears in the draft.
   Future<void> _retryPrompt(String text) async {
     if (_sending ||
         _streaming ||
@@ -951,9 +2275,33 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         text.trim().isEmpty) {
       return;
     }
-    _editAndResend(text);
-    await _sendMessage();
+    final prompt = splitReplyQuote(text);
+    // A quote sent with attachments and no words has nothing to resend
+    // unless the composer holds attachments now; stored attachments are not
+    // replayed (hmy-e1a). Leave the user's draft, selection, focus and quote
+    // untouched rather than clear them for a send that cannot happen.
+    if (prompt.body.trim().isEmpty && _attachmentDrafts.isEmpty) return;
+    _textController
+      ..text = prompt.body
+      ..selection = TextSelection.collapsed(offset: prompt.body.length);
+    FocusScope.of(context).nextFocus();
+    await _sendMessage(withComposerQuote: false, quote: prompt.quote);
   }
+
+  /// Reply on one completed Hermes reply: quote exactly that reply above the
+  /// draft. The draft, attachments and focus stay as they are, and nothing
+  /// is sent until the user presses Send. Choosing another reply switches
+  /// the quote.
+  void _selectReplyQuote(Map<String, dynamic> reply, String content) {
+    final quote = ReplyQuote.ofReply(
+      content,
+      sourceId: storedReplyRowId(reply),
+    );
+    if (quote.text.isEmpty) return;
+    setState(() => _replyQuote = quote);
+  }
+
+  void _removeReplyQuote() => setState(() => _replyQuote = null);
 
   bool get _canRename =>
       !_renaming &&
@@ -982,38 +2330,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         sessionId: _storedSessionId ?? _storedSessionKey,
         title: title,
       );
-      if (mounted) setState(() => _sessionTitle = savedTitle);
+      final applied = _titleSync.applyLocalRename(savedTitle);
+      if (mounted && applied != null) setState(() => _sessionTitle = applied);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_rename_chat(error))),
-      );
+      appNotices.error(context.l10n.could_not_rename_chat(error));
     } finally {
       if (mounted) setState(() => _renaming = false);
     }
   }
 
   Future<void> _exportConversation() async {
-    final buffer = StringBuffer('# $_sessionTitle\n\n');
-    for (final message in _messages) {
-      final role = message['role']?.toString();
-      if (role != 'user' && role != 'assistant' && role != 'agent') continue;
-      final content = stripToolResultText(
-        messageContentToText(message['content']),
-      ).trim();
-      if (content.isEmpty) continue;
-      buffer
-        ..writeln(
-          role == 'user'
-              ? context.l10n.you_heading
-              : context.l10n.hermes_heading,
-        )
-        ..writeln()
-        ..writeln(content)
-        ..writeln();
-    }
+    final l10n = context.l10n;
+    final text = conversationExportText(
+      title: _sessionTitle,
+      messages: _messages,
+      youHeading: l10n.you_heading,
+      hermesHeading: l10n.hermes_heading,
+      processFallback: l10n.process_complete_fallback,
+    );
     await SharePlus.instance.share(
-      ShareParams(subject: _sessionTitle, text: buffer.toString().trim()),
+      ShareParams(subject: _sessionTitle, text: text),
     );
   }
 
@@ -1064,16 +2401,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       await _flutterTts.stop();
     }
     if (!mounted) return;
+    // D5 / R8: dictation starting begins a draft.
+    _visual.snapshot.begin(_visibleSubject);
     final started = await _voiceComposer.start(localeId: _sttLocaleId);
     if (!started && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _voiceComposer.status ??
-                _voiceStatus ??
-                context.l10n.speech_recognition_is_unavailable,
-          ),
-        ),
+      appNotices.error(
+        _voiceComposer.status ??
+            _voiceStatus ??
+            context.l10n.speech_recognition_is_unavailable,
       );
     }
   }
@@ -1091,32 +2426,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final spokenText = text.trim();
     if (spokenText.isEmpty) return;
     if (announce && mounted) {
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.reading_response_aloud),
-            duration: Duration(seconds: 2),
-          ),
-        );
+      appNotices.info(context.l10n.reading_response_aloud);
     }
     try {
       await _flutterTts.stop();
       await _flutterTts.speak(spokenText);
     } catch (_) {
       if (!announce || !mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.read_aloud_is_unavailable_on_this_device,
-            ),
-            duration: Duration(seconds: 3),
-          ),
-        );
+      appNotices.info(context.l10n.read_aloud_is_unavailable_on_this_device);
     }
   }
 
@@ -1161,32 +2478,46 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   ) {
     if (!_appInBackground || serverRequestId == null) return;
     final command = request.command.trim();
-    final body = command.isEmpty
+    // Card-only: the notification only points at the card. It carries no
+    // command text and no approve/deny actions; a tap opens the chat.
+    final body = command.isEmpty || request.cardOnly
         ? request.description.trim()
         : (command.length > 140 ? '${command.substring(0, 140)}…' : command);
     unawaited(
       _turnNotifications.showKind(
         kind: HermesNotificationKind.approval,
-        title: '${context.l10n.approval_needed} — $_sessionTitle',
+        // Names the chat, and the thread when a thread raised the request.
+        title: [
+          '${context.l10n.approval_needed} — $_sessionTitle',
+          ?request.thread?.goal,
+        ].join(' · '),
         body: body,
         eventId: serverRequestId,
         sessionId: widget.session.id,
         connectionId: widget.connection.id,
-        actions: [
-          TurnNotificationAction(id: 'approve', label: context.l10n.approve),
-          TurnNotificationAction(id: 'reject', label: context.l10n.deny),
-        ],
+        actions: request.cardOnly
+            ? const []
+            : [
+                TurnNotificationAction(
+                  id: 'approve',
+                  label: context.l10n.approve,
+                ),
+                TurnNotificationAction(id: 'reject', label: context.l10n.deny),
+              ],
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
           'requestId': serverRequestId,
+          'gatewayRequestId': ?request.gatewayRequestId,
+          if (request.cardOnly) 'cardOnly': true,
         }),
       ),
     );
   }
 
   /// Mirrors a clarify/sudo/secret prompt to a native notification while the
-  /// app is in the background. The dialog itself stays queued for the return.
+  /// app is in the background. Its inline card waits in the chat for the
+  /// return.
   void _notifyInputRequest({required String eventId, required String body}) {
     if (!_appInBackground) return;
     final trimmed = body.trim();
@@ -1260,9 +2591,156 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _closeThreadTrayOnFocus() {
+    if (_composerFocus.hasFocus) _threads.closeTray();
+  }
+
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    _syncEndAffordance(_scrollController.position);
+    final position = _scrollController.position;
+    // At its end (within about two lines) the transcript follows what
+    // arrives; farther up it holds still for the reader (hmy-cf2g).
+    _stickToEnd =
+        position.maxScrollExtent - position.pixels <=
+        ChatScrollCoordinator.followThreshold;
+    _syncEndAffordance(position);
+  }
+
+  /// The floating composer changed height (a longer draft, attachments, the
+  /// voice indicator, the keyboard toggling the safe-area inset). The list
+  /// end padding follows it; a transcript at its end stays at its end.
+  void _onComposerOverlaySize(Size size) {
+    if (!mounted) return;
+    if ((size.height - _composerOverlayHeight).abs() < 0.5) return;
+    final followEnd = _stickToEnd;
+    setState(() => _composerOverlayHeight = size.height);
+    if (followEnd) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients) _startEndAlignment();
+      });
+    }
+  }
+
+  /// The viewport or its content changed size. A viewport that got shorter
+  /// or taller (the keyboard, a composer that grew) keeps showing the end
+  /// of the transcript when it was at its end.
+  bool _handleScrollMetricsNotification(
+    ScrollMetricsNotification notification,
+  ) {
+    // A table or diagram inside a card scrolls too; it is not the transcript.
+    if (notification.depth != 0) return false;
+    final dimension = notification.metrics.viewportDimension;
+    final previous = _lastViewportDimension;
+    _lastViewportDimension = dimension;
+    final resized = previous != null && (dimension - previous).abs() > 0.5;
+    if (resized && _stickToEnd) {
+      _startEndAlignment();
+      return false;
+    }
+    _syncEndAffordance(notification.metrics, clearUnreadAtEnd: false);
+    return false;
+  }
+
+  RenderSliverMultiBoxAdaptor? _transcriptSliver() {
+    if (!_scrollController.hasClients) return null;
+    final root = _scrollController.position.context.notificationContext
+        ?.findRenderObject();
+    RenderSliverMultiBoxAdaptor? found;
+    void visit(RenderObject object) {
+      if (found != null) return;
+      if (object is RenderSliverMultiBoxAdaptor) {
+        found = object;
+        return;
+      }
+      object.visitChildren(visit);
+    }
+
+    root?.visitChildren(visit);
+    return found;
+  }
+
+  ({RenderBox child, int index})? _transcriptChildWhere(
+    bool Function(int index, double offset, double extent) test,
+  ) {
+    final sliver = _transcriptSliver();
+    if (sliver == null) return null;
+    var child = sliver.firstChild;
+    while (child != null) {
+      final data = child.parentData;
+      if (data is SliverMultiBoxAdaptorParentData) {
+        final index = data.index;
+        final offset = data.layoutOffset;
+        if (index != null &&
+            offset != null &&
+            child.hasSize &&
+            test(index, offset, child.size.height)) {
+          return (child: child, index: index);
+        }
+      }
+      child = sliver.childAfter(child);
+    }
+    return null;
+  }
+
+  /// Call just before the transcript's rows are replaced. When the owner
+  /// has scrolled up, the first item in view is found again after the next
+  /// layout and put back exactly where it was, whatever was added, removed
+  /// or resized above it. At its end the transcript is not held: it stays
+  /// at its end instead.
+  void _holdScrollAnchor() {
+    if (_stickToEnd || !_scrollController.hasClients) return;
+    final pixels = _scrollController.position.pixels;
+    String? anchorId;
+    double? anchorOffset;
+    _transcriptChildWhere((index, offset, extent) {
+      if (offset + extent <= pixels) return false;
+      final at = index - _displayIndexOffset;
+      final id = at >= 0 && at < _displayItemIds.length
+          ? _displayItemIds[at]
+          : null;
+      if (id == null) return false;
+      anchorId = id;
+      anchorOffset = offset - pixels;
+      return true;
+    });
+    final id = anchorId;
+    final held = anchorOffset;
+    if (id == null || held == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _stickToEnd || !_scrollController.hasClients) return;
+      final at = _displayItemIds.indexOf(id);
+      if (at < 0) return;
+      final wanted = at + _displayIndexOffset;
+      double? now;
+      _transcriptChildWhere((index, offset, extent) {
+        if (index != wanted) return false;
+        now = offset;
+        return true;
+      });
+      final offset = now;
+      if (offset == null) return;
+      final position = _scrollController.position;
+      final target = (offset - held).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if ((target - position.pixels).abs() > 0.5) {
+        _scrollController.jumpTo(target);
+      }
+    });
+  }
+
+  static String? _displayItemId(Object? item) {
+    if (item is ChatTurnFold) return 'turn-fold:${item.id}';
+    if (item is ChatActivityStep) return 'activity:${item.id}';
+    if (item is ChatActivityGroupItem) return 'activity:${item.id}';
+    if (item is ChatSurfaceItem) return 'surface:${item.id}';
+    if (item is GatewayNotice) return 'notice:${item.identity}';
+    if (item is ChatProcessCompleteItem) return item.id;
+    if (item is ChatConnectionCardItem) return item.id;
+    if (item is ChatApprovalCardItem) return item.id;
+    final id = chatBubbleMessage(item)?['id'];
+    return id == null ? null : 'message:$id';
   }
 
   bool _isNearEnd([ScrollMetrics? metrics]) {
@@ -1286,6 +2764,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (changed && mounted) setState(() {});
   }
 
+  /// The owner's own scroll (a drag and the fling after it) is under way.
+  bool _ownerScrolling = false;
+
   void _registerMaterializedAssistantMessage() {
     _endAffordanceController.registerMaterializedMessage(
       willFollow: _scrollCoordinator.shouldFollowStreaming,
@@ -1293,17 +2774,82 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   bool _handleScrollNotification(ScrollNotification notification) {
+    // A table or diagram inside a card scrolls too; it is not the transcript.
+    if (notification.depth != 0) return false;
+    if (_canvasDrawerShown) _scheduleCanvasReadCheck();
+    // The owner went back to reading: a focused composer folds, as on a tap
+    // on the transcript. Only its own focus is given up.
+    if (isTranscriptDragStart(notification) && _composerFocus.hasFocus) {
+      _composerFocus.unfocus();
+    }
     final isDirectUserScroll =
         (notification is ScrollUpdateNotification &&
             notification.dragDetails != null) ||
         (notification is OverscrollNotification &&
             notification.dragDetails != null);
-    if (isDirectUserScroll) {
+    // A fling keeps moving after the finger lifts: the follow choice is
+    // made again until the owner's scroll comes to rest, so a flick up
+    // from the end is not pulled back by the next streamed line
+    // (hmy-cf2g).
+    if (notification is UserScrollNotification) {
+      _ownerScrolling = notification.direction != ScrollDirection.idle;
+    }
+    final ownerMotion =
+        _ownerScrolling ||
+        (notification is UserScrollNotification &&
+            notification.direction == ScrollDirection.idle);
+    if (ownerMotion && !isDirectUserScroll) {
       _scrollCoordinator.updateFromUserScroll(
         isNearEnd: _isNearEnd(notification.metrics),
       );
     }
+    if (isDirectUserScroll) {
+      _scrollCoordinator.updateFromUserScroll(
+        isNearEnd: _isNearEnd(notification.metrics),
+      );
+      // The owner took the scroll position: a card that grows is not
+      // followed any more.
+      _surfaceFollowUntil = null;
+      // ...and a notification's reveal stops: the owner is scrolling.
+      _cancelApprovalReveal();
+    }
     return false;
+  }
+
+  /// Until when a card, a form or the reply to an action that arrived
+  /// while the transcript was at its end is kept in view. A surface is
+  /// drawn in steps (placed, then read, then laid out), and a reply to an
+  /// action streams in a turn this screen did not submit, so the streaming
+  /// follow does not cover either.
+  DateTime? _surfaceFollowUntil;
+  bool _surfaceFollowScheduled = false;
+  static const _surfaceFollowWindow = Duration(seconds: 4);
+
+  /// Something a surface shows arrived. When the transcript is at (or
+  /// near) its end, it stays at its end while that is drawn, like a new
+  /// message; when the owner has scrolled up, nothing moves.
+  void _noteSurfaceContentArrived() {
+    if (!_scrollController.hasClients) return;
+    final following = _surfaceFollowUntil?.isAfter(DateTime.now()) ?? false;
+    if (following || _isNearEnd(_scrollController.position)) {
+      _surfaceFollowUntil = DateTime.now().add(_surfaceFollowWindow);
+      _followSurfaceContent();
+    }
+  }
+
+  void _followSurfaceContent() {
+    final until = _surfaceFollowUntil;
+    if (until == null || _surfaceFollowScheduled) return;
+    if (until.isBefore(DateTime.now())) {
+      _surfaceFollowUntil = null;
+      return;
+    }
+    _surfaceFollowScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _surfaceFollowScheduled = false;
+      if (!mounted || _surfaceFollowUntil == null) return;
+      _applyScrollTarget(const ChatScrollTarget.end());
+    });
   }
 
   void _applyScrollTarget(ChatScrollTarget target) {
@@ -1314,7 +2860,37 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   void _goToEnd() {
+    // The owner asked for the end: what streams in next is followed again.
+    _scrollCoordinator.resumeFollowing();
     _applyScrollTarget(const ChatScrollTarget.end());
+    // An explicit "go to end" should stay pinned through late layout settling
+    // (async bubble sizing, composer tween), same as the initial open.
+    _startEndAlignment();
+  }
+
+  void _scheduleInitialEndAlignment() {
+    if (_scrollCoordinator.consumeInitialEndAlignment() == null) {
+      // Not the opening: the rows were read again. At its end the
+      // transcript stays at its end; anywhere else it is left alone.
+      if (_stickToEnd) {
+        _startEndAlignment();
+      } else {
+        _scheduleScrollTarget(null);
+      }
+      return;
+    }
+    _stickToEnd = true;
+    _initialEndFramesRemaining = _initialEndFrameBudget;
+    _initialEndStableFrames = 0;
+    _initialEndLastExtent = null;
+    _scheduleNextInitialEndFrame();
+  }
+
+  void _startEndAlignment() {
+    _initialEndFramesRemaining = _initialEndFrameBudget;
+    _initialEndStableFrames = 0;
+    _initialEndLastExtent = null;
+    _scheduleNextInitialEndFrame();
   }
 
   void _scheduleScrollTarget(ChatScrollTarget? target) {
@@ -1339,19 +2915,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _applyScrollTarget(target);
       } else if (_scrollController.hasClients) {
         _syncEndAffordance(_scrollController.position, clearUnreadAtEnd: false);
+        // Something arrived below a reader who is above it: offer the way
+        // down, "New activity" (hmy-cf2g).
+        if (_endAffordanceController.registerActivity(willFollow: false)) {
+          setState(() {});
+        }
       }
     });
-  }
-
-  void _scheduleInitialEndAlignment() {
-    if (_scrollCoordinator.consumeInitialEndAlignment() == null) {
-      _scheduleScrollTarget(null);
-      return;
-    }
-    _initialEndFramesRemaining = _initialEndFrameBudget;
-    _initialEndStableFrames = 0;
-    _initialEndLastExtent = null;
-    _scheduleNextInitialEndFrame();
   }
 
   void _scheduleNextInitialEndFrame() {
@@ -1360,6 +2930,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initialEndFrameScheduled = false;
       if (!mounted || _initialEndFramesRemaining <= 0) return;
+      if (!_stickToEnd) {
+        // The owner scrolled away while the layout was settling.
+        _initialEndFramesRemaining = 0;
+        return;
+      }
       _initialEndFramesRemaining -= 1;
 
       if (!_scrollController.hasClients) {
@@ -1397,7 +2972,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       final batch = await _historyWindow.fetchRecent(
         (offset) => _client.getMessages(
-          sessionId ?? widget.session.id,
+          sessionId ?? _openedHistorySessionId,
           limit: ChatHistoryWindow.pageSize,
           offset: offset,
           latest: true,
@@ -1420,6 +2995,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final completedPendingReattach =
           _pendingReattachResync &&
           _hasTerminalAssistantAfterWatermark(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = messages;
         // Server history is now authoritative; a submit catch that starts
@@ -1469,6 +3045,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
 
   void _acceptRecentMessages(List<Map<String, dynamic>> recent) {
+    final previous = List<Map<String, dynamic>>.from(_messages);
     _historyWindow.acceptRecent(
       ChatHistoryPageBatch(
         recent,
@@ -1476,6 +3053,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         recent.length == ChatHistoryWindow.pageSize,
       ),
     );
+    restorePostedImages(previous, _historyWindow.rows);
     _extractToolMessages(_historyWindow.rows);
   }
 
@@ -1483,7 +3061,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_loadingOlder || !_historyWindow.hasOlder) return;
     final responseGeneration = _responseGeneration;
     final offset = _historyWindow.olderOffset;
-    final sessionId = _storedSessionKey;
+    final sessionId = _historySessionId;
     final oldExtent = _scrollController.hasClients
         ? _scrollController.position.maxScrollExtent
         : 0.0;
@@ -1499,7 +3077,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         latest: true,
       );
       if (!mounted ||
-          sessionId != _storedSessionKey ||
+          sessionId != _historySessionId ||
           responseGeneration != _responseGeneration ||
           _sending ||
           _streaming) {
@@ -1550,7 +3128,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final responseGeneration = _responseGeneration;
     var retryAfterSettlement = false;
     try {
-      final messages = await _getRecentMessages(_storedSessionKey);
+      final messages = await _getRecentMessages(_historySessionId);
       if (!mounted) return;
       if (responseGeneration != _responseGeneration ||
           _sending ||
@@ -1562,6 +3140,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
       _acceptRecentMessages(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = _historyWindow.rows;
         _historyGeneration += 1;
@@ -1675,7 +3254,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return legacyTerminalCount > _reattachLegacyTerminalWatermark;
   }
 
-  void _markPendingReattachResync() {
+  /// Whether authoritative history holds a user row newer than the reattach
+  /// watermark: the unconfirmed send reached the gateway. A history without
+  /// durable row ids cannot say, so it is trusted as before.
+  bool _hasUserTurnAfterWatermark(Iterable<Map<String, dynamic>> messages) {
+    var sawRowId = false;
+    for (final message in messages) {
+      final id = _messageRowId(message);
+      if (id == null) continue;
+      sawRowId = true;
+      if (message['role'] == 'user' && id > _reattachMessageIdWatermark) {
+        return true;
+      }
+    }
+    return !sawRowId;
+  }
+
+  void _markPendingReattachResync({bool awaitUserTurn = false}) {
+    if (awaitUserTurn) _reattachAwaitingUserTurn = true;
     if (_pendingReattachResync) return;
     _reattachRetryTimer?.cancel();
     _reattachRetryTimer = null;
@@ -1697,6 +3293,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _pauseReattachRetry();
     _pendingReattachResync = false;
     _legacyDesktopPromptSubmitted = false;
+    _reattachAwaitingUserTurn = false;
     _reattachMessageIdWatermark = 0;
     _reattachLegacyTerminalWatermark = 0;
     _reattachRetryAttempt = 0;
@@ -1754,10 +3351,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       await _ensureDesktopSession();
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
-      final messages = await _getRecentMessages(_storedSessionKey);
+      final messages = await _getRecentMessages(_historySessionId);
       if (!_canRunReattachResync || generation != _reattachGeneration) return;
+      if (_reattachAwaitingUserTurn) {
+        // The gateway has not recorded the unconfirmed send (yet): keep the
+        // local bubble and look again. Never resend it.
+        if (!_hasUserTurnAfterWatermark(messages)) return;
+        _reattachAwaitingUserTurn = false;
+      }
       final completed = _hasTerminalAssistantAfterWatermark(messages);
       _acceptRecentMessages(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = _historyWindow.rows;
         _historyGeneration += 1;
@@ -1804,14 +3408,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     _legacyHistoryResyncing = true;
     try {
-      final messages = await _getRecentMessages(widget.session.id);
+      final messages = await _getRecentMessages(_openedHistorySessionId);
       if (!mounted || _appInBackground) return;
+      // An unconfirmed send keeps its bubble until history records it.
+      if (_reattachAwaitingUserTurn && !_hasUserTurnAfterWatermark(messages)) {
+        return;
+      }
+      final completedPendingReattach =
+          _pendingReattachResync &&
+          _hasTerminalAssistantAfterWatermark(messages);
       _acceptRecentMessages(messages);
+      _holdScrollAnchor();
       setState(() {
         _messages = _historyWindow.rows;
         _legacyHistoryResyncPending = false;
       });
       _scheduleInitialEndAlignment();
+      if (completedPendingReattach) _clearPendingReattachResync();
     } catch (_) {
       // Keep the pending watermark so the next resume can retry. The composer
       // remains usable and the normal screen reload path still fetches history.
@@ -1863,6 +3476,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           _sending = false;
           _streaming = false;
           _gatewayTurnStatus = null;
+          _compacting = false;
           _activeResponseTransport = _ResponseTransport.none;
         });
         return;
@@ -1927,6 +3541,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       } else if (_activeClientTurnId == null ||
           _activeClientTurnId == projection.clientTurnId) {
         _activeClientTurnId = null;
+        _compacting = false;
         _activeResponseTransport = _ResponseTransport.none;
         _sending = false;
         _streaming = false;
@@ -1944,7 +3559,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (materialized) _registerMaterializedAssistantMessage();
     if (speakTerminalResponse) unawaited(_speakAssistantText(nextText));
     if (projection.isActive) {
-      _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
+      _scrollCoordinator.continueStreaming(isNearEnd: _isNearEnd());
       _scheduleStreamingFollow();
     } else {
       _scheduleScrollTarget(_scrollCoordinator.endStreaming());
@@ -1994,12 +3609,244 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     };
   }
 
+  /// Row id of the newest message that has one — during a live turn the last
+  /// message is a not-yet-stored bubble without an id, so connection cards
+  /// anchor to the last stored message instead (notices: [_noticeAnchor]).
+  String? _lastAnchoredRowId() {
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      final id = messageRowId(_messages[i]);
+      if (id != null) return id;
+    }
+    return null;
+  }
+
+  /// The key of the newest transcript row that will keep its key once the
+  /// turn is stored: a live tool call started after the last stored message
+  /// (its stored result row carries the same call id), else that message.
+  /// Text still streaming has no key yet, so a notice that arrives during it
+  /// sits just before it, where it stays after the reload.
+  String? _noticeAnchor() {
+    var lastStored = -1;
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      if (messageRowId(_messages[i]) != null) {
+        lastStored = i;
+        break;
+      }
+    }
+    final storedRows = _messages.where(isToolResultMessage).length;
+    for (var i = _toolActivities.length - 1; i >= storedRows; i--) {
+      final activity = _toolActivities[i];
+      final id = activity.toolId;
+      if (id == null || id.isEmpty) continue;
+      final at = activity.anchorMessageIndex;
+      if (at != null && at < lastStored) break;
+      // Text shown after the call (the turn's reply, before history gives
+      // it a row id) is newer than the call: a notice arriving now, like a
+      // background review after the turn, goes below it, where the stored
+      // record will sit, not between the call and the reply.
+      if (at != null && _visibleTextAfter(at)) break;
+      return GatewayNotice.callAnchor(id);
+    }
+    return lastStored < 0 ? null : messageRowId(_messages[lastStored]);
+  }
+
+  /// Whether an assistant message after [index] already shows text.
+  bool _visibleTextAfter(int index) {
+    for (var i = index + 1; i < _messages.length; i++) {
+      final message = _messages[i];
+      if (message['role'] != 'assistant' || isReviewSummaryRow(message)) {
+        continue;
+      }
+      if (messageContentToText(message['content']).trim().isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Where [anchor] sits in [_messages] now, or `null` when it is not there.
+  int? _noticeAnchorIndex(String? anchor) {
+    if (anchor == null) return null;
+    final callPrefix = GatewayNotice.callAnchor('');
+    final callId = anchor.startsWith(callPrefix)
+        ? anchor.substring(callPrefix.length)
+        : null;
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      final message = _messages[i];
+      if (messageRowId(message) == anchor) return i;
+      if (callId != null && message['tool_call_id'] == callId) return i;
+    }
+    if (callId == null) return null;
+    for (final activity in _toolActivities) {
+      if (activity.toolId == callId) {
+        return activity.anchorMessageIndex ?? _messages.length - 1;
+      }
+    }
+    return null;
+  }
+
+  /// Whether [notice] is a frame the chat already shows delivered again
+  /// (a reconnect or replay), as opposed to a new event.
+  ///
+  /// Text alone never decides. The gateway stamps every event frame with a
+  /// per-session `seq` and keeps it when it replays its ring, so when both
+  /// frames carry one, the same `seq` (with the same wording) is a replay,
+  /// wherever later turns moved the anchor, and a different `seq` is a
+  /// distinct event even with identical wording.
+  ///
+  /// Upstream limit: a frame without `seq` (an older gateway or a path that
+  /// does not stamp it) has no identity of its own. Then the same wording
+  /// at the same anchor, or in the same turn (no user row between), is
+  /// taken as a replay, so two identical unstamped reviews in one turn
+  /// show once. Tracked in Beads; see the chat-review-and-compose review
+  /// notes.
+  static int? _positiveSeq(Object? raw) => raw is int && raw > 0 ? raw : null;
+
+  /// Whether [notice] is a review this chat already shows under the same
+  /// gateway review id. It is then the same review delivered again: it keeps
+  /// its first slot and identity, and only fills in a headline or
+  /// explanation the shown copy lacks (never replaced or duplicated).
+  bool _mergeKnownReview(GatewayNotice notice) {
+    if (notice.reviewId == null) return false;
+    final at = _gatewayNotices.indexWhere(notice.sameReview);
+    if (at < 0) return false;
+    final shown = _gatewayNotices[at];
+    if (shown.headline != null ||
+        (notice.headline == null && notice.explanation == null)) {
+      return true;
+    }
+    setState(() {
+      _gatewayNotices[at] = GatewayNotice(
+        kind: shown.kind,
+        text: shown.text,
+        taskId: shown.taskId,
+        anchorMessageId: shown.anchorMessageId,
+        receivedAt: shown.receivedAt,
+        gatewaySeq: shown.gatewaySeq,
+        reviewId: shown.reviewId,
+        headline: notice.headline,
+        explanation: notice.explanation,
+      );
+    });
+    _persistGatewayNotices();
+    return true;
+  }
+
+  /// Whether the loaded history holds the gateway's stored record of review
+  /// [reviewId] (a `review_summary` row).
+  bool _reviewStored(String? reviewId) =>
+      reviewId != null &&
+      _messages.any(
+        (message) =>
+            isReviewSummaryRow(message) &&
+            GatewayNotice.fromStoredReviewRow(message)?.reviewId == reviewId,
+      );
+
+  bool _isNoticeReplay(GatewayNotice notice) {
+    final newIndex = _noticeAnchorIndex(notice.anchorMessageId);
+    for (final shown in _gatewayNotices) {
+      // Two gateway review ids decide on their own: same id, same review.
+      if (shown.reviewId != null && notice.reviewId != null) {
+        if (shown.reviewId == notice.reviewId) return true;
+        continue;
+      }
+      if (!shown.sameWording(notice)) continue;
+      final shownSeq = shown.gatewaySeq;
+      final newSeq = notice.gatewaySeq;
+      if (shownSeq != null && newSeq != null) {
+        if (shownSeq == newSeq) return true;
+        continue;
+      }
+      if (shown.identity == notice.identity) return true;
+      final shownIndex = _noticeAnchorIndex(shown.anchorMessageId);
+      if (shownIndex == null || newIndex == null) continue;
+      final from = shownIndex < newIndex ? shownIndex : newIndex;
+      final to = shownIndex < newIndex ? newIndex : shownIndex;
+      var userBetween = false;
+      for (var i = from + 1; i <= to; i++) {
+        if (_messages[i]['role'] == 'user') {
+          userBetween = true;
+          break;
+        }
+      }
+      if (!userBetween) return true;
+    }
+    return false;
+  }
+
+  GatewayNoticeStore? _gatewayNoticeStore;
+
+  /// Restores the chat's notices saved on an earlier run, behind any this
+  /// screen already holds, once each.
+  Future<void> _loadGatewayNotices() async {
+    final store = await GatewayNoticeStore.open();
+    _gatewayNoticeStore = store;
+    final stored = store.read(
+      connectionIdentity: _connectionIdentity,
+      sessionId: widget.session.id,
+    );
+    if (!mounted || stored.isEmpty) return;
+    final known = {for (final notice in _gatewayNotices) notice.identity};
+    final restored = [
+      for (final notice in stored)
+        if (!known.contains(notice.identity)) notice,
+    ];
+    if (restored.isEmpty) return;
+    // A frame replayed live before the record was read is the same gateway
+    // event (same seq): the record keeps its original slot, the replay goes.
+    bool replayOfRestored(GatewayNotice live) => restored.any(
+      (saved) =>
+          saved.sameReview(live) ||
+          (saved.gatewaySeq != null &&
+              saved.gatewaySeq == live.gatewaySeq &&
+              saved.sameWording(live)),
+    );
+    setState(() {
+      _gatewayNotices.removeWhere(replayOfRestored);
+      _gatewayNotices.insertAll(0, restored);
+      while (_gatewayNotices.length > GatewayNoticeStore.maxPerChat) {
+        _gatewayNotices.removeAt(0);
+      }
+      _savedGatewayNotices[_gatewayNoticeIdentity] = List.unmodifiable(
+        _gatewayNotices,
+      );
+    });
+  }
+
+  void _persistGatewayNotices() {
+    final notices = List<GatewayNotice>.unmodifiable(_gatewayNotices);
+    _savedGatewayNotices[_gatewayNoticeIdentity] = notices;
+    final store = _gatewayNoticeStore;
+    if (store == null) {
+      unawaited(
+        GatewayNoticeStore.open().then((opened) {
+          _gatewayNoticeStore = opened;
+          _persistGatewayNotices();
+        }),
+      );
+      return;
+    }
+    for (final sessionId in {widget.session.id, ?_storedSessionId}) {
+      unawaited(
+        store.save(
+          connectionIdentity: _connectionIdentity,
+          sessionId: sessionId,
+          notices: notices,
+        ),
+      );
+    }
+  }
+
   void _extractToolMessages(List<Map<String, dynamic>> messages) {
     final observedByToolId = {
       for (final activity in _toolActivities)
         if (activity.toolId != null) activity.toolId!: activity,
     };
     _toolActivities.clear();
+    // Stored tool-result rows carry the call id but not the args; the args
+    // live on the assistant message's tool_calls, joined here by id.
+    final argsByToolCallId = toolCallArgsById(messages);
+    final displayByToolCallId = toolCallDisplayById(messages);
     for (final msg in messages) {
       if (!isToolResultMessage(msg)) continue;
 
@@ -2025,9 +3872,49 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           timestamp: msg['timestamp'],
           observedStart: observedByToolId[toolCallId]?.startedAt,
           observedLastActivity: observedByToolId[toolCallId]?.lastActivityAt,
+          args:
+              argsByToolCallId[toolCallId] ??
+              (msg['args'] is Map
+                  ? (msg['args'] as Map).cast<String, dynamic>()
+                  : null),
+          contextPreview: msg['context'] is String
+              ? msg['context'] as String
+              : null,
+          resultContent: content,
+          // The stored record is authoritative; a purpose seen live for the
+          // same call keeps the row's wording when history has none yet.
+          display: _mergedToolDisplay(
+            displayByToolCallId[toolCallId],
+            observedByToolId[toolCallId],
+          ),
         ),
       );
     }
+  }
+
+  static ToolCallDisplay? _mergedToolDisplay(
+    ToolCallDisplay? stored,
+    GatewayToolActivity? observed,
+  ) {
+    // Purpose and category travel as a pair: a refined purpose seen live
+    // (`tool.purpose`) for a call whose stored record predates it brings
+    // its own category, not the stored deterministic one.
+    final display = stored?.purpose != null || observed?.purpose == null
+        ? ToolCallDisplay(
+            purpose: stored?.purpose ?? observed?.purpose,
+            purposeDone: stored?.purpose != null
+                ? stored?.purposeDone
+                : observed?.purposeDone,
+            category: stored?.category ?? observed?.actionCategory,
+            step: stored?.step ?? observed?.step,
+          )
+        : ToolCallDisplay(
+            purpose: observed!.purpose,
+            purposeDone: observed.purposeDone,
+            category: observed.actionCategory ?? stored?.category,
+            step: stored?.step ?? observed.step,
+          );
+    return display.isEmpty ? null : display;
   }
 
   Future<void> _showAttachmentPicker() async {
@@ -2296,9 +4183,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _showAttachmentError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.orange),
-    );
+    appNotices.error(message);
   }
 
   Future<void> _removeAttachment(AttachmentDraft draft) async {
@@ -2362,14 +4247,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
       if (!mounted) return;
       if (receipt.atlasIntakeAccepted == false) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context
-                  .l10n
-                  .file_attached_document_catalog_registration_is_pending,
-            ),
-          ),
+        appNotices.info(
+          context.l10n.file_attached_document_catalog_registration_is_pending,
         );
       }
     } catch (error) {
@@ -2467,123 +4346,40 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               : desktopGateway != null
               ? modelInfo['provider']?.toString().trim()
               : null);
-      var selectedChoice = _initialModelChoice(
+      final selectedChoice = _initialModelChoice(
         choices,
         selectedModel: selectedModel,
         provider: providerHint,
       );
       final providerChoiceRequired = selectedChoice == null;
-      var selectedEffort = currentEffort;
-      final selection = await showModalBottomSheet<_ModelSelection>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (sheetContext) => StatefulBuilder(
-          builder: (context, setSheetState) => SafeArea(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 640),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.tune),
-                    title: Text(context.l10n.model_and_thinking_for_this_chat),
-                    subtitle: Text(
-                      'Profile default: ${modelInfo['model'] ?? 'unknown'}'
-                      '${modelInfo['provider'] == null ? '' : ' • ${modelInfo['provider']}'}',
-                    ),
-                  ),
-                  if (providerChoiceRequired)
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Text(
-                        'This model is available from multiple providers. Choose a provider to continue.',
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: context.l10n.thinking_effort,
-                        border: OutlineInputBorder(),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: selectedEffort,
-                          items: _reasoningEffortOptions
-                              .map(
-                                (effort) => DropdownMenuItem(
-                                  value: effort,
-                                  child: Text(
-                                    _reasoningEffortLabel(context, effort),
-                                  ),
-                                ),
-                              )
-                              .toList(growable: false),
-                          onChanged: (value) {
-                            if (value == null) return;
-                            setSheetState(() => selectedEffort = value);
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: choices.length,
-                      itemBuilder: (context, index) {
-                        final choice = choices[index];
-                        final selected =
-                            choice.model == selectedChoice?.model &&
-                            choice.provider == selectedChoice?.provider;
-                        return ListTile(
-                          leading: Icon(
-                            selected
-                                ? Icons.check_circle
-                                : Icons.smart_toy_outlined,
-                            color: selected
-                                ? Theme.of(context).colorScheme.primary
-                                : null,
-                          ),
-                          title: Text(choice.model),
-                          subtitle: Text(choice.provider),
-                          onTap: () =>
-                              setSheetState(() => selectedChoice = choice),
-                        );
-                      },
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(sheetContext),
-                          child: Text(context.l10n.cancel),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          onPressed: selectedChoice == null
-                              ? null
-                              : () => Navigator.pop(
-                                  sheetContext,
-                                  _ModelSelection(
-                                    choice: selectedChoice!,
-                                    reasoningEffort: selectedEffort,
-                                  ),
-                                ),
-                          child: Text(context.l10n.apply_to_this_chat),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      final defaultModel = modelInfo['model']?.toString().trim() ?? '';
+      final defaultProvider = modelInfo['provider']?.toString().trim() ?? '';
+      ModelChoice? defaultChoice;
+      if (defaultModel.isNotEmpty) {
+        for (final choice in choices) {
+          if (choice.model != defaultModel) continue;
+          if (defaultProvider.isEmpty || choice.provider == defaultProvider) {
+            defaultChoice = choice;
+            break;
+          }
+        }
+      }
+      final selection = await ChatModelSheet.show(
+        context,
+        builder: (sheetContext) => ChatModelSheet(
+          choices: choices,
+          initialChoice: selectedChoice,
+          initialEffort: currentEffort,
+          effortOptions: _reasoningEffortOptions,
+          defaultChoice: defaultChoice,
+          providerChoiceRequired: providerChoiceRequired,
+          profileDefaultModel: defaultModel.isEmpty ? 'unknown' : defaultModel,
+          profileDefaultProvider: defaultProvider.isEmpty
+              ? null
+              : defaultProvider,
+          contextWindow: _contextSampleSource == null
+              ? null
+              : _contextWindowView,
         ),
       );
       if (selection != null && mounted && !_pendingReattachResync) {
@@ -2591,28 +4387,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.could_not_load_models_for_this_profile(error),
-          ),
-        ),
+      appNotices.error(
+        context.l10n.could_not_load_models_for_this_profile(error),
       );
     } finally {
       if (mounted) setState(() => _loadingModelOptions = false);
     }
   }
 
-  List<_ModelChoice> _parseModelChoices(Map<String, dynamic> options) {
+  List<ModelChoice> _parseModelChoices(Map<String, dynamic> options) {
     final providers = options['providers'];
     if (providers is! List) return const [];
-    final choices = <_ModelChoice>[];
+    final choices = <ModelChoice>[];
     for (final rawProvider in providers) {
       if (rawProvider is! Map) continue;
       final provider =
           (rawProvider['slug'] ?? rawProvider['id'])?.toString().trim() ?? '';
       final models = rawProvider['models'];
       if (provider.isEmpty || models is! List) continue;
+      final providerLabel = rawProvider['name']?.toString().trim();
       for (final rawModel in models) {
         final model = rawModel is String
             ? rawModel.trim()
@@ -2622,16 +4415,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       .trim() ??
                   ''
             : '';
+        final displayName = rawModel is Map
+            ? (rawModel['display_name'] ?? rawModel['label'])?.toString().trim()
+            : null;
         if (model.isNotEmpty) {
-          choices.add(_ModelChoice(provider: provider, model: model));
+          choices.add(
+            ModelChoice(
+              provider: provider,
+              model: model,
+              displayName: displayName == model ? null : displayName,
+              providerLabel: providerLabel == provider ? null : providerLabel,
+            ),
+          );
         }
       }
     }
     return choices;
   }
 
-  _ModelChoice? _initialModelChoice(
-    List<_ModelChoice> choices, {
+  ModelChoice? _initialModelChoice(
+    List<ModelChoice> choices, {
     required String selectedModel,
     String? provider,
   }) {
@@ -2655,7 +4458,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return choices.isEmpty ? null : choices.first;
   }
 
-  Future<void> _setSessionModel(_ModelSelection selection) async {
+  Future<void> _setSessionModel(ChatModelSelection selection) async {
     final desktopGateway = _desktopGateway;
     if (_changingModel || _pendingReattachResync) return;
     final choice = selection.choice;
@@ -2698,33 +4501,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _sessionReasoningEffort = selection.reasoningEffort;
         _sessionModelOverride = true;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.model_scope_applied(
-              _reasoningEffortLabel(context, selection.reasoningEffort),
-              choice.model,
-            ),
-          ),
-        ),
-      );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.model_was_not_changed(error))),
-      );
+      appNotices.error(context.l10n.model_was_not_changed(error));
     } finally {
       if (mounted) setState(() => _changingModel = false);
     }
   }
 
   /// Send message via SSE streaming (Gateway API Server).
-  Future<void> _sendMessage({bool speakResponse = false}) async {
+  ///
+  /// Sends the composer's draft. A user send carries the composer's reply
+  /// quote ([withComposerQuote]); other callers pass their own [quote], if
+  /// any, and leave the composer's alone.
+  Future<void> _sendMessage({
+    bool speakResponse = false,
+    bool withComposerQuote = true,
+    ReplyQuote? quote,
+  }) async {
     if (_voiceComposer.listening || _preparingSend) return;
     final text = _textController.text.trim();
     final attachments = List<AttachmentDraft>.from(_attachmentDrafts);
     if (text.isEmpty && attachments.isEmpty) return;
-    if (_sending || _streaming || _pendingReattachResync) return;
+    if (_pendingReattachResync) return;
+    // A send while streaming is allowed: the gateway's busy_input_mode
+    // (interrupt/queue/steer) decides what the text does to the running turn.
+    if (_sending && !_streaming) return;
     if (_transcriptLoadBlocksComposer) return;
     if (_loading || _error != null) {
       // Remote transports own their session history server-side. Let a prompt
@@ -2749,16 +4551,46 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    // An all-ended thread pill has done its job once the user writes again
+    // (thread-composer-tray D7).
+    _threads.onUserSent();
+    // A reply carries the exact quoted Hermes reply ahead of the user's
+    // words, in the prompt text itself (see attachReplyQuote).
+    final replyQuote = withComposerQuote ? _replyQuote : quote;
+    // D5: attach what was on screen when this draft began, references only.
+    // The head flag is re-read now: a revision that arrived while the
+    // draft was in progress makes the snapshot a non-head referent (D10).
+    _visual.historyFor(_messages);
+    final referent = _visual.referentForSend(_visual.snapshot.take());
+    final wireText = attachReplyQuote(
+      text.isEmpty ? text : attachReferentContext(text, referent),
+      replyQuote,
+    );
+    if (_canvasDrawerShown) _onCanvasDrawerSend();
+    final openWorkspace = _workspace.current?.id;
+    if (openWorkspace != null) {
+      _visual.recordFullViewSend(
+        workspaceId: openWorkspace,
+        wireText: wireText,
+        referent: referent,
+        messages: _messages,
+      );
+    }
+
     // Own this submission before the first await. Only the captured prompt is
     // consumed; setup, uploads and stream callbacks must not clear newer text.
     _preparingSend = true;
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      // The quote goes with this send; a rejected send gives it back.
+      if (withComposerQuote) _replyQuote = null;
+    });
     _clearComposerForSend(text);
     try {
       await _sessionModelRestore;
     } catch (error) {
       if (!mounted) return;
-      _restoreComposerAfterRejectedSend(text);
+      _restoreComposerAfterRejectedSend(wireText);
       _handleSendError(error);
       return;
     } finally {
@@ -2766,7 +4598,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     if (!mounted) return;
     await _submitMessage(
-      text: text,
+      text: wireText,
       attachments: attachments,
       speakResponse: speakResponse,
     );
@@ -2911,7 +4743,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           if (_awaitingVoiceReply) {
             _awaitingVoiceReply = false;
             final assistant = messages.reversed.firstWhere(
-              (message) => message['role'] == 'assistant',
+              (message) =>
+                  message['role'] == 'assistant' &&
+                  !isReviewSummaryRow(message),
               orElse: () => const <String, dynamic>{},
             );
             final assistantText = assistant['content']?.toString();
@@ -2944,7 +4778,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         final hadContent =
             _messages.isNotEmpty &&
             _messages.last['role'] == 'assistant' &&
-            (_messages.last['content']?.toString().isNotEmpty ?? false);
+            ((_messages.last['content']?.toString().isNotEmpty ?? false) ||
+                // Earlier text was sealed above a tool row (D2).
+                _messages.last['_gateway_interim_boundary'] == true);
         // Remove the placeholder assistant message
         setState(() {
           if (_messages.isNotEmpty && _messages.last['role'] == 'assistant') {
@@ -2995,6 +4831,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // and error path ends it exactly once.
     final turnController = widget.turnApplicationController;
     final legacyTurnToken = turnController?.beginLegacyTurn();
+    // hmy-mf90: one diagnostic id per send, logged here and (when the gateway
+    // takes it) by the gateway, so an unknown outcome can be traced.
+    final clientSendId = newPromptClientSendId();
     try {
       // Local drafts skip the eager legacy bind while recovery-v2 capability
       // detection is pending. Once this send has selected the legacy path,
@@ -3019,6 +4858,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
       if (desktopGateway != null) {
         await _applySessionModelOverride(desktopGateway);
+      }
+      // Coordinator mode is a session flag, never prompt text.
+      await _threads.applyCoordinatorModeBeforeSend();
+      // Read the pictures for the bubble before uploading: a successful
+      // upload deletes the cached file, so reading afterwards finds nothing
+      // and the bubble would fall back to "[Attached file: …]".
+      final imageUrls = <String, String>{};
+      for (final attachment in attachments) {
+        if (!attachment.isImage) continue;
+        try {
+          imageUrls[attachment.id] = await _attachmentDraftService.readDataUrl(
+            attachment,
+          );
+        } catch (_) {}
       }
       if (!mounted || responseGeneration != _responseGeneration) return;
       await _attachmentSendCoordinator.uploadThenSubmit(
@@ -3052,30 +4905,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         submitPrompt: (refTexts) async {
           if (!mounted || responseGeneration != _responseGeneration) return;
           if (attachments.any((draft) => draft.atlasIntakeAccepted == false)) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  context
-                      .l10n
-                      .file_attached_document_catalog_registration_is_pending,
-                ),
-              ),
+            appNotices.info(
+              context
+                  .l10n
+                  .file_attached_document_catalog_registration_is_pending,
             );
           }
           final prompt = [
             text,
             refTexts.join('\n'),
           ].where((part) => part.trim().isNotEmpty).join('\n\n');
-          final attachmentLabels = attachments
-              .map(
-                (attachment) =>
-                    '[${context.l10n.attached_file}: ${attachment.name}]',
-              )
-              .join('\n');
-          final localContent = [
-            text,
-            attachmentLabels,
-          ].where((part) => part.trim().isNotEmpty).join('\n\n');
+          final localContent = postedAttachmentContent(
+            text: text,
+            fileLabel: context.l10n.attached_file,
+            attachments: [
+              for (final attachment in attachments)
+                (
+                  id: attachment.id,
+                  name: attachment.name,
+                  isImage: attachment.isImage,
+                  dataUrl: imageUrls[attachment.id],
+                ),
+            ],
+          );
           _commitComposerForSend();
           _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
           setState(() {
@@ -3114,11 +4966,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 onSent: markPromptSent,
               );
             } else {
+              // canvas: what is selected on the canvas goes with this
+              // message (`surface_context`), when the gateway takes one.
+              final selection = _surfaces.active
+                  ? _surfaces.canvas.selectionContext()
+                  : null;
               await desktopGateway!.submitPrompt(
                 sessionId: widget.session.id,
                 text: prompt,
                 onEvent: onEvent,
-                onSent: markPromptSent,
+                onSent: () {
+                  markPromptSent();
+                  // Sent with this message, and with no other.
+                  if (selection != null) {
+                    _surfaces.canvas.clearSelectionContext();
+                  }
+                },
+                surfaceContext: selection,
+                clientSendId: clientSendId,
               );
             }
           } finally {
@@ -3126,6 +4991,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           }
         },
       );
+      _logPromptSend(clientSendId, 'completed');
       if (!mounted || responseGeneration != _responseGeneration) return;
       setState(() {
         final assistant = _lastAssistantMessage();
@@ -3135,6 +5001,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _streaming = false;
         _sending = false;
         _gatewayTurnStatus = null;
+        _compacting = false;
         _activeResponseTransport = _ResponseTransport.none;
       });
       unawaited(_refreshDeferredHistoryIfIdle());
@@ -3150,15 +5017,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
       }
     } catch (error) {
+      final outcome = classifyPromptSendFailure(
+        error,
+        written: promptSubmitted,
+      );
+      _logPromptSend(clientSendId, outcome.name, error: error);
       if (!mounted || responseGeneration != _responseGeneration) return;
       _scrollCoordinator.cancelStreaming();
+      if (outcome != PromptSendOutcome.failed) {
+        _holdUnconfirmedSend(outcome);
+        return;
+      }
       // A reattach resync replaced _messages while this submit was in
       // flight: the server history is now authoritative (it already
       // carries the user prompt and, if the detached turn finished, the
       // reply). Restoring the composer and stripping the local turn would
       // clobber it, so skip the restore and just surface the error state.
       final resyncLanded = turnAdded && _historyGeneration != historyAtSend;
-      if (!resyncLanded && !promptSubmitted) {
+      // The gateway answered the written request with an error: nothing was
+      // admitted, so the draft comes back like an unsent one (hmy-mf90). A
+      // turn's own error frame carries no code; that turn ran.
+      final refusedByGateway =
+          promptSubmitted && error is JsonRpcError && error.code != null;
+      if (!resyncLanded && (!promptSubmitted || refusedByGateway)) {
         setState(() {
           if (turnAdded &&
               _messages.isNotEmpty &&
@@ -3279,15 +5160,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
-    final attachmentLabels = attachments
-        .map(
-          (attachment) => '[${context.l10n.attached_file}: ${attachment.name}]',
-        )
-        .join('\n');
-    final localContent = [
-      text,
-      attachmentLabels,
-    ].where((part) => part.trim().isNotEmpty).join('\n\n');
+    final attachedFileLabel = context.l10n.attached_file;
+    final imageUrls = <String, String>{};
+    for (final attachment in attachments) {
+      if (!attachment.isImage) continue;
+      try {
+        imageUrls[attachment.id] = await _attachmentDraftService.readDataUrl(
+          attachment,
+        );
+      } catch (_) {}
+    }
+    final localContent = postedAttachmentContent(
+      text: text,
+      fileLabel: attachedFileLabel,
+      attachments: [
+        for (final attachment in attachments)
+          (
+            id: attachment.id,
+            name: attachment.name,
+            isImage: attachment.isImage,
+            dataUrl: imageUrls[attachment.id],
+          ),
+      ],
+    );
     _commitComposerForSend();
     _scrollCoordinator.beginStreaming(isNearEnd: _isNearEnd());
     setState(() {
@@ -3352,8 +5247,215 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Notes when a turn starts and ends on this device, so a turn that
+  /// finished in this session can state how long it worked before the server
+  /// history (which carries its own timestamps) replaces the local messages.
+  @override
+  void setState(VoidCallback fn) {
+    final wasStreaming = _streaming;
+    super.setState(fn);
+    if (wasStreaming != _streaming) _stampObservedTurnTime(started: _streaming);
+  }
+
+  void _stampObservedTurnTime({required bool started}) {
+    for (var index = _messages.length - 1; index >= 0; index--) {
+      final message = _messages[index];
+      final isUser = message['role'] == 'user';
+      if (started) {
+        if (!isUser) continue;
+        if (message['timestamp'] == null) {
+          message['_turn_started_at'] ??= DateTime.now();
+        }
+        return;
+      }
+      if (isUser) return;
+      if (message['role'] != 'assistant' ||
+          (message['content']?.toString() ?? '').isEmpty) {
+        continue;
+      }
+      if (message['timestamp'] == null) {
+        message['_turn_ended_at'] = DateTime.now();
+      }
+      return;
+    }
+  }
+
+  /// Where a tool call that is starting now sits in the chat: after the last
+  /// message that renders something (a user message, a stored tool result, or
+  /// an assistant message with text or reasoning).
+  ///
+  /// With [seal], an assistant message that is still streaming is closed
+  /// through the interim-boundary path first, exactly as `message.interim`
+  /// does, so text that arrives after the tool starts a new message below
+  /// the tool's row instead of growing the one above it.
+  int? _anchorForToolActivity({required bool seal}) {
+    for (var index = _messages.length - 1; index >= 0; index--) {
+      final message = _messages[index];
+      final role = message['role'];
+      if (role == 'user' || isToolResultMessage(message)) return index;
+      if (role != 'assistant' && role != 'agent') continue;
+      final hasText = (message['content']?.toString() ?? '').trim().isNotEmpty;
+      final hasReasoning = (message['_gateway_reasoning']?.toString() ?? '')
+          .trim()
+          .isNotEmpty;
+      if (!hasText && !hasReasoning) continue;
+      if (seal &&
+          _streaming &&
+          index == _messages.length - 1 &&
+          message['_gateway_pending_response'] == true &&
+          // A recovery-projected message is rewritten whole from the turn
+          // state; it has no deltas to split.
+          message['_gateway_client_turn_id'] == null) {
+        message['_gateway_interim'] = true;
+        message['_gateway_tool_sealed'] = true;
+        message['_gateway_pending_response'] = false;
+        _messages.add({
+          'role': 'assistant',
+          'content': '',
+          '_gateway_pending_response': true,
+          '_gateway_interim_boundary': true,
+        });
+      }
+      return index;
+    }
+    return null;
+  }
+
+  /// The message a tool start sealed just before [placeholder], if
+  /// [placeholder] is the still-empty message that followed it.
+  Map<String, dynamic>? _toolSealedMessageBefore(
+    Map<String, dynamic> placeholder,
+  ) {
+    if ((placeholder['content']?.toString() ?? '').isNotEmpty ||
+        (placeholder['_gateway_reasoning']?.toString() ?? '').isNotEmpty) {
+      return null;
+    }
+    final index = _messages.lastIndexOf(placeholder);
+    if (index < 1) return null;
+    final previous = _messages[index - 1];
+    return previous['_gateway_tool_sealed'] == true ? previous : null;
+  }
+
+  void _updateCompaction(StreamEvent event) {
+    final phase = GatewayTurnStatus.compactionPhase(event.type, event.data);
+    final resumed =
+        event.type == 'message.delta' &&
+        event.data['text'] is String &&
+        (event.data['text'] as String).isNotEmpty;
+    final compacting =
+        phase ??
+        (resumed || _turnTerminalEventTypes.contains(event.type)
+            ? false
+            : null);
+    if (compacting != null && compacting != _compacting) {
+      setState(() => _compacting = compacting);
+      if (compacting && _stickToEnd) _startEndAlignment();
+    }
+  }
+
+  /// The reply's place before its first token: "Loading …" or "Reading
+  /// your message" while the running turn's model reports progress, until
+  /// its first text (hmy-zl8d).
+  /// The newest user message in the loaded history: the running turn's
+  /// opening row, whose time starts the Now line's clock.
+  Map<String, dynamic>? _lastUserMessage() {
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      if (_messages[i]['role'] == 'user') return _messages[i];
+    }
+    return null;
+  }
+
+  ModelProgress? get _visibleModelProgress {
+    final progress = _modelProgress;
+    if (progress == null ||
+        _modelProgressGeneration != _responseGeneration ||
+        !(_sending || _streaming)) {
+      return null;
+    }
+    final assistant = _lastAssistantMessage();
+    if (assistant != null &&
+        assistant['_gateway_pending_response'] == true &&
+        (assistant['content']?.toString() ?? '').isNotEmpty) {
+      return null;
+    }
+    return progress;
+  }
+
+  /// Follows local model progress and timings (hmy-zl8d). Returns true for a
+  /// `model.progress` report, which nothing else reads.
+  bool _noteModelEvent(StreamEvent event) {
+    final ids = [widget.session.id, _storedSessionId, event.sessionId];
+    if (event.type == 'model.progress') {
+      final progress = ModelProgress.fromPayload(event.data);
+      if (progress == null) return true;
+      modelProgress.record(ids, progress);
+      // Only the first load and read before the reply's first text show;
+      // each later model call in the turn (after a tool) reads again.
+      if (_modelProgressEndedGeneration == _responseGeneration) return true;
+      if (progress != _modelProgress ||
+          _modelProgressGeneration != _responseGeneration) {
+        setState(() {
+          _modelProgress = progress;
+          _modelProgressGeneration = _responseGeneration;
+          if (progress.model != null) _turnModelName = progress.model;
+        });
+        _scheduleStreamingFollow();
+      }
+      return true;
+    }
+    if (event.type == 'message.complete') {
+      final timings = ModelTurnTimings.fromComplete(
+        event.data,
+        model: _turnModelName,
+      );
+      if (timings != null) {
+        for (final text in [event.data['text'], event.data['rendered']]) {
+          if (text is String && text.trim().isNotEmpty) {
+            _timingsByReply.putIfAbsent(text.trim(), () => timings);
+          }
+        }
+      }
+    }
+    final text = event.data['text'];
+    final replyStarted =
+        (event.type == 'message.delta' && text is String && text.isNotEmpty) ||
+        event.type == 'message.interim' ||
+        event.type.startsWith('tool.') ||
+        _turnTerminalEventTypes.contains(event.type);
+    if (replyStarted) _modelProgressEndedGeneration = _responseGeneration;
+    if (replyStarted && _modelProgress != null) {
+      setState(() => _modelProgress = null);
+      modelProgress.clear(ids);
+    }
+    if (_turnTerminalEventTypes.contains(event.type)) _turnModelName = null;
+    return false;
+  }
+
+  /// The timing line for [reply], when its model reported one.
+  ModelTurnTimings? _timingsFor(Map<String, dynamic> reply, String content) {
+    if (_timingsByReply.isEmpty) return null;
+    final raw = reply['content'];
+    return (raw is String ? _timingsByReply[raw.trim()] : null) ??
+        _timingsByReply[content.trim()];
+  }
+
   void _handleDesktopGatewayEvent(StreamEvent event, int responseGeneration) {
     if (!mounted || responseGeneration != _responseGeneration) return;
+    if (_noteModelEvent(event)) return;
+    _updateCompaction(event);
+    // The async copy of a frame usually comes first; this keeps the own
+    // turn's place when it did not.
+    final ownTurnFrame = _noteOwnTurnFrame(event, fromOwnStream: true);
+    // A card this turn creates shows while the chat is open (hmy-942).
+    if (event.type.startsWith('tool.')) {
+      _threads.noteToolEvent(
+        event.type,
+        event.data,
+        ownTurn: responseGeneration,
+      );
+    } else if (ownTurnFrame && _turnTerminalEventTypes.contains(event.type)) {
+      _threads.noteOwnTurnEnded(responseGeneration);
+    }
     final reasoning = GatewayReasoningUpdate.fromGatewayEvent(
       event.type,
       event.data,
@@ -3361,8 +5463,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (reasoning != null) {
       setState(() {
         _gatewayTurnStatus = null;
-        final assistant = _lastAssistantMessage();
+        var assistant = _lastAssistantMessage();
         if (assistant == null) return;
+        // The full text of a thought whose deltas a tool start already
+        // sealed replaces that thought, not the empty message after it.
+        if (reasoning.mode == GatewayReasoningEventMode.replace) {
+          final sealed = _toolSealedMessageBefore(assistant);
+          final sealedText =
+              sealed?['_gateway_reasoning']?.toString().trim() ?? '';
+          final fullText = reasoning.text.trim();
+          if (sealedText.isNotEmpty &&
+              (fullText.startsWith(sealedText) ||
+                  sealedText.startsWith(fullText))) {
+            assistant = sealed!;
+          }
+        }
         final current = assistant['_gateway_reasoning']?.toString() ?? '';
         assistant['_gateway_reasoning'] = reasoning.applyTo(current);
         assistant['_gateway_reasoning_verbose'] = reasoning.verbose;
@@ -3378,8 +5493,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       event.data,
     );
     if (turnStatus != null) {
-      setState(() => _gatewayTurnStatus = turnStatus);
+      setState(() {
+        _gatewayTurnStatus = turnStatus;
+        if (turnStatus.kind == 'step') {
+          _nowStep = turnStatus.text;
+          _nowStepGeneration = _responseGeneration;
+        }
+      });
       _scheduleStreamingFollow();
+      return;
+    }
+    if (event.type == 'connection.request' ||
+        event.type == 'connection.update') {
+      _applyConnectionFrame(event);
       return;
     }
     if (event.type == 'approval.request') {
@@ -3398,7 +5524,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _queueSensitivePrompt(event, responseGeneration);
       return;
     }
-    if (event.type == 'sudo.expire' || event.type == 'secret.expire') {
+    if (event.type == 'agent_credential.request') {
+      unawaited(_handleAgentCredentialFetch(event));
+      return;
+    }
+    if (event.type == 'sudo.expire' ||
+        event.type == 'secret.expire' ||
+        event.type == 'agent_credential.expire') {
       _expireSensitivePrompt(event);
       return;
     }
@@ -3431,6 +5563,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         final assistant = _lastAssistantMessage();
         if (assistant == null) return;
         final current = assistant['content']?.toString() ?? '';
+        // A tool start may already have sealed this same text (D2). Sealing
+        // it again would repeat it in the message below the tool's row.
+        final sealed = _toolSealedMessageBefore(assistant);
+        if (sealed != null) {
+          final sealedText = sealed['content']?.toString() ?? '';
+          final safeInterim = interim.replaceAll('\u0000', '');
+          if (sealedText.isNotEmpty && safeInterim.isNotEmpty) {
+            if (sealedText == safeInterim || sealedText.endsWith(safeInterim)) {
+              return;
+            }
+            if (safeInterim.startsWith(sealedText)) {
+              sealed['content'] = safeInterim;
+              return;
+            }
+          }
+        }
         final transition = GatewayInterimTransition.resolve(
           currentText: current,
           interimText: interim,
@@ -3455,6 +5603,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
     if (event.type == 'message.complete') {
+      // Automatic naming runs in the turn; a transport that did not deliver
+      // its session.title event still converges on the stored title.
+      _scheduleStoredTitleRead();
       final completeText =
           event.data['rendered']?.toString() ??
           event.data['text']?.toString() ??
@@ -3480,6 +5631,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     if (event.type.startsWith('tool.')) {
       _upsertToolProgress(event.data, eventType: event.type);
+      _surfaces.noteToolEvent(
+        event.type,
+        event.data,
+        anchor: () => _anchorForToolActivity(seal: false),
+      );
       return;
     }
     if (event.type.startsWith('subagent.')) {
@@ -3543,14 +5699,112 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Map<String, dynamic>? _lastAssistantMessage() {
     for (var index = _messages.length - 1; index >= 0; index--) {
-      if (_messages[index]['role'] == 'assistant') return _messages[index];
+      final message = _messages[index];
+      if (message['role'] == 'assistant' && !isReviewSummaryRow(message)) {
+        return message;
+      }
     }
     return null;
   }
 
+  /// A turn this chat submitted is running, being sent, or being recovered.
+  /// Its `message.*` events are its own and are never read as the reply to
+  /// a surface action.
+  bool get _ownTurnRunning =>
+      _sending || _streaming || _pendingReattachResync || _recoveringTurn;
+
+  static const _turnTerminalEventTypes = {
+    'message.complete',
+    'turn.end',
+    'turn.error',
+    'error',
+  };
+
+  /// Whether [event], a `message.start` or terminal frame of this chat's
+  /// session, belongs to the chat's own turn, and notes where that turn is.
+  ///
+  /// The gateway sends its own turn's terminal frame and may start the next
+  /// turn (the wake for a finished process) right away, while the chat is
+  /// still settling its own. So "the own turn is running" alone would take
+  /// that next turn's frames for its own. A start that carries a `turn_id`
+  /// the own turn's start carried is a copy of it; otherwise frame order
+  /// decides, which also holds for gateways that send no ids.
+  bool _noteOwnTurnFrame(StreamEvent event, {bool fromOwnStream = false}) {
+    final type = event.type;
+    final isStart = type == 'message.start';
+    if (!isStart && !_turnTerminalEventTypes.contains(type)) {
+      return _ownTurnRunning;
+    }
+    final turnId = switch (event.data['turn_id']) {
+      final String id when id.isNotEmpty => id,
+      _ => event.turnId,
+    };
+    if (isStart && turnId != null && _ownTurnIds.contains(turnId)) {
+      return true;
+    }
+    if (!_ownTurnRunning) return false;
+    if (_ownTurnWireGeneration != _responseGeneration) {
+      _ownTurnWireGeneration = _responseGeneration;
+      _ownTurnWire = _OwnTurnWire.idle;
+      _ownTurnIds.clear();
+    }
+    switch (_ownTurnWire) {
+      case _OwnTurnWire.idle:
+        if (isStart) {
+          _ownTurnWire = _OwnTurnWire.started;
+          if (turnId != null) _ownTurnIds.add(turnId);
+          return true;
+        }
+        // Before the own turn starts, a terminal frame ends the turn that
+        // was already running when it was sent, if one was observed.
+        // An admission error from our submit listener is authoritative even
+        // if there was no start; an async terminal alone isn't.
+        if (fromOwnStream && !_externalTurnStarted) {
+          _ownTurnWire = _OwnTurnWire.ended;
+        }
+        return !_externalTurnStarted;
+      case _OwnTurnWire.started:
+        if (!isStart) _ownTurnWire = _OwnTurnWire.ended;
+        return true;
+      case _OwnTurnWire.ended:
+        if (!isStart) return true;
+        _ownTurnWire = _OwnTurnWire.passed;
+        return false;
+      case _OwnTurnWire.passed:
+        return false;
+    }
+  }
+
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
+    if (_noteModelEvent(event)) return;
+    // Workspace signals only re-read the Project; they are not turn frames.
+    if (event.type == 'session.info' && event.data.containsKey('project')) {
+      _noteSessionInfoPlacement(event.data);
+      return;
+    }
+    if (event.type == 'projects.changed') {
+      _scheduleProjectNameRefresh();
+      return;
+    }
+    _updateCompaction(event);
+    if (event.type == 'session.title') {
+      _showTitle(
+        _titleSync.applyEvent(
+          eventSessionKey: event.data['payload_session_id']?.toString(),
+          ownKeys: _ownSessionKeys,
+          title: event.data['title'],
+        ),
+      );
+      return;
+    }
+    if (event.type == 'sessions.changed') {
+      _scheduleStoredTitleRead();
+      return;
+    }
     const interactiveTypes = {
+      'connection.request',
+      'connection.update',
       'approval.request',
       'clarify.request',
       'clarify.remaining',
@@ -3562,7 +5816,92 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _handleDesktopGatewayEvent(event, _responseGeneration);
       return;
     }
+    // Only a Kanban create of this session is read here (hmy-942); the own
+    // turn's copy on its stream draws the tool row.
+    if (event.type == 'tool.complete') {
+      _threads.noteToolEvent(event.type, event.data);
+      return;
+    }
+    // A refined purpose for a call the chat already shows. The gateway may
+    // send it after the turn's message.complete, when no prompt listener is
+    // left, so the async copy is the one that lands; it updates that row in
+    // place and is a no-op when the own stream already applied it.
+    if (event.type == 'tool.purpose') {
+      _upsertToolProgress(event.data, eventType: event.type);
+      return;
+    }
+    // Refresh only after an observed external turn ends. The gateway can
+    // omit its standalone diagnostic status and still save a process
+    // completion, so that status is not a reliable history signal.
+    final ownTurnFrame = _noteOwnTurnFrame(event);
+    if (event.type == 'message.start' && !ownTurnFrame) {
+      _externalTurnStarted = true;
+    }
+    if (_turnTerminalEventTypes.contains(event.type)) {
+      final externalTurnEnded = _externalTurnStarted && !ownTurnFrame;
+      if (externalTurnEnded) _externalTurnStarted = false;
+      if (externalTurnEnded ||
+          (_threads.threads.hasThreads &&
+              (event.type == 'message.complete' || event.type == 'turn.end'))) {
+        _scheduleThreadHistoryRefresh(keepWhileBusy: externalTurnEnded);
+      }
+    }
+    // The reply to a surface action runs in a turn the gateway started.
+    final followUp = _surfaces.applyFollowUpEvent(
+      event.type,
+      event.data,
+      _messages,
+      ownTurn: _ownTurnRunning,
+    );
+    if (followUp != SurfaceFollowUpChange.none) {
+      _noteSurfaceContentArrived();
+      setState(() {});
+      _scheduleStreamingFollow();
+      if (followUp == SurfaceFollowUpChange.finished ||
+          followUp == SurfaceFollowUpChange.refresh) {
+        _scheduleThreadHistoryRefresh();
+      }
+    }
+    if (ChatSurfacesBinding.isFollowUpOnlyEvent(event.type)) return;
     if (_handlePendingReattachTerminalEvent(event)) return;
+    if (_surfaces.applyEvent(
+      event.type,
+      event.data,
+      anchor: () => _anchorForToolActivity(seal: false),
+    )) {
+      if (_surfaces.active) {
+        _noteSurfaceContentArrived();
+        // A form that was answered or ended has no ui_ask call waiting on
+        // it. The call's own completion may never be read here (the turn
+        // was stopped, or was not submitted by this screen).
+        final parsed = SurfaceEvent.parse(event.type, event.data);
+        // A form closed because the turn was stopped did not fail.
+        final interrupted =
+            parsed is SurfaceStatusEvent &&
+            parsed.reason == SurfaceCloseReason.interrupted;
+        final closed = switch (parsed) {
+          SurfaceStatusEvent(:final status) =>
+            status == SurfaceStatus.error
+                ? true
+                : status == SurfaceStatus.answered
+                ? false
+                : null,
+          _ => null,
+        };
+        if (closed != null &&
+            _toolActivities.any((a) => !a.isTerminal && a.name == 'ui_ask')) {
+          setState(
+            () => _settleRunningTools(
+              failed: closed,
+              stopped: closed && interrupted,
+              named: 'ui_ask',
+            ),
+          );
+        }
+        _scheduleStreamingFollow();
+      }
+      return;
+    }
     if (event.type == 'notification.show') {
       final notification = GatewayNotification.fromEventData(event.data);
       if (notification == null) return;
@@ -3602,26 +5941,40 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     final notice = GatewayNotice.fromGatewayEvent(event.type, event.data);
     if (notice == null) return;
-    if (_gatewayNotices.any((item) => item.identity == notice.identity)) return;
-    _notifyBackgroundNotice(notice);
+    // The notice keeps the slot it arrived in for good: after the gateway's
+    // own anchor when it names a message this chat has loaded, else after
+    // the newest row with a stable key (see _noticeAnchor), else by its
+    // arrival time.
+    final gatewayAnchor = notice.kind == GatewayNoticeKind.review
+        ? GatewayNotice.gatewayAnchorOf(event.data)
+        : null;
+    final anchored = notice
+        .withAnchor(
+          gatewayAnchor != null && _noticeAnchorIndex(gatewayAnchor) != null
+              ? gatewayAnchor
+              : _noticeAnchor(),
+        )
+        .withReceivedAt(DateTime.now())
+        .withGatewaySeq(event.seq ?? _positiveSeq(event.data['seq']));
+    // The gateway stores the review before it notifies: a copy whose
+    // record this chat already loaded (a reconnect replay, a late delivery
+    // after a history read) is drawn at that row and announced no more.
+    if (_reviewStored(anchored.reviewId)) return;
+    if (_mergeKnownReview(anchored)) return;
+    if (_isNoticeReplay(anchored)) return;
+    _notifyBackgroundNotice(anchored);
     setState(() {
-      _gatewayNotices.add(notice);
-      if (_gatewayNotices.length > 20) _gatewayNotices.removeAt(0);
-      _savedGatewayNotices[_gatewayNoticeIdentity] = List.unmodifiable(
-        _gatewayNotices,
-      );
+      _gatewayNotices.add(anchored);
+      if (_gatewayNotices.length > GatewayNoticeStore.maxPerChat) {
+        _gatewayNotices.removeAt(0);
+      }
     });
+    _persistGatewayNotices();
     _scheduleStreamingFollow();
   }
 
   bool _handlePendingReattachTerminalEvent(StreamEvent event) {
-    const terminalTypes = {
-      'message.complete',
-      'turn.end',
-      'turn.error',
-      'error',
-    };
-    if (!terminalTypes.contains(event.type)) return false;
+    if (!_turnTerminalEventTypes.contains(event.type)) return false;
     // Active turns receive terminal events through prompt.submit. The async
     // bridge intentionally duplicates only these frames so detached legacy
     // recovery can still observe them after reconnect.
@@ -3648,19 +6001,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _streaming = false;
         _gatewayTurnStatus = null;
       });
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..removeCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              error.isEmpty
-                  ? context.l10n.the_detached_reply_failed
-                  : context.l10n.the_detached_reply_failed_2(error),
-            ),
-            persist: false,
-          ),
-        );
+      appNotices.error(
+        error.isEmpty
+            ? context.l10n.the_detached_reply_failed
+            : context.l10n.the_detached_reply_failed_2(error),
+      );
       return true;
     }
 
@@ -3672,24 +6017,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   void _upsertSubagent(String eventType, Map<String, dynamic> data) {
-    final update = GatewaySubagentActivity.fromGatewayEvent(eventType, data);
-    if (update == null || !mounted) return;
-    setState(() {
-      final index = _subagentActivities.indexWhere(
-        (activity) => activity.id == update.id,
-      );
-      if (index < 0) {
-        _subagentActivities.add(update);
-      } else {
-        _subagentActivities[index] = _subagentActivities[index].merge(update);
-      }
-      if (!update.isComplete) {
+    // The threads controller owns the roster; it notifies the screen.
+    if (!mounted || !_threads.applyEvent(eventType, data)) return;
+    final progress = ThreadProgressEvent.parse(eventType, data);
+    if (progress != null && !progress.isComplete) {
+      setState(() {
         _gatewayTurnStatus = GatewayTurnStatus(
           kind: 'subagent',
-          text: context.l10n.delegated_task(update.goal),
+          text: context.l10n.delegated_task(progress.goal ?? 'Delegated task'),
         );
-      }
-    });
+      });
+    }
     _scheduleStreamingFollow();
   }
 
@@ -3742,18 +6080,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final key =
         '${approval.connectionId}|${approval.sessionId}|${approval.requestId}';
     if (_answeringPendingApprovals.contains(key)) return;
+    final choice = GatewayApprovalChoice.fromWireValue(approval.choice);
+    final card = _approvalCards[approval.requestId];
+    if (choice == null ||
+        (card != null && (card.record.settled || card.record.cardOnly))) {
+      // Card-only requests are answered only by a tap on the card itself:
+      // a notification choice is dropped without sending anything.
+      // Answered already (in the app, or the gateway ended it): a stale tap
+      // sends nothing and is dropped.
+      removePendingNotificationApproval(approval);
+      return;
+    }
+    // The same guard as a tap on the card: only a live card answers. Until
+    // its request reaches this chat (cold start, reconnect) the tap waits.
+    if (!_approvalCards.isLive(approval.requestId)) return;
     _answeringPendingApprovals.add(key);
     try {
-      // The normal approval path: route-local turn session first, then the
-      // desktop gateway. A throw means the route-local gateway is not up
-      // yet (cold start/reconnect) — keep the entry and retry later.
-      await _respondToGatewayApproval(
-        approval.choice,
-        requestId: approval.requestId,
-      );
-      removePendingNotificationApproval(approval);
-    } catch (_) {
-      // Unresolved, not answered: keep the entry for a later retry.
+      // A failed send keeps the entry for a later retry; the card shows the
+      // error and offers its choices again meanwhile.
+      if (await _chooseApproval(approval.requestId, choice)) {
+        removePendingNotificationApproval(approval);
+      }
     } finally {
       _answeringPendingApprovals.remove(key);
     }
@@ -3762,8 +6109,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// Sends the answer the user submitted from a clarify card.
   ///
   /// Records the prompt as self-answered for the duration of the send so the
-  /// remaining-questions reconcile does not close the card's route a second
-  /// time (see [_selfAnsweredClarifyIdentities]).
+  /// remaining-questions reconcile does not close the card under its own
+  /// answer (see [_selfAnsweredClarifyIdentities]).
   Future<void> _answerClarifyPrompt(
     GatewayClarifyRequest request,
     String answer,
@@ -3780,43 +6127,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // own the route again.
       _selfAnsweredClarifyIdentities.remove(request.identityKey);
       rethrow;
-    }
-  }
-
-  /// Whether the open clarify card still belongs to [request].
-  ///
-  /// A `request.cancel` arriving while `clarify.lock` is pending closes the
-  /// card itself, and the drain can open the next question's card before the
-  /// late answer (the gateway reports `status: expired`) resolves. A card may
-  /// only close the route it still owns: popping otherwise takes whatever is
-  /// on top — the chat screen, or the next question's card — with it.
-  bool _ownsClarifyPromptRoute(GatewayClarifyRequest request) {
-    return _clarifyPromptRouteOpen &&
-        !_clarifyPromptClosing &&
-        _activeClarifyPrompt?.request.identityKey == request.identityKey;
-  }
-
-  void _closeClarifyPromptRoute() {
-    if (_clarifyPromptClosing) return;
-    final route = _clarifyPromptRoute;
-    if (route == null) {
-      // showDialog pushed the route but its builder has not run yet.
-      // Wait for its identity rather than popping an unrelated top route.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _clarifyPromptRouteOpen && _clarifyPromptRoute != null) {
-          _closeClarifyPromptRoute();
-        }
-      });
-      return;
-    }
-    _clarifyPromptClosing = true;
-    final navigator = Navigator.of(context, rootNavigator: true);
-    if (route.isCurrent) {
-      navigator.pop(false);
-    } else {
-      // A newer approval may be above clarify. Expiring clarify must not
-      // dismiss that independent request or send an unintended denial.
-      navigator.removeRoute(route, false);
     }
   }
 
@@ -3896,88 +6206,741 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         false;
   }
 
+  // ── manage_connections card (hmy-bvh, hmy-7ps) ─────────────────────────
+  //
+  // The gateway runs the operation and streams connection.request /
+  // connection.update; the card answers through connection.respond with the
+  // operation's own id and session. Nothing here answers on the user's
+  // behalf: no default, no Dismiss, no answer on leaving the chat.
+  //
+  // Each operation is one card in the transcript, placed after its tool
+  // call. An acknowledged answer is recorded on the card and persisted, so
+  // the outcome replaces the controls in place and a reopened chat shows it
+  // without reviving them. Controls need a live frame for the operation.
+
+  /// Every card this chat shows, by op id, in arrival order.
+  final Map<String, ConnectionCardRecord> _connectionCards = {};
+
+  /// The newest live frame per operation: what answers are checked against.
+  final Map<String, GatewayConnectionRequest> _liveConnectionRequests = {};
+
+  /// The operation an answer is in flight for, if any.
+  String? _connectionSendingOp;
+  String? _connectionErrorOp;
+  String? _connectionError;
+  Timer? _connectionDeadlineTimer;
+  ConnectionCardStore? _connectionCardStore;
+
+  DateTime _connectionClock() =>
+      widget.testConnectionClock?.call() ?? DateTime.now();
+
+  Future<void> _loadConnectionCards() async {
+    final store = await ConnectionCardStore.open();
+    _connectionCardStore = store;
+    final stored = store.read(
+      connectionIdentity: _connectionIdentity,
+      sessionId: widget.session.id,
+    );
+    if (!mounted || stored.isEmpty) return;
+    setState(() {
+      final merged = <String, ConnectionCardRecord>{};
+      for (final record in stored) {
+        final live = _connectionCards[record.opId];
+        merged[record.opId] = live == null
+            ? record
+            : _mergeConnectionDecisions(live, record);
+      }
+      for (final entry in _connectionCards.entries) {
+        merged.putIfAbsent(entry.key, () => entry.value);
+      }
+      _connectionCards
+        ..clear()
+        ..addAll(merged);
+    });
+    _scheduleConnectionDeadline();
+  }
+
+  /// A live card keeps every answer the stored one recorded.
+  static ConnectionCardRecord _mergeConnectionDecisions(
+    ConnectionCardRecord live,
+    ConnectionCardRecord stored,
+  ) {
+    var merged = live;
+    for (final row in stored.rows) {
+      final decision = row.decision;
+      if (decision != null) merged = merged.withDecision(row.name, decision);
+    }
+    if (stored.continued) merged = merged.withContinued();
+    if (stored.closed) merged = merged.withClosed();
+    return merged;
+  }
+
+  void _persistConnectionCards() {
+    final store = _connectionCardStore;
+    if (store == null) {
+      unawaited(
+        ConnectionCardStore.open().then((opened) {
+          _connectionCardStore = opened;
+          _persistConnectionCards();
+        }),
+      );
+      return;
+    }
+    final records = _connectionCards.values.toList();
+    for (final sessionId in {widget.session.id, ?_storedSessionId}) {
+      unawaited(
+        store.save(
+          connectionIdentity: _connectionIdentity,
+          sessionId: sessionId,
+          records: records,
+        ),
+      );
+    }
+  }
+
+  List<ChatConnectionAnchor> get _connectionAnchors => [
+    for (final record in _connectionCards.values)
+      ChatConnectionAnchor(
+        opId: record.opId,
+        toolCallId: record.toolCallId,
+        anchorMessageId: record.anchorMessageId,
+        createdAt: record.createdAt,
+      ),
+  ];
+
+  void _applyConnectionFrame(StreamEvent event) {
+    final gatewaySessionId =
+        event.sessionId ?? event.data['session_id']?.toString() ?? '';
+    final next = GatewayConnectionRequest.fromPayload(
+      event.data,
+      gatewaySessionId: gatewaySessionId,
+    );
+    if (next == null) return;
+    final opId = next.opId;
+    final record = _connectionCards[opId];
+    final live = _liveConnectionRequests[opId];
+    final change = event.type == 'connection.update' ? event.data : null;
+    var opened = false;
+    GatewayConnectionRequest? nextLive;
+    ConnectionCardRecord? nextRecord;
+    if (live == null) {
+      if (next.settled) {
+        // A settled frame for an operation this chat never showed opens
+        // nothing; one for a restored card only moves its rows.
+        if (record == null) return;
+        nextRecord = record.applyFrame(next, change: change);
+      } else {
+        nextLive = next;
+        if (record == null) {
+          opened = true;
+          nextRecord = ConnectionCardRecord.open(
+            next,
+            createdAt: _connectionClock(),
+            anchorMessageId: _lastAnchoredRowId(),
+          );
+        } else {
+          nextRecord = record.applyFrame(next, change: change);
+        }
+      }
+    } else {
+      final (folded, frame) = GatewayConnectionRequest.fold(live, next);
+      if (frame == GatewayConnectionFrame.stale || folded == null) return;
+      nextLive = folded;
+      nextRecord =
+          (record ??
+                  ConnectionCardRecord.open(
+                    folded,
+                    createdAt: _connectionClock(),
+                    anchorMessageId: _lastAnchoredRowId(),
+                  ))
+              .applyFrame(next, change: change);
+    }
+    if (identical(nextRecord, record) && nextLive == null) return;
+    // A card that just became answerable (a new operation, or a restored
+    // card whose operation is live again) must not wait behind full view:
+    // the chat comes back as on Back, with the draft kept, as for approvals.
+    if (live == null && nextLive != null && next.isOpen(_connectionClock())) {
+      _revealChatOverWorkspace();
+    }
+    setState(() {
+      if (nextLive != null) _liveConnectionRequests[opId] = nextLive;
+      _connectionCards[opId] = nextRecord!;
+    });
+    _persistConnectionCards();
+    _scheduleConnectionDeadline();
+    if (opened && next.isOpen(_connectionClock())) {
+      final names = next.targets.map((target) => target.label).join(', ');
+      _notifyInputRequest(
+        eventId: 'connection:$opId',
+        body: names.isEmpty ? context.l10n.connection_card_title : names,
+      );
+    }
+  }
+
+  void _scheduleConnectionDeadline() {
+    _connectionDeadlineTimer?.cancel();
+    final now = _connectionClock();
+    DateTime? next;
+    for (final opId in _liveConnectionRequests.keys) {
+      final record = _connectionCards[opId];
+      if (record == null || !record.isOpen(now)) continue;
+      if (next == null || record.deadline.isBefore(next)) {
+        next = record.deadline;
+      }
+    }
+    if (next == null) return;
+    final remaining = next.difference(now);
+    // Re-render at the deadline so the controls go away even if the
+    // settlement frame is lost with the socket.
+    _connectionDeadlineTimer = Timer(
+      remaining.isNegative ? Duration.zero : remaining,
+      () {
+        if (!mounted) return;
+        setState(() {});
+        _scheduleConnectionDeadline();
+      },
+    );
+  }
+
+  /// Sends one answer for [opId]. The card records [decision] for [target]
+  /// (or Continue) only once the gateway acknowledges it.
+  Future<void> _answerConnection(
+    String opId,
+    Map<String, dynamic> result, {
+    String? target,
+    ConnectionDecision? decision,
+    bool continuing = false,
+  }) async {
+    final request = _liveConnectionRequests[opId];
+    final record = _connectionCards[opId];
+    final now = _connectionClock();
+    if (request == null ||
+        record == null ||
+        _connectionSendingOp != null ||
+        !record.isOpen(now) ||
+        !request.isOpen(now)) {
+      return;
+    }
+    if (target != null) {
+      final row = record.rows.where((row) => row.name == target).firstOrNull;
+      // Nothing is answered twice.
+      if (row == null || row.decision != null) return;
+    }
+    if (decision == ConnectionDecision.approved &&
+        !request.targets.any(
+          (candidate) => candidate.name == target && candidate.canApprove,
+        )) {
+      // Fail closed: an approval only for a row the phone can present.
+      return;
+    }
+    setState(() {
+      _connectionSendingOp = opId;
+      _connectionErrorOp = null;
+      _connectionError = null;
+    });
+    void settle(
+      ConnectionCardRecord Function(ConnectionCardRecord) update, {
+      String? error,
+    }) {
+      // The answer is recorded even if the chat closed meanwhile, so the
+      // reopened card shows it.
+      final current = _connectionCards[opId];
+      if (current != null) _connectionCards[opId] = update(current);
+      _connectionSendingOp = null;
+      _connectionErrorOp = error == null ? null : opId;
+      _connectionError = error;
+      if (mounted) setState(() {});
+      _persistConnectionCards();
+    }
+
+    try {
+      final handled = await _turnApplicationSession?.tryRespondToConnection(
+        sessionId: widget.session.id,
+        opId: opId,
+        result: result,
+        gatewaySessionId: request.gatewaySessionId,
+      );
+      if (handled == null) {
+        final gateway = _desktopGateway;
+        if (gateway == null) {
+          throw const GatewayConnectionRespondError(
+            message: 'The Desktop gateway is not connected.',
+          );
+        }
+        await gateway.respondToConnection(
+          sessionId: widget.session.id,
+          opId: opId,
+          result: result,
+          gatewaySessionId: request.gatewaySessionId,
+        );
+      }
+      // Acknowledged: the outcome takes the controls' place.
+      settle((current) {
+        if (continuing) return current.withContinued();
+        if (target != null && decision != null) {
+          return current.withDecision(target, decision);
+        }
+        return current;
+      });
+    } on GatewayConnectionRespondError catch (error) {
+      settle(
+        (current) => error.operationClosed ? current.withClosed() : current,
+        error: error.message,
+      );
+    } catch (error) {
+      settle((current) => current, error: error.toString());
+    }
+  }
+
+  Widget _buildConnectionCard(ChatConnectionCardItem item) {
+    final record = _connectionCards[item.opId];
+    if (record == null) return const SizedBox.shrink();
+    final opId = record.opId;
+    return GatewayConnectionCard(
+      key: ValueKey<String>('connection-card-$opId'),
+      record: record,
+      now: _connectionClock(),
+      live: _liveConnectionRequests.containsKey(opId),
+      sending: _connectionSendingOp == opId,
+      error: _connectionErrorOp == opId ? _connectionError : null,
+      onApprove: (row) => unawaited(
+        _answerConnection(
+          opId,
+          GatewayConnectionRequest.answerFor(row.name, approve: true),
+          target: row.name,
+          decision: ConnectionDecision.approved,
+        ),
+      ),
+      onDecline: (row) => unawaited(
+        _answerConnection(
+          opId,
+          GatewayConnectionRequest.answerFor(row.name, approve: false),
+          target: row.name,
+          decision: ConnectionDecision.declined,
+        ),
+      ),
+      onContinue: () => unawaited(
+        _answerConnection(
+          opId,
+          GatewayConnectionRequest.continueAnswer,
+          continuing: true,
+        ),
+      ),
+    );
+  }
+
+  // ── Inline approval cards (hmy-ksqj.1) ──────────────────────────────────
+  //
+  // Each live approval.request is one card in the transcript, placed
+  // directly below the tool call that was running when it arrived (the call
+  // waiting on the answer), else after the newest stored message. The card
+  // answers only from an explicit tap while it is live (see
+  // ApprovalCardController); Back,
+  // leaving the chat, reconnect, replay, request.cancel and restoring a card
+  // send nothing. The gateway owns the timeout, so a request stays pending
+  // until the user answers it or the gateway withdraws it. Outcomes are kept
+  // on this device without the command text, so a reopened chat redraws the
+  // card read-only.
+
+  late final ApprovalCardController _approvalCards = ApprovalCardController(
+    ownsServerRequest: _ownsGatewayApproval,
+    hasActiveServerApproval: _hasActiveServerApproval,
+    currentGeneration: () => _responseGeneration,
+  );
+  ApprovalCardStore? _approvalCardStore;
+
+  /// Whether a peer-to-peer approval is active for this chat: on the legacy
+  /// path the session-keyed fallback would answer it instead, so a legacy
+  /// card must not send while one is.
+  bool _hasActiveServerApproval() {
+    if (_desktopGateway?.ownsApprovalRequest(widget.session.id) ?? false) {
+      return true;
+    }
+    for (final entry in _approvalCards.entries) {
+      if (!entry.legacy &&
+          entry.hasLiveFrame &&
+          !entry.record.settled &&
+          _ownsGatewayApproval(entry.key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<void> _loadApprovalCards() async {
+    final store = await ApprovalCardStore.open();
+    _approvalCardStore = store;
+    final stored = store.read(
+      connectionIdentity: _connectionIdentity,
+      sessionId: widget.session.id,
+    );
+    if (!mounted) return;
+    if (stored.isNotEmpty) {
+      final atEnd = _stickToEnd;
+      setState(() {
+        _approvalCards.restore(stored);
+        // A card restored past its gateway deadline expired while the app
+        // was away; it must not read as still waiting.
+        _approvalCards.expireOverdue(_connectionClock());
+      });
+      // A reader at the end stays there when restored cards join the list.
+      _keepEndAfterApprovalCardChange(atEnd);
+    }
+    _applyAnsweredNotifications();
+  }
+
+  void _persistApprovalCards() {
+    final store = _approvalCardStore;
+    if (store == null) {
+      unawaited(
+        ApprovalCardStore.open().then((opened) {
+          _approvalCardStore = opened;
+          _persistApprovalCards();
+        }),
+      );
+      return;
+    }
+    final records = _approvalCards.records;
+    for (final sessionId in {widget.session.id, ?_storedSessionId}) {
+      unawaited(
+        store.save(
+          connectionIdentity: _connectionIdentity,
+          sessionId: sessionId,
+          records: records,
+        ),
+      );
+    }
+  }
+
+  /// A card joining or growing in the list keeps a reader who was at the end
+  /// at the end, through late layout, as the composer does.
+  void _keepEndAfterApprovalCardChange(bool wasAtEnd) {
+    if (!wasAtEnd) {
+      _scheduleStreamingFollow();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scrollController.hasClients) _startEndAlignment();
+    });
+  }
+
+  /// A card in this chat waits for the owner's answer (an approval that can
+  /// still be answered, or a question or secret prompt). The turn is paused
+  /// on them, so the Now line steps aside: its clock and "No progress"
+  /// would blame the agent for the owner's turn.
+  bool get _waitingOnOwner =>
+      _approvalCards.entries.any(
+        (entry) => switch (_approvalCards.phaseOf(entry.key)) {
+          ApprovalCardPhase.live || ApprovalCardPhase.sending => true,
+          ApprovalCardPhase.settled || ApprovalCardPhase.inactive => false,
+        },
+      ) ||
+      _inlineRequests.values.any((entry) => entry.waiting);
+
+  List<ChatApprovalAnchor> get _approvalAnchors => [
+    for (final entry in _approvalCards.entries)
+      ChatApprovalAnchor(
+        requestKey: entry.key,
+        anchorMessageId: entry.record.anchorMessageId,
+        createdAt: entry.record.createdAt,
+      ),
+    // Question and secret cards (hmy-v3iy) use the same placement.
+    for (final entry in _inlineRequests.values)
+      ChatApprovalAnchor(
+        requestKey: entry.key,
+        anchorMessageId: entry.anchorMessageId,
+        createdAt: entry.createdAt,
+      ),
+  ];
+
+  /// A request that needs the owner's answer is never left behind a
+  /// workspace that covers the chat (full view on a phone): its card is in
+  /// the transcript, so the chat comes back, as on Back, with the draft and
+  /// its referent kept. Beside the chat, the card is already on screen.
+  void _revealChatOverWorkspace() {
+    if (!_workspace.isOpen || !mounted) return;
+    if (_canvasDrawerShown && _canvasDrawer.trailing) {
+      // The card is in the transcript, which the trailing drawer shows.
+      _canvasDrawer.open();
+      return;
+    }
+    final width = MediaQuery.sizeOf(context).width;
+    if (SurfaceWorkspaceHost.showsChatBeside(
+      windowWidth: width,
+      hostWidth: width,
+    )) {
+      return;
+    }
+    _workspace.close();
+  }
+
+  /// Takes a live or replayed `approval.request` into its inline card.
   void _showGatewayApproval(
     Map<String, dynamic> eventData,
     int responseGeneration,
   ) {
-    if (_approvalDialogOpen) return;
+    if (!mounted || responseGeneration != _responseGeneration) return;
     final request = GatewayApprovalRequest.fromEventData(eventData);
-    final rawServerRequestId = eventData['server_request_id']
-        ?.toString()
-        .trim();
-    final serverRequestId = rawServerRequestId?.isEmpty == true
-        ? null
-        : rawServerRequestId;
-    _approvalDialogOpen = true;
-    _activeApprovalServerRequestId = serverRequestId;
-    _notifyApprovalRequest(request, serverRequestId);
+    final serverRequestId = request.serverRequestId;
+    // A request cancelled before it reached this chat is no longer owned by
+    // the transport, so the intake opens nothing for it.
+    final intake = _approvalCards.intake(
+      request,
+      responseGeneration: responseGeneration,
+      now: _connectionClock(),
+      // Directly below the tool call waiting on this answer when one is
+      // running (the newest live call), else after the newest stored row.
+      anchorMessageId: _noticeAnchor(),
+    );
+    if (intake == null) return;
+    if (intake.opened) _revealChatOverWorkspace();
+    final atEnd = _stickToEnd;
+    setState(() {});
+    if (intake.opened) _notifyApprovalRequest(request, serverRequestId);
+    _persistApprovalCards();
+    // Keep the newest card in view when the reader was at the end (a
+    // notification body tap opens the chat at its end, where the card is).
+    _keepEndAfterApprovalCardChange(atEnd);
+    // A notification tap may have been waiting for this card to go live.
+    _consumePendingNotificationApproval();
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final wasCancelledBeforeOpen =
-          serverRequestId != null &&
-          _cancelledInteractiveRequestIds.remove(serverRequestId);
-      if (!mounted ||
-          responseGeneration != _responseGeneration ||
-          wasCancelledBeforeOpen) {
-        _approvalDialogOpen = false;
-        _activeApprovalServerRequestId = null;
-        return;
-      }
-      if (serverRequestId != null && !_ownsGatewayApproval(serverRequestId)) {
-        _approvalDialogOpen = false;
-        _activeApprovalServerRequestId = null;
-        return;
-      }
-      if (_desktopGateway == null && _turnApplicationSession == null) {
-        _approvalDialogOpen = false;
-        _activeApprovalServerRequestId = null;
-        return;
-      }
-
-      _approvalRouteOpen = true;
-      final responded = await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => GatewayApprovalDialog(
-          request: request,
-          onRespond: (choice) => _respondToGatewayApproval(
-            choice.wireValue,
-            requestId: serverRequestId,
-          ),
-        ),
+  /// Sends [choice] for the card [key], only from a live card. The outcome
+  /// replaces the buttons once the transport call returns without error; a
+  /// failure brings the buttons back with the error inside the card.
+  /// Resolves `true` only once the gateway acknowledged the choice.
+  Future<bool> _chooseApproval(String key, GatewayApprovalChoice choice) async {
+    final entry = _approvalCards[key];
+    if (entry == null || !_approvalCards.beginSend(key, choice)) return false;
+    setState(() {});
+    final legacy = entry.legacy;
+    String? failure;
+    try {
+      await _respondToGatewayApproval(
+        choice.wireValue,
+        requestId: legacy ? null : key,
       );
-      _approvalRouteOpen = false;
-      _approvalDialogOpen = false;
-      final wasCancelled =
-          serverRequestId != null &&
-          _cancelledInteractiveRequestIds.remove(serverRequestId);
-      _activeApprovalServerRequestId = null;
-      _drainClarifyPromptQueue();
-      _drainSensitivePromptQueue();
+      _approvalCards.acknowledge(key, choice, _connectionClock());
+    } catch (error) {
+      failure = error.toString();
+      final message = mounted
+          ? context.l10n.could_not_send_the_approval(failure)
+          : failure;
+      _approvalCards.fail(key, message, now: _connectionClock());
+    }
+    // The outcome is recorded even if the chat closed meanwhile, so the
+    // reopened card shows it.
+    if (mounted) setState(() {});
+    _persistApprovalCards();
+    return failure == null;
+  }
 
-      // System Back is treated as a denial. This prevents a dismissed mobile
-      // dialog from leaving the gateway turn blocked indefinitely. A gateway
-      // cancellation closes the same route but must not emit a late denial.
-      if (responded != true &&
-          !wasCancelled &&
-          mounted &&
-          responseGeneration == _responseGeneration) {
-        try {
-          await _respondToGatewayApproval(
-            GatewayApprovalChoice.deny.wireValue,
-            requestId: serverRequestId,
-          );
-        } catch (error) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.could_not_deny_the_command(error)),
-              backgroundColor: Colors.orange,
-            ),
-          );
-        }
+  /// `request.cancel` for an approval: expiry or withdrawal by the gateway
+  /// (or a dropped transport) makes the card inert. Never sends anything.
+  void _cancelApprovalCard(String requestId, String? reason) {
+    final changed = _approvalCards.cancel(
+      requestId,
+      reason: reason,
+      now: _connectionClock(),
+    );
+    if (!changed) return;
+    if (mounted) setState(() {});
+    _persistApprovalCards();
+  }
+
+  /// Notification answers the app-level controller already delivered: move
+  /// this chat's cards to their outcomes.
+  void _applyAnsweredNotifications() {
+    var changed = false;
+    for (final answered in answeredNotificationApprovals.value) {
+      if (answered.connectionId != widget.connection.id ||
+          answered.sessionId != widget.session.id) {
+        continue;
       }
+      final choice = GatewayApprovalChoice.fromWireValue(answered.choice);
+      if (choice == null) continue;
+      changed =
+          _approvalCards.applyExternalAnswer(
+            answered.requestId,
+            choice,
+            _connectionClock(),
+          ) ||
+          changed;
+    }
+    if (!changed) return;
+    if (mounted) setState(() {});
+    _persistApprovalCards();
+  }
+
+  // ── Notification reveal (task 1.5) ────────────────────────────────────
+  //
+  // A notification tap opens the owning chat and asks it to show the
+  // request's card, wherever later messages pushed it. Revealing only
+  // scrolls the transcript: it never sends a choice, never focuses a
+  // control and never opens another prompt.
+
+  ApprovalRevealRequest? _pendingReveal;
+  Timer? _revealRetry;
+  bool _revealFrameScheduled = false;
+  int _revealSteps = 0;
+  int? _revealSettleStepsLeft;
+
+  /// The pause between reveal checks while waiting or settling.
+  static const _revealRetryDelay = Duration(milliseconds: 120);
+
+  /// How many checks a reveal waits for its card (a live replay after a
+  /// reconnect, or the device record) before it gives up: about 20 s.
+  static const _revealMaxSteps = 170;
+
+  /// After the card is first in view, late layout (history read, restored
+  /// cards, end alignment) may move it; it is brought back for this many
+  /// more checks (about 3 s).
+  static const _revealSettleSteps = 25;
+
+  void _onApprovalRevealRequested() {
+    final request = approvalRevealRequests.value;
+    if (!mounted || request == null) return;
+    if (request.connectionId != widget.connection.id) return;
+    if (request.sessionId != widget.session.id &&
+        request.sessionId != _storedSessionId) {
+      return;
+    }
+    _pendingReveal = request;
+    _revealSettleStepsLeft = null;
+    _revealSteps = 0;
+    _scheduleApprovalRevealFrame();
+  }
+
+  void _cancelApprovalReveal() {
+    final request = _pendingReveal;
+    if (request == null) return;
+    _pendingReveal = null;
+    _revealRetry?.cancel();
+    _revealRetry = null;
+    clearApprovalReveal(request);
+  }
+
+  /// The card a reveal names: by its request key, else (after a reconnect
+  /// re-keyed it) by the gateway's own approval id.
+  String? _revealCardKey(ApprovalRevealRequest request) {
+    if (_approvalCards[request.requestId] != null) return request.requestId;
+    if (_inlineRequests.containsKey(request.requestId)) {
+      return request.requestId;
+    }
+    final gatewayId = request.gatewayRequestId;
+    if (gatewayId == null) return null;
+    for (final entry in _approvalCards.entries) {
+      if (entry.record.gatewayRequestId == gatewayId) return entry.key;
+    }
+    return null;
+  }
+
+  void _scheduleApprovalRevealFrame() {
+    if (_revealFrameScheduled || _pendingReveal == null) return;
+    _revealFrameScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealFrameScheduled = false;
+      _stepApprovalReveal();
     });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void _retryApprovalRevealLater() {
+    _revealRetry?.cancel();
+    _revealRetry = Timer(_revealRetryDelay, _scheduleApprovalRevealFrame);
+  }
+
+  void _stepApprovalReveal() {
+    final request = _pendingReveal;
+    if (!mounted || request == null) return;
+    final settleLeft = _revealSettleStepsLeft;
+    if (++_revealSteps > _revealMaxSteps ||
+        (settleLeft != null && settleLeft <= 0)) {
+      _cancelApprovalReveal();
+      return;
+    }
+    final key = _revealCardKey(request);
+    final at = key == null
+        ? -1
+        : _displayItemIds.indexOf(ChatApprovalCardItem(requestKey: key).id);
+    if (at < 0 || !_scrollController.hasClients) {
+      // The card is not in the list yet: wait for its live frame or record.
+      _retryApprovalRevealLater();
+      return;
+    }
+    // From here on the reader is looking at the card, not the end.
+    _stickToEnd = false;
+    _initialEndFramesRemaining = 0;
+    _surfaceFollowUntil = null;
+    final wanted = at + _displayIndexOffset;
+    final position = _scrollController.position;
+    final viewport = position.viewportDimension;
+    ({double offset, double extent})? card;
+    int? first;
+    int? last;
+    _transcriptChildWhere((index, offset, extent) {
+      first ??= index;
+      last = index;
+      if (index == wanted) card = (offset: offset, extent: extent);
+      return false;
+    });
+    final found = card;
+    if (found == null) {
+      // Not built (the list is lazy): step a screen towards it.
+      final up = first != null && wanted < first!;
+      final down = last != null && wanted > last!;
+      if (!up && !down) {
+        _retryApprovalRevealLater();
+        return;
+      }
+      final next = (position.pixels + (up ? -viewport : viewport)).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if ((next - position.pixels).abs() < 0.5) {
+        _retryApprovalRevealLater();
+        return;
+      }
+      _scrollController.jumpTo(next);
+      _scheduleApprovalRevealFrame();
+      return;
+    }
+    // In view when the whole card (or, for a tall card, its top) shows.
+    final top = found.offset;
+    final bottom = found.offset + found.extent;
+    final visibleBottom = position.pixels + viewport - _composerOverlayHeight;
+    final inView =
+        top >= position.pixels - 0.5 &&
+        (bottom <= visibleBottom + 0.5 ||
+            found.extent > viewport - _composerOverlayHeight);
+    if (!inView) {
+      final target = (top - viewport * 0.15).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      _scrollController.jumpTo(target);
+      _syncEndAffordance(_scrollController.position, clearUnreadAtEnd: false);
+    }
+    _revealSettleStepsLeft = (settleLeft ?? _revealSettleSteps) - 1;
+    _retryApprovalRevealLater();
+  }
+
+  Widget _buildApprovalCard(ChatApprovalCardItem item) {
+    final key = item.requestKey;
+    if (InlineRequestEntry.isInlineKey(key)) {
+      return _buildInlineRequestCard(key);
+    }
+    final entry = _approvalCards[key];
+    if (entry == null) return const SizedBox.shrink();
+    return TerminalApprovalCard(
+      key: ValueKey<String>('approval-card-$key'),
+      record: entry.record,
+      command: entry.request?.command,
+      phase: _approvalCards.phaseOf(key),
+      sending: entry.sending,
+      error: entry.error,
+      onChoose: (choice) => unawaited(_chooseApproval(key, choice)),
+    );
   }
 
   void _queueSensitivePrompt(StreamEvent event, int responseGeneration) {
@@ -3990,6 +6953,352 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       l10n: context.l10n,
     );
     if (request == null) return;
+    if (kind == GatewaySensitivePromptKind.sudo) {
+      // Sudo requests may be answered from the stored credential when the
+      // user enabled auto-answer for this connection.
+      unawaited(_handleSudoRequest(request, responseGeneration));
+      return;
+    }
+    _enqueueSensitivePrompt(request, responseGeneration);
+  }
+
+  /// Answers a sudo request from the stored SUDO password when auto-answer is
+  /// enabled for this connection, at most once per request id. Any failure
+  /// falls back to the manual dialog and is never retried automatically.
+  Future<void> _handleSudoRequest(
+    GatewaySensitivePromptRequest request,
+    int responseGeneration,
+  ) async {
+    final autoAnsweredNotice = context.l10n.agent_sudo_auto_answered_notice;
+    if (_autoAnswerAttemptedIds.add(request.requestId)) {
+      try {
+        final service = await _agentCredentials;
+        if (await service.canAutoAnswer(_connectionIdentity)) {
+          final password = await service.readSudoPassword(_connectionIdentity);
+          if (password != null) {
+            await _respondToGatewaySudo(
+              requestId: request.requestId,
+              password: password,
+            );
+            await service.recordAutoAnswer(
+              connectionLabel: widget.connection.label,
+              requestId: request.requestId,
+            );
+            if (mounted) {
+              // Mirror to a local notification when backgrounded; the body
+              // is a fixed notice string and never contains the password.
+              _notifyInputRequest(
+                eventId: request.requestId,
+                body: autoAnsweredNotice,
+              );
+              appNotices.info(autoAnsweredNotice);
+            }
+            return;
+          }
+        }
+      } catch (_) {
+        // The request may have expired or the gateway dropped; fall through
+        // to the manual dialog. Never include a sensitive value here.
+      }
+    }
+    if (mounted) {
+      _enqueueSensitivePrompt(request, responseGeneration);
+    }
+  }
+
+  /// Answers an `agent_credential.request` from the paired Mac: serves the
+  /// stored SUDO password when fetch is enabled for this connection, otherwise
+  /// sends a value-free refusal. The value is never logged or displayed.
+  Future<void> _handleAgentCredentialFetch(StreamEvent event) async {
+    final requestId = event.data['request_id']?.toString().trim() ?? '';
+    if (requestId.isEmpty) return;
+    final fetchNotice = context.l10n.agent_sudo_fetch_notice;
+    String? value;
+    try {
+      final service = await _agentCredentials;
+      if (await service.canFetch(_connectionIdentity)) {
+        value = await service.readSudoPassword(_connectionIdentity);
+      }
+    } catch (_) {
+      // Fail closed: refuse rather than serve from unreadable state.
+      value = null;
+    }
+    try {
+      final handled =
+          await _turnApplicationSession?.tryRespondToAgentCredential(
+            requestId: requestId,
+            value: value,
+          ) ??
+          false;
+      if (!handled) {
+        final gateway = _desktopGateway;
+        if (gateway == null) return;
+        if (value == null) {
+          await gateway.refuseAgentCredential(requestId: requestId);
+        } else {
+          await gateway.respondToAgentCredential(
+            requestId: requestId,
+            value: value,
+          );
+        }
+      }
+      if (value != null) {
+        final service = await _agentCredentials;
+        await service.recordAutoAnswer(
+          connectionLabel: widget.connection.label,
+          requestId: requestId,
+          kind: AgentSudoAuditEntry.kindFetch,
+        );
+        if (mounted) {
+          _notifyInputRequest(eventId: requestId, body: fetchNotice);
+          appNotices.info(fetchNotice);
+        }
+      }
+    } catch (_) {
+      // Never include the credential value in an error or diagnostic.
+    }
+  }
+
+  // ── Inline question and secret cards (hmy-v3iy) ─────────────────────────
+  //
+  // A clarify question or a secret/sudo prompt is a card in the transcript,
+  // directly below the tool call that was running when it arrived (the turn
+  // that asked), never a modal. One question and one secret are open at a
+  // time, as with the dialogs they replace; the next one in the queue opens
+  // when the active card settles. A card answers only from its own explicit
+  // Continue, Skip or submit, once; a gateway cancellation or expiry closes
+  // it without sending. Settled cards stay where they are with their
+  // outcome. A secret is never kept: it leaves the card's field as it is
+  // sent and nothing about it is recorded.
+
+  /// The question and secret cards of this chat, in arrival order.
+  final Map<String, InlineRequestEntry> _inlineRequests = {};
+
+  /// The open question card, and what completes when it settles (`true`
+  /// when it was answered from the card).
+  String? _activeClarifyCardKey;
+  Completer<bool>? _clarifyCardDone;
+
+  /// The open secret card, and what completes when it settles.
+  String? _activeSecretCardKey;
+  Completer<bool>? _secretCardDone;
+
+  /// Identifies this chat's entries in [pendingInputRequests].
+  final Object _inputRequestOwner = Object();
+
+  bool _ownsCard(String key, String? activeKey, Completer<bool>? done) =>
+      activeKey == key && done != null && !done.isCompleted;
+
+  /// Puts [entry] into the transcript as a live card.
+  void _openInlineRequest(InlineRequestEntry entry) {
+    _inlineRequests[entry.key] = entry;
+    _revealChatOverWorkspace();
+    final atEnd = _stickToEnd;
+    setState(() {});
+    _publishInputRequests();
+    _keepEndAfterApprovalCardChange(atEnd);
+  }
+
+  /// Tells the app-wide notice which of this chat's cards wait on the owner,
+  /// so it can point at them while this chat is not the screen in front.
+  void _publishInputRequests() {
+    publishPendingInputRequests(_inputRequestOwner, [
+      for (final entry in _inlineRequests.values)
+        if (entry.waiting)
+          PendingInputRequest(
+            connectionId: widget.connection.id,
+            sessionId: widget.session.id,
+            requestKey: entry.key,
+            kind: entry.isClarify
+                ? PendingInputKind.question
+                : PendingInputKind.secret,
+            detail: entry.detail,
+            open: _bringChatToFront,
+          ),
+    ]);
+  }
+
+  /// Review on the notice: back to this chat (it is still open underneath
+  /// whatever covers it) with the card in view.
+  void _bringChatToFront() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isActive && !route.isCurrent) {
+      Navigator.of(context).popUntil((candidate) => candidate == route);
+    }
+    _revealChatOverWorkspace();
+  }
+
+  void _settleInlineRequest(
+    InlineRequestEntry entry,
+    InlineRequestPhase phase,
+  ) {
+    entry
+      ..phase = phase
+      ..error = null;
+    if (phase == InlineRequestPhase.answered ||
+        phase == InlineRequestPhase.skipped) {
+      entry.decidedAt = _connectionClock();
+    }
+    if (mounted) setState(() {});
+    _publishInputRequests();
+  }
+
+  Widget _buildInlineRequestCard(String key) {
+    final entry = _inlineRequests[key];
+    if (entry == null) return const SizedBox.shrink();
+    final clarify = entry.clarify;
+    if (clarify != null) {
+      return GatewayClarifyCard(
+        key: ValueKey<String>('inline-card-$key'),
+        request: clarify,
+        phase: entry.phase,
+        answer: entry.answer,
+        decidedAt: entry.decidedAt,
+        error: entry.error,
+        onRespond: (answer) => unawaited(_submitClarifyCard(entry, answer)),
+      );
+    }
+    return GatewaySecretCard(
+      key: ValueKey<String>('inline-card-$key'),
+      request: entry.secret!,
+      phase: entry.phase,
+      decidedAt: entry.decidedAt,
+      error: entry.error,
+      onSubmit: (value) => unawaited(_submitSecretCard(entry, value)),
+      onSkip: () => unawaited(_submitSecretCard(entry, '')),
+    );
+  }
+
+  /// Sends the owner's answer (empty for Skip) from the open question card,
+  /// once. A card the gateway closed meanwhile stays closed.
+  Future<void> _submitClarifyCard(
+    InlineRequestEntry entry,
+    String answer,
+  ) async {
+    if (!entry.live ||
+        !_ownsCard(entry.key, _activeClarifyCardKey, _clarifyCardDone)) {
+      return;
+    }
+    final done = _clarifyCardDone!;
+    final failure =
+        context.l10n.hermes_could_not_accept_the_answer_please_try_again;
+    setState(() {
+      entry
+        ..phase = InlineRequestPhase.sending
+        ..error = null;
+    });
+    try {
+      await _answerClarifyPrompt(entry.clarify!, answer);
+    } catch (_) {
+      if (entry.phase == InlineRequestPhase.sending) {
+        entry
+          ..phase = InlineRequestPhase.live
+          ..error = failure;
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    if (entry.phase == InlineRequestPhase.sending) {
+      entry.answer = answer.isEmpty ? null : answer;
+      _settleInlineRequest(
+        entry,
+        answer.isEmpty
+            ? InlineRequestPhase.skipped
+            : InlineRequestPhase.answered,
+      );
+    }
+    if (!done.isCompleted) done.complete(true);
+  }
+
+  /// Sends the typed value (empty for Skip) from the open secret card,
+  /// once. [value] is held only by this call; it is never logged, stored or
+  /// put in an error.
+  Future<void> _submitSecretCard(InlineRequestEntry entry, String value) async {
+    if (!entry.live ||
+        !_ownsCard(entry.key, _activeSecretCardKey, _secretCardDone)) {
+      return;
+    }
+    final done = _secretCardDone!;
+    final request = entry.secret!;
+    final failure =
+        context.l10n.hermes_did_not_accept_the_response_please_try_again;
+    setState(() {
+      entry
+        ..phase = InlineRequestPhase.sending
+        ..error = null;
+    });
+    try {
+      switch (request.kind) {
+        case GatewaySensitivePromptKind.sudo:
+          await _respondToGatewaySudo(
+            requestId: request.requestId,
+            password: value,
+          );
+        case GatewaySensitivePromptKind.secret:
+          await _respondToGatewaySecret(
+            requestId: request.requestId,
+            value: value,
+          );
+      }
+    } catch (_) {
+      // Never include the value in an error or diagnostic.
+      if (entry.phase == InlineRequestPhase.sending) {
+        entry
+          ..phase = InlineRequestPhase.live
+          ..error = failure;
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    if (entry.phase == InlineRequestPhase.sending) {
+      _settleInlineRequest(
+        entry,
+        value.isEmpty
+            ? InlineRequestPhase.skipped
+            : InlineRequestPhase.answered,
+      );
+    }
+    if (!done.isCompleted) done.complete(true);
+  }
+
+  /// The gateway withdrew the open question: its card closes without
+  /// sending anything, and the next question may open.
+  void _closeActiveClarifyCard() {
+    final done = _clarifyCardDone;
+    final entry = _inlineRequests[_activeClarifyCardKey];
+    if (entry != null && entry.waiting) {
+      _settleInlineRequest(entry, InlineRequestPhase.closed);
+    }
+    if (done != null && !done.isCompleted) done.complete(false);
+  }
+
+  /// The gateway withdrew or expired the open secret prompt.
+  void _closeActiveSecretCard() {
+    final done = _secretCardDone;
+    final entry = _inlineRequests[_activeSecretCardKey];
+    if (entry != null && entry.waiting) {
+      _settleInlineRequest(entry, InlineRequestPhase.closed);
+    }
+    if (done != null && !done.isCompleted) done.complete(false);
+  }
+
+  /// A closing chat answers nothing (as with approval cards); the waits end
+  /// so nothing is left pending on a disposed screen.
+  void _disposeInlineRequests() {
+    for (final done in [_clarifyCardDone, _secretCardDone]) {
+      if (done != null && !done.isCompleted) done.complete(false);
+    }
+    // After the frame's teardown: the notice host rebuilds on this, and the
+    // tree is locked while this screen is disposed.
+    final owner = _inputRequestOwner;
+    scheduleMicrotask(() => publishPendingInputRequests(owner, const []));
+  }
+
+  void _enqueueSensitivePrompt(
+    GatewaySensitivePromptRequest request,
+    int responseGeneration,
+  ) {
     final duplicate =
         _expiredSensitivePromptIds.contains(request.requestId) ||
         _activeSensitivePrompt?.request.requestId == request.requestId ||
@@ -4005,7 +7314,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _drainSensitivePromptQueue() {
     if (!mounted ||
-        _approvalDialogOpen ||
         _activeClarifyPrompt != null ||
         _activeSensitivePrompt != null ||
         _sensitivePromptQueue.isEmpty) {
@@ -4038,54 +7346,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
 
-      _sensitivePromptRouteOpen = true;
-      final result = await showDialog<GatewaySensitivePromptDialogResult>(
-        context: context,
-        barrierDismissible: true,
-        builder: (_) => GatewaySensitivePromptDialog(
-          request: pending.request,
-          onRespond: (value) => switch (pending.request.kind) {
-            GatewaySensitivePromptKind.sudo => _respondToGatewaySudo(
-              requestId: pending.request.requestId,
-              password: value,
-            ),
-            GatewaySensitivePromptKind.secret => _respondToGatewaySecret(
-              requestId: pending.request.requestId,
-              value: value,
-            ),
-          },
-        ),
+      final entry = InlineRequestEntry.secret(
+        pending.request,
+        responseGeneration: pending.responseGeneration,
+        createdAt: _connectionClock(),
+        anchorMessageId: _noticeAnchor(),
       );
-      _sensitivePromptRouteOpen = false;
+      final done = Completer<bool>();
+      _activeSecretCardKey = entry.key;
+      _secretCardDone = done;
+      _openInlineRequest(entry);
+      await done.future;
+      if (_secretCardDone == done) {
+        _secretCardDone = null;
+        _activeSecretCardKey = null;
+      }
       _expiredSensitivePromptIds.remove(pending.request.requestId);
-
       if (_activeSensitivePrompt?.request.requestId ==
           pending.request.requestId) {
         _activeSensitivePrompt = null;
       }
-      if (result == null &&
-          mounted &&
-          pending.responseGeneration == _responseGeneration) {
-        try {
-          switch (pending.request.kind) {
-            case GatewaySensitivePromptKind.sudo:
-              await _respondToGatewaySudo(
-                requestId: pending.request.requestId,
-                password: '',
-              );
-              break;
-            case GatewaySensitivePromptKind.secret:
-              await _respondToGatewaySecret(
-                requestId: pending.request.requestId,
-                value: '',
-              );
-              break;
-          }
-        } catch (_) {
-          // The request may have expired while the route was closing. Never
-          // include a sensitive value in an error message or diagnostic.
-        }
-      }
+      if (!mounted) return;
       _drainClarifyPromptQueue();
       _drainSensitivePromptQueue();
     });
@@ -4095,15 +7376,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final requestId = event.data['request_id']?.toString().trim() ?? '';
     if (requestId.isEmpty) return;
     _expiredSensitivePromptIds.add(requestId);
+    _autoAnswerAttemptedIds.remove(requestId);
     _sensitivePromptQueue.removeWhere(
       (pending) => pending.request.requestId == requestId,
     );
     if (_activeSensitivePrompt?.request.requestId == requestId &&
-        _sensitivePromptRouteOpen) {
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).pop(GatewaySensitivePromptDialogResult.expired);
+        _secretCardDone != null) {
+      _closeActiveSecretCard();
     } else if (_activeSensitivePrompt?.request.requestId != requestId) {
       _expiredSensitivePromptIds.remove(requestId);
     }
@@ -4114,10 +7393,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final method = event.data['method']?.toString().trim() ?? '';
     if (requestId.isEmpty) return;
 
-    if (method == 'sudo' || method == 'secret') {
+    if (method == 'sudo' ||
+        method == 'secret' ||
+        method == 'agent_credential') {
       _expireSensitivePrompt(
         StreamEvent(type: '$method.expire', data: {'request_id': requestId}),
       );
+      return;
+    }
+
+    if (method == 'approval') {
+      _cancelApprovalCard(requestId, event.data['reason']?.toString());
       return;
     }
 
@@ -4127,20 +7413,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         (pending) => pending.request.requestId == requestId,
       );
       if (_activeClarifyPrompt?.request.requestId == requestId &&
-          _clarifyPromptRouteOpen) {
-        _closeClarifyPromptRoute();
+          _clarifyCardDone != null) {
+        _closeActiveClarifyCard();
       } else if (_activeClarifyPrompt?.request.requestId != requestId) {
         _cancelledInteractiveRequestIds.remove(requestId);
       }
       return;
-    }
-
-    if (method == 'approval') {
-      if (_activeApprovalServerRequestId == requestId && _approvalRouteOpen) {
-        Navigator.of(context, rootNavigator: true).pop(false);
-      } else if (_activeApprovalServerRequestId != requestId) {
-        _cancelledInteractiveRequestIds.remove(requestId);
-      }
     }
   }
 
@@ -4159,15 +7437,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         remaining.contains(active?.request.questionId)) {
       return;
     }
-    // An answer the user sent from this card closes its own route once the
+    // An answer the user sent from this card settles its own card once the
     // lock lands. The reconcile is for questions resolved elsewhere, so leave
-    // the route alone here instead of popping it twice.
+    // the card alone here instead of closing it under the answer.
     if (_selfAnsweredClarifyIdentities.remove(active!.request.identityKey)) {
       return;
     }
     _cancelledInteractiveRequestIds.add(requestId);
-    if (_clarifyPromptRouteOpen) {
-      _closeClarifyPromptRoute();
+    if (_clarifyCardDone != null) {
+      _closeActiveClarifyCard();
     } else {
       _activeClarifyPrompt = null;
       _cancelledInteractiveRequestIds.remove(requestId);
@@ -4184,6 +7462,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     for (final request in requests) {
       final duplicate =
           _activeClarifyPrompt?.request.identityKey == request.identityKey ||
+          _inlineRequests.containsKey(
+            InlineRequestEntry.clarifyKey(request.identityKey),
+          ) ||
           _clarifyPromptQueue.any(
             (pending) => pending.request.identityKey == request.identityKey,
           );
@@ -4197,7 +7478,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _drainClarifyPromptQueue() {
     if (!mounted ||
-        _approvalDialogOpen ||
         _activeSensitivePrompt != null ||
         _activeClarifyPrompt != null ||
         _clarifyPromptQueue.isEmpty) {
@@ -4229,63 +7509,41 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         return;
       }
 
-      _clarifyPromptRouteOpen = true;
-      final responded = await showDialog<bool>(
-        context: context,
-        barrierDismissible: true,
-        builder: (dialogContext) {
-          _clarifyPromptRoute = ModalRoute.of<bool>(dialogContext);
-          return GatewayClarifyDialog(
-            request: pending.request,
-            onRespond: (answer) =>
-                _answerClarifyPrompt(pending.request, answer),
-            canCloseRoute: () => _ownsClarifyPromptRoute(pending.request),
-          );
-        },
+      final entry = InlineRequestEntry.clarify(
+        pending.request,
+        responseGeneration: pending.responseGeneration,
+        createdAt: _connectionClock(),
+        anchorMessageId: _noticeAnchor(),
       );
-      _clarifyPromptRouteOpen = false;
-      _clarifyPromptRoute = null;
-      _clarifyPromptClosing = false;
+      final done = Completer<bool>();
+      _activeClarifyCardKey = entry.key;
+      _clarifyCardDone = done;
+      _openInlineRequest(entry);
+      // The card answers only from its own Continue or Skip; there is no
+      // dismissal to map onto an answer. A gateway cancellation closes it
+      // without one.
+      await done.future;
+      if (_clarifyCardDone == done) {
+        _clarifyCardDone = null;
+        _activeClarifyCardKey = null;
+      }
       _selfAnsweredClarifyIdentities.remove(pending.request.identityKey);
-      final wasCancelled = _cancelledInteractiveRequestIds.remove(
-        pending.request.requestId,
-      );
+      _cancelledInteractiveRequestIds.remove(pending.request.requestId);
       if (_activeClarifyPrompt?.request.identityKey ==
           pending.request.identityKey) {
         _activeClarifyPrompt = null;
       }
-
-      // System Back or a barrier dismiss maps to the official empty answer,
-      // matching Hermes Desktop's Skip behavior. Batch questions skip
-      // per-question so the remaining questions can still be answered. A
-      // gateway cancellation closes the same route without answering it.
-      if (responded != true &&
-          !wasCancelled &&
-          mounted &&
-          pending.responseGeneration == _responseGeneration) {
-        try {
-          await _respondToGatewayClarify(
-            requestId: pending.request.requestId,
-            questionId: pending.request.questionId,
-            answer: '',
-          );
-        } catch (_) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.could_not_skip_the_hermes_question),
-              backgroundColor: Colors.orange,
-            ),
-          );
-        }
-      }
+      if (!mounted) return;
       _drainSensitivePromptQueue();
       _drainClarifyPromptQueue();
     });
   }
 
   Future<void> _stopResponse() async {
-    if (!_streaming) return;
+    if (!_streaming) {
+      if (_attachedTurnRunning) await _stopAttachedTurn();
+      return;
+    }
 
     final transport = _activeResponseTransport;
     final activeClientTurnId = _activeClientTurnId;
@@ -4297,8 +7555,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _sending = false;
       _gatewayTurnStatus = null;
       _awaitingVoiceReply = false;
+      _compacting = false;
       _activeResponseTransport = _ResponseTransport.none;
       _activeClientTurnId = null;
+      _settleRunningTools(failed: true, stopped: true);
       if (_messages.isNotEmpty &&
           _messages.last['role'] == 'assistant' &&
           (_messages.last['content']?.toString().isEmpty ?? true)) {
@@ -4351,27 +7611,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         });
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            interrupted
-                ? context.l10n.response_stopped
-                : context
-                      .l10n
-                      .response_closed_locally_no_active_gateway_turn_was_found,
-          ),
-        ),
+      appNotices.info(
+        interrupted
+            ? context.l10n.response_stopped
+            : context
+                  .l10n
+                  .response_closed_locally_no_active_gateway_turn_was_found,
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.response_closed_locally_gateway_stop_failed(error),
-          ),
-          backgroundColor: Colors.orange,
-          duration: const Duration(seconds: 6),
-        ),
+      appNotices.error(
+        context.l10n.response_closed_locally_gateway_stop_failed(error),
       );
     } finally {
       _stopResponseInFlight = false;
@@ -4415,14 +7665,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// Restore only the send's untouched draft. A newer edit (including typing
   /// and then deleting) belongs to the user, not this failed submission.
-  void _restoreComposerAfterRejectedSend(String text) {
+  void _restoreComposerAfterRejectedSend(String sentText) {
+    // A rejected send gives back the owner's words, never the referent
+    // block or the raw quote, and keeps the draft's referent and quote.
+    final sent = splitReplyQuote(stripReferentContext(sentText));
+    final text = sent.body;
     _pendingComposerPrompt = null;
-    if (text.trim().isEmpty) return;
+    if (text.trim().isEmpty && sent.quote == null) return;
     if (_composerRevision == _clearedComposerRevision) {
+      final referent = _referentOf(sentText);
       _textController.value = TextEditingValue(
         text: text,
         selection: TextSelection.collapsed(offset: text.length),
       );
+      _visual.snapshot.restore(referent);
+      // A quote chosen since the send belongs to the user; keep it.
+      if (sent.quote != null && _replyQuote == null && mounted) {
+        setState(() => _replyQuote = sent.quote);
+      }
     }
     unawaited(
       ComposerDraftStore.save(
@@ -4433,12 +7693,64 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// The referent a sent text carried, so a rejected send keeps it.
+  ChatReferent? _referentOf(String sentText) {
+    if (stripReferentContext(sentText) == sentText) return null;
+    return _lastSentReferent;
+  }
+
+  ChatReferent? get _lastSentReferent => _visual.snapshot.lastTaken;
+
+  /// Diagnostic trace of one legacy send (hmy-mf90): its id, phase and
+  /// outcome only, never prompt or attachment content.
+  void _logPromptSend(String clientSendId, String phase, {Object? error}) {
+    final detail = switch (error) {
+      null => '',
+      PromptSubmitOutcomeUnknown(phase: final unobserved) =>
+        ' unobserved=${unobserved.name} cause=${error.message}',
+      JsonRpcError(:final code, :final reason) =>
+        ' code=${code ?? '-'} reason=${reason ?? '-'}',
+      _ => ' error=${error.runtimeType}',
+    };
+    debugPrint('[send] send_id=$clientSendId phase=$phase$detail');
+  }
+
+  /// A written send whose outcome is unknown (hmy-mf90). The gateway may
+  /// have accepted, and even finished, the turn: keep the user's bubble and
+  /// the pending reply, keep the composer cleared, and reconcile from server
+  /// history without ever resending. Never reported as a failed send.
+  void _holdUnconfirmedSend(PromptSendOutcome outcome) {
+    final alreadyRecovering = _pendingReattachResync;
+    setState(() {
+      _sending = false;
+      _streaming = false;
+      _gatewayTurnStatus = null;
+      _compacting = false;
+      _activeResponseTransport = _ResponseTransport.none;
+      _awaitingVoiceReply = false;
+    });
+    _markPendingReattachResync(
+      awaitUserTurn: outcome == PromptSendOutcome.unconfirmed,
+    );
+    // A dropped connection already said the reply continues on the server.
+    if (!alreadyRecovering) {
+      appNotices.info(
+        outcome == PromptSendOutcome.acceptedPending
+            ? context.l10n.sent_hermes_is_still_working
+            : context.l10n.sent_waiting_for_hermes_to_confirm,
+      );
+    }
+    _requestImmediateReattachResync();
+    unawaited(_resyncLegacyHistoryAfterResume());
+  }
+
   void _handleSendError(Object e, {bool removePendingUserMessage = false}) {
     _scrollCoordinator.cancelStreaming();
     setState(() {
       _sending = false;
       _streaming = false;
       _gatewayTurnStatus = null;
+      _compacting = false;
       _activeResponseTransport = _ResponseTransport.none;
       _awaitingVoiceReply = false;
       if (removePendingUserMessage &&
@@ -4449,13 +7761,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     });
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.send_failed(e)),
-          backgroundColor: Colors.orange,
-          duration: const Duration(seconds: 6),
-        ),
-      );
+      appNotices.error(context.l10n.send_failed(e));
     }
   }
 
@@ -4469,6 +7775,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       observedAt: DateTime.now(),
     );
     if (update == null) return;
+    // A display-only frame (late purpose/category for a known call) updates
+    // that row in place and never starts, finishes or moves a call.
+    final phaseChange = GatewayToolActivity.isPhaseEvent(eventType, progress);
+    if (!phaseChange) {
+      final id = update.toolId;
+      final at = id == null
+          ? -1
+          : _toolActivities.indexWhere((activity) => activity.toolId == id);
+      if (at < 0) return;
+      setState(() {
+        _toolActivities[at] = _toolActivities[at].merge(
+          update,
+          phaseChange: false,
+        );
+      });
+      return;
+    }
     setState(() {
       var idx = update.toolId == null
           ? -1
@@ -4486,20 +7809,35 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               activity.name.toLowerCase() == update.name.toLowerCase(),
         );
       }
+      // The row sits after whatever the chat shows when the call is first
+      // seen (D2). The call starting is what closes a message that is still
+      // streaming, and moves the row below text that arrived meanwhile.
+      final starts =
+          eventType == 'tool.start' &&
+          update.phase == GatewayToolActivityPhase.running &&
+          (idx < 0 ||
+              _toolActivities[idx].phase ==
+                  GatewayToolActivityPhase.generating);
+      final anchor = _anchorForToolActivity(seal: starts);
       if (idx >= 0) {
         final previous = _toolActivities[idx];
-        _toolActivities[idx] = previous.merge(update);
+        final merged = previous.merge(update);
+        final earlier = merged.anchorMessageIndex;
+        _toolActivities[idx] =
+            starts && anchor != null && (earlier == null || anchor > earlier)
+            ? merged.anchoredAt(anchor)
+            : merged;
         if (previous.toolId == null && update.toolId != null) {
-          _toolActivityPins.alias(previous.identity, 'tool:${update.toolId}');
+          _turnFoldPins.alias(previous.identity, 'tool:${update.toolId}');
         }
       } else {
-        _toolActivities.add(update);
+        _toolActivities.add(update.anchoredAt(anchor));
       }
       _gatewayTurnStatus = GatewayTurnStatus(
         kind: 'tool',
         text: update.isTerminal
-            ? '${update.displayName}: ${update.statusLabel.toLowerCase()}'
-            : context.l10n.using(update.displayName),
+            ? '${update.displayTitle}: ${update.statusLabel.toLowerCase()}'
+            : context.l10n.using(update.displayTitle),
       );
     });
 
@@ -4513,6 +7851,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       widget.testRemotePromptSubmit == null;
 
   ChatConnectionStatus get _chatConnectionStatus {
+    if (widget.testChatConnectionStatus case final status?) return status;
     if (_desktopGateway == null) {
       if (_loading) return ChatConnectionStatus.connecting;
       return _error == null
@@ -4527,81 +7866,247 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     };
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        title: Text(
-          _sessionTitle.trim().isEmpty
-              ? context.l10n.untitled_chat
-              : _sessionTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: ChatContextHeader(
-            projectName: _projectName,
-            model: _sessionModel ?? widget.session.model,
-            reasoningEffort: _sessionReasoningEffort ?? 'default',
-            connectionLabel: widget.connection.label,
-            connectionStatus: _chatConnectionStatus,
+  void _toggleVoiceReply() {
+    setState(() => _voiceReplyEnabled = !_voiceReplyEnabled);
+    if (!_voiceReplyEnabled) {
+      _flutterTts.stop();
+    }
+  }
+
+  /// Material 3 Expressive chat app bar: the project's shape mark, the chat
+  /// title, and the model as a tappable subtitle that opens the per-chat
+  /// model picker (design D7).
+  /// The chat's labels, with the connection's shared labeller: a title that
+  /// arrives while the chat is open is sent to Hermes for its icon at once,
+  /// instead of at the next list refresh.
+  Widget _withChatIcons(BuildContext context, Widget child) {
+    final prefs = context
+        .findAncestorStateOfType<HermesAppState>()
+        ?.widget
+        .connManager
+        .prefs;
+    if (prefs == null) return child;
+    final store = ChatIconStore.forConnection(prefs, widget.connection.id);
+    // A new chat's "New chat" placeholder is not a topic; ask once Hermes
+    // has titled it.
+    final untitledDraft =
+        widget.session.isLocalDraft && _sessionTitle == widget.session.title;
+    return ChatIconScope(
+      store: store,
+      labeller: untitledDraft
+          ? null
+          : ChatIconLabeller.forStore(
+              store,
+              complete:
+                  ({required sessionId, required system, required user}) =>
+                      _client.completeOnce(
+                        sessionId: sessionId,
+                        system: system,
+                        user: user,
+                      ),
+            ),
+      child: child,
+    );
+  }
+
+  Widget _buildAppBarTitle(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final project = _projectName;
+    // While a turn runs, the session mark itself animates (morphing
+    // background, still inner icon) instead of a spinner in the corner; the
+    // live turn-status text rides a dedicated semantics container on the mark
+    // so screen readers still announce it as its own node. A thread that is
+    // running in this chat animates the mark too, even while the main chat
+    // is idle (hmy-km0); line two of the title counts the threads by state,
+    // so motion is not the only cue.
+    final turnBusy = _streaming || _sending;
+    final busy = turnBusy || _threads.anyThreadRunning;
+    final connection = headerConnectionOf(_chatConnectionStatus);
+    final markColors = connectionMarkColors(
+      connection,
+      theme.colorScheme,
+      HermesTokens.of(context),
+    );
+    final markMotion = switch (connection) {
+      HeaderConnection.disconnected => MarkMotion.none,
+      HeaderConnection.reconnecting =>
+        MediaQuery.disableAnimationsOf(context)
+            ? MarkMotion.pulse
+            : MarkMotion.morph,
+      HeaderConnection.normal => null,
+    };
+    Widget mark = _withChatIcons(
+      context,
+      ChatMark(
+        sessionId: widget.session.id,
+        title: _sessionTitle,
+        letterStyle: project == null || project.isEmpty
+            ? MarkStyle.unassigned
+            : MarkStyle.forKey(project),
+        letterLabel: project ?? _sessionTitle,
+        letterIcon: project == null || project.isEmpty
+            ? Icons.chat_bubble_outline
+            : null,
+        size: 40,
+        busy: busy,
+        colors: markColors,
+        motion: markMotion,
+      ),
+    );
+    if (turnBusy && !_compacting) {
+      mark = Semantics(
+        container: true,
+        label: _gatewayTurnStatus?.text ?? l10n.responding,
+        child: mark,
+      );
+    }
+    return Row(
+      children: [
+        mark,
+        const SizedBox(width: 12),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: _threads.threads,
+            builder: (context, _) {
+              // Threads live on the composer and in the overflow menu
+              // (thread-composer-tray D10): the header names the chat and
+              // its project only.
+              return ChatTitleBlock(
+                chatName: _sessionTitle.trim().isEmpty
+                    ? l10n.untitled_chat
+                    : _sessionTitle,
+                project: project,
+                connection: connection,
+                counts: null,
+                expanded: false,
+                onTap: null,
+                onToolbarHeightChanged: (height) {
+                  if (!mounted ||
+                      (height - _chatTitleToolbarHeight).abs() < 0.5) {
+                    return;
+                  }
+                  setState(() => _chatTitleToolbarHeight = height);
+                },
+              );
+            },
           ),
         ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The reply shown in full view and the in-place swap follow the
+    // transcript; checked after each build, which every change triggers.
+    if (_workspace.isOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _syncFullView();
+        _syncCanvasDrawer();
+      });
+    }
+    // Tells the app-wide approval notice (hmy-jd3k) this chat is in front,
+    // so a request waiting on this chat's card raises no notice here.
+    return VisibleChatReporter(
+      chat: VisibleChat(
+        connectionId: widget.connection.id,
+        sessionIds: {widget.session.id, ?_storedSessionId},
+        title: _sessionTitle,
+        headerExtent: _chatTitleToolbarHeight,
+      ),
+      child: SurfaceWorkspaceHost(
+        controller: _workspace,
+        fullScreenFooterBuilder: _buildFullViewFooter,
+        chatDrawerBuilder: _buildCanvasDrawer,
+        onChatDrawerBack: _onCanvasDrawerBack,
+        // Thread marks in the transcript get icons the way the chat's does.
+        child: _withChatIcons(context, _buildChat(context)),
+      ),
+    );
+  }
+
+  Widget _buildChat(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        key: _appBarKey,
+        centerTitle: false,
+        titleSpacing: 0,
+        toolbarHeight: _chatTitleToolbarHeight,
+        title: _buildAppBarTitle(context),
         actions: [
-          if (_streaming)
-            Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  SizedBox(width: 8),
-                  Text(context.l10n.responding, style: TextStyle(fontSize: 13)),
-                ],
+          PopupMenuButton<String>(
+            tooltip: context.l10n.chat_actions,
+            onSelected: (action) {
+              if (action == 'spoken') _toggleVoiceReply();
+              if (action == 'refresh' && !_pendingReattachResync) {
+                _fetchMessages();
+              }
+              if (action == 'export') _exportConversation();
+              if (action == 'rename') unawaited(_renameSession());
+              if (action == ChatThreadsBinding.menuValue) {
+                unawaited(_threads.onMenuSelected(context));
+              }
+              if (action == 'new_canvas') unawaited(_newCanvas()); // canvas
+              if (action == 'threads') {
+                _threads.closeTray();
+                unawaited(_threads.openThreadsSheet(context));
+              }
+            },
+            itemBuilder: (_) => [
+              // Spoken replies moved here from the composer (design D7).
+              CheckedPopupMenuItem(
+                value: 'spoken',
+                checked: _voiceReplyEnabled,
+                child: Text(context.l10n.spoken_replies),
               ),
-            )
-          else
-            PopupMenuButton<String>(
-              tooltip: context.l10n.chat_actions,
-              onSelected: (action) {
-                if (action == 'refresh' && !_pendingReattachResync) {
-                  _fetchMessages();
-                }
-                if (action == 'export') _exportConversation();
-                if (action == 'rename') unawaited(_renameSession());
-              },
-              itemBuilder: (_) => [
+              if (_threads.showsThreads)
                 PopupMenuItem(
-                  value: 'rename',
-                  enabled: _canRename,
+                  key: const Key('chat-menu-threads'),
+                  value: 'threads',
                   child: ListTile(
-                    leading: Icon(Icons.edit_outlined),
-                    title: Text(context.l10n.rename),
+                    leading: const Icon(Icons.call_split),
+                    title: Text(context.l10n.threads_title),
                   ),
                 ),
+              _threads.buildMenuItem(context),
+              // canvas: only when the setting is on and the gateway serves
+              // `ui.canvas.create`.
+              if (_offersNewCanvas)
                 PopupMenuItem(
-                  value: 'refresh',
-                  enabled: !_pendingReattachResync,
+                  key: const Key('chat-menu-new-canvas'),
+                  value: 'new_canvas',
                   child: ListTile(
-                    leading: Icon(Icons.refresh),
-                    title: Text(context.l10n.refresh),
+                    leading: const Icon(Icons.draw_outlined),
+                    title: Text(context.l10n.canvas_new),
                   ),
                 ),
-                PopupMenuItem(
-                  value: 'export',
-                  child: ListTile(
-                    leading: Icon(Icons.ios_share_outlined),
-                    title: Text(context.l10n.export_share),
-                  ),
+              PopupMenuItem(
+                value: 'rename',
+                enabled: _canRename,
+                child: ListTile(
+                  leading: Icon(Icons.edit_outlined),
+                  title: Text(context.l10n.rename),
                 ),
-              ],
-            ),
+              ),
+              PopupMenuItem(
+                value: 'refresh',
+                enabled: !_pendingReattachResync,
+                child: ListTile(
+                  leading: Icon(Icons.refresh),
+                  title: Text(context.l10n.refresh),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'export',
+                child: ListTile(
+                  leading: Icon(Icons.ios_share_outlined),
+                  title: Text(context.l10n.export_share),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       body: Center(
@@ -4611,6 +8116,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
           child: Column(
             children: [
+              // Toasts and the approval notice, under the header (hmy-r4d6).
+              const HeaderNoticeSlot(),
               for (final notification in _gatewayNotifications.values)
                 _buildGatewayNotification(notification),
               if (_legacyTransportFallback)
@@ -4639,26 +8146,104 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, viewport) => Column(
+                  // The composer floats over the transcript (design:
+                  // floating composer): the card's tonal surface and shadow
+                  // separate it from the list, which pads its end by the
+                  // measured composer height so the last message clears it.
+                  //
+                  // Every layer is keyed. The end button comes and goes as
+                  // the keyboard changes how far the list is from its end;
+                  // without keys the composer would slide into the button's
+                  // slot and be rebuilt, dropping the field's focus and the
+                  // keyboard it just opened (hmy-j89).
+                  builder: (context, viewport) => Stack(
                     children: [
-                      Expanded(
-                        child: Stack(
+                      Positioned.fill(
+                        key: const ValueKey<String>('chat-transcript-layer'),
+                        // A tap on the transcript folds the composer. Any
+                        // control or selectable text in it wins the tap
+                        // first. A drag scrolls and folds it too (see
+                        // _handleScrollNotification).
+                        child: GestureDetector(
+                          key: const Key('chat-transcript-tap'),
+                          onTap: () {
+                            _composerFocus.unfocus();
+                            _threads.closeTray();
+                          },
+                          // Screen readers move focus themselves; no unlabelled action.
+                          excludeFromSemantics: true,
+                          // A canvas drawer shows the transcript instead
+                          // (design D3): it is built in one place only.
+                          child: _canvasDrawerShown
+                              ? const SizedBox.shrink()
+                              : _buildBody(),
+                        ),
+                      ),
+                      // The bottom navigation fade mirrored under the header
+                      // (hmy-sjz.3): paint-only, below the app bar, and absent
+                      // at the start of history.
+                      ChatHeaderEdgeFade(
+                        key: const ValueKey<String>('chat-header-fade-layer'),
+                        controller: _scrollController,
+                      ),
+                      FloatingComposerLayer(
+                        key: const ValueKey<String>('chat-composer-layer'),
+                        // One solid band under the pill or tray and the
+                        // composer (artboard 31).
+                        band: true,
+                        scrollController: _scrollController,
+                        onSizeChanged: _onComposerOverlaySize,
+                        child: Column(
+                          key: const Key('chat-composer-overlay'),
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Positioned.fill(child: _buildBody()),
-                            if (_endAffordanceController.isVisible)
-                              Positioned(
-                                right: 12,
-                                bottom: 12,
-                                child: ChatEndAffordance(
-                                  newMessageCount:
-                                      _endAffordanceController.newMessageCount,
-                                  onPressed: _goToEnd,
-                                ),
+                            // canvas: what is selected in the open canvas.
+                            CanvasSelectionChip(binding: _surfaces.canvas),
+                            // Threads on the composer (thread-composer-tray).
+                            ThreadComposerSlot(
+                              child: _threads.buildComposerPill(
+                                context,
+                                roundStart: turnStartOf(_lastUserMessage()),
                               ),
+                            ),
+                            KeyedSubtree(
+                              key: _chatComposerKey,
+                              child: _buildInputBar(
+                                availableHeight: viewport.maxHeight,
+                                focusNode: _composerFocus,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      _buildInputBar(availableHeight: viewport.maxHeight),
+                      // Latest floats above the band and its fade, over
+                      // them, and only while it clears the header too
+                      // (artboard 31).
+                      // It scales and fades in and out (M3 FAB motion,
+                      // hmy-cf2g).
+                      if (_composerOverlayHeight +
+                              FloatingComposerLayer.bandFadeHeight +
+                              ChatEndAffordance.height +
+                              FloatingComposerLayer.bandFadeHeight <=
+                          viewport.maxHeight)
+                        Positioned(
+                          key: const ValueKey<String>('chat-end-layer'),
+                          right: 12,
+                          bottom:
+                              _composerOverlayHeight +
+                              FloatingComposerLayer.bandFadeHeight / 2,
+                          child: ChatEndAffordanceMotion(
+                            visible: _endAffordanceController.isVisible,
+                            child: ChatEndAffordance(
+                              newMessageCount:
+                                  _endAffordanceController.newMessageCount,
+                              newActivity:
+                                  _endAffordanceController.hasNewActivity,
+                              onPressed: _goToEnd,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -4673,8 +8258,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget _buildGatewayNotification(GatewayNotification notification) {
     final scheme = Theme.of(context).colorScheme;
     final color = switch (notification.level) {
-      GatewayNotificationLevel.success => Colors.green,
-      GatewayNotificationLevel.warning => Colors.orange,
+      GatewayNotificationLevel.success => HermesTokens.of(context).success,
+      GatewayNotificationLevel.warning => HermesTokens.of(context).warning,
       GatewayNotificationLevel.error => scheme.error,
       GatewayNotificationLevel.info => scheme.primary,
     };
@@ -4694,357 +8279,69 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildInputBar({required double availableHeight}) {
-    const minimumControlsHeight = 56.0;
-    final composerMaxHeight = availableHeight <= minimumControlsHeight
-        ? availableHeight
-        : (availableHeight * 0.85)
-              .clamp(minimumControlsHeight, availableHeight)
-              .toDouble();
-    return Container(
-      key: const Key('chat-input-bar'),
-      // Leave some transcript visible when space permits. At very small
-      // heights, the fixed controls take priority and extras scroll away.
-      constraints: BoxConstraints(maxHeight: composerMaxHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: [
-          BoxShadow(blurRadius: 4, color: Colors.black.withValues(alpha: 0.1)),
-        ],
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_gatewayTurnStatus != null && (_sending || _streaming))
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .secondaryContainer
-                              .withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const SizedBox.square(
-                              dimension: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.8,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _gatewayTurnStatus!.text,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
-                        child: Semantics(
-                          label: context.l10n.choose_chat_model,
-                          value: _sessionModel ?? widget.session.model,
-                          button: true,
-                          enabled:
-                              !(_sending ||
-                                  _streaming ||
-                                  _pendingReattachResync ||
-                                  _loadingModelOptions ||
-                                  _changingModel),
-                          excludeSemantics: true,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: TextButton.icon(
-                              onPressed:
-                                  (_sending ||
-                                      _streaming ||
-                                      _pendingReattachResync ||
-                                      _loadingModelOptions ||
-                                      _changingModel)
-                                  ? null
-                                  : _showModelSelector,
-                              icon: _loadingModelOptions || _changingModel
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.tune, size: 18),
-                              label: Text(
-                                context.l10n.model_scope_label(
-                                  _sessionModel ?? widget.session.model,
-                                  _sessionModelOverride
-                                      ? context.l10n.this_chat
-                                      : context.l10n.profile_default,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_attachmentDrafts.isNotEmpty)
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Semantics(
-                          label: context.l10n.attachment_drafts,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              // Scaffold has already subtracted the keyboard and app bar.
-                              maxHeight: availableHeight * 0.32,
-                            ),
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: _attachmentDrafts.length,
-                              itemBuilder: (context, index) =>
-                                  AttachmentDraftTile(
-                                    draft: _attachmentDrafts[index],
-                                    index: index,
-                                    total: _attachmentDrafts.length,
-                                    busy: _sending,
-                                    onMovePrevious: () => _moveAttachment(
-                                      _attachmentDrafts[index],
-                                      -1,
-                                    ),
-                                    onMoveNext: () => _moveAttachment(
-                                      _attachmentDrafts[index],
-                                      1,
-                                    ),
-                                    onRetry: () => _retryAttachment(
-                                      _attachmentDrafts[index],
-                                    ),
-                                    onRemove: () => _removeAttachment(
-                                      _attachmentDrafts[index],
-                                    ),
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (_voiceComposer.listening)
-                      VoiceComposerIndicator(
-                        controller: _voiceComposer,
-                        onStop: () => unawaited(_voiceComposer.stop()),
-                        onCancel: () => unawaited(_voiceComposer.cancel()),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                Semantics(
-                  label: context.l10n.add_attachment,
-                  button: true,
-                  enabled:
-                      !_transcriptLoadBlocksComposer &&
-                      !_streaming &&
-                      !_sending &&
-                      !_pendingReattachResync,
-                  excludeSemantics: true,
-                  child: IconButton(
-                    icon: const Icon(Icons.attach_file),
-                    onPressed:
-                        (!_transcriptLoadBlocksComposer &&
-                            !_streaming &&
-                            !_sending &&
-                            !_pendingReattachResync)
-                        ? _showAttachmentPicker
-                        : null,
-                    tooltip: context.l10n.attach_image_or_file,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 48,
-                      height: 48,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Semantics(
-                    label: context.l10n.message,
-                    textField: true,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: (availableHeight * 0.30).clamp(48.0, 160.0),
-                      ),
-                      child: TextField(
-                        key: const Key('chat-message-composer'),
-                        controller: _textController,
-                        decoration: InputDecoration(
-                          hintText: context.l10n.message_hermes,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          isDense: true,
-                        ),
-                        minLines: 1,
-                        maxLines: 5,
-                        textCapitalization: TextCapitalization.sentences,
-                        keyboardType: TextInputType.multiline,
-                        textInputAction: TextInputAction.newline,
-                        enabled: !_transcriptLoadBlocksComposer,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (!_voiceComposer.listening)
-                  VoiceComposerStartButton(
-                    enabled:
-                        !_transcriptLoadBlocksComposer &&
-                        !_streaming &&
-                        !_sending &&
-                        !_pendingReattachResync,
-                    onPressed: _startVoiceInput,
-                  ),
-                Semantics(
-                  label: context.l10n.spoken_replies,
-                  value: _voiceReplyEnabled
-                      ? context.l10n.on
-                      : context.l10n.off,
-                  toggled: _voiceReplyEnabled,
-                  button: true,
-                  excludeSemantics: true,
-                  child: IconButton(
-                    icon: Icon(
-                      _voiceReplyEnabled ? Icons.volume_up : Icons.volume_off,
-                    ),
-                    onPressed: () {
-                      setState(() => _voiceReplyEnabled = !_voiceReplyEnabled);
-                      if (!_voiceReplyEnabled) {
-                        _flutterTts.stop();
-                      }
-                    },
-                    tooltip: _voiceReplyEnabled
-                        ? context.l10n.spoken_replies_on
-                        : context.l10n.spoken_replies_off,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 48,
-                      height: 48,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Semantics(
-                  label: _streaming
-                      ? context.l10n.stop_response
-                      : context.l10n.send_message,
-                  button: true,
-                  enabled:
-                      _streaming ||
-                      (!_transcriptLoadBlocksComposer &&
-                          !_sending &&
-                          !_pendingReattachResync &&
-                          !_voiceComposer.listening),
-                  excludeSemantics: true,
-                  child: SizedBox.square(
-                    dimension: 48,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: _streaming
-                          ? IconButton(
-                              icon: const Icon(Icons.stop_rounded, size: 20),
-                              onPressed: _stopResponse,
-                              tooltip: context.l10n.stop_response,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 48,
-                                height: 48,
-                              ),
-                            )
-                          : IconButton(
-                              icon: const Icon(Icons.send, size: 20),
-                              onPressed:
-                                  _transcriptLoadBlocksComposer ||
-                                      _sending ||
-                                      _pendingReattachResync ||
-                                      _voiceComposer.listening
-                                  ? null
-                                  : _sendMessage,
-                              tooltip: context.l10n.send,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 48,
-                                height: 48,
-                              ),
-                            ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+  Widget _buildInputBar({
+    required double availableHeight,
+    FocusNode? focusNode,
+  }) {
+    final modelBlocked =
+        _sending ||
+        _streaming ||
+        _pendingReattachResync ||
+        _loadingModelOptions ||
+        _changingModel;
+    final controlsBlocked =
+        _transcriptLoadBlocksComposer ||
+        _streaming ||
+        _sending ||
+        _pendingReattachResync;
+    final sendBlocked =
+        _transcriptLoadBlocksComposer ||
+        // A send while streaming is a steer/queue (see _sendMessage); only the
+        // pre-stream _sending phase blocks the send key.
+        (_sending && !_streaming) ||
+        _pendingReattachResync ||
+        _voiceComposer.listening;
+    return ChatComposer(
+      focusNode: focusNode,
+      availableHeight: availableHeight,
+      textController: _textController,
+      textEnabled: !_transcriptLoadBlocksComposer,
+      attachments: _attachmentDrafts,
+      attachmentsBusy: _sending,
+      onMoveAttachment: _moveAttachment,
+      onRetryAttachment: _retryAttachment,
+      onRemoveAttachment: _removeAttachment,
+      voiceComposer: _voiceComposer,
+      onStartVoice: controlsBlocked ? null : _startVoiceInput,
+      onAttach: controlsBlocked ? null : _showAttachmentPicker,
+      streaming: _streaming || _attachedTurnRunning,
+      onSend: sendBlocked ? null : _sendMessage,
+      onStop: _stopResponse,
+      modelLabel: _sessionModel ?? widget.session.model,
+      effortLabel: _sessionReasoningEffort == null
+          ? null
+          : reasoningEffortShortLabel(context, _sessionReasoningEffort!),
+      onModelTap: modelBlocked ? null : _showModelSelector,
+      contextWindow: _contextSampleSource == null
+          ? null
+          : _contextWindowView.value,
+      replyQuote: _replyQuote,
+      onRemoveReplyQuote: _removeReplyQuote,
     );
   }
 
   Widget _buildBody() {
     if (_loading && _messages.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: ExpressiveLoadingIndicator());
     }
 
     if (_error != null && _messages.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.warning_amber, size: 48, color: Colors.orange),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.failed_to_load_messages,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _fetchMessages,
-                child: Text(context.l10n.retry),
-              ),
-            ],
+        child: SingleChildScrollView(
+          child: ErrorState(
+            title: context.l10n.failed_to_load_messages,
+            message: _error!,
+            onRetry: _fetchMessages,
           ),
         ),
       );
@@ -5053,35 +8350,123 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final displayMessages = buildChatDisplayItems(
       messages: _messages,
       toolActivities: _toolActivities,
-      subagentActivities: _subagentActivities,
+      // A gateway with thread support gets the roster and thread cards; any
+      // other keeps the read-only task list.
+      subagentActivities: _threads.showsThreads
+          ? const []
+          : _threads.threads.legacyActivities,
+      threads: _threads.showsThreads
+          ? _threads.threads.threadsInStartOrder
+          : const [],
+      liveThreadMessages: _threads.threads.liveMessages,
+      surfaces: _surfaces.active,
+      liveSurfaces: _surfaces.liveSurfaces,
+      surfaceToolCalls: _surfaces.surfaceToolCalls,
+      connectionCards: _connectionAnchors,
+      approvalCards: _approvalAnchors,
       notices: _gatewayNotices,
-      verbose: _verboseMode,
+      turnActive: _streaming,
+      // An approval or question anchors under the call that asked; that
+      // call stays a row while the owner answers.
+      liveSteps: !_waitingOnOwner,
+      olderHistoryPending: _historyWindow.hasOlder,
+      foldChoice: (turnId) => _turnFoldPins[turnId],
     );
 
-    // The stored row is the durable anchor once available. Carry a pin made
-    // while this group was still streaming across the tool-id → row-id handoff.
-    for (final group in displayMessages.whereType<ChatToolActivityGroup>()) {
-      final toolId = group.activities.first.toolId;
-      if (group.id.startsWith('message:') &&
-          toolId != null &&
-          toolId.isNotEmpty) {
-        _toolActivityPins.alias('tool:$toolId', group.id);
+    // The stored user message is the turn's durable id once available. Carry
+    // a choice made while the turn was only known by its first tool call
+    // across that handoff.
+    for (final fold in displayMessages.whereType<ChatTurnFold>()) {
+      for (final alias in fold.aliases) {
+        _turnFoldPins.alias(alias, fold.id);
       }
     }
 
+    final historyOffset = _historyWindow.hasOlder ? 1 : 0;
+    final transcriptEnd = historyOffset + displayMessages.length;
+    _displayIndexOffset = historyOffset;
+    _displayItemIds = [
+      for (final item in displayMessages) _displayItemId(item),
+    ];
+
+    final footerReplies = _replyFooterMessages();
+    // The transcript draws copies of the rows; the canvas drawer tracks the
+    // rows themselves. A copy shares its row's content object (as the
+    // reply footer relies on), which leads back to the row.
+    final HashMap<Object?, Map<String, dynamic>>? replyRows;
+    final dividerIndex = _canvasNewDividerIndex;
+    final dividerRow = _canvasDrawerShown && dividerIndex != null
+        ? _canvasReplies.replyAt(
+            _messages,
+            busy: _canvasReplyBusy,
+            index: dividerIndex,
+          )
+        : null;
+    if (_canvasDrawerShown) {
+      replyRows = HashMap(equals: identical, hashCode: identityHashCode);
+      for (final row in _messages) {
+        if (row['role'] == 'assistant') replyRows[row['content']] = row;
+      }
+    } else {
+      replyRows = null;
+    }
+    final modelProgressRow = _visibleModelProgress;
+    // A running call shows as the step's live card (hmy-gz1l.1); the line
+    // at the end only covers the gaps between steps, when nothing runs.
+    // A folded card is only rows, so the pill shows under it between steps.
+    final hasLiveStep = displayMessages.any(
+      (i) => i is ChatLiveStepItem && !i.folded,
+    );
+    final nowStep = _nowStepGeneration == _responseGeneration ? _nowStep : null;
+    final nowRow =
+        (_streaming || _sending) &&
+            !_compacting &&
+            !_waitingOnOwner &&
+            !hasLiveStep
+        ? () {
+            final base = NowLineState.of(
+              displayMessages,
+              startedAt: turnStartOf(_lastUserMessage()),
+            );
+            return NowLineState(
+              startedAt: base.startedAt,
+              toolCount: base.toolCount,
+            );
+          }()
+        : null;
+    final hasEndRow = _compacting || modelProgressRow != null || nowRow != null;
     final list = NotificationListener<ScrollMetricsNotification>(
-      onNotification: (notification) {
-        _syncEndAffordance(notification.metrics, clearUnreadAtEnd: false);
-        return false;
-      },
+      onNotification: _handleScrollMetricsNotification,
       child: NotificationListener<ScrollNotification>(
         onNotification: _handleScrollNotification,
         child: ListView.builder(
           controller: _scrollController,
-          padding: EdgeInsets.only(bottom: _chatDensity.listEndPadding),
-          itemCount: displayMessages.length + (_historyWindow.hasOlder ? 1 : 0),
+          padding: EdgeInsets.only(
+            // In the canvas drawer the composer is below the list, not
+            // floating over it.
+            bottom:
+                (_canvasDrawerShown ? 0 : _composerOverlayHeight) +
+                _chatDensity.listEndPadding,
+          ),
+          itemCount: transcriptEnd + (hasEndRow ? 1 : 0),
           itemBuilder: (context, index) {
-            if (_historyWindow.hasOlder && index == 0) {
+            if (index == transcriptEnd) {
+              if (_compacting) return const CompactionStatusRow();
+              if (modelProgressRow == null) {
+                // The pill lines up with the live card that grows out of it.
+                return NowLine(
+                  state: nowRow!,
+                  inset: _chatDensity.bubbleMargin.left,
+                );
+              }
+              return ModelProgressLine(
+                progress: modelProgressRow,
+                historyTokens: _contextSampleSource?.value?.used,
+                inset: (_chatDensity.bubbleMargin + _chatDensity.bubblePadding)
+                    .left,
+              );
+            }
+            if (historyOffset != 0 && index == 0) {
               return Center(
                 child: TextButton(
                   key: const Key('chat-load-older'),
@@ -5089,77 +8474,194 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ? null
                       : _loadOlderMessages,
                   child: _loadingOlder
-                      ? const CircularProgressIndicator()
+                      ? const ExpressiveLoadingIndicator()
                       : Text(context.l10n.load_more),
                 ),
               );
             }
-            final item =
-                displayMessages[index - (_historyWindow.hasOlder ? 1 : 0)];
+            final item = displayMessages[index - historyOffset];
 
-            if (item is ChatToolActivityGroup) {
-              return GatewayActivityCard(
-                key: ValueKey<String>('tool-activity-${item.id}'),
-                activities: item.activities,
-                verbose: _verboseMode,
-                pinnedExpansion: _toolActivityPins[item.id],
-                onPinChanged: (expanded) {
-                  _toolActivityPins.pin(item.id, expanded);
-                  final toolId = item.activities.first.toolId;
-                  if (toolId != null && toolId.isNotEmpty) {
-                    _toolActivityPins.alias(item.id, 'tool:$toolId');
-                  }
-                },
+            if (item is ChatTurnFold) {
+              return TurnFoldLine(
+                key: ValueKey<String>('turn-fold-${item.id}'),
+                duration: item.duration,
+                stepCount: item.stepCount,
+                failureCount: item.failureCount,
+                unfolded: item.unfolded,
+                onTap: () =>
+                    setState(() => _turnFoldPins.pin(item.id, !item.unfolded)),
               );
             }
+            if (item is ChatLiveStepItem) {
+              return LiveStepCard(
+                key: ValueKey<String>(item.id),
+                item: item,
+                fallbackText: nowStep,
+                margin: EdgeInsets.symmetric(
+                  horizontal: _chatDensity.bubbleMargin.left,
+                  vertical: 4,
+                ),
+                onOpenCall: (call) => showActivityDetailSheet(
+                  context,
+                  step: call,
+                  messages: _messages,
+                ),
+              );
+            }
+            if (item is ChatActivityStep) {
+              void open() => showActivityDetailSheet(
+                context,
+                step: item,
+                messages: _messages,
+              );
+              final key = ValueKey<String>('activity-${item.id}');
+              return item.isReasoning
+                  ? ActivityRow.reasoning(
+                      key: key,
+                      headline: item.reasoningHeadline,
+                      running: item.isRunning,
+                      onTap: open,
+                    )
+                  : ActivityRow.tool(
+                      key: key,
+                      activity: item.activity!,
+                      onTap: open,
+                    );
+            }
+            if (item is ChatActivityGroupItem) {
+              return ActivityRow.group(
+                key: ValueKey<String>('activity-${item.id}'),
+                first: item.steps.first.activity!,
+                count: item.steps.length,
+                onTap: () => showActivityDetailSheet(
+                  context,
+                  group: item,
+                  messages: _messages,
+                ),
+              );
+            }
+            if (item is ChatConnectionCardItem) {
+              return _buildConnectionCard(item);
+            }
+            if (item is ChatApprovalCardItem) {
+              return _buildApprovalCard(item);
+            }
+            if (item is ChatProcessCompleteItem) {
+              return ProcessCompleteRow(
+                key: ValueKey<String>(item.id),
+                item: item,
+              );
+            }
+            final threadItem = _threads.buildItem(
+              context,
+              item,
+              busy: _sending || _streaming,
+            );
+            if (threadItem != null) return threadItem;
+            final surfaceItem = _surfaces.buildItem(context, item);
+            if (surfaceItem != null) return surfaceItem;
             if (item is List<GatewaySubagentActivity>) {
               return GatewaySubagentCard(activities: item);
             }
-            if (item is ChatReasoningItem) {
-              return GatewayReasoningCard(
-                text: item.text,
-                initiallyExpanded: item.initiallyExpanded,
+            if (item is GatewayNotice &&
+                item.kind == GatewayNoticeKind.review) {
+              final id = 'notice:${item.identity}';
+              return ImprovementBubble(
+                key: ValueKey<String>(id),
+                notice: item,
+                expanded: _expandedNotices.contains(id),
+                onToggle: () => setState(() {
+                  if (!_expandedNotices.remove(id)) _expandedNotices.add(id);
+                }),
               );
             }
             if (item is GatewayNotice) {
-              return GatewayNoticeCard(notice: item);
+              return ActivityRow.notice(
+                key: ValueKey<String>('notice:${item.identity}'),
+                notice: item,
+                onTap: () => showActivityDetailSheet(
+                  context,
+                  notice: item,
+                  messages: _messages,
+                ),
+              );
             }
 
-            final msg = item as Map<String, dynamic>;
+            final msg = chatBubbleMessage(item);
+            // An item kind this build does not draw is skipped, never thrown.
+            if (msg == null) return const SizedBox.shrink();
             final role = (msg['role'] as String?) ?? 'assistant';
-            final content =
+            final isUser = role == 'user';
+            final rawContent =
                 (msg['_display_content'] as String?) ??
                 stripToolResultText(messageContentToText(msg['content']));
-            final isUser = role == 'user';
+            // The referent block is for the agent, not the bubble (D5). A
+            // reply's quote is drawn above the user's words, apart from them.
+            final userMessage = isUser
+                ? splitReplyQuote(stripReferentContext(rawContent))
+                : null;
+            final content = userMessage?.body ?? rawContent;
+            // Regenerate resends the user's prompt; a reply to a turn the
+            // gateway started (a finished process, a thread report) has
+            // none, so it offers no Regenerate.
+            final retryPrompt = isUser
+                ? ''
+                : (msg['_retry_prompt']?.toString() ?? '');
 
-            return MessageBubble(
+            final bubble = MessageBubble(
               content: content,
               isUser: isUser,
               verbose: _verboseMode,
               density: _chatDensity,
               metadata: msg,
               mediaReferencesFinal: msg['_gateway_pending_response'] != true,
-              mediaFilesClient: isUser
-                  ? null
-                  : () =>
-                        widget.testMediaFilesClient?.call(_storedSessionKey) ??
-                        RemoteFilesClient.fromConnection(
-                          widget.connection,
-                          sessionId: _storedSessionKey,
-                        ),
+              // User prose still does not parse MEDIA: tags. The client is
+              // also how a structured image_url gateway path downloads.
+              mediaFilesClient: () =>
+                  widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                  RemoteFilesClient.fromConnection(
+                    widget.connection,
+                    sessionId: _storedSessionKey,
+                  ),
               onReadAloud: isUser
                   ? null
                   : () => _readAssistantText(content, announce: true),
-              onEdit: isUser ? () => _editAndResend(content) : null,
-              onRetry: isUser
+              onEdit: isUser
+                  ? () => _editAndResend(content, quote: userMessage?.quote)
+                  : null,
+              onRetry: retryPrompt.trim().isEmpty
                   ? null
-                  : () => _retryPrompt(msg['_retry_prompt']?.toString() ?? ''),
+                  : () => _retryPrompt(retryPrompt),
+              showReplyFooter: !isUser && footerReplies.shows(msg),
+              replyTimestamp: replyTimestampOf(
+                msg['timestamp'] ?? msg['_turn_ended_at'],
+              ),
+              onBranch: () => unawaited(_branchFromReply(msg)),
+              onReply: isUser ? null : () => _selectReplyQuote(msg, content),
+              replySelected:
+                  !isUser &&
+                  (_replyQuote?.isFrom(content, storedReplyRowId(msg)) ??
+                      false),
+              replyQuote: userMessage?.quote,
+              timings: isUser ? null : _timingsFor(msg, content),
+            );
+            if (isUser) return bubble;
+            // Where the canvas drawer finds a reply on screen (design D7).
+            return _CanvasReplyProbe(
+              message: replyRows?[msg['content']] ?? msg,
+              probes: _canvasReplyProbes,
+              newDivider:
+                  _canvasDrawerShown &&
+                  dividerRow != null &&
+                  identical(replyRows?[msg['content']], dividerRow),
+              child: bubble,
             );
           },
         ),
       ),
     );
-    if (!_loading && _error == null) return list;
+    // Always the same shape: a list that moved in the tree when a re-read
+    // started would be built anew, at the top of the transcript.
     return Column(
       children: [
         if (_loading) const LinearProgressIndicator(),
@@ -5173,8 +8675,177 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ),
             ],
           ),
-        Expanded(child: list),
+        Expanded(
+          key: const ValueKey<String>('chat-transcript'),
+          child: KeyedSubtree(
+            key: _transcriptKey,
+            child: ChatVisualScope(
+              history: _visual.historyFor(_messages),
+              registry: _visual.registry,
+              openFullView: _openArtifactFullView,
+              openRevision: _openArtifactRevision,
+              previewBuilder: widget.testArtifactPreviewBuilder,
+              child: list,
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  /// The completed assistant replies that get the reply footer: the last
+  /// assistant message with text in each finished turn. A reply still
+  /// streaming, a pending response and tool status get none.
+  _ReplyFooterRows _replyFooterMessages() {
+    final result = _ReplyFooterRows();
+    Map<String, dynamic>? candidate;
+    for (final message in _messages) {
+      final role = message['role'];
+      if (role == 'user' && message['display_kind'] == null) {
+        if (candidate != null) result.add(candidate);
+        candidate = null;
+      } else if (role == 'assistant' &&
+          !isReviewSummaryRow(message) &&
+          message['_gateway_pending_response'] != true &&
+          stripToolResultText(
+            messageContentToText(message['content']),
+          ).trim().isNotEmpty) {
+        candidate = message;
+      }
+    }
+    if (candidate != null && !_streaming && !_sending) result.add(candidate);
+    return result;
+  }
+
+  /// Branch in new chat from one reply, then open the new stored chat. The
+  /// boundary is the reply's stored row id, and the gateway must advertise
+  /// exact branching; otherwise nothing is created and the user is told,
+  /// rather than branching the whole chat (spec: Branch from a specific
+  /// reply).
+  Future<void> _branchFromReply(Map<String, dynamic> reply) async {
+    final l10n = context.l10n;
+    final gateway = _desktopGateway;
+    // A new chat that recovery v2 owns has no legacy session; the legacy
+    // client would create one (a stray empty parent) to branch from, and
+    // recovery v2 offers no exact branch. Nothing is sent.
+    final legacyOwned = replyBranchUsesLegacySession(
+      widget.session,
+      hasRecoverySession: _turnApplicationSession != null,
+      legacyTransportFallback: _legacyTransportFallback,
+    );
+    final request = !legacyOwned
+        ? null
+        : widget.testReplyBranchRequest ??
+              (gateway == null
+                  ? null
+                  : ({
+                      required int throughMessageId,
+                      required String idempotencyKey,
+                    }) => gateway.branchSessionThroughReply(
+                      sessionId: widget.session.id,
+                      throughMessageId: throughMessageId,
+                      idempotencyKey: idempotencyKey,
+                    ));
+    final ReplyBranchResult? branch;
+    try {
+      branch = await _replyBranches.branch(
+        reply,
+        request,
+        // Retry keys never cross to another gateway or parent chat.
+        scope: '${widget.connection.id}\u0000${widget.session.id}',
+      );
+    } on ReplyBranchException catch (error) {
+      if (!mounted) return;
+      if (error.failure == ReplyBranchFailure.notSaved) {
+        // A live reply gets its stored row id only from history: read it
+        // once the chat is idle, so the next tap has the id.
+        _deferHistoryRefresh();
+      }
+      final text = switch (error.failure) {
+        ReplyBranchFailure.unsupported => l10n.reply_branch_unavailable,
+        ReplyBranchFailure.notSaved => l10n.reply_branch_not_saved,
+        ReplyBranchFailure.refused => l10n.reply_branch_refused,
+        ReplyBranchFailure.uncertain => l10n.reply_branch_uncertain,
+        ReplyBranchFailure.failed => l10n.could_not_branch_chat(
+          error.cause ?? error,
+        ),
+      };
+      appNotices.error(text);
+      return;
+    }
+    if (branch == null || !mounted) return;
+    await _openBranchedChat(branch);
+  }
+
+  /// Opens the stored child a branch created, above this chat, so Back
+  /// returns here. A failed row read still opens the child by its stored id.
+  Future<void> _openBranchedChat(ReplyBranchResult branch) async {
+    final open = widget.testOpenBranchedChat;
+    if (open != null) {
+      open(context, branch);
+      return;
+    }
+    Session? session;
+    try {
+      final read = Session.fromJson(
+        await _client.getSession(branch.storedSessionId),
+      );
+      if (read.id == branch.storedSessionId) session = read;
+    } catch (_) {
+      // Fall back to the identity the gateway returned.
+    }
+    final now = DateTime.now().millisecondsSinceEpoch / 1000;
+    session ??= Session(
+      id: branch.storedSessionId,
+      title: branch.title,
+      model: widget.session.model,
+      source: widget.session.source,
+      messageCount: 0,
+      isActive: false,
+      preview: '',
+      startedAt: now,
+      lastActive: now,
+    );
+    if (!mounted) return;
+    final child = session;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(
+            connection: widget.connection,
+            session: child,
+            turnApplicationController: widget.turnApplicationController,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Follows this chat's remaining-context samples: the gateway tracker
+  /// keyed by this chat's id (bound socket and runtime session only).
+  void _watchContextWindow() {
+    final next =
+        widget.testContextWindow ??
+        _desktopGateway?.contextWindowFor(widget.session.id);
+    if (identical(next, _contextSampleSource)) return;
+    _contextSampleSource?.removeListener(_onContextSample);
+    _contextSampleSource = next;
+    next?.addListener(_onContextSample);
+    _syncContextWindowView();
+  }
+
+  void _onContextSample() {
+    if (!mounted) return;
+    setState(_syncContextWindowView);
+  }
+
+  /// While the conversation is summarized the ring shows that instead of an
+  /// amount; the timeline's own row stays the place that says so.
+  void _syncContextWindowView() {
+    if (_contextWindowDisposed) return;
+    _contextWindowView.value = ContextWindowView(
+      sample: _contextSampleSource?.value,
+      compacting: _compactingValue,
     );
   }
 
@@ -5199,6 +8870,34 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 }
 
+/// The raw transcript rows that get a reply footer. The transcript draws a
+/// copy of each row (`buildChatDisplayItems` adds display keys), so a bubble
+/// is matched to its row by carrying every one of the row's values, never
+/// by text equality alone.
+class _ReplyFooterRows {
+  final Map<Object?, List<Map<String, dynamic>>> _byContent = HashMap(
+    equals: identical,
+    hashCode: identityHashCode,
+  );
+
+  void add(Map<String, dynamic> row) =>
+      (_byContent[row['content']] ??= []).add(row);
+
+  bool shows(Map<String, dynamic> bubble) {
+    final rows = _byContent[bubble['content']];
+    if (rows == null) return false;
+    return rows.any(
+      (row) =>
+          identical(row, bubble) ||
+          row.entries.every(
+            (entry) =>
+                bubble.containsKey(entry.key) &&
+                identical(bubble[entry.key], entry.value),
+          ),
+    );
+  }
+}
+
 class MessageBubble extends StatelessWidget {
   final String content;
   final bool isUser;
@@ -5209,6 +8908,21 @@ class MessageBubble extends StatelessWidget {
   final VoidCallback? onEdit;
   final Future<void> Function()? onRetry;
   final bool mediaReferencesFinal;
+
+  /// Shows Copy, Branch in new chat, Reply and [replyTimestamp] below a
+  /// completed assistant reply.
+  final bool showReplyFooter;
+  final DateTime? replyTimestamp;
+  final VoidCallback? onBranch;
+
+  /// Quotes this reply into the composer; null hides Reply.
+  final VoidCallback? onReply;
+
+  /// This reply is the one quoted in the composer.
+  final bool replySelected;
+
+  /// The Hermes reply this user message answered, drawn above [content].
+  final ReplyQuote? replyQuote;
 
   /// Gateway files client factory for `MEDIA:` artifact cards. Assistant
   /// bubbles without it render `MEDIA:` tags as prose (e.g. transcript views
@@ -5228,122 +8942,108 @@ class MessageBubble extends StatelessWidget {
     this.onRetry,
     this.mediaFilesClient,
     this.mediaReferencesFinal = true,
+    this.showReplyFooter = false,
+    this.replyTimestamp,
+    this.onBranch,
+    this.onReply,
+    this.replySelected = false,
+    this.replyQuote,
+    this.timings,
   });
 
-  Future<void> _copyMessage(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: content));
-    if (!context.mounted) return;
+  /// The local model's timing line under this reply (hmy-zl8d).
+  final ModelTurnTimings? timings;
 
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.message_copied),
-          duration: Duration(seconds: 2),
-        ),
-      );
-  }
-
-  /// Opens the message in a selection-enabled dialog so a single sentence can
-  /// be copied without taking the whole message. The rendering matches the
-  /// bubble; the text is selectable with the platform handles, which keeps the
-  /// long-press actions on the bubble itself untouched.
-  Future<void> _showSelectTextDialog(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        // The dialog renders on the dialog surface, not on a bubble: use the
-        // prose colours with the dialog's own onSurface. The user-bubble
-        // foreground is hardcoded for the gold bubble and would be unreadable
-        // on the dark dialog surface in dark mode.
-        final dialogTheme = Theme.of(dialogContext);
-        return AlertDialog(
-          title: Text(context.l10n.select_text),
-          content: SingleChildScrollView(
-            child: MarkdownBody(
-              data: content,
-              selectable: true,
-              styleSheet: _messageStyleSheet(
-                dialogTheme,
-                isUser: false,
-                assistantTextColor: dialogTheme.colorScheme.onSurface,
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(context.l10n.close),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  /// Copies the message verbatim. The in-app "Message copied" notice is
+  /// behind [kShowCopyConfirmationSnackBar] (off); Android shows its own.
+  Future<void> _copyMessage(BuildContext context) =>
+      copyMessageText(context, content);
 
   MarkdownStyleSheet _messageStyleSheet(
     ThemeData theme, {
     required bool isUser,
     required Color assistantTextColor,
   }) {
+    // Message text is bodyLarge (16/22, +0.25 tracking), a step above
+    // activity rows (bodyMedium, 14/18, +0.125); bold and italic follow
+    // the paragraph (chat-header-redesign D12). Inline code pins its
+    // previous size, height and tracking (0.85 × 14 px, 20/14, +0.25) so
+    // it does not inherit the tighter bodyMedium spacing.
+    final prose = theme.textTheme.bodyLarge;
     return MarkdownStyleSheet(
       p: (isUser
-          ? theme.textTheme.bodyMedium?.copyWith(
-              color: hermesUserMessageForeground,
+          ? prose?.copyWith(
+              color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyMedium?.copyWith(color: assistantTextColor)),
+          : prose?.copyWith(color: assistantTextColor)),
       code: TextStyle(
-        backgroundColor: (isUser ? Colors.white : Colors.black).withValues(
-          alpha: 0.12,
-        ),
+        backgroundColor: isUser
+            ? hermesUserMessageForeground(
+                theme.colorScheme,
+              ).withValues(alpha: 0.12)
+            : theme.colorScheme.surfaceContainerHighest,
         fontFamily: 'monospace',
-        color: isUser ? hermesUserMessageForeground : null,
+        fontSize: 14 * 0.85,
+        height: 20 / 14,
+        letterSpacing: HermesTypography.monoLetterSpacing,
+        color: isUser ? hermesUserMessageForeground(theme.colorScheme) : null,
       ),
       a: TextStyle(
-        color: isUser ? hermesUserMessageForeground : theme.colorScheme.primary,
+        color: isUser
+            ? hermesUserMessageForeground(theme.colorScheme)
+            : theme.colorScheme.primary,
       ),
       h1: isUser
           ? theme.textTheme.headlineSmall?.copyWith(
-              color: hermesUserMessageForeground,
+              color: hermesUserMessageForeground(theme.colorScheme),
             )
           : theme.textTheme.headlineSmall,
       h2: isUser
           ? theme.textTheme.titleLarge?.copyWith(
-              color: hermesUserMessageForeground,
+              color: hermesUserMessageForeground(theme.colorScheme),
             )
           : theme.textTheme.titleLarge,
       h3: isUser
           ? theme.textTheme.titleMedium?.copyWith(
-              color: hermesUserMessageForeground,
+              color: hermesUserMessageForeground(theme.colorScheme),
             )
           : theme.textTheme.titleMedium,
       blockquote: TextStyle(
-        color: isUser ? hermesUserMessageForeground : Colors.grey,
+        color: isUser
+            ? hermesUserMessageForeground(theme.colorScheme)
+            : theme.colorScheme.onSurfaceVariant,
         fontStyle: FontStyle.italic,
       ),
       blockquoteDecoration: BoxDecoration(
         border: Border(
           left: BorderSide(
             color: isUser
-                ? hermesUserMessageForeground.withValues(alpha: 0.65)
+                ? hermesUserMessageForeground(
+                    theme.colorScheme,
+                  ).withValues(alpha: 0.65)
                 : theme.colorScheme.primary,
             width: 3,
           ),
         ),
       ),
       em: isUser
-          ? theme.textTheme.bodyMedium?.copyWith(
+          ? prose?.copyWith(
               fontStyle: FontStyle.italic,
-              color: hermesUserMessageForeground,
+              color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+          : prose?.copyWith(fontStyle: FontStyle.italic),
       strong: isUser
-          ? theme.textTheme.bodyMedium?.copyWith(
+          ? prose?.copyWith(
               fontWeight: FontWeight.bold,
-              color: hermesUserMessageForeground,
+              color: hermesUserMessageForeground(theme.colorScheme),
             )
-          : theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+          : prose?.copyWith(fontWeight: FontWeight.bold),
+      // Wide tables scroll sideways in their own box instead of squeezing
+      // their columns (artboard 31).
+      tableHeadAlign: TextAlign.start,
+      tableColumnWidth: MarkdownTables.columnWidth,
+      tableBorder: MarkdownTables.border(theme.colorScheme),
+      tableCellsPadding: MarkdownTables.cellPadding,
     );
   }
 
@@ -5353,41 +9053,60 @@ class MessageBubble extends StatelessWidget {
   /// out FIRST and stay verbatim — a `MEDIA:` example inside a code block is
   /// documentation, not a delivery. Mid-line refs stay in the prose as
   /// markdown links so they never fragment a list item or table row.
+  /// Structured `image_url` parts are drawn as pixels instead of the `[Image]`
+  /// text extraction; user prose still does not parse `MEDIA:` tags.
+  ///
+  /// Each prose run is directly selectable in place (a long press selects
+  /// the word under the finger); code blocks and media cards stay outside
+  /// the selection region and keep their own gestures.
   List<Widget> _renderContent(
+    BuildContext context,
     ThemeData theme,
     bool isUser,
-    Color assistantTextColor,
-  ) {
+    Color assistantTextColor, {
+    VoidCallback? openCopyPill,
+  }) {
     final styleSheet = _messageStyleSheet(
       theme,
       isUser: isUser,
       assistantTextColor: assistantTextColor,
     );
+    // MEDIA: parsing stays assistant-only even when a user bubble has a
+    // files client for a structured gateway image path.
     final filesClient = !isUser ? mediaFilesClient : null;
-    Widget prose(String text) => MarkdownBody(
-      data: text,
-      selectable: false,
-      styleSheet: styleSheet,
-      onTapLink: filesClient == null
-          ? null
-          : (linkText, href, title) {
-              final path = href == null
+    final messageActionsLabel = context.l10n.message_actions;
+    Widget prose(String text) => text.trim().isEmpty
+        ? const SizedBox.shrink()
+        : MessageSelectionArea(
+            onMessageActions: () => unawaited(_showActions(context)),
+            messageActionsLabel: messageActionsLabel,
+            // Your own messages: a long press on the prose opens the Copy
+            // pill instead of selecting a word.
+            onLongPress: openCopyPill,
+            child: MarkdownBody(
+              data: text,
+              selectable: false,
+              styleSheet: styleSheet,
+              onTapLink: filesClient == null
                   ? null
-                  : mediaPathFromArtifactHref(href);
-              if (path == null) return;
-              unawaited(
-                downloadAndShareMediaFile(
-                  filesClient: filesClient,
-                  ref: MediaTagRef(path: path),
-                ).catchError((Object e) {
-                  debugPrint('media link download failed: $e');
-                }),
-              );
-            },
-    );
+                  : (linkText, href, title) {
+                      final path = href == null
+                          ? null
+                          : mediaPathFromArtifactHref(href);
+                      if (path == null) return;
+                      unawaited(
+                        downloadAndShareMediaFile(
+                          filesClient: filesClient,
+                          ref: MediaTagRef(path: path),
+                        ).catchError((Object e) {
+                          debugPrint('media link download failed: $e');
+                        }),
+                      );
+                    },
+            ),
+          );
 
     final parseMedia = filesClient != null;
-    final blocks = splitMarkdownCodeBlocks(content);
     final mediaOccurrences = <String, int>{};
 
     List<Widget> renderProse(String text) {
@@ -5414,6 +9133,8 @@ class MessageBubble extends StatelessWidget {
               key: ValueKey((path, occurrence)),
               ref: segment.media!,
               filesClient: filesClient,
+              // Inline HTML previews mount only once the message is final.
+              allowPreview: mediaReferencesFinal,
             ),
           );
         } else if (segment.text.trim().isNotEmpty) {
@@ -5431,14 +9152,78 @@ class MessageBubble extends StatelessWidget {
       return widgets;
     }
 
-    return [
-      for (final block in blocks)
-        if (block is MarkdownCodeBlock)
-          block
-        else
-          ...renderProse(block as String),
-    ];
+    List<Widget> renderText(String text) {
+      final blocks = splitMarkdownCodeBlocks(text);
+      return [
+        for (final block in blocks)
+          if (block is MarkdownCodeBlock)
+            block
+          else
+            ...renderProse(block as String),
+      ];
+    }
+
+    final pieces = chatDisplayPieces(metadata['content']);
+    if (isUser && pieces.any((piece) => piece is ChatImagePiece)) {
+      // Sent photos: each run of contiguous images wraps left to right at
+      // the bubble's width, in attachment order (design D9).
+      var runIndex = 0;
+      return [
+        for (final segment in groupSentImageRuns(
+          pieces,
+          isBlank: (piece) => _pieceText(piece).trim().isEmpty,
+        ))
+          if (segment is SentTextSegment)
+            ...renderText(_pieceText(segment.piece))
+          else if (segment is SentImageRunSegment)
+            SentImageWrap(
+              key: ValueKey(('sent-image-run', runIndex++)),
+              afterText: segment.afterText,
+              children: [
+                for (final image in segment.images)
+                  ChatInlineImageView(
+                    image: image,
+                    filesClient: mediaFilesClient,
+                    allowPreview: mediaReferencesFinal,
+                    userAuthored: true,
+                    inRun: true,
+                    // A long press on a photo opens the Copy pill too.
+                    onLongPress:
+                        openCopyPill ?? () => unawaited(_showActions(context)),
+                  ),
+              ],
+            ),
+      ];
+    }
+    if (pieces.any((piece) => piece is ChatImagePiece)) {
+      return [
+        for (final piece in pieces)
+          if (piece is ChatTextPiece && _pieceText(piece).trim().isNotEmpty)
+            ...renderText(_pieceText(piece))
+          else if (piece is ChatImagePiece)
+            ChatInlineImageView(
+              image: piece.image,
+              filesClient: mediaFilesClient,
+              allowPreview: mediaReferencesFinal,
+              // Only photos the user attached become rounded-square thumbnails.
+              userAuthored: isUser,
+              // Caption prose owns the bubble's long press for selection, so
+              // the drawn image carries the message actions itself (the
+              // Copy pill on the user's own bubbles).
+              onLongPress:
+                  openCopyPill ?? () => unawaited(_showActions(context)),
+            ),
+      ];
+    }
+
+    return renderText(content);
   }
+
+  /// A text part as drawn: a user's quote and referent block are not part
+  /// of their words.
+  String _pieceText(ChatTextPiece piece) => isUser && replyQuote != null
+      ? splitReplyQuote(stripReferentContext(piece.text)).body
+      : piece.text;
 
   Future<void> _showActions(BuildContext context) async {
     await showModalBottomSheet<void>(
@@ -5468,16 +9253,6 @@ class MessageBubble extends StatelessWidget {
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_copyMessage(context));
-                },
-              ),
-              _actionTile(
-                sheetContext,
-                label: context.l10n.select_text,
-                tooltip: context.l10n.select_text,
-                icon: Icons.select_all,
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  unawaited(_showSelectTextDialog(context));
                 },
               ),
               if (onReadAloud != null)
@@ -5547,14 +9322,12 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     // Bubble colors
-    const userBubbleColor = hermesUserMessageBubbleBackground;
-    final assistantBubbleColor = isDark
-        ? const Color(0xFF2A2A2A)
-        : const Color(0xFFEAEAEA);
-    final assistantTextColor = isDark ? Colors.white : Colors.black87;
+    final userBubbleColor = hermesUserMessageBubbleBackground(
+      theme.colorScheme,
+    );
+    final assistantTextColor = theme.colorScheme.onSurface;
 
     // Collect extra metadata for verbose mode
     final List<String> metaLines = [];
@@ -5573,97 +9346,250 @@ class MessageBubble extends StatelessWidget {
       }
     }
 
-    final bubble = GestureDetector(
-      key: const Key('message-bubble'),
-      onLongPress: () => _showActions(context),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        margin: density.bubbleMargin,
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width - density.maxWidthInset,
-        ),
-        padding: density.bubblePadding,
-        decoration: BoxDecoration(
-          color: isUser ? userBubbleColor : assistantBubbleColor,
-          borderRadius: BorderRadius.circular(density.bubbleRadius),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Role header keeps user and assistant prose clearly separated.
-            // Compact density drops it: alignment and colour already identify
-            // the speaker, and the label costs a line per message.
-            if (density.showsSenderLabel)
-              Padding(
-                padding: EdgeInsets.only(bottom: density.senderLabelGap),
-                child: Text(
-                  isUser ? 'You' : 'Hermes',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isUser
-                        ? hermesUserMessageForeground.withValues(alpha: 0.75)
-                        : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                  ),
-                ),
+    // Your own messages: a long press anywhere on the bubble (padding,
+    // label, prose and photos) opens the Copy pill (hmy-35tl), anchored to
+    // the painted bubble, whose context the builder below records.
+    BuildContext? bubbleSurface;
+    final VoidCallback? openCopyPill = isUser
+        ? () => unawaited(
+            showMessageCopyPill(
+              bubbleSurface ?? context,
+              // Copies with no notice: copying is obvious (hmy-35tl).
+              text: content,
+            ),
+          )
+        : null;
+    final body = _renderContent(
+      context,
+      theme,
+      isUser,
+      assistantTextColor,
+      openCopyPill: openCopyPill,
+    );
+    final hasProse = body.any((widget) => widget is MessageSelectionArea);
+    // A reply footer starts right under the reply's last line; it owns the
+    // gap from there (see ReplyFooter.glyphTop), so the reply drops its own
+    // trailing space instead of pushing the actions toward the next item.
+    final attachFooter = showReplyFooter && !isUser;
+
+    final bubblePadding = attachFooter
+        ? density.bubblePadding.copyWith(bottom: 0)
+        : density.bubblePadding;
+    final bubbleMargin = attachFooter
+        ? density.bubbleMargin.copyWith(bottom: 0)
+        : density.bubbleMargin;
+    final bubbleContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Role header keeps user and assistant prose clearly separated.
+        // Compact density drops it: alignment and colour already identify
+        // the speaker, and the label costs a line per message.
+        if (density.showsSenderLabel)
+          Padding(
+            padding: EdgeInsets.only(bottom: density.senderLabelGap),
+            child: Text(
+              isUser ? 'You' : 'Hermes',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isUser
+                    ? hermesUserMessageForeground(
+                        theme.colorScheme,
+                      ).withValues(alpha: 0.75)
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
               ),
-            // Verbose metadata header
-            if (metaLines.isNotEmpty) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: (isUser ? Colors.white : Colors.black).withValues(
-                    alpha: 0.1,
-                  ),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: metaLines
-                      .map(
-                        (line) => Text(
-                          line,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontFamily: 'monospace',
-                            color: isUser
-                                ? hermesUserMessageForeground
-                                : (isDark
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600]),
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ],
-            // Message content: assistant `MEDIA:` refs become file cards;
-            // prose renders as markdown and fenced code blocks render with
-            // language, copy, and wrap controls. User bubbles never parse
-            // MEDIA: — the contract is assistant-side delivery, and quoted
-            // tags in a prompt must stay verbatim.
-            ..._renderContent(theme, isUser, assistantTextColor),
-            SizedBox(height: density.bodyBottomGap),
-          ],
-        ),
-      ),
+            ),
+          ),
+        // Verbose metadata header
+        if (metaLines.isNotEmpty) ...[
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color:
+                  (isUser
+                          ? hermesUserMessageForeground(theme.colorScheme)
+                          : theme.colorScheme.onSurface)
+                      .withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: metaLines
+                  .map(
+                    (line) => Text(
+                      line,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                        color: isUser
+                            ? hermesUserMessageForeground(theme.colorScheme)
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ],
+        // The Hermes reply this message answered, apart from the
+        // user's own words and outside their selectable prose.
+        if (isUser && replyQuote != null)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: body.any((widget) => widget is! SizedBox) ? 6 : 0,
+            ),
+            child: ReplyQuoteView(
+              key: ReplyQuoteView.sentKey,
+              quote: replyQuote!,
+              maxLines: 4,
+              background: hermesUserMessageForeground(
+                theme.colorScheme,
+              ).withValues(alpha: 0.08),
+              foreground: hermesUserMessageForeground(theme.colorScheme),
+            ),
+          ),
+        // Assistant `MEDIA:` refs become file cards. Structured image
+        // parts render as pixels. User prose never parses MEDIA: — quoted
+        // tags in a prompt must stay verbatim.
+        ...body,
+        if (!attachFooter) SizedBox(height: density.bodyBottomGap),
+      ],
     );
 
+    final bubble = GestureDetector(
+      key: const Key('message-bubble'),
+      // Your own messages: a long press anywhere on the bubble (padding and
+      // label included) opens the Copy pill; prose and photos forward their
+      // long press to it as well. Hermes replies: prose owns the long press
+      // (it selects text in place, and its toolbar carries the message
+      // actions), so only a reply with no prose opens the actions here and
+      // two long-press recognizers never compete for the same text.
+      onLongPress:
+          openCopyPill ?? (hasProse ? null : () => _showActions(context)),
+      behavior: HitTestBehavior.opaque,
+      // Material 3 Expressive chat (design D7): your messages are bubbles
+      // with a tighter corner on the sender side; Hermes replies are
+      // full-width prose with no bubble, which reads better for long
+      // markdown and code.
+      child: isUser
+          ? Padding(
+              padding: bubbleMargin,
+              child: Builder(
+                builder: (surface) {
+                  bubbleSurface = surface;
+                  return Container(
+                    constraints: BoxConstraints(
+                      maxWidth:
+                          MediaQuery.of(context).size.width -
+                          density.maxWidthInset,
+                    ),
+                    padding: bubblePadding,
+                    decoration: BoxDecoration(
+                      color: userBubbleColor,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(density.bubbleRadius + 6),
+                        topRight: Radius.circular(density.bubbleRadius + 6),
+                        bottomLeft: Radius.circular(density.bubbleRadius + 6),
+                        bottomRight: const Radius.circular(6),
+                      ),
+                    ),
+                    child: bubbleContent,
+                  );
+                },
+              ),
+            )
+          : Container(
+              margin: bubbleMargin,
+              constraints: const BoxConstraints(maxWidth: double.infinity),
+              padding: bubblePadding,
+              child: bubbleContent,
+            ),
+    );
+
+    // The local model's timing line, quiet under the reply (hmy-zl8d).
+    final timingLine = isUser || timings == null
+        ? null
+        : ModelTimingLine(
+            timings: timings!,
+            inset: (density.bubbleMargin + density.bubblePadding).left,
+          );
+
+    // Screen readers reach every message action straight from the message
+    // (TalkBack's actions menu), without selecting text first.
+    final l10n = context.l10n;
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      // Compact drops the visible label, but the speaker is still information:
-      // keep it for screen readers instead of removing it from the tree.
-      child: density.showsSenderLabel
-          ? bubble
-          : Semantics(
-              container: true,
-              label: isUser ? 'You' : 'Hermes',
-              child: bubble,
-            ),
+      child: Semantics(
+        container: true,
+        // Compact drops the visible label, but the speaker is still
+        // information: keep it for screen readers instead of removing it.
+        label: density.showsSenderLabel ? null : (isUser ? 'You' : 'Hermes'),
+        customSemanticsActions: {
+          // Copies straight away and says "Copied" (no visual notice); a
+          // screen reader does not need the pill.
+          CustomSemanticsAction(label: l10n.copy_message): () =>
+              unawaited(copyMessageForAccessibility(context, content)),
+          if (onReadAloud != null)
+            CustomSemanticsAction(label: l10n.read_aloud): () =>
+                unawaited(onReadAloud!()),
+          CustomSemanticsAction(label: l10n.edit_and_resend): ?onEdit,
+          if (onRetry != null)
+            CustomSemanticsAction(label: l10n.regenerate_response): () =>
+                unawaited(onRetry!()),
+        },
+        child: attachFooter || timingLine != null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  bubble,
+                  ?timingLine,
+                  if (attachFooter)
+                    ReplyFooter(
+                      contentInset:
+                          (density.bubbleMargin + density.bubblePadding).left,
+                      timestamp: replyTimestamp,
+                      onCopy: () => unawaited(_copyMessage(context)),
+                      onBranch: onBranch,
+                      onReply: onReply,
+                      replySelected: replySelected,
+                    ),
+                ],
+              )
+            : bubble,
+      ),
+    );
+  }
+}
+
+/// Wraps an assistant reply in the transcript so the canvas drawer can
+/// tell whether it is on screen, and draws the "New" line above the first
+/// unread reply when the drawer opens (openspec android-canvas-chat-drawer,
+/// D7).
+class _CanvasReplyProbe extends StatelessWidget {
+  const _CanvasReplyProbe({
+    required this.message,
+    required this.probes,
+    required this.newDivider,
+    required this.child,
+  });
+
+  final Map<String, dynamic> message;
+  final Expando<BuildContext> probes;
+  final bool newDivider;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    probes[message] = context;
+    if (!newDivider) return child;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [const CanvasChatNewDivider(), child],
     );
   }
 }

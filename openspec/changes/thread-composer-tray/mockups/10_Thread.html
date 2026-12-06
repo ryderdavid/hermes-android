@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thread page, same as the chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#415f91}a:hover{color:#2a4778}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes morph{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(.86)}100%{transform:rotate(360deg) scale(1)}}
+.busy{animation:spin 6s linear infinite;transform-origin:50% 50%}
+.morph{animation:morph 2.4s cubic-bezier(.4,0,.2,1) infinite;transform-origin:50% 50%}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise2{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.in-a{animation:rise .35s cubic-bezier(.2,0,0,1)}
+.in-b{animation:rise2 .35s cubic-bezier(.2,0,0,1)}
+@media (prefers-reduced-motion:reduce){.busy,.morph,.in-a,.in-b{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f9f9ff; color: #1a1b20; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px 8px">
+    <button type="button" aria-label="Back" style="width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1b20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg>
+    </button>
+    <span style="position: relative; width: 40px; height: 40px; flex: none; display: block">
+      <svg class="busy" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; inset: 0"><path fill="#d6e3ff" d="M24 3c2.6 0 4.2 2.3 6.4 3.1 2.3.8 5.1-.1 7 1.4 1.9 1.6 1.6 4.4 2.8 6.4 1.2 2 3.8 3.2 4.2 5.6.4 2.4-1.7 4.3-1.7 6.5s2.1 4.1 1.7 6.5c-.4 2.4-3 3.6-4.2 5.6-1.2 2-.9 4.8-2.8 6.4-1.9 1.5-4.7.6-7 1.4-2.2.8-3.8 3.1-6.4 3.1s-4.2-2.3-6.4-3.1c-2.3-.8-5.1.1-7-1.4-1.9-1.6-1.6-4.4-2.8-6.4-1.2-2-3.8-3.2-4.2-5.6-.4-2.4 1.7-4.3 1.7-6.5s-2.1-4.1-1.7-6.5c.4-2.4 3-3.6 4.2-5.6 1.2-2 .9-4.8 2.8-6.4 1.9-1.5 4.7-.6 7-1.4C19.8 5.3 21.4 3 24 3z"></path></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#001b3e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+    </span>
+    <div style="display: flex; flex-direction: column; min-width: 0; gap: 2px">
+      <span style="font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Long-press copy menu for your messages</span>
+      <span style="font-size: 13px; color: #44474e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Thread of Add long-press copy button to chats · <span style="color: #415f91; font-weight: 500">Running</span></span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; flex-direction: column; padding: 4px 16px 0; overflow: hidden">
+    <div style="display: flex; align-items: center; gap: 14px; background: #e7e8ee; border-radius: 24px; padding: 16px 18px; margin-bottom: 8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"></path></svg>
+      <span style="flex-grow: 1; font-size: 16px; font-weight: 500">Task from the coordinator</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 4px 6px">
+      <span style="font-size: 11px; font-weight: 600; color: #44474e">Hermes</span>
+      <span style="font-size: 16px; line-height: 1.45">I'll load the relevant skills and your screenshot, then set up the worktree.</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 7px 4px; color: #44474e; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"></path></svg>
+      <span>Read the chat rendering skill</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 7px 4px; color: #44474e; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"></path></svg>
+      <span>Read the fork release skill</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 7px 4px; color: #44474e; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"></path></svg>
+      <span>Looked at your screenshot of the popup</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 4px 6px">
+      <span style="font-size: 11px; font-weight: 600; color: #44474e">Hermes</span>
+      <span style="font-size: 16px; line-height: 1.45">Setting up a worktree from the you.76 tag.</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 7px 4px; color: #44474e; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"></path></svg>
+      <span>Fetched from the remote</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 7px 4px 10px; color: #44474e; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"></path></svg>
+      <span>Created the worktree feat/user-bubble-copy</span>
+    </div>
+
+    <div style="background: #e9efff; border-radius: 24px; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; gap: 12px; align-items: flex-start">
+        <svg class="morph" width="28" height="28" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><path fill="#415f91" d="M24 3c2.6 0 4.2 2.3 6.4 3.1 2.3.8 5.1-.1 7 1.4 1.9 1.6 1.6 4.4 2.8 6.4 1.2 2 3.8 3.2 4.2 5.6.4 2.4-1.7 4.3-1.7 6.5s2.1 4.1 1.7 6.5c-.4 2.4-3 3.6-4.2 5.6-1.2 2-.9 4.8-2.8 6.4-1.9 1.5-4.7.6-7 1.4-2.2.8-3.8 3.1-6.4 3.1s-4.2-2.3-6.4-3.1c-2.3-.8-5.1.1-7-1.4-1.9-1.6-1.6-4.4-2.8-6.4-1.2-2-3.8-3.2-4.2-5.6-.4-2.4 1.7-4.3 1.7-6.5s-2.1-4.1-1.7-6.5c.4-2.4 3-3.6 4.2-5.6 1.2-2 .9-4.8 2.8-6.4 1.9-1.5 4.7-.6 7-1.4C19.8 5.3 21.4 3 24 3z"></path></svg>
+        <span style="font-size: 16px; font-weight: 500; line-height: 1.35; padding-top: 3px">Reading how messages handle long-press today</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0">
+        <span style="width: 236px; flex: none; display: flex; gap: 4px">
+          <sc-for list="{{ segs }}" as="seg" hint-placeholder-count="3">
+            <svg width="76" height="10" aria-hidden="true" style="display: block; flex: none"><path d="{{ seg.d }}" stroke="{{ seg.color }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
+          </sc-for>
+        </span>
+        <span style="font-size: 12px; font-weight: 500; color: #44474e; font-variant-numeric: tabular-nums; white-space: nowrap">{{ count }} · {{ elapsed }}</span>
+      </div>
+      <div class="{{ actionClass }}" style="display: flex; align-items: center; gap: 12px; padding: 0 0 0 5px; min-height: 32px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44474e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 3h8l4 4v14H6zM14 3v4h4"></path></svg>
+        <span style="flex-grow: 1; font-size: 14px; color: #44474e; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ action }}</span>
+        <span style="font-size: 13px; color: #74777f; font-variant-numeric: tabular-nums">{{ callTime }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding: 10px 12px 16px">
+    <div style="display: flex; align-items: center; gap: 8px; background: #ffffff; border-radius: 32px; padding: 8px 8px 8px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.12)">
+      <span style="flex-grow: 1; font-size: 17px; color: #44474e">Steer this thread…</span>
+      <button type="button" aria-label="Stop thread" style="width: 52px; height: 52px; border: 0; border-radius: 26px; background: #e7e8ee; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="#1a1b20"></rect></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.start = Date.now();
+    this.timer = setInterval(() => this.setState({ ms: Date.now() - this.start }), 50);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const ms = (this.state || {}).ms || 0;
+    const t = (ms % 6000) / 1000;
+    const idx = t < 2 ? 0 : t < 4 ? 1 : 2;
+    const wave = (from, to, shift) => {
+      const reach = Math.min(15, (to - from) / 2);
+      let d = '';
+      for (let x = from; x <= to + 0.01; x += 2) {
+        const e = Math.min(Math.max(Math.min(x - from, to - x), 0), reach) / reach;
+        const k = e * e * (3 - 2 * e);
+        const y = 5 + 3 * k * Math.sin((x - shift) / 20 * 2 * Math.PI);
+        d += (d ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2);
+      }
+      return d;
+    };
+    const shift = (ms % 1000) / 1000 * 20;
+    const segs = [0, 1, 2].map((i) => i < idx
+      ? { d: 'M2 5H74', color: '#415f91' }
+      : i === idx
+        ? { d: wave(2, 74, shift), color: '#415f91' }
+        : { d: 'M2 5H74', color: '#c4c6d0' });
+    const calls = ['Reading message_selection_area.dart', 'Reading chat_screen.dart L8700-9259', 'Searching for onLongPress in the bubbles'];
+    const secs = 14 + Math.floor(ms / 1000) % 60;
+    return {
+      segs: segs,
+      count: (idx + 1) + ' of 3',
+      elapsed: '0:' + String(secs).padStart(2, '0'),
+      action: calls[idx],
+      callTime: (Math.floor(t * 10) % 20 / 10 + 1).toFixed(0) + 's',
+      actionClass: idx % 2 ? 'in-b' : 'in-a'
+    };
+  }
+}
+</script>
+</body>
+</html>

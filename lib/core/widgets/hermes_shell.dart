@@ -204,12 +204,10 @@ class _HermesShellState extends State<HermesShell> {
         body: Row(
           children: [
             NavigationRail(
-              backgroundColor: tokens.surface,
               selectedIndex: _current.index,
               onDestinationSelected: (index) =>
                   _select(HermesDestination.values[index]),
               labelType: NavigationRailLabelType.all,
-              indicatorColor: tokens.accent.withValues(alpha: 0.18),
               destinations: [
                 for (final destination in HermesDestination.values)
                   NavigationRailDestination(
@@ -226,6 +224,21 @@ class _HermesShellState extends State<HermesShell> {
       );
     }
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final labelSize = screenWidth < 360 ? 9.0 : 10.0;
+    TextStyle labelStyle(Set<WidgetState> states) {
+      final base = Theme.of(
+        context,
+      ).navigationBarTheme.labelTextStyle?.resolve(states);
+      return (base ?? const TextStyle()).copyWith(fontSize: labelSize);
+    }
+
+    final labelWidth = _barLabelWidth(
+      context,
+      labelStyle(const {}),
+      screenWidth / HermesDestination.values.length,
+    );
+
     return Scaffold(
       backgroundColor: tokens.surface,
       body: pane,
@@ -237,18 +250,11 @@ class _HermesShellState extends State<HermesShell> {
       // text-size preference still scales the labels within that clamp.
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
-          labelTextStyle: WidgetStateProperty.resolveWith((states) {
-            final base = Theme.of(
-              context,
-            ).navigationBarTheme.labelTextStyle?.resolve(states);
-            return (base ?? const TextStyle()).copyWith(
-              fontSize: MediaQuery.sizeOf(context).width < 360 ? 9 : 10,
-            );
-          }),
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (states) => _withLabelWidth(labelStyle(states), labelWidth),
+          ),
         ),
         child: NavigationBar(
-          backgroundColor: tokens.raised,
-          indicatorColor: tokens.accent.withValues(alpha: 0.18),
           selectedIndex: _current.index,
           onDestinationSelected: (index) =>
               _select(HermesDestination.values[index]),
@@ -264,4 +270,58 @@ class _HermesShellState extends State<HermesShell> {
       ),
     );
   }
+}
+
+/// The NavigationBar's own cap on label text scaling.
+const double _barLabelMaxScale = 1.3;
+
+/// The `wdth` axis value (100 = normal) that lets every bar label fit
+/// [slot] at [style], or 100 when they already fit.
+///
+/// Google Sans Flex runs wider than Roboto, so a long translation can wrap
+/// at large text sizes on a narrow phone. Rather than shrink the text, the
+/// labels narrow along the font's width axis, only as far as needed and
+/// never past 75.
+double _barLabelWidth(BuildContext context, TextStyle style, double slot) {
+  final labels = [
+    for (final destination in HermesDestination.values)
+      destination.label(context.l10n),
+  ];
+  final scaler = MediaQuery.textScalerOf(
+    context,
+  ).clamp(maxScaleFactor: _barLabelMaxScale);
+  bool fits(double width) {
+    final narrowed = _withLabelWidth(style, width);
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: narrowed),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final overflows = painter.width > slot;
+      painter.dispose();
+      if (overflows) return false;
+    }
+    return true;
+  }
+
+  for (final width in const [100.0, 95.0, 90.0, 85.0, 80.0]) {
+    if (fits(width)) return width;
+  }
+  return 75;
+}
+
+/// [style] at the `wdth` axis value [width]. The weight goes in as `wght`
+/// too, because an explicit variation list replaces Flutter's FontWeight
+/// mapping onto the variable font.
+TextStyle _withLabelWidth(TextStyle style, double width) {
+  if (width == 100) return style;
+  final weight = (style.fontWeight ?? FontWeight.w400).value.toDouble();
+  return style.copyWith(
+    fontVariations: [
+      FontVariation('wght', weight),
+      FontVariation('wdth', width),
+    ],
+  );
 }

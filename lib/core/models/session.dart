@@ -1,3 +1,6 @@
+import '../artifacts/design_artifact.dart' show stripReferentPreview;
+import '../chat_icons/chat_icon_labeller.dart';
+
 /// How recently a session must have been touched to count as live when the
 /// Gateway does not report `is_active` itself.
 ///
@@ -85,6 +88,12 @@ class Session {
   /// `is_active: false` on every row (`_project_tree_row` in the gateway's
   /// `methods_projects`), so project rows must fall back to the recency
   /// window instead of rendering every fresh chat as Done.
+  /// The hidden session Hermes labels chat icons in (design D2), or a
+  /// continuation of one; no list in the app shows it.
+  bool get isChatIconLabelling =>
+      ChatIconLabeller.isLabellingSessionId(id) ||
+      ChatIconLabeller.isLabellingSessionId(lineageRootId);
+
   factory Session.fromJson(
     Map<String, dynamic> json, {
     bool ignoreIsActive = false,
@@ -127,7 +136,9 @@ class Session {
           : (endedAt == null &&
                 (DateTime.now().millisecondsSinceEpoch / 1000.0 - lastActive) <
                     kSessionActiveWindowSeconds),
-      preview: json['preview'] ?? '',
+      // The app's referent block is context for the agent, never the
+      // owner's words: it is not shown in a chat list row.
+      preview: stripReferentPreview(json['preview'] ?? ''),
       startedAt: startedAt,
       endedAt: endedAt == null ? null : asDouble(endedAt),
       lastActive: lastActive,

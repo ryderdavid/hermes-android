@@ -7,9 +7,13 @@
 //
 // API: GET /api/config returns the full config including memory.
 import 'package:flutter/material.dart';
+import '../widgets/hermes_components.dart';
 import '../services/connection_manager.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
+
 class MemoryScreen extends StatefulWidget {
   final SavedConnection connection;
   const MemoryScreen({required this.connection, super.key});
@@ -118,51 +122,37 @@ class _MemoryScreenState extends State<MemoryScreen> {
             if (_source != null)
               Text(
                 context.l10n.source(_source ?? ''),
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
           ],
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _loadMemory,
           ),
         ],
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: ExpressiveLoadingIndicator());
     }
 
     if (_error != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.orange),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.failed_to_load_memory,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _loadMemory,
-                child: Text(context.l10n.retry),
-              ),
-            ],
+        child: SingleChildScrollView(
+          child: ErrorState(
+            title: context.l10n.failed_to_load_memory,
+            message: _error!,
+            onRetry: _loadMemory,
           ),
         ),
       );
@@ -173,7 +163,11 @@ class _MemoryScreenState extends State<MemoryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.psychology, size: 48, color: Colors.grey),
+            Icon(
+              Icons.psychology,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               context.l10n.no_memory_entries,
@@ -181,11 +175,13 @@ class _MemoryScreenState extends State<MemoryScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              context.l10n.memory_entries_are_cross_session_facts_the_agent_remembers_they,
+              context
+                  .l10n
+                  .memory_entries_are_cross_session_facts_the_agent_remembers_they,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -219,8 +215,10 @@ class _MemoryScreenState extends State<MemoryScreen> {
                         padding: EdgeInsets.zero,
                         visualDensity: VisualDensity.compact,
                         backgroundColor: target == 'user'
-                            ? Colors.blue.shade800
-                            : Colors.grey.shade800,
+                            ? Theme.of(context).colorScheme.secondaryContainer
+                            : Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
                       ),
                     ],
                   ),

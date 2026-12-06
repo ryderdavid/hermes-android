@@ -516,6 +516,11 @@ class GatewayTurnEvent {
     'turn.status',
   };
 
+  /// Sequenced events that report on the turn without changing it: local
+  /// model progress (hmy-zl8d). Accepted when well formed; a malformed or
+  /// unsequenced one is ignored, never a protocol failure.
+  static const progressTypes = <String>{'model.progress'};
+
   final String turnId;
   final int seq;
   final String messageId;
@@ -532,14 +537,19 @@ class GatewayTurnEvent {
 
   static GatewayTurnEvent? fromWire(Map<String, dynamic> value) {
     final turnId = _requiredWireString(value['turn_id']);
-    final messageId = _requiredWireString(value['message_id']);
     final type = _requiredWireString(value['type']);
+    // A progress report comes before the reply has a message id.
+    final messageId =
+        _requiredWireString(value['message_id']) ??
+        (progressTypes.contains(type) && value['message_id'] == null
+            ? ''
+            : null);
     final seq = _positiveInt(value['seq']);
     final payload = _stringMap(value['payload']);
     if (turnId == null ||
         messageId == null ||
         type == null ||
-        !allowedTypes.contains(type) ||
+        !(allowedTypes.contains(type) || progressTypes.contains(type)) ||
         seq == null ||
         payload == null ||
         !_validEventPayload(type, payload)) {
@@ -571,9 +581,19 @@ bool _validEventPayload(String type, Map<String, dynamic> payload) {
       return payload.length == 1 && payload['text'] is String;
     case 'message.complete':
       final status = GatewayRecoveryTurnStatus.fromWire(payload['status']);
-      return payload.length == 2 &&
+      // `timings` (hmy-zl8d) is optional and only reported, never applied.
+      final timings = payload['timings'];
+      final hasTimings = payload.containsKey('timings');
+      return payload.length == (hasTimings ? 3 : 2) &&
+          (timings == null || timings is Map) &&
           payload['text'] is String &&
           status?.isTerminal == true;
+    case 'model.progress':
+      final progress = payload['progress'];
+      return (payload['phase'] == 'load' || payload['phase'] == 'read') &&
+          progress is num &&
+          progress >= 0 &&
+          progress <= 1;
     case 'turn.status':
       return payload.length == 1 &&
           GatewayRecoveryTurnStatus.fromWire(payload['status']) != null;

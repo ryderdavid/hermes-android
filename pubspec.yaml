@@ -1,7 +1,7 @@
 name: hermes_android
 description: "Hermes Agent — chat with your Hermes Gateway API Server over LAN. SSE streaming, Bearer auth, session management."
 publish_to: 'none'
-version: 2.1.30+2173
+version: 2.1.31-you.94+2257
 
 environment:
   sdk: ^3.12.0
@@ -53,6 +53,24 @@ dependencies:
   # Notifications
   flutter_local_notifications: ^18.0.0
   cryptography: ^2.7.0
+  dynamic_color: ^1.9.0
+  local_auth: ^3.0.2
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  # HTML5 parsing of the adaptive-appearance opt-in in previewed artifacts
+  # (lib/core/utils/html_artifact_preview.dart). Already a transitive pin.
+  html: ^0.15.7
+
+  # A2UI native surface renderer. Alpha packages with weekly breaking
+  # releases: pinned exactly, and used only behind lib/core/surfaces/a2ui/.
+  # 0.5.0 needs Flutter >= 3.47; 0.4.0 is the newest that resolves on 3.44.
+  a2ui_core: 0.8.0
+  a2ui_flutter: 0.4.0
+  # Schema type used by a2ui_core's catalog API (already a transitive pin).
+  json_schema_builder: 0.1.7
+  # Charts of the Hermes catalog (design D11). MIT. Pinned exactly; used only
+  # in lib/core/surfaces/a2ui/hermes_charts.dart.
+  fl_chart: 1.3.2
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +78,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.4.14
   json_serializable: ^6.9.4
+  # Fake WebView platform for HtmlArtifactPreview widget tests.
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   generate: true
@@ -68,5 +88,16 @@ flutter:
     - family: Cinzel
       fonts:
         - asset: assets/fonts/Cinzel-Variable.ttf
+    # Native UI face: one variable font (wght/opsz/wdth/slnt/ROND axes) from
+    # google/fonts ofl/googlesansflex at fa826bb2a3e26df8c1bee99351fc0d039aeed7d2.
+    - family: Google Sans Flex
+      fonts:
+        - asset: assets/fonts/GoogleSansFlex-Variable.ttf
   assets:
     - assets/
+    # Ship the Google Sans Flex license (SIL OFL 1.1) with the font.
+    - assets/fonts/GoogleSansFlex-OFL.txt
+    # Ship the notice for the bundled Lucide artwork with the APK.
+    - NOTICE.md
+    # The canvas page, loaded only by TrustedHostView (built in web/canvas).
+    - assets/canvas/

@@ -2,8 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/utils/model_picker_filter.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
+import 'package:hermes_android/core/widgets/chat_model_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -117,19 +121,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel('Choose chat model'));
+      final composer = find.byType(EditableText);
+      await tester.enterText(composer, 'Use the selected model');
+      // The focused field unfolds the composer, which shows the pill.
+      await tester.pump();
+      final editor = tester.state<EditableTextState>(composer);
+      await tester.tap(find.byKey(ChatComposer.modelPillKey));
       // The picker button intentionally keeps a progress spinner active while
       // its modal is open, so pumpAndSettle cannot become idle here.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(
-        find.text('Profile default: profile-model • nous'),
+        find.text('Default: profile-model', findRichText: true),
         findsOneWidget,
       );
       expect(find.text('new-model'), findsOneWidget);
       await tester.tap(find.text('new-model'));
-      await tester.tap(find.text('Apply to this chat'));
+      await tester.tap(find.byKey(ChatModelSheet.applyKey));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -142,13 +151,17 @@ void main() {
         ]),
       );
       expect(requests.any((request) => request.url.port == 9119), isFalse);
-      expect(find.textContaining('new-model'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byKey(ChatComposer.modelPillKey),
+          matching: find.textContaining('new-model'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
+      expect(tester.state<EditableTextState>(composer), same(editor));
+      expect(editor.widget.controller.text, 'Use the selected model');
 
-      await tester.enterText(find.byType(TextField), 'Use the selected model');
-      tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-          .removeCurrentSnackBar();
-      await tester.pump();
       await tester.tap(find.byTooltip('Send'));
       await tester.pumpAndSettle();
 
@@ -240,12 +253,15 @@ void main() {
         startedAt: 1,
       ),
     );
+    // The pill shows in the expanded composer: focus the field.
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
 
-    await tester.tap(find.bySemanticsLabel('Choose chat model'));
+    await tester.tap(find.byKey(ChatComposer.modelPillKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('new-model'));
-    await tester.tap(find.text('Apply to this chat'));
+    await tester.tap(find.byKey(ChatModelSheet.applyKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -266,9 +282,7 @@ void main() {
     });
 
     await tester.enterText(find.byType(TextField), 'First turn');
-    tester
-        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-        .removeCurrentSnackBar();
+    expect(find.byKey(ApprovalNoticeHost.toastKey), findsNothing);
     await tester.pump();
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
@@ -287,9 +301,72 @@ void main() {
     expect(bodies['/v1/chat/completions'], containsPair('provider', 'nous'));
   });
 
+  testWidgets('a failed model apply still reports the error', (tester) async {
+    final apiClient = ApiClient(
+      baseUrl: 'http://api.fixture:8642',
+      apiKey: '',
+      httpClient: MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/messages')) {
+          return http.Response('{"data":[]}', 200);
+        }
+        if (path == '/api/sessions/rejected-model') {
+          return http.Response('{"session":{"model":"old-model"}}', 200);
+        }
+        if (path == '/api/model/options') {
+          return http.Response(
+            '{"providers":[{"slug":"nous","models":["old-model","new-model"]}]}',
+            200,
+          );
+        }
+        if (path == '/api/sessions/rejected-model/model') {
+          return http.Response('{"error":"model unavailable"}', 400);
+        }
+        return http.Response('not found', 404);
+      }),
+    );
+    await _pumpApiOnlyChat(
+      tester,
+      apiClient,
+      const Session(
+        id: 'rejected-model',
+        title: 'Model test',
+        model: 'old-model',
+        source: 'api_server',
+        messageCount: 0,
+        isActive: true,
+        preview: '',
+        startedAt: 1,
+      ),
+    );
+    // The pill shows in the expanded composer: focus the field.
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
+    final pill = find.byKey(ChatComposer.modelPillKey);
+    await tester.tap(pill);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('new-model'));
+    await tester.tap(find.byKey(ChatModelSheet.applyKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    // The sheet closes first; then the chat's header slot shows the pill.
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byKey(ApprovalNoticeHost.toastKey), findsOneWidget);
+    expect(
+      find.descendant(of: pill, matching: find.textContaining('old-model')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('duplicate model ids require an explicit provider choice', (
     tester,
   ) async {
+    // A phone-sized window: the sheet lists both provider groups on screen.
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     Map<String, dynamic>? lockBody;
     final apiClient = ApiClient(
       baseUrl: 'http://api.fixture:8642',
@@ -349,8 +426,11 @@ void main() {
         startedAt: 1,
       ),
     );
+    // The pill shows in the expanded composer: focus the field.
+    await tester.tap(find.byKey(const Key('chat-message-composer')));
+    await tester.pump();
 
-    await tester.tap(find.bySemanticsLabel('Choose chat model'));
+    await tester.tap(find.byKey(ChatComposer.modelPillKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -360,10 +440,18 @@ void main() {
       ),
       findsOneWidget,
     );
-    final applyFinder = find.widgetWithText(FilledButton, 'Apply to this chat');
+    final applyFinder = find.byKey(ChatModelSheet.applyKey);
     expect(tester.widget<FilledButton>(applyFinder).onPressed, isNull);
 
-    await tester.tap(find.text('beta'));
+    // Rows sit under provider headers and the provider chips also read
+    // 'beta', so pick the row by key.
+    await tester.tap(
+      find.byKey(
+        ChatModelSheet.rowKey(
+          const ModelChoice(provider: 'beta', model: 'shared-model'),
+        ),
+      ),
+    );
     await tester.pump();
     expect(tester.widget<FilledButton>(applyFinder).onPressed, isNotNull);
     await tester.tap(applyFinder);

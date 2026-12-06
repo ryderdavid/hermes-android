@@ -190,6 +190,26 @@ class ProjectSessionsView {
   bool get isEmpty => sessions.isEmpty;
 }
 
+/// A Project was created, but the folder the user chose could not be
+/// attached to it.
+///
+/// The Project exists and is already in the repository state; only the
+/// folder binding is missing. [cause] is the gateway's original error.
+class ProjectFolderBindException implements Exception {
+  final HermesProject project;
+  final String path;
+  final Object cause;
+
+  const ProjectFolderBindException({
+    required this.project,
+    required this.path,
+    required this.cause,
+  });
+
+  @override
+  String toString() => cause.toString();
+}
+
 class _OptimisticProjectsMutation {
   final ProjectsView baseline;
   final String? projectId;
@@ -360,13 +380,33 @@ class ProjectsRepository {
     }
   }
 
-  Future<HermesProject> create(String name, {bool select = false}) => select
-      ? _serializeMutation(() => _create(name, select: true))
-      : _create(name, select: false);
+  /// Creates a Project named [name].
+  ///
+  /// With [folderPath] the Project is bound to that existing server folder
+  /// and nothing is provisioned. Without it, a fresh folder is provisioned
+  /// when a [folderProvisioner] is available.
+  ///
+  /// Throws [ProjectFolderBindException] when the Project was created but
+  /// the chosen folder could not be attached to it.
+  Future<HermesProject> create(
+    String name, {
+    bool select = false,
+    String? folderPath,
+  }) => select
+      ? _serializeMutation(
+          () => _create(name, select: true, folderPath: folderPath),
+        )
+      : _create(name, select: false, folderPath: folderPath);
 
-  Future<HermesProject> _create(String name, {required bool select}) async {
+  Future<HermesProject> _create(
+    String name, {
+    required bool select,
+    String? folderPath,
+  }) async {
     _requireSupported();
     final trimmed = name.trim();
+    final chosenFolder = folderPath?.trim() ?? '';
+    final hasChosenFolder = chosenFolder.isNotEmpty;
     final pendingSequence = _pendingCreateSequence++;
     final placeholder = HermesProject(
       id: 'pending:${DateTime.now().microsecondsSinceEpoch}:$pendingSequence',
@@ -381,9 +421,36 @@ class ProjectsRepository {
     );
 
     late HermesProject created;
+    ProjectFolderBindException? bindFailure;
     try {
-      created = await client.create(name: trimmed, use: select);
-      if (created.folders.isEmpty && folderProvisioner != null) {
+      created = await client.create(
+        name: trimmed,
+        use: select,
+        primaryPath: hasChosenFolder ? chosenFolder : null,
+        folders: hasChosenFolder ? [chosenFolder] : const [],
+      );
+      if (hasChosenFolder) {
+        // The user picked this folder: never provision another one. A
+        // gateway that ignored `primary_path`/`folders` gets an explicit
+        // bind. If that fails the Project still exists, so it is reconciled
+        // below and the failure is reported afterwards.
+        if (created.folders.isEmpty) {
+          try {
+            created = await client.addFolder(
+              id: created.id,
+              path: chosenFolder,
+              label: trimmed,
+              isPrimary: true,
+            );
+          } catch (error) {
+            bindFailure = ProjectFolderBindException(
+              project: created,
+              path: chosenFolder,
+              cause: error,
+            );
+          }
+        }
+      } else if (created.folders.isEmpty && folderProvisioner != null) {
         // Name-only create: bind the fresh, unguessable candidate only after
         // the provisioner verifies its independent marker is uncontested.
         // A provisioning or bind failure must not undo the create — the
@@ -441,6 +508,7 @@ class ProjectsRepository {
     );
     _emit(view);
     await _queueCacheWrite(view);
+    if (bindFailure != null) throw bindFailure;
     return created;
   }
 

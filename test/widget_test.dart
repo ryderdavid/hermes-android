@@ -7,17 +7,68 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
-void main() {
-  test('user bubble foreground passes WCAG AA in light and dark themes', () {
-    final ratio = _contrastRatio(
-      hermesUserMessageForeground,
-      hermesUserMessageBubbleBackground,
-    );
+import 'support/app_notice_host.dart';
 
-    expect(ratio, greaterThanOrEqualTo(4.5));
-    // The pair is theme-independent, so the verified ratio applies to both.
-    expect(hermesUserMessageBubbleBackground, const Color(0xFFD4AF37));
-    expect(hermesUserMessageForeground, const Color(0xFF1C1B1F));
+/// Opens a message's actions the way a user does now: a long press on its
+/// prose selects a word in place, and the selection toolbar's "Message
+/// actions" entry opens the sheet.
+/// Opens the message actions from the selection toolbar. On your own
+/// bubbles a long press opens the Copy pill, so a double tap selects there.
+Future<void> _openMessageActions(
+  WidgetTester tester,
+  String prose, {
+  bool doubleTap = false,
+}) async {
+  final at = tester.getRect(find.text(prose)).topLeft + const Offset(6, 8);
+  if (doubleTap) {
+    await tester.tapAt(at);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(at);
+  } else {
+    await tester.longPressAt(at);
+  }
+  await tester.pumpAndSettle();
+  // A narrow toolbar at large text sizes moves the entry into its overflow.
+  if (find.text('Message actions').evaluate().isEmpty) {
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.text('Message actions'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  test('bubbles use scheme roles and pass WCAG AA for every seed', () {
+    for (final brightness in Brightness.values) {
+      for (final seed in [HermesSeeds.hermesGold, ...HermesSeeds.presets]) {
+        final scheme = hermesColorScheme(brightness, seed: seed);
+        expect(
+          hermesUserMessageBubbleBackground(scheme),
+          scheme.primaryContainer,
+        );
+        expect(hermesUserMessageForeground(scheme), scheme.onPrimaryContainer);
+        expect(
+          hermesAssistantMessageBubbleBackground(scheme),
+          scheme.surfaceContainerHigh,
+        );
+        expect(
+          _contrastRatio(
+            hermesUserMessageForeground(scheme),
+            hermesUserMessageBubbleBackground(scheme),
+          ),
+          greaterThanOrEqualTo(4.5),
+          reason: '$brightness $seed user bubble',
+        );
+        expect(
+          _contrastRatio(
+            scheme.onSurface,
+            hermesAssistantMessageBubbleBackground(scheme),
+          ),
+          greaterThanOrEqualTo(4.5),
+          reason: '$brightness $seed assistant bubble',
+        );
+      }
+    }
   });
 
   testWidgets('message bubble copies its original Markdown content', (
@@ -45,8 +96,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: withAppNoticeHost,
         home: Scaffold(body: MessageBubble(content: message, isUser: false)),
       ),
     );
@@ -54,81 +106,16 @@ void main() {
     expect(find.byTooltip('Copy message'), findsNothing);
     expect(find.byKey(const Key('message-bubble')), findsOneWidget);
 
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
+    await _openMessageActions(tester, 'Use Hermes from a remote gateway.');
     expect(find.text('Message actions'), findsOneWidget);
     await tester.tap(find.byTooltip('Copy message'));
     await tester.pump();
 
     final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
     expect(clipboard?.text, message);
-    expect(find.text('Message copied'), findsOneWidget);
-  });
-
-  testWidgets('message actions offer a selectable text dialog', (
-    WidgetTester tester,
-  ) async {
-    const message = 'First sentence. Second sentence. Third sentence.';
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: MessageBubble(content: message, isUser: false)),
-      ),
-    );
-
-    await tester.longPress(find.byKey(const Key('message-bubble')));
+    // The in-app notice is off (kShowCopyConfirmationSnackBar).
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Select text'));
-    await tester.pumpAndSettle();
-
-    // The dialog renders the message selectable so a single sentence can be
-    // copied with the platform handles, leaving the bubble's long-press
-    // actions untouched.
-    expect(find.text('Select text'), findsOneWidget);
-    expect(find.byType(SelectableText), findsWidgets);
-    expect(find.text('Close'), findsOneWidget);
-
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.text('Close'), findsNothing);
-    expect(find.byType(SelectableText), findsNothing);
-  });
-
-  testWidgets('the select-text dialog keeps user messages readable in dark mode', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: hermesTheme(Brightness.dark),
-        home: Scaffold(
-          body: MessageBubble(content: 'Dark mode message.', isUser: true),
-        ),
-      ),
-    );
-
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Select text'));
-    await tester.pumpAndSettle();
-
-    final selectable = tester.widget<SelectableText>(
-      find.byType(SelectableText),
-    );
-    Color? leafColor;
-    selectable.textSpan?.visitChildren((span) {
-      if (leafColor == null && span is TextSpan && span.style?.color != null) {
-        leafColor = span.style!.color;
-      }
-      return true;
-    });
-
-    // The prose must not reuse the user-bubble foreground, which is hardcoded
-    // for the gold bubble and disappears on the dark dialog surface.
-    expect(leafColor, isNotNull);
-    expect(leafColor, isNot(hermesUserMessageForeground));
+    expect(find.text('Message copied'), findsNothing);
   });
 
   testWidgets('assistant message exposes a read aloud action', (
@@ -138,8 +125,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MessageBubble(
             content: 'Răspuns Hermes.',
@@ -153,8 +140,7 @@ void main() {
     );
 
     expect(find.byTooltip('Read aloud'), findsNothing);
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
+    await _openMessageActions(tester, 'Răspuns Hermes.');
     expect(find.byTooltip('Read aloud'), findsOneWidget);
     await tester.tap(find.byTooltip('Read aloud'));
     await tester.pump();
@@ -166,8 +152,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MessageBubble(content: 'Mesaj utilizator.', isUser: true),
         ),
@@ -176,8 +162,7 @@ void main() {
 
     expect(find.byTooltip('Copy message'), findsNothing);
     expect(find.byTooltip('Read aloud'), findsNothing);
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
+    await _openMessageActions(tester, 'Mesaj utilizator.', doubleTap: true);
     expect(find.byTooltip('Copy message'), findsOneWidget);
     expect(find.byTooltip('Read aloud'), findsNothing);
   });
@@ -194,8 +179,8 @@ void main() {
       tester.view.physicalSize = Size(width, 640);
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,
@@ -214,8 +199,7 @@ void main() {
         ),
       );
 
-      await tester.longPress(find.byKey(const Key('message-bubble')));
-      await tester.pumpAndSettle();
+      await _openMessageActions(tester, 'A compact action layout.');
       for (final label in const [
         'Copy message',
         'Read aloud',
@@ -241,8 +225,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Column(
             children: [
@@ -269,16 +253,18 @@ void main() {
     for (final isUser in [false, true]) {
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: ConstrainedBox(
                 key: const Key('chat-column'),
                 constraints: const BoxConstraints(maxWidth: 800),
                 child: MessageBubble(
+                  // Enough to wrap many lines, short enough to fit the
+                  // screen height at the bodyLarge message size.
                   content: List.filled(
-                    30,
+                    20,
                     'Long tablet message content must wrap inside the chat column.',
                   ).join(' '),
                   isUser: isUser,
@@ -300,9 +286,7 @@ void main() {
     }
   });
 
-  testWidgets('fenced code has language, copy, and wrap controls', (
-    tester,
-  ) async {
+  testWidgets('fenced code has its language and a copy glyph', (tester) async {
     String? clipboardText;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -319,8 +303,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: MessageBubble(
             content: '```dart\nvoid main() => print("Hermes");\n```',
@@ -333,15 +317,14 @@ void main() {
     expect(find.byKey(const Key('markdown-code-block')), findsOneWidget);
     expect(find.text('dart'), findsOneWidget);
     expect(find.byTooltip('Copy code'), findsOneWidget);
-    expect(find.byTooltip('Wrap lines'), findsOneWidget);
+    // Chat keeps long lines on one row and scrolls them sideways; the
+    // wrap toggle is kept for tool output and A2UI blocks only.
+    expect(find.byTooltip('Wrap lines'), findsNothing);
 
     await tester.tap(find.byTooltip('Copy code'));
     await tester.pump();
     expect(clipboardText, 'void main() => print("Hermes");\n');
-
-    await tester.tap(find.byTooltip('Wrap lines'));
-    await tester.pump();
-    expect(find.byTooltip('Scroll horizontally'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 }
 

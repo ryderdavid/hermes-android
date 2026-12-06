@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "summarizing_conversation": "Summarizing conversation…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "A one-off question. Archives itself after 72 hours; anything worth keeping is still remembered.",
   "ai_full_text": "AI + full-text",
   "ai_search_model": "AI search model",
@@ -78,7 +79,6 @@
   "choose_a_small_model_to_rewrite_queries": "Choose a small model to rewrite queries",
   "choose_an_ai_search_model_before_using_ai_search": "Choose an AI search model before using AI search.",
   "choose_an_active_project_next": "Choose an active Project next",
-  "choose_chat_model": "Choose chat model",
   "choose_files": "Choose files",
   "choose_image": "Choose image",
   "choose_images": "Choose images",
@@ -86,6 +86,25 @@
   "clear_search": "Clear search",
   "close": "Close",
   "code_copied": "Code copied",
+  "approval_code_formatted": "{language} formatted",
+  "@approval_code_formatted": {
+    "description": "Approval card code view: the toggle segment for the verified formatted view, e.g. \"Python formatted\". The language name is not translated.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "approval_code_original": "Original",
+  "@approval_code_original": {
+    "description": "Approval card code view: the toggle segment for the exact received command."
+  },
+  "approval_code_copy_original": "Copy original",
+  "@approval_code_copy_original": {
+    "description": "Approval card code view: copies the command exactly as Hermes sent it. Never implies the text is unredacted."
+  },
+  "approval_code_copied": "Copied",
+  "approval_code_layout": "Code layout",
   "coming_next": "Coming next",
   "command": "Command",
   "command_line_chats": "Command-line chats",
@@ -101,6 +120,8 @@
   "continue_label": "Continue",
   "continue_working": "Continue working",
   "conversations_in_this_project": "Conversations in this project",
+  "copied": "Copied",
+  "copy": "Copy",
   "copy_code": "Copy code",
   "copy_message": "Copy message",
   "could_not_branch_chat": "Could not branch chat: {error}",
@@ -227,7 +248,6 @@
   "hermes_needs_your_input": "Hermes needs your input",
   "hermes_profile_optional": "Hermes profile (optional)",
   "hermes_profile_must_be_a_plain_profile_name_such_as": "Hermes profile must be a plain profile name such as \"sol\", not a path.",
-  "hermes_reasoning_details": "Hermes reasoning details",
   "hermes_recovery_is_unavailable": "Hermes recovery is unavailable: {error}",
   "hermes_stopped_recovery_safely_no_prompt_was_resent": "Hermes stopped recovery safely. No prompt was resent.",
   "hide_passphrase": "Hide passphrase",
@@ -262,6 +282,10 @@
   "merge": "Merge",
   "message": "Message",
   "message_hermes": "Message Hermes…",
+  "composer_tap_to_type": "Tap to type…",
+  "@composer_tap_to_type": {
+    "description": "Hint in the folded, unfocused chat composer; tapping the field expands the composer."
+  },
   "message_actions": "Message actions",
   "message_copied": "Message copied",
   "migrating": "Migrating…",
@@ -439,6 +463,10 @@
   "select_text": "Select text",
   "send": "Send",
   "send_failed": "Send failed: {error}",
+  "sent_waiting_for_hermes_to_confirm": "Sent — waiting for Hermes to confirm.",
+  "@sent_waiting_for_hermes_to_confirm": {"description": "A sent message whose delivery the gateway has not confirmed yet. Never says the send failed."},
+  "sent_hermes_is_still_working": "Sent — Hermes is still working. The reply will appear here when it finishes.",
+  "@sent_hermes_is_still_working": {"description": "The gateway accepted the message; its reply has not finished arriving."},
   "send_message": "Send message",
   "send_test_notification": "Send test notification",
   "session_sources": "Session Sources",
@@ -448,7 +476,7 @@
   "settings": "Settings",
   "share_to_hermes": "Share to Hermes",
   "show_passphrase": "Show passphrase",
-  "show_tool_calls_thinking_and_message_metadata": "Show tool calls, thinking, and message metadata",
+  "show_message_metadata_description": "For debugging: shows each message's stored fields",
   "signal_messages": "Signal messages",
   "skills": "Skills",
   "skills_2": "Skills ({count})",
@@ -467,8 +495,99 @@
   "start_something_new": "Start something new",
   "start_voice_input": "Start voice input",
   "starting_hermes": "Starting Hermes…",
+  "chat_header_working": "{count} working",
+  "@chat_header_working": {
+    "description": "Accessible name of the chat header's Working thread counter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_header_needs_you": "{count, plural, one{{count} needs you} other{{count} need you}}",
+  "@chat_header_needs_you": {
+    "description": "Accessible name of the chat header's Needs you thread counter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_header_failed": "{count} failed",
+  "@chat_header_failed": {
+    "description": "Accessible name of the chat header's Failed thread counter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_header_finished": "{count} finished",
+  "@chat_header_finished": {
+    "description": "Accessible name of the chat header's Finished thread counter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_connection_reconnecting": "Reconnecting",
+  "chat_connection_disconnected": "Disconnected",
+  "chat_title_project": "Project {name}",
+  "@chat_title_project": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_title_show_threads": "Show threads",
+  "thread_picker_manage": "Manage",
+  "thread_picker_slots": "{used} of {limit} slots",
+  "@thread_picker_slots": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "media_card_share": "Share",
   "media_card_download": "Download file",
   "media_card_tap_to_download": "Tap to download",
+  "media_card_maximize": "Maximize preview",
+  "media_card_close_preview": "Close preview",
+  "design_artifact_revision": "Revision {n}",
+  "@design_artifact_revision": {
+    "description": "Label of a durable design artifact revision card.",
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "design_artifact_superseded": "Superseded",
+  "@design_artifact_superseded": {
+    "description": "Marks an artifact revision that is not the latest one."
+  },
+  "design_artifact_latest": "Latest",
+  "design_artifact_current": "Shown",
+  "design_artifact_revisions": "Revisions",
+  "design_artifact_open_full_view": "Open in full view",
+  "design_artifact_based_on": "Based on revision {n}",
+  "@design_artifact_based_on": {
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "design_artifact_card_semantics": "{title}, revision {n}",
+  "@design_artifact_card_semantics": {
+    "placeholders": {"title": {"type": "String"}, "n": {"type": "int"}}
+  },
+  "design_artifact_card_semantics_superseded": "{title}, revision {n}, superseded",
+  "@design_artifact_card_semantics_superseded": {
+    "placeholders": {"title": {"type": "String"}, "n": {"type": "int"}}
+  },
+  "full_view_reply": "Reply",
+  "@full_view_reply": {
+    "description": "Accessibility label of the reply text shown above the composer in full view."
+  },
   "still_loading_your_projects": "Still loading your projects.",
   "stop": "Stop",
   "stop_response": "Stop response",
@@ -522,7 +641,6 @@
   "this_server_doesn_t_offer_background_recovery_chats_run_live": "This server doesn't offer background recovery — chats run live",
   "this_week": "This week",
   "titles_previews_and_models": "Titles, previews, and models",
-  "tool_activity": "Tool activity",
   "trigger_now": "Trigger now",
   "turn_completed": "Turn completed",
   "turn_failed": "Turn failed",
@@ -549,7 +667,7 @@
   "used_for_hosted_path_prefixes_and_for_the_settings_memory": "Used for hosted path prefixes and for the Settings, Memory, Skills and Cron tabs. Leave username/password blank for an open dashboard, or enable proxied mode when your reverse proxy injects dashboard auth.",
   "username_optional": "Username (optional)",
   "using": "Using {displayName}…",
-  "verbose_mode": "Verbose Mode",
+  "show_message_metadata": "Show message metadata",
   "voice": "Voice",
   "voice_setup_failed": "Voice setup failed: {error}",
   "waiting_for_your_input": "Waiting for your input",
@@ -568,7 +686,6 @@
   "e_g_0_9_or_every_2h": "e.g., 0 9 * * * or every 2h",
   "e_g_daily_backup": "e.g., Daily backup",
   "downloaded": "{filename} downloaded",
-  "activity_name_status": "{displayName}: {statusLabel}",
   "connection_status_label": "{connectionLabel} {label}",
   "example_host_hint": "192.168.1.50, 100.x.y.z, or hermes-machine.tailnet.ts.net",
   "example_profile_prefix_hint_full": "e.g. /profile/peter (proxy path before /api/ and /v1/)",
@@ -582,7 +699,6 @@
   "chats_stayed_in_local_spaces": "{unlinkedSessions} chats stayed in local Spaces and can be retried safely.",
   "model_recommended": "{provider} • Recommended: small and inexpensive",
   "session_meta": "{count} msgs • {model} • {time}",
-  "model_scope_label": "{model} • {scope}",
   "this_chat": "this chat",
   "profile_default": "profile default",
   "minutes_ago": "{count}m ago",
@@ -590,16 +706,12 @@
   "days_ago": "{count}d ago",
   "now_label": "now",
   "latest_label": "Latest",
+  "new_activity_label": "New activity",
+  "@new_activity_label": {
+    "description": "Label of the scroll-to-end button when something other than a message arrived below while the reader was scrolled up."
+  },
   "new_count_indicator": "{count} new",
   "new_messages": "{count, plural, one{{count} new message} other{{count} new messages}}",
-  "activity_failed_summary": "{failures} failed • {total} total",
-  "activity_completed_summary": "{count} completed",
-  "tool_start_observed": "Start observed {time} (local)",
-  "tool_last_observed": "Last observed {time} (local)",
-  "tool_result_recorded": "Result recorded {time} (local)",
-  "tool_time_unavailable": "Time unavailable",
-  "hermes_is_using_a_tool": "Hermes is using a tool",
-  "hermes_is_using_tools": "Hermes is using {count} tools",
   "delegated_tasks_completed": "{count} delegated task(s) completed",
   "delegated_tasks_active": "{count} delegated task(s) active",
   "branch_main": "{label} · main",
@@ -691,5 +803,1109 @@
   "chat_density_comfortable_description": "Roomier bubbles with a sender label above each message.",
   "chat_density_compact_description": "Tighter, unlabelled bubbles so more messages fit on screen.",
   "chat_density_label_description": "{label} — {description}",
-  "compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins": "Compact removes the You and Hermes labels and trims bubble padding, spacing, and side margins."
+  "compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins": "Compact removes the You and Hermes labels and trims bubble padding, spacing, and side margins.",
+  "material_you_fork_build": "Material You fork",
+  "fork_repository_on_github": "Fork on GitHub",
+  "upstream_project": "Upstream project",
+  "color_label": "Color",
+  "color_wallpaper": "Wallpaper",
+  "color_hermes_gold": "Hermes gold",
+  "color_blue": "Blue",
+  "color_green": "Green",
+  "color_purple": "Purple",
+  "color_pink": "Pink",
+  "color_wallpaper_description": "Matches your wallpaper",
+  "color_wallpaper_unavailable": "Wallpaper colors need Android 12 or later",
+  "pure_black": "Pure black",
+  "pure_black_description": "Use a black background in dark theme",
+  "search_connection": "Search {label}",
+  "@search_connection": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "more_approval_options": "More ways to allow",
+  "appearance_summary": "Theme, color, text size and chat density",
+  "theme_label": "Theme",
+  "text_and_chats": "Text and chats",
+  "appearance_preview_question": "How will replies look?",
+  "appearance_preview_answer": "Like this — your colors, your text size.",
+  "chat_icons": "Chat icons",
+  "chat_icons_letter": "Letter",
+  "chat_icons_on_device": "On device",
+  "chat_icons_by_hermes": "By Hermes",
+  "chat_icons_letter_blurb": "The first letter of the chat title, on the same shape for every chat.",
+  "chat_icons_on_device_blurb": "An icon matched to the chat title on this phone. Instant and private, but it only knows common topics.",
+  "chat_icons_hermes_blurb": "Hermes reads each chat title and picks an icon from the Material set. A new chat shows the on-device match until Hermes answers.",
+  "chat_icons_mixed_shapes": "Mixed shapes",
+  "chat_icons_mixed_shapes_description": "Each chat keeps a shape picked at random",
+  "chat_icons_relabel": "Relabel all chats",
+  "chat_icons_relabel_status": "{labelled} labelled by Hermes · {waiting} waiting",
+  "@chat_icons_relabel_status": {
+    "placeholders": {
+      "labelled": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_icons_privacy": "Only chat titles are sent, in batches, to a hidden chat on {connection}. It uses this profile's default model.",
+  "@chat_icons_privacy": {
+    "placeholders": {
+      "connection": {
+        "type": "String"
+      }
+    }
+  },
+  "agent_sudo_credential_title": "Agent SUDO password",
+  "agent_sudo_credential_subtitle_saved": "Saved on this device (Keystore-protected). Never shown or logged.",
+  "agent_sudo_credential_subtitle_not_saved": "Not saved",
+  "agent_sudo_auto_answer": "Answer sudo automatically",
+  "agent_sudo_auto_answer_subtitle": "Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection's gateway.",
+  "agent_sudo_save": "Save SUDO password",
+  "agent_sudo_clear": "Clear saved password",
+  "agent_sudo_audit_title": "Auto-answered requests",
+  "agent_sudo_audit_empty": "None yet",
+  "agent_sudo_password_dialog_title": "Save SUDO password",
+  "agent_sudo_password_dialog_hint": "Mac admin (sudo) password",
+  "agent_sudo_password_confirm_hint": "Repeat the password",
+  "agent_sudo_password_mismatch": "The passwords do not match",
+  "agent_sudo_password_empty": "Enter a password",
+  "agent_sudo_biometric_reason": "Confirm to enable automatic sudo answers",
+  "agent_sudo_auto_answered_notice": "Sudo request answered automatically",
+  "agent_sudo_clear_confirm": "Clear the saved SUDO password? Automatic answers stop immediately.",
+  "agent_sudo_saved_snackbar": "SUDO password saved",
+  "agent_sudo_cleared_snackbar": "SUDO password cleared",
+  "agent_sudo_fetch": "Allow Mac to fetch SUDO password",
+  "agent_sudo_fetch_subtitle": "The paired Mac's Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.",
+  "agent_sudo_fetch_notice": "Paired Mac fetched the SUDO password",
+  "agent_sudo_audit_kind_fetch": "fetch",
+  "agent_sudo_audit_kind_auto": "auto-answer",
+  "agent_sudo_enable_cancelled": "Enable cancelled — the toggle stays off.",
+  "agent_sudo_enable_needs_password": "Save the SUDO password first to enable this.",
+  "agent_sudo_enable_biometric_error": "Biometric check failed ({code}) — re-enter the SUDO password to enable instead.",
+  "@agent_sudo_enable_biometric_error": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_thinking": "Thinking",
+  "activity_failed_label": "Failed: {summary}",
+  "@activity_failed_label": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_stopped_label": "Stopped: {summary}",
+  "@activity_stopped_label": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_state_running": "Running",
+  "activity_state_completed": "Completed",
+  "activity_state_failed": "Failed",
+  "activity_show_details": "Show details",
+  "improvement_label": "Improvement:",
+  "@improvement_label": {
+    "description": "Leading word of a one-line Hermes self-improvement review in the chat, followed by what the review changed."
+  },
+  "activity_hide_details": "Hide details",
+  "activity_completed_in": "Completed in {duration}",
+  "@activity_completed_in": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_failed_after": "Failed after {duration}",
+  "@activity_failed_after": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "turn_fold_worked_for": "Worked for {duration}",
+  "@turn_fold_worked_for": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "turn_fold_steps": "{count, plural, one{Worked through {count} step} other{Worked through {count} steps}}",
+  "turn_fold_failed": "{count, plural, one{{count} failed} other{{count} failed}}",
+  "turn_fold_show_steps": "Show steps",
+  "turn_fold_hide_steps": "Hide steps",
+  "duration_hours_minutes": "{hours}h {minutes}m",
+  "@duration_hours_minutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "duration_minutes_seconds": "{minutes}m {seconds}s",
+  "@duration_minutes_seconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "duration_seconds": "{seconds}s",
+  "@duration_seconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "activity_group_commands": "{count, plural, one{Ran {count} command} other{Ran {count} commands}}",
+  "activity_group_files_read": "{count, plural, one{Read {count} file} other{Read {count} files}}",
+  "activity_group_files_edited": "{count, plural, one{Edited {count} file} other{Edited {count} files}}",
+  "activity_group_searches": "{count, plural, one{Ran {count} search} other{Ran {count} searches}}",
+  "activity_group_generic": "{count, plural, one{Used {tool} {count} time} other{Used {tool} {count} times}}",
+  "@activity_group_generic": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activity_sheet_command_executions": "Command executions",
+  "activity_sheet_arguments": "Arguments",
+  "activity_sheet_output": "Output",
+  "activity_sheet_output_truncated": "Output truncated",
+  "activity_sheet_details": "Details",
+  "thread_state_running": "Running",
+  "thread_state_needs_you": "Needs you",
+  "thread_state_done": "Done",
+  "thread_state_failed": "Failed",
+  "thread_state_stopped": "Stopped",
+  "thread_state_queued": "Queued",
+  "thread_tools_count": "{count, plural, one{{count} tool} other{{count} tools}}",
+  "@thread_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thread_untitled": "Thread",
+  "kanban_badge": "Kanban",
+  "kanban_status_running": "Running",
+  "kanban_status_queued": "Queued",
+  "kanban_status_blocked": "Blocked",
+  "kanban_status_review": "In review",
+  "kanban_status_done": "Done",
+  "kanban_read_only": "Read-only here · no Steer or Stop",
+  "kanban_latest_update": "Latest update",
+  "kanban_why_blocked": "Why it's blocked",
+  "kanban_run_transcript": "Run transcript",
+  "kanban_run_history": "Run history",
+  "kanban_run_label": "Run {number} · {status}",
+  "@kanban_run_label": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_run_interrupted": "Interrupted",
+  "kanban_run_failed": "Failed",
+  "kanban_run_timed_out": "Timed out",
+  "kanban_run_released": "Returned to queue",
+  "kanban_run_unknown": "Status unknown",
+  "kanban_no_run_yet": "No run yet",
+  "kanban_no_run_yet_body": "The task is queued. Activity will appear here when a worker starts.",
+  "kanban_no_transcript": "No transcript available for this run.",
+  "kanban_transcript_failed": "Couldn't load the transcript.",
+  "threads_all": "All",
+  "threads_paused_chip": "Paused",
+  "threads_title": "Threads",
+  "threads_slots_in_use": "{used} of {limit} slots in use",
+  "@threads_slots_in_use": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "threads_active_count": "{count, plural, =0{No threads are running} one{{count} active thread} other{{count} active threads}}",
+  "@threads_active_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threads_earlier": "Earlier threads",
+  "threads_earlier_count": "{count, plural, one{{count} finished in this chat} other{{count} finished in this chat}}",
+  "@threads_earlier_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threads_stop_tooltip": "Stop thread",
+  "threads_stop_all": "Stop all",
+  "threads_stop_all_title": "Stop all threads?",
+  "threads_stop_all_body": "{count, plural, one{This interrupts the {count} running thread in this chat.} other{This interrupts all {count} running threads in this chat.}}",
+  "@threads_stop_all_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threads_pause_new": "Pause new threads",
+  "threads_resume_new": "Resume new threads",
+  "threads_pause_gateway_wide": "Pauses new threads for every chat on this gateway. Running threads keep going.",
+  "threads_paused_gateway_wide": "New threads are paused for every chat on this gateway.",
+  "threads_action_failed": "Couldn't reach the gateway: {error}",
+  "@threads_action_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "threads_already_finished": "That thread had already finished.",
+  "thread_of_chat": "Thread of {chat}",
+  "@thread_of_chat": {
+    "placeholders": {
+      "chat": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_live": "Live",
+  "thread_task_title": "Task from the coordinator",
+  "thread_history_unavailable": "The stored transcript could not be loaded.",
+  "thread_history_partial": "Earlier steps are unavailable.",
+  "thread_live_tail_truncated": "Showing the most recent activity. Earlier steps appear when the thread finishes.",
+  "thread_no_activity_yet": "Nothing from this thread yet.",
+  "thread_live_unavailable": "Live progress isn't available for this thread right now. Its full transcript appears when it finishes.",
+  "thread_live_failed": "Couldn't load live progress. Trying again automatically.",
+  "thread_queued_waiting": "Waiting for a free slot",
+  "thread_queue_position": "Position {position} in line",
+  "@thread_queue_position": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "thread_steer_hint": "Steer this thread…",
+  "thread_steer_send": "Steer",
+  "thread_steer_sent": "Steer queued for the thread's next step.",
+  "thread_steer_acknowledged": "The thread picked up your steer.",
+  "thread_steer_did_not_land": "The thread finished before your steer landed. The text is kept so you can send it as a follow-up.",
+  "thread_steer_unsupported": "This thread doesn't accept steering.",
+  "thread_steer_unavailable_gateway": "This gateway can't steer threads.",
+  "thread_steer_failed": "Couldn't send the steer: {error}",
+  "@thread_steer_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_follow_up_hint": "Send a follow-up…",
+  "thread_follow_up_send": "Continue thread",
+  "thread_continue_queued": "Follow-up queued. It starts when a slot frees.",
+  "thread_continue_started": "The thread is running again.",
+  "thread_continue_rejected": "The gateway refused the follow-up: {reason}",
+  "@thread_continue_rejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_continue_failed": "Couldn't send the follow-up: {error}",
+  "@thread_continue_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "threads_started": "{count, plural, one{Started {count} thread} other{Started {count} threads}}",
+  "@threads_started": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thread_report_finished": "{goal} · finished",
+  "@thread_report_finished": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_report_failed": "{goal} · failed",
+  "@thread_report_failed": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_report_stopped": "{goal} · stopped",
+  "@thread_report_stopped": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_report_no_summary": "The thread returned no summary.",
+  "thread_report_show_full": "Show full report",
+  "thread_report_show_less": "Show less",
+  "thread_open": "Open thread",
+  "thread_continue_dialog_title": "Continue {goal}",
+  "@thread_continue_dialog_title": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_continue_dialog_hint": "What should it do next?",
+  "thread_update_title": "{goal} · update",
+  "@thread_update_title": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_question_title": "{goal} asks",
+  "@thread_question_title": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_updates_merged": "{count} updates merged",
+  "@thread_updates_merged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thread_reply": "Reply",
+  "thread_let_coordinator_decide": "Let coordinator decide",
+  "thread_reply_dialog_title": "Reply to {goal}",
+  "@thread_reply_dialog_title": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_reply_hint": "Your answer",
+  "thread_question_answered_by_you": "You answered: {answer}",
+  "@thread_question_answered_by_you": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_question_answered_by_coordinator": "The coordinator answered: {answer}",
+  "@thread_question_answered_by_coordinator": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_question_answered": "Answered.",
+  "thread_question_answered_coordinator_plain": "The coordinator answered.",
+  "thread_question_deciding": "Asked the coordinator to decide…",
+  "thread_question_expired": "Expired without an answer. The thread carried on.",
+  "thread_question_cancelled": "The thread stopped waiting.",
+  "thread_question_closed": "No longer waiting for an answer.",
+  "thread_reply_failed": "Couldn't send the reply: {error}",
+  "@thread_reply_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coordinator_mode": "Coordinator mode",
+  "coordinator_mode_subtitle": "Hand long work to threads",
+  "coordinator_mode_unavailable": "The gateway must be updated",
+  "coordinator_default_new_chats": "New chats use coordinator mode",
+  "coordinator_default_new_chats_subtitle": "The main chat hands longer work to background threads.",
+  "coordinator_mode_failed": "Couldn't change coordinator mode: {error}",
+  "@coordinator_mode_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "approval_from_thread": "From thread: {goal}",
+  "@approval_from_thread": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_notification_finished_title": "Thread finished",
+  "thread_notification_failed_title": "Thread failed",
+  "thread_notification_question_title": "A thread needs you",
+  "thread_notification_private_finished": "A thread finished.",
+  "thread_notification_private_attention": "A thread needs your attention.",
+  "notification_hide_content": "Hide content in notifications",
+  "notification_hide_content_subtitle": "Thread notifications only say that a thread finished or needs attention.",
+  "surfaces_setting_title": "Let Hermes show interactive cards",
+  "surfaces_setting_subtitle": "Answers can arrive as cards with controls. Applies from the next connection.",
+  "surface_untitled": "Card",
+  "surface_status_streaming": "Hermes is drawing this card…",
+  "surface_status_waiting": "Hermes is waiting for your answer",
+  "surface_status_answered": "Answered",
+  "surface_status_loading": "Loading card…",
+  "surface_note_unsupported": "Showing text: this app can't draw this card yet.",
+  "surface_note_failed": "Showing text: this card couldn't be drawn.",
+  "surface_note_removed": "This card was removed.",
+  "surface_note_error": "Hermes couldn't finish this card.",
+  "surface_note_unavailable": "Showing text: the card couldn't be loaded.",
+  "surface_action_failed": "That didn't go through. Try again.",
+  "surface_action_busy": "Hermes is busy. Try again in a moment.",
+  "surface_action_stale": "This card changed. Showing the latest version.",
+  "surface_action_closed": "This card no longer takes actions.",
+  "surface_action_sent": "Sent to Hermes",
+  "surface_a11y_status_ok": "OK",
+  "surface_a11y_status_warning": "Warning",
+  "surface_a11y_status_error": "Error",
+  "surface_a11y_status_info": "Info",
+  "surface_a11y_status_pending": "Pending",
+  "surface_a11y_status_running": "Running",
+  "surface_a11y_trend_up": "up",
+  "surface_a11y_trend_down": "down",
+  "surface_a11y_trend_flat": "no change",
+  "surface_a11y_progress_unknown": "In progress",
+  "surface_expand": "Expand",
+  "canvas_empty": "This canvas is empty. Open it to start drawing.",
+  "canvas_elements_count": "Elements: {count}",
+  "canvas_edges_count": "Links: {count}",
+  "canvas_edited": "Edited {time}",
+  "canvas_preview_partial": "Not shown in this preview: {count}",
+  "canvas_preview_a11y": "Canvas preview. {summary}",
+  "canvas_card_stale": "Stale",
+  "canvas_card_stale_since": "Stale · last read {time}",
+  "canvas_card_never_read": "Stale · never read",
+  "canvas_status_running": "Running",
+  "canvas_status_waiting": "Waiting",
+  "canvas_status_done": "Done",
+  "canvas_status_failed": "Failed",
+  "canvas_status_open": "Open",
+  "canvas_status_closed": "Closed",
+  "canvas_status_unknown": "Unknown",
+  "canvas_mode_edit": "Editing",
+  "canvas_mode_read": "Read only",
+  "canvas_read_unsupported": "This gateway can't save canvas edits.",
+  "canvas_read_closed": "This canvas is closed.",
+  "canvas_read_offline": "Offline. Reconnect to keep editing.",
+  "canvas_offline_queued": "Offline. Your edits will be saved when you reconnect.",
+  "canvas_note_edits_lost": "Some edits could not be saved. Showing the saved canvas.",
+  "canvas_note_refused": "That edit was refused. Showing the saved canvas.",
+  "canvas_note_limit": "That edit goes over a canvas limit: {limit}.",
+  "canvas_note_action_unavailable": "This gateway can't take that from a canvas yet.",
+  "canvas_note_ref_unavailable": "Couldn't open that.",
+  "canvas_note_export_failed": "Couldn't export the canvas.",
+  "canvas_note_image_failed": "Couldn't add that image.",
+  "canvas_note_dismiss": "Dismiss",
+  "canvas_share": "Share as image",
+  "canvas_add_image": "Add image",
+  "canvas_unavailable": "The canvas can't be shown on this device.",
+  "canvas_selection_chip": "About: {label}",
+  "canvas_selection_chip_more": "About: {label}, +{count}",
+  "canvas_selection_clear": "Clear canvas selection",
+  "canvas_selection_not_sent": "This gateway can't receive a canvas selection yet. Your message is sent without it.",
+  "canvas_ref_last_read": "Last read {time}",
+  "canvas_ref_thread": "Thread",
+  "canvas_ref_bead": "Task",
+  "canvas_ref_session": "Chat",
+  "canvas_ref_artifact": "File",
+  "canvas_ref_close": "Close",
+  "workspace_close": "Close workspace",
+  "workspace_divider_label": "Resize panes",
+  "surface_action_chose": "You chose: {choice}",
+  "surface_image_load": "Load image",
+  "surface_image_placeholder": "Image",
+  "surface_table_yes": "Yes",
+  "surface_table_no": "No",
+  "surface_a11y_table": "Table, {rows} rows. Columns: {columns}",
+  "surface_a11y_latest": "latest {value}",
+  "surface_a11y_range": "{count} values from {low} to {high}",
+  "surface_a11y_values": "Values: {values}",
+  "surface_a11y_diagram_nodes": "Nodes: {nodes}",
+  "surface_a11y_diagram_edges": "Connections: {edges}",
+  "surface_a11y_diagram_edge": "{from} to {to}",
+  "surface_a11y_diagram_group": "Group {name}: {members}",
+  "surface_recommended": "Recommended",
+  "surface_choose": "Choose",
+  "surface_a11y_choose": "Choose {option}",
+  "surface_a11y_file": "File",
+  "surface_a11y_file_image": "Image file",
+  "surface_a11y_file_artifact": "Artifact",
+  "surface_form_closed_interrupted": "This form was closed: the turn was stopped.",
+  "surface_form_closed_timeout": "This form was closed: it wasn't answered in time.",
+  "surface_answer_receipt": "Your answer: {answer}",
+  "surface_inspector_setting_title": "Surface inspector",
+  "surface_inspector_setting_subtitle": "Long-press an interactive card to see its ID, revision and payload. For debugging.",
+  "surface_inspector_title": "Card details",
+  "surface_inspector_id": "Surface ID",
+  "surface_inspector_name": "Name",
+  "surface_inspector_renderer": "Renderer",
+  "surface_inspector_catalog": "Catalog",
+  "surface_inspector_revision": "Revision",
+  "surface_inspector_status": "Status",
+  "surface_inspector_validation": "Validation",
+  "surface_inspector_valid": "Valid: drawn",
+  "surface_inspector_fallback": "Showing fallback ({reason})",
+  "surface_inspector_payload": "Payload (JSON)",
+  "surface_inspector_no_payload": "No payload is held for this card.",
+  "surface_inspector_fallback_text": "Fallback text",
+  "surface_inspector_show_fallback": "Show fallback",
+  "surface_inspector_hide_fallback": "Hide fallback",
+  "surface_inspector_copy": "Copy JSON",
+  "surface_inspector_copied": "JSON copied",
+  "surface_list_more": "Show {count} more",
+  "surface_form_closed": "This form was closed without an answer.",
+  "canvas_note_ref_stale": "Hermes couldn't read what this card points to, so there's nothing to open.",
+  "canvas_note_action_sent": "Sent to Hermes. The reply is in the chat.",
+  "canvas_note_action_failed": "That didn't go through. Try again.",
+  "canvas_stopped": "The canvas stopped. Nothing is lost: reload it to keep working.",
+  "canvas_reload": "Reload canvas",
+  "canvas_ask_selection": "Ask about selection",
+  "canvas_open_ref_title": "Open this?",
+  "canvas_open_ref_untitled": "Hermes read no title for it.",
+  "canvas_open_ref_open": "Open",
+  "canvas_open_ref_cancel": "Cancel",
+  "canvas_new": "New canvas",
+  "canvas_new_title_label": "Canvas title",
+  "canvas_new_create": "Create",
+  "canvas_new_failed": "Couldn't create the canvas.",
+  "project_folder_label": "Folder",
+  "project_folder_new_default": "New folder (created for you)",
+  "project_folder_use_existing": "Use an existing folder",
+  "project_folder_clear": "Use a new folder instead",
+  "folder_picker_title": "Choose a folder",
+  "folder_picker_use_this": "Use this folder",
+  "folder_picker_up": "Up one level",
+  "folder_picker_empty_title": "No folders here",
+  "folder_picker_empty_message": "This folder has no subfolders. You can still use it.",
+  "folder_picker_error_title": "Could not load folders",
+  "project_created_folder_not_attached": "Project created, but the folder could not be attached: {error}",
+  "model_and_effort": "Model and effort",
+  "search_models_count": "Search {count} models",
+  "model_default_badge": "Default",
+  "no_models_match_query": "No models match “{query}”",
+  "no_models_match_filters": "No models match these filters",
+  "clear_filters": "Clear filters",
+  "recent_and_default": "Recent & default",
+  "project_filter_chats": "Filter chats",
+  "project_show_all": "Show all",
+  "project_close_search": "Close search",
+  "project_no_filtered_chats": "No chats in this filter",
+  "project_no_filtered_chats_message": "Choose another filter.",
+  "project_no_reported_subfolders": "No reported subfolders",
+  "project_no_reported_subfolders_message": "Files shows the folder paths the gateway reports, not the contents of the host filesystem.",
+  "process_complete_kind": "Background process",
+  "process_complete_fallback": "Background process finished",
+  "process_complete_report": "Report sent to Hermes",
+  "process_complete_report_empty": "No report text was stored",
+  "user_image_open": "Open image",
+  "@user_image_open": {
+    "description": "Accessible label of a photo thumbnail the user attached; tapping opens the uncropped image."
+  },
+  "reply_branch_new_chat": "Branch in new chat",
+  "reply_branch_unavailable": "This gateway cannot branch from a specific reply yet",
+  "reply_branch_not_saved": "This reply is still being saved. Try again in a moment.",
+  "@reply_branch_not_saved": {"description": "Branch in new chat was pressed on a reply that has no stored message id yet"},
+  "reply_branch_refused": "This reply can't start a branch",
+  "@reply_branch_refused": {"description": "The gateway refused the selected reply as a branch point"},
+  "reply_branch_uncertain": "Couldn't confirm the branch. Tap Branch in new chat again to open it.",
+  "@reply_branch_uncertain": {"description": "A branch request ended without a confirmed result (timeout, lost connection or still in progress); tapping Branch again reuses the same request"},
+  "reply_to_message": "Reply",
+  "reply_quote_label": "Replying to Hermes",
+  "reply_quote_remove": "Remove quote",
+  "connection_card_title": "Connection request",
+  "@connection_card_title": {"description": "Header of the card where Hermes asks to install or connect an MCP server, plugin or skill"},
+  "connection_card_install": "Install {name}?",
+  "@connection_card_install": {"placeholders": {"name": {"type": "String"}}},
+  "connection_card_enable": "Enable {name}?",
+  "@connection_card_enable": {"placeholders": {"name": {"type": "String"}}},
+  "connection_card_connect": "Connect {name}",
+  "@connection_card_connect": {"placeholders": {"name": {"type": "String"}}},
+  "connection_kind_mcp": "MCP server",
+  "connection_kind_plugin": "Plugin",
+  "connection_kind_skill": "Skill",
+  "connection_kind_connector": "Account",
+  "connection_runs": "Runs: {command}",
+  "@connection_runs": {"placeholders": {"command": {"type": "String"}}},
+  "connection_contacts": "Connects to: {url}",
+  "@connection_contacts": {"placeholders": {"url": {"type": "String"}}},
+  "connection_source": "Source: {repo}",
+  "@connection_source": {"placeholders": {"repo": {"type": "String"}}},
+  "connection_state_pending": "Waiting for your answer",
+  "connection_state_initiated": "Working…",
+  "connection_state_connected": "Done",
+  "connection_state_skipped": "Declined",
+  "connection_state_failed": "Failed",
+  "connection_state_expired": "Expired",
+  "connection_approve": "Approve",
+  "connection_decline": "Decline",
+  "connection_approve_semantics": "Approve {name}",
+  "@connection_approve_semantics": {"placeholders": {"name": {"type": "String"}}},
+  "connection_decline_semantics": "Decline {name}",
+  "@connection_decline_semantics": {"placeholders": {"name": {"type": "String"}}},
+  "connection_continue": "Continue without connecting",
+  "connection_unsupported_credentials": "This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.",
+  "connection_unsupported_sign_in": "Sign-in for this continues on the desktop. You can decline it here.",
+  "connection_unsupported_unknown": "Android cannot approve this kind of request. You can decline it here.",
+  "connection_directory_unsupported": "The connections directory is not available on Android.",
+  "connection_deadline": "Answer within {minutes} min",
+  "@connection_deadline": {"placeholders": {"minutes": {"type": "int"}}},
+  "connection_timed_out": "Timed out. Ask Hermes again to retry.",
+  "connection_settled": "Request finished",
+  "connection_closed": "This request is no longer open.",
+  "connection_sending": "Sending your answer…",
+  "connection_respond_failed": "Your answer was not delivered: {error}",
+  "@connection_respond_failed": {"placeholders": {"error": {"type": "String"}}},
+  "connection_answered": "Answered",
+  "connection_waiting_gateway": "Not answerable here until the gateway resends it",
+  "connection_state_unknown": "Result not received",
+  "connection_outcome_approved": "Approved",
+  "connection_outcome_declined": "Declined",
+  "connection_outcome_continued": "Continued",
+  "connection_outcome_timed_out": "Timed out",
+  "connection_outcome_closed": "No longer open",
+  "connection_outcome_unanswered": "Not answered",
+  "connection_outcome_elsewhere": "Not answered here",
+  "connection_outcome_semantics": "{outcome}: {request}",
+  "@connection_outcome_semantics": {"placeholders": {"outcome": {"type": "String"}, "request": {"type": "String"}}},
+  "approval_card_tool_terminal": "Terminal",
+  "approval_card_title": "Allow this command?",
+  "approval_card_title_action": "Allow this action?",
+  "approval_outcome_once": "Approved once",
+  "approval_outcome_session": "Approved for this session",
+  "approval_outcome_always": "Always allowed",
+  "approval_outcome_deny": "Denied",
+  "approval_outcome_expired": "Expired — not approved",
+  "approval_outcome_withdrawn": "Withdrawn — not approved",
+  "approval_outcome_resolved": "Answered elsewhere — choice not known here",
+  "@approval_outcome_resolved": {
+    "description": "Approval card outcome when another device or client answered the request; this device does not know which choice was made."
+  },
+  "approval_outcome_unknown": "Ended — outcome unknown here",
+  "@approval_outcome_unknown": {
+    "description": "Approval card outcome when the request ended in a way this device cannot read; never implies approved or not approved."
+  },
+  "approval_card_inactive": "Not active here — no answer sent",
+  "approval_card_lines": "{count, plural, =1{1 line} other{{count} lines}}",
+  "@approval_card_lines": {"placeholders": {"count": {"type": "int"}}},
+  "approval_card_code_not_kept": "The code is not kept on this device",
+  "approval_card_card_only": "Only a tap on this card answers it",
+  "approval_card_expires_at": "Expires {time}",
+  "@approval_card_expires_at": {"placeholders": {"time": {"type": "String"}}},
+  "approval_card_reconnecting": "Reconnecting — Hermes is still waiting, nothing was sent",
+  "pending_approvals_title": "Pending approvals",
+  "pending_approvals_waiting": "{count, plural, =1{1 approval waiting} other{{count} approvals waiting}}",
+  "@pending_approvals_waiting": {"placeholders": {"count": {"type": "int"}}},
+  "pending_approvals_reconnecting": "Reconnecting",
+  "pending_approvals_empty": "Nothing is waiting for approval",
+  "pending_approvals_review": "Review",
+  "context_window_title": "Context",
+  "context_window_about_left": "About {percent}% left",
+  "@context_window_about_left": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_low_about_left": "Low · about {percent}% left",
+  "@context_window_low_about_left": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_summarizing": "Summarizing now",
+  "context_window_not_reported": "Not reported",
+  "context_window_room_left": "Room left in this chat's model window",
+  "context_window_estimated_room_left": "Estimated room left in this chat's model window",
+  "context_window_summarizing_detail": "Remaining space shows again when Hermes reports it",
+  "context_window_not_reported_detail": "Hermes hasn't reported remaining context for this chat",
+  "context_window_semantics_left": "Context: about {percent}% left",
+  "@context_window_semantics_left": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_semantics_low": "Context: low, about {percent}% left",
+  "@context_window_semantics_low": {"placeholders": {"percent": {"type": "int"}}},
+  "context_window_semantics_summarizing": "Context: summarizing conversation",
+  "context_window_semantics_not_reported": "Context: not reported",
+  "context_window_percent_left": "{percent}% left",
+  "@context_window_percent_left": {"placeholders": {"percent": {"type": "int"}}},
+  "model_for_this_chat": "Model for this chat",
+  "model_sheet_default": "Default: {model}",
+  "@model_sheet_default": {"placeholders": {"model": {"type": "String"}}},
+  "model_sheet_default_via": "via {provider}",
+  "@model_sheet_default_via": {"placeholders": {"provider": {"type": "String"}}},
+  "model_sheet_thinking": "Thinking",
+  "model_sheet_apply": "Apply",
+  "canvas_chat_title": "Chat",
+  "canvas_chat_waiting": "Waiting for Hermes…",
+  "canvas_chat_waiting_semantics": "Waiting for Hermes",
+  "canvas_chat_new_replies": "{count, plural, one{{count} new reply} other{{count} new replies}}",
+  "@canvas_chat_new_replies": {"placeholders": {"count": {"type": "int"}}},
+  "canvas_chat_unread_semantics": "{count, plural, one{{count} unread reply} other{{count} unread replies}}",
+  "@canvas_chat_unread_semantics": {"placeholders": {"count": {"type": "int"}}},
+  "canvas_chat_no_unread": "No unread replies",
+  "canvas_chat_handle_semantics": "Chat. {status}. {action}",
+  "@canvas_chat_handle_semantics": {"placeholders": {"status": {"type": "String"}, "action": {"type": "String"}}},
+  "canvas_chat_open": "Open",
+  "canvas_chat_collapse": "Collapse",
+  "canvas_chat_hide": "Hide chat",
+  "canvas_chat_show": "Show chat",
+  "canvas_chat_expand": "Expand chat",
+  "canvas_chat_show_less": "Show less of the chat",
+  "canvas_chat_new_divider": "New",
+  "canvas_chat_replied": "Hermes replied. {status}",
+  "@canvas_chat_replied": {"placeholders": {"status": {"type": "String"}}},
+  "canvas_chat_replied_read": "Hermes replied.",
+  "canvas_chat_asked": "Asked Hermes about {label}. Waiting for a reply.",
+  "@canvas_chat_asked": {"placeholders": {"label": {"type": "String"}}},
+  "activity_tool_suffix": "({tool})",
+  "@activity_tool_suffix": {"description": "Friendly tool name in muted parentheses after a tool call purpose, e.g. \"Checking for an existing bug report (Terminal)\".", "placeholders": {"tool": {"type": "String"}}},
+  "activity_sheet_tool_id": "Tool: {tool}",
+  "@activity_sheet_tool_id": {"description": "Exact tool identifier in a tool call detail sheet.", "placeholders": {"tool": {"type": "String"}}},
+  "tool_name_terminal": "Terminal",
+  "@tool_name_terminal": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_read_file": "Read file",
+  "@tool_name_read_file": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_write_file": "Write file",
+  "@tool_name_write_file": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_edit_file": "Edit file",
+  "@tool_name_edit_file": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_search_files": "Search files",
+  "@tool_name_search_files": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_session_search": "Search past chats",
+  "@tool_name_session_search": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_web_search": "Web search",
+  "@tool_name_web_search": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_web_page": "Web page",
+  "@tool_name_web_page": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_browser": "Browser",
+  "@tool_name_browser": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_code": "Code",
+  "@tool_name_code": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_read_skill": "Read skill",
+  "@tool_name_read_skill": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "tool_name_inspect_image": "Inspect image",
+  "@tool_name_inspect_image": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "approval_action_approve_once": "Approve once",
+  "approval_action_session": "For this session",
+  "approval_card_title_decided": "Command approval",
+  "approval_card_title_action_decided": "Action approval",
+  "approval_card_show_command": "Show command",
+  "approval_card_hide_command": "Hide command",
+  "approval_card_decided_by_you": "by you · {time}",
+  "@approval_card_decided_by_you": {"description": "Under an approval card's outcome chip: who decided and when.", "placeholders": {"time": {"type": "String"}}},
+  "approval_notice_title": "Approval waiting",
+  "approval_notice_in_chat": "in {chat}",
+  "@approval_notice_in_chat": {"description": "Approval notice subtitle: the chat that holds the waiting approval.", "placeholders": {"chat": {"type": "String"}}},
+  "inline_ask_eyebrow": "Hermes is asking",
+  "@inline_ask_eyebrow": {"description": "Eyebrow on an inline clarify-question card in the chat, and the notice title for a waiting question."},
+  "inline_ask_suggested": "Suggested",
+  "@inline_ask_suggested": {"description": "Badge on the choice Hermes recommends in an inline question card."},
+  "inline_ask_skipped": "Skipped",
+  "@inline_ask_skipped": {"description": "Outcome chip on a question or secret card the user skipped."},
+  "inline_ask_closed": "No longer needed",
+  "@inline_ask_closed": {"description": "Outcome chip on a question or secret card Hermes withdrew before it was answered."},
+  "inline_secret_eyebrow": "Hermes needs a secret",
+  "@inline_secret_eyebrow": {"description": "Eyebrow on an inline secret/password card, and the notice title for a waiting secret."},
+  "inline_secret_saved": "Saved, hidden",
+  "@inline_secret_saved": {"description": "Outcome chip after a secret was sent; the value is never shown."},
+  "inline_secret_sent": "Sent, hidden",
+  "@inline_secret_sent": {"description": "Outcome chip after a sudo password was sent; the value is never shown."},
+  "inline_secret_show": "Show value",
+  "@inline_secret_show": {"description": "Tooltip: reveal the typed secret in the field."},
+  "inline_secret_hide": "Hide value",
+  "@inline_secret_hide": {"description": "Tooltip: mask the typed secret in the field."},
+  "inline_secret_where": "Sent straight to the Hermes gateway for its settings. This app never keeps it or shows it in the chat.",
+  "@inline_secret_where": {"description": "Where a secret typed into the inline card goes."},
+  "inline_secret_where_sudo": "Sent straight to the Hermes gateway for this command only. This app never keeps it or shows it in the chat.",
+  "@inline_secret_where_sudo": {"description": "Where a sudo password typed into the inline card goes."},
+  "thread_replied_at": "You replied · {time}",
+  "@thread_replied_at": {"description": "On a thread question card after the user replied inline.", "placeholders": {"time": {"type": "String"}}},
+  "thread_reply_send": "Send reply",
+  "@thread_reply_send": {"description": "Accessibility label of the send button in a thread card reply field."},
+  "agent_sudo_not_now": "Not now",
+  "@agent_sudo_not_now": {"description": "Closes the inline SUDO password form without saving."},
+  "inline_requests_waiting": "{count} requests waiting",
+  "@inline_requests_waiting": {"description": "Notice title when several requests (approvals, questions, secrets) wait in other chats.", "placeholders": {"count": {"type": "int"}}},
+  "model_progress_loading": "Loading {model}",
+  "@model_progress_loading": {"description": "Status line in the reply's place while a local model loads (cold start); model is its display name.", "placeholders": {"model": {"type": "String"}}},
+  "model_progress_loading_model": "Loading the model",
+  "@model_progress_loading_model": {"description": "Status line while a local model loads when the gateway did not name it."},
+  "model_progress_reading": "Reading your message",
+  "@model_progress_reading": {"description": "Status line in the reply's place while a local model reads the prompt before its first token."},
+  "model_progress_percent": "{percent}%",
+  "@model_progress_percent": {"description": "How far the model has loaded or read, as a whole percent.", "placeholders": {"percent": {"type": "int"}}},
+  "model_progress_history": "{tokens} tokens of chat history",
+  "@model_progress_history": {"description": "Caption under the reading status: the size of the chat history the model reads.", "placeholders": {"tokens": {"type": "String"}}},
+  "model_timing_loaded_in": "loaded in {seconds} s",
+  "@model_timing_loaded_in": {"description": "Part of the timing line under a reply: how long the model took to load.", "placeholders": {"seconds": {"type": "String"}}},
+  "model_timing_already_loaded": "already loaded",
+  "@model_timing_already_loaded": {"description": "Part of the timing line under a reply: the model was already in memory."},
+  "model_timing_read_in": "read in {seconds} s",
+  "@model_timing_read_in": {"description": "Part of the timing line under a reply: how long the model took to read the prompt.", "placeholders": {"seconds": {"type": "String"}}},
+  "model_timing_tokens_per_second": "{rate} tokens/s",
+  "@model_timing_tokens_per_second": {"description": "Part of the timing line under a reply: generation speed.", "placeholders": {"rate": {"type": "String"}}},
+  "project_board_title": "Board",
+  "project_board_open_count": "{count} open",
+  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "project_board_updated_now": "updated just now",
+  "project_board_updated_minutes": "updated {minutes} min ago",
+  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "project_board_col_in_progress": "In progress",
+  "project_board_col_ready": "Ready",
+  "project_board_col_blocked": "Blocked",
+  "project_board_col_done": "Done",
+  "project_board_col_other": "Other open",
+  "project_board_run_title": "Epic run · {epic}",
+  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "project_board_run_progress": "{done} of {total} done · {live} being worked on",
+  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "project_board_run_needs_you": "{count} need you",
+  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "project_board_run_watch": "Watch",
+  "project_board_run_show_all": "Show all",
+  "project_board_phase_queued": "Queued",
+  "project_board_phase_working": "Working",
+  "project_board_phase_handed_off": "Handed off",
+  "project_board_phase_verifying": "Verifying",
+  "project_board_phase_landing": "Landing",
+  "project_board_phase_landed": "Landed",
+  "project_board_phase_done": "Done",
+  "project_board_phase_needs_you": "Needs you",
+  "project_board_attempt": "attempt {n}",
+  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "project_board_minutes": "{minutes} min",
+  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "project_board_waiting_on": "Waiting on {count}",
+  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "project_board_unlocks": "Unlocks {count}",
+  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "project_board_unassigned": "Unassigned",
+  "project_board_unsupported_title": "Not available on this Hermes yet",
+  "project_board_unsupported_body": "This Hermes can't read project boards. Update Hermes to see this project's issues here.",
+  "project_board_no_beads_title": "No Beads in this project",
+  "project_board_no_beads_body": "This project's folder has no .beads folder. Ask Hermes to set one up, or open another project.",
+  "project_board_failed_title": "Couldn't read the board",
+  "project_board_retry": "Retry",
+  "project_board_stale": "Board from {minutes} min ago · reconnecting",
+  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "project_board_truncated": "Showing the first 500 open issues",
+  "project_board_empty_column": "Nothing here",
+  "project_board_done_newest": "Showing the newest {shown} of {total}",
+  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "project_issue_now": "Now · {epic}",
+  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "project_issue_open_execution": "Open execution",
+  "project_issue_acceptance": "Acceptance",
+  "project_issue_acceptance_met": "{met} of {total} shown met",
+  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "project_issue_no_evidence": "No evidence yet",
+  "project_issue_evidence": "Handoff evidence · {evidence}",
+  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "project_issue_verified": "Verified by Hermes's check",
+  "project_issue_check_failed": "Hermes's check failed",
+  "project_issue_description": "Description",
+  "project_issue_design": "Design",
+  "project_issue_notes": "Notes",
+  "project_issue_show_more": "Show more",
+  "project_issue_show_less": "Show less",
+  "project_issue_unlocks": "Unlocks",
+  "project_issue_waiting_on": "Waiting on",
+  "project_issue_part_of": "Part of",
+  "project_issue_details": "Details",
+  "project_issue_assignee": "Assignee",
+  "project_issue_created": "Created",
+  "project_issue_comments": "Comments",
+  "project_issue_closed_because": "Closed: {reason}",
+  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "project_issue_copy_id": "Copy issue ID",
+  "project_issue_copied": "Issue ID copied",
+  "project_issue_failed": "Couldn't read this issue",
+  "project_exec_title": "Execution",
+  "project_exec_so_far": "so far",
+  "project_exec_attempts": "attempts",
+  "project_exec_picked_up": "Picked up",
+  "project_exec_worked": "Worked",
+  "project_exec_handed_off": "Handed off",
+  "project_exec_verifying": "Verifying",
+  "project_exec_verified": "Verified",
+  "project_exec_landed": "Landed",
+  "project_exec_closed": "Closed in Beads",
+  "project_exec_not_reported": "Not reported",
+  "project_exec_not_yet": "Not yet",
+  "project_exec_now": "now",
+  "project_exec_attempt_row": "Attempt {n} · {outcome}",
+  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "project_exec_attempt_running": "running",
+  "project_exec_files": "{count} files changed",
+  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "project_exec_criteria": "{count} criteria with evidence",
+  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "project_exec_landed_sha": "Integrated at {sha}",
+  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "project_exec_failed": "Failed: {reason}",
+  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "project_exec_from_base": "fresh checkout of {sha}",
+  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "project_exec_landing_pending": "Merges into the run's branch once verified",
+  "project_exec_closed_pending": "Hermes closes the issue in Beads only after it lands",
+  "project_exec_failed_read": "Couldn't read this card",
+  "project_board_chip_open": "Open",
+  "project_board_entry": "Board",
+  "now_line_working": "Working",
+  "now_line_tools": "{count, plural, one{{count} tool} other{{count} tools}}",
+  "now_line_label": "Current step",
+  "@now_line_tools": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "now_line_stalled": "No progress for {minutes} min",
+  "@now_line_stalled": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "live_step_count": "{current} of {total}",
+  "live_step_show_calls": "Show this step's tool calls",
+  "live_step_hide_calls": "Hide this step's tool calls",
+  "activity_sheet_hermes_said": "Hermes said",
+  "activity_sheet_step_calls": "{count, plural, one{The only call in this step} other{One of {count} calls in this step}}",
+  "@live_step_count": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@activity_sheet_step_calls": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thread_marker_started": "Started a thread: {title}",
+  "@thread_marker_started": {"placeholders": {"title": {"type": "String"}}},
+  "thread_marker_needs_you": "Needs you: {question}",
+  "@thread_marker_needs_you": {"placeholders": {"question": {"type": "String"}}},
+  "thread_marker_failed": "Failed: {error}",
+  "@thread_marker_failed": {"placeholders": {"error": {"type": "String"}}},
+  "thread_marker_stopped": "Stopped by you",
+  "thread_answer": "Answer",
+  "thread_reply_more": "Reply…",
+  "thread_retry": "Retry",
+  "thread_show": "Show",
+  "thread_count_needs_you": "{count, plural, one{{count} needs you} other{{count} need you}}",
+  "@thread_count_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "thread_count_failed": "{count} failed",
+  "@thread_count_failed": {"placeholders": {"count": {"type": "int"}}},
+  "thread_count_running": "{count} running",
+  "@thread_count_running": {"placeholders": {"count": {"type": "int"}}},
+  "thread_count_waiting": "{count} waiting",
+  "@thread_count_waiting": {"placeholders": {"count": {"type": "int"}}},
+  "thread_count_done": "{count} done",
+  "@thread_count_done": {"placeholders": {"count": {"type": "int"}}},
+  "thread_count_total": "{count, plural, one{{count} thread} other{{count} threads}}",
+  "@thread_count_total": {"placeholders": {"count": {"type": "int"}}},
+  "thread_pill_running": "{count, plural, one{{count} thread running} other{{count} threads running}}",
+  "@thread_pill_running": {"placeholders": {"count": {"type": "int"}}},
+  "thread_pill_done": "{count, plural, one{{count} thread done} other{{count} threads done}}",
+  "@thread_pill_done": {"placeholders": {"count": {"type": "int"}}},
+  "thread_pill_hint": "Opens the threads tray",
+  "thread_tray_finished": "{count, plural, one{{count} finished} other{{count} finished}}",
+  "@thread_tray_finished": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_close": "Close the threads tray",
+  "thread_announce_needs_you": "{title} needs you",
+  "@thread_announce_needs_you": {"placeholders": {"title": {"type": "String"}}},
+  "thread_announce_failed": "{title} failed",
+  "@thread_announce_failed": {"placeholders": {"title": {"type": "String"}}},
+  "thread_filter_all": "All",
+  "thread_reports_batch": "{count, plural, one{{count} thread report} other{{count} thread reports}} · {outcome}",
+  "@thread_reports_batch": {"placeholders": {"count": {"type": "int"}, "outcome": {"type": "String"}}},
+  "thread_reports_all_done": "all done",
+  "thread_reports_stopped": "{count} stopped",
+  "@thread_reports_stopped": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_round": "{count, plural, one{This round · {count} thread} other{This round · {count} threads}}",
+  "@thread_tray_round": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_earlier": "{count, plural, other{Earlier in this chat · {count} finished}}",
+  "@thread_tray_earlier": {"placeholders": {"count": {"type": "int"}}},
+  "thread_tray_more": "+{count} more",
+  "@thread_tray_more": {"placeholders": {"count": {"type": "int"}}},
+  "thread_models_header": "{count, plural, one{Models · 1 run} other{Models · {count} runs}}",
+  "@thread_models_header": {"placeholders": {"count": {"type": "int"}}},
+  "thread_models_different_count": "{count, plural, other{{count} different}}",
+  "@thread_models_different_count": {"placeholders": {"count": {"type": "int"}}},
+  "thread_model_different": "Different",
+  "thread_model_same": "Same model",
+  "thread_model_not_reported": "Not reported",
+  "thread_model_asked_for": "asked for {model}",
+  "@thread_model_asked_for": {"placeholders": {"model": {"type": "String"}}},
+  "thread_model_warning_count": "{count, plural, one{1 warning} other{{count} warnings}}",
+  "@thread_model_warning_count": {"placeholders": {"count": {"type": "int"}}},
+  "thread_model_source_usage": "From Claude's usage record for this run.",
+  "thread_model_source_response": "From the model name in Codex's server reply.",
+  "thread_model_source_store": "From agy's own record of this turn.",
+  "thread_model_source_other": "From the CLI's own record of this run.",
+  "thread_model_answered_instead": "{served} answered instead of {requested}.",
+  "@thread_model_answered_instead": {"placeholders": {"served": {"type": "String"}, "requested": {"type": "String"}}},
+  "thread_model_no_record": "The CLI kept no record of this run, so the model that answered is unknown. It is not assumed to be the one asked for.",
+  "thread_model_ran": "Ran {duration}",
+  "@thread_model_ran": {"placeholders": {"duration": {"type": "String"}}},
+  "thread_model_unfinished": "Did not finish"
 }

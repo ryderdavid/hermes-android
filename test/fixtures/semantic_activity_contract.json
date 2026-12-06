@@ -1,0 +1,547 @@
+{
+ "_source": "scripts/semantic_activity_contract.py against ebd0811023",
+ "frames": [
+  {
+   "type": "tool.start",
+   "data": {
+    "tool_id": "call-1",
+    "name": "terminal",
+    "context": "./tracker find crash",
+    "action_category": "command",
+    "args": {
+     "command": "./tracker find crash"
+    },
+    "session_id": "contract-chat"
+   }
+  },
+  {
+   "type": "tool.complete",
+   "data": {
+    "tool_id": "call-1",
+    "name": "terminal",
+    "args": {
+     "command": "./tracker find crash"
+    },
+    "action_category": "command",
+    "duration_s": 0.07943105697631836,
+    "result": {
+     "exit_code": 0,
+     "output": "no matches"
+    },
+    "session_id": "contract-chat"
+   }
+  },
+  {
+   "type": "message.complete",
+   "data": {
+    "text": "Nothing is filed for that crash yet.",
+    "session_id": "contract-chat"
+   }
+  },
+  {
+   "type": "tool.purpose",
+   "data": {
+    "tool_id": "call-1",
+    "name": "terminal",
+    "purpose": "Checking for an existing bug report",
+    "action_category": "search",
+    "session_id": "contract-chat"
+   }
+  },
+  {
+   "type": "review.summary",
+   "data": {
+    "review_id": "1c01cfbac9624cb7aeec71ec9e19ffe9",
+    "text": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+    "receipt": [
+     "Patched SKILL.md in skill 'github-pr-workflow' (1 replacement)."
+    ],
+    "headline": "Name your fork as the merge destination",
+    "explanation": "Handoffs now name the fork and its target branch. Naming upstream sent a merge to the wrong repository.",
+    "session_id": "contract-chat"
+   }
+  }
+ ],
+ "api_before_refinement": [
+  {
+   "id": 1,
+   "session_id": "contract-chat",
+   "role": "user",
+   "content": "Is that crash filed already?",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206970.898818,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 2,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "",
+   "tool_call_id": null,
+   "tool_calls": [
+    {
+     "id": "call-1",
+     "type": "function",
+     "function": {
+      "name": "terminal",
+      "arguments": "{\"command\": \"./tracker find crash\"}"
+     }
+    }
+   ],
+   "tool_name": null,
+   "timestamp": 1796206970.900449,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 3,
+   "session_id": "contract-chat",
+   "role": "tool",
+   "content": "{\"exit_code\": 0, \"output\": \"no matches\"}",
+   "tool_call_id": "call-1",
+   "tool_calls": null,
+   "tool_name": "terminal",
+   "timestamp": 1796206970.979646,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 4,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "Nothing is filed for that crash yet.",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206970.981877,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  }
+ ],
+ "api": [
+  {
+   "id": 1,
+   "session_id": "contract-chat",
+   "role": "user",
+   "content": "Is that crash filed already?",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206970.898818,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 2,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "",
+   "tool_call_id": null,
+   "tool_calls": [
+    {
+     "id": "call-1",
+     "type": "function",
+     "function": {
+      "name": "terminal",
+      "arguments": "{\"command\": \"./tracker find crash\"}"
+     }
+    }
+   ],
+   "tool_name": null,
+   "timestamp": 1796206970.900449,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 3,
+   "session_id": "contract-chat",
+   "role": "tool",
+   "content": "{\"exit_code\": 0, \"output\": \"no matches\"}",
+   "tool_call_id": "call-1",
+   "tool_calls": null,
+   "tool_name": "terminal",
+   "timestamp": 1796206970.979646,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null,
+   "purpose": "Checking for an existing bug report",
+   "action_category": "search"
+  },
+  {
+   "id": 4,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "Nothing is filed for that crash yet.",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206970.981877,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 5,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206971.5179079,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": "review_summary",
+   "display_metadata": {
+    "review_id": "1c01cfbac9624cb7aeec71ec9e19ffe9",
+    "text": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+    "receipt": [
+     "Patched SKILL.md in skill 'github-pr-workflow' (1 replacement)."
+    ],
+    "headline": "Name your fork as the merge destination",
+    "explanation": "Handoffs now name the fork and its target branch. Naming upstream sent a merge to the wrong repository."
+   }
+  }
+ ],
+ "api_include_compacted": [
+  {
+   "id": 1,
+   "session_id": "contract-chat",
+   "role": "user",
+   "content": "Is that crash filed already?",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206970.898818,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 2,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "",
+   "tool_call_id": null,
+   "tool_calls": [
+    {
+     "id": "call-1",
+     "type": "function",
+     "function": {
+      "name": "terminal",
+      "arguments": "{\"command\": \"./tracker find crash\"}"
+     }
+    }
+   ],
+   "tool_name": null,
+   "timestamp": 1796206970.900449,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 3,
+   "session_id": "contract-chat",
+   "role": "tool",
+   "content": "{\"exit_code\": 0, \"output\": \"no matches\"}",
+   "tool_call_id": "call-1",
+   "tool_calls": null,
+   "tool_name": "terminal",
+   "timestamp": 1796206970.979646,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null,
+   "purpose": "Checking for an existing bug report",
+   "action_category": "search"
+  },
+  {
+   "id": 4,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "Nothing is filed for that crash yet.",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206970.981877,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": null
+  },
+  {
+   "id": 5,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "timestamp": 1796206971.5179079,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "display_kind": "review_summary",
+   "display_metadata": {
+    "review_id": "1c01cfbac9624cb7aeec71ec9e19ffe9",
+    "text": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+    "receipt": [
+     "Patched SKILL.md in skill 'github-pr-workflow' (1 replacement)."
+    ],
+    "headline": "Name your fork as the merge destination",
+    "explanation": "Handoffs now name the fork and its target branch. Naming upstream sent a merge to the wrong repository."
+   }
+  }
+ ],
+ "dashboard": [
+  {
+   "id": 1,
+   "session_id": "contract-chat",
+   "role": "user",
+   "content": "Is that crash filed already?",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "effect_disposition": null,
+   "timestamp": 1796206970.898818,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "reasoning_details": null,
+   "codex_reasoning_items": null,
+   "codex_message_items": null,
+   "platform_message_id": null,
+   "observed": 0,
+   "active": 1,
+   "compacted": 0,
+   "api_content": null,
+   "display_kind": null,
+   "display_metadata": null,
+   "message_uid": "bcea0aaed5034d2aa3e48bb3a2071a5b",
+   "absorbed_message_uids": null,
+   "tool_call_uids": null,
+   "tool_call_uid": null
+  },
+  {
+   "id": 2,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "",
+   "tool_call_id": null,
+   "tool_calls": [
+    {
+     "id": "call-1",
+     "type": "function",
+     "function": {
+      "name": "terminal",
+      "arguments": "{\"command\": \"./tracker find crash\"}"
+     }
+    }
+   ],
+   "tool_name": null,
+   "effect_disposition": null,
+   "timestamp": 1796206970.900449,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "reasoning_details": null,
+   "codex_reasoning_items": null,
+   "codex_message_items": null,
+   "platform_message_id": null,
+   "observed": 0,
+   "active": 1,
+   "compacted": 0,
+   "api_content": null,
+   "display_kind": null,
+   "display_metadata": null,
+   "message_uid": "de51024736fe48eabe3113cba8ea715f",
+   "absorbed_message_uids": null,
+   "tool_call_uids": "{\"call-1\": \"be65377f4de44652b011ad05090ef20f\"}",
+   "tool_call_uid": null
+  },
+  {
+   "id": 3,
+   "session_id": "contract-chat",
+   "role": "tool",
+   "content": "{\"exit_code\": 0, \"output\": \"no matches\"}",
+   "tool_call_id": "call-1",
+   "tool_calls": null,
+   "tool_name": "terminal",
+   "effect_disposition": null,
+   "timestamp": 1796206970.979646,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "reasoning_details": null,
+   "codex_reasoning_items": null,
+   "codex_message_items": null,
+   "platform_message_id": null,
+   "observed": 0,
+   "active": 1,
+   "compacted": 0,
+   "api_content": null,
+   "display_kind": null,
+   "display_metadata": {
+    "tool_activity": {
+     "purpose": "Checking for an existing bug report",
+     "action_category": "search"
+    }
+   },
+   "message_uid": "da9a7036b37f4667a50a77799ae04ffc",
+   "absorbed_message_uids": null,
+   "tool_call_uids": null,
+   "tool_call_uid": null
+  },
+  {
+   "id": 4,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "Nothing is filed for that crash yet.",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "effect_disposition": null,
+   "timestamp": 1796206970.981877,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "reasoning_details": null,
+   "codex_reasoning_items": null,
+   "codex_message_items": null,
+   "platform_message_id": null,
+   "observed": 0,
+   "active": 1,
+   "compacted": 0,
+   "api_content": null,
+   "display_kind": null,
+   "display_metadata": null,
+   "message_uid": "a21c09efba434cd5bacca7a1bec96d0a",
+   "absorbed_message_uids": null,
+   "tool_call_uids": null,
+   "tool_call_uid": null
+  },
+  {
+   "id": 5,
+   "session_id": "contract-chat",
+   "role": "assistant",
+   "content": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+   "tool_call_id": null,
+   "tool_calls": null,
+   "tool_name": null,
+   "effect_disposition": null,
+   "timestamp": 1796206971.5179079,
+   "token_count": null,
+   "finish_reason": null,
+   "reasoning": null,
+   "reasoning_content": null,
+   "reasoning_details": null,
+   "codex_reasoning_items": null,
+   "codex_message_items": null,
+   "platform_message_id": null,
+   "observed": 0,
+   "active": 0,
+   "compacted": 1,
+   "api_content": null,
+   "display_kind": "review_summary",
+   "display_metadata": {
+    "review_id": "1c01cfbac9624cb7aeec71ec9e19ffe9",
+    "text": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+    "receipt": [
+     "Patched SKILL.md in skill 'github-pr-workflow' (1 replacement)."
+    ],
+    "headline": "Name your fork as the merge destination",
+    "explanation": "Handoffs now name the fork and its target branch. Naming upstream sent a merge to the wrong repository."
+   },
+   "message_uid": "277663459510473687bb23c9dff593c0",
+   "absorbed_message_uids": null,
+   "tool_call_uids": null,
+   "tool_call_uid": null
+  }
+ ],
+ "resume": [
+  {
+   "role": "user",
+   "text": "Is that crash filed already?",
+   "timestamp": 1796206970.898818,
+   "row_id": 1
+  },
+  {
+   "role": "tool",
+   "name": "terminal",
+   "context": "./tracker find crash",
+   "action_category": "search",
+   "purpose": "Checking for an existing bug report",
+   "tool_call_id": "call-1",
+   "timestamp": 1796206970.979646,
+   "display_metadata": {
+    "tool_activity": {
+     "purpose": "Checking for an existing bug report",
+     "action_category": "search"
+    }
+   },
+   "args": {
+    "command": "./tracker find crash"
+   }
+  },
+  {
+   "role": "assistant",
+   "text": "Nothing is filed for that crash yet.",
+   "timestamp": 1796206970.981877,
+   "row_id": 4
+  },
+  {
+   "role": "assistant",
+   "text": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+   "timestamp": 1796206971.5179079,
+   "row_id": 5,
+   "display_kind": "review_summary",
+   "display_metadata": {
+    "review_id": "1c01cfbac9624cb7aeec71ec9e19ffe9",
+    "text": "💾 Self-improvement review: Patched SKILL.md in skill 'github-pr-workflow' (1 replacement).",
+    "receipt": [
+     "Patched SKILL.md in skill 'github-pr-workflow' (1 replacement)."
+    ],
+    "headline": "Name your fork as the merge destination",
+    "explanation": "Handoffs now name the fork and its target branch. Naming upstream sent a merge to the wrong repository."
+   }
+  }
+ ]
+}

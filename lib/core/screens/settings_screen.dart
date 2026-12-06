@@ -2,22 +2,32 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/surface_inspector_setting_tile.dart';
+import '../widgets/hermes_components.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/app_notices.dart';
 import '../services/config_backup_io.dart';
 import '../services/config_backup_service.dart';
 import '../services/connection_manager.dart';
 import '../services/notification_prefs.dart';
 import '../services/turn_notification_service.dart';
+import '../expressive/expressive.dart';
+import '../theme/hermes_theme.dart';
+import 'appearance_screen.dart';
 import '../widgets/config_backup_card.dart';
-import '../widgets/chat_density_settings_card.dart';
-import '../widgets/text_size_settings_card.dart';
+import '../widgets/agent_credential_card.dart';
+import '../widgets/settings_group.dart';
 import '../../main.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/app_update_service.dart';
+import '../widgets/coordinator_default_tile.dart';
+import '../widgets/surfaces_setting_tile.dart';
 import '../widgets/update_available_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../widgets/approval_notice.dart';
 
 class SettingsScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -158,7 +168,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.settings),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -167,277 +176,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 
-  Widget _buildChatDensityCard() => ChatDensitySettingsCard(
-    preferences: context
-        .findAncestorStateOfType<HermesAppState>()!
-        .widget
-        .connManager
-        .prefs,
-  );
-
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: ExpressiveLoadingIndicator());
     }
 
     if (_error != null && _modelOptions == null) {
       // Device-local controls remain available without the dashboard.
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: _listPadding,
         children: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 48,
-                    color: Colors.orange,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    context.l10n.failed_to_load_settings,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: _loadData,
-                    child: Text(context.l10n.retry),
-                  ),
-                ],
-              ),
-            ),
+          _buildHeader(),
+          ErrorState(
+            title: context.l10n.failed_to_load_settings,
+            message: _error!,
+            onRetry: _loadData,
           ),
-          const SizedBox(height: 16),
-          _buildSectionHeader(context.l10n.appearance),
-          _buildChatDensityCard(),
-          const SizedBox(height: 16),
-          _buildSectionHeader(context.l10n.about),
-          _AboutCard(),
+          const SizedBox(height: HermesSpacing.xl),
+          _buildPreferencesGroup(),
+          _buildAboutGroup(),
         ],
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: _listPadding,
       children: [
+        _buildHeader(),
+        _ConnectionCard(connection: widget.connection),
+        const SizedBox(height: HermesSpacing.xl),
+        AgentCredentialCard(connection: widget.connection),
+        const SizedBox(height: HermesSpacing.xl),
+        _buildPreferencesGroup(),
+
         // ---- Section: Model ----
-        _buildSectionHeader(context.l10n.profile_default_model),
-        Text(
-          context.l10n.changes_the_default_for_use_the_selector_in_a_chat(
-            widget.connection.label,
-          ),
-          style: Theme.of(context).textTheme.bodySmall,
+        SettingsGroup(
+          title: context.l10n.profile_default_model,
+          children: [_buildModelTile()],
         ),
-        const SizedBox(height: 8),
-        if (_modelInfo != null)
+        if (_successMsg != null) ...[
           Card(
+            color: Theme.of(context).colorScheme.tertiaryContainer,
+            margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.smart_toy,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        context.l10n.current_profile_default,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.model_via_provider(
-                      _modelInfo!['model'] ?? '???',
-                      _modelInfo!['provider'] ?? '???',
-                    ),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  if (_modelInfo!['effective_context_length'] != null &&
-                      _modelInfo!['effective_context_length'] != 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        context.l10n.context_tokens(
-                          _modelInfo!['effective_context_length'],
-                        ),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: Colors.grey),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        const SizedBox(height: 12),
-
-        // Provider picker
-        if (_providers.isNotEmpty) ...[
-          _buildDropdown<String>(
-            label: context.l10n.provider,
-            value:
-                _selectedProvider.isNotEmpty &&
-                    _providers.contains(_selectedProvider)
-                ? _selectedProvider
-                : null,
-            items: _providers
-                .map((p) => DropdownMenuItem(value: p, child: Text(p)))
-                .toList(),
-            onChanged: (val) {
-              setState(() {
-                _selectedProvider = val!;
-                // Reset model when switching providers
-                final models = _providerModels[val];
-                if (models != null && models.isNotEmpty) {
-                  _selectedModel = models.first['id'] as String? ?? '';
-                } else {
-                  _selectedModel = '';
-                }
-              });
-            },
-          ),
-          const SizedBox(height: 12),
-        ],
-
-        // Model picker
-        if (_selectedProvider.isNotEmpty &&
-            _providerModels.containsKey(_selectedProvider)) ...[
-          _buildDropdown<String>(
-            label: context.l10n.model,
-            value: _selectedModel,
-            items: _providerModels[_selectedProvider]!.map((m) {
-              final id = m['id'] as String? ?? '';
-              final name = m['name'] as String? ?? id;
-              return DropdownMenuItem(value: id, child: Text(name));
-            }).toList(),
-            onChanged: (val) {
-              setState(() => _selectedModel = val!);
-            },
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _applyModel,
-              icon: const Icon(Icons.check),
-              label: Text(context.l10n.set_profile_default),
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-
-        // Success/error messages
-        if (_successMsg != null)
-          Card(
-            color: Colors.green.shade900,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(HermesSpacing.lg),
               child: Text(
                 _successMsg!,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onTertiaryContainer,
+                ),
               ),
             ),
           ),
-        if (_error != null && _modelOptions != null)
-          Card(
-            color: Colors.red.shade900,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(_error!, style: const TextStyle(color: Colors.white)),
-            ),
-          ),
-
-        const SizedBox(height: 16),
-
-        // ---- Section: Theme ----
-        _buildSectionHeader(context.l10n.appearance),
-        _ThemeToggle(),
-        const SizedBox(height: 8),
-        TextSizeSettingsCard(
-          preferences: context
-              .findAncestorStateOfType<HermesAppState>()!
-              .widget
-              .connManager
-              .prefs,
-          onChanged: (preference) => context
-              .findAncestorStateOfType<HermesAppState>()!
-              .setTextSizePreference(preference),
-        ),
-        const SizedBox(height: 8),
-        _buildChatDensityCard(),
-        const SizedBox(height: 8),
-        _VerboseToggle(),
-        const SizedBox(height: 16),
+          const SizedBox(height: HermesSpacing.xl),
+        ],
+        if (_error != null && _modelOptions != null) ...[
+          InlineErrorBanner(message: _error!),
+          const SizedBox(height: HermesSpacing.xl),
+        ],
 
         // ---- Section: Notifications ----
-        _buildSectionHeader(context.l10n.notifications),
-        const _NotificationSettings(),
-        const SizedBox(height: 16),
-
-        const SizedBox(height: 16),
+        SettingsGroup(
+          title: context.l10n.notifications,
+          children: const [_NotificationSettings()],
+        ),
 
         // ---- Section: Voice ----
-        _buildSectionHeader(context.l10n.voice),
-        _VoicePicker(),
-        const SizedBox(height: 16),
+        SettingsGroup(title: context.l10n.voice, children: [_VoicePicker()]),
 
         // ---- Section: Session Sources ----
-        _buildSectionHeader(context.l10n.session_sources),
-        _SessionSourcesFilter(connectionId: widget.connection.id),
-        const SizedBox(height: 16),
-
-        // ---- Section: Connection ----
-        _buildSectionHeader(context.l10n.connection_section),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _infoRow(context.l10n.label, widget.connection.label),
-                const SizedBox(height: 4),
-                _infoRow(context.l10n.host, widget.connection.host),
-                const SizedBox(height: 4),
-                _infoRow(context.l10n.port, '${widget.connection.port}'),
-                const SizedBox(height: 4),
-                _infoRow(context.l10n.base_url, widget.connection.baseUrl),
-              ],
-            ),
-          ),
+        SettingsGroup(
+          title: context.l10n.session_sources,
+          children: [_SessionSourcesFilter(connectionId: widget.connection.id)],
         ),
-        const SizedBox(height: 16),
 
         // ---- Section: Backup ----
-        _buildSectionHeader(context.l10n.backup_restore),
-        ConfigBackupCard(
-          onExport: _exportConfig,
-          onDeliverExport: _deliverExport,
-          onPickBackupFile: _pickBackupFile,
-          onImport: _importConfig,
+        SettingsGroup(
+          title: context.l10n.backup_restore,
+          children: [
+            ConfigBackupCard(
+              onExport: _exportConfig,
+              onDeliverExport: _deliverExport,
+              onPickBackupFile: _pickBackupFile,
+              onImport: _importConfig,
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
 
         // ---- Section: About ----
-        _buildSectionHeader(context.l10n.about),
-        _AboutCard(),
+        _buildAboutGroup(),
       ],
     );
   }
@@ -470,39 +301,196 @@ class _SettingsScreenState extends State<SettingsScreen> {
       mode,
     );
     if (mounted) {
-      // Theme and text size are read at app root; refresh so a restored
-      // preference is visible without restarting the app.
+      // Text size is read at app root; refresh so a restored preference is
+      // visible without restarting the app. Appearance refreshes itself.
       context.findAncestorStateOfType<HermesAppState>()?.setState(() {});
     }
     return result;
   }
 
-  Widget _buildSectionHeader(String title) {
+  static const EdgeInsets _listPadding = EdgeInsets.fromLTRB(
+    HermesSpacing.lg,
+    0,
+    HermesSpacing.lg,
+    HermesSpacing.xl,
+  );
+
+  Widget _buildHeader() => LargeHeader(
+    title: context.l10n.settings,
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
+  );
+
+  /// The profile's default model: what it is now and the pickers to change
+  /// it, as one tile.
+  Widget _buildModelTile() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-        ),
+      padding: const EdgeInsets.all(HermesSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.changes_the_default_for_use_the_selector_in_a_chat(
+              widget.connection.label,
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          if (_modelInfo != null)
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(HermesRadius.lg),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.smart_toy,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          context.l10n.current_profile_default,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.l10n.model_via_provider(
+                        _modelInfo!['model'] ?? '???',
+                        _modelInfo!['provider'] ?? '???',
+                      ),
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    if (_modelInfo!['effective_context_length'] != null &&
+                        _modelInfo!['effective_context_length'] != 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          context.l10n.context_tokens(
+                            _modelInfo!['effective_context_length'],
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 12),
+
+          // Provider picker
+          if (_providers.isNotEmpty) ...[
+            _buildDropdown<String>(
+              label: context.l10n.provider,
+              value:
+                  _selectedProvider.isNotEmpty &&
+                      _providers.contains(_selectedProvider)
+                  ? _selectedProvider
+                  : null,
+              items: _providers
+                  .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                  .toList(),
+              onChanged: (val) {
+                setState(() {
+                  _selectedProvider = val!;
+                  // Reset model when switching providers
+                  final models = _providerModels[val];
+                  if (models != null && models.isNotEmpty) {
+                    _selectedModel = models.first['id'] as String? ?? '';
+                  } else {
+                    _selectedModel = '';
+                  }
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
+
+          // Model picker
+          if (_selectedProvider.isNotEmpty &&
+              _providerModels.containsKey(_selectedProvider)) ...[
+            _buildDropdown<String>(
+              label: context.l10n.model,
+              value: _selectedModel,
+              items: _providerModels[_selectedProvider]!.map((m) {
+                final id = m['id'] as String? ?? '';
+                final name = m['name'] as String? ?? id;
+                return DropdownMenuItem(
+                  value: id,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                );
+              }).toList(),
+              onChanged: (val) {
+                setState(() => _selectedModel = val!);
+              },
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _applyModel,
+                icon: const Icon(Icons.check),
+                label: Text(context.l10n.set_profile_default),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _infoRow(String label, String value) {
-    return Row(
+  /// About the app, and the message-metadata debugging toggle. Both are
+  /// device-local, so they stay available when the dashboard cannot be
+  /// reached.
+  Widget _buildAboutGroup() {
+    return SettingsGroup(
+      title: context.l10n.about,
       children: [
-        SizedBox(
-          width: 80,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              color: Colors.grey,
+        _AboutCard(),
+        _MessageMetadataToggle(),
+        const SurfaceInspectorSettingTile(),
+      ],
+    );
+  }
+
+  /// Device-local preferences, so they stay available when the dashboard
+  /// cannot be reached: the Appearance page.
+  Widget _buildPreferencesGroup() {
+    return SettingsGroup(
+      children: [
+        ListTile(
+          key: const Key('settings-appearance'),
+          minTileHeight: 72,
+          leading: const TonalIcon(Icons.palette_outlined),
+          title: Text(context.l10n.appearance),
+          subtitle: Text(context.l10n.appearance_summary),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => AppearanceScreen(
+                connectionId: widget.connection.id,
+                connectionLabel: widget.connection.label,
+              ),
             ),
           ),
         ),
-        Expanded(child: Text(value, overflow: TextOverflow.ellipsis)),
+        const CoordinatorDefaultTile(),
+        const SurfacesSettingTile(),
       ],
     );
   }
@@ -513,18 +501,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?> onChanged,
   }) {
-    return DropdownButtonFormField<T>(
-      initialValue: value,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        DropdownButtonFormField<T>(
+          initialValue: value,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+          ),
+          items: items,
+          onChanged: onChanged,
         ),
-      ),
-      items: items,
-      onChanged: onChanged,
+      ],
     );
   }
 }
@@ -622,6 +616,7 @@ class _AboutCardState extends State<_AboutCard> {
               context.l10n.hermes_agent_for_android,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
+            Text(context.l10n.material_you_fork_build),
             const SizedBox(height: 4),
             Text(
               context.l10n.version_label(_version.isNotEmpty ? _version : '…'),
@@ -631,7 +626,9 @@ class _AboutCardState extends State<_AboutCard> {
               context
                   .l10n
                   .browse_and_manage_your_hermes_agent_sessions_from_your_phone,
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const Divider(height: 24),
             ListTile(
@@ -642,7 +639,7 @@ class _AboutCardState extends State<_AboutCard> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: ExpressiveLoadingIndicator(contained: false),
                     )
                   : const Icon(Icons.refresh),
               onTap: _checking ? null : _checkForUpdates,
@@ -653,6 +650,17 @@ class _AboutCardState extends State<_AboutCard> {
               value: _checkOnLaunch,
               onChanged: _setCheckOnLaunch,
             ),
+            const Divider(height: 24),
+            _RepositoryLink(
+              icon: Icons.palette_outlined,
+              title: context.l10n.fork_repository_on_github,
+              url: AppUpdateService.forkRepositoryUrl,
+            ),
+            _RepositoryLink(
+              icon: Icons.call_split,
+              title: context.l10n.upstream_project,
+              url: AppUpdateService.upstreamRepositoryUrl,
+            ),
           ],
         ),
       ),
@@ -660,13 +668,42 @@ class _AboutCardState extends State<_AboutCard> {
   }
 }
 
-/// Toggle for verbose mode — shows tool calls, thinking, and message metadata in chat.
-class _VerboseToggle extends StatefulWidget {
+/// A repository row in the About card; opens [url] in the browser.
+class _RepositoryLink extends StatelessWidget {
+  const _RepositoryLink({
+    required this.icon,
+    required this.title,
+    required this.url,
+  });
+
+  final IconData icon;
+  final String title;
+  final String url;
+
   @override
-  State<_VerboseToggle> createState() => _VerboseToggleState();
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(url.replaceFirst('https://', '')),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: () =>
+          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+    );
+  }
 }
 
-class _VerboseToggleState extends State<_VerboseToggle> {
+/// Toggle for verbose mode — shows tool calls, thinking, and message metadata in chat.
+/// Shows each message's stored metadata under it, for debugging. The stored
+/// key keeps its original name, `verbose_mode`, so a value saved or backed up
+/// before the setting was renamed still applies.
+class _MessageMetadataToggle extends StatefulWidget {
+  @override
+  State<_MessageMetadataToggle> createState() => _MessageMetadataToggleState();
+}
+
+class _MessageMetadataToggleState extends State<_MessageMetadataToggle> {
   bool _verbose = false;
 
   @override
@@ -677,6 +714,7 @@ class _VerboseToggleState extends State<_VerboseToggle> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() => _verbose = prefs.getBool('verbose_mode') ?? false);
   }
 
@@ -690,71 +728,18 @@ class _VerboseToggleState extends State<_VerboseToggle> {
   Widget build(BuildContext context) {
     return Card(
       child: SwitchListTile(
-        title: Text(context.l10n.verbose_mode),
-        subtitle: Text(
-          context.l10n.show_tool_calls_thinking_and_message_metadata,
+        key: const Key('settings-message-metadata'),
+        title: Text(context.l10n.show_message_metadata),
+        subtitle: Text(context.l10n.show_message_metadata_description),
+        secondary: TonalIcon(
+          Icons.bug_report_outlined,
+          tone: (
+            Theme.of(context).colorScheme.secondaryContainer,
+            Theme.of(context).colorScheme.onSecondaryContainer,
+          ),
         ),
-        secondary: const Icon(Icons.terminal),
         value: _verbose,
         onChanged: _set,
-      ),
-    );
-  }
-}
-
-class _ThemeToggle extends StatefulWidget {
-  @override
-  State<_ThemeToggle> createState() => _ThemeToggleState();
-}
-
-class _ThemeToggleState extends State<_ThemeToggle> {
-  String _mode = 'system';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMode();
-  }
-
-  Future<void> _loadMode() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _mode = prefs.getString('theme_mode') ?? 'system');
-  }
-
-  Future<void> _setMode(String mode) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('theme_mode', mode);
-    if (!mounted) return;
-    setState(() => _mode = mode);
-    final rootCtx = context.findAncestorStateOfType<HermesAppState>();
-    rootCtx?.setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: SegmentedButton<String>(
-        segments: [
-          ButtonSegment(
-            value: 'system',
-            label: Text(context.l10n.system),
-            icon: Icon(Icons.brightness_auto, size: 18),
-          ),
-          ButtonSegment(
-            value: 'dark',
-            label: Text(context.l10n.dark),
-            icon: Icon(Icons.dark_mode, size: 18),
-          ),
-          ButtonSegment(
-            value: 'light',
-            label: Text(context.l10n.light),
-            icon: Icon(Icons.light_mode, size: 18),
-          ),
-        ],
-        selected: {_mode},
-        onSelectionChanged: (s) => _setMode(s.first),
-        style: ButtonStyle(visualDensity: VisualDensity.compact),
       ),
     );
   }
@@ -853,7 +838,7 @@ class _VoicePickerState extends State<_VoicePicker> {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: ExpressiveLoadingIndicator()),
         ),
       );
     }
@@ -864,7 +849,9 @@ class _VoicePickerState extends State<_VoicePicker> {
           padding: EdgeInsets.all(16),
           child: Text(
             context.l10n.no_tts_voices_found_ninstall_google_text_to_speech_and,
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       );
@@ -893,10 +880,15 @@ class _VoicePickerState extends State<_VoicePicker> {
 
     return DropdownButtonFormField<Map<String, String>?>(
       initialValue: current,
-      decoration: InputDecoration(
-        labelText: context.l10n.voice,
-        border: OutlineInputBorder(),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      isExpanded: true,
+      // The section title is already "Voice". A floating field label is a
+      // second style, and the settings tile clips it.
+      decoration: const InputDecoration(
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
       items: items,
       onChanged: _set,
@@ -975,7 +967,10 @@ class _SessionSourcesFilterState extends State<_SessionSourcesFilter> {
             title: Text(label),
             subtitle: Text(
               source,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             value: isVisible,
             onChanged: (val) => _toggle(source, val ?? true),
@@ -1046,18 +1041,12 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
       body: context.l10n.test_notification_body,
     );
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ok
-                ? context.l10n.test_notification_sent
-                : context.l10n.test_notification_unsupported,
-          ),
-        ),
-      );
+    // A newer toast replaces the one showing.
+    if (ok) {
+      appNotices.success(context.l10n.test_notification_sent);
+    } else {
+      appNotices.error(context.l10n.test_notification_unsupported);
+    }
   }
 
   @override
@@ -1088,6 +1077,16 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
               ),
             ],
             const Divider(height: 1),
+            SwitchListTile(
+              key: const Key('settings-notification-hide-content'),
+              title: Text(context.l10n.notification_hide_content),
+              subtitle: Text(context.l10n.notification_hide_content_subtitle),
+              value: prefs.hideContent,
+              onChanged: prefs.enabled
+                  ? (on) => unawaited(NotificationPrefsStore.setHideContent(on))
+                  : null,
+            ),
+            const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.send_outlined),
               title: Text(context.l10n.send_test_notification),
@@ -1103,6 +1102,90 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
                 title: Text(context.l10n.notifications_permission_denied),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The connection this Settings page edits, as a hero card: its shape mark,
+/// name and address.
+class _ConnectionCard extends StatelessWidget {
+  const _ConnectionCard({required this.connection});
+
+  final SavedConnection connection;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(HermesSpacing.xl - 4),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(HermesRadius.xlPlus),
+        ),
+        child: Row(
+          children: [
+            // The connection's shape, filled with primary so it stands out
+            // on the primary-container card.
+            ExcludeSemantics(
+              child: SizedBox.square(
+                dimension: 56,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: scheme.primary,
+                    shape: ExpressiveShapeBorder(
+                      MarkStyle.forKey(connection.label).shape,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      connection.label.trim().isEmpty
+                          ? '?'
+                          : connection.label
+                                .trim()
+                                .characters
+                                .first
+                                .toUpperCase(),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: HermesSpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    connection.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    connection.baseUrl,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onPrimaryContainer.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="hermes-color-scheme" content="adaptive">
+<title>Composer: separate Stop (hmy-17p) — prototype v1</title>
+<style>
+/* Tokens: Material 3 blue-seed scheme sampled from test/goldens/composer/*_{light,dark}_blue.png */
+:root {
+  color-scheme: light;
+  --surface:#f9f9ff; --sc-low:#f3f3fa; --sc:#ededf4; --sc-high:#e8e7ee; --sc-highest:#e2e2e9;
+  --on-surface:#1a1b20; --on-surface-variant:#44474f; --outline:#74777f; --outline-variant:#c4c6d0;
+  --primary:#445e91; --on-primary:#ffffff;
+  --secondary-container:#dae2f9; --on-secondary-container:#3e4759;
+  --primary-container:#d8e2ff; --on-primary-container:#2b4678;
+  --dis-bg:rgba(26,27,32,.12); --dis-fg:rgba(26,27,32,.38);
+  --shadow-a:rgba(0,0,0,.06); --shadow-b:rgba(0,0,0,.10);
+  --target:rgba(186,26,26,.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-hermes-color-scheme="light"]) {
+    color-scheme: dark;
+    --surface:#111318; --sc-low:#1a1b20; --sc:#1e1f25; --sc-high:#282a2f; --sc-highest:#33353a;
+    --on-surface:#e2e2e9; --on-surface-variant:#c4c6d0; --outline:#8e9099; --outline-variant:#44474e;
+    --primary:#adc6ff; --on-primary:#102f60;
+    --secondary-container:#3e4759; --on-secondary-container:#dae2f9;
+    --primary-container:#2b4678; --on-primary-container:#d8e2ff;
+    --dis-bg:rgba(226,226,233,.12); --dis-fg:rgba(226,226,233,.38);
+    --shadow-a:rgba(0,0,0,.18); --shadow-b:rgba(0,0,0,.30);
+    --target:rgba(255,180,171,.6);
+  }
+}
+:root[data-hermes-color-scheme="dark"] {
+  color-scheme: dark;
+  --surface:#111318; --sc-low:#1a1b20; --sc:#1e1f25; --sc-high:#282a2f; --sc-highest:#33353a;
+  --on-surface:#e2e2e9; --on-surface-variant:#c4c6d0; --outline:#8e9099; --outline-variant:#44474e;
+  --primary:#adc6ff; --on-primary:#102f60;
+  --secondary-container:#3e4759; --on-secondary-container:#dae2f9;
+  --primary-container:#2b4678; --on-primary-container:#d8e2ff;
+  --dis-bg:rgba(226,226,233,.12); --dis-fg:rgba(226,226,233,.38);
+  --shadow-a:rgba(0,0,0,.18); --shadow-b:rgba(0,0,0,.30);
+  --target:rgba(255,180,171,.6);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin:0; height:100%; }
+body {
+  background: var(--surface); color: var(--on-surface);
+  font: 14px/20px Roboto, "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.page {
+  max-width: 480px; margin: 0 auto; height: 100%;
+  display: grid; grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto minmax(max(188px, 55vh), 1fr) auto;
+}
+button { font: inherit; color: inherit; }
+svg { width:24px; height:24px; fill: currentColor; display:block; flex:none; }
+
+/* ---------- Prototype-only chrome (outside the simulated app) ---------- */
+.proto-bar {
+  display:flex; align-items:center; gap:8px; height:48px; padding:0 8px;
+  border-bottom: 1px dashed var(--outline-variant);
+}
+.proto-tag { font-size:11px; letter-spacing:.4px; text-transform:uppercase; color:var(--on-surface-variant); flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-left:4px; }
+.seg { display:flex; flex:1 0 auto; justify-content:flex-end; }
+.seg button {
+  min-height:48px; min-width:48px; padding:0 3px; border:0; background:transparent; cursor:pointer;
+  display:flex; align-items:center;
+}
+.seg button > span {
+  display:block; padding:6px 12px; border-radius:999px; border:1px solid var(--outline-variant);
+  font-weight:500; font-size:13px; white-space:nowrap;
+}
+.seg button[aria-pressed="true"] > span { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+.seg button:focus-visible { outline:none; }
+.seg button:focus-visible > span { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.proto-controls { padding: 8px 8px 16px; border-top: 1px dashed var(--outline-variant); }
+.ctl-row { display:flex; align-items:center; flex-wrap:wrap; column-gap:10px; }
+.ctl-row .seg { justify-content:flex-start; flex:0 1 auto; min-width:0; max-width:100%; flex-wrap:wrap; }
+.ctl-row .seg button { padding:0 2px; }
+.ctl-row .seg button > span { padding:6px 10px; }
+.readout {
+  margin:8px 4px 0; padding:8px 10px; border-radius:12px; background: var(--sc);
+  font-size:12px; line-height:18px; color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.readout b { color: var(--on-surface); font-weight:500; }
+.notes { margin:8px 4px 0; padding-left:18px; font-size:12px; line-height:18px; color:var(--on-surface-variant); }
+.notes li { margin:2px 0; }
+.toast { min-height:18px; margin:6px 4px 0; font-size:12px; color: var(--on-surface-variant); }
+
+/* ---------- Simulated chat screen ---------- */
+.sim { position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:188px; background: var(--surface); }
+.appbar { flex:none; height:48px; display:flex; align-items:center; gap:4px; padding:0 4px; }
+.appbar .icon-btn { width:48px; height:48px; border:0; background:transparent; display:grid; place-items:center; color:var(--on-surface); }
+.mark { width:32px; height:32px; border-radius:12px; background: var(--primary-container); color: var(--on-primary-container); display:grid; place-items:center; font-weight:600; flex:none; }
+.title { min-width:0; padding-left:8px; }
+.title .l1 { font-size:16px; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.title .l2 { display:flex; align-items:center; gap:4px; font-size:12px; line-height:16px; color: var(--on-surface-variant); }
+.title .l2 svg { width:14px; height:14px; }
+.transcript { flex:1 1 auto; overflow:auto; padding: 4px 16px 0; display:flex; flex-direction:column; gap:10px; }
+.transcript > * { flex:none; }
+.msg-user { align-self:flex-end; max-width:80%; background: var(--sc-high); padding:10px 14px; border-radius:20px 20px 6px 20px; font-size:15px; line-height:22px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.msg-bot { font-size:15px; line-height:22px; max-width:100%; }
+.sample-tag { font-size:11px; color: var(--on-surface-variant); align-self:center; }
+.activity { display:flex; align-items:center; gap:8px; min-height:32px; color: var(--on-surface-variant); font-size:14px; }
+.spinner { width:16px; height:16px; border-radius:50%; border:2px solid var(--outline-variant); border-top-color: var(--primary); animation: spin 0.9s linear infinite; flex:none; }
+.activity.done .spinner { display:none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Floating composer: FloatingComposerCard + ComposerFieldLayout */
+.composer-layer { position:absolute; left:0; right:0; bottom:0; }
+.composer-region { padding: 8px 12px 12px; }
+.composer-region.compact { padding: 0 12px 4px; }
+.card {
+  background: var(--sc-low); border-radius:28px;
+  border: .5px solid color-mix(in srgb, var(--outline-variant) 35%, transparent);
+  box-shadow: 0 2px 6px var(--shadow-a), 0 10px 24px var(--shadow-b);
+  padding:6px;
+}
+.compact .card { padding:2px; }
+.layout {
+  display:grid; align-items:center;
+  grid-template-columns: 48px 4px minmax(0,1fr) auto;
+  grid-template-areas: "f f f f" "a . p t";
+}
+.compact .layout {
+  grid-template-columns: 48px minmax(0,1fr) auto;
+  grid-template-areas: "a f t";
+  align-items:end;
+}
+.field-wrap { grid-area:f; padding:0 12px; min-height:52px; display:flex; align-items:center; min-width:0; }
+.compact .field-wrap { min-height:48px; }
+textarea {
+  display:block; width:100%; border:0; outline:0; resize:none; background:transparent; color: var(--on-surface);
+  font: 16px/24px Roboto, system-ui, -apple-system, sans-serif; padding:10px 0; margin:0; overflow-y:auto;
+}
+textarea::placeholder { color: var(--on-surface-variant); opacity:1; }
+.field-wrap:focus-within { box-shadow: inset 0 -2px 0 -0px transparent; }
+.attach { grid-area:a; }
+.pill-slot { grid-area:p; min-width:0; display:flex; }
+.compact .pill-slot { display:none; }
+.trail { grid-area:t; display:flex; align-items:center; justify-content:flex-end; }
+
+/* 48dp target, 44dp painted control */
+.ctl {
+  width:48px; height:48px; padding:2px; border:0; background:transparent; cursor:pointer; flex:none;
+  display:block; position:relative; touch-action:manipulation;
+}
+.ctl .paint {
+  width:44px; height:44px; display:grid; place-items:center; border-radius:22px;
+  background: var(--sc-high); color: var(--on-surface);
+  transition: border-radius 350ms cubic-bezier(.2,1.4,.4,1), background-color 150ms linear, color 150ms linear;
+}
+.ctl:focus-visible { outline:none; }
+.ctl:focus-visible .paint { outline: 2px solid var(--primary); outline-offset: 1px; }
+.ctl:disabled { cursor:default; }
+.ctl:disabled .paint, .pill:disabled .pill-paint { background: var(--dis-bg); color: var(--dis-fg); }
+.ctl.tonal .paint { background: var(--secondary-container); color: var(--on-secondary-container); }
+.ctl.filled .paint { background: var(--primary); color: var(--on-primary); }
+.ctl.filled[aria-disabled="true"] .paint { background: var(--sc-highest); color: var(--dis-fg); }
+.ctl.square .paint { border-radius:14px; }
+.ctl.stop-proposed .paint { border-radius:14px; background: var(--secondary-container); color: var(--on-secondary-container); }
+.ctl.appear .paint { animation: appear 160ms cubic-bezier(.2,0,0,1); }
+@keyframes appear { from { opacity:0; transform: scale(.8); } to { opacity:1; transform:none; } }
+.gap2 { width:2px; flex:none; }
+.ctl:not(:disabled):not([aria-disabled="true"]):active .paint { filter: brightness(.94); }
+
+.pill { height:48px; border:0; background:transparent; padding:0; display:flex; align-items:center; min-width:0; max-width:100%; cursor:pointer; }
+.pill-paint {
+  display:flex; align-items:center; min-width:0; min-height:44px; border-radius:999px; padding:0 8px 0 14px;
+  background: var(--sc-high); color: var(--on-surface); font-size:14px; font-weight:500; letter-spacing:.1px;
+}
+.pill-text { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.pill-text .eff { font-weight:400; color: var(--on-surface-variant); }
+.pill:disabled .pill-text .eff { color: inherit; }
+.pill-paint svg { width:20px; height:20px; color: var(--on-surface-variant); }
+.pill:disabled .pill-paint svg { color: inherit; }
+.pill:focus-visible { outline:none; }
+.pill:focus-visible .pill-paint { outline:2px solid var(--primary); outline-offset:1px; }
+
+/* Hit-target overlay */
+.show-targets .ctl::after, .show-targets .pill::after {
+  content:""; position:absolute; inset:0; outline: 1px dashed var(--target); outline-offset:-1px; pointer-events:none;
+}
+.show-targets .pill { position:relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .spinner { border-top-color: var(--outline-variant); background: var(--primary); transform: scale(.6); }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="proto-bar" aria-label="Prototype: compare layouts">
+    <span class="proto-tag">Prototype · hmy-17p</span>
+    <div class="seg" role="group" aria-label="Layout">
+      <button type="button" data-mode="current" aria-pressed="false"><span>Current</span></button>
+      <button type="button" data-mode="proposed" aria-pressed="true"><span>Proposed</span></button>
+    </div>
+  </header>
+
+  <main class="sim" id="sim" aria-label="Simulated chat screen (sample data)">
+    <div class="appbar">
+      <button class="icon-btn" type="button" aria-label="Back (not simulated)" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+      <div class="mark" aria-hidden="true">B</div>
+      <div class="title">
+        <div class="l1">Build log triage</div>
+        <div class="l2"><svg viewBox="0 0 24 24"><path d="M9.17 6l2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span>hermes-android</span></div>
+      </div>
+    </div>
+    <div class="transcript" id="transcript" aria-live="polite">
+      <div class="sample-tag">Sample conversation</div>
+      <div class="msg-user">Why did last night's release job fail?</div>
+      <div class="msg-bot">The signing step could not find the upload key alias. The build itself passed.</div>
+    </div>
+    <div class="composer-layer" id="composerLayer">
+      <div class="composer-region" id="region">
+        <div class="card" id="card">
+          <div class="layout">
+            <div class="field-wrap">
+              <textarea id="field" rows="1" placeholder="Message Hermes…" aria-label="Message"></textarea>
+            </div>
+            <button class="ctl attach" id="attach" type="button" aria-label="Add attachment" title="Attach image or file">
+              <span class="paint"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span>
+            </button>
+            <div class="pill-slot">
+              <button class="pill" id="pill" type="button" aria-label="Model and effort: fable-5.2, Medium">
+                <span class="pill-paint"><span class="pill-text">fable-5.2<span class="eff"> · Medium</span></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></span>
+              </button>
+            </div>
+            <div class="trail" id="trail">
+              <!-- Current only: tonal Steer while a turn runs and a draft exists -->
+              <button class="ctl tonal" id="steerCurrent" type="button" aria-label="Send message" title="Send" hidden>
+                <span class="paint"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
+              </button>
+              <span class="gap2" id="steerGap" hidden></span>
+              <!-- Proposed only: separate rounded-square Stop -->
+              <button class="ctl stop-proposed" id="stopProposed" type="button" aria-label="Stop response" title="Stop response" hidden>
+                <span class="paint"><svg viewBox="0 0 24 24"><path d="M8 6h8c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2z"/></svg></span>
+              </button>
+              <span class="gap2" id="stopGap" hidden></span>
+              <button class="ctl" id="mic" type="button" aria-label="Start voice input" title="Speak to Hermes">
+                <span class="paint"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1.2-9.1c0-.66.54-1.2 1.2-1.2s1.2.54 1.2 1.2l-.01 6.2c0 .66-.53 1.2-1.19 1.2s-1.2-.54-1.2-1.2V4.9zm6.5 6.1c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg></span>
+              </button>
+              <span class="gap2"></span>
+              <!-- The trailing slot: Send (both), morphing Stop (Current), Send/Steer (Proposed) -->
+              <button class="ctl filled" id="primary" type="button" aria-label="Send message" title="Send">
+                <span class="paint" id="primaryPaint"><svg viewBox="0 0 24 24" id="primaryIcon"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="proto-controls" aria-label="Prototype controls (not part of the app)">
+    <div class="ctl-row">
+      <div class="seg" role="group" aria-label="Simulated turn state">
+        <button type="button" data-turn="ready" aria-pressed="true"><span>Ready</span></button>
+        <button type="button" data-turn="working" aria-pressed="false"><span>Working</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Draft">
+        <button type="button" id="draftToggle" aria-pressed="false"><span>Sample draft</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Composer shape">
+        <button type="button" data-shape="regular" aria-pressed="true"><span>Regular</span></button>
+        <button type="button" data-shape="compact" aria-pressed="false"><span>Compact</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Appearance">
+        <button type="button" data-scheme="auto" aria-pressed="true"><span id="autoLabel">Auto</span></button>
+        <button type="button" data-scheme="light" aria-pressed="false"><span>Light</span></button>
+        <button type="button" data-scheme="dark" aria-pressed="false"><span>Dark</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Overlay">
+        <button type="button" id="targetsToggle" aria-pressed="false"><span>48dp targets</span></button>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="readout" id="readout" aria-live="off"></div>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var hostScheme = root.getAttribute('data-hermes-color-scheme'); // host override if present
+  var S = { mode: 'proposed', working: false, compact: false, scheme: 'auto', targets: false };
+  var SAMPLE = 'Summarise the build log';
+  var $ = function (id) { return document.getElementById(id); };
+  var field = $('field'), primary = $('primary'), primaryPaint = $('primaryPaint'), primaryIcon = $('primaryIcon');
+  var steerCurrent = $('steerCurrent'), steerGap = $('steerGap'), stopProposed = $('stopProposed'), stopGap = $('stopGap');
+  var mic = $('mic'), attach = $('attach'), pill = $('pill'), transcript = $('transcript');
+  var SEND = 'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z';
+  var STOP = 'M8 6h8c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2z';
+  var activityEl = null;
+
+  function hasDraft() { return field.value.trim().length > 0; }
+
+  // Apply the control layout for a (possibly hypothetical) state. Pure DOM, no text changes.
+  function applyControls(working, draft, animate) {
+    var cur = S.mode === 'current';
+    // Attach, model pill, voice: blocked while a turn runs (controlsBlocked / modelBlocked).
+    attach.disabled = working; pill.disabled = working; mic.disabled = working;
+    if (cur) {
+      steerCurrent.hidden = !(working && draft); steerGap.hidden = steerCurrent.hidden;
+      stopProposed.hidden = true; stopGap.hidden = true;
+      if (working) {
+        primary.classList.add('square'); primary.removeAttribute('aria-disabled');
+        primary.setAttribute('aria-label', 'Stop response'); primary.title = 'Stop response';
+        primaryIcon.firstChild.setAttribute('d', STOP);
+      } else {
+        primary.classList.remove('square');
+        primary.setAttribute('aria-label', 'Send message'); primary.title = 'Send';
+        primaryIcon.firstChild.setAttribute('d', SEND);
+        if (draft) primary.removeAttribute('aria-disabled'); else primary.setAttribute('aria-disabled', 'true');
+      }
+    } else {
+      steerCurrent.hidden = true; steerGap.hidden = true;
+      var wasHidden = stopProposed.hidden;
+      stopProposed.hidden = !working; stopGap.hidden = !working;
+      if (animate && wasHidden && working) {
+        stopProposed.classList.remove('appear'); void stopProposed.offsetWidth; stopProposed.classList.add('appear');
+      }
+      primary.classList.remove('square');
+      primaryIcon.firstChild.setAttribute('d', SEND);
+      primary.setAttribute('aria-label', 'Send message');
+      primary.title = working ? 'Send (gateway busy_input_mode: interrupt, queue or steer)' : 'Send';
+      if (draft) primary.removeAttribute('aria-disabled'); else primary.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  function centerX(el) {
+    var c = $('card').getBoundingClientRect(), r = el.getBoundingClientRect();
+    return Math.round((r.left + r.width / 2 - c.left) * 10) / 10;
+  }
+
+  // Measure mic and trailing-slot centres across Ready/Working x empty/draft, then restore.
+  function measureMatrix() {
+    var out = [];
+    [[false, false], [false, true], [true, false], [true, true]].forEach(function (s) {
+      applyControls(s[0], s[1], false);
+      out.push({ working: s[0], draft: s[1], mic: centerX(mic), right: centerX(primary), label: primary.getAttribute('aria-label').replace(' message', '').replace(' response', ''),
+                 card: Math.round($('card').getBoundingClientRect().width) });
+    });
+    applyControls(S.working, hasDraft(), false);
+    return out;
+  }
+
+  function spread(arr) { return Math.round((Math.max.apply(null, arr) - Math.min.apply(null, arr)) * 10) / 10; }
+
+  function renderReadout() {
+    var m = measureMatrix();
+    window.__qaMatrix = m;
+    var mics = m.map(function (x) { return x.mic; }), rights = m.map(function (x) { return x.right; });
+    var live = m.filter(function (x) { return x.working === S.working && x.draft === hasDraft(); })[0];
+    var rs = spread(rights), ms = spread(mics);
+    var meanings = [];
+    m.forEach(function (x) { if (meanings.indexOf(x.label) < 0) meanings.push(x.label); });
+    $('readout').innerHTML =
+      'Measured inside the ' + live.card + 'px card, across Ready/Working × empty/draft:<br>' +
+      '<b>Trailing slot</b> centre x = ' + live.right + 'px · ' + (rs === 0 ? '<b>fixed</b>' : 'moves ' + rs + 'px') + ' · acts as <b>' + meanings.join(' / ') + '</b><br>' +
+      '<b>Voice</b> centre x = ' + live.mic + 'px · ' + (ms === 0 ? '<b>fixed</b> in all 4 states' : 'moves ' + ms + 'px');
+  }
+
+  var NOTES = {
+    current: [
+      'Working: the far-right Send morphs into a filled rounded-square Stop (22 → 14dp corners), so the trailing slot changes meaning.',
+      'Working + draft: a second, tonal Send (steer/queue) appears left of Voice; the gateway busy_input_mode decides interrupt, queue or steer.',
+      'Voice, attach and the model pill are disabled while a turn runs.'
+    ],
+    proposed: [
+      'Order while working: Stop | Voice | Send. Stop (14dp rounded square, tonal) appears only while a turn runs.',
+      'The round Send stays in the trailing slot: disabled with no draft; with a draft it sends through the existing path, and the gateway busy_input_mode decides interrupt, queue or steer.',
+      'Stop takes its width from the space beside the model pill, so Voice and Send never move. Voice keeps its disabled look while working.'
+    ]
+  };
+
+  function render(animate) {
+    var cur = S.mode === 'current';
+    $('region').classList.toggle('compact', S.compact);
+    $('page').classList.toggle('show-targets', S.targets);
+    applyControls(S.working, hasDraft(), animate);
+    pressed('[data-mode]', function (b) { return b.dataset.mode === S.mode; });
+    pressed('[data-turn]', function (b) { return (b.dataset.turn === 'working') === S.working; });
+    pressed('[data-shape]', function (b) { return (b.dataset.shape === 'compact') === S.compact; });
+    pressed('[data-scheme]', function (b) { return b.dataset.scheme === S.scheme; });
+    $('draftToggle').setAttribute('aria-pressed', String(field.value === SAMPLE));
+    $('targetsToggle').setAttribute('aria-pressed', String(S.targets));
+    $('notes').innerHTML = NOTES[S.mode].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    autosize();
+    padTranscript();
+    renderReadout();
+  }
+
+  function pressed(sel, fn) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { b.setAttribute('aria-pressed', String(!!fn(b))); });
+  }
+
+  function autosize() {
+    field.style.height = 'auto';
+    var simH = $('sim').clientHeight || 400;
+    var minH = S.compact ? 44 : 44;
+    var max = Math.max(minH, Math.min(160, simH * 0.30));
+    field.style.height = Math.min(max, Math.max(minH, field.scrollHeight)) + 'px';
+  }
+
+  // Like ChatScreen's _stickToEnd: keep the end in view while the composer resizes.
+  var stickToEnd = true;
+  transcript.addEventListener('scroll', function () {
+    stickToEnd = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 24;
+  }, { passive: true });
+  function padTranscript() {
+    var stick = stickToEnd;
+    transcript.style.paddingBottom = ($('composerLayer').offsetHeight + 8) + 'px';
+    if (stick) scrollEnd();
+  }
+
+  function scrollEnd() { transcript.scrollTop = transcript.scrollHeight; stickToEnd = true; }
+
+  function toast(t) { $('toast').textContent = t; }
+
+  function addEl(cls, text) {
+    var d = document.createElement('div'); d.className = cls; d.textContent = text; transcript.appendChild(d); return d;
+  }
+
+  function startWorking() {
+    S.working = true;
+    activityEl = document.createElement('div');
+    activityEl.className = 'activity';
+    activityEl.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="t">Working… (simulated)</span>';
+    transcript.appendChild(activityEl);
+  }
+
+  function stopWorking(reason) {
+    S.working = false;
+    if (activityEl) {
+      activityEl.classList.add('done');
+      activityEl.querySelector('.t').textContent = reason;
+      activityEl = null;
+    }
+  }
+
+  function send() {
+    if (!hasDraft()) return; // empty send is a no-op, as in ChatScreen
+    var text = field.value.trim();
+    addEl('msg-user', text);
+    field.value = '';
+    if (S.working) {
+      addEl('activity done', 'Sent while working — the gateway’s busy_input_mode decides interrupt, queue or steer (not simulated).');
+      toast('Sent during a running turn. The turn keeps running in this simulation.');
+    } else {
+      startWorking();
+      toast('Sent. The turn is now working (simulated).');
+    }
+    render(true); scrollEnd();
+  }
+
+  function stop() {
+    if (!S.working) return;
+    var hadFocus = document.activeElement;
+    stopWorking('Stopped (simulated)');
+    toast('Stopped. Back to ready.');
+    render(true); scrollEnd();
+    // Proposed: the Stop control disappears, so move focus to the field instead of losing it.
+    if (S.mode === 'proposed' && hadFocus === stopProposed) field.focus();
+  }
+
+  // ---- composer wiring
+  field.addEventListener('input', function () { render(false); });
+  primary.addEventListener('click', function () {
+    if (S.mode === 'current' && S.working) stop(); else send();
+  });
+  steerCurrent.addEventListener('click', send);
+  stopProposed.addEventListener('click', stop);
+  mic.addEventListener('click', function () { toast('Voice input is not simulated.'); });
+  attach.addEventListener('click', function () { toast('Attachments are not simulated.'); });
+  pill.addEventListener('click', function () { toast('Model sheet is not simulated.'); });
+
+  // ---- prototype controls
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (b) {
+    b.addEventListener('click', function () { S.mode = b.dataset.mode; toast(''); render(false); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-turn]'), function (b) {
+    b.addEventListener('click', function () {
+      var w = b.dataset.turn === 'working';
+      if (w && !S.working) { startWorking(); scrollEnd(); }
+      if (!w && S.working) stopWorking('Stopped (simulated)');
+      toast(''); render(true);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-shape]'), function (b) {
+    b.addEventListener('click', function () { S.compact = b.dataset.shape === 'compact'; render(false); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scheme]'), function (b) {
+    b.addEventListener('click', function () { S.scheme = b.dataset.scheme; applyScheme(); render(false); });
+  });
+  $('draftToggle').addEventListener('click', function () {
+    field.value = field.value === SAMPLE ? '' : SAMPLE; render(false);
+  });
+  $('targetsToggle').addEventListener('click', function () { S.targets = !S.targets; render(false); });
+
+  function applyScheme() {
+    if (S.scheme === 'auto') {
+      if (hostScheme === 'light' || hostScheme === 'dark') root.setAttribute('data-hermes-color-scheme', hostScheme);
+      else root.removeAttribute('data-hermes-color-scheme');
+    } else {
+      root.setAttribute('data-hermes-color-scheme', S.scheme);
+    }
+    var fromHost = hostScheme === 'light' || hostScheme === 'dark';
+    var autoValue = fromHost ? hostScheme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    $('autoLabel').textContent = 'Auto (' + (fromHost ? 'app' : 'system') + ': ' + autoValue + ')';
+  }
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', function () { applyScheme(); });
+  // Follow later host updates of the root attribute while on Auto.
+  new MutationObserver(function () {
+    var v = root.getAttribute('data-hermes-color-scheme');
+    if (S.scheme === 'auto' && v !== hostScheme && (v === 'light' || v === 'dark' || v === null)) { hostScheme = v; applyScheme(); }
+  }).observe(root, { attributes: true, attributeFilter: ['data-hermes-color-scheme'] });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { padTranscript(); }).observe($('composerLayer'));
+    var lastW = 0;
+    new ResizeObserver(function (e) {
+      var w = Math.round(e[0].contentRect.width);
+      if (w !== lastW) { lastW = w; requestAnimationFrame(renderReadout); }
+      autosize();
+    }).observe($('sim'));
+  }
+  window.addEventListener('resize', function () { requestAnimationFrame(function () { autosize(); padTranscript(); renderReadout(); }); });
+
+  applyScheme();
+  render(false);
+  scrollEnd();
+})();
+</script>
+</body>
+</html>

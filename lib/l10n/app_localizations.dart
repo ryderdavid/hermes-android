@@ -114,6 +114,12 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @summarizing_conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing conversation…'**
+  String get summarizing_conversation;
+
   /// No description provided for @a_one_off_question_archives_itself_after_72_hours_anything.
   ///
   /// In en, this message translates to:
@@ -582,12 +588,6 @@ abstract class AppLocalizations {
   /// **'Choose an active Project next'**
   String get choose_an_active_project_next;
 
-  /// No description provided for @choose_chat_model.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose chat model'**
-  String get choose_chat_model;
-
   /// No description provided for @choose_files.
   ///
   /// In en, this message translates to:
@@ -629,6 +629,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code copied'**
   String get code_copied;
+
+  /// Approval card code view: the toggle segment for the verified formatted view, e.g. "Python formatted". The language name is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} formatted'**
+  String approval_code_formatted(String language);
+
+  /// Approval card code view: the toggle segment for the exact received command.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get approval_code_original;
+
+  /// Approval card code view: copies the command exactly as Hermes sent it. Never implies the text is unredacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy original'**
+  String get approval_code_copy_original;
+
+  /// No description provided for @approval_code_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get approval_code_copied;
+
+  /// No description provided for @approval_code_layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Code layout'**
+  String get approval_code_layout;
 
   /// No description provided for @coming_next.
   ///
@@ -719,6 +749,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conversations in this project'**
   String get conversations_in_this_project;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
 
   /// No description provided for @copy_code.
   ///
@@ -1486,12 +1528,6 @@ abstract class AppLocalizations {
   /// **'Hermes profile must be a plain profile name such as \"sol\", not a path.'**
   String get hermes_profile_must_be_a_plain_profile_name_such_as;
 
-  /// No description provided for @hermes_reasoning_details.
-  ///
-  /// In en, this message translates to:
-  /// **'Hermes reasoning details'**
-  String get hermes_reasoning_details;
-
   /// No description provided for @hermes_recovery_is_unavailable.
   ///
   /// In en, this message translates to:
@@ -1695,6 +1731,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message Hermes…'**
   String get message_hermes;
+
+  /// Hint in the folded, unfocused chat composer; tapping the field expands the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to type…'**
+  String get composer_tap_to_type;
 
   /// No description provided for @message_actions.
   ///
@@ -2762,6 +2804,18 @@ abstract class AppLocalizations {
   /// **'Send failed: {error}'**
   String send_failed(Object error);
 
+  /// A sent message whose delivery the gateway has not confirmed yet. Never says the send failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent — waiting for Hermes to confirm.'**
+  String get sent_waiting_for_hermes_to_confirm;
+
+  /// The gateway accepted the message; its reply has not finished arriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent — Hermes is still working. The reply will appear here when it finishes.'**
+  String get sent_hermes_is_still_working;
+
   /// No description provided for @send_message.
   ///
   /// In en, this message translates to:
@@ -2816,11 +2870,11 @@ abstract class AppLocalizations {
   /// **'Show passphrase'**
   String get show_passphrase;
 
-  /// No description provided for @show_tool_calls_thinking_and_message_metadata.
+  /// No description provided for @show_message_metadata_description.
   ///
   /// In en, this message translates to:
-  /// **'Show tool calls, thinking, and message metadata'**
-  String get show_tool_calls_thinking_and_message_metadata;
+  /// **'For debugging: shows each message\'s stored fields'**
+  String get show_message_metadata_description;
 
   /// No description provided for @signal_messages.
   ///
@@ -2930,6 +2984,72 @@ abstract class AppLocalizations {
   /// **'Starting Hermes…'**
   String get starting_hermes;
 
+  /// Accessible name of the chat header's Working thread counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} working'**
+  String chat_header_working(int count);
+
+  /// Accessible name of the chat header's Needs you thread counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} needs you} other{{count} need you}}'**
+  String chat_header_needs_you(int count);
+
+  /// Accessible name of the chat header's Failed thread counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String chat_header_failed(int count);
+
+  /// Accessible name of the chat header's Finished thread counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} finished'**
+  String chat_header_finished(int count);
+
+  /// No description provided for @chat_connection_reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get chat_connection_reconnecting;
+
+  /// No description provided for @chat_connection_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get chat_connection_disconnected;
+
+  /// No description provided for @chat_title_project.
+  ///
+  /// In en, this message translates to:
+  /// **'Project {name}'**
+  String chat_title_project(String name);
+
+  /// No description provided for @chat_title_show_threads.
+  ///
+  /// In en, this message translates to:
+  /// **'Show threads'**
+  String get chat_title_show_threads;
+
+  /// No description provided for @thread_picker_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get thread_picker_manage;
+
+  /// No description provided for @thread_picker_slots.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} slots'**
+  String thread_picker_slots(int used, int limit);
+
+  /// No description provided for @media_card_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get media_card_share;
+
   /// No description provided for @media_card_download.
   ///
   /// In en, this message translates to:
@@ -2941,6 +3061,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to download'**
   String get media_card_tap_to_download;
+
+  /// No description provided for @media_card_maximize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize preview'**
+  String get media_card_maximize;
+
+  /// No description provided for @media_card_close_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Close preview'**
+  String get media_card_close_preview;
+
+  /// Label of a durable design artifact revision card.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {n}'**
+  String design_artifact_revision(int n);
+
+  /// Marks an artifact revision that is not the latest one.
+  ///
+  /// In en, this message translates to:
+  /// **'Superseded'**
+  String get design_artifact_superseded;
+
+  /// No description provided for @design_artifact_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get design_artifact_latest;
+
+  /// No description provided for @design_artifact_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get design_artifact_current;
+
+  /// No description provided for @design_artifact_revisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Revisions'**
+  String get design_artifact_revisions;
+
+  /// No description provided for @design_artifact_open_full_view.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in full view'**
+  String get design_artifact_open_full_view;
+
+  /// No description provided for @design_artifact_based_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on revision {n}'**
+  String design_artifact_based_on(int n);
+
+  /// No description provided for @design_artifact_card_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, revision {n}'**
+  String design_artifact_card_semantics(String title, int n);
+
+  /// No description provided for @design_artifact_card_semantics_superseded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, revision {n}, superseded'**
+  String design_artifact_card_semantics_superseded(String title, int n);
+
+  /// Accessibility label of the reply text shown above the composer in full view.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get full_view_reply;
 
   /// No description provided for @still_loading_your_projects.
   ///
@@ -3262,12 +3454,6 @@ abstract class AppLocalizations {
   /// **'Titles, previews, and models'**
   String get titles_previews_and_models;
 
-  /// No description provided for @tool_activity.
-  ///
-  /// In en, this message translates to:
-  /// **'Tool activity'**
-  String get tool_activity;
-
   /// No description provided for @trigger_now.
   ///
   /// In en, this message translates to:
@@ -3426,11 +3612,11 @@ abstract class AppLocalizations {
   /// **'Using {displayName}…'**
   String using(Object displayName);
 
-  /// No description provided for @verbose_mode.
+  /// No description provided for @show_message_metadata.
   ///
   /// In en, this message translates to:
-  /// **'Verbose Mode'**
-  String get verbose_mode;
+  /// **'Show message metadata'**
+  String get show_message_metadata;
 
   /// No description provided for @voice.
   ///
@@ -3540,12 +3726,6 @@ abstract class AppLocalizations {
   /// **'{filename} downloaded'**
   String downloaded(Object filename);
 
-  /// No description provided for @activity_name_status.
-  ///
-  /// In en, this message translates to:
-  /// **'{displayName}: {statusLabel}'**
-  String activity_name_status(Object displayName, Object statusLabel);
-
   /// No description provided for @connection_status_label.
   ///
   /// In en, this message translates to:
@@ -3627,12 +3807,6 @@ abstract class AppLocalizations {
   /// **'{count} msgs • {model} • {time}'**
   String session_meta(Object count, Object model, Object time);
 
-  /// No description provided for @model_scope_label.
-  ///
-  /// In en, this message translates to:
-  /// **'{model} • {scope}'**
-  String model_scope_label(Object model, Object scope);
-
   /// No description provided for @this_chat.
   ///
   /// In en, this message translates to:
@@ -3675,6 +3849,12 @@ abstract class AppLocalizations {
   /// **'Latest'**
   String get latest_label;
 
+  /// Label of the scroll-to-end button when something other than a message arrived below while the reader was scrolled up.
+  ///
+  /// In en, this message translates to:
+  /// **'New activity'**
+  String get new_activity_label;
+
   /// No description provided for @new_count_indicator.
   ///
   /// In en, this message translates to:
@@ -3686,54 +3866,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} new message} other{{count} new messages}}'**
   String new_messages(num count);
-
-  /// No description provided for @activity_failed_summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{failures} failed • {total} total'**
-  String activity_failed_summary(Object failures, Object total);
-
-  /// No description provided for @activity_completed_summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} completed'**
-  String activity_completed_summary(Object count);
-
-  /// No description provided for @tool_start_observed.
-  ///
-  /// In en, this message translates to:
-  /// **'Start observed {time} (local)'**
-  String tool_start_observed(Object time);
-
-  /// No description provided for @tool_last_observed.
-  ///
-  /// In en, this message translates to:
-  /// **'Last observed {time} (local)'**
-  String tool_last_observed(Object time);
-
-  /// No description provided for @tool_result_recorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Result recorded {time} (local)'**
-  String tool_result_recorded(Object time);
-
-  /// No description provided for @tool_time_unavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Time unavailable'**
-  String get tool_time_unavailable;
-
-  /// No description provided for @hermes_is_using_a_tool.
-  ///
-  /// In en, this message translates to:
-  /// **'Hermes is using a tool'**
-  String get hermes_is_using_a_tool;
-
-  /// No description provided for @hermes_is_using_tools.
-  ///
-  /// In en, this message translates to:
-  /// **'Hermes is using {count} tools'**
-  String hermes_is_using_tools(Object count);
 
   /// No description provided for @delegated_tasks_completed.
   ///
@@ -4287,6 +4419,3930 @@ abstract class AppLocalizations {
   /// **'Compact removes the You and Hermes labels and trims bubble padding, spacing, and side margins.'**
   String
   get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins;
+
+  /// No description provided for @material_you_fork_build.
+  ///
+  /// In en, this message translates to:
+  /// **'Material You fork'**
+  String get material_you_fork_build;
+
+  /// No description provided for @fork_repository_on_github.
+  ///
+  /// In en, this message translates to:
+  /// **'Fork on GitHub'**
+  String get fork_repository_on_github;
+
+  /// No description provided for @upstream_project.
+  ///
+  /// In en, this message translates to:
+  /// **'Upstream project'**
+  String get upstream_project;
+
+  /// No description provided for @color_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color_label;
+
+  /// No description provided for @color_wallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper'**
+  String get color_wallpaper;
+
+  /// No description provided for @color_hermes_gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes gold'**
+  String get color_hermes_gold;
+
+  /// No description provided for @color_blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get color_blue;
+
+  /// No description provided for @color_green.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get color_green;
+
+  /// No description provided for @color_purple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get color_purple;
+
+  /// No description provided for @color_pink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get color_pink;
+
+  /// No description provided for @color_wallpaper_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches your wallpaper'**
+  String get color_wallpaper_description;
+
+  /// No description provided for @color_wallpaper_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper colors need Android 12 or later'**
+  String get color_wallpaper_unavailable;
+
+  /// No description provided for @pure_black.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure black'**
+  String get pure_black;
+
+  /// No description provided for @pure_black_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a black background in dark theme'**
+  String get pure_black_description;
+
+  /// No description provided for @search_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {label}'**
+  String search_connection(String label);
+
+  /// No description provided for @more_approval_options.
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to allow'**
+  String get more_approval_options;
+
+  /// No description provided for @appearance_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, color, text size and chat density'**
+  String get appearance_summary;
+
+  /// No description provided for @theme_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme_label;
+
+  /// No description provided for @text_and_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and chats'**
+  String get text_and_chats;
+
+  /// No description provided for @appearance_preview_question.
+  ///
+  /// In en, this message translates to:
+  /// **'How will replies look?'**
+  String get appearance_preview_question;
+
+  /// No description provided for @appearance_preview_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Like this — your colors, your text size.'**
+  String get appearance_preview_answer;
+
+  /// No description provided for @chat_icons.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat icons'**
+  String get chat_icons;
+
+  /// No description provided for @chat_icons_letter.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter'**
+  String get chat_icons_letter;
+
+  /// No description provided for @chat_icons_on_device.
+  ///
+  /// In en, this message translates to:
+  /// **'On device'**
+  String get chat_icons_on_device;
+
+  /// No description provided for @chat_icons_by_hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'By Hermes'**
+  String get chat_icons_by_hermes;
+
+  /// No description provided for @chat_icons_letter_blurb.
+  ///
+  /// In en, this message translates to:
+  /// **'The first letter of the chat title, on the same shape for every chat.'**
+  String get chat_icons_letter_blurb;
+
+  /// No description provided for @chat_icons_on_device_blurb.
+  ///
+  /// In en, this message translates to:
+  /// **'An icon matched to the chat title on this phone. Instant and private, but it only knows common topics.'**
+  String get chat_icons_on_device_blurb;
+
+  /// No description provided for @chat_icons_hermes_blurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes reads each chat title and picks an icon from the Material set. A new chat shows the on-device match until Hermes answers.'**
+  String get chat_icons_hermes_blurb;
+
+  /// No description provided for @chat_icons_mixed_shapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed shapes'**
+  String get chat_icons_mixed_shapes;
+
+  /// No description provided for @chat_icons_mixed_shapes_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Each chat keeps a shape picked at random'**
+  String get chat_icons_mixed_shapes_description;
+
+  /// No description provided for @chat_icons_relabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relabel all chats'**
+  String get chat_icons_relabel;
+
+  /// No description provided for @chat_icons_relabel_status.
+  ///
+  /// In en, this message translates to:
+  /// **'{labelled} labelled by Hermes · {waiting} waiting'**
+  String chat_icons_relabel_status(int labelled, int waiting);
+
+  /// No description provided for @chat_icons_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only chat titles are sent, in batches, to a hidden chat on {connection}. It uses this profile\'s default model.'**
+  String chat_icons_privacy(String connection);
+
+  /// No description provided for @agent_sudo_credential_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent SUDO password'**
+  String get agent_sudo_credential_title;
+
+  /// No description provided for @agent_sudo_credential_subtitle_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device (Keystore-protected). Never shown or logged.'**
+  String get agent_sudo_credential_subtitle_saved;
+
+  /// No description provided for @agent_sudo_credential_subtitle_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get agent_sudo_credential_subtitle_not_saved;
+
+  /// No description provided for @agent_sudo_auto_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer sudo automatically'**
+  String get agent_sudo_auto_answer;
+
+  /// No description provided for @agent_sudo_auto_answer_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.'**
+  String get agent_sudo_auto_answer_subtitle;
+
+  /// No description provided for @agent_sudo_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save SUDO password'**
+  String get agent_sudo_save;
+
+  /// No description provided for @agent_sudo_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear saved password'**
+  String get agent_sudo_clear;
+
+  /// No description provided for @agent_sudo_audit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-answered requests'**
+  String get agent_sudo_audit_title;
+
+  /// No description provided for @agent_sudo_audit_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get agent_sudo_audit_empty;
+
+  /// No description provided for @agent_sudo_password_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Save SUDO password'**
+  String get agent_sudo_password_dialog_title;
+
+  /// No description provided for @agent_sudo_password_dialog_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mac admin (sudo) password'**
+  String get agent_sudo_password_dialog_hint;
+
+  /// No description provided for @agent_sudo_password_confirm_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the password'**
+  String get agent_sudo_password_confirm_hint;
+
+  /// No description provided for @agent_sudo_password_mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match'**
+  String get agent_sudo_password_mismatch;
+
+  /// No description provided for @agent_sudo_password_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password'**
+  String get agent_sudo_password_empty;
+
+  /// No description provided for @agent_sudo_biometric_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to enable automatic sudo answers'**
+  String get agent_sudo_biometric_reason;
+
+  /// No description provided for @agent_sudo_auto_answered_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudo request answered automatically'**
+  String get agent_sudo_auto_answered_notice;
+
+  /// No description provided for @agent_sudo_clear_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the saved SUDO password? Automatic answers stop immediately.'**
+  String get agent_sudo_clear_confirm;
+
+  /// No description provided for @agent_sudo_saved_snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'SUDO password saved'**
+  String get agent_sudo_saved_snackbar;
+
+  /// No description provided for @agent_sudo_cleared_snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'SUDO password cleared'**
+  String get agent_sudo_cleared_snackbar;
+
+  /// No description provided for @agent_sudo_fetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Mac to fetch SUDO password'**
+  String get agent_sudo_fetch;
+
+  /// No description provided for @agent_sudo_fetch_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.'**
+  String get agent_sudo_fetch_subtitle;
+
+  /// No description provided for @agent_sudo_fetch_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired Mac fetched the SUDO password'**
+  String get agent_sudo_fetch_notice;
+
+  /// No description provided for @agent_sudo_audit_kind_fetch.
+  ///
+  /// In en, this message translates to:
+  /// **'fetch'**
+  String get agent_sudo_audit_kind_fetch;
+
+  /// No description provided for @agent_sudo_audit_kind_auto.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-answer'**
+  String get agent_sudo_audit_kind_auto;
+
+  /// No description provided for @agent_sudo_enable_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable cancelled — the toggle stays off.'**
+  String get agent_sudo_enable_cancelled;
+
+  /// No description provided for @agent_sudo_enable_needs_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the SUDO password first to enable this.'**
+  String get agent_sudo_enable_needs_password;
+
+  /// No description provided for @agent_sudo_enable_biometric_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric check failed ({code}) — re-enter the SUDO password to enable instead.'**
+  String agent_sudo_enable_biometric_error(String code);
+
+  /// No description provided for @activity_thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get activity_thinking;
+
+  /// No description provided for @activity_failed_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {summary}'**
+  String activity_failed_label(String summary);
+
+  /// No description provided for @activity_stopped_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: {summary}'**
+  String activity_stopped_label(String summary);
+
+  /// No description provided for @activity_state_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get activity_state_running;
+
+  /// No description provided for @activity_state_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get activity_state_completed;
+
+  /// No description provided for @activity_state_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get activity_state_failed;
+
+  /// No description provided for @activity_show_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details'**
+  String get activity_show_details;
+
+  /// Leading word of a one-line Hermes self-improvement review in the chat, followed by what the review changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Improvement:'**
+  String get improvement_label;
+
+  /// No description provided for @activity_hide_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get activity_hide_details;
+
+  /// No description provided for @activity_completed_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed in {duration}'**
+  String activity_completed_in(String duration);
+
+  /// No description provided for @activity_failed_after.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed after {duration}'**
+  String activity_failed_after(String duration);
+
+  /// No description provided for @turn_fold_worked_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked for {duration}'**
+  String turn_fold_worked_for(String duration);
+
+  /// No description provided for @turn_fold_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Worked through {count} step} other{Worked through {count} steps}}'**
+  String turn_fold_steps(num count);
+
+  /// No description provided for @turn_fold_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} failed} other{{count} failed}}'**
+  String turn_fold_failed(num count);
+
+  /// No description provided for @turn_fold_show_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Show steps'**
+  String get turn_fold_show_steps;
+
+  /// No description provided for @turn_fold_hide_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide steps'**
+  String get turn_fold_hide_steps;
+
+  /// No description provided for @duration_hours_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String duration_hours_minutes(int hours, int minutes);
+
+  /// No description provided for @duration_minutes_seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String duration_minutes_seconds(int minutes, int seconds);
+
+  /// No description provided for @duration_seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String duration_seconds(int seconds);
+
+  /// No description provided for @activity_group_commands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Ran {count} command} other{Ran {count} commands}}'**
+  String activity_group_commands(num count);
+
+  /// No description provided for @activity_group_files_read.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Read {count} file} other{Read {count} files}}'**
+  String activity_group_files_read(num count);
+
+  /// No description provided for @activity_group_files_edited.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Edited {count} file} other{Edited {count} files}}'**
+  String activity_group_files_edited(num count);
+
+  /// No description provided for @activity_group_searches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Ran {count} search} other{Ran {count} searches}}'**
+  String activity_group_searches(num count);
+
+  /// No description provided for @activity_group_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Used {tool} {count} time} other{Used {tool} {count} times}}'**
+  String activity_group_generic(String tool, int count);
+
+  /// No description provided for @activity_sheet_command_executions.
+  ///
+  /// In en, this message translates to:
+  /// **'Command executions'**
+  String get activity_sheet_command_executions;
+
+  /// No description provided for @activity_sheet_arguments.
+  ///
+  /// In en, this message translates to:
+  /// **'Arguments'**
+  String get activity_sheet_arguments;
+
+  /// No description provided for @activity_sheet_output.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get activity_sheet_output;
+
+  /// No description provided for @activity_sheet_output_truncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Output truncated'**
+  String get activity_sheet_output_truncated;
+
+  /// No description provided for @activity_sheet_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get activity_sheet_details;
+
+  /// No description provided for @thread_state_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get thread_state_running;
+
+  /// No description provided for @thread_state_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get thread_state_needs_you;
+
+  /// No description provided for @thread_state_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get thread_state_done;
+
+  /// No description provided for @thread_state_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get thread_state_failed;
+
+  /// No description provided for @thread_state_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get thread_state_stopped;
+
+  /// No description provided for @thread_state_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get thread_state_queued;
+
+  /// No description provided for @thread_tools_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tool} other{{count} tools}}'**
+  String thread_tools_count(int count);
+
+  /// No description provided for @thread_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get thread_untitled;
+
+  /// No description provided for @kanban_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Kanban'**
+  String get kanban_badge;
+
+  /// No description provided for @kanban_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get kanban_status_running;
+
+  /// No description provided for @kanban_status_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get kanban_status_queued;
+
+  /// No description provided for @kanban_status_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get kanban_status_blocked;
+
+  /// No description provided for @kanban_status_review.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get kanban_status_review;
+
+  /// No description provided for @kanban_status_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get kanban_status_done;
+
+  /// No description provided for @kanban_read_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only here · no Steer or Stop'**
+  String get kanban_read_only;
+
+  /// No description provided for @kanban_latest_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest update'**
+  String get kanban_latest_update;
+
+  /// No description provided for @kanban_why_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it\'s blocked'**
+  String get kanban_why_blocked;
+
+  /// No description provided for @kanban_run_transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'Run transcript'**
+  String get kanban_run_transcript;
+
+  /// No description provided for @kanban_run_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Run history'**
+  String get kanban_run_history;
+
+  /// No description provided for @kanban_run_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Run {number} · {status}'**
+  String kanban_run_label(int number, String status);
+
+  /// No description provided for @kanban_run_interrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get kanban_run_interrupted;
+
+  /// No description provided for @kanban_run_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get kanban_run_failed;
+
+  /// No description provided for @kanban_run_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get kanban_run_timed_out;
+
+  /// No description provided for @kanban_run_released.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to queue'**
+  String get kanban_run_released;
+
+  /// No description provided for @kanban_run_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get kanban_run_unknown;
+
+  /// No description provided for @kanban_no_run_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No run yet'**
+  String get kanban_no_run_yet;
+
+  /// No description provided for @kanban_no_run_yet_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The task is queued. Activity will appear here when a worker starts.'**
+  String get kanban_no_run_yet_body;
+
+  /// No description provided for @kanban_no_transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'No transcript available for this run.'**
+  String get kanban_no_transcript;
+
+  /// No description provided for @kanban_transcript_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the transcript.'**
+  String get kanban_transcript_failed;
+
+  /// No description provided for @threads_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get threads_all;
+
+  /// No description provided for @threads_paused_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get threads_paused_chip;
+
+  /// No description provided for @threads_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threads_title;
+
+  /// No description provided for @threads_slots_in_use.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} slots in use'**
+  String threads_slots_in_use(int used, int limit);
+
+  /// No description provided for @threads_active_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No threads are running} one{{count} active thread} other{{count} active threads}}'**
+  String threads_active_count(int count);
+
+  /// No description provided for @threads_earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier threads'**
+  String get threads_earlier;
+
+  /// No description provided for @threads_earlier_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} finished in this chat} other{{count} finished in this chat}}'**
+  String threads_earlier_count(int count);
+
+  /// No description provided for @threads_stop_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop thread'**
+  String get threads_stop_tooltip;
+
+  /// No description provided for @threads_stop_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop all'**
+  String get threads_stop_all;
+
+  /// No description provided for @threads_stop_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop all threads?'**
+  String get threads_stop_all_title;
+
+  /// No description provided for @threads_stop_all_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{This interrupts the {count} running thread in this chat.} other{This interrupts all {count} running threads in this chat.}}'**
+  String threads_stop_all_body(int count);
+
+  /// No description provided for @threads_pause_new.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause new threads'**
+  String get threads_pause_new;
+
+  /// No description provided for @threads_resume_new.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume new threads'**
+  String get threads_resume_new;
+
+  /// No description provided for @threads_pause_gateway_wide.
+  ///
+  /// In en, this message translates to:
+  /// **'Pauses new threads for every chat on this gateway. Running threads keep going.'**
+  String get threads_pause_gateway_wide;
+
+  /// No description provided for @threads_paused_gateway_wide.
+  ///
+  /// In en, this message translates to:
+  /// **'New threads are paused for every chat on this gateway.'**
+  String get threads_paused_gateway_wide;
+
+  /// No description provided for @threads_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the gateway: {error}'**
+  String threads_action_failed(String error);
+
+  /// No description provided for @threads_already_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'That thread had already finished.'**
+  String get threads_already_finished;
+
+  /// No description provided for @thread_of_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread of {chat}'**
+  String thread_of_chat(String chat);
+
+  /// No description provided for @thread_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get thread_live;
+
+  /// No description provided for @thread_task_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Task from the coordinator'**
+  String get thread_task_title;
+
+  /// No description provided for @thread_history_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored transcript could not be loaded.'**
+  String get thread_history_unavailable;
+
+  /// No description provided for @thread_history_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier steps are unavailable.'**
+  String get thread_history_partial;
+
+  /// No description provided for @thread_live_tail_truncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the most recent activity. Earlier steps appear when the thread finishes.'**
+  String get thread_live_tail_truncated;
+
+  /// No description provided for @thread_no_activity_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from this thread yet.'**
+  String get thread_no_activity_yet;
+
+  /// No description provided for @thread_live_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live progress isn\'t available for this thread right now. Its full transcript appears when it finishes.'**
+  String get thread_live_unavailable;
+
+  /// No description provided for @thread_live_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load live progress. Trying again automatically.'**
+  String get thread_live_failed;
+
+  /// No description provided for @thread_queued_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a free slot'**
+  String get thread_queued_waiting;
+
+  /// No description provided for @thread_queue_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Position {position} in line'**
+  String thread_queue_position(int position);
+
+  /// No description provided for @thread_steer_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Steer this thread…'**
+  String get thread_steer_hint;
+
+  /// No description provided for @thread_steer_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Steer'**
+  String get thread_steer_send;
+
+  /// No description provided for @thread_steer_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Steer queued for the thread\'s next step.'**
+  String get thread_steer_sent;
+
+  /// No description provided for @thread_steer_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'The thread picked up your steer.'**
+  String get thread_steer_acknowledged;
+
+  /// No description provided for @thread_steer_did_not_land.
+  ///
+  /// In en, this message translates to:
+  /// **'The thread finished before your steer landed. The text is kept so you can send it as a follow-up.'**
+  String get thread_steer_did_not_land;
+
+  /// No description provided for @thread_steer_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This thread doesn\'t accept steering.'**
+  String get thread_steer_unsupported;
+
+  /// No description provided for @thread_steer_unavailable_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t steer threads.'**
+  String get thread_steer_unavailable_gateway;
+
+  /// No description provided for @thread_steer_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the steer: {error}'**
+  String thread_steer_failed(String error);
+
+  /// No description provided for @thread_follow_up_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a follow-up…'**
+  String get thread_follow_up_hint;
+
+  /// No description provided for @thread_follow_up_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue thread'**
+  String get thread_follow_up_send;
+
+  /// No description provided for @thread_continue_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up queued. It starts when a slot frees.'**
+  String get thread_continue_queued;
+
+  /// No description provided for @thread_continue_started.
+  ///
+  /// In en, this message translates to:
+  /// **'The thread is running again.'**
+  String get thread_continue_started;
+
+  /// No description provided for @thread_continue_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway refused the follow-up: {reason}'**
+  String thread_continue_rejected(String reason);
+
+  /// No description provided for @thread_continue_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the follow-up: {error}'**
+  String thread_continue_failed(String error);
+
+  /// No description provided for @threads_started.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Started {count} thread} other{Started {count} threads}}'**
+  String threads_started(int count);
+
+  /// No description provided for @thread_report_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · finished'**
+  String thread_report_finished(String goal);
+
+  /// No description provided for @thread_report_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · failed'**
+  String thread_report_failed(String goal);
+
+  /// No description provided for @thread_report_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · stopped'**
+  String thread_report_stopped(String goal);
+
+  /// No description provided for @thread_report_no_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'The thread returned no summary.'**
+  String get thread_report_no_summary;
+
+  /// No description provided for @thread_report_show_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full report'**
+  String get thread_report_show_full;
+
+  /// No description provided for @thread_report_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get thread_report_show_less;
+
+  /// No description provided for @thread_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open thread'**
+  String get thread_open;
+
+  /// No description provided for @thread_continue_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue {goal}'**
+  String thread_continue_dialog_title(String goal);
+
+  /// No description provided for @thread_continue_dialog_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What should it do next?'**
+  String get thread_continue_dialog_hint;
+
+  /// No description provided for @thread_update_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · update'**
+  String thread_update_title(String goal);
+
+  /// No description provided for @thread_question_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} asks'**
+  String thread_question_title(String goal);
+
+  /// No description provided for @thread_updates_merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} updates merged'**
+  String thread_updates_merged(int count);
+
+  /// No description provided for @thread_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get thread_reply;
+
+  /// No description provided for @thread_let_coordinator_decide.
+  ///
+  /// In en, this message translates to:
+  /// **'Let coordinator decide'**
+  String get thread_let_coordinator_decide;
+
+  /// No description provided for @thread_reply_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to {goal}'**
+  String thread_reply_dialog_title(String goal);
+
+  /// No description provided for @thread_reply_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get thread_reply_hint;
+
+  /// No description provided for @thread_question_answered_by_you.
+  ///
+  /// In en, this message translates to:
+  /// **'You answered: {answer}'**
+  String thread_question_answered_by_you(String answer);
+
+  /// No description provided for @thread_question_answered_by_coordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'The coordinator answered: {answer}'**
+  String thread_question_answered_by_coordinator(String answer);
+
+  /// No description provided for @thread_question_answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered.'**
+  String get thread_question_answered;
+
+  /// No description provided for @thread_question_answered_coordinator_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'The coordinator answered.'**
+  String get thread_question_answered_coordinator_plain;
+
+  /// No description provided for @thread_question_deciding.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked the coordinator to decide…'**
+  String get thread_question_deciding;
+
+  /// No description provided for @thread_question_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired without an answer. The thread carried on.'**
+  String get thread_question_expired;
+
+  /// No description provided for @thread_question_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The thread stopped waiting.'**
+  String get thread_question_cancelled;
+
+  /// No description provided for @thread_question_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer waiting for an answer.'**
+  String get thread_question_closed;
+
+  /// No description provided for @thread_reply_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the reply: {error}'**
+  String thread_reply_failed(String error);
+
+  /// No description provided for @coordinator_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinator mode'**
+  String get coordinator_mode;
+
+  /// No description provided for @coordinator_mode_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand long work to threads'**
+  String get coordinator_mode_subtitle;
+
+  /// No description provided for @coordinator_mode_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway must be updated'**
+  String get coordinator_mode_unavailable;
+
+  /// No description provided for @coordinator_default_new_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'New chats use coordinator mode'**
+  String get coordinator_default_new_chats;
+
+  /// No description provided for @coordinator_default_new_chats_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The main chat hands longer work to background threads.'**
+  String get coordinator_default_new_chats_subtitle;
+
+  /// No description provided for @coordinator_mode_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change coordinator mode: {error}'**
+  String coordinator_mode_failed(String error);
+
+  /// No description provided for @approval_from_thread.
+  ///
+  /// In en, this message translates to:
+  /// **'From thread: {goal}'**
+  String approval_from_thread(String goal);
+
+  /// No description provided for @thread_notification_finished_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread finished'**
+  String get thread_notification_finished_title;
+
+  /// No description provided for @thread_notification_failed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread failed'**
+  String get thread_notification_failed_title;
+
+  /// No description provided for @thread_notification_question_title.
+  ///
+  /// In en, this message translates to:
+  /// **'A thread needs you'**
+  String get thread_notification_question_title;
+
+  /// No description provided for @thread_notification_private_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'A thread finished.'**
+  String get thread_notification_private_finished;
+
+  /// No description provided for @thread_notification_private_attention.
+  ///
+  /// In en, this message translates to:
+  /// **'A thread needs your attention.'**
+  String get thread_notification_private_attention;
+
+  /// No description provided for @notification_hide_content.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide content in notifications'**
+  String get notification_hide_content;
+
+  /// No description provided for @notification_hide_content_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread notifications only say that a thread finished or needs attention.'**
+  String get notification_hide_content_subtitle;
+
+  /// No description provided for @surfaces_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Hermes show interactive cards'**
+  String get surfaces_setting_title;
+
+  /// No description provided for @surfaces_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers can arrive as cards with controls. Applies from the next connection.'**
+  String get surfaces_setting_subtitle;
+
+  /// No description provided for @surface_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get surface_untitled;
+
+  /// No description provided for @surface_status_streaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is drawing this card…'**
+  String get surface_status_streaming;
+
+  /// No description provided for @surface_status_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is waiting for your answer'**
+  String get surface_status_waiting;
+
+  /// No description provided for @surface_status_answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get surface_status_answered;
+
+  /// No description provided for @surface_status_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading card…'**
+  String get surface_status_loading;
+
+  /// No description provided for @surface_note_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing text: this app can\'t draw this card yet.'**
+  String get surface_note_unsupported;
+
+  /// No description provided for @surface_note_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing text: this card couldn\'t be drawn.'**
+  String get surface_note_failed;
+
+  /// No description provided for @surface_note_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This card was removed.'**
+  String get surface_note_removed;
+
+  /// No description provided for @surface_note_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes couldn\'t finish this card.'**
+  String get surface_note_error;
+
+  /// No description provided for @surface_note_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing text: the card couldn\'t be loaded.'**
+  String get surface_note_unavailable;
+
+  /// No description provided for @surface_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get surface_action_failed;
+
+  /// No description provided for @surface_action_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is busy. Try again in a moment.'**
+  String get surface_action_busy;
+
+  /// No description provided for @surface_action_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'This card changed. Showing the latest version.'**
+  String get surface_action_stale;
+
+  /// No description provided for @surface_action_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This card no longer takes actions.'**
+  String get surface_action_closed;
+
+  /// No description provided for @surface_action_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Hermes'**
+  String get surface_action_sent;
+
+  /// No description provided for @surface_a11y_status_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get surface_a11y_status_ok;
+
+  /// No description provided for @surface_a11y_status_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get surface_a11y_status_warning;
+
+  /// No description provided for @surface_a11y_status_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get surface_a11y_status_error;
+
+  /// No description provided for @surface_a11y_status_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get surface_a11y_status_info;
+
+  /// No description provided for @surface_a11y_status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get surface_a11y_status_pending;
+
+  /// No description provided for @surface_a11y_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get surface_a11y_status_running;
+
+  /// No description provided for @surface_a11y_trend_up.
+  ///
+  /// In en, this message translates to:
+  /// **'up'**
+  String get surface_a11y_trend_up;
+
+  /// No description provided for @surface_a11y_trend_down.
+  ///
+  /// In en, this message translates to:
+  /// **'down'**
+  String get surface_a11y_trend_down;
+
+  /// No description provided for @surface_a11y_trend_flat.
+  ///
+  /// In en, this message translates to:
+  /// **'no change'**
+  String get surface_a11y_trend_flat;
+
+  /// No description provided for @surface_a11y_progress_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get surface_a11y_progress_unknown;
+
+  /// No description provided for @surface_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get surface_expand;
+
+  /// No description provided for @canvas_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'This canvas is empty. Open it to start drawing.'**
+  String get canvas_empty;
+
+  /// No description provided for @canvas_elements_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements: {count}'**
+  String canvas_elements_count(Object count);
+
+  /// No description provided for @canvas_edges_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Links: {count}'**
+  String canvas_edges_count(Object count);
+
+  /// No description provided for @canvas_edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited {time}'**
+  String canvas_edited(Object time);
+
+  /// No description provided for @canvas_preview_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown in this preview: {count}'**
+  String canvas_preview_partial(Object count);
+
+  /// No description provided for @canvas_preview_a11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas preview. {summary}'**
+  String canvas_preview_a11y(Object summary);
+
+  /// No description provided for @canvas_card_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale'**
+  String get canvas_card_stale;
+
+  /// No description provided for @canvas_card_stale_since.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale · last read {time}'**
+  String canvas_card_stale_since(Object time);
+
+  /// No description provided for @canvas_card_never_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale · never read'**
+  String get canvas_card_never_read;
+
+  /// No description provided for @canvas_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get canvas_status_running;
+
+  /// No description provided for @canvas_status_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get canvas_status_waiting;
+
+  /// No description provided for @canvas_status_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get canvas_status_done;
+
+  /// No description provided for @canvas_status_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get canvas_status_failed;
+
+  /// No description provided for @canvas_status_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get canvas_status_open;
+
+  /// No description provided for @canvas_status_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get canvas_status_closed;
+
+  /// No description provided for @canvas_status_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get canvas_status_unknown;
+
+  /// No description provided for @canvas_mode_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing'**
+  String get canvas_mode_edit;
+
+  /// No description provided for @canvas_mode_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get canvas_mode_read;
+
+  /// No description provided for @canvas_read_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t save canvas edits.'**
+  String get canvas_read_unsupported;
+
+  /// No description provided for @canvas_read_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This canvas is closed.'**
+  String get canvas_read_closed;
+
+  /// No description provided for @canvas_read_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Reconnect to keep editing.'**
+  String get canvas_read_offline;
+
+  /// No description provided for @canvas_offline_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Your edits will be saved when you reconnect.'**
+  String get canvas_offline_queued;
+
+  /// No description provided for @canvas_note_edits_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Some edits could not be saved. Showing the saved canvas.'**
+  String get canvas_note_edits_lost;
+
+  /// No description provided for @canvas_note_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'That edit was refused. Showing the saved canvas.'**
+  String get canvas_note_refused;
+
+  /// No description provided for @canvas_note_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'That edit goes over a canvas limit: {limit}.'**
+  String canvas_note_limit(Object limit);
+
+  /// No description provided for @canvas_note_action_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t take that from a canvas yet.'**
+  String get canvas_note_action_unavailable;
+
+  /// No description provided for @canvas_note_ref_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that.'**
+  String get canvas_note_ref_unavailable;
+
+  /// No description provided for @canvas_note_export_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the canvas.'**
+  String get canvas_note_export_failed;
+
+  /// No description provided for @canvas_note_image_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add that image.'**
+  String get canvas_note_image_failed;
+
+  /// No description provided for @canvas_note_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get canvas_note_dismiss;
+
+  /// No description provided for @canvas_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get canvas_share;
+
+  /// No description provided for @canvas_add_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get canvas_add_image;
+
+  /// No description provided for @canvas_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The canvas can\'t be shown on this device.'**
+  String get canvas_unavailable;
+
+  /// No description provided for @canvas_selection_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'About: {label}'**
+  String canvas_selection_chip(Object label);
+
+  /// No description provided for @canvas_selection_chip_more.
+  ///
+  /// In en, this message translates to:
+  /// **'About: {label}, +{count}'**
+  String canvas_selection_chip_more(Object count, Object label);
+
+  /// No description provided for @canvas_selection_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear canvas selection'**
+  String get canvas_selection_clear;
+
+  /// No description provided for @canvas_selection_not_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t receive a canvas selection yet. Your message is sent without it.'**
+  String get canvas_selection_not_sent;
+
+  /// No description provided for @canvas_ref_last_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read {time}'**
+  String canvas_ref_last_read(Object time);
+
+  /// No description provided for @canvas_ref_thread.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get canvas_ref_thread;
+
+  /// No description provided for @canvas_ref_bead.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get canvas_ref_bead;
+
+  /// No description provided for @canvas_ref_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get canvas_ref_session;
+
+  /// No description provided for @canvas_ref_artifact.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get canvas_ref_artifact;
+
+  /// No description provided for @canvas_ref_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get canvas_ref_close;
+
+  /// No description provided for @workspace_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close workspace'**
+  String get workspace_close;
+
+  /// No description provided for @workspace_divider_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize panes'**
+  String get workspace_divider_label;
+
+  /// No description provided for @surface_action_chose.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose: {choice}'**
+  String surface_action_chose(Object choice);
+
+  /// No description provided for @surface_image_load.
+  ///
+  /// In en, this message translates to:
+  /// **'Load image'**
+  String get surface_image_load;
+
+  /// No description provided for @surface_image_placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get surface_image_placeholder;
+
+  /// No description provided for @surface_table_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get surface_table_yes;
+
+  /// No description provided for @surface_table_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get surface_table_no;
+
+  /// No description provided for @surface_a11y_table.
+  ///
+  /// In en, this message translates to:
+  /// **'Table, {rows} rows. Columns: {columns}'**
+  String surface_a11y_table(Object columns, Object rows);
+
+  /// No description provided for @surface_a11y_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'latest {value}'**
+  String surface_a11y_latest(Object value);
+
+  /// No description provided for @surface_a11y_range.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} values from {low} to {high}'**
+  String surface_a11y_range(Object count, Object high, Object low);
+
+  /// No description provided for @surface_a11y_values.
+  ///
+  /// In en, this message translates to:
+  /// **'Values: {values}'**
+  String surface_a11y_values(Object values);
+
+  /// No description provided for @surface_a11y_diagram_nodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes: {nodes}'**
+  String surface_a11y_diagram_nodes(Object nodes);
+
+  /// No description provided for @surface_a11y_diagram_edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections: {edges}'**
+  String surface_a11y_diagram_edges(Object edges);
+
+  /// No description provided for @surface_a11y_diagram_edge.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String surface_a11y_diagram_edge(Object from, Object to);
+
+  /// No description provided for @surface_a11y_diagram_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {name}: {members}'**
+  String surface_a11y_diagram_group(Object members, Object name);
+
+  /// No description provided for @surface_recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get surface_recommended;
+
+  /// No description provided for @surface_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get surface_choose;
+
+  /// No description provided for @surface_a11y_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {option}'**
+  String surface_a11y_choose(Object option);
+
+  /// No description provided for @surface_a11y_file.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get surface_a11y_file;
+
+  /// No description provided for @surface_a11y_file_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Image file'**
+  String get surface_a11y_file_image;
+
+  /// No description provided for @surface_a11y_file_artifact.
+  ///
+  /// In en, this message translates to:
+  /// **'Artifact'**
+  String get surface_a11y_file_artifact;
+
+  /// No description provided for @surface_form_closed_interrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'This form was closed: the turn was stopped.'**
+  String get surface_form_closed_interrupted;
+
+  /// No description provided for @surface_form_closed_timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'This form was closed: it wasn\'t answered in time.'**
+  String get surface_form_closed_timeout;
+
+  /// No description provided for @surface_answer_receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String surface_answer_receipt(Object answer);
+
+  /// No description provided for @surface_inspector_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface inspector'**
+  String get surface_inspector_setting_title;
+
+  /// No description provided for @surface_inspector_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press an interactive card to see its ID, revision and payload. For debugging.'**
+  String get surface_inspector_setting_subtitle;
+
+  /// No description provided for @surface_inspector_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Card details'**
+  String get surface_inspector_title;
+
+  /// No description provided for @surface_inspector_id.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface ID'**
+  String get surface_inspector_id;
+
+  /// No description provided for @surface_inspector_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get surface_inspector_name;
+
+  /// No description provided for @surface_inspector_renderer.
+  ///
+  /// In en, this message translates to:
+  /// **'Renderer'**
+  String get surface_inspector_renderer;
+
+  /// No description provided for @surface_inspector_catalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get surface_inspector_catalog;
+
+  /// No description provided for @surface_inspector_revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision'**
+  String get surface_inspector_revision;
+
+  /// No description provided for @surface_inspector_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get surface_inspector_status;
+
+  /// No description provided for @surface_inspector_validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation'**
+  String get surface_inspector_validation;
+
+  /// No description provided for @surface_inspector_valid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid: drawn'**
+  String get surface_inspector_valid;
+
+  /// No description provided for @surface_inspector_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing fallback ({reason})'**
+  String surface_inspector_fallback(Object reason);
+
+  /// No description provided for @surface_inspector_payload.
+  ///
+  /// In en, this message translates to:
+  /// **'Payload (JSON)'**
+  String get surface_inspector_payload;
+
+  /// No description provided for @surface_inspector_no_payload.
+  ///
+  /// In en, this message translates to:
+  /// **'No payload is held for this card.'**
+  String get surface_inspector_no_payload;
+
+  /// No description provided for @surface_inspector_fallback_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback text'**
+  String get surface_inspector_fallback_text;
+
+  /// No description provided for @surface_inspector_show_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fallback'**
+  String get surface_inspector_show_fallback;
+
+  /// No description provided for @surface_inspector_hide_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide fallback'**
+  String get surface_inspector_hide_fallback;
+
+  /// No description provided for @surface_inspector_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get surface_inspector_copy;
+
+  /// No description provided for @surface_inspector_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON copied'**
+  String get surface_inspector_copied;
+
+  /// No description provided for @surface_list_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more'**
+  String surface_list_more(Object count);
+
+  /// No description provided for @surface_form_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This form was closed without an answer.'**
+  String get surface_form_closed;
+
+  /// No description provided for @canvas_note_ref_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes couldn\'t read what this card points to, so there\'s nothing to open.'**
+  String get canvas_note_ref_stale;
+
+  /// No description provided for @canvas_note_action_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Hermes. The reply is in the chat.'**
+  String get canvas_note_action_sent;
+
+  /// No description provided for @canvas_note_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t go through. Try again.'**
+  String get canvas_note_action_failed;
+
+  /// No description provided for @canvas_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The canvas stopped. Nothing is lost: reload it to keep working.'**
+  String get canvas_stopped;
+
+  /// No description provided for @canvas_reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload canvas'**
+  String get canvas_reload;
+
+  /// No description provided for @canvas_ask_selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about selection'**
+  String get canvas_ask_selection;
+
+  /// No description provided for @canvas_open_ref_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this?'**
+  String get canvas_open_ref_title;
+
+  /// No description provided for @canvas_open_ref_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes read no title for it.'**
+  String get canvas_open_ref_untitled;
+
+  /// No description provided for @canvas_open_ref_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get canvas_open_ref_open;
+
+  /// No description provided for @canvas_open_ref_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get canvas_open_ref_cancel;
+
+  /// No description provided for @canvas_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New canvas'**
+  String get canvas_new;
+
+  /// No description provided for @canvas_new_title_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas title'**
+  String get canvas_new_title_label;
+
+  /// No description provided for @canvas_new_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get canvas_new_create;
+
+  /// No description provided for @canvas_new_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the canvas.'**
+  String get canvas_new_failed;
+
+  /// No description provided for @project_folder_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get project_folder_label;
+
+  /// No description provided for @project_folder_new_default.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder (created for you)'**
+  String get project_folder_new_default;
+
+  /// No description provided for @project_folder_use_existing.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an existing folder'**
+  String get project_folder_use_existing;
+
+  /// No description provided for @project_folder_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a new folder instead'**
+  String get project_folder_clear;
+
+  /// No description provided for @folder_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get folder_picker_title;
+
+  /// No description provided for @folder_picker_use_this.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder'**
+  String get folder_picker_use_this;
+
+  /// No description provided for @folder_picker_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Up one level'**
+  String get folder_picker_up;
+
+  /// No description provided for @folder_picker_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders here'**
+  String get folder_picker_empty_title;
+
+  /// No description provided for @folder_picker_empty_message.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no subfolders. You can still use it.'**
+  String get folder_picker_empty_message;
+
+  /// No description provided for @folder_picker_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load folders'**
+  String get folder_picker_error_title;
+
+  /// No description provided for @project_created_folder_not_attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Project created, but the folder could not be attached: {error}'**
+  String project_created_folder_not_attached(Object error);
+
+  /// No description provided for @model_and_effort.
+  ///
+  /// In en, this message translates to:
+  /// **'Model and effort'**
+  String get model_and_effort;
+
+  /// No description provided for @search_models_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {count} models'**
+  String search_models_count(Object count);
+
+  /// No description provided for @model_default_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get model_default_badge;
+
+  /// No description provided for @no_models_match_query.
+  ///
+  /// In en, this message translates to:
+  /// **'No models match “{query}”'**
+  String no_models_match_query(Object query);
+
+  /// No description provided for @no_models_match_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'No models match these filters'**
+  String get no_models_match_filters;
+
+  /// No description provided for @clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clear_filters;
+
+  /// No description provided for @recent_and_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent & default'**
+  String get recent_and_default;
+
+  /// No description provided for @project_filter_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter chats'**
+  String get project_filter_chats;
+
+  /// No description provided for @project_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get project_show_all;
+
+  /// No description provided for @project_close_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get project_close_search;
+
+  /// No description provided for @project_no_filtered_chats.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats in this filter'**
+  String get project_no_filtered_chats;
+
+  /// No description provided for @project_no_filtered_chats_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another filter.'**
+  String get project_no_filtered_chats_message;
+
+  /// No description provided for @project_no_reported_subfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No reported subfolders'**
+  String get project_no_reported_subfolders;
+
+  /// No description provided for @project_no_reported_subfolders_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Files shows the folder paths the gateway reports, not the contents of the host filesystem.'**
+  String get project_no_reported_subfolders_message;
+
+  /// No description provided for @process_complete_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Background process'**
+  String get process_complete_kind;
+
+  /// No description provided for @process_complete_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Background process finished'**
+  String get process_complete_fallback;
+
+  /// No description provided for @process_complete_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent to Hermes'**
+  String get process_complete_report;
+
+  /// No description provided for @process_complete_report_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No report text was stored'**
+  String get process_complete_report_empty;
+
+  /// Accessible label of a photo thumbnail the user attached; tapping opens the uncropped image.
+  ///
+  /// In en, this message translates to:
+  /// **'Open image'**
+  String get user_image_open;
+
+  /// No description provided for @reply_branch_new_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch in new chat'**
+  String get reply_branch_new_chat;
+
+  /// No description provided for @reply_branch_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway cannot branch from a specific reply yet'**
+  String get reply_branch_unavailable;
+
+  /// Branch in new chat was pressed on a reply that has no stored message id yet
+  ///
+  /// In en, this message translates to:
+  /// **'This reply is still being saved. Try again in a moment.'**
+  String get reply_branch_not_saved;
+
+  /// The gateway refused the selected reply as a branch point
+  ///
+  /// In en, this message translates to:
+  /// **'This reply can\'t start a branch'**
+  String get reply_branch_refused;
+
+  /// A branch request ended without a confirmed result (timeout, lost connection or still in progress); tapping Branch again reuses the same request
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t confirm the branch. Tap Branch in new chat again to open it.'**
+  String get reply_branch_uncertain;
+
+  /// No description provided for @reply_to_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reply_to_message;
+
+  /// No description provided for @reply_quote_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to Hermes'**
+  String get reply_quote_label;
+
+  /// No description provided for @reply_quote_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove quote'**
+  String get reply_quote_remove;
+
+  /// Header of the card where Hermes asks to install or connect an MCP server, plugin or skill
+  ///
+  /// In en, this message translates to:
+  /// **'Connection request'**
+  String get connection_card_title;
+
+  /// No description provided for @connection_card_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String connection_card_install(String name);
+
+  /// No description provided for @connection_card_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {name}?'**
+  String connection_card_enable(String name);
+
+  /// No description provided for @connection_card_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {name}'**
+  String connection_card_connect(String name);
+
+  /// No description provided for @connection_kind_mcp.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP server'**
+  String get connection_kind_mcp;
+
+  /// No description provided for @connection_kind_plugin.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin'**
+  String get connection_kind_plugin;
+
+  /// No description provided for @connection_kind_skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get connection_kind_skill;
+
+  /// No description provided for @connection_kind_connector.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get connection_kind_connector;
+
+  /// No description provided for @connection_runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs: {command}'**
+  String connection_runs(String command);
+
+  /// No description provided for @connection_contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects to: {url}'**
+  String connection_contacts(String url);
+
+  /// No description provided for @connection_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {repo}'**
+  String connection_source(String repo);
+
+  /// No description provided for @connection_state_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get connection_state_pending;
+
+  /// No description provided for @connection_state_initiated.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get connection_state_initiated;
+
+  /// No description provided for @connection_state_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get connection_state_connected;
+
+  /// No description provided for @connection_state_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get connection_state_skipped;
+
+  /// No description provided for @connection_state_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get connection_state_failed;
+
+  /// No description provided for @connection_state_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get connection_state_expired;
+
+  /// No description provided for @connection_approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get connection_approve;
+
+  /// No description provided for @connection_decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get connection_decline;
+
+  /// No description provided for @connection_approve_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {name}'**
+  String connection_approve_semantics(String name);
+
+  /// No description provided for @connection_decline_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline {name}'**
+  String connection_decline_semantics(String name);
+
+  /// No description provided for @connection_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without connecting'**
+  String get connection_continue;
+
+  /// No description provided for @connection_unsupported_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.'**
+  String get connection_unsupported_credentials;
+
+  /// No description provided for @connection_unsupported_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in for this continues on the desktop. You can decline it here.'**
+  String get connection_unsupported_sign_in;
+
+  /// No description provided for @connection_unsupported_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Android cannot approve this kind of request. You can decline it here.'**
+  String get connection_unsupported_unknown;
+
+  /// No description provided for @connection_directory_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The connections directory is not available on Android.'**
+  String get connection_directory_unsupported;
+
+  /// No description provided for @connection_deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer within {minutes} min'**
+  String connection_deadline(int minutes);
+
+  /// No description provided for @connection_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out. Ask Hermes again to retry.'**
+  String get connection_timed_out;
+
+  /// No description provided for @connection_settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request finished'**
+  String get connection_settled;
+
+  /// No description provided for @connection_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer open.'**
+  String get connection_closed;
+
+  /// No description provided for @connection_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your answer…'**
+  String get connection_sending;
+
+  /// No description provided for @connection_respond_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was not delivered: {error}'**
+  String connection_respond_failed(String error);
+
+  /// No description provided for @connection_answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get connection_answered;
+
+  /// No description provided for @connection_waiting_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answerable here until the gateway resends it'**
+  String get connection_waiting_gateway;
+
+  /// No description provided for @connection_state_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Result not received'**
+  String get connection_state_unknown;
+
+  /// No description provided for @connection_outcome_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get connection_outcome_approved;
+
+  /// No description provided for @connection_outcome_declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get connection_outcome_declined;
+
+  /// No description provided for @connection_outcome_continued.
+  ///
+  /// In en, this message translates to:
+  /// **'Continued'**
+  String get connection_outcome_continued;
+
+  /// No description provided for @connection_outcome_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get connection_outcome_timed_out;
+
+  /// No description provided for @connection_outcome_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer open'**
+  String get connection_outcome_closed;
+
+  /// No description provided for @connection_outcome_unanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered'**
+  String get connection_outcome_unanswered;
+
+  /// No description provided for @connection_outcome_elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered here'**
+  String get connection_outcome_elsewhere;
+
+  /// No description provided for @connection_outcome_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{outcome}: {request}'**
+  String connection_outcome_semantics(String outcome, String request);
+
+  /// No description provided for @approval_card_tool_terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get approval_card_tool_terminal;
+
+  /// No description provided for @approval_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this command?'**
+  String get approval_card_title;
+
+  /// No description provided for @approval_card_title_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this action?'**
+  String get approval_card_title_action;
+
+  /// No description provided for @approval_outcome_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved once'**
+  String get approval_outcome_once;
+
+  /// No description provided for @approval_outcome_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved for this session'**
+  String get approval_outcome_session;
+
+  /// No description provided for @approval_outcome_always.
+  ///
+  /// In en, this message translates to:
+  /// **'Always allowed'**
+  String get approval_outcome_always;
+
+  /// No description provided for @approval_outcome_deny.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get approval_outcome_deny;
+
+  /// No description provided for @approval_outcome_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired — not approved'**
+  String get approval_outcome_expired;
+
+  /// No description provided for @approval_outcome_withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn — not approved'**
+  String get approval_outcome_withdrawn;
+
+  /// Approval card outcome when another device or client answered the request; this device does not know which choice was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered elsewhere — choice not known here'**
+  String get approval_outcome_resolved;
+
+  /// Approval card outcome when the request ended in a way this device cannot read; never implies approved or not approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended — outcome unknown here'**
+  String get approval_outcome_unknown;
+
+  /// No description provided for @approval_card_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not active here — no answer sent'**
+  String get approval_card_inactive;
+
+  /// No description provided for @approval_card_lines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String approval_card_lines(int count);
+
+  /// No description provided for @approval_card_code_not_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is not kept on this device'**
+  String get approval_card_code_not_kept;
+
+  /// No description provided for @approval_card_card_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a tap on this card answers it'**
+  String get approval_card_card_only;
+
+  /// No description provided for @approval_card_expires_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {time}'**
+  String approval_card_expires_at(String time);
+
+  /// No description provided for @approval_card_reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting — Hermes is still waiting, nothing was sent'**
+  String get approval_card_reconnecting;
+
+  /// No description provided for @pending_approvals_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending approvals'**
+  String get pending_approvals_title;
+
+  /// No description provided for @pending_approvals_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 approval waiting} other{{count} approvals waiting}}'**
+  String pending_approvals_waiting(int count);
+
+  /// No description provided for @pending_approvals_reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get pending_approvals_reconnecting;
+
+  /// No description provided for @pending_approvals_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for approval'**
+  String get pending_approvals_empty;
+
+  /// No description provided for @pending_approvals_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get pending_approvals_review;
+
+  /// No description provided for @context_window_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get context_window_title;
+
+  /// No description provided for @context_window_about_left.
+  ///
+  /// In en, this message translates to:
+  /// **'About {percent}% left'**
+  String context_window_about_left(int percent);
+
+  /// No description provided for @context_window_low_about_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Low · about {percent}% left'**
+  String context_window_low_about_left(int percent);
+
+  /// No description provided for @context_window_summarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing now'**
+  String get context_window_summarizing;
+
+  /// No description provided for @context_window_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get context_window_not_reported;
+
+  /// No description provided for @context_window_room_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Room left in this chat\'s model window'**
+  String get context_window_room_left;
+
+  /// No description provided for @context_window_estimated_room_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated room left in this chat\'s model window'**
+  String get context_window_estimated_room_left;
+
+  /// No description provided for @context_window_summarizing_detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining space shows again when Hermes reports it'**
+  String get context_window_summarizing_detail;
+
+  /// No description provided for @context_window_not_reported_detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes hasn\'t reported remaining context for this chat'**
+  String get context_window_not_reported_detail;
+
+  /// No description provided for @context_window_semantics_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: about {percent}% left'**
+  String context_window_semantics_left(int percent);
+
+  /// No description provided for @context_window_semantics_low.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: low, about {percent}% left'**
+  String context_window_semantics_low(int percent);
+
+  /// No description provided for @context_window_semantics_summarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: summarizing conversation'**
+  String get context_window_semantics_summarizing;
+
+  /// No description provided for @context_window_semantics_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Context: not reported'**
+  String get context_window_semantics_not_reported;
+
+  /// No description provided for @context_window_percent_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% left'**
+  String context_window_percent_left(int percent);
+
+  /// No description provided for @model_for_this_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Model for this chat'**
+  String get model_for_this_chat;
+
+  /// No description provided for @model_sheet_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {model}'**
+  String model_sheet_default(String model);
+
+  /// No description provided for @model_sheet_default_via.
+  ///
+  /// In en, this message translates to:
+  /// **'via {provider}'**
+  String model_sheet_default_via(String provider);
+
+  /// No description provided for @model_sheet_thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get model_sheet_thinking;
+
+  /// No description provided for @model_sheet_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get model_sheet_apply;
+
+  /// No description provided for @canvas_chat_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get canvas_chat_title;
+
+  /// No description provided for @canvas_chat_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Hermes…'**
+  String get canvas_chat_waiting;
+
+  /// No description provided for @canvas_chat_waiting_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Hermes'**
+  String get canvas_chat_waiting_semantics;
+
+  /// No description provided for @canvas_chat_new_replies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} new reply} other{{count} new replies}}'**
+  String canvas_chat_new_replies(int count);
+
+  /// No description provided for @canvas_chat_unread_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} unread reply} other{{count} unread replies}}'**
+  String canvas_chat_unread_semantics(int count);
+
+  /// No description provided for @canvas_chat_no_unread.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread replies'**
+  String get canvas_chat_no_unread;
+
+  /// No description provided for @canvas_chat_handle_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat. {status}. {action}'**
+  String canvas_chat_handle_semantics(String status, String action);
+
+  /// No description provided for @canvas_chat_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get canvas_chat_open;
+
+  /// No description provided for @canvas_chat_collapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get canvas_chat_collapse;
+
+  /// No description provided for @canvas_chat_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chat'**
+  String get canvas_chat_hide;
+
+  /// No description provided for @canvas_chat_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chat'**
+  String get canvas_chat_show;
+
+  /// No description provided for @canvas_chat_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand chat'**
+  String get canvas_chat_expand;
+
+  /// No description provided for @canvas_chat_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less of the chat'**
+  String get canvas_chat_show_less;
+
+  /// No description provided for @canvas_chat_new_divider.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get canvas_chat_new_divider;
+
+  /// No description provided for @canvas_chat_replied.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes replied. {status}'**
+  String canvas_chat_replied(String status);
+
+  /// No description provided for @canvas_chat_replied_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes replied.'**
+  String get canvas_chat_replied_read;
+
+  /// No description provided for @canvas_chat_asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked Hermes about {label}. Waiting for a reply.'**
+  String canvas_chat_asked(String label);
+
+  /// Friendly tool name in muted parentheses after a tool call purpose, e.g. "Checking for an existing bug report (Terminal)".
+  ///
+  /// In en, this message translates to:
+  /// **'({tool})'**
+  String activity_tool_suffix(String tool);
+
+  /// Exact tool identifier in a tool call detail sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool: {tool}'**
+  String activity_sheet_tool_id(String tool);
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get tool_name_terminal;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Read file'**
+  String get tool_name_read_file;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Write file'**
+  String get tool_name_write_file;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit file'**
+  String get tool_name_edit_file;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Search files'**
+  String get tool_name_search_files;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Search past chats'**
+  String get tool_name_session_search;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get tool_name_web_search;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Web page'**
+  String get tool_name_web_page;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser'**
+  String get tool_name_browser;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get tool_name_code;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Read skill'**
+  String get tool_name_read_skill;
+
+  /// Friendly name of a Hermes tool shown in chat activity rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect image'**
+  String get tool_name_inspect_image;
+
+  /// No description provided for @approval_action_approve_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve once'**
+  String get approval_action_approve_once;
+
+  /// No description provided for @approval_action_session.
+  ///
+  /// In en, this message translates to:
+  /// **'For this session'**
+  String get approval_action_session;
+
+  /// No description provided for @approval_card_title_decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Command approval'**
+  String get approval_card_title_decided;
+
+  /// No description provided for @approval_card_title_action_decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Action approval'**
+  String get approval_card_title_action_decided;
+
+  /// No description provided for @approval_card_show_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Show command'**
+  String get approval_card_show_command;
+
+  /// No description provided for @approval_card_hide_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide command'**
+  String get approval_card_hide_command;
+
+  /// Under an approval card's outcome chip: who decided and when.
+  ///
+  /// In en, this message translates to:
+  /// **'by you · {time}'**
+  String approval_card_decided_by_you(String time);
+
+  /// No description provided for @approval_notice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval waiting'**
+  String get approval_notice_title;
+
+  /// Approval notice subtitle: the chat that holds the waiting approval.
+  ///
+  /// In en, this message translates to:
+  /// **'in {chat}'**
+  String approval_notice_in_chat(String chat);
+
+  /// Eyebrow on an inline clarify-question card in the chat, and the notice title for a waiting question.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is asking'**
+  String get inline_ask_eyebrow;
+
+  /// Badge on the choice Hermes recommends in an inline question card.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get inline_ask_suggested;
+
+  /// Outcome chip on a question or secret card the user skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get inline_ask_skipped;
+
+  /// Outcome chip on a question or secret card Hermes withdrew before it was answered.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer needed'**
+  String get inline_ask_closed;
+
+  /// Eyebrow on an inline secret/password card, and the notice title for a waiting secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes needs a secret'**
+  String get inline_secret_eyebrow;
+
+  /// Outcome chip after a secret was sent; the value is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, hidden'**
+  String get inline_secret_saved;
+
+  /// Outcome chip after a sudo password was sent; the value is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, hidden'**
+  String get inline_secret_sent;
+
+  /// Tooltip: reveal the typed secret in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show value'**
+  String get inline_secret_show;
+
+  /// Tooltip: mask the typed secret in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide value'**
+  String get inline_secret_hide;
+
+  /// Where a secret typed into the inline card goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent straight to the Hermes gateway for its settings. This app never keeps it or shows it in the chat.'**
+  String get inline_secret_where;
+
+  /// Where a sudo password typed into the inline card goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent straight to the Hermes gateway for this command only. This app never keeps it or shows it in the chat.'**
+  String get inline_secret_where_sudo;
+
+  /// On a thread question card after the user replied inline.
+  ///
+  /// In en, this message translates to:
+  /// **'You replied · {time}'**
+  String thread_replied_at(String time);
+
+  /// Accessibility label of the send button in a thread card reply field.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get thread_reply_send;
+
+  /// Closes the inline SUDO password form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get agent_sudo_not_now;
+
+  /// Notice title when several requests (approvals, questions, secrets) wait in other chats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} requests waiting'**
+  String inline_requests_waiting(int count);
+
+  /// Status line in the reply's place while a local model loads (cold start); model is its display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading {model}'**
+  String model_progress_loading(String model);
+
+  /// Status line while a local model loads when the gateway did not name it.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model'**
+  String get model_progress_loading_model;
+
+  /// Status line in the reply's place while a local model reads the prompt before its first token.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your message'**
+  String get model_progress_reading;
+
+  /// How far the model has loaded or read, as a whole percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String model_progress_percent(int percent);
+
+  /// Caption under the reading status: the size of the chat history the model reads.
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} tokens of chat history'**
+  String model_progress_history(String tokens);
+
+  /// Part of the timing line under a reply: how long the model took to load.
+  ///
+  /// In en, this message translates to:
+  /// **'loaded in {seconds} s'**
+  String model_timing_loaded_in(String seconds);
+
+  /// Part of the timing line under a reply: the model was already in memory.
+  ///
+  /// In en, this message translates to:
+  /// **'already loaded'**
+  String get model_timing_already_loaded;
+
+  /// Part of the timing line under a reply: how long the model took to read the prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'read in {seconds} s'**
+  String model_timing_read_in(String seconds);
+
+  /// Part of the timing line under a reply: generation speed.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tokens/s'**
+  String model_timing_tokens_per_second(String rate);
+
+  /// No description provided for @project_board_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get project_board_title;
+
+  /// No description provided for @project_board_open_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String project_board_open_count(int count);
+
+  /// No description provided for @project_board_updated_now.
+  ///
+  /// In en, this message translates to:
+  /// **'updated just now'**
+  String get project_board_updated_now;
+
+  /// No description provided for @project_board_updated_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'updated {minutes} min ago'**
+  String project_board_updated_minutes(int minutes);
+
+  /// No description provided for @project_board_col_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get project_board_col_in_progress;
+
+  /// No description provided for @project_board_col_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get project_board_col_ready;
+
+  /// No description provided for @project_board_col_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get project_board_col_blocked;
+
+  /// No description provided for @project_board_col_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get project_board_col_done;
+
+  /// No description provided for @project_board_col_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other open'**
+  String get project_board_col_other;
+
+  /// No description provided for @project_board_run_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Epic run · {epic}'**
+  String project_board_run_title(String epic);
+
+  /// No description provided for @project_board_run_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done · {live} being worked on'**
+  String project_board_run_progress(int done, int total, int live);
+
+  /// No description provided for @project_board_run_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need you'**
+  String project_board_run_needs_you(int count);
+
+  /// No description provided for @project_board_run_watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get project_board_run_watch;
+
+  /// No description provided for @project_board_run_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get project_board_run_show_all;
+
+  /// No description provided for @project_board_phase_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get project_board_phase_queued;
+
+  /// No description provided for @project_board_phase_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get project_board_phase_working;
+
+  /// No description provided for @project_board_phase_handed_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed off'**
+  String get project_board_phase_handed_off;
+
+  /// No description provided for @project_board_phase_verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get project_board_phase_verifying;
+
+  /// No description provided for @project_board_phase_landing.
+  ///
+  /// In en, this message translates to:
+  /// **'Landing'**
+  String get project_board_phase_landing;
+
+  /// No description provided for @project_board_phase_landed.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed'**
+  String get project_board_phase_landed;
+
+  /// No description provided for @project_board_phase_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get project_board_phase_done;
+
+  /// No description provided for @project_board_phase_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get project_board_phase_needs_you;
+
+  /// No description provided for @project_board_attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'attempt {n}'**
+  String project_board_attempt(int n);
+
+  /// No description provided for @project_board_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String project_board_minutes(int minutes);
+
+  /// No description provided for @project_board_waiting_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on {count}'**
+  String project_board_waiting_on(int count);
+
+  /// No description provided for @project_board_unlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks {count}'**
+  String project_board_unlocks(int count);
+
+  /// No description provided for @project_board_unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get project_board_unassigned;
+
+  /// No description provided for @project_board_unsupported_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this Hermes yet'**
+  String get project_board_unsupported_title;
+
+  /// No description provided for @project_board_unsupported_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes can\'t read project boards. Update Hermes to see this project\'s issues here.'**
+  String get project_board_unsupported_body;
+
+  /// No description provided for @project_board_no_beads_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No Beads in this project'**
+  String get project_board_no_beads_title;
+
+  /// No description provided for @project_board_no_beads_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This project\'s folder has no .beads folder. Ask Hermes to set one up, or open another project.'**
+  String get project_board_no_beads_body;
+
+  /// No description provided for @project_board_failed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the board'**
+  String get project_board_failed_title;
+
+  /// No description provided for @project_board_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get project_board_retry;
+
+  /// No description provided for @project_board_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Board from {minutes} min ago · reconnecting'**
+  String project_board_stale(int minutes);
+
+  /// No description provided for @project_board_truncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first 500 open issues'**
+  String get project_board_truncated;
+
+  /// No description provided for @project_board_empty_column.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get project_board_empty_column;
+
+  /// No description provided for @project_board_done_newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the newest {shown} of {total}'**
+  String project_board_done_newest(int shown, int total);
+
+  /// No description provided for @project_issue_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now · {epic}'**
+  String project_issue_now(String epic);
+
+  /// No description provided for @project_issue_open_execution.
+  ///
+  /// In en, this message translates to:
+  /// **'Open execution'**
+  String get project_issue_open_execution;
+
+  /// No description provided for @project_issue_acceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance'**
+  String get project_issue_acceptance;
+
+  /// No description provided for @project_issue_acceptance_met.
+  ///
+  /// In en, this message translates to:
+  /// **'{met} of {total} shown met'**
+  String project_issue_acceptance_met(int met, int total);
+
+  /// No description provided for @project_issue_no_evidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No evidence yet'**
+  String get project_issue_no_evidence;
+
+  /// No description provided for @project_issue_evidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff evidence · {evidence}'**
+  String project_issue_evidence(String evidence);
+
+  /// No description provided for @project_issue_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by Hermes\'s check'**
+  String get project_issue_verified;
+
+  /// No description provided for @project_issue_check_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes\'s check failed'**
+  String get project_issue_check_failed;
+
+  /// No description provided for @project_issue_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get project_issue_description;
+
+  /// No description provided for @project_issue_design.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get project_issue_design;
+
+  /// No description provided for @project_issue_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get project_issue_notes;
+
+  /// No description provided for @project_issue_show_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get project_issue_show_more;
+
+  /// No description provided for @project_issue_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get project_issue_show_less;
+
+  /// No description provided for @project_issue_unlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks'**
+  String get project_issue_unlocks;
+
+  /// No description provided for @project_issue_waiting_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on'**
+  String get project_issue_waiting_on;
+
+  /// No description provided for @project_issue_part_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of'**
+  String get project_issue_part_of;
+
+  /// No description provided for @project_issue_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get project_issue_details;
+
+  /// No description provided for @project_issue_assignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get project_issue_assignee;
+
+  /// No description provided for @project_issue_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get project_issue_created;
+
+  /// No description provided for @project_issue_comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get project_issue_comments;
+
+  /// No description provided for @project_issue_closed_because.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed: {reason}'**
+  String project_issue_closed_because(String reason);
+
+  /// No description provided for @project_issue_copy_id.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy issue ID'**
+  String get project_issue_copy_id;
+
+  /// No description provided for @project_issue_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue ID copied'**
+  String get project_issue_copied;
+
+  /// No description provided for @project_issue_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this issue'**
+  String get project_issue_failed;
+
+  /// No description provided for @project_exec_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution'**
+  String get project_exec_title;
+
+  /// No description provided for @project_exec_so_far.
+  ///
+  /// In en, this message translates to:
+  /// **'so far'**
+  String get project_exec_so_far;
+
+  /// No description provided for @project_exec_attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'attempts'**
+  String get project_exec_attempts;
+
+  /// No description provided for @project_exec_picked_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get project_exec_picked_up;
+
+  /// No description provided for @project_exec_worked.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked'**
+  String get project_exec_worked;
+
+  /// No description provided for @project_exec_handed_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed off'**
+  String get project_exec_handed_off;
+
+  /// No description provided for @project_exec_verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get project_exec_verifying;
+
+  /// No description provided for @project_exec_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get project_exec_verified;
+
+  /// No description provided for @project_exec_landed.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed'**
+  String get project_exec_landed;
+
+  /// No description provided for @project_exec_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed in Beads'**
+  String get project_exec_closed;
+
+  /// No description provided for @project_exec_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get project_exec_not_reported;
+
+  /// No description provided for @project_exec_not_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get project_exec_not_yet;
+
+  /// No description provided for @project_exec_now.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get project_exec_now;
+
+  /// No description provided for @project_exec_attempt_row.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {n} · {outcome}'**
+  String project_exec_attempt_row(int n, String outcome);
+
+  /// No description provided for @project_exec_attempt_running.
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get project_exec_attempt_running;
+
+  /// No description provided for @project_exec_files.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files changed'**
+  String project_exec_files(int count);
+
+  /// No description provided for @project_exec_criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} criteria with evidence'**
+  String project_exec_criteria(int count);
+
+  /// No description provided for @project_exec_landed_sha.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated at {sha}'**
+  String project_exec_landed_sha(String sha);
+
+  /// No description provided for @project_exec_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {reason}'**
+  String project_exec_failed(String reason);
+
+  /// No description provided for @project_exec_from_base.
+  ///
+  /// In en, this message translates to:
+  /// **'fresh checkout of {sha}'**
+  String project_exec_from_base(String sha);
+
+  /// No description provided for @project_exec_landing_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Merges into the run\'s branch once verified'**
+  String get project_exec_landing_pending;
+
+  /// No description provided for @project_exec_closed_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes closes the issue in Beads only after it lands'**
+  String get project_exec_closed_pending;
+
+  /// No description provided for @project_exec_failed_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this card'**
+  String get project_exec_failed_read;
+
+  /// No description provided for @project_board_chip_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get project_board_chip_open;
+
+  /// No description provided for @project_board_entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get project_board_entry;
+
+  /// No description provided for @now_line_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get now_line_working;
+
+  /// No description provided for @now_line_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tool} other{{count} tools}}'**
+  String now_line_tools(int count);
+
+  /// No description provided for @now_line_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Current step'**
+  String get now_line_label;
+
+  /// No description provided for @now_line_stalled.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress for {minutes} min'**
+  String now_line_stalled(int minutes);
+
+  /// No description provided for @live_step_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String live_step_count(int current, int total);
+
+  /// No description provided for @live_step_show_calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this step\'s tool calls'**
+  String get live_step_show_calls;
+
+  /// No description provided for @live_step_hide_calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this step\'s tool calls'**
+  String get live_step_hide_calls;
+
+  /// No description provided for @activity_sheet_hermes_said.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes said'**
+  String get activity_sheet_hermes_said;
+
+  /// No description provided for @activity_sheet_step_calls.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{The only call in this step} other{One of {count} calls in this step}}'**
+  String activity_sheet_step_calls(int count);
+
+  /// No description provided for @thread_marker_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Started a thread: {title}'**
+  String thread_marker_started(String title);
+
+  /// No description provided for @thread_marker_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you: {question}'**
+  String thread_marker_needs_you(String question);
+
+  /// No description provided for @thread_marker_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {error}'**
+  String thread_marker_failed(String error);
+
+  /// No description provided for @thread_marker_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped by you'**
+  String get thread_marker_stopped;
+
+  /// No description provided for @thread_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get thread_answer;
+
+  /// No description provided for @thread_reply_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply…'**
+  String get thread_reply_more;
+
+  /// No description provided for @thread_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get thread_retry;
+
+  /// No description provided for @thread_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get thread_show;
+
+  /// No description provided for @thread_count_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} needs you} other{{count} need you}}'**
+  String thread_count_needs_you(int count);
+
+  /// No description provided for @thread_count_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String thread_count_failed(int count);
+
+  /// No description provided for @thread_count_running.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running'**
+  String thread_count_running(int count);
+
+  /// No description provided for @thread_count_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String thread_count_waiting(int count);
+
+  /// No description provided for @thread_count_done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String thread_count_done(int count);
+
+  /// No description provided for @thread_count_total.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread} other{{count} threads}}'**
+  String thread_count_total(int count);
+
+  /// No description provided for @thread_pill_running.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread running} other{{count} threads running}}'**
+  String thread_pill_running(int count);
+
+  /// No description provided for @thread_pill_done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread done} other{{count} threads done}}'**
+  String thread_pill_done(int count);
+
+  /// No description provided for @thread_pill_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the threads tray'**
+  String get thread_pill_hint;
+
+  /// No description provided for @thread_tray_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} finished} other{{count} finished}}'**
+  String thread_tray_finished(int count);
+
+  /// No description provided for @thread_tray_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the threads tray'**
+  String get thread_tray_close;
+
+  /// No description provided for @thread_announce_needs_you.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} needs you'**
+  String thread_announce_needs_you(String title);
+
+  /// No description provided for @thread_announce_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} failed'**
+  String thread_announce_failed(String title);
+
+  /// No description provided for @thread_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get thread_filter_all;
+
+  /// No description provided for @thread_reports_batch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thread report} other{{count} thread reports}} · {outcome}'**
+  String thread_reports_batch(int count, String outcome);
+
+  /// No description provided for @thread_reports_all_done.
+  ///
+  /// In en, this message translates to:
+  /// **'all done'**
+  String get thread_reports_all_done;
+
+  /// No description provided for @thread_reports_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stopped'**
+  String thread_reports_stopped(int count);
+
+  /// No description provided for @thread_tray_round.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{This round · {count} thread} other{This round · {count} threads}}'**
+  String thread_tray_round(int count);
+
+  /// No description provided for @thread_tray_earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Earlier in this chat · {count} finished}}'**
+  String thread_tray_earlier(int count);
+
+  /// No description provided for @thread_tray_more.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String thread_tray_more(int count);
+
+  /// No description provided for @thread_models_header.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Models · 1 run} other{Models · {count} runs}}'**
+  String thread_models_header(int count);
+
+  /// No description provided for @thread_models_different_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} different}}'**
+  String thread_models_different_count(int count);
+
+  /// No description provided for @thread_model_different.
+  ///
+  /// In en, this message translates to:
+  /// **'Different'**
+  String get thread_model_different;
+
+  /// No description provided for @thread_model_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same model'**
+  String get thread_model_same;
+
+  /// No description provided for @thread_model_not_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get thread_model_not_reported;
+
+  /// No description provided for @thread_model_asked_for.
+  ///
+  /// In en, this message translates to:
+  /// **'asked for {model}'**
+  String thread_model_asked_for(String model);
+
+  /// No description provided for @thread_model_warning_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 warning} other{{count} warnings}}'**
+  String thread_model_warning_count(int count);
+
+  /// No description provided for @thread_model_source_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'From Claude\'s usage record for this run.'**
+  String get thread_model_source_usage;
+
+  /// No description provided for @thread_model_source_response.
+  ///
+  /// In en, this message translates to:
+  /// **'From the model name in Codex\'s server reply.'**
+  String get thread_model_source_response;
+
+  /// No description provided for @thread_model_source_store.
+  ///
+  /// In en, this message translates to:
+  /// **'From agy\'s own record of this turn.'**
+  String get thread_model_source_store;
+
+  /// No description provided for @thread_model_source_other.
+  ///
+  /// In en, this message translates to:
+  /// **'From the CLI\'s own record of this run.'**
+  String get thread_model_source_other;
+
+  /// No description provided for @thread_model_answered_instead.
+  ///
+  /// In en, this message translates to:
+  /// **'{served} answered instead of {requested}.'**
+  String thread_model_answered_instead(String served, String requested);
+
+  /// No description provided for @thread_model_no_record.
+  ///
+  /// In en, this message translates to:
+  /// **'The CLI kept no record of this run, so the model that answered is unknown. It is not assumed to be the one asked for.'**
+  String get thread_model_no_record;
+
+  /// No description provided for @thread_model_ran.
+  ///
+  /// In en, this message translates to:
+  /// **'Ran {duration}'**
+  String thread_model_ran(String duration);
+
+  /// No description provided for @thread_model_unfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not finish'**
+  String get thread_model_unfinished;
 }
 
 class _AppLocalizationsDelegate

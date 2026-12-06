@@ -5,14 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/chat_space_store.dart';
 import 'package:hermes_android/core/services/projects_gateway_client.dart';
 import 'package:hermes_android/core/services/projects_repository.dart';
+import 'package:hermes_android/core/services/server_folder_source.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/widgets/projects_pane.dart';
+import 'package:hermes_android/core/widgets/server_folder_picker.dart';
 import 'package:hermes_android/core/widgets/space_migration_preview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'support/app_notice_host.dart';
 
 Map<String, dynamic> _projectJson({
   required String id,
@@ -43,6 +46,16 @@ class _FakeGateway {
   Object? failNext;
   int listCalls = 0;
   final List<Map<String, dynamic>> assignments = [];
+
+  /// Params of every `projects.create` the pane issued.
+  final List<Map<String, dynamic>> creates = [];
+
+  /// When true, `projects.add_folder` fails (the bind of a chosen folder).
+  bool failAddFolder = false;
+
+  /// When true, `projects.create` drops the folder it was given, like an
+  /// older gateway.
+  bool ignoreCreateFolders = false;
   final Map<String, int> counts;
   final List<Completer<void>> treeGates = [];
   int treeCalls = 0;
@@ -92,10 +105,31 @@ class _FakeGateway {
           'active_id': activeId,
           'scoped_session_ids': const [],
         });
+      case 'projects.add_folder':
+        if (failAddFolder) {
+          throw JsonRpcError('projects.add_folder', 'unknown method');
+        }
+        return _ok({
+          'project': projects.firstWhere((p) => p['id'] == params['id']),
+        });
       case 'projects.create':
+        creates.add(Map<String, dynamic>.from(params));
+        final primary = params['primary_path'] as String?;
         final created = _projectJson(
           id: 'srv-${projects.length + 1}',
           name: params['name'] as String,
+          folders: primary == null
+              ? null
+              : ignoreCreateFolders
+              ? const []
+              : [
+                  {
+                    'path': primary,
+                    'label': null,
+                    'is_primary': true,
+                    'added_at': 1750000001,
+                  },
+                ],
         );
         projects = [...projects, created];
         return _ok({'project': created});
@@ -136,6 +170,51 @@ class _FakeGateway {
   };
 }
 
+/// A two-level server directory tree for the "New project" folder picker.
+class _FakeFolders implements ServerFolderSource {
+  static const _tree = {
+    '/home/tester': ['Code'],
+    '/home/tester/Code': ['scripthive'],
+    '/home/tester/Code/scripthive': <String>[],
+  };
+
+  @override
+  Future<ServerFolderListing> list([String? path]) async {
+    final target = path ?? '/home/tester';
+    return ServerFolderListing(
+      path: target,
+      parent: target == '/home/tester'
+          ? '/home'
+          : target.substring(0, target.lastIndexOf('/')),
+      directories: [
+        for (final name in _tree[target] ?? const <String>[])
+          ServerFolderEntry(name: name, path: '$target/$name'),
+      ],
+    );
+  }
+}
+
+/// Opens "New project", then picks /home/tester/Code/scripthive.
+Future<void> _pickScripthive(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('project-folder-pick')));
+  await tester.pumpAndSettle();
+  expect(find.byType(ServerFolderPicker), findsOneWidget);
+  await tester.tap(find.text('Code'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('scripthive'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('folder-picker-use')));
+  await tester.pumpAndSettle();
+}
+
+String _folderRow(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('project-folder-value'))).data!;
+
+String _nameField(WidgetTester tester) => tester
+    .widget<TextField>(find.byKey(const Key('project-name')))
+    .controller!
+    .text;
+
 Future<ProjectsRepository> _repo(
   _FakeGateway gateway, {
   String connectionId = 'gateway-a',
@@ -152,6 +231,8 @@ Future<void> _pumpPane(
   ProjectsRepository repository, {
   Future<void> Function(String projectId)? onProjectSelected,
   ChatSpaceStore? spaceStore,
+  ServerFolderSource? folderSource,
+  bool inShell = false,
   Brightness brightness = Brightness.dark,
   double textScale = 1.0,
   bool active = true,
@@ -162,6 +243,7 @@ Future<void> _pumpPane(
 
   await tester.pumpWidget(
     MaterialApp(
+      builder: withAppNoticeHost,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: hermesTheme(brightness),
@@ -172,11 +254,17 @@ Future<void> _pumpPane(
           ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: HermesPaneVisibility(
             active: active,
-            child: ProjectsPane(
-              repository: repository,
-              onProjectSelected: onProjectSelected,
-              spaceStore: spaceStore,
-            ),
+            child: () {
+              final pane = ProjectsPane(
+                repository: repository,
+                onProjectSelected: onProjectSelected,
+                spaceStore: spaceStore,
+                folderSource: folderSource,
+              );
+              // The real app hosts the pane inside the shell's Scaffold,
+              // which is what lets it show a snackbar from an empty list.
+              return inShell ? Scaffold(body: pane) : pane;
+            }(),
           ),
         ),
       ),
@@ -502,6 +590,169 @@ void main() {
 
     expect(find.text('C-MAY'), findsOneWidget);
     expect(gateway.projects.single['name'], 'C-MAY');
+  });
+
+  testWidgets('new project defaults to a new folder and sends no path', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway();
+    final repository = await _repo(gateway);
+
+    await _pumpPane(tester, repository, folderSource: _FakeFolders());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+
+    expect(_folderRow(tester), 'New folder (created for you)');
+    expect(find.text('Use an existing folder'), findsOneWidget);
+    expect(find.byKey(const Key('project-folder-clear')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('project-name')), 'C-MAY');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.creates.single, {'name': 'C-MAY'});
+  });
+
+  testWidgets('hides the existing-folder button without a folder source', (
+    tester,
+  ) async {
+    final repository = await _repo(_FakeGateway());
+
+    await _pumpPane(tester, repository);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+
+    expect(_folderRow(tester), 'New folder (created for you)');
+    expect(find.byKey(const Key('project-folder-pick')), findsNothing);
+  });
+
+  testWidgets('picking a folder prefills an empty name and creates with it', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway();
+    final repository = await _repo(gateway);
+
+    await _pumpPane(tester, repository, folderSource: _FakeFolders());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+    await _pickScripthive(tester);
+
+    expect(find.byType(ServerFolderPicker), findsNothing);
+    expect(_folderRow(tester), '/home/tester/Code/scripthive');
+    expect(_nameField(tester), 'scripthive');
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.creates.single, {
+      'name': 'scripthive',
+      'primary_path': '/home/tester/Code/scripthive',
+      'folders': ['/home/tester/Code/scripthive'],
+    });
+    expect(
+      repository.current.projects.single.workingDirectory,
+      '/home/tester/Code/scripthive',
+    );
+  });
+
+  testWidgets('picking a folder keeps a name that was already typed', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway();
+    final repository = await _repo(gateway);
+
+    await _pumpPane(tester, repository, folderSource: _FakeFolders());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('project-name')), 'My name');
+    await _pickScripthive(tester);
+
+    expect(_nameField(tester), 'My name');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.creates.single['name'], 'My name');
+    expect(
+      gateway.creates.single['primary_path'],
+      '/home/tester/Code/scripthive',
+    );
+  });
+
+  testWidgets('clearing the chosen folder returns to the new-folder default', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway();
+    final repository = await _repo(gateway);
+
+    await _pumpPane(tester, repository, folderSource: _FakeFolders());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+    await _pickScripthive(tester);
+
+    await tester.tap(find.byKey(const Key('project-folder-clear')));
+    await tester.pumpAndSettle();
+
+    expect(_folderRow(tester), 'New folder (created for you)');
+    expect(find.byKey(const Key('project-folder-clear')), findsNothing);
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.creates.single, {'name': 'scripthive'});
+  });
+
+  testWidgets('backing out of the picker leaves the dialog unchanged', (
+    tester,
+  ) async {
+    final repository = await _repo(_FakeGateway());
+
+    await _pumpPane(tester, repository, folderSource: _FakeFolders());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('project-folder-pick')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New project'), findsOneWidget);
+    expect(_folderRow(tester), 'New folder (created for you)');
+    expect(_nameField(tester), isEmpty);
+  });
+
+  testWidgets('says the project exists when only the folder bind failed', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway()
+      ..ignoreCreateFolders = true
+      ..failAddFolder = true;
+    final repository = await _repo(gateway);
+
+    await _pumpPane(
+      tester,
+      repository,
+      folderSource: _FakeFolders(),
+      inShell: true,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a project'));
+    await tester.pumpAndSettle();
+    await _pickScripthive(tester);
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining(
+        'Project created, but the folder could not be attached',
+      ),
+      findsOneWidget,
+    );
+    expect(repository.current.projects.single.name, 'scripthive');
   });
 
   testWidgets('refuses to create a project with a blank name', (tester) async {

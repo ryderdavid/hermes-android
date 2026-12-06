@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tool-call row spacing — current vs proposed</title>
+<style>
+  :root {
+    --bg: #111318;
+    --surface-high: #1e2025;
+    --surface-sheet: #1d1f24;
+    --on-surface: #e2e2e9;
+    --muted: #c4c6d0;
+    --outline: #44474f;
+    --outline-variant: #44474f;
+    --primary: #adc6ff;
+    --on-primary: #102f60;
+    --user-bubble: #2b4678;
+    --danger: #ffb4ab;
+    --ok: #4ade80;
+    --row-h: 40px;           /* tool rows; set by the toggle */
+    --fs: 1;                 /* prototype text-scale */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--on-surface); }
+  body {
+    font-family: Roboto, "Google Sans Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; }
+
+  /* ---------- prototype controls (not part of the app) ---------- */
+  .proto {
+    padding: 8px 12px 10px;
+    border-bottom: 1px dashed #3a3d46;
+    background: #0c0d11;
+  }
+  .proto-top { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--outline); border-radius: 999px; overflow: hidden; flex: none; }
+  .seg button {
+    min-height: 48px; min-width: 48px; padding: 0 12px;
+    background: transparent; color: var(--on-surface); border: 0;
+    font-weight: 500; font-size: 14px; line-height: 20px; font-family: inherit; cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--outline); }
+  .seg button[aria-pressed="true"] { background: #2d4677; color: #d8e2ff; }
+  .chip {
+    min-height: 48px; min-width: 48px; padding: 0 10px; border-radius: 12px;
+    border: 1px solid var(--outline); background: transparent; color: var(--muted);
+    font-weight: 500; font-size: 13px; line-height: 18px; font-family: inherit; cursor: pointer; flex: none;
+  }
+  .chip[aria-pressed="true"] { background: #3e4759; color: #dae2f9; border-color: transparent; }
+  .readout { margin: 4px 2px 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .readout b { color: var(--on-surface); font-weight: 600; }
+  .proto-tag { font-size: 11px; letter-spacing: .5px; text-transform: uppercase; color: #8e9099; margin: 0 0 4px 2px; }
+
+  /* ---------- simulated chat ---------- */
+  .appbar { flex: none; padding: 14px 16px 10px; font-size: 20px; line-height: 28px; font-weight: 400; }
+  .transcript { display: flex; flex-direction: column; padding-bottom: 8px; font-size: calc(14px * var(--fs)); }
+  .transcript > * { flex: none; }
+
+  .bubble { margin: 4px 16px; border-radius: 18px; padding: 12px 16px; max-width: calc(100% - 80px - 32px); }
+  .bubble.user { align-self: flex-end; background: var(--user-bubble); color: #e7ecff; max-width: calc(100% - 64px); }
+  .bubble.agent { align-self: stretch; max-width: none; padding-top: 10px; padding-bottom: 12px; }
+  .bubble .who { font-size: calc(11px * var(--fs)); line-height: 16px; font-weight: 600; letter-spacing: .3px; margin-bottom: 6px; opacity: .85; }
+  .bubble .body { font-size: calc(16px * var(--fs)); line-height: 1.5; letter-spacing: .15px; }
+
+  .fold {
+    display: flex; align-items: center; width: 100%; min-height: 48px;
+    padding: 0 24px 0 28px; background: none; border: 0; color: var(--muted);
+    font-weight: 500; font-size: calc(14px * var(--fs)); line-height: 20px; font-family: inherit; text-align: left; cursor: pointer;
+  }
+  .fold .chev { width: 18px; height: 18px; margin-left: 4px; fill: var(--muted); flex: none; transition: transform .15s; }
+  .fold[aria-expanded="false"] .chev { transform: rotate(90deg); }
+  .fold .fail { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: var(--danger); font-size: calc(12px * var(--fs)); flex: none; }
+  .fold .fail svg { width: 16px; height: 16px; fill: var(--danger); }
+  .fold .rule { flex: 1; height: 1px; background: var(--outline-variant); margin-left: 12px; min-width: 16px; }
+  .steps[hidden] { display: none; }
+
+  /* ActivityRow: Padding LTRB(28,0,24,0), 20dp icon, 12dp gap, bodyMedium, maxLines 1 */
+  .arow {
+    position: relative;
+    display: flex; align-items: center; width: 100%;
+    min-height: var(--h, var(--row-h));
+    padding: 0 24px 0 28px; margin: 0;
+    background: none; border: 0; text-align: left; cursor: pointer;
+    color: var(--muted);
+    font-family: inherit; font-size: calc(14px * var(--fs)); line-height: calc(20px * var(--fs)); letter-spacing: .25px;
+    transition: min-height .18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .arow.keep48 { --h: 48px; }               /* reasoning row: not a tool row, unchanged */
+  .arow:hover, .arow:active { background: rgba(226,226,233,.08); }
+  .arow:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
+  .arow .ic { width: 20px; height: 20px; flex: none; display: grid; place-items: center; }
+  .arow .ic svg { width: 20px; height: 20px; fill: currentColor; }
+  .arow .tx { margin-left: 12px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow.failed { color: var(--danger); }
+  .arow.running { color: var(--on-surface); }
+  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); border-right-color: transparent; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .arow, .fold .chev { transition: none; } }
+
+  /* touch-target overlay */
+  .show-targets .arow::after, .show-targets .fold { outline: 1px dashed rgba(173,198,255,.55); outline-offset: -1px; }
+  .show-targets .arow::after { content: attr(data-h); position: absolute; inset: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: flex-start; padding-left: 4px;
+    font-size: 10px; font-variant-numeric: tabular-nums; color: var(--primary); letter-spacing: 0; }
+  .show-targets .arow.tool { background: rgba(173,198,255,.05); }
+
+  .composer {
+    margin: 8px 12px 12px; border-radius: 28px; background: #1a1b20; padding: 14px 18px 10px;
+    color: #8e9099; font-size: 16px;
+  }
+  .composer .row { display: flex; justify-content: space-between; margin-top: 18px; }
+  .composer .dot { width: 40px; height: 40px; border-radius: 50%; background: #23252b; }
+  .explain { margin: 0 16px 12px; padding: 12px 14px; border: 1px dashed #3a3d46; border-radius: 16px; color: var(--muted); font-size: 13px; line-height: 19px; }
+  .explain h2 { font-size: 14px; margin: 0 0 6px; color: var(--on-surface); font-weight: 600; }
+  .explain p { margin: 0 0 6px; }
+  .explain ul { margin: 0; padding-left: 18px; }
+  .explain li { margin: 4px 0; }
+  .explain b { color: var(--on-surface); font-weight: 600; }
+  .note { font-size: 11px; color: #8e9099; text-align: center; margin: 0 0 12px; }
+
+  /* ---------- detail sheet (ActivityDetailSheet stand-in) ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 10; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; left: 50%; bottom: 0; z-index: 11;
+    width: 100%; max-width: 460px; max-height: 88vh; overflow: auto;
+    transform: translate(-50%, 105%); transition: transform .2s ease;
+    background: var(--surface-sheet); border-radius: 28px 28px 0 0;
+    padding: 0 24px 20px; visibility: hidden;
+  }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .sheet, .scrim { transition: none; } }
+  .sheet .handle { width: 32px; height: 4px; border-radius: 2px; background: #8e9099; margin: 12px auto 4px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet h2 { font-size: 22px; line-height: 28px; font-weight: 400; margin: 8px 0; }
+  .close {
+    min-width: 48px; min-height: 48px; border-radius: 24px; border: 0; background: transparent;
+    color: var(--muted); display: grid; place-items: center; cursor: pointer; flex: none; margin-right: -12px;
+  }
+  .close svg { width: 24px; height: 24px; fill: currentColor; }
+  .close:focus-visible { outline: 2px solid var(--primary); }
+  .status { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .status svg { width: 18px; height: 18px; }
+  .sheet .sum { font-size: 16px; line-height: 24px; margin: 14px 0 12px; }
+  .sheet h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .code { border: 1px solid var(--outline); border-radius: 12px; overflow: hidden; }
+  .code .lang { font-size: 12px; color: var(--primary); padding: 10px 12px; border-bottom: 1px solid var(--outline); }
+  .code pre { margin: 0; padding: 12px; font: 13px/19px ui-monospace, "Roboto Mono", Menlo, monospace; white-space: pre-wrap; word-break: break-word; color: var(--on-surface); background: #17191d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="proto" aria-label="Prototype controls">
+    <div class="proto-top">
+      <div class="seg" role="group" aria-label="Design">
+        <button type="button" id="btn-current" aria-pressed="false">Current</button>
+        <button type="button" id="btn-proposed" aria-pressed="true">Proposed</button>
+      </div>
+      <button type="button" class="chip" id="btn-targets" aria-pressed="false" aria-label="Show touch targets with heights in dp">Targets</button>
+      <button type="button" class="chip" id="btn-text" aria-pressed="false" aria-label="Large text (130%)">Aa+</button>
+    </div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </section>
+
+  <div class="appbar">VoiceBar keyboard warning</div>
+
+  <main class="transcript" id="transcript">
+    <div class="bubble user"><div class="who">You</div><div class="body">The keyboard showed a warning that the return button stopped working. Can you find out why?</div></div>
+
+    <button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="steps">
+      <span>Worked for 2m 24s</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></svg>
+      <span class="fail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>1 failed</span>
+      <span class="rule" aria-hidden="true"></span>
+    </button>
+
+    <div class="steps" id="steps">
+      <!-- rows injected by script -->
+    </div>
+
+    <div class="bubble agent"><div class="who">Hermes</div><div class="body">The warning came from my profiling run: two test-harness crashes took the return-button service down briefly. It reconnected on its own and is healthy now.</div></div>
+  </main>
+
+  <div class="composer" aria-hidden="true">Message Hermes…<div class="row"><span class="dot"></span><span class="dot"></span></div></div>
+  <section class="explain" aria-label="What changes">
+    <h2>What changes</h2>
+    <p id="explain"></p>
+    <ul>
+      <li><b>Only tool rows</b> (single calls and “Ran N …” groups) go from 48dp to 40dp. Icon 20dp, 12dp gap, 14sp text, left/right insets 28/24dp, one line, failed/running colours — all unchanged.</li>
+      <li><b>No outer padding exists to trim.</b> Rows already sit edge to edge with zero vertical padding; the 48dp minimum height is the whole gap. Visual tightening therefore means a shorter tap target.</li>
+      <li><b>Touch tradeoff:</b> each row stays a full-width target (~330×40dp), above the 24dp WCAG 2.2 minimum but under Material's 48dp guidance. Adjacent rows touch, so a near-miss lands on the neighbour, which opens a dismissible sheet (no destructive action).</li>
+      <li><b>Left alone:</b> bubbles, the “Worked for…” fold line (48dp), reasoning and notice rows (48dp), composer. Rows still grow with large text (min-height, not fixed).</li>
+      <li><b>Roomier option:</b> “Current” is the 48dp option. A middle 44dp step is possible if 40 feels cramped on device.</li>
+    </ul>
+  </section>
+  <p class="note">Mockup · sample data · composer static. Tap any tool row to open its detail sheet.</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="handle" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="sheet-title">Terminal</h2>
+    <button type="button" class="close" id="sheet-close" aria-label="Close details">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="status" id="sheet-status"></div>
+  <p class="sum" id="sheet-sum"></p>
+  <h3 id="sheet-sec">Command</h3>
+  <div class="code"><div class="lang" id="sheet-lang">bash</div><pre id="sheet-code"></pre></div>
+</div>
+
+<script>
+(() => {
+  const P = {
+    terminal: 'M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z',
+    read: 'M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z',
+    edit: 'M3 10h11v2H3v-2zm0-2h11V6H3v2zm0 8h7v-2H3v2zm15.01-3.13.71-.71c.39-.39 1.02-.39 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z',
+    search: 'M7 9H2V7h5v2zm0 3H2v2h5v-2zm13.59 7-3.83-3.83c-.8.52-1.74.83-2.76.83-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5c0 1.02-.31 1.96-.83 2.75L22 17.59 20.59 19zM17 11c0-1.65-1.35-3-3-3s-3 1.35-3 3 1.35 3 3 3 3-1.35 3-3zM2 19h10v-2H2v2z',
+    web: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z',
+    error: 'M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z',
+    reason: 'M13 3C9.25 3 6.2 5.94 6.02 9.64L4.1 12.2c-.25.33-.01.8.4.8H6v3c0 1.1.9 2 2 2h1v3h7v-4.68c2.36-1.12 4-3.53 4-6.32 0-3.87-3.13-7-7-7zm1 12.14V19h-3v-3H8v-5H6.97l1.06-1.42C8.18 7.05 10.36 5 13 5c2.76 0 5 2.24 5 5 0 2.09-1.29 3.88-3 4.62zM13 8.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z',
+    ok: 'M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z'
+  };
+
+  // Sample data modelled on test/goldens/activity_rows_golden_test.dart.
+  const ROWS = [
+    { kind: 'terminal', tool: 'Terminal', text: 'Ran 2 commands', state: 'done', group: true,
+      status: '2 commands · 4.1 s', sum: 'Checked the service binding and read recent crash logs.', sec: 'Commands', lang: 'bash',
+      code: 'adb shell dumpsys accessibility | rg -A4 voicebar\nadb logcat -b crash -d -t 200 | rg -i voicebar' },
+    { bubble: 'Android currently shows the return-button service enabled and connected, with no crashed accessibility services.' },
+    { kind: 'read', tool: 'Read file', text: 'Read file: app/src/main/AndroidManifest.xml', state: 'done',
+      status: 'Completed in 200 ms · 15:50:09', sum: 'app/src/main/AndroidManifest.xml', sec: 'Path', lang: 'path', code: 'app/src/main/AndroidManifest.xml' },
+    { kind: 'terminal', tool: 'Terminal', text: 'Looking for where swipe-to-send presses Send', state: 'done',
+      status: 'Completed in 600 ms · 15:50:12', sum: 'Looking for where swipe-to-send presses Send', sec: 'Command', lang: 'bash',
+      code: "rg -n 'clickSend|returnTo|onClick' app/src/main/java" },
+    { kind: 'search', tool: 'Search files', text: 'Search files: VoiceBarService', state: 'done',
+      status: 'Completed in 300 ms · 15:50:14', sum: 'VoiceBarService', sec: 'Pattern', lang: 'regex', code: 'VoiceBarService' },
+    { kind: 'terminal', tool: 'Terminal', text: 'Checking the current window state', state: 'failed',
+      status: 'Failed after 1.2 s · 15:50:18', sum: 'Checking the current window state', sec: 'Command', lang: 'bash',
+      code: 'adb shell dumpsys window windows | rg mCurrentFocus\n→ error: device offline' },
+    { reason: true, text: 'Checking the service binding',
+      status: 'Reasoning', sum: 'Checking the service binding. Then the crash log.', sec: 'Reasoning', lang: 'text',
+      code: 'Checking the service binding\nThen the crash log.' },
+    { kind: 'web', tool: 'Web search', text: 'Web search: android accessibility service auto reconnect', state: 'done',
+      status: 'Completed in 1.4 s · 15:50:31', sum: 'android accessibility service auto reconnect', sec: 'Query', lang: 'query',
+      code: 'android accessibility service auto reconnect' },
+    { kind: 'edit', tool: 'Patch', text: 'Patch: app/src/main/java/…/VoiceBarService.kt', state: 'done',
+      status: 'Completed in 100 ms · 15:50:40', sum: 'app/src/main/java/com/voicebar/VoiceBarService.kt', sec: 'Path', lang: 'path',
+      code: 'app/src/main/java/com/voicebar/VoiceBarService.kt  (+4 −1)' },
+    { kind: 'terminal', tool: 'Terminal', text: 'Running the unit tests', state: 'running',
+      status: 'Running · started 15:50:44', sum: 'Running the unit tests', sec: 'Command', lang: 'bash', code: './gradlew testDebugUnitTest' },
+  ];
+
+  const steps = document.getElementById('steps');
+  const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  ROWS.forEach((r, i) => {
+    if (r.bubble) {
+      const b = document.createElement('div');
+      b.className = 'bubble agent';
+      b.innerHTML = `<div class="who">Hermes</div><div class="body"></div>`;
+      b.querySelector('.body').textContent = r.bubble;
+      steps.appendChild(b);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.i = i;
+    const failed = r.state === 'failed', running = r.state === 'running';
+    btn.className = 'arow ' + (r.reason ? 'keep48' : 'tool') + (failed ? ' failed' : '') + (running ? ' running' : '');
+    const label = failed ? `Failed: ${r.text}` : r.text;
+    const icon = running ? '<span class="spin" aria-hidden="true"></span>' : svg(failed ? P.error : P[r.reason ? 'reason' : r.kind]);
+    btn.innerHTML = `<span class="ic">${icon}</span><span class="tx"></span>`;
+    btn.querySelector('.tx').textContent = label;
+    const stateWord = failed ? 'failed' : running ? 'running' : 'completed';
+    btn.setAttribute('aria-label', [r.reason ? 'Reasoning' : r.tool, r.text, r.reason ? 'completed' : stateWord].join(', '));
+    btn.setAttribute('aria-haspopup', 'dialog');
+    steps.appendChild(btn);
+  });
+
+  // ---- design toggle ----
+  const root = document.documentElement;
+  const bCur = document.getElementById('btn-current'), bPro = document.getElementById('btn-proposed');
+  const bTgt = document.getElementById('btn-targets'), bTxt = document.getElementById('btn-text');
+  const readout = document.getElementById('readout');
+  let mode = 'proposed';
+
+  function measure() {
+    const tools = [...document.querySelectorAll('.arow.tool')];
+    const reason = document.querySelector('.arow.keep48');
+    tools.forEach(t => t.dataset.h = Math.round(t.getBoundingClientRect().height));
+    if (reason) reason.dataset.h = Math.round(reason.getBoundingClientRect().height);
+    const n = tools.length;
+    const now = tools.reduce((s, t) => s + t.getBoundingClientRect().height, 0);
+    const h = mode === 'proposed' ? 40 : 48;
+    const saved = n * 48 - n * 40;
+    readout.innerHTML = mode === 'proposed'
+      ? `<b>Proposed</b> · tool rows <b>40dp</b> (was 48) · ${n} rows: ${n*48} → <b>${Math.round(now)}dp</b>`
+      : `<b>Current</b> · tool rows <b>48dp</b>, edge to edge · ${n} rows: <b>${Math.round(now)}dp</b>`;
+    document.getElementById('explain').innerHTML = `In this sample the ${n} tool rows take <b>${n*48}dp</b> today and <b>${n*40}dp</b> proposed — <b>${saved}dp</b> back, about one and a half more rows per screen of steps.`;
+  }
+  function setMode(m) {
+    mode = m;
+    root.style.setProperty('--row-h', m === 'proposed' ? '40px' : '48px');
+    bCur.setAttribute('aria-pressed', String(m === 'current'));
+    bPro.setAttribute('aria-pressed', String(m === 'proposed'));
+    setTimeout(measure, 220); measure();
+  }
+  bCur.addEventListener('click', () => setMode('current'));
+  bPro.addEventListener('click', () => setMode('proposed'));
+  bTgt.addEventListener('click', () => {
+    const on = bTgt.getAttribute('aria-pressed') !== 'true';
+    bTgt.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('show-targets', on);
+    measure();
+  });
+  bTxt.addEventListener('click', () => {
+    const on = bTxt.getAttribute('aria-pressed') !== 'true';
+    bTxt.setAttribute('aria-pressed', String(on));
+    root.style.setProperty('--fs', on ? '1.3' : '1');
+    setTimeout(measure, 220); measure();
+  });
+
+  // ---- fold line (unchanged behaviour) ----
+  const fold = document.getElementById('fold');
+  fold.addEventListener('click', () => {
+    const open = fold.getAttribute('aria-expanded') !== 'true';
+    fold.setAttribute('aria-expanded', String(open));
+    steps.hidden = !open;
+  });
+
+  // ---- detail sheet ----
+  const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+  const closeBtn = document.getElementById('sheet-close');
+  let opener = null;
+  function openSheet(btn) {
+    const r = ROWS[+btn.dataset.i];
+    opener = btn;
+    document.getElementById('sheet-title').textContent = r.reason ? 'Reasoning' : r.tool;
+    const st = document.getElementById('sheet-status');
+    const failed = r.state === 'failed', running = r.state === 'running';
+    st.style.color = failed ? 'var(--danger)' : 'var(--muted)';
+    st.innerHTML = running ? '<span class="spin" aria-hidden="true"></span>'
+      : `<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${failed ? 'var(--danger)' : 'var(--ok)'}"><path d="${failed ? P.error : P.ok}"/></svg>`;
+    st.appendChild(document.createTextNode(r.status));
+    document.getElementById('sheet-sum').textContent = r.sum;
+    document.getElementById('sheet-sec').textContent = r.sec;
+    document.getElementById('sheet-lang').textContent = r.lang;
+    document.getElementById('sheet-code').textContent = r.code;
+    sheet.classList.add('open'); scrim.classList.add('open');
+    sheet.scrollTop = 0;
+    closeBtn.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!sheet.classList.contains('open')) return;
+    sheet.classList.remove('open'); scrim.classList.remove('open');
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  steps.addEventListener('click', (e) => { const b = e.target.closest('.arow'); if (b) openSheet(b); });
+  closeBtn.addEventListener('click', closeSheet);
+  scrim.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Tab' && sheet.classList.contains('open')) { e.preventDefault(); closeBtn.focus(); }
+  });
+
+  window.addEventListener('resize', measure);
+  setMode('proposed');
+})();
+</script>
+</body>
+</html>

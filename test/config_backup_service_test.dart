@@ -3,6 +3,8 @@ import 'package:hermes_android/core/services/chat_density_preference.dart';
 import 'package:hermes_android/core/services/config_backup.dart';
 import 'package:hermes_android/core/services/config_backup_service.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/coordinator_mode_store.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MemoryCredentialStore implements CredentialStore {
@@ -82,6 +84,9 @@ void main() {
         'app_text_size_preference': 1.15,
         'voice_name': 'fr-CH-x-fra',
         'session_search.abc.mode': 'ai',
+        'hermes_notification_prefs': '{"turn_completed":true}',
+        'composer_draft.Y29ubjEAa2V5': 'half-typed message',
+        'quick_chats_v1_conn1': '[{"session":"abc"}]',
       });
 
       final backup = await service.export(appVersion: 'test');
@@ -91,6 +96,17 @@ void main() {
       expect(backup.preferences['app_text_size_preference'], 1.15);
       expect(backup.preferences['voice_name'], 'fr-CH-x-fra');
       expect(backup.preferences['session_search.abc.mode'], 'ai');
+      // Full-rehydration coverage: notification prefs, unsent drafts, and
+      // quick chats survive an uninstall/reinstall round trip.
+      expect(
+        backup.preferences['hermes_notification_prefs'],
+        '{"turn_completed":true}',
+      );
+      expect(
+        backup.preferences['composer_draft.Y29ubjEAa2V5'],
+        'half-typed message',
+      );
+      expect(backup.preferences['quick_chats_v1_conn1'], '[{"session":"abc"}]');
     });
 
     test('never exports the raw connection list or transient state', () async {
@@ -120,6 +136,9 @@ void main() {
       final (source, sourceManager, _) = await buildService(<String, Object>{
         'theme_mode': 'dark',
         'verbose_mode': true,
+        'hermes_notification_prefs': '{"turn_completed":false}',
+        'composer_draft.Y29ubjEAa2V5': 'draft text',
+        'quick_chats_v1_conn1': '[{"session":"abc"}]',
       });
       await sourceManager.saveConnection(
         'Miniserver',
@@ -140,6 +159,18 @@ void main() {
       expect(result.connectionsUpdated, 0);
       expect(targetPrefs.getString('theme_mode'), 'dark');
       expect(targetPrefs.getBool('verbose_mode'), true);
+      expect(
+        targetPrefs.getString('hermes_notification_prefs'),
+        '{"turn_completed":false}',
+      );
+      expect(
+        targetPrefs.getString('composer_draft.Y29ubjEAa2V5'),
+        'draft text',
+      );
+      expect(
+        targetPrefs.getString('quick_chats_v1_conn1'),
+        '[{"session":"abc"}]',
+      );
 
       final restored = await targetManager.loadConnectionsWithSecrets();
       expect(restored, hasLength(1));
@@ -279,6 +310,85 @@ void main() {
       expect(reexported.connections.single.id, original.connections.single.id);
       expect(reexported.preferences['theme_mode'], 'dark');
       expect(reexported.preferences['app_text_size_preference'], 1.15);
+    });
+
+    test('coordinator mode survives an encrypted backup round trip', () async {
+      final (source, sourceManager, sourcePrefs) = await buildService(
+        <String, Object>{},
+      );
+      await sourceManager.saveConnection('Host', 'host', 8642, 'key');
+      final sourceStore = CoordinatorModeStore(sourcePrefs);
+      await sourceStore.save(
+        connectionIdentity: 'conn-a',
+        sessionId: 'chat-on',
+        enabled: true,
+      );
+      await sourceStore.save(
+        connectionIdentity: 'conn-a',
+        sessionId: 'chat-off',
+        enabled: false,
+      );
+      await sourceStore.setNewChatsDefault(true);
+      final file = await ConfigBackupCodec.encrypt(
+        await source.export(appVersion: 'test'),
+        passphrase: 'correct horse',
+        iterations: 1000,
+      );
+
+      // A fresh install: nothing stored, the live default is off.
+      coordinatorNewChatsDefault.value = false;
+      final (target, _, targetPrefs) = await buildService(<String, Object>{});
+      await target.import(
+        await ConfigBackupCodec.decrypt(file, passphrase: 'correct horse'),
+        mode: ConfigImportMode.replace,
+      );
+
+      final restored = CoordinatorModeStore(targetPrefs);
+      expect(
+        restored.read(connectionIdentity: 'conn-a', sessionId: 'chat-on'),
+        isTrue,
+      );
+      expect(
+        restored.read(connectionIdentity: 'conn-a', sessionId: 'chat-off'),
+        isFalse,
+      );
+      expect(
+        restored.read(connectionIdentity: 'conn-a', sessionId: 'chat-new'),
+        isNull,
+      );
+      expect(restored.newChatsDefault, isTrue);
+      // The Settings switch follows the restore without a restart.
+      expect(coordinatorNewChatsDefault.value, isTrue);
+    });
+  });
+  group('interactive cards preference', () {
+    test('survives an encrypted export and import', () async {
+      final (source, _, sourcePrefs) = await buildService(<String, Object>{});
+      await SurfacesPreferenceStore(sourcePrefs).save(true);
+      final exported = await source.export(appVersion: 'test');
+      expect(exported.preferences[SurfacesPreferenceStore.preferenceKey], true);
+      final file = await ConfigBackupCodec.encrypt(
+        exported,
+        passphrase: 'correct horse',
+        iterations: 1000,
+      );
+
+      // A fresh install: nothing stored, the live setting is off.
+      surfacesEnabled.value = false;
+      final (target, _, targetPrefs) = await buildService(<String, Object>{});
+      expect(SurfacesPreferenceStore(targetPrefs).read(), isFalse);
+      await target.import(
+        await ConfigBackupCodec.decrypt(file, passphrase: 'correct horse'),
+        mode: ConfigImportMode.replace,
+      );
+
+      expect(
+        targetPrefs.getBool(SurfacesPreferenceStore.preferenceKey),
+        isTrue,
+      );
+      // The Settings switch and the next connection follow the restore.
+      expect(surfacesEnabled.value, isTrue);
+      surfacesEnabled.value = false;
     });
   });
 }

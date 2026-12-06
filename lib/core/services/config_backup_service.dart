@@ -4,9 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config_backup.dart';
 import 'app_update_service.dart';
+import 'appearance_preferences.dart';
 import 'chat_density_preference.dart';
 import 'connection_manager.dart';
+import 'coordinator_mode_store.dart';
 import 'local_chat_pin_store.dart';
+import '../surfaces/surfaces_preference.dart';
 
 /// How an imported backup is applied to the connections already on the device.
 enum ConfigImportMode {
@@ -51,10 +54,16 @@ class ConfigImportResult {
 /// in `SharedPreferences` — plugin caches, the turn journal, the raw connection
 /// list, transient UI state — is deliberately excluded, so an imported file can
 /// never overwrite storage the backup format does not understand.
+///
+/// Coverage is meant to be a full rehydration after uninstall/reinstall:
+/// connections with secrets, app and appearance settings, per-chat overrides,
+/// notification prefs, unsent composer drafts, and quick chats. Anything newly
+/// persisted for the user belongs in [exactPreferenceKeys] or
+/// [preferenceKeyPrefixes] — add it there, not to an exclusion list.
 class ConfigBackupService {
   /// Exact preference keys that are safe to carry between devices.
   static const Set<String> exactPreferenceKeys = <String>{
-    'theme_mode',
+    ...AppearancePreferences.backupKeys,
     'verbose_mode',
     'voice_name',
     'voice_locale',
@@ -62,6 +71,14 @@ class ConfigBackupService {
     'chat_density',
     AppUpdateService.checkOnLaunchKey,
     AppUpdateService.skippedVersionKey,
+    // Turn-notification toggles and quiet hours (a single JSON string).
+    'hermes_notification_prefs',
+    // "New chats use coordinator mode".
+    CoordinatorModeStore.newChatsDefaultKey,
+    // "Let Hermes show interactive cards".
+    SurfacesPreferenceStore.preferenceKey,
+    // Developer setting: the surface inspector.
+    SurfaceInspectorPreferenceStore.preferenceKey,
   };
 
   /// Prefixes for per-connection and per-chat preferences, which are keyed by
@@ -69,9 +86,14 @@ class ConfigBackupService {
   static const List<String> preferenceKeyPrefixes = <String>[
     'session_search.',
     'chat_model_override.',
+    // Per-chat coordinator mode.
+    CoordinatorModeStore.keyPrefix,
     'excluded_session_sources_',
     'chat_spaces_v1_',
     LocalChatPinStore.keyPrefix,
+    // Unsent per-chat composer drafts and pinned quick chats.
+    'composer_draft.',
+    'quick_chats_v1_',
   ];
 
   final ConnectionManager _connectionManager;
@@ -177,6 +199,12 @@ class ConfigBackupService {
     // written: the settings card and any open chat took their copy at build
     // time and would otherwise keep showing the pre-import value.
     ChatDensityStore(_preferences).read();
+    coordinatorNewChatsDefault.value = CoordinatorModeStore(
+      _preferences,
+    ).newChatsDefault;
+    AppearancePreferences(_preferences).read();
+    SurfacesPreferenceStore(_preferences).read();
+    SurfaceInspectorPreferenceStore(_preferences).read();
 
     return ConfigImportResult(
       connectionsAdded: added,

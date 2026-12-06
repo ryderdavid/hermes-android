@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; connect-src https:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="hermes-color-scheme" content="adaptive">
+<title>Sent images: squircle thumbnails (mock v2)</title>
+<style>
+  /* Default to light; honor the WebView preference unless the host provides its active theme. */
+  :root {
+    --bg: #f8f9ff; --on-bg: #191b20; --on-var: #454751; --outline: #61646e;
+    --user: #dbe3ff; --on-user: #142857; --user-label: #4b526b;
+    --card: #eff0f8; --primary: #405b9b; --sel: #dce3fa;
+    --bar: #f0f1f8; --edge: #dce0eb; --control-edge: #9ca3b5;
+    --mark: #dce4ff; --on-mark: #233e76; --control: #e2e6f0;
+    --thumb: clamp(144px, 50vw, 176px);
+    --squircle: polygon(100.00% 50.00%,99.98% 60.44%,99.90% 64.76%,99.79% 68.06%,99.62% 70.84%,99.40% 73.26%,99.14% 75.44%,98.83% 77.42%,98.47% 79.24%,98.06% 80.93%,97.60% 82.50%,97.09% 83.98%,96.53% 85.36%,95.92% 86.65%,95.25% 87.87%,94.54% 89.01%,93.76% 90.09%,92.93% 91.10%,92.04% 92.04%,91.10% 92.93%,90.09% 93.76%,89.01% 94.54%,87.87% 95.25%,86.65% 95.92%,85.36% 96.53%,83.98% 97.09%,82.50% 97.60%,80.93% 98.06%,79.24% 98.47%,77.42% 98.83%,75.44% 99.14%,73.26% 99.40%,70.84% 99.62%,68.06% 99.79%,64.76% 99.90%,60.44% 99.98%,50.00% 100.00%,39.56% 99.98%,35.24% 99.90%,31.94% 99.79%,29.16% 99.62%,26.74% 99.40%,24.56% 99.14%,22.58% 98.83%,20.76% 98.47%,19.07% 98.06%,17.50% 97.60%,16.02% 97.09%,14.64% 96.53%,13.35% 95.92%,12.13% 95.25%,10.99% 94.54%,9.91% 93.76%,8.90% 92.93%,7.96% 92.04%,7.07% 91.10%,6.24% 90.09%,5.46% 89.01%,4.75% 87.87%,4.08% 86.65%,3.47% 85.36%,2.91% 83.98%,2.40% 82.50%,1.94% 80.93%,1.53% 79.24%,1.17% 77.42%,0.86% 75.44%,0.60% 73.26%,0.38% 70.84%,0.21% 68.06%,0.10% 64.76%,0.02% 60.44%,0.00% 50.00%,0.02% 39.56%,0.10% 35.24%,0.21% 31.94%,0.38% 29.16%,0.60% 26.74%,0.86% 24.56%,1.17% 22.58%,1.53% 20.76%,1.94% 19.07%,2.40% 17.50%,2.91% 16.02%,3.47% 14.64%,4.08% 13.35%,4.75% 12.13%,5.46% 10.99%,6.24% 9.91%,7.07% 8.90%,7.96% 7.96%,8.90% 7.07%,9.91% 6.24%,10.99% 5.46%,12.13% 4.75%,13.35% 4.08%,14.64% 3.47%,16.02% 2.91%,17.50% 2.40%,19.07% 1.94%,20.76% 1.53%,22.58% 1.17%,24.56% 0.86%,26.74% 0.60%,29.16% 0.38%,31.94% 0.21%,35.24% 0.10%,39.56% 0.02%,50.00% 0.00%,60.44% 0.02%,64.76% 0.10%,68.06% 0.21%,70.84% 0.38%,73.26% 0.60%,75.44% 0.86%,77.42% 1.17%,79.24% 1.53%,80.93% 1.94%,82.50% 2.40%,83.98% 2.91%,85.36% 3.47%,86.65% 4.08%,87.87% 4.75%,89.01% 5.46%,90.09% 6.24%,91.10% 7.07%,92.04% 7.96%,92.93% 8.90%,93.76% 9.91%,94.54% 10.99%,95.25% 12.13%,95.92% 13.35%,96.53% 14.64%,97.09% 16.02%,97.60% 17.50%,98.06% 19.07%,98.47% 20.76%,98.83% 22.58%,99.14% 24.56%,99.40% 26.74%,99.62% 29.16%,99.79% 31.94%,99.90% 35.24%,99.98% 39.56%);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-hermes-color-scheme="light"]) {
+      --bg: #111318; --on-bg: #e2e2e9; --on-var: #c4c6d0; --outline: #8e9099;
+      --user: #2b4678; --on-user: #d8e2ff; --user-label: #adbbdd;
+      --card: #1a1b20; --primary: #adc6ff; --sel: #3e4759;
+      --bar: #0a0b0e; --edge: #2a2c33; --control-edge: #5d6068;
+      --mark: #3a4150; --on-mark: #d8e2ff; --control: #26282e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-hermes-color-scheme="dark"] {
+    --bg: #111318; --on-bg: #e2e2e9; --on-var: #c4c6d0; --outline: #8e9099;
+    --user: #2b4678; --on-user: #d8e2ff; --user-label: #adbbdd;
+    --card: #1a1b20; --primary: #adc6ff; --sel: #3e4759;
+    --bar: #0a0b0e; --edge: #2a2c33; --control-edge: #5d6068;
+    --mark: #3a4150; --on-mark: #d8e2ff; --control: #26282e;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--on-bg);
+    font-family: Roboto, "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+  button { font: inherit; color: inherit; }
+  .sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .page { max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh;
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+
+  /* Prototype controls: outside the simulated app, visually neutral. */
+  .mockbar { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 2px 8px; background: var(--bar); border-bottom: 1px solid var(--edge); min-width: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--control-edge); border-radius: 24px; overflow: hidden; flex: none; }
+  .seg button { min-height: 46px; min-width: 46px; padding: 0 12px; border: 0; background: transparent;
+    font-size: 13px; font-weight: 600; letter-spacing: .1px; color: var(--on-var); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .seg button + button { border-left: 1px solid var(--control-edge); }
+  .seg button[aria-pressed="true"] { background: var(--sel); color: var(--on-bg); }
+  .seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; border-radius: 20px; }
+  .seg.icons button { padding: 0 11px; }
+  .seg svg { width: 20px; height: 20px; flex: none; }
+  .seg .lbl { display: none; }
+  @media (min-width: 470px) { .seg .lbl { display: inline; } }
+
+  .note { margin: 0; padding: 8px 16px; font-size: 12px; line-height: 16px; color: var(--on-var);
+    background: var(--bar); border-bottom: 1px solid var(--edge); }
+  .note b { color: var(--on-bg); font-weight: 600; }
+
+  /* Simulated chat screen */
+  .app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+  .appbar { display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 12px; }
+  .mark { width: 40px; height: 40px; border-radius: 14px; background: var(--mark); color: var(--on-mark); display: grid; place-items: center; flex: none; }
+  .mark svg { width: 20px; height: 20px; }
+  .titles { min-width: 0; flex: 1; }
+  .t1 { font-size: 16px; font-weight: 600; line-height: 22px; }
+  .t2 { font-size: 12px; line-height: 16px; color: var(--on-var); display: flex; align-items: center; gap: 4px; }
+  .t2 svg { width: 14px; height: 14px; }
+  .kebab { width: 48px; height: 48px; display: grid; place-items: center; color: var(--on-var); }
+
+  .transcript { position: relative; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column;
+    padding-bottom: 4px; overscroll-behavior: contain; }
+  .transcript > * { flex: none; }
+  .transcript > :first-child { margin-top: auto; }
+  .label { font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .4px; margin-bottom: 6px; }
+  .msg p { margin: 0; font-size: 16px; line-height: 24px; }
+  .hermes { margin: 4px 16px; padding: 12px 0 16px; }
+  .hermes .label { color: var(--on-var); }
+  .bubble { position: relative; align-self: flex-end; margin: 4px 16px; max-width: calc(100% - 80px);
+    padding: 12px 16px 16px; background: var(--user); color: var(--on-user);
+    border-radius: 24px 24px 6px 24px; display: flex; flex-direction: column; align-items: flex-start; }
+  .bubble .label { color: var(--user-label); }
+  .bubble p { overflow-wrap: anywhere; }
+  .media { padding: 4px 0; }   /* the existing 4dp vertical inset */
+
+  /* Current: BoxFit.contain, maxHeight 320, no clip, not tappable */
+  .cur { display: block; max-width: 100%; max-height: 320px; width: auto; height: auto; }
+
+  /* Proposed: fixed square, cover-cropped, squircle clip, opens viewer */
+  .thumb { position: relative; display: block; width: var(--thumb); height: var(--thumb);
+    padding: 0; border: 0; background: none; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+  .thumb img { position: relative; z-index: 1; display: block; width: 100%; height: 100%;
+    object-fit: cover; clip-path: var(--squircle); transition: transform .12s ease; }
+  .thumb[data-o="portrait"] img { object-position: 50% 0%; }   /* fill width, keep top */
+  .thumb[data-o="landscape"] img { object-position: 0% 50%; }  /* fill height, keep start (LTR left) */
+  .thumb[data-o="square"] img { object-position: 50% 50%; }
+  .thumb:active img { transform: scale(.97); }
+  .thumb::before, .thumb::after { content: ""; position: absolute; clip-path: var(--squircle); opacity: 0; }
+  .thumb::before { inset: -5px; background: var(--primary); }
+  .thumb::after { inset: -2px; background: var(--user); }
+  .thumb:focus { outline: none; }
+  .thumb:focus-visible::before, .thumb:focus-visible::after { opacity: 1; }
+  @supports not (clip-path: polygon(0 0, 100% 0, 0 100%)) {
+    .thumb img, .thumb::before, .thumb::after { clip-path: none; border-radius: 30%; }
+  }
+
+  .composer { margin: 4px 12px 12px; padding: 10px 8px 8px; border-radius: 28px; background: var(--card); }
+  .composer .ph { padding: 4px 10px 12px; color: var(--outline); font-size: 16px; }
+  .composer .row { display: flex; align-items: center; gap: 8px; }
+  .composer .circ { width: 44px; height: 44px; border-radius: 50%; background: var(--control); display: grid; place-items: center; flex: none; }
+  .composer .pill { height: 44px; border-radius: 22px; background: var(--control); padding: 0 14px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+  .composer .grow { flex: 1; }
+  .composer svg { width: 22px; height: 22px; }
+
+  /* Compact preview (inline card ~332x240): only the transcript, scrolled to the end. */
+  @media (max-height: 420px) {
+    .note, .appbar, .composer { display: none; }
+    .transcript { padding-bottom: 0; }
+  }
+
+  /* Uncropped viewer */
+  dialog#viewer { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0;
+    padding: 0; border: 0; background: #000; color: #fff; overflow: hidden; }
+  dialog#viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  dialog#viewer::backdrop { background: #000; }
+  .vbar { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; min-width: 0; }
+  .vbar button { width: 48px; height: 48px; border-radius: 24px; border: 0; background: transparent;
+    display: grid; place-items: center; cursor: pointer; flex: none; }
+  .vbar button:hover { background: rgba(255,255,255,.08); }
+  .vbar button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .vbar svg { width: 24px; height: 24px; }
+  .vtitle { min-width: 0; flex: 1; }
+  .vtitle h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vtitle div { font-size: 12px; line-height: 16px; color: #c4c6d0; }
+  .vstage { min-height: 0; padding: 8px; display: grid; }
+  .vstage img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
+  .vcap { margin: 0; padding: 8px 16px 14px; font-size: 13px; line-height: 18px; color: #c4c6d0; }
+  @media (max-height: 420px) {
+    .vbar { padding: 0 8px 0 0; }
+    .vtitle div { display: none; }
+    .vcap { padding: 2px 12px 6px; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vstage { padding: 2px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .thumb img { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="mockbar" aria-label="Mock controls">
+    <div class="seg" role="group" aria-label="Design">
+      <button type="button" data-mode="current" aria-pressed="false">Current</button>
+      <button type="button" data-mode="proposed" aria-pressed="true">Proposed</button>
+    </div>
+    <div class="seg icons" role="group" aria-label="Sample image">
+      <button type="button" data-o="portrait" aria-pressed="true" aria-label="Portrait sample" title="Portrait sample">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Portrait</span></button>
+      <button type="button" data-o="landscape" aria-pressed="false" aria-label="Landscape sample" title="Landscape sample">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Landscape</span></button>
+      <button type="button" data-o="square" aria-pressed="false" aria-label="Square sample" title="Square sample">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Square</span></button>
+    </div>
+  </header>
+  <p class="note" id="note"></p>
+  <main class="app" aria-label="Simulated chat (mock)">
+    <div class="appbar" aria-hidden="true">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H8l-3 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      <div class="titles"><div class="t1">Coast walk photos</div>
+        <div class="t2"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Unassigned</div></div>
+      <div class="kebab"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></div>
+    </div>
+    <div class="transcript" id="transcript">
+      <div class="msg hermes"><div class="label">Hermes</div><p>Send me photos from the walk and I&rsquo;ll help you sort them.</p></div>
+      <div class="msg bubble" id="bubble"><div class="label">You</div><p id="caption"></p><div class="media" id="media"></div></div>
+      <div class="msg hermes"><div class="label">Hermes</div><p id="reply"></p></div>
+    </div>
+    <div class="composer" aria-hidden="true">
+      <div class="ph">Message Hermes&hellip;</div>
+      <div class="row">
+        <div class="circ"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="pill">gpt-oss-20b <svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg></div>
+        <div class="grow"></div>
+        <div class="circ"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="circ"><svg viewBox="0 0 24 24"><path d="M4 20l17-8L4 4l2 8z" fill="var(--outline)"/></svg></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="sr" aria-live="polite" id="status"></div>
+
+<dialog id="viewer" aria-labelledby="vtitle">
+  <div class="vbar">
+    <button type="button" id="vclose" aria-label="Close image" title="Close (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="vtitle"><h2 id="vtitle"></h2><div id="vdims"></div></div>
+  </div>
+  <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
+  <p class="vcap" id="vcap"></p>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const SAMPLES = {
+    portrait: { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iMTIwMCIgdmlld0JveD0iMCAwIDkwMCAxMjAwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmNmOGYiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI2U5OGE3YSIvPjxzdG9wIG9mZnNldD0iLjcyIiBzdG9wLWNvbG9yPSIjNWY2ZmJmIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzZWEiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyZDViOTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZjJhNGYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSIxMjAwIiBmaWxsPSJ1cmwoI3NreSkiLz4KPGNpcmNsZSBjeD0iNjkwIiBjeT0iMjUwIiByPSI3OCIgZmlsbD0iI2ZmZjZkYyIvPjxjaXJjbGUgY3g9IjY2MCIgY3k9IjIzMiIgcj0iNzAiIGZpbGw9IiNmN2M0OGMiIG9wYWNpdHk9Ii41NSIvPgo8cGF0aCBkPSJNMTUwIDMwMHEyMi0yMCA0NCAwcTIyLTIwIDQ0IDBNMjUwIDI0MHExNi0xNCAzMiAwcTE2LTE0IDMyIDAiIHN0cm9rZT0iIzNiMmI0ZiIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBvbHlnb24gcG9pbnRzPSI0NTAsNDIwIDkwMCwzMzAgOTAwLDUyMCIgZmlsbD0iI2ZmZjZjOSIgb3BhY2l0eT0iLjQ1Ii8+PHBvbHlnb24gcG9pbnRzPSI0NTAsNDIwIDAsMzQwIDAsNTAwIiBmaWxsPSIjZmZmNmM5IiBvcGFjaXR5PSIuMyIvPgo8cmVjdCB4PSIwIiB5PSI4MzAiIHdpZHRoPSI5MDAiIGhlaWdodD0iMzcwIiBmaWxsPSJ1cmwoI3NlYSkiLz4KPHBhdGggZD0iTTAgOTAwcTYwLTE0IDEyMCAwdDEyMCAwdDEyMCAwdDEyMCAwdDEyMCAwdDEyMCAwdDEyMCAwdDEyMCAwIiBzdHJva2U9IiM5Y2MzZjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjYiLz4KPHBhdGggZD0iTTI1MCA4ODBMMzMwIDc2MEw1NjAgNzYwTDY1MCA4ODBaIiBmaWxsPSIjM2EzMzQ2Ii8+CjxwYXRoIGQ9Ik0zOTIgNDgwTDUwOCA0ODBMNTQwIDgwMEwzNjAgODAwWiIgZmlsbD0iI2Y0ZWZlNiIvPgo8cGF0aCBkPSJNMzg2IDU0MEw1MTQgNTQwTDUyMiA2MTBMMzc4IDYxMFpNMzcyIDY4MEw1MjggNjgwTDUzNiA3NTBMMzY0IDc1MFoiIGZpbGw9IiNkMjNhM2EiLz4KPHJlY3QgeD0iMzcwIiB5PSI0NTIiIHdpZHRoPSIxNjAiIGhlaWdodD0iMzQiIHJ4PSI2IiBmaWxsPSIjMmIyNDMzIi8+CjxyZWN0IHg9IjQwMCIgeT0iMzc4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9Ijc4IiByeD0iOCIgZmlsbD0iI2ZmZTI3YSIvPjxwYXRoIGQ9Ik0zOTIgMzgwaDExNmwtNTgtNTh6IiBmaWxsPSIjZDIzYTNhIi8+CjxyZWN0IHg9IjQzMCIgeT0iNzAwIiB3aWR0aD0iNDAiIGhlaWdodD0iNzAiIHJ4PSIxOCIgZmlsbD0iIzJiMjQzMyIvPgo8cGF0aCBkPSJNMTIwIDEwNDBoMjIwbC00MCA0NkgxNjBaIiBmaWxsPSIjZjJlOWRjIi8+PHBhdGggZD0iTTIyOCAxMDM2Vjg4MGw4NiAxNDBaIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTIyMCAxMDM2VjkwMGwtODAgMTIwWiIgZmlsbD0iI2ZmZDI3YSIvPgo8cGF0aCBkPSJNNjAwIDEwMTBxNDAtMzAgODAgMHE0MC0zMCA4MCAwIiBzdHJva2U9IiM5Y2MzZjAiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMjI5IiB5PSI1MyIgd2lkdGg9IjQ0MiIgaGVpZ2h0PSI4NyIgcng9IjQzIiBmaWxsPSIjMGIxYTMzIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48dGV4dCB4PSI0NTAiIHk9IjExNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlJvYm90byxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjYwIiBsZXR0ZXItc3BhY2luZz0iNCIgZmlsbD0iI2ZmZmZmZiI+4payIFRPUCBFREdFPC90ZXh0Pgo8cmVjdCB4PSIxNzMiIHk9IjEwNzMiIHdpZHRoPSI1NTQiIGhlaWdodD0iODciIHJ4PSI0MyIgZmlsbD0iIzdhMTAyMCIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHRleHQgeD0iNDUwIiB5PSIxMTM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iUm9ib3RvLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iNjAiIGxldHRlci1zcGFjaW5nPSI0IiBmaWxsPSIjZmZmZmZmIj7ilrwgQk9UVE9NIEVER0U8L3RleHQ+CjxyZWN0IHg9IjE4IiB5PSIxOCIgd2lkdGg9Ijg2NCIgaGVpZ2h0PSIxMTY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNTUiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWRhc2hhcnJheT0iMjYgMTgiLz48cGF0aCBkPSJNMTggMTA4VjE4SDEwOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNODgyIDEwOFYxOEg3OTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE4IDEwOTJWMTE4MkgxMDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTg4MiAxMDkyVjExODJINzkyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=', w: 900, h: 1200, name: 'Portrait sample',
+      caption: 'Spotted this on the coast walk. Which lighthouse is it?',
+      reply: 'Banded tower, black gallery, single lantern. I\u2019ll compare it with the lighthouses on that stretch of coast.',
+      crop: 'In chat, the thumbnail fills the width and keeps the top; the bottom is cropped.',
+      rule: 'Tall: fills the width, keeps the top.' },
+    landscape: { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCIgdmlld0JveD0iMCAwIDE2MDAgOTAwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJzMiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhlYzVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2RmZjBmZiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9InVybCgjczIpIi8+CjxjaXJjbGUgY3g9IjEzODAiIGN5PSIyMTAiIHI9Ijk2IiBmaWxsPSIjZmZkNTRmIi8+CjxwYXRoIGQ9Ik0xMzgwIDcwdi0zME0xMzgwIDM4MHYzME0xMjQwIDIxMGgtMzBNMTUyMCAyMTBoMzAiIHN0cm9rZT0iI2ZmYjMwMCIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik0wIDY0MEwyNjAgMzYwTDQ3MCA1NjBMNzYwIDI1MEwxMDQwIDU2MEwxMjUwIDQwMEwxNjAwIDY1MFY5MDBIMFoiIGZpbGw9IiM2Zjg2YTgiLz4KPHBhdGggZD0iTTc2MCAyNTBMODQwIDMzNUw4MDAgMzMwTDc2MCAzNzBMNzIwIDMzMEw2OTAgMzMwWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNMCA3MjBRNDAwIDYwMCA4MDAgNzAwVDE2MDAgNjkwVjkwMEgwWiIgZmlsbD0iIzVjOWE0YyIvPgo8cGF0aCBkPSJNMCA4MDBRNTAwIDcyMCAxMDAwIDc5MFQxNjAwIDc4MFY5MDBIMFoiIGZpbGw9IiMzZjdkMzYiLz4KPHBhdGggZD0iTTE2MCA4NjBDMzIwIDc2MCA1MjAgNzYwIDc2MCA3MDBTMTIwMCA2NDAgMTQ2MCA1NjAiIHN0cm9rZT0iI2U4ZDNhOCIgc3Ryb2tlLXdpZHRoPSIyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSI0MCAyNiIvPgo8cmVjdCB4PSIyMTAiIHk9IjU2MCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE5MCIgZmlsbD0iIzZiNGEyYyIvPjxyZWN0IHg9IjE0MCIgeT0iNTYwIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjgwIiByeD0iMTAiIGZpbGw9IiM4YTVhMzMiLz4KPHRleHQgeD0iMjI1IiB5PSI2MTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJSb2JvdG8sQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSI0MCIgZmlsbD0iI2ZmZiI+VFJBSUw8L3RleHQ+CjxwYXRoIGQ9Ik00MDAgNzYwVjYxMCIgc3Ryb2tlPSIjNGEzMjIwIiBzdHJva2Utd2lkdGg9IjIwIi8+PHBhdGggZD0iTTQwMCA0NzBMNDcwIDY0MEgzMzBaIiBmaWxsPSIjMmY2YjJhIi8+PHBhdGggZD0iTTQwMCA1NDBMNDgwIDcwMEgzMjBaIiBmaWxsPSIjMmY2YjJhIi8+CjxwYXRoIGQ9Ik0xNDYwIDU2MHYtMTIwIiBzdHJva2U9IiM1YTNhMjAiIHN0cm9rZS13aWR0aD0iMTAiLz48cGF0aCBkPSJNMTQ2MCA0NDBoODBsLTIwIDI2IDIwIDI2aC04MHoiIGZpbGw9IiNlNTM5MzUiLz4KPHJlY3QgeD0iNjAiIHk9IjUzIiB3aWR0aD0iMzMwIiBoZWlnaHQ9Ijg3IiByeD0iNDMiIGZpbGw9IiMwYjFhMzMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjx0ZXh0IHg9IjIyNSIgeT0iMTE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iUm9ib3RvLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iNjAiIGxldHRlci1zcGFjaW5nPSI0IiBmaWxsPSIjZmZmZmZmIj7il4AgU1RBUlQ8L3RleHQ+CjxyZWN0IHg9IjEyODQiIHk9IjUzIiB3aWR0aD0iMjU2IiBoZWlnaHQ9Ijg3IiByeD0iNDMiIGZpbGw9IiM3YTEwMjAiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjx0ZXh0IHg9IjE0MTIiIHk9IjExNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlJvYm90byxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjYwIiBsZXR0ZXItc3BhY2luZz0iNCIgZmlsbD0iI2ZmZmZmZiI+RU5EIOKWtjwvdGV4dD4KPHJlY3QgeD0iMTgiIHk9IjE4IiB3aWR0aD0iMTU2NCIgaGVpZ2h0PSI4NjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii41NSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtZGFzaGFycmF5PSIyNiAxOCIvPjxwYXRoIGQ9Ik0xOCAxMDhWMThIMTA4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNTgyIDEwOFYxOEgxNDkyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xOCA3OTJWODgySDEwOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTU4MiA3OTJWODgySDE0OTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPg==', w: 1600, h: 900, name: 'Landscape sample',
+      caption: 'Panorama from the trailhead this morning.',
+      reply: 'Nice route. The red flag on the far right marks the summit, about two hours from the trail sign.',
+      crop: 'In chat, the thumbnail fills the height and keeps the left (start) side; the right is cropped. Start side is a prototype assumption for left-to-right layouts.',
+      rule: 'Wide: fills the height, keeps the left (start) side; LTR assumption.' },
+    square: { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEwMDAiIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiPgo8cmVjdCB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMDAwIiBmaWxsPSIjMjQ0YjNjIi8+CjxjaXJjbGUgY3g9IjUwMCIgY3k9IjUwMCIgcj0iMzMwIiBmaWxsPSIjZjVlY2Q3Ii8+PGNpcmNsZSBjeD0iNTAwIiBjeT0iNTAwIiByPSIzMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI0NGIzYyIgc3Ryb2tlLXdpZHRoPSI2Ii8+CjxwYXRoIGQ9Ik01MDAgMjAwTDU0NSA1MDBMNTAwIDgwMEw0NTUgNTAwWiIgZmlsbD0iI2M2MjgyOCIvPjxwYXRoIGQ9Ik01MDAgNTAwTDU0NSA1MDBMNTAwIDgwMEw0NTUgNTAwWiIgZmlsbD0iIzM3NDc0ZiIvPgo8cGF0aCBkPSJNMjAwIDUwMEw1MDAgNTQ1TDgwMCA1MDBMNTAwIDQ1NVoiIGZpbGw9IiMzNzQ3NGYiIG9wYWNpdHk9Ii41NSIvPgo8Y2lyY2xlIGN4PSI1MDAiIGN5PSI1MDAiIHI9IjI0IiBmaWxsPSIjZjVlY2Q3IiBzdHJva2U9IiMzNzQ3NGYiIHN0cm9rZS13aWR0aD0iOCIvPgo8cmVjdCB4PSI0NDYiIHk9IjQ4IiB3aWR0aD0iMTA3IiBoZWlnaHQ9Ijg3IiByeD0iNDMiIGZpbGw9IiMwYjFhMzMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjx0ZXh0IHg9IjUwMCIgeT0iMTExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iUm9ib3RvLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iNjAiIGxldHRlci1zcGFjaW5nPSI0IiBmaWxsPSIjZmZmZmZmIj5OPC90ZXh0PjxyZWN0IHg9IjQ0NiIgeT0iODczIiB3aWR0aD0iMTA3IiBoZWlnaHQ9Ijg3IiByeD0iNDMiIGZpbGw9IiM3YTEwMjAiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjx0ZXh0IHg9IjUwMCIgeT0iOTM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iUm9ib3RvLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iNjAiIGxldHRlci1zcGFjaW5nPSI0IiBmaWxsPSIjZmZmZmZmIj5TPC90ZXh0Pgo8cmVjdCB4PSIzNSIgeT0iNDYzIiB3aWR0aD0iMTIwIiBoZWlnaHQ9Ijg3IiByeD0iNDMiIGZpbGw9IiMwYjFhMzMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjx0ZXh0IHg9Ijk1IiB5PSI1MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJSb2JvdG8sQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSI2MCIgbGV0dGVyLXNwYWNpbmc9IjQiIGZpbGw9IiNmZmZmZmYiPlc8L3RleHQ+PHJlY3QgeD0iODQ1IiB5PSI0NjMiIHdpZHRoPSIxMjAiIGhlaWdodD0iODciIHJ4PSI0MyIgZmlsbD0iIzBiMWEzMyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHRleHQgeD0iOTA1IiB5PSI1MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJSb2JvdG8sQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSI2MCIgbGV0dGVyLXNwYWNpbmc9IjQiIGZpbGw9IiNmZmZmZmYiPkU8L3RleHQ+CjxyZWN0IHg9IjE4IiB5PSIxOCIgd2lkdGg9Ijk2NCIgaGVpZ2h0PSI5NjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii41NSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtZGFzaGFycmF5PSIyNiAxOCIvPjxwYXRoIGQ9Ik0xOCAxMDhWMThIMTA4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik05ODIgMTA4VjE4SDg5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTggODkyVjk4MkgxMDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTk4MiA4OTJWOTgySDg5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+', w: 1000, h: 1000, name: 'Square sample',
+      caption: 'Compass badge sketch for the walking club.',
+      reply: 'Clean and readable. North in red reads first, which is what you want.',
+      crop: 'Square images fit the thumbnail without cropping.',
+      rule: 'Square: no crop.' }
+  };
+  const state = { mode: 'proposed', o: 'portrait' };
+  const $ = (id) => document.getElementById(id);
+  const media = $('media'), transcript = $('transcript'), viewer = $('viewer'), vimg = $('vimg');
+  let opener = null;
+
+  function noteText() {
+    const s = SAMPLES[state.o];
+    const lead = state.mode === 'proposed'
+      ? '<b>Proposed:</b> squircle thumbnail, cropped, never stretched. Tap it for the full image. ' + s.rule
+      : '<b>Current:</b> whole image scaled to fit, up to 320 px tall, square corners, no tap.';
+    return lead + ' Hermes media and drafts are unchanged.';
+  }
+
+  // Open at the end like the chat does, unless that would push your image's top out of
+  // view (short inline preview): then align the image's top instead.
+  function scrollEnd() {
+    const b = $('bubble'), m = media.firstElementChild;
+    let target = transcript.scrollHeight - transcript.clientHeight;
+    // m.offsetParent is the bubble (position: relative).
+    if (m) { const top = b.offsetTop + m.offsetTop - 4; if (top < target) target = top; }
+    transcript.scrollTop = Math.max(0, target);
+  }
+
+  function render() {
+    const s = SAMPLES[state.o];
+    $('caption').textContent = s.caption;
+    $('reply').textContent = s.reply;
+    media.replaceChildren();
+    const img = new Image();
+    img.src = s.src;
+    img.width = s.w; img.height = s.h;
+    img.decoding = 'async';
+    if (state.mode === 'proposed') {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'thumb'; b.id = 'thumb'; b.dataset.o = state.o;
+      b.setAttribute('aria-label', 'Image, ' + s.name.toLowerCase() + '. Open full image');
+      img.alt = '';
+      b.append(img);
+      b.addEventListener('click', () => openViewer(b));
+      media.append(b);
+    } else {
+      img.className = 'cur'; img.id = 'cur'; img.alt = 'Image';
+      img.removeAttribute('width'); img.removeAttribute('height');
+      media.append(img);
+    }
+    img.addEventListener('load', scrollEnd);
+    $('note').innerHTML = noteText();
+    document.querySelectorAll('[data-mode]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.mode === state.mode)));
+    document.querySelectorAll('.mockbar [data-o]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.o === state.o)));
+    requestAnimationFrame(scrollEnd);
+  }
+
+  function announce(t) { $('status').textContent = t; }
+
+  document.querySelectorAll('[data-mode]').forEach((el) => el.addEventListener('click', () => {
+    state.mode = el.dataset.mode; render();
+    announce((state.mode === 'proposed' ? 'Proposed' : 'Current') + ' design shown');
+  }));
+  document.querySelectorAll('.mockbar [data-o]').forEach((el) => el.addEventListener('click', () => {
+    state.o = el.dataset.o; render(); announce(SAMPLES[state.o].name + ' shown');
+  }));
+
+  function openViewer(trigger) {
+    const s = SAMPLES[state.o];
+    opener = trigger;
+    vimg.src = s.src; vimg.alt = s.name + ', full image';
+    $('vtitle').textContent = s.name;
+    $('vdims').textContent = s.w + ' \u00d7 ' + s.h + ' \u00b7 full frame, original aspect';
+    $('vcap').textContent = 'Full frame. ' + s.crop;
+    viewer.showModal();
+    $('vclose').focus();
+  }
+  function closeViewer() { if (viewer.open) viewer.close(); }
+  $('vclose').addEventListener('click', closeViewer);
+  // Close is the only control in the viewer: keep Tab on it, and make Escape work
+  // even if focus has drifted to the dialog body.
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') { e.preventDefault(); $('vclose').focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeViewer(); }
+  });
+  viewer.addEventListener('close', () => {
+    const t = opener && document.contains(opener) ? opener : document.getElementById('thumb');
+    if (t) t.focus();
+    opener = null;
+  });
+  // Tap the letterbox around the picture to close too; taps on the picture itself do nothing.
+  $('vstage').addEventListener('click', (e) => {
+    const r = contentRect();
+    if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeViewer();
+  });
+  function contentRect() {
+    const b = vimg.getBoundingClientRect();
+    if (!vimg.naturalWidth || !b.width) return null;
+    const k = Math.min(b.width / vimg.naturalWidth, b.height / vimg.naturalHeight);
+    const w = vimg.naturalWidth * k, h = vimg.naturalHeight * k;
+    const left = b.left + (b.width - w) / 2, top = b.top + (b.height - h) / 2;
+    return { left, top, right: left + w, bottom: top + h, width: w, height: h };
+  }
+  window.__mock = { state, contentRect, render };
+  addEventListener('resize', () => requestAnimationFrame(scrollEnd));
+  render();
+})();
+</script>
+</body>
+</html>

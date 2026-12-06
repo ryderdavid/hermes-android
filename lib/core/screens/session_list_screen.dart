@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../theme/hermes_theme.dart';
+import '../widgets/hermes_components.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/session_search_hit.dart';
+import '../services/app_notices.dart';
 import '../services/ai_search_query_rewriter.dart';
 import '../services/chat_space_store.dart';
 import '../services/composer_draft_store.dart';
@@ -24,6 +27,9 @@ import 'skills_screen.dart';
 import 'workspace_screen.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import '../expressive/expressive.dart';
+import '../widgets/approval_notice.dart';
+import '../expressive/loading.dart';
 
 export '../widgets/session_name_dialog.dart' show showSessionNameDialog;
 
@@ -396,11 +402,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       return selection;
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.could_not_load_ai_search_models(error)),
-          ),
-        );
+        appNotices.error(context.l10n.could_not_load_ai_search_models(error));
       }
       return null;
     } finally {
@@ -624,9 +626,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       await _fetchSessions();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_rename_chat(error))),
-      );
+      appNotices.error(context.l10n.could_not_rename_chat(error));
     } finally {
       if (mounted) {
         setState(() => _renamingSessionIds.remove(session.id));
@@ -672,9 +672,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                 .l10n
                 .this_chat_has_no_messages_available_in_the_desktop_session
           : context.l10n.could_not_branch_chat(error);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      appNotices.error(message);
     } finally {
       if (mounted) {
         setState(() => _branchingSessionIds.remove(session.id));
@@ -683,9 +681,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
   }
 
   void _showBranchCreated() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.branch_created_in_hermes_history)),
-    );
+    appNotices.success(context.l10n.branch_created_in_hermes_history);
   }
 
   Future<void> _handleSessionAction(String action, Session session) async {
@@ -758,9 +754,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       if (mounted) setState(() => _pinnedIds = pins);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.could_not_save_chat_pin)),
-        );
+        appNotices.error(context.l10n.could_not_save_chat_pin);
       }
     } finally {
       _pinChanges.remove(session.id);
@@ -918,9 +912,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       // Keep the loaded pages; surface the failure and allow a retry on the
       // next scroll instead of losing the list.
       setState(() => _loadingMoreSessions = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_load_more_chats(e))),
-      );
+      appNotices.error(context.l10n.could_not_load_more_chats(e));
     }
   }
 
@@ -992,17 +984,11 @@ class _SessionListScreenState extends State<SessionListScreen> {
         _sessions.removeWhere((item) => item.id == session.id);
         _deletingSessionIds.remove(session.id);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.session_deleted_from_remote_hermes),
-        ),
-      );
+      appNotices.success(context.l10n.session_deleted_from_remote_hermes);
     } catch (e) {
       if (!mounted) return;
       setState(() => _deletingSessionIds.remove(session.id));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.could_not_delete_session(e))),
-      );
+      appNotices.error(context.l10n.could_not_delete_session(e));
     }
   }
 
@@ -1101,25 +1087,23 @@ class _SessionListScreenState extends State<SessionListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'HERMES',
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontWeight: FontWeight.w700,
-            letterSpacing: 6,
-            fontSize: 22,
-          ),
-        ),
-        centerTitle: true,
+        // Pixel-style app bar: plain, left-aligned app name. The Cinzel
+        // wordmark is kept for HermesHeader only.
+        title: const Text('Hermes'),
         actions: [
           _buildProfileSelector(),
           if (!_healthOk)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(right: 8),
-              child: Icon(Icons.warning_amber, color: Colors.orange, size: 20),
+              child: Icon(
+                Icons.warning_amber,
+                color: HermesTokens.of(context).warning,
+                size: 20,
+              ),
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _fetchSessions,
           ),
         ],
@@ -1128,9 +1112,9 @@ class _SessionListScreenState extends State<SessionListScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.new_chat,
         onPressed: _createNewSession,
-        child: const Icon(Icons.chat, color: Colors.black),
+        child: const Icon(Icons.chat),
       ),
-      body: _buildBody(),
+      body: HeaderNoticeArea(child: _buildBody()),
     );
   }
 
@@ -1143,7 +1127,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-              color: Colors.black,
+              color: Theme.of(context).colorScheme.surfaceContainer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -1154,14 +1138,17 @@ class _SessionListScreenState extends State<SessionListScreen> {
                       fontFamily: 'Cinzel',
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFD4AF37),
+                      color: Theme.of(context).colorScheme.primary,
                       letterSpacing: 4,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     widget.connection.label,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -1236,7 +1223,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
             const SizedBox(
               width: 48,
               height: 48,
-              child: CircularProgressIndicator(),
+              child: ExpressiveLoadingIndicator(),
             ),
             const SizedBox(height: 16),
             Text(
@@ -1252,7 +1239,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
+            FilledButton.tonal(
               onPressed: _checkHealth,
               child: Text(context.l10n.retry),
             ),
@@ -1261,34 +1248,16 @@ class _SessionListScreenState extends State<SessionListScreen> {
       );
     }
 
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const Center(child: ExpressiveLoadingIndicator());
 
     if (_error != null) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.orange),
-            const SizedBox(height: 16),
-            Text(
-              context.l10n.connection_issue,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _fetchSessions,
-              child: Text(context.l10n.retry),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: ErrorState(
+            title: context.l10n.connection_issue,
+            message: _error!,
+            onRetry: _fetchSessions,
+          ),
         ),
       );
     }
@@ -1298,7 +1267,11 @@ class _SessionListScreenState extends State<SessionListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.chat_bubble_outline, size: 48, color: Colors.grey),
+            Icon(
+              Icons.chat_bubble_outline,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               context.l10n.no_sessions_yet,
@@ -1364,7 +1337,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                   child: _loadingMoreSessions
                       ? const SizedBox.square(
                           dimension: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: ExpressiveLoadingIndicator(contained: false),
                         )
                       : Text(context.l10n.load_more),
                 ),
@@ -1393,8 +1366,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
                               padding: EdgeInsets.all(12),
                               child: SizedBox.square(
                                 dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                                child: ExpressiveLoadingIndicator(
+                                  contained: false,
                                 ),
                               ),
                             )
@@ -1428,8 +1401,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
                             icon: _loadingAiModels
                                 ? const SizedBox.square(
                                     dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
+                                    child: ExpressiveLoadingIndicator(
+                                      contained: false,
                                     ),
                                   )
                                 : const Icon(Icons.tune),
@@ -1603,14 +1576,14 @@ class _SessionListScreenState extends State<SessionListScreen> {
                       ? Icons.chat
                       : Icons.chat_bubble_outline,
                   color: locallyPinned || session.isActive
-                      ? const Color(0xFFD4AF37)
-                      : Colors.grey,
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 trailing: isDeleting || isBranching || isRenaming
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: ExpressiveLoadingIndicator(contained: false),
                       )
                     : PopupMenuButton<String>(
                         tooltip: context.l10n.chat_actions,
@@ -1694,7 +1667,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.grey[500],
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                   ],

@@ -9,6 +9,9 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get summarizing_conversation => '正在总结对话…';
+
+  @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
       '一次性问题。将在 72 小时后自动归档；任何值得保留的内容都会被记住。';
 
@@ -274,9 +277,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get choose_an_active_project_next => '接下来选择一个活动项目';
 
   @override
-  String get choose_chat_model => '选择聊天模型';
-
-  @override
   String get choose_files => '选择文件';
 
   @override
@@ -296,6 +296,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get code_copied => '代码已复制';
+
+  @override
+  String approval_code_formatted(String language) {
+    return '$language 格式化';
+  }
+
+  @override
+  String get approval_code_original => '原文';
+
+  @override
+  String get approval_code_copy_original => '复制原文';
+
+  @override
+  String get approval_code_copied => '已复制';
+
+  @override
+  String get approval_code_layout => '代码布局';
 
   @override
   String get coming_next => '敬请期待';
@@ -348,6 +365,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get conversations_in_this_project => '此项目中的对话';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get copy => 'Copy';
 
   @override
   String get copy_code => '复制代码';
@@ -806,9 +829,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'Hermes 配置档案必须是纯粹的档案名称（例如 “sol”），而不能是路径。';
 
   @override
-  String get hermes_reasoning_details => 'Hermes 推理详情';
-
-  @override
   String hermes_recovery_is_unavailable(Object error) {
     return 'Hermes 恢复不可用：$error';
   }
@@ -926,6 +946,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get message_hermes => '给 Hermes 发消息…';
+
+  @override
+  String get composer_tap_to_type => '点按即可输入…';
 
   @override
   String get message_actions => '消息操作';
@@ -1526,6 +1549,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm => '已发送 — 正在等待 Hermes 确认。';
+
+  @override
+  String get sent_hermes_is_still_working => '已发送 — Hermes 仍在处理。完成后回复会显示在这里。';
+
+  @override
   String get send_message => '发送消息';
 
   @override
@@ -1555,8 +1584,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get show_passphrase => '显示密码短语';
 
   @override
-  String get show_tool_calls_thinking_and_message_metadata =>
-      '显示工具调用、思考过程和消息元数据';
+  String get show_message_metadata_description => '用于调试：显示每条消息存储的字段';
 
   @override
   String get signal_messages => 'Signal 消息';
@@ -1615,6 +1643,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get starting_hermes => '正在启动 Hermes…';
+
+  @override
+  String chat_header_working(int count) {
+    return '$count working';
+  }
+
+  @override
+  String chat_header_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count need you',
+      one: '$count needs you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chat_header_failed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String chat_header_finished(int count) {
+    return '$count finished';
+  }
+
+  @override
+  String get chat_connection_reconnecting => 'Reconnecting';
+
+  @override
+  String get chat_connection_disconnected => 'Disconnected';
+
+  @override
+  String chat_title_project(String name) {
+    return 'Project $name';
+  }
+
+  @override
+  String get chat_title_show_threads => 'Show threads';
+
+  @override
+  String get thread_picker_manage => 'Manage';
+
+  @override
+  String thread_picker_slots(int used, int limit) {
+    return '$used of $limit slots';
+  }
+
+  @override
+  String get media_card_share => 'Share';
 
   @override
   String get media_card_download => 'Download file';
@@ -1623,6 +1702,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_card_tap_to_download => 'Tap to download';
 
   @override
+  String get media_card_maximize => 'Maximize preview';
+
+  @override
+  String get media_card_close_preview => 'Close preview';
+
+  @override
+  String design_artifact_revision(int n) {
+    return '修订版 $n';
+  }
+
+  @override
+  String get design_artifact_superseded => '已被取代';
+
+  @override
+  String get design_artifact_latest => '最新';
+
+  @override
+  String get design_artifact_current => '当前显示';
+
+  @override
+  String get design_artifact_revisions => '修订版';
+
+  @override
+  String get design_artifact_open_full_view => '在完整视图中打开';
+
+  @override
+  String design_artifact_based_on(int n) {
+    return '基于修订版 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics(String title, int n) {
+    return '$title，修订版 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics_superseded(String title, int n) {
+    return '$title，修订版 $n，已被取代';
+  }
+
+  @override
+  String get full_view_reply => '回复';
+
+  @override
   String get still_loading_your_projects => '正在加载你的项目。';
 
   @override
@@ -1811,9 +1934,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get titles_previews_and_models => '标题、预览与模型';
 
   @override
-  String get tool_activity => '工具活动';
-
-  @override
   String get trigger_now => '立即触发';
 
   @override
@@ -1905,7 +2025,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get verbose_mode => '详细模式';
+  String get show_message_metadata => '显示消息元数据';
 
   @override
   String get voice => '语音';
@@ -1966,11 +2086,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String downloaded(Object filename) {
     return '已下载 $filename';
-  }
-
-  @override
-  String activity_name_status(Object displayName, Object statusLabel) {
-    return '$displayName：$statusLabel';
   }
 
   @override
@@ -2053,11 +2168,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String model_scope_label(Object model, Object scope) {
-    return '$model • $scope';
-  }
-
-  @override
   String get this_chat => '此聊天';
 
   @override
@@ -2085,6 +2195,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get latest_label => '最新';
 
   @override
+  String get new_activity_label => '新动态';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count 条新消息';
   }
@@ -2097,42 +2210,6 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '$count 条新消息',
     );
     return '$_temp0';
-  }
-
-  @override
-  String activity_failed_summary(Object failures, Object total) {
-    return '$failures 个失败 • 共 $total 个';
-  }
-
-  @override
-  String activity_completed_summary(Object count) {
-    return '已完成 $count 个';
-  }
-
-  @override
-  String tool_start_observed(Object time) {
-    return '观察到开始 $time（本地时间）';
-  }
-
-  @override
-  String tool_last_observed(Object time) {
-    return '最后观察时间 $time（本地时间）';
-  }
-
-  @override
-  String tool_result_recorded(Object time) {
-    return '结果记录时间 $time（本地时间）';
-  }
-
-  @override
-  String get tool_time_unavailable => '时间不可用';
-
-  @override
-  String get hermes_is_using_a_tool => 'Hermes 正在使用工具';
-
-  @override
-  String hermes_is_using_tools(Object count) {
-    return 'Hermes 正在使用 $count 个工具';
   }
 
   @override
@@ -2453,11 +2530,2496 @@ class AppLocalizationsZh extends AppLocalizations {
   String
   get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
       '紧凑模式会去掉 You 和 Hermes 标签，并缩小气泡内边距、间距和两侧边距。';
+
+  @override
+  String get material_you_fork_build => 'Material You 分支版';
+
+  @override
+  String get fork_repository_on_github => 'GitHub 上的分支';
+
+  @override
+  String get upstream_project => '上游项目';
+
+  @override
+  String get color_label => '颜色';
+
+  @override
+  String get color_wallpaper => '壁纸';
+
+  @override
+  String get color_hermes_gold => 'Hermes 金';
+
+  @override
+  String get color_blue => '蓝色';
+
+  @override
+  String get color_green => '绿色';
+
+  @override
+  String get color_purple => '紫色';
+
+  @override
+  String get color_pink => '粉色';
+
+  @override
+  String get color_wallpaper_description => '与壁纸一致';
+
+  @override
+  String get color_wallpaper_unavailable => '壁纸取色需要 Android 12 或更高版本';
+
+  @override
+  String get pure_black => '纯黑';
+
+  @override
+  String get pure_black_description => '深色主题使用黑色背景';
+
+  @override
+  String search_connection(String label) {
+    return '搜索 $label';
+  }
+
+  @override
+  String get more_approval_options => '更多允许方式';
+
+  @override
+  String get appearance_summary => '主题、颜色、文字大小和聊天密度';
+
+  @override
+  String get theme_label => '主题';
+
+  @override
+  String get text_and_chats => '文字和聊天';
+
+  @override
+  String get appearance_preview_question => '回复会是什么样子？';
+
+  @override
+  String get appearance_preview_answer => '就像这样——你的颜色，你的文字大小。';
+
+  @override
+  String get chat_icons => '聊天图标';
+
+  @override
+  String get chat_icons_letter => '字母';
+
+  @override
+  String get chat_icons_on_device => '设备上';
+
+  @override
+  String get chat_icons_by_hermes => '由 Hermes 选择';
+
+  @override
+  String get chat_icons_letter_blurb => '使用聊天标题的首字母，所有聊天使用同一形状。';
+
+  @override
+  String get chat_icons_on_device_blurb => '在本机根据聊天标题匹配图标。即时且私密，但只认识常见话题。';
+
+  @override
+  String get chat_icons_hermes_blurb =>
+      'Hermes 读取每个聊天标题，从 Material 图标中选择一个。在 Hermes 回复前，新聊天显示设备上匹配的图标。';
+
+  @override
+  String get chat_icons_mixed_shapes => '多种形状';
+
+  @override
+  String get chat_icons_mixed_shapes_description => '每个聊天保留一个随机选择的形状';
+
+  @override
+  String get chat_icons_relabel => '重新标记所有聊天';
+
+  @override
+  String chat_icons_relabel_status(int labelled, int waiting) {
+    return 'Hermes 已标记 $labelled 个 · $waiting 个等待中';
+  }
+
+  @override
+  String chat_icons_privacy(String connection) {
+    return '只会把聊天标题分批发送到 $connection 上的一个隐藏聊天，并使用此配置文件的默认模型。';
+  }
+
+  @override
+  String get agent_sudo_credential_title => 'Agent SUDO password';
+
+  @override
+  String get agent_sudo_credential_subtitle_saved =>
+      'Saved on this device (Keystore-protected). Never shown or logged.';
+
+  @override
+  String get agent_sudo_credential_subtitle_not_saved => 'Not saved';
+
+  @override
+  String get agent_sudo_auto_answer => 'Answer sudo automatically';
+
+  @override
+  String get agent_sudo_auto_answer_subtitle =>
+      'Hermes on this connection can run sudo without asking you each time. The password is only sent to this connection\'s gateway.';
+
+  @override
+  String get agent_sudo_save => 'Save SUDO password';
+
+  @override
+  String get agent_sudo_clear => 'Clear saved password';
+
+  @override
+  String get agent_sudo_audit_title => 'Auto-answered requests';
+
+  @override
+  String get agent_sudo_audit_empty => 'None yet';
+
+  @override
+  String get agent_sudo_password_dialog_title => 'Save SUDO password';
+
+  @override
+  String get agent_sudo_password_dialog_hint => 'Mac admin (sudo) password';
+
+  @override
+  String get agent_sudo_password_confirm_hint => 'Repeat the password';
+
+  @override
+  String get agent_sudo_password_mismatch => 'The passwords do not match';
+
+  @override
+  String get agent_sudo_password_empty => 'Enter a password';
+
+  @override
+  String get agent_sudo_biometric_reason =>
+      'Confirm to enable automatic sudo answers';
+
+  @override
+  String get agent_sudo_auto_answered_notice =>
+      'Sudo request answered automatically';
+
+  @override
+  String get agent_sudo_clear_confirm =>
+      'Clear the saved SUDO password? Automatic answers stop immediately.';
+
+  @override
+  String get agent_sudo_saved_snackbar => 'SUDO password saved';
+
+  @override
+  String get agent_sudo_cleared_snackbar => 'SUDO password cleared';
+
+  @override
+  String get agent_sudo_fetch => 'Allow Mac to fetch SUDO password';
+
+  @override
+  String get agent_sudo_fetch_subtitle =>
+      'The paired Mac\'s Hermes can request and receive the actual password on demand. Every fetch is listed below and stops immediately when you turn this off or clear the password.';
+
+  @override
+  String get agent_sudo_fetch_notice => 'Paired Mac fetched the SUDO password';
+
+  @override
+  String get agent_sudo_audit_kind_fetch => 'fetch';
+
+  @override
+  String get agent_sudo_audit_kind_auto => 'auto-answer';
+
+  @override
+  String get agent_sudo_enable_cancelled =>
+      'Enable cancelled — the toggle stays off.';
+
+  @override
+  String get agent_sudo_enable_needs_password =>
+      'Save the SUDO password first to enable this.';
+
+  @override
+  String agent_sudo_enable_biometric_error(String code) {
+    return 'Biometric check failed ($code) — re-enter the SUDO password to enable instead.';
+  }
+
+  @override
+  String get activity_thinking => '思考中';
+
+  @override
+  String activity_failed_label(String summary) {
+    return '失败：$summary';
+  }
+
+  @override
+  String activity_stopped_label(String summary) {
+    return '已停止：$summary';
+  }
+
+  @override
+  String get activity_state_running => '运行中';
+
+  @override
+  String get activity_state_completed => '已完成';
+
+  @override
+  String get activity_state_failed => '失败';
+
+  @override
+  String get activity_show_details => '显示详情';
+
+  @override
+  String get improvement_label => '改进：';
+
+  @override
+  String get activity_hide_details => '隐藏详情';
+
+  @override
+  String activity_completed_in(String duration) {
+    return '用时 $duration 完成';
+  }
+
+  @override
+  String activity_failed_after(String duration) {
+    return '$duration 后失败';
+  }
+
+  @override
+  String turn_fold_worked_for(String duration) {
+    return '已工作 $duration';
+  }
+
+  @override
+  String turn_fold_steps(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已执行 $count 个步骤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turn_fold_failed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turn_fold_show_steps => '显示步骤';
+
+  @override
+  String get turn_fold_hide_steps => '隐藏步骤';
+
+  @override
+  String duration_hours_minutes(int hours, int minutes) {
+    return '$hours小时$minutes分';
+  }
+
+  @override
+  String duration_minutes_seconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String duration_seconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String activity_group_commands(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已运行 $count 条命令',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_read(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已读取 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_edited(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已编辑 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_searches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已执行 $count 次搜索',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_generic(String tool, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已使用 $tool $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activity_sheet_command_executions => '命令执行';
+
+  @override
+  String get activity_sheet_arguments => '参数';
+
+  @override
+  String get activity_sheet_output => '输出';
+
+  @override
+  String get activity_sheet_output_truncated => '输出已截断';
+
+  @override
+  String get activity_sheet_details => '详情';
+
+  @override
+  String get thread_state_running => '运行中';
+
+  @override
+  String get thread_state_needs_you => '需要你处理';
+
+  @override
+  String get thread_state_done => '已完成';
+
+  @override
+  String get thread_state_failed => '失败';
+
+  @override
+  String get thread_state_stopped => '已停止';
+
+  @override
+  String get thread_state_queued => '排队中';
+
+  @override
+  String thread_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_untitled => '线程';
+
+  @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '运行中';
+
+  @override
+  String get kanban_status_queued => '排队中';
+
+  @override
+  String get kanban_status_blocked => '已阻塞';
+
+  @override
+  String get kanban_status_review => '审核中';
+
+  @override
+  String get kanban_status_done => '已完成';
+
+  @override
+  String get kanban_read_only => '此处只读 · 无法引导或停止';
+
+  @override
+  String get kanban_latest_update => '最新进展';
+
+  @override
+  String get kanban_why_blocked => '阻塞原因';
+
+  @override
+  String get kanban_run_transcript => '运行记录';
+
+  @override
+  String get kanban_run_history => '运行历史';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '第 $number 次运行 · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '已中断';
+
+  @override
+  String get kanban_run_failed => '失败';
+
+  @override
+  String get kanban_run_timed_out => '超时';
+
+  @override
+  String get kanban_run_released => '已退回队列';
+
+  @override
+  String get kanban_run_unknown => '状态未知';
+
+  @override
+  String get kanban_no_run_yet => '尚未运行';
+
+  @override
+  String get kanban_no_run_yet_body => '任务正在排队。工作进程启动后，活动会显示在这里。';
+
+  @override
+  String get kanban_no_transcript => '此次运行没有可用记录。';
+
+  @override
+  String get kanban_transcript_failed => '无法加载记录。';
+
+  @override
+  String get threads_all => '全部';
+
+  @override
+  String get threads_paused_chip => '已暂停';
+
+  @override
+  String get threads_title => '线程';
+
+  @override
+  String threads_slots_in_use(int used, int limit) {
+    return '已使用 $used/$limit 个槽位';
+  }
+
+  @override
+  String threads_active_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个活动线程',
+      zero: '没有运行中的线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_earlier => '较早的线程';
+
+  @override
+  String threads_earlier_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此对话中已完成 $count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_stop_tooltip => '停止线程';
+
+  @override
+  String get threads_stop_all => '全部停止';
+
+  @override
+  String get threads_stop_all_title => '停止所有线程？';
+
+  @override
+  String threads_stop_all_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '这会中断此对话中正在运行的 $count 个线程。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_pause_new => '暂停新线程';
+
+  @override
+  String get threads_resume_new => '恢复新线程';
+
+  @override
+  String get threads_pause_gateway_wide => '暂停此网关上所有对话的新线程。正在运行的线程会继续。';
+
+  @override
+  String get threads_paused_gateway_wide => '此网关上所有对话的新线程均已暂停。';
+
+  @override
+  String threads_action_failed(String error) {
+    return '无法连接网关：$error';
+  }
+
+  @override
+  String get threads_already_finished => '该线程已经结束。';
+
+  @override
+  String thread_of_chat(String chat) {
+    return '$chat 的线程';
+  }
+
+  @override
+  String get thread_live => '实时';
+
+  @override
+  String get thread_task_title => '协调者交给的任务';
+
+  @override
+  String get thread_history_unavailable => '无法加载已保存的记录。';
+
+  @override
+  String get thread_history_partial => '更早的步骤不可用。';
+
+  @override
+  String get thread_live_tail_truncated => '正在显示最近的活动。更早的步骤会在线程结束后显示。';
+
+  @override
+  String get thread_no_activity_yet => '此线程暂无内容。';
+
+  @override
+  String get thread_live_unavailable => '此线程的实时进度目前不可用。完整记录会在线程结束后显示。';
+
+  @override
+  String get thread_live_failed => '无法加载实时进度。将自动重试。';
+
+  @override
+  String get thread_queued_waiting => '正在等待空闲槽位';
+
+  @override
+  String thread_queue_position(int position) {
+    return '排在第 $position 位';
+  }
+
+  @override
+  String get thread_steer_hint => '引导此线程…';
+
+  @override
+  String get thread_steer_send => '引导';
+
+  @override
+  String get thread_steer_sent => '引导已排队，将在线程的下一步生效。';
+
+  @override
+  String get thread_steer_acknowledged => '线程已收到你的引导。';
+
+  @override
+  String get thread_steer_did_not_land => '线程在引导送达前已结束。文字已保留，你可以把它作为后续请求发送。';
+
+  @override
+  String get thread_steer_unsupported => '此线程不接受引导。';
+
+  @override
+  String get thread_steer_unavailable_gateway => '此网关无法引导线程。';
+
+  @override
+  String thread_steer_failed(String error) {
+    return '无法发送引导：$error';
+  }
+
+  @override
+  String get thread_follow_up_hint => '发送后续请求…';
+
+  @override
+  String get thread_follow_up_send => '继续线程';
+
+  @override
+  String get thread_continue_queued => '后续请求已排队，有空闲槽位时开始。';
+
+  @override
+  String get thread_continue_started => '线程已重新运行。';
+
+  @override
+  String thread_continue_rejected(String reason) {
+    return '网关拒绝了后续请求：$reason';
+  }
+
+  @override
+  String thread_continue_failed(String error) {
+    return '无法发送后续请求：$error';
+  }
+
+  @override
+  String threads_started(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已启动 $count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_report_finished(String goal) {
+    return '$goal · 已完成';
+  }
+
+  @override
+  String thread_report_failed(String goal) {
+    return '$goal · 失败';
+  }
+
+  @override
+  String thread_report_stopped(String goal) {
+    return '$goal · 已停止';
+  }
+
+  @override
+  String get thread_report_no_summary => '线程没有返回摘要。';
+
+  @override
+  String get thread_report_show_full => '显示完整报告';
+
+  @override
+  String get thread_report_show_less => '收起';
+
+  @override
+  String get thread_open => '打开线程';
+
+  @override
+  String thread_continue_dialog_title(String goal) {
+    return '继续 $goal';
+  }
+
+  @override
+  String get thread_continue_dialog_hint => '接下来要它做什么？';
+
+  @override
+  String thread_update_title(String goal) {
+    return '$goal · 进展';
+  }
+
+  @override
+  String thread_question_title(String goal) {
+    return '$goal 提问';
+  }
+
+  @override
+  String thread_updates_merged(int count) {
+    return '已合并 $count 条进展';
+  }
+
+  @override
+  String get thread_reply => '回复';
+
+  @override
+  String get thread_let_coordinator_decide => '交给协调者决定';
+
+  @override
+  String thread_reply_dialog_title(String goal) {
+    return '回复 $goal';
+  }
+
+  @override
+  String get thread_reply_hint => '你的回答';
+
+  @override
+  String thread_question_answered_by_you(String answer) {
+    return '你的回答：$answer';
+  }
+
+  @override
+  String thread_question_answered_by_coordinator(String answer) {
+    return '协调者的回答：$answer';
+  }
+
+  @override
+  String get thread_question_answered => '已回答。';
+
+  @override
+  String get thread_question_answered_coordinator_plain => '协调者已回答。';
+
+  @override
+  String get thread_question_deciding => '已请协调者决定…';
+
+  @override
+  String get thread_question_expired => '未获回答已过期。线程已继续执行。';
+
+  @override
+  String get thread_question_cancelled => '线程已不再等待。';
+
+  @override
+  String get thread_question_closed => '已不再等待回答。';
+
+  @override
+  String thread_reply_failed(String error) {
+    return '无法发送回复：$error';
+  }
+
+  @override
+  String get coordinator_mode => '协调者模式';
+
+  @override
+  String get coordinator_mode_subtitle => '把耗时的工作交给线程';
+
+  @override
+  String get coordinator_mode_unavailable => '需要更新网关';
+
+  @override
+  String get coordinator_default_new_chats => '新对话使用协调者模式';
+
+  @override
+  String get coordinator_default_new_chats_subtitle => '主对话会把较长的工作交给后台线程。';
+
+  @override
+  String coordinator_mode_failed(String error) {
+    return '无法更改协调者模式：$error';
+  }
+
+  @override
+  String approval_from_thread(String goal) {
+    return '来自线程：$goal';
+  }
+
+  @override
+  String get thread_notification_finished_title => '线程已完成';
+
+  @override
+  String get thread_notification_failed_title => '线程失败';
+
+  @override
+  String get thread_notification_question_title => '有线程需要你处理';
+
+  @override
+  String get thread_notification_private_finished => '有线程已结束。';
+
+  @override
+  String get thread_notification_private_attention => '有线程需要你关注。';
+
+  @override
+  String get notification_hide_content => '隐藏通知内容';
+
+  @override
+  String get notification_hide_content_subtitle => '线程通知只提示线程已结束或需要关注。';
+
+  @override
+  String get surfaces_setting_title => '允许 Hermes 显示交互式卡片';
+
+  @override
+  String get surfaces_setting_subtitle => '回答可以以带控件的卡片形式出现。从下次连接起生效。';
+
+  @override
+  String get surface_untitled => '卡片';
+
+  @override
+  String get surface_status_streaming => 'Hermes 正在绘制此卡片…';
+
+  @override
+  String get surface_status_waiting => 'Hermes 正在等待你的回答';
+
+  @override
+  String get surface_status_answered => '已回答';
+
+  @override
+  String get surface_status_loading => '正在加载卡片…';
+
+  @override
+  String get surface_note_unsupported => '显示文本：此应用还无法绘制这张卡片。';
+
+  @override
+  String get surface_note_failed => '显示文本：无法绘制这张卡片。';
+
+  @override
+  String get surface_note_removed => '此卡片已移除。';
+
+  @override
+  String get surface_note_error => 'Hermes 未能完成这张卡片。';
+
+  @override
+  String get surface_note_unavailable => '显示文本：无法加载卡片。';
+
+  @override
+  String get surface_action_failed => '未能发送，请重试。';
+
+  @override
+  String get surface_action_busy => 'Hermes 正忙，请稍后重试。';
+
+  @override
+  String get surface_action_stale => '此卡片已更改，正在显示最新版本。';
+
+  @override
+  String get surface_action_closed => '此卡片不再接受操作。';
+
+  @override
+  String get surface_action_sent => '已发送给 Hermes';
+
+  @override
+  String get surface_a11y_status_ok => '正常';
+
+  @override
+  String get surface_a11y_status_warning => '警告';
+
+  @override
+  String get surface_a11y_status_error => '错误';
+
+  @override
+  String get surface_a11y_status_info => '信息';
+
+  @override
+  String get surface_a11y_status_pending => '待处理';
+
+  @override
+  String get surface_a11y_status_running => '进行中';
+
+  @override
+  String get surface_a11y_trend_up => '上升';
+
+  @override
+  String get surface_a11y_trend_down => '下降';
+
+  @override
+  String get surface_a11y_trend_flat => '无变化';
+
+  @override
+  String get surface_a11y_progress_unknown => '进行中';
+
+  @override
+  String get surface_expand => '展开';
+
+  @override
+  String get canvas_empty => '此画布为空。打开它开始绘制。';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '元素：$count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return '连线：$count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '编辑于 $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return '此预览中未显示：$count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return '画布预览。$summary';
+  }
+
+  @override
+  String get canvas_card_stale => '已过期';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '已过期 · 上次读取 $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '已过期 · 从未读取';
+
+  @override
+  String get canvas_status_running => '运行中';
+
+  @override
+  String get canvas_status_waiting => '等待中';
+
+  @override
+  String get canvas_status_done => '已完成';
+
+  @override
+  String get canvas_status_failed => '失败';
+
+  @override
+  String get canvas_status_open => '打开';
+
+  @override
+  String get canvas_status_closed => '已关闭';
+
+  @override
+  String get canvas_status_unknown => '未知';
+
+  @override
+  String get canvas_mode_edit => '编辑中';
+
+  @override
+  String get canvas_mode_read => '只读';
+
+  @override
+  String get canvas_read_unsupported => '此网关无法保存画布编辑。';
+
+  @override
+  String get canvas_read_closed => '此画布已关闭。';
+
+  @override
+  String get canvas_read_offline => '已离线。重新连接后可继续编辑。';
+
+  @override
+  String get canvas_offline_queued => '已离线。重新连接后将保存你的编辑。';
+
+  @override
+  String get canvas_note_edits_lost => '部分编辑未能保存。正在显示已保存的画布。';
+
+  @override
+  String get canvas_note_refused => '该编辑被拒绝。正在显示已保存的画布。';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return '该编辑超出画布限制：$limit。';
+  }
+
+  @override
+  String get canvas_note_action_unavailable => '此网关尚不支持从画布执行该操作。';
+
+  @override
+  String get canvas_note_ref_unavailable => '无法打开。';
+
+  @override
+  String get canvas_note_export_failed => '无法导出画布。';
+
+  @override
+  String get canvas_note_image_failed => '无法添加该图片。';
+
+  @override
+  String get canvas_note_dismiss => '关闭';
+
+  @override
+  String get canvas_share => '以图片分享';
+
+  @override
+  String get canvas_add_image => '添加图片';
+
+  @override
+  String get canvas_unavailable => '此设备无法显示画布。';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '关于：$label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '关于：$label，+$count';
+  }
+
+  @override
+  String get canvas_selection_clear => '清除画布选择';
+
+  @override
+  String get canvas_selection_not_sent => '此网关尚不能接收画布选择。你的消息将不带选择发送。';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '上次读取 $time';
+  }
+
+  @override
+  String get canvas_ref_thread => '线程';
+
+  @override
+  String get canvas_ref_bead => '任务';
+
+  @override
+  String get canvas_ref_session => '聊天';
+
+  @override
+  String get canvas_ref_artifact => '文件';
+
+  @override
+  String get canvas_ref_close => '关闭';
+
+  @override
+  String get workspace_close => '关闭工作区';
+
+  @override
+  String get workspace_divider_label => '调整窗格大小';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '你选择了：$choice';
+  }
+
+  @override
+  String get surface_image_load => '加载图片';
+
+  @override
+  String get surface_image_placeholder => '图片';
+
+  @override
+  String get surface_table_yes => '是';
+
+  @override
+  String get surface_table_no => '否';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '表格，$rows 行。列：$columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '最新值 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count 个值，从 $low 到 $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '数值：$values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return '节点：$nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '连接：$edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from 到 $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return '分组 $name：$members';
+  }
+
+  @override
+  String get surface_recommended => '推荐';
+
+  @override
+  String get surface_choose => '选择';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '选择 $option';
+  }
+
+  @override
+  String get surface_a11y_file => '文件';
+
+  @override
+  String get surface_a11y_file_image => '图片文件';
+
+  @override
+  String get surface_a11y_file_artifact => '工件';
+
+  @override
+  String get surface_form_closed_interrupted => '此表单已关闭：本轮已停止。';
+
+  @override
+  String get surface_form_closed_timeout => '此表单已关闭：未在限定时间内作答。';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return '你的回答：$answer';
+  }
+
+  @override
+  String get surface_inspector_setting_title => '卡片检查器';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
+
+  @override
+  String get surface_inspector_title => '卡片详情';
+
+  @override
+  String get surface_inspector_id => '界面 ID';
+
+  @override
+  String get surface_inspector_name => '名称';
+
+  @override
+  String get surface_inspector_renderer => '渲染器';
+
+  @override
+  String get surface_inspector_catalog => '目录';
+
+  @override
+  String get surface_inspector_revision => '修订号';
+
+  @override
+  String get surface_inspector_status => '状态';
+
+  @override
+  String get surface_inspector_validation => '校验';
+
+  @override
+  String get surface_inspector_valid => '有效：已绘制';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return '正在显示备用文本（$reason）';
+  }
+
+  @override
+  String get surface_inspector_payload => '数据 (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => '此卡片没有数据。';
+
+  @override
+  String get surface_inspector_fallback_text => '备用文本';
+
+  @override
+  String get surface_inspector_show_fallback => '显示备用文本';
+
+  @override
+  String get surface_inspector_hide_fallback => '隐藏备用文本';
+
+  @override
+  String get surface_inspector_copy => '复制 JSON';
+
+  @override
+  String get surface_inspector_copied => '已复制 JSON';
+
+  @override
+  String surface_list_more(Object count) {
+    return '再显示 $count 项';
+  }
+
+  @override
+  String get surface_form_closed => '此表单已在未回答的情况下关闭。';
+
+  @override
+  String get canvas_note_ref_stale => 'Hermes 无法读取此卡片指向的内容，因此没有可打开的内容。';
+
+  @override
+  String get canvas_note_action_sent => '已发送给 Hermes。回复在聊天中。';
+
+  @override
+  String get canvas_note_action_failed => '未能发送。请重试。';
+
+  @override
+  String get canvas_stopped => '画布已停止。内容没有丢失：重新加载即可继续。';
+
+  @override
+  String get canvas_reload => '重新加载画布';
+
+  @override
+  String get canvas_ask_selection => '询问所选内容';
+
+  @override
+  String get canvas_open_ref_title => '要打开此项吗？';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes 未读取到标题。';
+
+  @override
+  String get canvas_open_ref_open => '打开';
+
+  @override
+  String get canvas_open_ref_cancel => '取消';
+
+  @override
+  String get canvas_new => '新建画布';
+
+  @override
+  String get canvas_new_title_label => '画布标题';
+
+  @override
+  String get canvas_new_create => '创建';
+
+  @override
+  String get canvas_new_failed => '无法创建画布。';
+
+  @override
+  String get project_folder_label => '文件夹';
+
+  @override
+  String get project_folder_new_default => '新文件夹(自动创建)';
+
+  @override
+  String get project_folder_use_existing => '使用现有文件夹';
+
+  @override
+  String get project_folder_clear => '改用新文件夹';
+
+  @override
+  String get folder_picker_title => '选择文件夹';
+
+  @override
+  String get folder_picker_use_this => '使用此文件夹';
+
+  @override
+  String get folder_picker_up => '上一级';
+
+  @override
+  String get folder_picker_empty_title => '这里没有文件夹';
+
+  @override
+  String get folder_picker_empty_message => '此文件夹没有子文件夹,仍可直接使用。';
+
+  @override
+  String get folder_picker_error_title => '无法加载文件夹';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return '项目已创建,但无法关联文件夹:$error';
+  }
+
+  @override
+  String get model_and_effort => 'Model and effort';
+
+  @override
+  String search_models_count(Object count) {
+    return 'Search $count models';
+  }
+
+  @override
+  String get model_default_badge => 'Default';
+
+  @override
+  String no_models_match_query(Object query) {
+    return 'No models match “$query”';
+  }
+
+  @override
+  String get no_models_match_filters => 'No models match these filters';
+
+  @override
+  String get clear_filters => 'Clear filters';
+
+  @override
+  String get recent_and_default => 'Recent & default';
+
+  @override
+  String get project_filter_chats => '筛选聊天';
+
+  @override
+  String get project_show_all => '全部显示';
+
+  @override
+  String get project_close_search => '关闭搜索';
+
+  @override
+  String get project_no_filtered_chats => '此筛选条件下没有聊天';
+
+  @override
+  String get project_no_filtered_chats_message => '选择其他筛选条件。';
+
+  @override
+  String get project_no_reported_subfolders => '没有已报告的子文件夹';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
+
+  @override
+  String get process_complete_kind => '后台进程';
+
+  @override
+  String get process_complete_fallback => '后台进程已结束';
+
+  @override
+  String get process_complete_report => '发送给 Hermes 的报告';
+
+  @override
+  String get process_complete_report_empty => '未保存报告文本';
+
+  @override
+  String get user_image_open => '打开图片';
+
+  @override
+  String get reply_branch_new_chat => '在新聊天中分支';
+
+  @override
+  String get reply_branch_unavailable => '此网关暂不支持从特定回复分支';
+
+  @override
+  String get reply_branch_not_saved => '此回复仍在保存中，请稍后再试。';
+
+  @override
+  String get reply_branch_refused => '无法从此回复分支';
+
+  @override
+  String get reply_branch_uncertain => '无法确认分支。再次点按“在新聊天中分支”即可打开。';
+
+  @override
+  String get reply_to_message => '回复';
+
+  @override
+  String get reply_quote_label => '回复 Hermes';
+
+  @override
+  String get reply_quote_remove => '移除引用';
+
+  @override
+  String get connection_card_title => 'Connection request';
+
+  @override
+  String connection_card_install(String name) {
+    return 'Install $name?';
+  }
+
+  @override
+  String connection_card_enable(String name) {
+    return 'Enable $name?';
+  }
+
+  @override
+  String connection_card_connect(String name) {
+    return 'Connect $name';
+  }
+
+  @override
+  String get connection_kind_mcp => 'MCP server';
+
+  @override
+  String get connection_kind_plugin => 'Plugin';
+
+  @override
+  String get connection_kind_skill => 'Skill';
+
+  @override
+  String get connection_kind_connector => 'Account';
+
+  @override
+  String connection_runs(String command) {
+    return 'Runs: $command';
+  }
+
+  @override
+  String connection_contacts(String url) {
+    return 'Connects to: $url';
+  }
+
+  @override
+  String connection_source(String repo) {
+    return 'Source: $repo';
+  }
+
+  @override
+  String get connection_state_pending => 'Waiting for your answer';
+
+  @override
+  String get connection_state_initiated => 'Working…';
+
+  @override
+  String get connection_state_connected => 'Done';
+
+  @override
+  String get connection_state_skipped => 'Declined';
+
+  @override
+  String get connection_state_failed => 'Failed';
+
+  @override
+  String get connection_state_expired => 'Expired';
+
+  @override
+  String get connection_approve => 'Approve';
+
+  @override
+  String get connection_decline => 'Decline';
+
+  @override
+  String connection_approve_semantics(String name) {
+    return 'Approve $name';
+  }
+
+  @override
+  String connection_decline_semantics(String name) {
+    return 'Decline $name';
+  }
+
+  @override
+  String get connection_continue => 'Continue without connecting';
+
+  @override
+  String get connection_unsupported_credentials =>
+      'This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.';
+
+  @override
+  String get connection_unsupported_sign_in =>
+      'Sign-in for this continues on the desktop. You can decline it here.';
+
+  @override
+  String get connection_unsupported_unknown =>
+      'Android cannot approve this kind of request. You can decline it here.';
+
+  @override
+  String get connection_directory_unsupported =>
+      'The connections directory is not available on Android.';
+
+  @override
+  String connection_deadline(int minutes) {
+    return 'Answer within $minutes min';
+  }
+
+  @override
+  String get connection_timed_out => 'Timed out. Ask Hermes again to retry.';
+
+  @override
+  String get connection_settled => 'Request finished';
+
+  @override
+  String get connection_closed => 'This request is no longer open.';
+
+  @override
+  String get connection_sending => 'Sending your answer…';
+
+  @override
+  String connection_respond_failed(String error) {
+    return 'Your answer was not delivered: $error';
+  }
+
+  @override
+  String get connection_answered => 'Answered';
+
+  @override
+  String get connection_waiting_gateway =>
+      'Not answerable here until the gateway resends it';
+
+  @override
+  String get connection_state_unknown => 'Result not received';
+
+  @override
+  String get connection_outcome_approved => 'Approved';
+
+  @override
+  String get connection_outcome_declined => 'Declined';
+
+  @override
+  String get connection_outcome_continued => 'Continued';
+
+  @override
+  String get connection_outcome_timed_out => 'Timed out';
+
+  @override
+  String get connection_outcome_closed => 'No longer open';
+
+  @override
+  String get connection_outcome_unanswered => 'Not answered';
+
+  @override
+  String get connection_outcome_elsewhere => 'Not answered here';
+
+  @override
+  String connection_outcome_semantics(String outcome, String request) {
+    return '$outcome: $request';
+  }
+
+  @override
+  String get approval_card_tool_terminal => '终端';
+
+  @override
+  String get approval_card_title => '允许此命令？';
+
+  @override
+  String get approval_card_title_action => '允许此操作？';
+
+  @override
+  String get approval_outcome_once => '已允许一次';
+
+  @override
+  String get approval_outcome_session => '已在本次会话中允许';
+
+  @override
+  String get approval_outcome_always => '已始终允许';
+
+  @override
+  String get approval_outcome_deny => '已拒绝';
+
+  @override
+  String get approval_outcome_expired => '已过期 — 未允许';
+
+  @override
+  String get approval_outcome_withdrawn => '已撤回 — 未允许';
+
+  @override
+  String get approval_outcome_resolved => '已在别处答复 — 此处不知道所选内容';
+
+  @override
+  String get approval_outcome_unknown => '已结束 — 此处结果未知';
+
+  @override
+  String get approval_card_inactive => '此处未激活 — 未发送任何答复';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => '代码不会保存在此设备上';
+
+  @override
+  String get approval_card_card_only => 'Only a tap on this card answers it';
+
+  @override
+  String approval_card_expires_at(String time) {
+    return 'Expires $time';
+  }
+
+  @override
+  String get approval_card_reconnecting =>
+      'Reconnecting — Hermes is still waiting, nothing was sent';
+
+  @override
+  String get pending_approvals_title => 'Pending approvals';
+
+  @override
+  String pending_approvals_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count approvals waiting',
+      one: '1 approval waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pending_approvals_reconnecting => 'Reconnecting';
+
+  @override
+  String get pending_approvals_empty => 'Nothing is waiting for approval';
+
+  @override
+  String get pending_approvals_review => 'Review';
+
+  @override
+  String get context_window_title => 'Context';
+
+  @override
+  String context_window_about_left(int percent) {
+    return 'About $percent% left';
+  }
+
+  @override
+  String context_window_low_about_left(int percent) {
+    return 'Low · about $percent% left';
+  }
+
+  @override
+  String get context_window_summarizing => 'Summarizing now';
+
+  @override
+  String get context_window_not_reported => 'Not reported';
+
+  @override
+  String get context_window_room_left =>
+      'Room left in this chat\'s model window';
+
+  @override
+  String get context_window_estimated_room_left =>
+      'Estimated room left in this chat\'s model window';
+
+  @override
+  String get context_window_summarizing_detail =>
+      'Remaining space shows again when Hermes reports it';
+
+  @override
+  String get context_window_not_reported_detail =>
+      'Hermes hasn\'t reported remaining context for this chat';
+
+  @override
+  String context_window_semantics_left(int percent) {
+    return 'Context: about $percent% left';
+  }
+
+  @override
+  String context_window_semantics_low(int percent) {
+    return 'Context: low, about $percent% left';
+  }
+
+  @override
+  String get context_window_semantics_summarizing =>
+      'Context: summarizing conversation';
+
+  @override
+  String get context_window_semantics_not_reported => 'Context: not reported';
+
+  @override
+  String context_window_percent_left(int percent) {
+    return '$percent% left';
+  }
+
+  @override
+  String get model_for_this_chat => 'Model for this chat';
+
+  @override
+  String model_sheet_default(String model) {
+    return 'Default: $model';
+  }
+
+  @override
+  String model_sheet_default_via(String provider) {
+    return 'via $provider';
+  }
+
+  @override
+  String get model_sheet_thinking => 'Thinking';
+
+  @override
+  String get model_sheet_apply => 'Apply';
+
+  @override
+  String get canvas_chat_title => '聊天';
+
+  @override
+  String get canvas_chat_waiting => '正在等待 Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => '正在等待 Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条新回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '没有未读回复';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return '聊天。$status。$action';
+  }
+
+  @override
+  String get canvas_chat_open => '打开';
+
+  @override
+  String get canvas_chat_collapse => '收起';
+
+  @override
+  String get canvas_chat_hide => '隐藏聊天';
+
+  @override
+  String get canvas_chat_show => '显示聊天';
+
+  @override
+  String get canvas_chat_expand => '展开聊天';
+
+  @override
+  String get canvas_chat_show_less => '缩小聊天';
+
+  @override
+  String get canvas_chat_new_divider => '新';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes 已回复。$status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes 已回复。';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return '已就 $label 询问 Hermes。正在等待回复。';
+  }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '（$tool）';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return '工具：$tool';
+  }
+
+  @override
+  String get tool_name_terminal => '终端';
+
+  @override
+  String get tool_name_read_file => '读取文件';
+
+  @override
+  String get tool_name_write_file => '写入文件';
+
+  @override
+  String get tool_name_edit_file => '编辑文件';
+
+  @override
+  String get tool_name_search_files => '搜索文件';
+
+  @override
+  String get tool_name_session_search => '搜索历史对话';
+
+  @override
+  String get tool_name_web_search => '网页搜索';
+
+  @override
+  String get tool_name_web_page => '网页';
+
+  @override
+  String get tool_name_browser => '浏览器';
+
+  @override
+  String get tool_name_code => '代码';
+
+  @override
+  String get tool_name_read_skill => '读取技能';
+
+  @override
+  String get tool_name_inspect_image => '检查图片';
+
+  @override
+  String get approval_action_approve_once => '批准一次';
+
+  @override
+  String get approval_action_session => '仅限本次会话';
+
+  @override
+  String get approval_card_title_decided => '命令审批';
+
+  @override
+  String get approval_card_title_action_decided => '操作审批';
+
+  @override
+  String get approval_card_show_command => '显示命令';
+
+  @override
+  String get approval_card_hide_command => '隐藏命令';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return '由你 · $time';
+  }
+
+  @override
+  String get approval_notice_title => '等待审批';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '在 $chat 中';
+  }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes 在提问';
+
+  @override
+  String get inline_ask_suggested => '建议';
+
+  @override
+  String get inline_ask_skipped => '已跳过';
+
+  @override
+  String get inline_ask_closed => '已不再需要';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes 需要一个密钥';
+
+  @override
+  String get inline_secret_saved => '已保存，已隐藏';
+
+  @override
+  String get inline_secret_sent => '已发送，已隐藏';
+
+  @override
+  String get inline_secret_show => '显示值';
+
+  @override
+  String get inline_secret_hide => '隐藏值';
+
+  @override
+  String get inline_secret_where => '直接发送到 Hermes 网关用于其设置。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String get inline_secret_where_sudo =>
+      '仅为此命令直接发送到 Hermes 网关。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String thread_replied_at(String time) {
+    return '你已回复 · $time';
+  }
+
+  @override
+  String get thread_reply_send => '发送回复';
+
+  @override
+  String get agent_sudo_not_now => '暂不';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count 个请求等待中';
+  }
+
+  @override
+  String model_progress_loading(String model) {
+    return '正在加载 $model';
+  }
+
+  @override
+  String get model_progress_loading_model => '正在加载模型';
+
+  @override
+  String get model_progress_reading => '正在阅读你的消息';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens 个令牌的聊天记录';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '加载用时 $seconds 秒';
+  }
+
+  @override
+  String get model_timing_already_loaded => '已加载';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '阅读用时 $seconds 秒';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '每秒 $rate 个令牌';
+  }
+
+  @override
+  String get project_board_title => '看板';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count 个未关闭';
+  }
+
+  @override
+  String get project_board_updated_now => '刚刚更新';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes 分钟前更新';
+  }
+
+  @override
+  String get project_board_col_in_progress => '进行中';
+
+  @override
+  String get project_board_col_ready => '就绪';
+
+  @override
+  String get project_board_col_blocked => '已阻塞';
+
+  @override
+  String get project_board_col_done => '已完成';
+
+  @override
+  String get project_board_col_other => '其他未关闭';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Epic 运行 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '已完成 $done/$total · $live 个进行中';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count 个需要你处理';
+  }
+
+  @override
+  String get project_board_run_watch => '查看';
+
+  @override
+  String get project_board_run_show_all => '显示全部';
+
+  @override
+  String get project_board_phase_queued => '排队中';
+
+  @override
+  String get project_board_phase_working => '工作中';
+
+  @override
+  String get project_board_phase_handed_off => '已移交';
+
+  @override
+  String get project_board_phase_verifying => '验证中';
+
+  @override
+  String get project_board_phase_landing => '合入中';
+
+  @override
+  String get project_board_phase_landed => '已合入';
+
+  @override
+  String get project_board_phase_done => '已完成';
+
+  @override
+  String get project_board_phase_needs_you => '需要你处理';
+
+  @override
+  String project_board_attempt(int n) {
+    return '第 $n 次尝试';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '等待 $count 个';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '解锁 $count 个';
+  }
+
+  @override
+  String get project_board_unassigned => '未分配';
+
+  @override
+  String get project_board_unsupported_title => '此 Hermes 暂不支持';
+
+  @override
+  String get project_board_unsupported_body =>
+      '此 Hermes 无法读取项目看板。请更新 Hermes，以便在此查看该项目的问题。';
+
+  @override
+  String get project_board_no_beads_title => '此项目中没有 Beads';
+
+  @override
+  String get project_board_no_beads_body =>
+      '此项目的文件夹中没有 .beads 文件夹。请让 Hermes 创建一个，或打开其他项目。';
+
+  @override
+  String get project_board_failed_title => '无法读取看板';
+
+  @override
+  String get project_board_retry => '重试';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes 分钟前的看板 · 正在重新连接';
+  }
+
+  @override
+  String get project_board_truncated => '仅显示前 500 个未关闭的问题';
+
+  @override
+  String get project_board_empty_column => '暂无内容';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '显示最新的 $shown 个，共 $total 个';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '当前 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '打开执行详情';
+
+  @override
+  String get project_issue_acceptance => '验收标准';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '已显示的 $total 项中满足 $met 项';
+  }
+
+  @override
+  String get project_issue_no_evidence => '暂无证据';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '移交证据 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => '已通过 Hermes 检查验证';
+
+  @override
+  String get project_issue_check_failed => 'Hermes 检查未通过';
+
+  @override
+  String get project_issue_description => '描述';
+
+  @override
+  String get project_issue_design => '设计';
+
+  @override
+  String get project_issue_notes => '备注';
+
+  @override
+  String get project_issue_show_more => '显示更多';
+
+  @override
+  String get project_issue_show_less => '收起';
+
+  @override
+  String get project_issue_unlocks => '解锁';
+
+  @override
+  String get project_issue_waiting_on => '等待';
+
+  @override
+  String get project_issue_part_of => '所属';
+
+  @override
+  String get project_issue_details => '详细信息';
+
+  @override
+  String get project_issue_assignee => '负责人';
+
+  @override
+  String get project_issue_created => '创建时间';
+
+  @override
+  String get project_issue_comments => '评论';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return '已关闭：$reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '复制问题 ID';
+
+  @override
+  String get project_issue_copied => '问题 ID 已复制';
+
+  @override
+  String get project_issue_failed => '无法读取此问题';
+
+  @override
+  String get project_exec_title => '执行';
+
+  @override
+  String get project_exec_so_far => '迄今';
+
+  @override
+  String get project_exec_attempts => '次尝试';
+
+  @override
+  String get project_exec_picked_up => '已领取';
+
+  @override
+  String get project_exec_worked => '已处理';
+
+  @override
+  String get project_exec_handed_off => '已移交';
+
+  @override
+  String get project_exec_verifying => '验证中';
+
+  @override
+  String get project_exec_verified => '已验证';
+
+  @override
+  String get project_exec_landed => '已合入';
+
+  @override
+  String get project_exec_closed => '已在 Beads 中关闭';
+
+  @override
+  String get project_exec_not_reported => '未上报';
+
+  @override
+  String get project_exec_not_yet => '尚未';
+
+  @override
+  String get project_exec_now => '现在';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '第 $n 次尝试 · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '运行中';
+
+  @override
+  String project_exec_files(int count) {
+    return '已更改 $count 个文件';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count 项标准有证据';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '已合入于 $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '基于 $sha 的全新检出';
+  }
+
+  @override
+  String get project_exec_landing_pending => '验证后合并到本次运行的分支';
+
+  @override
+  String get project_exec_closed_pending => 'Hermes 仅在合入后才会在 Beads 中关闭该问题';
+
+  @override
+  String get project_exec_failed_read => '无法读取此卡片';
+
+  @override
+  String get project_board_chip_open => '未关闭';
+
+  @override
+  String get project_board_entry => '看板';
+
+  @override
+  String get now_line_working => '工作中';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '当前步骤';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes 分钟没有进展';
+  }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => '显示此步骤的工具调用';
+
+  @override
+  String get live_step_hide_calls => '隐藏此步骤的工具调用';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes 说';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此步骤 $count 个调用之一',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_marker_started(String title) {
+    return '已启动线程：$title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '需要你：$question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '失败：$error';
+  }
+
+  @override
+  String get thread_marker_stopped => '已由你停止';
+
+  @override
+  String get thread_answer => '回答';
+
+  @override
+  String get thread_reply_more => '回复…';
+
+  @override
+  String get thread_retry => '重试';
+
+  @override
+  String get thread_show => '显示';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个需要你',
+      one: '$count 个需要你',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+      one: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个运行中',
+      one: '$count 个运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待中',
+      one: '$count 个等待中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程',
+      one: '$count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程运行中',
+      one: '$count 个线程运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程已完成',
+      one: '$count 个线程已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => '打开线程托盘';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => '关闭线程托盘';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title 需要你';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title 失败了';
+  }
+
+  @override
+  String get thread_filter_all => '全部';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 份线程报告',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => '全部完成';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count 个已停止';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本轮 · $count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此聊天较早 · $count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_more(int count) {
+    return '还有 $count 个';
+  }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '模型 · $count 次运行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个不同',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '不同';
+
+  @override
+  String get thread_model_same => '相同模型';
+
+  @override
+  String get thread_model_not_reported => '未报告';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '请求：$model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条警告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => '来自 Claude 对本次运行的用量记录。';
+
+  @override
+  String get thread_model_source_response => '来自 Codex 服务器回复中的模型名称。';
+
+  @override
+  String get thread_model_source_store => '来自 agy 对这一轮的自身记录。';
+
+  @override
+  String get thread_model_source_other => '来自 CLI 对本次运行的自身记录。';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '回答的是 $served，而不是 $requested。';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI 没有记录本次运行，因此不知道是哪个模型回答的。不会假定是所请求的模型。';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '运行 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '未完成';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
 class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
+
+  @override
+  String get summarizing_conversation => '正在总结对话…';
 
   @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
@@ -2725,9 +5287,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get choose_an_active_project_next => '接下来选择一个活动项目';
 
   @override
-  String get choose_chat_model => '选择聊天模型';
-
-  @override
   String get choose_files => '选择文件';
 
   @override
@@ -2747,6 +5306,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get code_copied => '代码已复制';
+
+  @override
+  String approval_code_formatted(String language) {
+    return '$language 格式化';
+  }
+
+  @override
+  String get approval_code_original => '原文';
+
+  @override
+  String get approval_code_copy_original => '复制原文';
+
+  @override
+  String get approval_code_copied => '已复制';
+
+  @override
+  String get approval_code_layout => '代码布局';
 
   @override
   String get coming_next => '敬请期待';
@@ -3257,9 +5833,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'Hermes 配置档案必须是纯粹的档案名称（例如 “sol”），而不能是路径。';
 
   @override
-  String get hermes_reasoning_details => 'Hermes 推理详情';
-
-  @override
   String hermes_recovery_is_unavailable(Object error) {
     return 'Hermes 恢复不可用：$error';
   }
@@ -3377,6 +5950,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get message_hermes => '给 Hermes 发消息…';
+
+  @override
+  String get composer_tap_to_type => '点按即可输入…';
 
   @override
   String get message_actions => '消息操作';
@@ -3977,6 +6553,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get sent_waiting_for_hermes_to_confirm => '已发送 — 正在等待 Hermes 确认。';
+
+  @override
+  String get sent_hermes_is_still_working => '已发送 — Hermes 仍在处理。完成后回复会显示在这里。';
+
+  @override
   String get send_message => '发送消息';
 
   @override
@@ -4006,8 +6588,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get show_passphrase => '显示密码短语';
 
   @override
-  String get show_tool_calls_thinking_and_message_metadata =>
-      '显示工具调用、思考过程和消息元数据';
+  String get show_message_metadata_description => '用于调试：显示每条消息存储的字段';
 
   @override
   String get signal_messages => 'Signal 消息';
@@ -4066,6 +6647,44 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get starting_hermes => '正在启动 Hermes…';
+
+  @override
+  String design_artifact_revision(int n) {
+    return '修订版 $n';
+  }
+
+  @override
+  String get design_artifact_superseded => '已被取代';
+
+  @override
+  String get design_artifact_latest => '最新';
+
+  @override
+  String get design_artifact_current => '当前显示';
+
+  @override
+  String get design_artifact_revisions => '修订版';
+
+  @override
+  String get design_artifact_open_full_view => '在完整视图中打开';
+
+  @override
+  String design_artifact_based_on(int n) {
+    return '基于修订版 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics(String title, int n) {
+    return '$title，修订版 $n';
+  }
+
+  @override
+  String design_artifact_card_semantics_superseded(String title, int n) {
+    return '$title，修订版 $n，已被取代';
+  }
+
+  @override
+  String get full_view_reply => '回复';
 
   @override
   String get still_loading_your_projects => '正在加载你的项目。';
@@ -4256,9 +6875,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get titles_previews_and_models => '标题、预览与模型';
 
   @override
-  String get tool_activity => '工具活动';
-
-  @override
   String get trigger_now => '立即触发';
 
   @override
@@ -4350,7 +6966,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get verbose_mode => '详细模式';
+  String get show_message_metadata => '显示消息元数据';
 
   @override
   String get voice => '语音';
@@ -4411,11 +7027,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String downloaded(Object filename) {
     return '已下载 $filename';
-  }
-
-  @override
-  String activity_name_status(Object displayName, Object statusLabel) {
-    return '$displayName：$statusLabel';
   }
 
   @override
@@ -4498,11 +7109,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String model_scope_label(Object model, Object scope) {
-    return '$model • $scope';
-  }
-
-  @override
   String get this_chat => '此聊天';
 
   @override
@@ -4530,6 +7136,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get latest_label => '最新';
 
   @override
+  String get new_activity_label => '新动态';
+
+  @override
   String new_count_indicator(Object count) {
     return '$count 条新消息';
   }
@@ -4542,42 +7151,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       other: '$count 条新消息',
     );
     return '$_temp0';
-  }
-
-  @override
-  String activity_failed_summary(Object failures, Object total) {
-    return '$failures 个失败 • 共 $total 个';
-  }
-
-  @override
-  String activity_completed_summary(Object count) {
-    return '已完成 $count 个';
-  }
-
-  @override
-  String tool_start_observed(Object time) {
-    return '观察到开始 $time（本地时间）';
-  }
-
-  @override
-  String tool_last_observed(Object time) {
-    return '最后观察时间 $time（本地时间）';
-  }
-
-  @override
-  String tool_result_recorded(Object time) {
-    return '结果记录时间 $time（本地时间）';
-  }
-
-  @override
-  String get tool_time_unavailable => '时间不可用';
-
-  @override
-  String get hermes_is_using_a_tool => 'Hermes 正在使用工具';
-
-  @override
-  String hermes_is_using_tools(Object count) {
-    return 'Hermes 正在使用 $count 个工具';
   }
 
   @override
@@ -4898,4 +7471,2103 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String
   get compact_removes_the_you_and_hermes_labels_and_trims_bubble_padding_spacing_and_side_margins =>
       '紧凑模式会去掉 You 和 Hermes 标签，并缩小气泡内边距、间距和两侧边距。';
+
+  @override
+  String get material_you_fork_build => 'Material You 分支版';
+
+  @override
+  String get fork_repository_on_github => 'GitHub 上的分支';
+
+  @override
+  String get upstream_project => '上游项目';
+
+  @override
+  String get color_label => '颜色';
+
+  @override
+  String get color_wallpaper => '壁纸';
+
+  @override
+  String get color_hermes_gold => 'Hermes 金';
+
+  @override
+  String get color_blue => '蓝色';
+
+  @override
+  String get color_green => '绿色';
+
+  @override
+  String get color_purple => '紫色';
+
+  @override
+  String get color_pink => '粉色';
+
+  @override
+  String get color_wallpaper_description => '与壁纸一致';
+
+  @override
+  String get color_wallpaper_unavailable => '壁纸取色需要 Android 12 或更高版本';
+
+  @override
+  String get pure_black => '纯黑';
+
+  @override
+  String get pure_black_description => '深色主题使用黑色背景';
+
+  @override
+  String search_connection(String label) {
+    return '搜索 $label';
+  }
+
+  @override
+  String get more_approval_options => '更多允许方式';
+
+  @override
+  String get appearance_summary => '主题、颜色、文字大小和聊天密度';
+
+  @override
+  String get theme_label => '主题';
+
+  @override
+  String get text_and_chats => '文字和聊天';
+
+  @override
+  String get appearance_preview_question => '回复会是什么样子？';
+
+  @override
+  String get appearance_preview_answer => '就像这样——你的颜色，你的文字大小。';
+
+  @override
+  String get chat_icons => '聊天图标';
+
+  @override
+  String get chat_icons_letter => '字母';
+
+  @override
+  String get chat_icons_on_device => '设备上';
+
+  @override
+  String get chat_icons_by_hermes => '由 Hermes 选择';
+
+  @override
+  String get chat_icons_letter_blurb => '使用聊天标题的首字母，所有聊天使用同一形状。';
+
+  @override
+  String get chat_icons_on_device_blurb => '在本机根据聊天标题匹配图标。即时且私密，但只认识常见话题。';
+
+  @override
+  String get chat_icons_hermes_blurb =>
+      'Hermes 读取每个聊天标题，从 Material 图标中选择一个。在 Hermes 回复前，新聊天显示设备上匹配的图标。';
+
+  @override
+  String get chat_icons_mixed_shapes => '多种形状';
+
+  @override
+  String get chat_icons_mixed_shapes_description => '每个聊天保留一个随机选择的形状';
+
+  @override
+  String get chat_icons_relabel => '重新标记所有聊天';
+
+  @override
+  String chat_icons_relabel_status(int labelled, int waiting) {
+    return 'Hermes 已标记 $labelled 个 · $waiting 个等待中';
+  }
+
+  @override
+  String chat_icons_privacy(String connection) {
+    return '只会把聊天标题分批发送到 $connection 上的一个隐藏聊天，并使用此配置文件的默认模型。';
+  }
+
+  @override
+  String get activity_thinking => '思考中';
+
+  @override
+  String activity_failed_label(String summary) {
+    return '失败：$summary';
+  }
+
+  @override
+  String activity_stopped_label(String summary) {
+    return '已停止：$summary';
+  }
+
+  @override
+  String get activity_state_running => '运行中';
+
+  @override
+  String get activity_state_completed => '已完成';
+
+  @override
+  String get activity_state_failed => '失败';
+
+  @override
+  String get activity_show_details => '显示详情';
+
+  @override
+  String get improvement_label => '改进：';
+
+  @override
+  String get activity_hide_details => '隐藏详情';
+
+  @override
+  String activity_completed_in(String duration) {
+    return '用时 $duration 完成';
+  }
+
+  @override
+  String activity_failed_after(String duration) {
+    return '$duration 后失败';
+  }
+
+  @override
+  String turn_fold_worked_for(String duration) {
+    return '已工作 $duration';
+  }
+
+  @override
+  String turn_fold_steps(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已执行 $count 个步骤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turn_fold_failed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turn_fold_show_steps => '显示步骤';
+
+  @override
+  String get turn_fold_hide_steps => '隐藏步骤';
+
+  @override
+  String duration_hours_minutes(int hours, int minutes) {
+    return '$hours小时$minutes分';
+  }
+
+  @override
+  String duration_minutes_seconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String duration_seconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String activity_group_commands(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已运行 $count 条命令',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_read(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已读取 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_files_edited(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已编辑 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_searches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已执行 $count 次搜索',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activity_group_generic(String tool, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已使用 $tool $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activity_sheet_command_executions => '命令执行';
+
+  @override
+  String get activity_sheet_arguments => '参数';
+
+  @override
+  String get activity_sheet_output => '输出';
+
+  @override
+  String get activity_sheet_output_truncated => '输出已截断';
+
+  @override
+  String get activity_sheet_details => '详情';
+
+  @override
+  String get thread_state_running => '运行中';
+
+  @override
+  String get thread_state_needs_you => '需要你处理';
+
+  @override
+  String get thread_state_done => '已完成';
+
+  @override
+  String get thread_state_failed => '失败';
+
+  @override
+  String get thread_state_stopped => '已停止';
+
+  @override
+  String get thread_state_queued => '排队中';
+
+  @override
+  String thread_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_untitled => '线程';
+
+  @override
+  String get kanban_badge => 'Kanban';
+
+  @override
+  String get kanban_status_running => '运行中';
+
+  @override
+  String get kanban_status_queued => '排队中';
+
+  @override
+  String get kanban_status_blocked => '已阻塞';
+
+  @override
+  String get kanban_status_review => '审核中';
+
+  @override
+  String get kanban_status_done => '已完成';
+
+  @override
+  String get kanban_read_only => '此处只读 · 无法引导或停止';
+
+  @override
+  String get kanban_latest_update => '最新进展';
+
+  @override
+  String get kanban_why_blocked => '阻塞原因';
+
+  @override
+  String get kanban_run_transcript => '运行记录';
+
+  @override
+  String get kanban_run_history => '运行历史';
+
+  @override
+  String kanban_run_label(int number, String status) {
+    return '第 $number 次运行 · $status';
+  }
+
+  @override
+  String get kanban_run_interrupted => '已中断';
+
+  @override
+  String get kanban_run_failed => '失败';
+
+  @override
+  String get kanban_run_timed_out => '超时';
+
+  @override
+  String get kanban_run_released => '已退回队列';
+
+  @override
+  String get kanban_run_unknown => '状态未知';
+
+  @override
+  String get kanban_no_run_yet => '尚未运行';
+
+  @override
+  String get kanban_no_run_yet_body => '任务正在排队。工作进程启动后，活动会显示在这里。';
+
+  @override
+  String get kanban_no_transcript => '此次运行没有可用记录。';
+
+  @override
+  String get kanban_transcript_failed => '无法加载记录。';
+
+  @override
+  String get threads_all => '全部';
+
+  @override
+  String get threads_paused_chip => '已暂停';
+
+  @override
+  String get threads_title => '线程';
+
+  @override
+  String threads_slots_in_use(int used, int limit) {
+    return '已使用 $used/$limit 个槽位';
+  }
+
+  @override
+  String threads_active_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个活动线程',
+      zero: '没有运行中的线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_earlier => '较早的线程';
+
+  @override
+  String threads_earlier_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此对话中已完成 $count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_stop_tooltip => '停止线程';
+
+  @override
+  String get threads_stop_all => '全部停止';
+
+  @override
+  String get threads_stop_all_title => '停止所有线程？';
+
+  @override
+  String threads_stop_all_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '这会中断此对话中正在运行的 $count 个线程。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threads_pause_new => '暂停新线程';
+
+  @override
+  String get threads_resume_new => '恢复新线程';
+
+  @override
+  String get threads_pause_gateway_wide => '暂停此网关上所有对话的新线程。正在运行的线程会继续。';
+
+  @override
+  String get threads_paused_gateway_wide => '此网关上所有对话的新线程均已暂停。';
+
+  @override
+  String threads_action_failed(String error) {
+    return '无法连接网关：$error';
+  }
+
+  @override
+  String get threads_already_finished => '该线程已经结束。';
+
+  @override
+  String thread_of_chat(String chat) {
+    return '$chat 的线程';
+  }
+
+  @override
+  String get thread_live => '实时';
+
+  @override
+  String get thread_task_title => '协调者交给的任务';
+
+  @override
+  String get thread_history_unavailable => '无法加载已保存的记录。';
+
+  @override
+  String get thread_history_partial => '更早的步骤不可用。';
+
+  @override
+  String get thread_live_tail_truncated => '正在显示最近的活动。更早的步骤会在线程结束后显示。';
+
+  @override
+  String get thread_no_activity_yet => '此线程暂无内容。';
+
+  @override
+  String get thread_live_unavailable => '此线程的实时进度目前不可用。完整记录会在线程结束后显示。';
+
+  @override
+  String get thread_live_failed => '无法加载实时进度。将自动重试。';
+
+  @override
+  String get thread_queued_waiting => '正在等待空闲槽位';
+
+  @override
+  String thread_queue_position(int position) {
+    return '排在第 $position 位';
+  }
+
+  @override
+  String get thread_steer_hint => '引导此线程…';
+
+  @override
+  String get thread_steer_send => '引导';
+
+  @override
+  String get thread_steer_sent => '引导已排队，将在线程的下一步生效。';
+
+  @override
+  String get thread_steer_acknowledged => '线程已收到你的引导。';
+
+  @override
+  String get thread_steer_did_not_land => '线程在引导送达前已结束。文字已保留，你可以把它作为后续请求发送。';
+
+  @override
+  String get thread_steer_unsupported => '此线程不接受引导。';
+
+  @override
+  String get thread_steer_unavailable_gateway => '此网关无法引导线程。';
+
+  @override
+  String thread_steer_failed(String error) {
+    return '无法发送引导：$error';
+  }
+
+  @override
+  String get thread_follow_up_hint => '发送后续请求…';
+
+  @override
+  String get thread_follow_up_send => '继续线程';
+
+  @override
+  String get thread_continue_queued => '后续请求已排队，有空闲槽位时开始。';
+
+  @override
+  String get thread_continue_started => '线程已重新运行。';
+
+  @override
+  String thread_continue_rejected(String reason) {
+    return '网关拒绝了后续请求：$reason';
+  }
+
+  @override
+  String thread_continue_failed(String error) {
+    return '无法发送后续请求：$error';
+  }
+
+  @override
+  String threads_started(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已启动 $count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_report_finished(String goal) {
+    return '$goal · 已完成';
+  }
+
+  @override
+  String thread_report_failed(String goal) {
+    return '$goal · 失败';
+  }
+
+  @override
+  String thread_report_stopped(String goal) {
+    return '$goal · 已停止';
+  }
+
+  @override
+  String get thread_report_no_summary => '线程没有返回摘要。';
+
+  @override
+  String get thread_report_show_full => '显示完整报告';
+
+  @override
+  String get thread_report_show_less => '收起';
+
+  @override
+  String get thread_open => '打开线程';
+
+  @override
+  String thread_continue_dialog_title(String goal) {
+    return '继续 $goal';
+  }
+
+  @override
+  String get thread_continue_dialog_hint => '接下来要它做什么？';
+
+  @override
+  String thread_update_title(String goal) {
+    return '$goal · 进展';
+  }
+
+  @override
+  String thread_question_title(String goal) {
+    return '$goal 提问';
+  }
+
+  @override
+  String thread_updates_merged(int count) {
+    return '已合并 $count 条进展';
+  }
+
+  @override
+  String get thread_reply => '回复';
+
+  @override
+  String get thread_let_coordinator_decide => '交给协调者决定';
+
+  @override
+  String thread_reply_dialog_title(String goal) {
+    return '回复 $goal';
+  }
+
+  @override
+  String get thread_reply_hint => '你的回答';
+
+  @override
+  String thread_question_answered_by_you(String answer) {
+    return '你的回答：$answer';
+  }
+
+  @override
+  String thread_question_answered_by_coordinator(String answer) {
+    return '协调者的回答：$answer';
+  }
+
+  @override
+  String get thread_question_answered => '已回答。';
+
+  @override
+  String get thread_question_answered_coordinator_plain => '协调者已回答。';
+
+  @override
+  String get thread_question_deciding => '已请协调者决定…';
+
+  @override
+  String get thread_question_expired => '未获回答已过期。线程已继续执行。';
+
+  @override
+  String get thread_question_cancelled => '线程已不再等待。';
+
+  @override
+  String get thread_question_closed => '已不再等待回答。';
+
+  @override
+  String thread_reply_failed(String error) {
+    return '无法发送回复：$error';
+  }
+
+  @override
+  String get coordinator_mode => '协调者模式';
+
+  @override
+  String get coordinator_mode_subtitle => '把耗时的工作交给线程';
+
+  @override
+  String get coordinator_mode_unavailable => '需要更新网关';
+
+  @override
+  String get coordinator_default_new_chats => '新对话使用协调者模式';
+
+  @override
+  String get coordinator_default_new_chats_subtitle => '主对话会把较长的工作交给后台线程。';
+
+  @override
+  String coordinator_mode_failed(String error) {
+    return '无法更改协调者模式：$error';
+  }
+
+  @override
+  String approval_from_thread(String goal) {
+    return '来自线程：$goal';
+  }
+
+  @override
+  String get thread_notification_finished_title => '线程已完成';
+
+  @override
+  String get thread_notification_failed_title => '线程失败';
+
+  @override
+  String get thread_notification_question_title => '有线程需要你处理';
+
+  @override
+  String get thread_notification_private_finished => '有线程已结束。';
+
+  @override
+  String get thread_notification_private_attention => '有线程需要你关注。';
+
+  @override
+  String get notification_hide_content => '隐藏通知内容';
+
+  @override
+  String get notification_hide_content_subtitle => '线程通知只提示线程已结束或需要关注。';
+
+  @override
+  String get surfaces_setting_title => '允许 Hermes 显示交互式卡片';
+
+  @override
+  String get surfaces_setting_subtitle => '回答可以以带控件的卡片形式出现。从下次连接起生效。';
+
+  @override
+  String get surface_untitled => '卡片';
+
+  @override
+  String get surface_status_streaming => 'Hermes 正在绘制此卡片…';
+
+  @override
+  String get surface_status_waiting => 'Hermes 正在等待你的回答';
+
+  @override
+  String get surface_status_answered => '已回答';
+
+  @override
+  String get surface_status_loading => '正在加载卡片…';
+
+  @override
+  String get surface_note_unsupported => '显示文本：此应用还无法绘制这张卡片。';
+
+  @override
+  String get surface_note_failed => '显示文本：无法绘制这张卡片。';
+
+  @override
+  String get surface_note_removed => '此卡片已移除。';
+
+  @override
+  String get surface_note_error => 'Hermes 未能完成这张卡片。';
+
+  @override
+  String get surface_note_unavailable => '显示文本：无法加载卡片。';
+
+  @override
+  String get surface_action_failed => '未能发送，请重试。';
+
+  @override
+  String get surface_action_busy => 'Hermes 正忙，请稍后重试。';
+
+  @override
+  String get surface_action_stale => '此卡片已更改，正在显示最新版本。';
+
+  @override
+  String get surface_action_closed => '此卡片不再接受操作。';
+
+  @override
+  String get surface_action_sent => '已发送给 Hermes';
+
+  @override
+  String get surface_a11y_status_ok => '正常';
+
+  @override
+  String get surface_a11y_status_warning => '警告';
+
+  @override
+  String get surface_a11y_status_error => '错误';
+
+  @override
+  String get surface_a11y_status_info => '信息';
+
+  @override
+  String get surface_a11y_status_pending => '待处理';
+
+  @override
+  String get surface_a11y_status_running => '进行中';
+
+  @override
+  String get surface_a11y_trend_up => '上升';
+
+  @override
+  String get surface_a11y_trend_down => '下降';
+
+  @override
+  String get surface_a11y_trend_flat => '无变化';
+
+  @override
+  String get surface_a11y_progress_unknown => '进行中';
+
+  @override
+  String get surface_expand => '展开';
+
+  @override
+  String get canvas_empty => '此画布为空。打开它开始绘制。';
+
+  @override
+  String canvas_elements_count(Object count) {
+    return '元素：$count';
+  }
+
+  @override
+  String canvas_edges_count(Object count) {
+    return '连线：$count';
+  }
+
+  @override
+  String canvas_edited(Object time) {
+    return '编辑于 $time';
+  }
+
+  @override
+  String canvas_preview_partial(Object count) {
+    return '此预览中未显示：$count';
+  }
+
+  @override
+  String canvas_preview_a11y(Object summary) {
+    return '画布预览。$summary';
+  }
+
+  @override
+  String get canvas_card_stale => '已过期';
+
+  @override
+  String canvas_card_stale_since(Object time) {
+    return '已过期 · 上次读取 $time';
+  }
+
+  @override
+  String get canvas_card_never_read => '已过期 · 从未读取';
+
+  @override
+  String get canvas_status_running => '运行中';
+
+  @override
+  String get canvas_status_waiting => '等待中';
+
+  @override
+  String get canvas_status_done => '已完成';
+
+  @override
+  String get canvas_status_failed => '失败';
+
+  @override
+  String get canvas_status_open => '打开';
+
+  @override
+  String get canvas_status_closed => '已关闭';
+
+  @override
+  String get canvas_status_unknown => '未知';
+
+  @override
+  String get canvas_mode_edit => '编辑中';
+
+  @override
+  String get canvas_mode_read => '只读';
+
+  @override
+  String get canvas_read_unsupported => '此网关无法保存画布编辑。';
+
+  @override
+  String get canvas_read_closed => '此画布已关闭。';
+
+  @override
+  String get canvas_read_offline => '已离线。重新连接后可继续编辑。';
+
+  @override
+  String get canvas_offline_queued => '已离线。重新连接后将保存你的编辑。';
+
+  @override
+  String get canvas_note_edits_lost => '部分编辑未能保存。正在显示已保存的画布。';
+
+  @override
+  String get canvas_note_refused => '该编辑被拒绝。正在显示已保存的画布。';
+
+  @override
+  String canvas_note_limit(Object limit) {
+    return '该编辑超出画布限制：$limit。';
+  }
+
+  @override
+  String get canvas_note_action_unavailable => '此网关尚不支持从画布执行该操作。';
+
+  @override
+  String get canvas_note_ref_unavailable => '无法打开。';
+
+  @override
+  String get canvas_note_export_failed => '无法导出画布。';
+
+  @override
+  String get canvas_note_image_failed => '无法添加该图片。';
+
+  @override
+  String get canvas_note_dismiss => '关闭';
+
+  @override
+  String get canvas_share => '以图片分享';
+
+  @override
+  String get canvas_add_image => '添加图片';
+
+  @override
+  String get canvas_unavailable => '此设备无法显示画布。';
+
+  @override
+  String canvas_selection_chip(Object label) {
+    return '关于：$label';
+  }
+
+  @override
+  String canvas_selection_chip_more(Object count, Object label) {
+    return '关于：$label，+$count';
+  }
+
+  @override
+  String get canvas_selection_clear => '清除画布选择';
+
+  @override
+  String get canvas_selection_not_sent => '此网关尚不能接收画布选择。你的消息将不带选择发送。';
+
+  @override
+  String canvas_ref_last_read(Object time) {
+    return '上次读取 $time';
+  }
+
+  @override
+  String get canvas_ref_thread => '线程';
+
+  @override
+  String get canvas_ref_bead => '任务';
+
+  @override
+  String get canvas_ref_session => '聊天';
+
+  @override
+  String get canvas_ref_artifact => '文件';
+
+  @override
+  String get canvas_ref_close => '关闭';
+
+  @override
+  String get workspace_close => '关闭工作区';
+
+  @override
+  String get workspace_divider_label => '调整窗格大小';
+
+  @override
+  String surface_action_chose(Object choice) {
+    return '你选择了：$choice';
+  }
+
+  @override
+  String get surface_image_load => '加载图片';
+
+  @override
+  String get surface_image_placeholder => '图片';
+
+  @override
+  String get surface_table_yes => '是';
+
+  @override
+  String get surface_table_no => '否';
+
+  @override
+  String surface_a11y_table(Object columns, Object rows) {
+    return '表格，$rows 行。列：$columns';
+  }
+
+  @override
+  String surface_a11y_latest(Object value) {
+    return '最新值 $value';
+  }
+
+  @override
+  String surface_a11y_range(Object count, Object high, Object low) {
+    return '$count 个值，从 $low 到 $high';
+  }
+
+  @override
+  String surface_a11y_values(Object values) {
+    return '数值：$values';
+  }
+
+  @override
+  String surface_a11y_diagram_nodes(Object nodes) {
+    return '节点：$nodes';
+  }
+
+  @override
+  String surface_a11y_diagram_edges(Object edges) {
+    return '连接：$edges';
+  }
+
+  @override
+  String surface_a11y_diagram_edge(Object from, Object to) {
+    return '$from 到 $to';
+  }
+
+  @override
+  String surface_a11y_diagram_group(Object members, Object name) {
+    return '分组 $name：$members';
+  }
+
+  @override
+  String get surface_recommended => '推荐';
+
+  @override
+  String get surface_choose => '选择';
+
+  @override
+  String surface_a11y_choose(Object option) {
+    return '选择 $option';
+  }
+
+  @override
+  String get surface_a11y_file => '文件';
+
+  @override
+  String get surface_a11y_file_image => '图片文件';
+
+  @override
+  String get surface_a11y_file_artifact => '工件';
+
+  @override
+  String get surface_form_closed_interrupted => '此表单已关闭：本轮已停止。';
+
+  @override
+  String get surface_form_closed_timeout => '此表单已关闭：未在限定时间内作答。';
+
+  @override
+  String surface_answer_receipt(Object answer) {
+    return '你的回答：$answer';
+  }
+
+  @override
+  String get surface_inspector_setting_title => '卡片检查器';
+
+  @override
+  String get surface_inspector_setting_subtitle =>
+      '长按交互式卡片可查看其 ID、修订号和数据。用于调试。';
+
+  @override
+  String get surface_inspector_title => '卡片详情';
+
+  @override
+  String get surface_inspector_id => '界面 ID';
+
+  @override
+  String get surface_inspector_name => '名称';
+
+  @override
+  String get surface_inspector_renderer => '渲染器';
+
+  @override
+  String get surface_inspector_catalog => '目录';
+
+  @override
+  String get surface_inspector_revision => '修订号';
+
+  @override
+  String get surface_inspector_status => '状态';
+
+  @override
+  String get surface_inspector_validation => '校验';
+
+  @override
+  String get surface_inspector_valid => '有效：已绘制';
+
+  @override
+  String surface_inspector_fallback(Object reason) {
+    return '正在显示备用文本（$reason）';
+  }
+
+  @override
+  String get surface_inspector_payload => '数据 (JSON)';
+
+  @override
+  String get surface_inspector_no_payload => '此卡片没有数据。';
+
+  @override
+  String get surface_inspector_fallback_text => '备用文本';
+
+  @override
+  String get surface_inspector_show_fallback => '显示备用文本';
+
+  @override
+  String get surface_inspector_hide_fallback => '隐藏备用文本';
+
+  @override
+  String get surface_inspector_copy => '复制 JSON';
+
+  @override
+  String get surface_inspector_copied => '已复制 JSON';
+
+  @override
+  String surface_list_more(Object count) {
+    return '再显示 $count 项';
+  }
+
+  @override
+  String get surface_form_closed => '此表单已在未回答的情况下关闭。';
+
+  @override
+  String get canvas_note_ref_stale => 'Hermes 无法读取此卡片指向的内容，因此没有可打开的内容。';
+
+  @override
+  String get canvas_note_action_sent => '已发送给 Hermes。回复在聊天中。';
+
+  @override
+  String get canvas_note_action_failed => '未能发送。请重试。';
+
+  @override
+  String get canvas_stopped => '画布已停止。内容没有丢失：重新加载即可继续。';
+
+  @override
+  String get canvas_reload => '重新加载画布';
+
+  @override
+  String get canvas_ask_selection => '询问所选内容';
+
+  @override
+  String get canvas_open_ref_title => '要打开此项吗？';
+
+  @override
+  String get canvas_open_ref_untitled => 'Hermes 未读取到标题。';
+
+  @override
+  String get canvas_open_ref_open => '打开';
+
+  @override
+  String get canvas_open_ref_cancel => '取消';
+
+  @override
+  String get canvas_new => '新建画布';
+
+  @override
+  String get canvas_new_title_label => '画布标题';
+
+  @override
+  String get canvas_new_create => '创建';
+
+  @override
+  String get canvas_new_failed => '无法创建画布。';
+
+  @override
+  String get project_folder_label => '文件夹';
+
+  @override
+  String get project_folder_new_default => '新文件夹(自动创建)';
+
+  @override
+  String get project_folder_use_existing => '使用现有文件夹';
+
+  @override
+  String get project_folder_clear => '改用新文件夹';
+
+  @override
+  String get folder_picker_title => '选择文件夹';
+
+  @override
+  String get folder_picker_use_this => '使用此文件夹';
+
+  @override
+  String get folder_picker_up => '上一级';
+
+  @override
+  String get folder_picker_empty_title => '这里没有文件夹';
+
+  @override
+  String get folder_picker_empty_message => '此文件夹没有子文件夹,仍可直接使用。';
+
+  @override
+  String get folder_picker_error_title => '无法加载文件夹';
+
+  @override
+  String project_created_folder_not_attached(Object error) {
+    return '项目已创建,但无法关联文件夹:$error';
+  }
+
+  @override
+  String get project_filter_chats => '筛选聊天';
+
+  @override
+  String get project_show_all => '全部显示';
+
+  @override
+  String get project_close_search => '关闭搜索';
+
+  @override
+  String get project_no_filtered_chats => '此筛选条件下没有聊天';
+
+  @override
+  String get project_no_filtered_chats_message => '选择其他筛选条件。';
+
+  @override
+  String get project_no_reported_subfolders => '没有已报告的子文件夹';
+
+  @override
+  String get project_no_reported_subfolders_message =>
+      '“文件”显示的是网关报告的文件夹路径,而不是主机文件系统的内容。';
+
+  @override
+  String get process_complete_kind => '后台进程';
+
+  @override
+  String get process_complete_fallback => '后台进程已结束';
+
+  @override
+  String get process_complete_report => '发送给 Hermes 的报告';
+
+  @override
+  String get process_complete_report_empty => '未保存报告文本';
+
+  @override
+  String get user_image_open => '打开图片';
+
+  @override
+  String get reply_branch_new_chat => '在新聊天中分支';
+
+  @override
+  String get reply_branch_unavailable => '此网关暂不支持从特定回复分支';
+
+  @override
+  String get reply_branch_not_saved => '此回复仍在保存中，请稍后再试。';
+
+  @override
+  String get reply_branch_refused => '无法从此回复分支';
+
+  @override
+  String get reply_branch_uncertain => '无法确认分支。再次点按“在新聊天中分支”即可打开。';
+
+  @override
+  String get reply_to_message => '回复';
+
+  @override
+  String get reply_quote_label => '回复 Hermes';
+
+  @override
+  String get reply_quote_remove => '移除引用';
+
+  @override
+  String get approval_card_tool_terminal => '终端';
+
+  @override
+  String get approval_card_title => '允许此命令？';
+
+  @override
+  String get approval_card_title_action => '允许此操作？';
+
+  @override
+  String get approval_outcome_once => '已允许一次';
+
+  @override
+  String get approval_outcome_session => '已在本次会话中允许';
+
+  @override
+  String get approval_outcome_always => '已始终允许';
+
+  @override
+  String get approval_outcome_deny => '已拒绝';
+
+  @override
+  String get approval_outcome_expired => '已过期 — 未允许';
+
+  @override
+  String get approval_outcome_withdrawn => '已撤回 — 未允许';
+
+  @override
+  String get approval_outcome_resolved => '已在别处答复 — 此处不知道所选内容';
+
+  @override
+  String get approval_outcome_unknown => '已结束 — 此处结果未知';
+
+  @override
+  String get approval_card_inactive => '此处未激活 — 未发送任何答复';
+
+  @override
+  String approval_card_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approval_card_code_not_kept => '代码不会保存在此设备上';
+
+  @override
+  String get canvas_chat_title => '聊天';
+
+  @override
+  String get canvas_chat_waiting => '正在等待 Hermes…';
+
+  @override
+  String get canvas_chat_waiting_semantics => '正在等待 Hermes';
+
+  @override
+  String canvas_chat_new_replies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条新回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String canvas_chat_unread_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get canvas_chat_no_unread => '没有未读回复';
+
+  @override
+  String canvas_chat_handle_semantics(String status, String action) {
+    return '聊天。$status。$action';
+  }
+
+  @override
+  String get canvas_chat_open => '打开';
+
+  @override
+  String get canvas_chat_collapse => '收起';
+
+  @override
+  String get canvas_chat_hide => '隐藏聊天';
+
+  @override
+  String get canvas_chat_show => '显示聊天';
+
+  @override
+  String get canvas_chat_expand => '展开聊天';
+
+  @override
+  String get canvas_chat_show_less => '缩小聊天';
+
+  @override
+  String get canvas_chat_new_divider => '新';
+
+  @override
+  String canvas_chat_replied(String status) {
+    return 'Hermes 已回复。$status';
+  }
+
+  @override
+  String get canvas_chat_replied_read => 'Hermes 已回复。';
+
+  @override
+  String canvas_chat_asked(String label) {
+    return '已就 $label 询问 Hermes。正在等待回复。';
+  }
+
+  @override
+  String activity_tool_suffix(String tool) {
+    return '（$tool）';
+  }
+
+  @override
+  String activity_sheet_tool_id(String tool) {
+    return '工具：$tool';
+  }
+
+  @override
+  String get tool_name_terminal => '终端';
+
+  @override
+  String get tool_name_read_file => '读取文件';
+
+  @override
+  String get tool_name_write_file => '写入文件';
+
+  @override
+  String get tool_name_edit_file => '编辑文件';
+
+  @override
+  String get tool_name_search_files => '搜索文件';
+
+  @override
+  String get tool_name_session_search => '搜索历史对话';
+
+  @override
+  String get tool_name_web_search => '网页搜索';
+
+  @override
+  String get tool_name_web_page => '网页';
+
+  @override
+  String get tool_name_browser => '浏览器';
+
+  @override
+  String get tool_name_code => '代码';
+
+  @override
+  String get tool_name_read_skill => '读取技能';
+
+  @override
+  String get tool_name_inspect_image => '检查图片';
+
+  @override
+  String get approval_action_approve_once => '批准一次';
+
+  @override
+  String get approval_action_session => '仅限本次会话';
+
+  @override
+  String get approval_card_title_decided => '命令审批';
+
+  @override
+  String get approval_card_title_action_decided => '操作审批';
+
+  @override
+  String get approval_card_show_command => '显示命令';
+
+  @override
+  String get approval_card_hide_command => '隐藏命令';
+
+  @override
+  String approval_card_decided_by_you(String time) {
+    return '由你 · $time';
+  }
+
+  @override
+  String get approval_notice_title => '等待审批';
+
+  @override
+  String approval_notice_in_chat(String chat) {
+    return '在 $chat 中';
+  }
+
+  @override
+  String get inline_ask_eyebrow => 'Hermes 在提问';
+
+  @override
+  String get inline_ask_suggested => '建议';
+
+  @override
+  String get inline_ask_skipped => '已跳过';
+
+  @override
+  String get inline_ask_closed => '已不再需要';
+
+  @override
+  String get inline_secret_eyebrow => 'Hermes 需要一个密钥';
+
+  @override
+  String get inline_secret_saved => '已保存，已隐藏';
+
+  @override
+  String get inline_secret_sent => '已发送，已隐藏';
+
+  @override
+  String get inline_secret_show => '显示值';
+
+  @override
+  String get inline_secret_hide => '隐藏值';
+
+  @override
+  String get inline_secret_where => '直接发送到 Hermes 网关用于其设置。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String get inline_secret_where_sudo =>
+      '仅为此命令直接发送到 Hermes 网关。此应用不会保存，也不会在聊天中显示。';
+
+  @override
+  String thread_replied_at(String time) {
+    return '你已回复 · $time';
+  }
+
+  @override
+  String get thread_reply_send => '发送回复';
+
+  @override
+  String get agent_sudo_not_now => '暂不';
+
+  @override
+  String inline_requests_waiting(int count) {
+    return '$count 个请求等待中';
+  }
+
+  @override
+  String model_progress_loading(String model) {
+    return '正在加载 $model';
+  }
+
+  @override
+  String get model_progress_loading_model => '正在加载模型';
+
+  @override
+  String get model_progress_reading => '正在阅读你的消息';
+
+  @override
+  String model_progress_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String model_progress_history(String tokens) {
+    return '$tokens 个令牌的聊天记录';
+  }
+
+  @override
+  String model_timing_loaded_in(String seconds) {
+    return '加载用时 $seconds 秒';
+  }
+
+  @override
+  String get model_timing_already_loaded => '已加载';
+
+  @override
+  String model_timing_read_in(String seconds) {
+    return '阅读用时 $seconds 秒';
+  }
+
+  @override
+  String model_timing_tokens_per_second(String rate) {
+    return '每秒 $rate 个令牌';
+  }
+
+  @override
+  String get project_board_title => '看板';
+
+  @override
+  String project_board_open_count(int count) {
+    return '$count 个未关闭';
+  }
+
+  @override
+  String get project_board_updated_now => '刚刚更新';
+
+  @override
+  String project_board_updated_minutes(int minutes) {
+    return '$minutes 分钟前更新';
+  }
+
+  @override
+  String get project_board_col_in_progress => '进行中';
+
+  @override
+  String get project_board_col_ready => '就绪';
+
+  @override
+  String get project_board_col_blocked => '已阻塞';
+
+  @override
+  String get project_board_col_done => '已完成';
+
+  @override
+  String get project_board_col_other => '其他未关闭';
+
+  @override
+  String project_board_run_title(String epic) {
+    return 'Epic 运行 · $epic';
+  }
+
+  @override
+  String project_board_run_progress(int done, int total, int live) {
+    return '已完成 $done/$total · $live 个进行中';
+  }
+
+  @override
+  String project_board_run_needs_you(int count) {
+    return '$count 个需要你处理';
+  }
+
+  @override
+  String get project_board_run_watch => '查看';
+
+  @override
+  String get project_board_run_show_all => '显示全部';
+
+  @override
+  String get project_board_phase_queued => '排队中';
+
+  @override
+  String get project_board_phase_working => '工作中';
+
+  @override
+  String get project_board_phase_handed_off => '已移交';
+
+  @override
+  String get project_board_phase_verifying => '验证中';
+
+  @override
+  String get project_board_phase_landing => '合入中';
+
+  @override
+  String get project_board_phase_landed => '已合入';
+
+  @override
+  String get project_board_phase_done => '已完成';
+
+  @override
+  String get project_board_phase_needs_you => '需要你处理';
+
+  @override
+  String project_board_attempt(int n) {
+    return '第 $n 次尝试';
+  }
+
+  @override
+  String project_board_minutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String project_board_waiting_on(int count) {
+    return '等待 $count 个';
+  }
+
+  @override
+  String project_board_unlocks(int count) {
+    return '解锁 $count 个';
+  }
+
+  @override
+  String get project_board_unassigned => '未分配';
+
+  @override
+  String get project_board_unsupported_title => '此 Hermes 暂不支持';
+
+  @override
+  String get project_board_unsupported_body =>
+      '此 Hermes 无法读取项目看板。请更新 Hermes，以便在此查看该项目的问题。';
+
+  @override
+  String get project_board_no_beads_title => '此项目中没有 Beads';
+
+  @override
+  String get project_board_no_beads_body =>
+      '此项目的文件夹中没有 .beads 文件夹。请让 Hermes 创建一个，或打开其他项目。';
+
+  @override
+  String get project_board_failed_title => '无法读取看板';
+
+  @override
+  String get project_board_retry => '重试';
+
+  @override
+  String project_board_stale(int minutes) {
+    return '$minutes 分钟前的看板 · 正在重新连接';
+  }
+
+  @override
+  String get project_board_truncated => '仅显示前 500 个未关闭的问题';
+
+  @override
+  String get project_board_empty_column => '暂无内容';
+
+  @override
+  String project_board_done_newest(int shown, int total) {
+    return '显示最新的 $shown 个，共 $total 个';
+  }
+
+  @override
+  String project_issue_now(String epic) {
+    return '当前 · $epic';
+  }
+
+  @override
+  String get project_issue_open_execution => '打开执行详情';
+
+  @override
+  String get project_issue_acceptance => '验收标准';
+
+  @override
+  String project_issue_acceptance_met(int met, int total) {
+    return '已显示的 $total 项中满足 $met 项';
+  }
+
+  @override
+  String get project_issue_no_evidence => '暂无证据';
+
+  @override
+  String project_issue_evidence(String evidence) {
+    return '移交证据 · $evidence';
+  }
+
+  @override
+  String get project_issue_verified => '已通过 Hermes 检查验证';
+
+  @override
+  String get project_issue_check_failed => 'Hermes 检查未通过';
+
+  @override
+  String get project_issue_description => '描述';
+
+  @override
+  String get project_issue_design => '设计';
+
+  @override
+  String get project_issue_notes => '备注';
+
+  @override
+  String get project_issue_show_more => '显示更多';
+
+  @override
+  String get project_issue_show_less => '收起';
+
+  @override
+  String get project_issue_unlocks => '解锁';
+
+  @override
+  String get project_issue_waiting_on => '等待';
+
+  @override
+  String get project_issue_part_of => '所属';
+
+  @override
+  String get project_issue_details => '详细信息';
+
+  @override
+  String get project_issue_assignee => '负责人';
+
+  @override
+  String get project_issue_created => '创建时间';
+
+  @override
+  String get project_issue_comments => '评论';
+
+  @override
+  String project_issue_closed_because(String reason) {
+    return '已关闭：$reason';
+  }
+
+  @override
+  String get project_issue_copy_id => '复制问题 ID';
+
+  @override
+  String get project_issue_copied => '问题 ID 已复制';
+
+  @override
+  String get project_issue_failed => '无法读取此问题';
+
+  @override
+  String get project_exec_title => '执行';
+
+  @override
+  String get project_exec_so_far => '迄今';
+
+  @override
+  String get project_exec_attempts => '次尝试';
+
+  @override
+  String get project_exec_picked_up => '已领取';
+
+  @override
+  String get project_exec_worked => '已处理';
+
+  @override
+  String get project_exec_handed_off => '已移交';
+
+  @override
+  String get project_exec_verifying => '验证中';
+
+  @override
+  String get project_exec_verified => '已验证';
+
+  @override
+  String get project_exec_landed => '已合入';
+
+  @override
+  String get project_exec_closed => '已在 Beads 中关闭';
+
+  @override
+  String get project_exec_not_reported => '未上报';
+
+  @override
+  String get project_exec_not_yet => '尚未';
+
+  @override
+  String get project_exec_now => '现在';
+
+  @override
+  String project_exec_attempt_row(int n, String outcome) {
+    return '第 $n 次尝试 · $outcome';
+  }
+
+  @override
+  String get project_exec_attempt_running => '运行中';
+
+  @override
+  String project_exec_files(int count) {
+    return '已更改 $count 个文件';
+  }
+
+  @override
+  String project_exec_criteria(int count) {
+    return '$count 项标准有证据';
+  }
+
+  @override
+  String project_exec_landed_sha(String sha) {
+    return '已合入于 $sha';
+  }
+
+  @override
+  String project_exec_failed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String project_exec_from_base(String sha) {
+    return '基于 $sha 的全新检出';
+  }
+
+  @override
+  String get project_exec_landing_pending => '验证后合并到本次运行的分支';
+
+  @override
+  String get project_exec_closed_pending => 'Hermes 仅在合入后才会在 Beads 中关闭该问题';
+
+  @override
+  String get project_exec_failed_read => '无法读取此卡片';
+
+  @override
+  String get project_board_chip_open => '未关闭';
+
+  @override
+  String get project_board_entry => '看板';
+
+  @override
+  String get now_line_working => '工作中';
+
+  @override
+  String now_line_tools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get now_line_label => '当前步骤';
+
+  @override
+  String now_line_stalled(int minutes) {
+    return '$minutes 分钟没有进展';
+  }
+
+  @override
+  String live_step_count(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get live_step_show_calls => '显示此步骤的工具调用';
+
+  @override
+  String get live_step_hide_calls => '隐藏此步骤的工具调用';
+
+  @override
+  String get activity_sheet_hermes_said => 'Hermes 说';
+
+  @override
+  String activity_sheet_step_calls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此步骤 $count 个调用之一',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_marker_started(String title) {
+    return '已启动线程：$title';
+  }
+
+  @override
+  String thread_marker_needs_you(String question) {
+    return '需要你：$question';
+  }
+
+  @override
+  String thread_marker_failed(String error) {
+    return '失败：$error';
+  }
+
+  @override
+  String get thread_marker_stopped => '已由你停止';
+
+  @override
+  String get thread_answer => '回答';
+
+  @override
+  String get thread_reply_more => '回复…';
+
+  @override
+  String get thread_retry => '重试';
+
+  @override
+  String get thread_show => '显示';
+
+  @override
+  String thread_count_needs_you(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个需要你',
+      one: '$count 个需要你',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+      one: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个运行中',
+      one: '$count 个运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待中',
+      one: '$count 个等待中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_count_total(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程',
+      one: '$count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_running(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程运行中',
+      one: '$count 个线程运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_pill_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个线程已完成',
+      one: '$count 个线程已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_pill_hint => '打开线程托盘';
+
+  @override
+  String thread_tray_finished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已完成',
+      one: '$count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tray_close => '关闭线程托盘';
+
+  @override
+  String thread_announce_needs_you(String title) {
+    return '$title 需要你';
+  }
+
+  @override
+  String thread_announce_failed(String title) {
+    return '$title 失败了';
+  }
+
+  @override
+  String get thread_filter_all => '全部';
+
+  @override
+  String thread_reports_batch(int count, String outcome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 份线程报告',
+    );
+    return '$_temp0 · $outcome';
+  }
+
+  @override
+  String get thread_reports_all_done => '全部完成';
+
+  @override
+  String thread_reports_stopped(int count) {
+    return '$count 个已停止';
+  }
+
+  @override
+  String thread_tray_round(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本轮 · $count 个线程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_earlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此聊天较早 · $count 个已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_tray_more(int count) {
+    return '还有 $count 个';
+  }
+
+  @override
+  String thread_models_header(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '模型 · $count 次运行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thread_models_different_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个不同',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_different => '不同';
+
+  @override
+  String get thread_model_same => '相同模型';
+
+  @override
+  String get thread_model_not_reported => '未报告';
+
+  @override
+  String thread_model_asked_for(String model) {
+    return '请求：$model';
+  }
+
+  @override
+  String thread_model_warning_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条警告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_model_source_usage => '来自 Claude 对本次运行的用量记录。';
+
+  @override
+  String get thread_model_source_response => '来自 Codex 服务器回复中的模型名称。';
+
+  @override
+  String get thread_model_source_store => '来自 agy 对这一轮的自身记录。';
+
+  @override
+  String get thread_model_source_other => '来自 CLI 对本次运行的自身记录。';
+
+  @override
+  String thread_model_answered_instead(String served, String requested) {
+    return '回答的是 $served，而不是 $requested。';
+  }
+
+  @override
+  String get thread_model_no_record =>
+      'CLI 没有记录本次运行，因此不知道是哪个模型回答的。不会假定是所请求的模型。';
+
+  @override
+  String thread_model_ran(String duration) {
+    return '运行 $duration';
+  }
+
+  @override
+  String get thread_model_unfinished => '未完成';
 }

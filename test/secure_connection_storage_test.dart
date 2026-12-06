@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FaultInjectingCredentialStore implements CredentialStore {
@@ -258,7 +259,28 @@ void main() {
 
     await manager.updateApiKey(original.id, 'synthetic-api-restored');
     expect(store.values, hasLength(1));
+    // What was typed into this connection's cards goes with the connection;
+    // another connection's stays.
+    final kept = manager.getConnections().single;
+    SurfaceLocalStateStore states(String scope) =>
+        SurfaceLocalStateStore(scope: scope, preferences: Future.value(prefs));
+    final mine = states(
+      SurfaceLocalStateStore.scopeOf(
+        baseUrl: kept.baseUrl,
+        gatewayPrefix: kept.gatewayPrefix,
+        desktopGatewayUrl: kept.desktopGatewayUrl,
+      ),
+    )..write('s_one', 1, {'name': 'typed'});
+    final other = states('https://other.example||')
+      ..write('s_two', 1, {'a': 1});
+    await mine.flush();
+    await other.flush();
+    Iterable<String> surfaceKeys() => prefs.getKeys().where(
+      (key) => key.startsWith(SurfaceLocalStateStore.keyPrefix),
+    );
+    expect(surfaceKeys(), hasLength(2));
     await manager.deleteConnection(original.id);
+    expect(surfaceKeys().single, endsWith('.s_two'));
     expect(manager.getConnections(), isEmpty);
     expect(_storedMetadata(prefs), isEmpty);
     expect(store.values, isEmpty);
