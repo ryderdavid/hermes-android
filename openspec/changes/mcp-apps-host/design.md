@@ -78,9 +78,12 @@ The D15 acceptance note says to revisit "if the canvas page ever loads
 content it did not bundle". An MCP App is exactly that, and the MCP Apps
 default CSP allows inline scripts. On this WebView a hostile app could
 send what it shows over STUN to any host, whatever `connectDomains` it
-declares. So the phone shows rung 1 or rung 3, with "Open on the Mac"
-where a desktop host is attached. The per-server opt-in states that risk
-in one or two plain sentences and can be turned off.
+declares. So the phone shows rung 1 or rung 3 as the primary result,
+complete and actionable without the Mac, because the owner is often away
+from it. "Open on the Mac" is a secondary action shown only while a
+desktop host is attached (owner decision 2026-12-06). The per-server
+opt-in states the risk in one or two plain sentences and can be turned
+off.
 
 ### M4. Consent rules Hermes decides itself
 
@@ -113,6 +116,52 @@ the order the spec fixes. A changed hash shows "app updated since" and
 the stored text. Anything a person builds inside a view that matters has
 to come back as a tool result; views are stateless to Hermes.
 
+### M7. `Hermes.app` is the first host, and must prove the D15 gaps closed
+
+Owner decision 2026-12-06: the Electron desktop app (`apps/desktop` in
+hermes-agent) hosts MCP Apps first, ahead of the web dashboard
+(`ai.hermes.dashboard`). Electron is chosen because it can enforce what
+the Android WebView cannot, but that is a claim to prove, not assume:
+
+- **One throwaway session per view.** `session.fromPartition('mcp-app:
+  <surface_id>')` with no `persist:` prefix: in memory only, discarded on
+  close. Electron allows one `webRequest` listener per event per session,
+  so a session per view also keeps each view's request filter from
+  replacing another's.
+- **WebRTC.** `webContents.setWebRTCIPHandlingPolicy(
+  'disable_non_proxied_udp')` on every view's `webContents`, plus deny-all
+  permission request and check handlers (`setPermissionRequestHandler`,
+  `setPermissionCheckHandler`) except what the owner approved.
+- **Preconnect, DNS and sockets.** `webRequest` does not see preconnect
+  sockets or DNS prefetch, so it is not enough on its own. Each view's
+  session is set with `session.setProxy({mode: 'fixed_servers', ...})` to
+  a Hermes filtering proxy that allows only the app's declared
+  `connectDomains`, or to a dead proxy when none are declared, and the
+  `webRequest` filter repeats the same allowlist.
+- **Proof.** The genUI D15 hostile page and its real TCP and UDP
+  listeners run against `Hermes.app` in CI and on every Electron upgrade.
+  Unlike the Android `knownOpenChannels` test, the expected set of open
+  channels here is empty; any hit fails the build and keeps MCP Apps off.
+  If a channel cannot be closed, the decision is revisited, not the test.
+
+### M8. One host-agnostic mediator; hosts are thin transports
+
+All policy sits in one shared mediator, never in a host's own message
+code (not in Electron `ipcMain` handlers): JSON-RPC parsing, tool
+visibility, consent and approval, the 5-second gesture window for
+`ui/message`, the ~4 KB model-context cap, link schemes, and the genUI
+D17 audit line. The mediator lives in the gateway
+(`ui_surfaces/mcp_apps/`, behind `ui.mcp.*`), because the gateway already
+owns approvals, MCP connections and audit, and every host (Electron, a
+later dashboard proxy frame, an opted-in phone) can reach it. A host
+forwards each view message with the view's surface id and the time since
+the view's last real user gesture, then applies the decision as given. A
+small shared transport package (`apps/shared`) frames the JSON-RPC for
+the Electron and dashboard hosts. The dashboard can later add a host
+behind a separate-origin sandbox proxy frame by writing transport code
+only. *Alternative:* policy in Electron main. Rejected: the dashboard and
+the phone would each need a second copy.
+
 ## Material Expressive conformance
 
 UI touched: the provenance chip on rung 1 cards, the "Open on the Mac"
@@ -122,8 +171,9 @@ and the poster for an app surface on the phone.
 - **Provenance chip:** reuses the footer chip from `hermes-catalog-v1-1`
   (M3 assist chip styling, `labelSmall`, `onSurfaceVariant` on
   `surfaceContainerHigh`). No new tokens.
-- **"Open on the Mac":** an M3 text button inside the card's existing
-  action row. No new chrome.
+- **"Open on the Mac":** a secondary M3 text button below the full text
+  result, shown only while a desktop host is attached. No new chrome; the
+  text stays first.
 - **Opt-in:** an M3 list item with a switch in the existing settings
   group pattern (`settings_group.dart`), the risk text as supporting text
   in `bodyMedium`. Turning it on shows a standard M3 confirmation dialog
@@ -146,6 +196,8 @@ and the poster for an app surface on the phone.
 
 ## Open Questions
 
-- Which desktop client hosts MCP Apps first: the Hermes desktop app or
-  the web dashboard. Decide at apply with the owner.
+- ~~Which desktop client hosts MCP Apps first.~~ Decided 2026-12-06:
+  `Hermes.app` (M7); the dashboard may follow on the same mediator (M8).
+- How `Hermes.app` learns which phone session to open for "Open on the
+  Mac" (a gateway session id handoff is the likely path).
 - Which Fastmail tools get a mapper first (likely search and read).

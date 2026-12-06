@@ -252,15 +252,33 @@ result does not match what the mapper expects.
 - **THEN** the text result is shown and nothing invalid is drawn
 
 ### Requirement: MCP Apps are desktop first and off on the phone by default
-MCP App views SHALL be hosted on the desktop client first. On the phone
-they SHALL be off by default: the phone SHALL show rung 1 or rung 3, plus
-an "Open on the Mac" action where a desktop host is available.
+MCP App views SHALL be hosted first in the Hermes desktop app
+(`Hermes.app`, `apps/desktop`). On the phone they SHALL be off by
+default, and the phone SHALL show rung 1 or rung 3.
 
 #### Scenario: Phone default
 - **WHEN** a tool with an app interface is used and the owner has not
   opted in for that server on the phone
 - **THEN** no MCP App WebView is created, and the text result or a rung 1
-  card is shown with "Open on the Mac" where available
+  card is shown
+
+### Requirement: On the phone the text result is primary
+On a phone without an opt-in, the rung 1 card or the rung 3 text SHALL be
+the primary result and SHALL be shown in full, readable and actionable
+without the Mac. "Open on the Mac" SHALL be a secondary action, shown
+only while a desktop host is attached, and SHALL never replace, shorten
+or hide the text.
+
+#### Scenario: Away from the Mac
+- **WHEN** a tool with an app interface returns on the phone and no
+  desktop host is attached
+- **THEN** the full text result is shown and no "Open on the Mac" action
+  appears
+
+#### Scenario: Mac attached
+- **WHEN** the same result arrives while `Hermes.app` is attached
+- **THEN** the full text result is shown first, with "Open on the Mac" as
+  a secondary action below it
 
 ### Requirement: The phone opt-in is per server and states the risk
 The owner MAY turn MCP Apps on for one server at a time on the phone.
@@ -332,3 +350,74 @@ needs confirmation.
 #### Scenario: Instructions present
 - **WHEN** a session has a server with an app interface
 - **THEN** the agent's instructions include the untrusted-view rule
+
+### Requirement: Policy lives in one host-agnostic mediator
+JSON-RPC mediation of MCP App views, tool visibility checks, consent
+gating, the gesture-window check for view messages, the model-context
+cap and the audit line SHALL live in one shared mediator outside any
+host's own message plumbing (not in Electron `ipcMain` code). Every host
+SHALL be a thin transport that forwards view messages with the view's
+identity and the time since its last user gesture, and SHALL apply the
+mediator's decision without changing it.
+
+#### Scenario: Same decision in every host
+- **WHEN** the same view message reaches the mediator from `Hermes.app`
+  and from a test host
+- **THEN** both get the same decision and the same audit line
+
+#### Scenario: Dashboard added later
+- **WHEN** the web dashboard adds an MCP App host behind a separate-origin
+  sandbox proxy frame
+- **THEN** it reuses the mediator unchanged and adds only transport code
+
+### Requirement: Each desktop app view runs in its own throwaway session
+`Hermes.app` SHALL load each MCP App view in a session of its own made
+with `session.fromPartition('mcp-app:<surface_id>')` with no `persist:`
+prefix, so nothing is written to disk, each view has its own request
+listeners, and the session is discarded when the view closes. Every
+permission request and check from that session SHALL be denied unless the
+owner has approved it for that server.
+
+#### Scenario: Two views open
+- **WHEN** two MCP App views are open at once
+- **THEN** each has its own session and request filter, and neither
+  replaces the other's listener
+
+#### Scenario: View closed
+- **WHEN** a view closes and the same app is opened again
+- **THEN** it starts with no cookies or storage from before
+
+### Requirement: Desktop app views cannot open network channels they did not declare
+For every MCP App view, `Hermes.app` SHALL call
+`webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')`, SHALL
+route the view's session through a fixed proxy that allows only the
+app's declared domains (a dead proxy when none are declared), and SHALL
+filter every request against the same list, so that WebRTC, preconnect
+and DNS prefetch cannot reach any other host.
+
+#### Scenario: WebRTC from a blank frame
+- **WHEN** a view creates an empty frame and opens a WebRTC connection
+  from it
+- **THEN** no UDP packet leaves the machine
+
+#### Scenario: Preconnect to an undeclared host
+- **WHEN** a view adds `<link rel=preconnect>` to a host it did not
+  declare
+- **THEN** no TCP connection or DNS lookup reaches that host
+
+### Requirement: The desktop host ships only after the hostile-page test passes
+`Hermes.app` SHALL NOT enable MCP Apps until the genUI D15 hostile-page
+test, with real TCP and UDP listeners, passes against it with no open
+channel: fetch, WebSocket, form posts, WebRTC from a blank frame,
+preconnect and DNS. The test SHALL run in CI and again on every Electron
+upgrade, and a failure SHALL turn MCP Apps off in `Hermes.app`.
+
+#### Scenario: Test passes
+- **WHEN** the hostile page runs in an MCP App view in `Hermes.app` and
+  no listener receives anything
+- **THEN** MCP Apps may be enabled in that build
+
+#### Scenario: Electron upgrade opens a channel
+- **WHEN** an Electron upgrade lets any channel reach a listener
+- **THEN** the test fails and MCP Apps stay off in that build
+
