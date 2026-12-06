@@ -464,9 +464,13 @@
   "send": "Send",
   "send_failed": "Send failed: {error}",
   "sent_waiting_for_hermes_to_confirm": "Sent — waiting for Hermes to confirm.",
-  "@sent_waiting_for_hermes_to_confirm": {"description": "A sent message whose delivery the gateway has not confirmed yet. Never says the send failed."},
+  "@sent_waiting_for_hermes_to_confirm": {
+    "description": "A sent message whose delivery the gateway has not confirmed yet. Never says the send failed."
+  },
   "sent_hermes_is_still_working": "Sent — Hermes is still working. The reply will appear here when it finishes.",
-  "@sent_hermes_is_still_working": {"description": "The gateway accepted the message; its reply has not finished arriving."},
+  "@sent_hermes_is_still_working": {
+    "description": "The gateway accepted the message; its reply has not finished arriving."
+  },
   "send_message": "Send message",
   "send_test_notification": "Send test notification",
   "session_sources": "Session Sources",
@@ -562,7 +566,11 @@
   "design_artifact_revision": "Revision {n}",
   "@design_artifact_revision": {
     "description": "Label of a durable design artifact revision card.",
-    "placeholders": {"n": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "design_artifact_superseded": "Superseded",
   "@design_artifact_superseded": {
@@ -574,15 +582,33 @@
   "design_artifact_open_full_view": "Open in full view",
   "design_artifact_based_on": "Based on revision {n}",
   "@design_artifact_based_on": {
-    "placeholders": {"n": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "design_artifact_card_semantics": "{title}, revision {n}",
   "@design_artifact_card_semantics": {
-    "placeholders": {"title": {"type": "String"}, "n": {"type": "int"}}
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "design_artifact_card_semantics_superseded": "{title}, revision {n}, superseded",
   "@design_artifact_card_semantics_superseded": {
-    "placeholders": {"title": {"type": "String"}, "n": {"type": "int"}}
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "full_view_reply": "Reply",
   "@full_view_reply": {
@@ -1464,32 +1490,76 @@
   "reply_branch_new_chat": "Branch in new chat",
   "reply_branch_unavailable": "This gateway cannot branch from a specific reply yet",
   "reply_branch_not_saved": "This reply is still being saved. Try again in a moment.",
-  "@reply_branch_not_saved": {"description": "Branch in new chat was pressed on a reply that has no stored message id yet"},
+  "@reply_branch_not_saved": {
+    "description": "Branch in new chat was pressed on a reply that has no stored message id yet"
+  },
   "reply_branch_refused": "This reply can't start a branch",
-  "@reply_branch_refused": {"description": "The gateway refused the selected reply as a branch point"},
+  "@reply_branch_refused": {
+    "description": "The gateway refused the selected reply as a branch point"
+  },
   "reply_branch_uncertain": "Couldn't confirm the branch. Tap Branch in new chat again to open it.",
-  "@reply_branch_uncertain": {"description": "A branch request ended without a confirmed result (timeout, lost connection or still in progress); tapping Branch again reuses the same request"},
+  "@reply_branch_uncertain": {
+    "description": "A branch request ended without a confirmed result (timeout, lost connection or still in progress); tapping Branch again reuses the same request"
+  },
   "reply_to_message": "Reply",
   "reply_quote_label": "Replying to Hermes",
   "reply_quote_remove": "Remove quote",
   "connection_card_title": "Connection request",
-  "@connection_card_title": {"description": "Header of the card where Hermes asks to install or connect an MCP server, plugin or skill"},
+  "@connection_card_title": {
+    "description": "Header of the card where Hermes asks to install or connect an MCP server, plugin or skill"
+  },
   "connection_card_install": "Install {name}?",
-  "@connection_card_install": {"placeholders": {"name": {"type": "String"}}},
+  "@connection_card_install": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connection_card_enable": "Enable {name}?",
-  "@connection_card_enable": {"placeholders": {"name": {"type": "String"}}},
+  "@connection_card_enable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connection_card_connect": "Connect {name}",
-  "@connection_card_connect": {"placeholders": {"name": {"type": "String"}}},
+  "@connection_card_connect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connection_kind_mcp": "MCP server",
   "connection_kind_plugin": "Plugin",
   "connection_kind_skill": "Skill",
   "connection_kind_connector": "Account",
   "connection_runs": "Runs: {command}",
-  "@connection_runs": {"placeholders": {"command": {"type": "String"}}},
+  "@connection_runs": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "connection_contacts": "Connects to: {url}",
-  "@connection_contacts": {"placeholders": {"url": {"type": "String"}}},
+  "@connection_contacts": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "connection_source": "Source: {repo}",
-  "@connection_source": {"placeholders": {"repo": {"type": "String"}}},
+  "@connection_source": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
   "connection_state_pending": "Waiting for your answer",
   "connection_state_initiated": "Working…",
   "connection_state_connected": "Done",
@@ -1499,22 +1569,46 @@
   "connection_approve": "Approve",
   "connection_decline": "Decline",
   "connection_approve_semantics": "Approve {name}",
-  "@connection_approve_semantics": {"placeholders": {"name": {"type": "String"}}},
+  "@connection_approve_semantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connection_decline_semantics": "Decline {name}",
-  "@connection_decline_semantics": {"placeholders": {"name": {"type": "String"}}},
+  "@connection_decline_semantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connection_continue": "Continue without connecting",
   "connection_unsupported_credentials": "This needs credentials, which Android does not collect. Finish it on the desktop, or decline here.",
   "connection_unsupported_sign_in": "Sign-in for this continues on the desktop. You can decline it here.",
   "connection_unsupported_unknown": "Android cannot approve this kind of request. You can decline it here.",
   "connection_directory_unsupported": "The connections directory is not available on Android.",
   "connection_deadline": "Answer within {minutes} min",
-  "@connection_deadline": {"placeholders": {"minutes": {"type": "int"}}},
+  "@connection_deadline": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "connection_timed_out": "Timed out. Ask Hermes again to retry.",
   "connection_settled": "Request finished",
   "connection_closed": "This request is no longer open.",
   "connection_sending": "Sending your answer…",
   "connection_respond_failed": "Your answer was not delivered: {error}",
-  "@connection_respond_failed": {"placeholders": {"error": {"type": "String"}}},
+  "@connection_respond_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "connection_answered": "Answered",
   "connection_waiting_gateway": "Not answerable here until the gateway resends it",
   "connection_state_unknown": "Result not received",
@@ -1526,7 +1620,16 @@
   "connection_outcome_unanswered": "Not answered",
   "connection_outcome_elsewhere": "Not answered here",
   "connection_outcome_semantics": "{outcome}: {request}",
-  "@connection_outcome_semantics": {"placeholders": {"outcome": {"type": "String"}, "request": {"type": "String"}}},
+  "@connection_outcome_semantics": {
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      },
+      "request": {
+        "type": "String"
+      }
+    }
+  },
   "approval_card_tool_terminal": "Terminal",
   "approval_card_title": "Allow this command?",
   "approval_card_title_action": "Allow this action?",
@@ -1546,23 +1649,53 @@
   },
   "approval_card_inactive": "Not active here — no answer sent",
   "approval_card_lines": "{count, plural, =1{1 line} other{{count} lines}}",
-  "@approval_card_lines": {"placeholders": {"count": {"type": "int"}}},
+  "@approval_card_lines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "approval_card_code_not_kept": "The code is not kept on this device",
   "approval_card_card_only": "Only a tap on this card answers it",
   "approval_card_expires_at": "Expires {time}",
-  "@approval_card_expires_at": {"placeholders": {"time": {"type": "String"}}},
+  "@approval_card_expires_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "approval_card_reconnecting": "Reconnecting — Hermes is still waiting, nothing was sent",
   "pending_approvals_title": "Pending approvals",
   "pending_approvals_waiting": "{count, plural, =1{1 approval waiting} other{{count} approvals waiting}}",
-  "@pending_approvals_waiting": {"placeholders": {"count": {"type": "int"}}},
+  "@pending_approvals_waiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pending_approvals_reconnecting": "Reconnecting",
   "pending_approvals_empty": "Nothing is waiting for approval",
   "pending_approvals_review": "Review",
   "context_window_title": "Context",
   "context_window_about_left": "About {percent}% left",
-  "@context_window_about_left": {"placeholders": {"percent": {"type": "int"}}},
+  "@context_window_about_left": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "context_window_low_about_left": "Low · about {percent}% left",
-  "@context_window_low_about_left": {"placeholders": {"percent": {"type": "int"}}},
+  "@context_window_low_about_left": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "context_window_summarizing": "Summarizing now",
   "context_window_not_reported": "Not reported",
   "context_window_room_left": "Room left in this chat's model window",
@@ -1570,30 +1703,81 @@
   "context_window_summarizing_detail": "Remaining space shows again when Hermes reports it",
   "context_window_not_reported_detail": "Hermes hasn't reported remaining context for this chat",
   "context_window_semantics_left": "Context: about {percent}% left",
-  "@context_window_semantics_left": {"placeholders": {"percent": {"type": "int"}}},
+  "@context_window_semantics_left": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "context_window_semantics_low": "Context: low, about {percent}% left",
-  "@context_window_semantics_low": {"placeholders": {"percent": {"type": "int"}}},
+  "@context_window_semantics_low": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "context_window_semantics_summarizing": "Context: summarizing conversation",
   "context_window_semantics_not_reported": "Context: not reported",
   "context_window_percent_left": "{percent}% left",
-  "@context_window_percent_left": {"placeholders": {"percent": {"type": "int"}}},
+  "@context_window_percent_left": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "model_for_this_chat": "Model for this chat",
   "model_sheet_default": "Default: {model}",
-  "@model_sheet_default": {"placeholders": {"model": {"type": "String"}}},
+  "@model_sheet_default": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "model_sheet_default_via": "via {provider}",
-  "@model_sheet_default_via": {"placeholders": {"provider": {"type": "String"}}},
+  "@model_sheet_default_via": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "model_sheet_thinking": "Thinking",
   "model_sheet_apply": "Apply",
   "canvas_chat_title": "Chat",
   "canvas_chat_waiting": "Waiting for Hermes…",
   "canvas_chat_waiting_semantics": "Waiting for Hermes",
   "canvas_chat_new_replies": "{count, plural, one{{count} new reply} other{{count} new replies}}",
-  "@canvas_chat_new_replies": {"placeholders": {"count": {"type": "int"}}},
+  "@canvas_chat_new_replies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "canvas_chat_unread_semantics": "{count, plural, one{{count} unread reply} other{{count} unread replies}}",
-  "@canvas_chat_unread_semantics": {"placeholders": {"count": {"type": "int"}}},
+  "@canvas_chat_unread_semantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "canvas_chat_no_unread": "No unread replies",
   "canvas_chat_handle_semantics": "Chat. {status}. {action}",
-  "@canvas_chat_handle_semantics": {"placeholders": {"status": {"type": "String"}, "action": {"type": "String"}}},
+  "@canvas_chat_handle_semantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "canvas_chat_open": "Open",
   "canvas_chat_collapse": "Collapse",
   "canvas_chat_hide": "Hide chat",
@@ -1602,38 +1786,88 @@
   "canvas_chat_show_less": "Show less of the chat",
   "canvas_chat_new_divider": "New",
   "canvas_chat_replied": "Hermes replied. {status}",
-  "@canvas_chat_replied": {"placeholders": {"status": {"type": "String"}}},
+  "@canvas_chat_replied": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "canvas_chat_replied_read": "Hermes replied.",
   "canvas_chat_asked": "Asked Hermes about {label}. Waiting for a reply.",
-  "@canvas_chat_asked": {"placeholders": {"label": {"type": "String"}}},
+  "@canvas_chat_asked": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "activity_tool_suffix": "({tool})",
-  "@activity_tool_suffix": {"description": "Friendly tool name in muted parentheses after a tool call purpose, e.g. \"Checking for an existing bug report (Terminal)\".", "placeholders": {"tool": {"type": "String"}}},
+  "@activity_tool_suffix": {
+    "description": "Friendly tool name in muted parentheses after a tool call purpose, e.g. \"Checking for an existing bug report (Terminal)\".",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
   "activity_sheet_tool_id": "Tool: {tool}",
-  "@activity_sheet_tool_id": {"description": "Exact tool identifier in a tool call detail sheet.", "placeholders": {"tool": {"type": "String"}}},
+  "@activity_sheet_tool_id": {
+    "description": "Exact tool identifier in a tool call detail sheet.",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
   "tool_name_terminal": "Terminal",
-  "@tool_name_terminal": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_terminal": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_read_file": "Read file",
-  "@tool_name_read_file": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_read_file": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_write_file": "Write file",
-  "@tool_name_write_file": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_write_file": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_edit_file": "Edit file",
-  "@tool_name_edit_file": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_edit_file": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_search_files": "Search files",
-  "@tool_name_search_files": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_search_files": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_session_search": "Search past chats",
-  "@tool_name_session_search": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_session_search": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_web_search": "Web search",
-  "@tool_name_web_search": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_web_search": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_web_page": "Web page",
-  "@tool_name_web_page": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_web_page": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_browser": "Browser",
-  "@tool_name_browser": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_browser": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_code": "Code",
-  "@tool_name_code": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_code": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_read_skill": "Read skill",
-  "@tool_name_read_skill": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_read_skill": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "tool_name_inspect_image": "Inspect image",
-  "@tool_name_inspect_image": {"description": "Friendly name of a Hermes tool shown in chat activity rows."},
+  "@tool_name_inspect_image": {
+    "description": "Friendly name of a Hermes tool shown in chat activity rows."
+  },
   "approval_action_approve_once": "Approve once",
   "approval_action_session": "For this session",
   "approval_card_title_decided": "Command approval",
@@ -1641,75 +1875,213 @@
   "approval_card_show_command": "Show command",
   "approval_card_hide_command": "Hide command",
   "approval_card_decided_by_you": "by you · {time}",
-  "@approval_card_decided_by_you": {"description": "Under an approval card's outcome chip: who decided and when.", "placeholders": {"time": {"type": "String"}}},
+  "@approval_card_decided_by_you": {
+    "description": "Under an approval card's outcome chip: who decided and when.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "approval_notice_title": "Approval waiting",
   "approval_notice_in_chat": "in {chat}",
-  "@approval_notice_in_chat": {"description": "Approval notice subtitle: the chat that holds the waiting approval.", "placeholders": {"chat": {"type": "String"}}},
+  "@approval_notice_in_chat": {
+    "description": "Approval notice subtitle: the chat that holds the waiting approval.",
+    "placeholders": {
+      "chat": {
+        "type": "String"
+      }
+    }
+  },
   "inline_ask_eyebrow": "Hermes is asking",
-  "@inline_ask_eyebrow": {"description": "Eyebrow on an inline clarify-question card in the chat, and the notice title for a waiting question."},
+  "@inline_ask_eyebrow": {
+    "description": "Eyebrow on an inline clarify-question card in the chat, and the notice title for a waiting question."
+  },
   "inline_ask_suggested": "Suggested",
-  "@inline_ask_suggested": {"description": "Badge on the choice Hermes recommends in an inline question card."},
+  "@inline_ask_suggested": {
+    "description": "Badge on the choice Hermes recommends in an inline question card."
+  },
   "inline_ask_skipped": "Skipped",
-  "@inline_ask_skipped": {"description": "Outcome chip on a question or secret card the user skipped."},
+  "@inline_ask_skipped": {
+    "description": "Outcome chip on a question or secret card the user skipped."
+  },
   "inline_ask_closed": "No longer needed",
-  "@inline_ask_closed": {"description": "Outcome chip on a question or secret card Hermes withdrew before it was answered."},
+  "@inline_ask_closed": {
+    "description": "Outcome chip on a question or secret card Hermes withdrew before it was answered."
+  },
   "inline_secret_eyebrow": "Hermes needs a secret",
-  "@inline_secret_eyebrow": {"description": "Eyebrow on an inline secret/password card, and the notice title for a waiting secret."},
+  "@inline_secret_eyebrow": {
+    "description": "Eyebrow on an inline secret/password card, and the notice title for a waiting secret."
+  },
   "inline_secret_saved": "Saved, hidden",
-  "@inline_secret_saved": {"description": "Outcome chip after a secret was sent; the value is never shown."},
+  "@inline_secret_saved": {
+    "description": "Outcome chip after a secret was sent; the value is never shown."
+  },
   "inline_secret_sent": "Sent, hidden",
-  "@inline_secret_sent": {"description": "Outcome chip after a sudo password was sent; the value is never shown."},
+  "@inline_secret_sent": {
+    "description": "Outcome chip after a sudo password was sent; the value is never shown."
+  },
   "inline_secret_show": "Show value",
-  "@inline_secret_show": {"description": "Tooltip: reveal the typed secret in the field."},
+  "@inline_secret_show": {
+    "description": "Tooltip: reveal the typed secret in the field."
+  },
   "inline_secret_hide": "Hide value",
-  "@inline_secret_hide": {"description": "Tooltip: mask the typed secret in the field."},
+  "@inline_secret_hide": {
+    "description": "Tooltip: mask the typed secret in the field."
+  },
   "inline_secret_where": "Sent straight to the Hermes gateway for its settings. This app never keeps it or shows it in the chat.",
-  "@inline_secret_where": {"description": "Where a secret typed into the inline card goes."},
+  "@inline_secret_where": {
+    "description": "Where a secret typed into the inline card goes."
+  },
   "inline_secret_where_sudo": "Sent straight to the Hermes gateway for this command only. This app never keeps it or shows it in the chat.",
-  "@inline_secret_where_sudo": {"description": "Where a sudo password typed into the inline card goes."},
+  "@inline_secret_where_sudo": {
+    "description": "Where a sudo password typed into the inline card goes."
+  },
   "thread_replied_at": "You replied · {time}",
-  "@thread_replied_at": {"description": "On a thread question card after the user replied inline.", "placeholders": {"time": {"type": "String"}}},
+  "@thread_replied_at": {
+    "description": "On a thread question card after the user replied inline.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "thread_reply_send": "Send reply",
-  "@thread_reply_send": {"description": "Accessibility label of the send button in a thread card reply field."},
+  "@thread_reply_send": {
+    "description": "Accessibility label of the send button in a thread card reply field."
+  },
   "agent_sudo_not_now": "Not now",
-  "@agent_sudo_not_now": {"description": "Closes the inline SUDO password form without saving."},
+  "@agent_sudo_not_now": {
+    "description": "Closes the inline SUDO password form without saving."
+  },
   "inline_requests_waiting": "{count} requests waiting",
-  "@inline_requests_waiting": {"description": "Notice title when several requests (approvals, questions, secrets) wait in other chats.", "placeholders": {"count": {"type": "int"}}},
+  "@inline_requests_waiting": {
+    "description": "Notice title when several requests (approvals, questions, secrets) wait in other chats.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "model_progress_loading": "Loading {model}",
-  "@model_progress_loading": {"description": "Status line in the reply's place while a local model loads (cold start); model is its display name.", "placeholders": {"model": {"type": "String"}}},
+  "@model_progress_loading": {
+    "description": "Status line in the reply's place while a local model loads (cold start); model is its display name.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "model_progress_loading_model": "Loading the model",
-  "@model_progress_loading_model": {"description": "Status line while a local model loads when the gateway did not name it."},
+  "@model_progress_loading_model": {
+    "description": "Status line while a local model loads when the gateway did not name it."
+  },
   "model_progress_reading": "Reading your message",
-  "@model_progress_reading": {"description": "Status line in the reply's place while a local model reads the prompt before its first token."},
+  "@model_progress_reading": {
+    "description": "Status line in the reply's place while a local model reads the prompt before its first token."
+  },
   "model_progress_percent": "{percent}%",
-  "@model_progress_percent": {"description": "How far the model has loaded or read, as a whole percent.", "placeholders": {"percent": {"type": "int"}}},
+  "@model_progress_percent": {
+    "description": "How far the model has loaded or read, as a whole percent.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "model_progress_history": "{tokens} tokens of chat history",
-  "@model_progress_history": {"description": "Caption under the reading status: the size of the chat history the model reads.", "placeholders": {"tokens": {"type": "String"}}},
+  "@model_progress_history": {
+    "description": "Caption under the reading status: the size of the chat history the model reads.",
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
   "model_timing_loaded_in": "loaded in {seconds} s",
-  "@model_timing_loaded_in": {"description": "Part of the timing line under a reply: how long the model took to load.", "placeholders": {"seconds": {"type": "String"}}},
+  "@model_timing_loaded_in": {
+    "description": "Part of the timing line under a reply: how long the model took to load.",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "model_timing_already_loaded": "already loaded",
-  "@model_timing_already_loaded": {"description": "Part of the timing line under a reply: the model was already in memory."},
+  "@model_timing_already_loaded": {
+    "description": "Part of the timing line under a reply: the model was already in memory."
+  },
   "model_timing_read_in": "read in {seconds} s",
-  "@model_timing_read_in": {"description": "Part of the timing line under a reply: how long the model took to read the prompt.", "placeholders": {"seconds": {"type": "String"}}},
+  "@model_timing_read_in": {
+    "description": "Part of the timing line under a reply: how long the model took to read the prompt.",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "model_timing_tokens_per_second": "{rate} tokens/s",
-  "@model_timing_tokens_per_second": {"description": "Part of the timing line under a reply: generation speed.", "placeholders": {"rate": {"type": "String"}}},
+  "@model_timing_tokens_per_second": {
+    "description": "Part of the timing line under a reply: generation speed.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_title": "Board",
   "project_board_open_count": "{count} open",
-  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_open_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_updated_now": "updated just now",
   "project_board_updated_minutes": "updated {minutes} min ago",
-  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_updated_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_col_in_progress": "In progress",
   "project_board_col_ready": "Ready",
   "project_board_col_blocked": "Blocked",
   "project_board_col_done": "Done",
   "project_board_col_other": "Other open",
   "project_board_run_title": "Epic run · {epic}",
-  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_board_run_title": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_run_progress": "{done} of {total} done · {live} being worked on",
-  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "@project_board_run_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "live": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_needs_you": "{count} need you",
-  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_run_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_watch": "Watch",
   "project_board_run_show_all": "Show all",
   "project_board_phase_queued": "Queued",
@@ -1721,13 +2093,37 @@
   "project_board_phase_done": "Done",
   "project_board_phase_needs_you": "Needs you",
   "project_board_attempt": "attempt {n}",
-  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "@project_board_attempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_minutes": "{minutes} min",
-  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_waiting_on": "Waiting on {count}",
-  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_waiting_on": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unlocks": "Unlocks {count}",
-  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unassigned": "Unassigned",
   "project_board_unsupported_title": "Not available on this Hermes yet",
   "project_board_unsupported_body": "This Hermes can't read project boards. Update Hermes to see this project's issues here.",
@@ -1736,20 +2132,56 @@
   "project_board_failed_title": "Couldn't read the board",
   "project_board_retry": "Retry",
   "project_board_stale": "Board from {minutes} min ago · reconnecting",
-  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_stale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_truncated": "Showing the first 500 open issues",
   "project_board_empty_column": "Nothing here",
   "project_board_done_newest": "Showing the newest {shown} of {total}",
-  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_board_done_newest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_now": "Now · {epic}",
-  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_issue_now": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_open_execution": "Open execution",
   "project_issue_acceptance": "Acceptance",
   "project_issue_acceptance_met": "{met} of {total} shown met",
-  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_issue_acceptance_met": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_no_evidence": "No evidence yet",
   "project_issue_evidence": "Handoff evidence · {evidence}",
-  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "@project_issue_evidence": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_verified": "Verified by Hermes's check",
   "project_issue_check_failed": "Hermes's check failed",
   "project_issue_description": "Description",
@@ -1765,7 +2197,13 @@
   "project_issue_created": "Created",
   "project_issue_comments": "Comments",
   "project_issue_closed_because": "Closed: {reason}",
-  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_issue_closed_because": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_copy_id": "Copy issue ID",
   "project_issue_copied": "Issue ID copied",
   "project_issue_failed": "Couldn't read this issue",
@@ -1783,18 +2221,57 @@
   "project_exec_not_yet": "Not yet",
   "project_exec_now": "now",
   "project_exec_attempt_row": "Attempt {n} · {outcome}",
-  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@project_exec_attempt_row": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_attempt_running": "running",
   "project_exec_files": "{count} files changed",
-  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_criteria": "{count} criteria with evidence",
-  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_criteria": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_landed_sha": "Integrated at {sha}",
-  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_landed_sha": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_failed": "Failed: {reason}",
-  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_exec_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_from_base": "fresh checkout of {sha}",
-  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_from_base": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_landing_pending": "Merges into the run's branch once verified",
   "project_exec_closed_pending": "Hermes closes the issue in Beads only after it lands",
   "project_exec_failed_read": "Couldn't read this card",
@@ -1841,71 +2318,1378 @@
     }
   },
   "thread_marker_started": "Started a thread: {title}",
-  "@thread_marker_started": {"placeholders": {"title": {"type": "String"}}},
+  "@thread_marker_started": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "thread_marker_needs_you": "Needs you: {question}",
-  "@thread_marker_needs_you": {"placeholders": {"question": {"type": "String"}}},
+  "@thread_marker_needs_you": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
   "thread_marker_failed": "Failed: {error}",
-  "@thread_marker_failed": {"placeholders": {"error": {"type": "String"}}},
+  "@thread_marker_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "thread_marker_stopped": "Stopped by you",
   "thread_answer": "Answer",
   "thread_reply_more": "Reply…",
   "thread_retry": "Retry",
   "thread_show": "Show",
   "thread_count_needs_you": "{count, plural, one{{count} needs you} other{{count} need you}}",
-  "@thread_count_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_count_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_count_failed": "{count} failed",
-  "@thread_count_failed": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_count_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_count_running": "{count} running",
-  "@thread_count_running": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_count_running": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_count_waiting": "{count} waiting",
-  "@thread_count_waiting": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_count_waiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_count_done": "{count} done",
-  "@thread_count_done": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_count_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_count_total": "{count, plural, one{{count} thread} other{{count} threads}}",
-  "@thread_count_total": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_count_total": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_pill_running": "{count, plural, one{{count} thread running} other{{count} threads running}}",
-  "@thread_pill_running": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_pill_running": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_pill_done": "{count, plural, one{{count} thread done} other{{count} threads done}}",
-  "@thread_pill_done": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_pill_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_pill_hint": "Opens the threads tray",
   "thread_tray_finished": "{count, plural, one{{count} finished} other{{count} finished}}",
-  "@thread_tray_finished": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_tray_finished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_tray_close": "Close the threads tray",
   "thread_announce_needs_you": "{title} needs you",
-  "@thread_announce_needs_you": {"placeholders": {"title": {"type": "String"}}},
+  "@thread_announce_needs_you": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "thread_announce_failed": "{title} failed",
-  "@thread_announce_failed": {"placeholders": {"title": {"type": "String"}}},
+  "@thread_announce_failed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "thread_filter_all": "All",
   "thread_reports_batch": "{count, plural, one{{count} thread report} other{{count} thread reports}} · {outcome}",
-  "@thread_reports_batch": {"placeholders": {"count": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@thread_reports_batch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "thread_reports_all_done": "all done",
   "thread_reports_stopped": "{count} stopped",
-  "@thread_reports_stopped": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_reports_stopped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_tray_round": "{count, plural, one{This round · {count} thread} other{This round · {count} threads}}",
-  "@thread_tray_round": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_tray_round": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_tray_earlier": "{count, plural, other{Earlier in this chat · {count} finished}}",
-  "@thread_tray_earlier": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_tray_earlier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_tray_more": "+{count} more",
-  "@thread_tray_more": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_tray_more": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_models_header": "{count, plural, one{Models · 1 run} other{Models · {count} runs}}",
-  "@thread_models_header": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_models_header": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_models_different_count": "{count, plural, other{{count} different}}",
-  "@thread_models_different_count": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_models_different_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_model_different": "Different",
   "thread_model_same": "Same model",
   "thread_model_not_reported": "Not reported",
   "thread_model_asked_for": "asked for {model}",
-  "@thread_model_asked_for": {"placeholders": {"model": {"type": "String"}}},
+  "@thread_model_asked_for": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "thread_model_warning_count": "{count, plural, one{1 warning} other{{count} warnings}}",
-  "@thread_model_warning_count": {"placeholders": {"count": {"type": "int"}}},
+  "@thread_model_warning_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thread_model_source_usage": "From Claude's usage record for this run.",
   "thread_model_source_response": "From the model name in Codex's server reply.",
   "thread_model_source_store": "From agy's own record of this turn.",
   "thread_model_source_other": "From the CLI's own record of this run.",
   "thread_model_answered_instead": "{served} answered instead of {requested}.",
-  "@thread_model_answered_instead": {"placeholders": {"served": {"type": "String"}, "requested": {"type": "String"}}},
+  "@thread_model_answered_instead": {
+    "placeholders": {
+      "served": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
   "thread_model_no_record": "The CLI kept no record of this run, so the model that answered is unknown. It is not assumed to be the one asked for.",
   "thread_model_ran": "Ran {duration}",
-  "@thread_model_ran": {"placeholders": {"duration": {"type": "String"}}},
-  "thread_model_unfinished": "Did not finish"
+  "@thread_model_ran": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_model_unfinished": "Did not finish",
+  "thread_worker_requested": "{model} (requested)",
+  "@thread_worker_requested": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_model_confirmed": "Model {model}, confirmed by the worker",
+  "@thread_worker_model_confirmed": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_model_default": "Model {model}, the worker's default",
+  "@thread_worker_model_default": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_model_configured": "Model {model}, as configured",
+  "@thread_worker_model_configured": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_model_requested_only": "Model {model} requested, not yet confirmed",
+  "@thread_worker_model_requested_only": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_model_plain": "Model {model}",
+  "@thread_worker_model_plain": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_model_requested": "Requested model {model}",
+  "@thread_worker_model_requested": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_effort_acknowledged": "Effort {effort}, acknowledged by the server",
+  "@thread_worker_effort_acknowledged": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_effort_default": "Effort {effort}, the worker's default",
+  "@thread_worker_effort_default": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_effort_configured": "Effort {effort}, as configured",
+  "@thread_worker_effort_configured": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_effort_unavailable": "The worker offers no effort setting",
+  "thread_worker_effort_requested_only": "Effort {effort} requested, not yet acknowledged",
+  "@thread_worker_effort_requested_only": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_effort_plain": "Effort {effort}",
+  "@thread_worker_effort_plain": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_worker_effort_requested": "Requested effort {effort}",
+  "@thread_worker_effort_requested": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "thread_tool_run": "{count, plural, one{{count} tool call} other{{count} tool calls}}",
+  "@thread_tool_run": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thread_tool_run_kind": "Tool calls",
+  "thread_checkpoint_update": "Update",
+  "thread_checkpoint_question": "Question",
+  "kanban_board_title": "Kanban board",
+  "kanban_board_preview_subtitle": "Preview · synthetic data",
+  "kanban_board_preview_banner_title": "Synthetic preview",
+  "kanban_board_preview_banner_body": "These cards are made-up fixture data, not a live board. Nothing here starts, stops or changes a job.",
+  "kanban_board_synthetic_badge": "Synthetic",
+  "kanban_board_refresh": "Read the board again",
+  "kanban_board_lanes_label": "Lanes",
+  "kanban_board_lane_active": "Active",
+  "kanban_board_lane_queued": "Queued",
+  "kanban_board_column_triage": "Triage",
+  "kanban_board_column_todo": "To do",
+  "kanban_board_column_scheduled": "Scheduled",
+  "kanban_board_column_ready": "Ready",
+  "kanban_board_lane_count": "{lane}, {count, plural, one{{count} card} other{{count} cards}}",
+  "@kanban_board_lane_count": {
+    "placeholders": {
+      "lane": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_board_unassigned": "Unassigned",
+  "kanban_board_assigned_to": "Assigned to {name}",
+  "@kanban_board_assigned_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_board_block_dependency": "Waiting on another card",
+  "kanban_board_block_needs_input": "Needs input",
+  "kanban_board_block_capability": "Missing a capability",
+  "kanban_board_block_transient": "Temporary failure",
+  "kanban_board_latest_handoff": "Latest handoff",
+  "kanban_board_last_error": "Last error",
+  "kanban_board_details": "Details",
+  "kanban_board_field_assignee": "Assignee",
+  "kanban_board_field_priority": "Priority",
+  "kanban_board_field_created": "Created",
+  "kanban_board_field_started": "Run started",
+  "kanban_board_field_completed": "Completed",
+  "kanban_board_field_run": "Current run",
+  "kanban_board_field_subtasks": "Subtasks",
+  "kanban_board_subtasks_progress": "{done} of {total} done",
+  "@kanban_board_subtasks_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_board_field_comments": "Comments",
+  "kanban_board_field_failures": "Failed attempts",
+  "kanban_board_field_card_id": "Card",
+  "kanban_board_select_title": "Select a card",
+  "kanban_board_select_body": "Its status, owner and latest handoff appear here.",
+  "kanban_board_summary_title": "Board summary",
+  "kanban_board_summary_fixture_caption": "Synthetic fixture · not live data",
+  "kanban_board_loading": "Reading the board…",
+  "kanban_board_empty_title": "No cards yet",
+  "kanban_board_empty_body": "Cards appear here when tasks are added to the board.",
+  "kanban_board_lane_empty_title": "Nothing in {lane}",
+  "@kanban_board_lane_empty_title": {
+    "placeholders": {
+      "lane": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_board_lane_empty_body": "Other lanes may still have cards.",
+  "kanban_board_show_active": "Show active cards",
+  "kanban_board_unavailable_title": "Board not available",
+  "kanban_board_unavailable_body": "This connection doesn't offer a Kanban board the app can read yet.",
+  "kanban_board_error_title": "Couldn't read the board",
+  "kanban_board_error_body": "Check the connection and try again.",
+  "kanban_board_ago_now": "Just now",
+  "kanban_board_ago_minutes": "{count, plural, one{{count} min ago} other{{count} min ago}}",
+  "@kanban_board_ago_minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_board_ago_hours": "{count, plural, one{{count} hour ago} other{{count} hours ago}}",
+  "@kanban_board_ago_hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_board_ago_days": "{count, plural, one{{count} day ago} other{{count} days ago}}",
+  "@kanban_board_ago_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_board_close_details": "Close details",
+  "@kanban_board_close_details": {
+    "description": "Tooltip and TalkBack label for closing a Kanban card's detail sheet on the wide status-column board."
+  },
+  "kanban_board_lane_no_cards": "No cards",
+  "@kanban_board_lane_no_cards": {
+    "description": "Shown inside an empty status column of the wide Kanban board."
+  },
+  "kanban_workflow_title": "Workflow",
+  "@kanban_workflow_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Title of the Workflow view of the Kanban board."
+  },
+  "kanban_workflow_open": "Open in Workflow",
+  "@kanban_workflow_open": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Button under a linked card's board details that opens the Workflow view focused on that card."
+  },
+  "kanban_workflow_back_to_board": "Back to board",
+  "@kanban_workflow_back_to_board": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): App-bar action that leaves Workflow and returns to the board."
+  },
+  "kanban_workflow_links_summary": "Waiting on {parents} · Unlocks {children}",
+  "@kanban_workflow_links_summary": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): How many prerequisites and dependents a card has.",
+    "placeholders": {
+      "parents": {
+        "type": "int"
+      },
+      "children": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_synthetic_note": "Synthetic walkthrough: made-up cards and evidence. Nothing here changes a job.",
+  "@kanban_workflow_synthetic_note": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Note at the top of the Workflow preview."
+  },
+  "kanban_workflow_stale": "Showing an older read. Refresh failed.",
+  "@kanban_workflow_stale": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Shown when a refresh fails and the last read stays visible."
+  },
+  "kanban_workflow_stale_at": "Showing the read from {when}. Refresh failed.",
+  "@kanban_workflow_stale_at": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Shown when a refresh fails; when is a relative time such as '5 minutes ago'.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_loading": "Reading card details…",
+  "@kanban_workflow_loading": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Loading state for a card's details."
+  },
+  "kanban_workflow_show_list": "List",
+  "@kanban_workflow_show_list": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Toggle that shows the relationships as a list instead of a graph."
+  },
+  "kanban_workflow_show_graph": "Graph",
+  "@kanban_workflow_show_graph": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Toggle that shows the relationships as a graph."
+  },
+  "kanban_workflow_show_earlier": "Show earlier stages ({count})",
+  "@kanban_workflow_show_earlier": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Reveals the prerequisites of the focused card's prerequisites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_hide_earlier": "Hide earlier stages",
+  "@kanban_workflow_hide_earlier": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Hides the earlier stages again."
+  },
+  "kanban_workflow_graph_hint": "Arrows run from a prerequisite to the card that waits on it. Dashed arrows link other cards.",
+  "@kanban_workflow_graph_hint": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): One-line explanation under the focused graph."
+  },
+  "kanban_workflow_waiting_on": "Waiting on",
+  "@kanban_workflow_waiting_on": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Group of a card's prerequisites."
+  },
+  "kanban_workflow_unlocks": "Unlocks",
+  "@kanban_workflow_unlocks": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Group of the cards that wait on this card."
+  },
+  "kanban_workflow_in_parallel": "In parallel",
+  "@kanban_workflow_in_parallel": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Group of cards that feed the same dependent as the focused card."
+  },
+  "kanban_workflow_still_open": "Still open · {count}",
+  "@kanban_workflow_still_open": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Prerequisites the scheduler still counts as open.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_satisfied": "Satisfied · {count}",
+  "@kanban_workflow_satisfied": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Expandable group of prerequisites that are done or archived.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_no_prerequisites": "No prerequisites. Nothing to wait on.",
+  "@kanban_workflow_no_prerequisites": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Empty Waiting on group."
+  },
+  "kanban_workflow_no_dependents": "Nothing waits on this card.",
+  "@kanban_workflow_no_dependents": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Empty Unlocks group."
+  },
+  "kanban_workflow_not_shown": "{count, plural, one{1 more linked card not shown} other{{count} more linked cards not shown}}",
+  "@kanban_workflow_not_shown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The board counts more links than the details read so far name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_feeds": "Feeds {titles}",
+  "@kanban_workflow_feeds": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under an earlier-stage card: the prerequisites it feeds.",
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_also_feeds": "Also feeds {titles}",
+  "@kanban_workflow_also_feeds": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under a parallel card: the dependents it also feeds.",
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_also_waits_on": "{count, plural, one{Also waits on 1 more} other{Also waits on {count} more}}",
+  "@kanban_workflow_also_waits_on": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under a dependent: its other prerequisites, from its details.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_released_by_this": "Released when this card is done or archived",
+  "@kanban_workflow_released_by_this": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under a dependent whose only open prerequisite is the focused card."
+  },
+  "kanban_workflow_others_not_loaded": "{count, plural, =0{Its details are not loaded} one{Board counts 1 other prerequisite; details not loaded} other{Board counts {count} other prerequisites; details not loaded}}",
+  "@kanban_workflow_others_not_loaded": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under a dependent whose details were not read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_row_earlier": "Earlier stages",
+  "@kanban_workflow_row_earlier": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph row label for earlier-stage cards."
+  },
+  "kanban_workflow_row_focus": "This card",
+  "@kanban_workflow_row_focus": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph row label for the focused card."
+  },
+  "kanban_workflow_row_focus_peers": "This card · In parallel",
+  "@kanban_workflow_row_focus_peers": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph row label for the focused card and its parallel peers."
+  },
+  "kanban_workflow_relation_focus": "This card",
+  "@kanban_workflow_relation_focus": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of the focused graph node."
+  },
+  "kanban_workflow_relation_prerequisite": "Prerequisite",
+  "@kanban_workflow_relation_prerequisite": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of a prerequisite node."
+  },
+  "kanban_workflow_relation_earlier": "Earlier stage",
+  "@kanban_workflow_relation_earlier": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of an earlier-stage node."
+  },
+  "kanban_workflow_relation_dependent": "Waits on this card",
+  "@kanban_workflow_relation_dependent": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of a dependent node."
+  },
+  "kanban_workflow_relation_peer": "In parallel",
+  "@kanban_workflow_relation_peer": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of a parallel peer node."
+  },
+  "kanban_workflow_focus_hint": "focus Workflow on this card",
+  "@kanban_workflow_focus_hint": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): TalkBack hint for activating a related card."
+  },
+  "kanban_workflow_held_short": "Held at intake",
+  "@kanban_workflow_held_short": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short status suffix for a card held by its intake."
+  },
+  "kanban_workflow_state_archived": "Archived",
+  "@kanban_workflow_state_archived": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Status of an archived card."
+  },
+  "kanban_workflow_state_unknown": "Status unknown",
+  "@kanban_workflow_state_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Status that could not be read."
+  },
+  "kanban_workflow_card_not_found_title": "Not on this board",
+  "@kanban_workflow_card_not_found_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A card's details read returned not found."
+  },
+  "kanban_workflow_card_not_found_body": "This card is no longer on this board. Go back to choose another.",
+  "@kanban_workflow_card_not_found_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Body for a card that is not found."
+  },
+  "kanban_workflow_card_denied_title": "No permission to read this card",
+  "@kanban_workflow_card_denied_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A card's details read was refused."
+  },
+  "kanban_workflow_card_denied_body": "This connection may not read this card's details. Its evidence reads as unknown.",
+  "@kanban_workflow_card_denied_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Body for a refused read."
+  },
+  "kanban_workflow_card_failed_title": "Couldn't read this card",
+  "@kanban_workflow_card_failed_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A card's details read failed."
+  },
+  "kanban_workflow_card_failed_body": "The rest of the view still works. Try again.",
+  "@kanban_workflow_card_failed_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Body for a failed card read."
+  },
+  "kanban_workflow_retry_card": "Read this card again",
+  "@kanban_workflow_retry_card": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Tooltip for retrying one card's read."
+  },
+  "kanban_workflow_no_beads_link": "No Beads link. This is a Kanban-only card.",
+  "@kanban_workflow_no_beads_link": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A card with no structured Beads link."
+  },
+  "kanban_workflow_chat_origin": "Started from a chat. A chat is where it came from, not a board dependency.",
+  "@kanban_workflow_chat_origin": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A card that records an originating chat."
+  },
+  "kanban_workflow_ready_intake_hold": "Held at intake",
+  "@kanban_workflow_ready_intake_hold": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: the card was created held and not released yet."
+  },
+  "kanban_workflow_ready_intake_hold_body": "Not released yet. The coordinator releases it after checking the link on both sides.",
+  "@kanban_workflow_ready_intake_hold_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Explains an intake hold."
+  },
+  "kanban_workflow_ready_waiting": "{count, plural, one{Waiting on 1 prerequisite} other{Waiting on {count} prerequisites}}",
+  "@kanban_workflow_ready_waiting": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: open prerequisites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_ready_todo": "To do. Not promoted yet.",
+  "@kanban_workflow_ready_todo": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: todo with no open prerequisites."
+  },
+  "kanban_workflow_ready_unclaimed": "Ready. No worker has claimed it yet.",
+  "@kanban_workflow_ready_unclaimed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: ready and not claimed."
+  },
+  "kanban_workflow_ready_unclaimed_body": "The board reports no reason for the wait.",
+  "@kanban_workflow_ready_unclaimed_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): No dispatch reason was reported."
+  },
+  "kanban_workflow_ready_paused": "Ready. Dispatch paused.",
+  "@kanban_workflow_ready_paused": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: ready but dispatch paused with a reported reason."
+  },
+  "kanban_workflow_pause_rate_limited": "Reported: rate limited.",
+  "@kanban_workflow_pause_rate_limited": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Reported reason for a dispatch pause."
+  },
+  "kanban_workflow_pause_spawn_failed": "Reported: a worker failed to start.",
+  "@kanban_workflow_pause_spawn_failed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Reported reason for a dispatch pause."
+  },
+  "kanban_workflow_ready_triage": "In triage. Needs sorting before it can run.",
+  "@kanban_workflow_ready_triage": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: triage."
+  },
+  "kanban_workflow_ready_running": "Running · attempt {attempt}, run #{run}",
+  "@kanban_workflow_ready_running": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: running, with the active attempt.",
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "run": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_ready_changes": "Changes requested. Back with the implementer.",
+  "@kanban_workflow_ready_changes": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Readiness: rework after review."
+  },
+  "kanban_workflow_done_not_accepted": "Card done. That is not acceptance or issue closure.",
+  "@kanban_workflow_done_not_accepted": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under a done integration card."
+  },
+  "kanban_workflow_archived_body": "Counts as finished for scheduling. Passes no handoff to the cards that wait on it.",
+  "@kanban_workflow_archived_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Explains an archived card."
+  },
+  "kanban_workflow_schedulable_not_evidence": "Ready to schedule is not evidence: see the handoffs below.",
+  "@kanban_workflow_schedulable_not_evidence": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Under a ready integration card with an evidence gap."
+  },
+  "kanban_workflow_ran_as": "Ran as {profile}",
+  "@kanban_workflow_ran_as": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The profile a run actually used.",
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_attempts": "Attempts ({count})",
+  "@kanban_workflow_attempts": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Title of the attempt history.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_no_attempts": "No attempts yet.",
+  "@kanban_workflow_no_attempts": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Empty attempt history."
+  },
+  "kanban_workflow_same_card": "Same card {id} across {count} attempts",
+  "@kanban_workflow_same_card": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Shown when a card has several attempts.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_attempt_title": "Attempt {index} · run #{run}",
+  "@kanban_workflow_attempt_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): One attempt row.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "run": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_attempt_active": "Active",
+  "@kanban_workflow_attempt_active": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The attempt that is running now."
+  },
+  "kanban_workflow_attempt_started": "started {when}",
+  "@kanban_workflow_attempt_started": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): When the active attempt started.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_workspace_refused": "Workspace check failed",
+  "@kanban_workflow_workspace_refused": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): An attempt refused by its workspace or base check."
+  },
+  "kanban_workflow_expected_base": "Expected base",
+  "@kanban_workflow_expected_base": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Workspace check: the batch's expected base."
+  },
+  "kanban_workflow_observed_base": "Observed base",
+  "@kanban_workflow_observed_base": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Workspace check: the base the run found."
+  },
+  "kanban_workflow_writes": "Writes",
+  "@kanban_workflow_writes": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Workspace check: whether the run wrote anything."
+  },
+  "kanban_workflow_no_write": "No write recorded",
+  "@kanban_workflow_no_write": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The run reports it wrote nothing."
+  },
+  "kanban_workflow_write_unknown": "Not reported",
+  "@kanban_workflow_write_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The run did not report whether it wrote."
+  },
+  "kanban_workflow_outcome_running": "Running",
+  "@kanban_workflow_outcome_running": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_completed": "Completed",
+  "@kanban_workflow_outcome_completed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_blocked": "Blocked",
+  "@kanban_workflow_outcome_blocked": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_crashed": "Crashed",
+  "@kanban_workflow_outcome_crashed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_timed_out": "Timed out",
+  "@kanban_workflow_outcome_timed_out": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_reclaimed": "Reclaimed",
+  "@kanban_workflow_outcome_reclaimed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_spawn_failed": "Failed to start",
+  "@kanban_workflow_outcome_spawn_failed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_gave_up": "Gave up",
+  "@kanban_workflow_outcome_gave_up": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_stale": "Went stale",
+  "@kanban_workflow_outcome_stale": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_review": "Sent to review",
+  "@kanban_workflow_outcome_review": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_changes": "Changes requested",
+  "@kanban_workflow_outcome_changes": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_scheduled": "Scheduled",
+  "@kanban_workflow_outcome_scheduled": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome."
+  },
+  "kanban_workflow_outcome_unknown": "Ended (outcome not recognized)",
+  "@kanban_workflow_outcome_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Run outcome this build does not know."
+  },
+  "kanban_workflow_handoff_title": "Handoff evidence",
+  "@kanban_workflow_handoff_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Title of a card's reported handoff."
+  },
+  "kanban_workflow_handoff_not_yet": "No handoff yet: no attempt has completed.",
+  "@kanban_workflow_handoff_not_yet": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Handoff block before any completed attempt."
+  },
+  "kanban_workflow_handoff_unstructured": "No structured handoff. Any summary above is prose and is not read as evidence.",
+  "@kanban_workflow_handoff_unstructured": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A completed attempt without structured handoff fields."
+  },
+  "kanban_workflow_provenance": "From attempt {attempt} · run #{run} · proposed run metadata",
+  "@kanban_workflow_provenance": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Where the shown handoff came from.",
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "run": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_field_branch": "Branch",
+  "@kanban_workflow_field_branch": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Handoff field."
+  },
+  "kanban_workflow_field_base": "Base",
+  "@kanban_workflow_field_base": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Handoff field: the base commit."
+  },
+  "kanban_workflow_field_result": "Result commit",
+  "@kanban_workflow_field_result": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Handoff field: the resulting commit."
+  },
+  "kanban_workflow_field_paths": "Changed paths",
+  "@kanban_workflow_field_paths": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Handoff field."
+  },
+  "kanban_workflow_field_checks": "Checks",
+  "@kanban_workflow_field_checks": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Handoff field: check outcomes."
+  },
+  "kanban_workflow_not_reported": "Not reported",
+  "@kanban_workflow_not_reported": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A required handoff field is missing."
+  },
+  "kanban_workflow_check_passed": "Passed",
+  "@kanban_workflow_check_passed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Check outcome."
+  },
+  "kanban_workflow_check_failed": "Failed",
+  "@kanban_workflow_check_failed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Check outcome."
+  },
+  "kanban_workflow_check_unknown": "Unknown",
+  "@kanban_workflow_check_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Check outcome not reported."
+  },
+  "kanban_workflow_evidence_reported": "Handoff reported (run #{run})",
+  "@kanban_workflow_evidence_reported": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state: every required field present.",
+    "placeholders": {
+      "run": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_evidence_incomplete": "Handoff incomplete: missing {fields}",
+  "@kanban_workflow_evidence_incomplete": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state: missing fields, named.",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_evidence_checks_failed": "Handoff reports a failed check",
+  "@kanban_workflow_evidence_checks_failed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state."
+  },
+  "kanban_workflow_evidence_base_mismatch": "Handoff base differs from the batch pin",
+  "@kanban_workflow_evidence_base_mismatch": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state."
+  },
+  "kanban_workflow_evidence_archived": "Archived without a handoff: satisfies scheduling only",
+  "@kanban_workflow_evidence_archived": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state for an archived prerequisite."
+  },
+  "kanban_workflow_evidence_none": "Done, but no completed attempt recorded a handoff",
+  "@kanban_workflow_evidence_none": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state."
+  },
+  "kanban_workflow_evidence_not_yet": "No handoff yet: still open",
+  "@kanban_workflow_evidence_not_yet": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state for an open prerequisite."
+  },
+  "kanban_workflow_evidence_unknown": "Evidence unknown: details could not be read",
+  "@kanban_workflow_evidence_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Evidence state when the prerequisite is unreadable."
+  },
+  "kanban_workflow_tag_fixture_proposed": "Proposed · fixture",
+  "@kanban_workflow_tag_fixture_proposed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Tag on values that are not canonical board fields."
+  },
+  "kanban_workflow_batch_title": "Beads batch",
+  "@kanban_workflow_batch_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Title of the coordinator's batch record."
+  },
+  "kanban_workflow_batch_issue": "Issue",
+  "@kanban_workflow_batch_issue": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Batch record field."
+  },
+  "kanban_workflow_batch_batch": "Batch",
+  "@kanban_workflow_batch_batch": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Batch record field."
+  },
+  "kanban_workflow_batch_lane": "Lane",
+  "@kanban_workflow_batch_lane": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Batch record field."
+  },
+  "kanban_workflow_batch_coordinator": "Coordinator",
+  "@kanban_workflow_batch_coordinator": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Batch record field."
+  },
+  "kanban_workflow_batch_pin": "Pinned base",
+  "@kanban_workflow_batch_pin": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Batch record field."
+  },
+  "kanban_workflow_batch_link": "Link",
+  "@kanban_workflow_batch_link": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Batch record field: the issue-card link."
+  },
+  "kanban_workflow_batch_link_verified": "Recorded on the issue and the card",
+  "@kanban_workflow_batch_link_verified": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The link was read back on both sides."
+  },
+  "kanban_workflow_batch_link_missing": "Not yet recorded on the issue. The card stays held.",
+  "@kanban_workflow_batch_link_missing": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The link is not verified on both sides."
+  },
+  "kanban_workflow_role_writer": "writer",
+  "@kanban_workflow_role_writer": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Lane role."
+  },
+  "kanban_workflow_role_integration": "integration",
+  "@kanban_workflow_role_integration": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Lane role."
+  },
+  "kanban_workflow_integration_title": "Integration",
+  "@kanban_workflow_integration_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Title of an integration card's evidence."
+  },
+  "kanban_workflow_checkpoints_title": "Integration checkpoints",
+  "@kanban_workflow_checkpoints_title": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Title of the A2UI checkpoint summary."
+  },
+  "kanban_workflow_checkpoints_caption_fixture": "Synthetic fixture · proposed fields",
+  "@kanban_workflow_checkpoints_caption_fixture": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Source caption of the checkpoint summary in the preview."
+  },
+  "kanban_workflow_checkpoints_caption_live": "From the board's task and run reads",
+  "@kanban_workflow_checkpoints_caption_live": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Source caption of the checkpoint summary on live data."
+  },
+  "kanban_workflow_checkpoint_scheduler": "Scheduler",
+  "@kanban_workflow_checkpoint_scheduler": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Checkpoint: scheduler readiness."
+  },
+  "kanban_workflow_checkpoint_handoffs": "Handoffs",
+  "@kanban_workflow_checkpoint_handoffs": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Checkpoint: prerequisites' handoffs."
+  },
+  "kanban_workflow_inputs": "Inputs",
+  "@kanban_workflow_inputs": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Integration section: the prerequisites it consumes."
+  },
+  "kanban_workflow_scheduler_satisfied": "Scheduler: satisfied ({status})",
+  "@kanban_workflow_scheduler_satisfied": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): An input's scheduler state.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_scheduler_open": "Scheduler: still open ({status})",
+  "@kanban_workflow_scheduler_open": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): An input's scheduler state.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_input_not_consumed": "Not consumed by the integrator yet",
+  "@kanban_workflow_input_not_consumed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): An input the integration record does not list."
+  },
+  "kanban_workflow_input_accepted": "Accepted exact commit {sha} from run #{run}",
+  "@kanban_workflow_input_accepted": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): An accepted input.",
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      },
+      "run": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_input_rejected": "Not accepted: {reason}",
+  "@kanban_workflow_input_rejected": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A rejected input, with the recorded reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_combined": "Combined verification",
+  "@kanban_workflow_combined": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Integration section."
+  },
+  "kanban_workflow_outcome": "Outcome",
+  "@kanban_workflow_outcome": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Label for a section's outcome line."
+  },
+  "kanban_workflow_combined_not_run": "Not run yet",
+  "@kanban_workflow_combined_not_run": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Combined verification has not run."
+  },
+  "kanban_workflow_combined_in_progress": "In progress; nothing recorded yet",
+  "@kanban_workflow_combined_in_progress": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The integration is running."
+  },
+  "kanban_workflow_combined_passed": "Passed",
+  "@kanban_workflow_combined_passed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Combined verification passed."
+  },
+  "kanban_workflow_combined_failed": "Failed",
+  "@kanban_workflow_combined_failed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Combined verification failed."
+  },
+  "kanban_workflow_unknown_value": "Unknown: not reported",
+  "@kanban_workflow_unknown_value": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A value that was not reported (distinct from failed)."
+  },
+  "kanban_workflow_checkout": "Checkout",
+  "@kanban_workflow_checkout": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The integration's separate checkout."
+  },
+  "kanban_workflow_combined_sha": "Combined commit",
+  "@kanban_workflow_combined_sha": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The combined revision."
+  },
+  "kanban_workflow_conflict": "Conflict",
+  "@kanban_workflow_conflict": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A recorded conflict."
+  },
+  "kanban_workflow_landing": "Guarded landing",
+  "@kanban_workflow_landing": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Integration section."
+  },
+  "kanban_workflow_landing_not_attempted": "Not attempted",
+  "@kanban_workflow_landing_not_attempted": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Landing outcome."
+  },
+  "kanban_workflow_landing_landed": "Landed on the unchanged destination",
+  "@kanban_workflow_landing_landed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Landing outcome."
+  },
+  "kanban_workflow_landing_moved": "Refused: the destination moved",
+  "@kanban_workflow_landing_moved": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Landing outcome."
+  },
+  "kanban_workflow_destination": "Destination",
+  "@kanban_workflow_destination": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The destination ref."
+  },
+  "kanban_workflow_expected": "Expected",
+  "@kanban_workflow_expected": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Destination's expected revision."
+  },
+  "kanban_workflow_observed": "Observed",
+  "@kanban_workflow_observed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Destination's observed revision."
+  },
+  "kanban_workflow_landed_sha": "Landed commit",
+  "@kanban_workflow_landed_sha": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): The revision landed."
+  },
+  "kanban_workflow_publication": "Publication or deployment",
+  "@kanban_workflow_publication": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Integration section."
+  },
+  "kanban_workflow_not_recorded": "Not recorded",
+  "@kanban_workflow_not_recorded": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Nothing was recorded (neutral, not a failure)."
+  },
+  "kanban_workflow_pr_head": "PR exact head",
+  "@kanban_workflow_pr_head": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): A recorded GitHub exact-head receipt."
+  },
+  "kanban_workflow_pr_head_body": "{sha} · checks {outcome}. This is the PR head, not the combined result.",
+  "@kanban_workflow_pr_head_body": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): PR exact-head receipt.",
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_issue": "Issue acceptance and closure",
+  "@kanban_workflow_issue": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Integration section owned by the coordinator."
+  },
+  "kanban_workflow_closure_open": "Open. Only the coordinator accepts and closes the issue.",
+  "@kanban_workflow_closure_open": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Issue still open."
+  },
+  "kanban_workflow_closure_accepted": "Accepted and closed by {coordinator} against {revision}",
+  "@kanban_workflow_closure_accepted": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Issue accepted by the coordinator.",
+    "placeholders": {
+      "coordinator": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_closure_unavailable": "Not available here: Beads owns it",
+  "@kanban_workflow_closure_unavailable": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Issue state cannot be read on Android."
+  },
+  "kanban_workflow_owners": "Read only. The integrator lands with a guarded update; only the coordinator accepts and closes the issue.",
+  "@kanban_workflow_owners": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Names who owns later decisions; no control is offered."
+  },
+  "kanban_workflow_cp_combined": "Combined",
+  "@kanban_workflow_cp_combined": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: combined verification."
+  },
+  "kanban_workflow_cp_landing": "Landing",
+  "@kanban_workflow_cp_landing": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: guarded landing."
+  },
+  "kanban_workflow_cp_publication": "Publication",
+  "@kanban_workflow_cp_publication": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: publication or deployment."
+  },
+  "kanban_workflow_cp_issue": "Issue",
+  "@kanban_workflow_cp_issue": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: issue acceptance and closure."
+  },
+  "kanban_workflow_cp_waiting": "Waiting on {count}",
+  "@kanban_workflow_cp_waiting": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: open prerequisites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_cp_held": "Held",
+  "@kanban_workflow_cp_held": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: held at intake."
+  },
+  "kanban_workflow_cp_schedulable": "Schedulable",
+  "@kanban_workflow_cp_schedulable": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: ready to schedule (not evidence)."
+  },
+  "kanban_workflow_cp_card_done": "Card done",
+  "@kanban_workflow_cp_card_done": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: the card is done (not acceptance)."
+  },
+  "kanban_workflow_cp_handoffs": "{reported} of {total}",
+  "@kanban_workflow_cp_handoffs": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: handoffs reported.",
+    "placeholders": {
+      "reported": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_cp_handoffs_unknown": "{reported} of {total}, rest unknown",
+  "@kanban_workflow_cp_handoffs_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail when a prerequisite is unreadable.",
+    "placeholders": {
+      "reported": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kanban_workflow_cp_not_run": "Not run",
+  "@kanban_workflow_cp_not_run": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: combined verification not run."
+  },
+  "kanban_workflow_cp_unknown": "Unknown",
+  "@kanban_workflow_cp_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: not reported (distinct from failed)."
+  },
+  "kanban_workflow_cp_landed": "Landed",
+  "@kanban_workflow_cp_landed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: landed on the unchanged destination."
+  },
+  "kanban_workflow_cp_moved": "Refused",
+  "@kanban_workflow_cp_moved": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: landing refused because the destination moved (the native line says why)."
+  },
+  "kanban_workflow_cp_open": "Open",
+  "@kanban_workflow_cp_open": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: issue open; the coordinator decides."
+  },
+  "kanban_workflow_cp_accepted": "Accepted",
+  "@kanban_workflow_cp_accepted": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: the coordinator accepted and closed the issue."
+  },
+  "kanban_workflow_cp_unreadable": "Not readable",
+  "@kanban_workflow_cp_unreadable": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: issue state is not readable here."
+  },
+  "kanban_workflow_ev_reported": "Handoff reported",
+  "@kanban_workflow_ev_reported": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  },
+  "kanban_workflow_ev_missing": "Missing: {fields}",
+  "@kanban_workflow_ev_missing": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line: missing handoff fields.",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "kanban_workflow_ev_failed": "A check failed",
+  "@kanban_workflow_ev_failed": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  },
+  "kanban_workflow_ev_base": "Base differs from pin",
+  "@kanban_workflow_ev_base": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  },
+  "kanban_workflow_ev_archived": "Archived: no handoff",
+  "@kanban_workflow_ev_archived": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  },
+  "kanban_workflow_ev_none": "No handoff",
+  "@kanban_workflow_ev_none": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  },
+  "kanban_workflow_ev_not_yet": "No handoff yet",
+  "@kanban_workflow_ev_not_yet": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  },
+  "kanban_workflow_ev_unknown": "Evidence unknown",
+  "@kanban_workflow_ev_unknown": {
+    "description": "Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line."
+  }
 }

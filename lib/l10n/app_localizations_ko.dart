@@ -5051,4 +5051,974 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get thread_model_unfinished => '완료되지 않음';
+
+  @override
+  String thread_worker_requested(String model) {
+    return '$model (요청됨)';
+  }
+
+  @override
+  String thread_worker_model_confirmed(String model) {
+    return '모델 $model, 워커가 확인함';
+  }
+
+  @override
+  String thread_worker_model_default(String model) {
+    return '모델 $model, 워커 기본값';
+  }
+
+  @override
+  String thread_worker_model_configured(String model) {
+    return '모델 $model, 설정대로';
+  }
+
+  @override
+  String thread_worker_model_requested_only(String model) {
+    return '모델 $model 요청됨, 아직 확인되지 않음';
+  }
+
+  @override
+  String thread_worker_model_plain(String model) {
+    return '모델 $model';
+  }
+
+  @override
+  String thread_worker_model_requested(String model) {
+    return '요청한 모델 $model';
+  }
+
+  @override
+  String thread_worker_effort_acknowledged(String effort) {
+    return '추론 수준 $effort, 서버가 수신함';
+  }
+
+  @override
+  String thread_worker_effort_default(String effort) {
+    return '추론 수준 $effort, 워커 기본값';
+  }
+
+  @override
+  String thread_worker_effort_configured(String effort) {
+    return '추론 수준 $effort, 설정대로';
+  }
+
+  @override
+  String get thread_worker_effort_unavailable => '워커에 추론 수준 설정이 없습니다';
+
+  @override
+  String thread_worker_effort_requested_only(String effort) {
+    return '추론 수준 $effort 요청됨, 아직 수신되지 않음';
+  }
+
+  @override
+  String thread_worker_effort_plain(String effort) {
+    return '추론 수준 $effort';
+  }
+
+  @override
+  String thread_worker_effort_requested(String effort) {
+    return '요청한 추론 수준 $effort';
+  }
+
+  @override
+  String thread_tool_run(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 호출 $count회',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread_tool_run_kind => '도구 호출';
+
+  @override
+  String get thread_checkpoint_update => '업데이트';
+
+  @override
+  String get thread_checkpoint_question => '질문';
+
+  @override
+  String get kanban_board_title => 'Kanban board';
+
+  @override
+  String get kanban_board_preview_subtitle => 'Preview · synthetic data';
+
+  @override
+  String get kanban_board_preview_banner_title => 'Synthetic preview';
+
+  @override
+  String get kanban_board_preview_banner_body =>
+      'These cards are made-up fixture data, not a live board. Nothing here starts, stops or changes a job.';
+
+  @override
+  String get kanban_board_synthetic_badge => 'Synthetic';
+
+  @override
+  String get kanban_board_refresh => 'Read the board again';
+
+  @override
+  String get kanban_board_lanes_label => 'Lanes';
+
+  @override
+  String get kanban_board_lane_active => 'Active';
+
+  @override
+  String get kanban_board_lane_queued => 'Queued';
+
+  @override
+  String get kanban_board_column_triage => 'Triage';
+
+  @override
+  String get kanban_board_column_todo => 'To do';
+
+  @override
+  String get kanban_board_column_scheduled => 'Scheduled';
+
+  @override
+  String get kanban_board_column_ready => 'Ready';
+
+  @override
+  String kanban_board_lane_count(String lane, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '$count card',
+    );
+    return '$lane, $_temp0';
+  }
+
+  @override
+  String get kanban_board_unassigned => 'Unassigned';
+
+  @override
+  String kanban_board_assigned_to(String name) {
+    return 'Assigned to $name';
+  }
+
+  @override
+  String get kanban_board_block_dependency => 'Waiting on another card';
+
+  @override
+  String get kanban_board_block_needs_input => 'Needs input';
+
+  @override
+  String get kanban_board_block_capability => 'Missing a capability';
+
+  @override
+  String get kanban_board_block_transient => 'Temporary failure';
+
+  @override
+  String get kanban_board_latest_handoff => 'Latest handoff';
+
+  @override
+  String get kanban_board_last_error => 'Last error';
+
+  @override
+  String get kanban_board_details => 'Details';
+
+  @override
+  String get kanban_board_field_assignee => 'Assignee';
+
+  @override
+  String get kanban_board_field_priority => 'Priority';
+
+  @override
+  String get kanban_board_field_created => 'Created';
+
+  @override
+  String get kanban_board_field_started => 'Run started';
+
+  @override
+  String get kanban_board_field_completed => 'Completed';
+
+  @override
+  String get kanban_board_field_run => 'Current run';
+
+  @override
+  String get kanban_board_field_subtasks => 'Subtasks';
+
+  @override
+  String kanban_board_subtasks_progress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get kanban_board_field_comments => 'Comments';
+
+  @override
+  String get kanban_board_field_failures => 'Failed attempts';
+
+  @override
+  String get kanban_board_field_card_id => 'Card';
+
+  @override
+  String get kanban_board_select_title => 'Select a card';
+
+  @override
+  String get kanban_board_select_body =>
+      'Its status, owner and latest handoff appear here.';
+
+  @override
+  String get kanban_board_summary_title => 'Board summary';
+
+  @override
+  String get kanban_board_summary_fixture_caption =>
+      'Synthetic fixture · not live data';
+
+  @override
+  String get kanban_board_loading => 'Reading the board…';
+
+  @override
+  String get kanban_board_empty_title => 'No cards yet';
+
+  @override
+  String get kanban_board_empty_body =>
+      'Cards appear here when tasks are added to the board.';
+
+  @override
+  String kanban_board_lane_empty_title(String lane) {
+    return 'Nothing in $lane';
+  }
+
+  @override
+  String get kanban_board_lane_empty_body =>
+      'Other lanes may still have cards.';
+
+  @override
+  String get kanban_board_show_active => 'Show active cards';
+
+  @override
+  String get kanban_board_unavailable_title => 'Board not available';
+
+  @override
+  String get kanban_board_unavailable_body =>
+      'This connection doesn\'t offer a Kanban board the app can read yet.';
+
+  @override
+  String get kanban_board_error_title => 'Couldn\'t read the board';
+
+  @override
+  String get kanban_board_error_body => 'Check the connection and try again.';
+
+  @override
+  String get kanban_board_ago_now => 'Just now';
+
+  @override
+  String kanban_board_ago_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+      one: '$count min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kanban_board_ago_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '$count hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kanban_board_ago_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '$count day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kanban_board_close_details => 'Close details';
+
+  @override
+  String get kanban_board_lane_no_cards => 'No cards';
+
+  @override
+  String get kanban_workflow_title => 'Workflow';
+
+  @override
+  String get kanban_workflow_open => 'Open in Workflow';
+
+  @override
+  String get kanban_workflow_back_to_board => 'Back to board';
+
+  @override
+  String kanban_workflow_links_summary(int parents, int children) {
+    return 'Waiting on $parents · Unlocks $children';
+  }
+
+  @override
+  String get kanban_workflow_synthetic_note =>
+      'Synthetic walkthrough: made-up cards and evidence. Nothing here changes a job.';
+
+  @override
+  String get kanban_workflow_stale => 'Showing an older read. Refresh failed.';
+
+  @override
+  String kanban_workflow_stale_at(String when) {
+    return 'Showing the read from $when. Refresh failed.';
+  }
+
+  @override
+  String get kanban_workflow_loading => 'Reading card details…';
+
+  @override
+  String get kanban_workflow_show_list => 'List';
+
+  @override
+  String get kanban_workflow_show_graph => 'Graph';
+
+  @override
+  String kanban_workflow_show_earlier(int count) {
+    return 'Show earlier stages ($count)';
+  }
+
+  @override
+  String get kanban_workflow_hide_earlier => 'Hide earlier stages';
+
+  @override
+  String get kanban_workflow_graph_hint =>
+      'Arrows run from a prerequisite to the card that waits on it. Dashed arrows link other cards.';
+
+  @override
+  String get kanban_workflow_waiting_on => 'Waiting on';
+
+  @override
+  String get kanban_workflow_unlocks => 'Unlocks';
+
+  @override
+  String get kanban_workflow_in_parallel => 'In parallel';
+
+  @override
+  String kanban_workflow_still_open(int count) {
+    return 'Still open · $count';
+  }
+
+  @override
+  String kanban_workflow_satisfied(int count) {
+    return 'Satisfied · $count';
+  }
+
+  @override
+  String get kanban_workflow_no_prerequisites =>
+      'No prerequisites. Nothing to wait on.';
+
+  @override
+  String get kanban_workflow_no_dependents => 'Nothing waits on this card.';
+
+  @override
+  String kanban_workflow_not_shown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more linked cards not shown',
+      one: '1 more linked card not shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kanban_workflow_feeds(String titles) {
+    return 'Feeds $titles';
+  }
+
+  @override
+  String kanban_workflow_also_feeds(String titles) {
+    return 'Also feeds $titles';
+  }
+
+  @override
+  String kanban_workflow_also_waits_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Also waits on $count more',
+      one: 'Also waits on 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kanban_workflow_released_by_this =>
+      'Released when this card is done or archived';
+
+  @override
+  String kanban_workflow_others_not_loaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Board counts $count other prerequisites; details not loaded',
+      one: 'Board counts 1 other prerequisite; details not loaded',
+      zero: 'Its details are not loaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kanban_workflow_row_earlier => 'Earlier stages';
+
+  @override
+  String get kanban_workflow_row_focus => 'This card';
+
+  @override
+  String get kanban_workflow_row_focus_peers => 'This card · In parallel';
+
+  @override
+  String get kanban_workflow_relation_focus => 'This card';
+
+  @override
+  String get kanban_workflow_relation_prerequisite => 'Prerequisite';
+
+  @override
+  String get kanban_workflow_relation_earlier => 'Earlier stage';
+
+  @override
+  String get kanban_workflow_relation_dependent => 'Waits on this card';
+
+  @override
+  String get kanban_workflow_relation_peer => 'In parallel';
+
+  @override
+  String get kanban_workflow_focus_hint => 'focus Workflow on this card';
+
+  @override
+  String get kanban_workflow_held_short => 'Held at intake';
+
+  @override
+  String get kanban_workflow_state_archived => 'Archived';
+
+  @override
+  String get kanban_workflow_state_unknown => 'Status unknown';
+
+  @override
+  String get kanban_workflow_card_not_found_title => 'Not on this board';
+
+  @override
+  String get kanban_workflow_card_not_found_body =>
+      'This card is no longer on this board. Go back to choose another.';
+
+  @override
+  String get kanban_workflow_card_denied_title =>
+      'No permission to read this card';
+
+  @override
+  String get kanban_workflow_card_denied_body =>
+      'This connection may not read this card\'s details. Its evidence reads as unknown.';
+
+  @override
+  String get kanban_workflow_card_failed_title => 'Couldn\'t read this card';
+
+  @override
+  String get kanban_workflow_card_failed_body =>
+      'The rest of the view still works. Try again.';
+
+  @override
+  String get kanban_workflow_retry_card => 'Read this card again';
+
+  @override
+  String get kanban_workflow_no_beads_link =>
+      'No Beads link. This is a Kanban-only card.';
+
+  @override
+  String get kanban_workflow_chat_origin =>
+      'Started from a chat. A chat is where it came from, not a board dependency.';
+
+  @override
+  String get kanban_workflow_ready_intake_hold => 'Held at intake';
+
+  @override
+  String get kanban_workflow_ready_intake_hold_body =>
+      'Not released yet. The coordinator releases it after checking the link on both sides.';
+
+  @override
+  String kanban_workflow_ready_waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Waiting on $count prerequisites',
+      one: 'Waiting on 1 prerequisite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kanban_workflow_ready_todo => 'To do. Not promoted yet.';
+
+  @override
+  String get kanban_workflow_ready_unclaimed =>
+      'Ready. No worker has claimed it yet.';
+
+  @override
+  String get kanban_workflow_ready_unclaimed_body =>
+      'The board reports no reason for the wait.';
+
+  @override
+  String get kanban_workflow_ready_paused => 'Ready. Dispatch paused.';
+
+  @override
+  String get kanban_workflow_pause_rate_limited => 'Reported: rate limited.';
+
+  @override
+  String get kanban_workflow_pause_spawn_failed =>
+      'Reported: a worker failed to start.';
+
+  @override
+  String get kanban_workflow_ready_triage =>
+      'In triage. Needs sorting before it can run.';
+
+  @override
+  String kanban_workflow_ready_running(int attempt, int run) {
+    return 'Running · attempt $attempt, run #$run';
+  }
+
+  @override
+  String get kanban_workflow_ready_changes =>
+      'Changes requested. Back with the implementer.';
+
+  @override
+  String get kanban_workflow_done_not_accepted =>
+      'Card done. That is not acceptance or issue closure.';
+
+  @override
+  String get kanban_workflow_archived_body =>
+      'Counts as finished for scheduling. Passes no handoff to the cards that wait on it.';
+
+  @override
+  String get kanban_workflow_schedulable_not_evidence =>
+      'Ready to schedule is not evidence: see the handoffs below.';
+
+  @override
+  String kanban_workflow_ran_as(String profile) {
+    return 'Ran as $profile';
+  }
+
+  @override
+  String kanban_workflow_attempts(int count) {
+    return 'Attempts ($count)';
+  }
+
+  @override
+  String get kanban_workflow_no_attempts => 'No attempts yet.';
+
+  @override
+  String kanban_workflow_same_card(String id, int count) {
+    return 'Same card $id across $count attempts';
+  }
+
+  @override
+  String kanban_workflow_attempt_title(int index, int run) {
+    return 'Attempt $index · run #$run';
+  }
+
+  @override
+  String get kanban_workflow_attempt_active => 'Active';
+
+  @override
+  String kanban_workflow_attempt_started(String when) {
+    return 'started $when';
+  }
+
+  @override
+  String get kanban_workflow_workspace_refused => 'Workspace check failed';
+
+  @override
+  String get kanban_workflow_expected_base => 'Expected base';
+
+  @override
+  String get kanban_workflow_observed_base => 'Observed base';
+
+  @override
+  String get kanban_workflow_writes => 'Writes';
+
+  @override
+  String get kanban_workflow_no_write => 'No write recorded';
+
+  @override
+  String get kanban_workflow_write_unknown => 'Not reported';
+
+  @override
+  String get kanban_workflow_outcome_running => 'Running';
+
+  @override
+  String get kanban_workflow_outcome_completed => 'Completed';
+
+  @override
+  String get kanban_workflow_outcome_blocked => 'Blocked';
+
+  @override
+  String get kanban_workflow_outcome_crashed => 'Crashed';
+
+  @override
+  String get kanban_workflow_outcome_timed_out => 'Timed out';
+
+  @override
+  String get kanban_workflow_outcome_reclaimed => 'Reclaimed';
+
+  @override
+  String get kanban_workflow_outcome_spawn_failed => 'Failed to start';
+
+  @override
+  String get kanban_workflow_outcome_gave_up => 'Gave up';
+
+  @override
+  String get kanban_workflow_outcome_stale => 'Went stale';
+
+  @override
+  String get kanban_workflow_outcome_review => 'Sent to review';
+
+  @override
+  String get kanban_workflow_outcome_changes => 'Changes requested';
+
+  @override
+  String get kanban_workflow_outcome_scheduled => 'Scheduled';
+
+  @override
+  String get kanban_workflow_outcome_unknown =>
+      'Ended (outcome not recognized)';
+
+  @override
+  String get kanban_workflow_handoff_title => 'Handoff evidence';
+
+  @override
+  String get kanban_workflow_handoff_not_yet =>
+      'No handoff yet: no attempt has completed.';
+
+  @override
+  String get kanban_workflow_handoff_unstructured =>
+      'No structured handoff. Any summary above is prose and is not read as evidence.';
+
+  @override
+  String kanban_workflow_provenance(int attempt, int run) {
+    return 'From attempt $attempt · run #$run · proposed run metadata';
+  }
+
+  @override
+  String get kanban_workflow_field_branch => 'Branch';
+
+  @override
+  String get kanban_workflow_field_base => 'Base';
+
+  @override
+  String get kanban_workflow_field_result => 'Result commit';
+
+  @override
+  String get kanban_workflow_field_paths => 'Changed paths';
+
+  @override
+  String get kanban_workflow_field_checks => 'Checks';
+
+  @override
+  String get kanban_workflow_not_reported => 'Not reported';
+
+  @override
+  String get kanban_workflow_check_passed => 'Passed';
+
+  @override
+  String get kanban_workflow_check_failed => 'Failed';
+
+  @override
+  String get kanban_workflow_check_unknown => 'Unknown';
+
+  @override
+  String kanban_workflow_evidence_reported(int run) {
+    return 'Handoff reported (run #$run)';
+  }
+
+  @override
+  String kanban_workflow_evidence_incomplete(String fields) {
+    return 'Handoff incomplete: missing $fields';
+  }
+
+  @override
+  String get kanban_workflow_evidence_checks_failed =>
+      'Handoff reports a failed check';
+
+  @override
+  String get kanban_workflow_evidence_base_mismatch =>
+      'Handoff base differs from the batch pin';
+
+  @override
+  String get kanban_workflow_evidence_archived =>
+      'Archived without a handoff: satisfies scheduling only';
+
+  @override
+  String get kanban_workflow_evidence_none =>
+      'Done, but no completed attempt recorded a handoff';
+
+  @override
+  String get kanban_workflow_evidence_not_yet => 'No handoff yet: still open';
+
+  @override
+  String get kanban_workflow_evidence_unknown =>
+      'Evidence unknown: details could not be read';
+
+  @override
+  String get kanban_workflow_tag_fixture_proposed => 'Proposed · fixture';
+
+  @override
+  String get kanban_workflow_batch_title => 'Beads batch';
+
+  @override
+  String get kanban_workflow_batch_issue => 'Issue';
+
+  @override
+  String get kanban_workflow_batch_batch => 'Batch';
+
+  @override
+  String get kanban_workflow_batch_lane => 'Lane';
+
+  @override
+  String get kanban_workflow_batch_coordinator => 'Coordinator';
+
+  @override
+  String get kanban_workflow_batch_pin => 'Pinned base';
+
+  @override
+  String get kanban_workflow_batch_link => 'Link';
+
+  @override
+  String get kanban_workflow_batch_link_verified =>
+      'Recorded on the issue and the card';
+
+  @override
+  String get kanban_workflow_batch_link_missing =>
+      'Not yet recorded on the issue. The card stays held.';
+
+  @override
+  String get kanban_workflow_role_writer => 'writer';
+
+  @override
+  String get kanban_workflow_role_integration => 'integration';
+
+  @override
+  String get kanban_workflow_integration_title => 'Integration';
+
+  @override
+  String get kanban_workflow_checkpoints_title => 'Integration checkpoints';
+
+  @override
+  String get kanban_workflow_checkpoints_caption_fixture =>
+      'Synthetic fixture · proposed fields';
+
+  @override
+  String get kanban_workflow_checkpoints_caption_live =>
+      'From the board\'s task and run reads';
+
+  @override
+  String get kanban_workflow_checkpoint_scheduler => 'Scheduler';
+
+  @override
+  String get kanban_workflow_checkpoint_handoffs => 'Handoffs';
+
+  @override
+  String get kanban_workflow_inputs => 'Inputs';
+
+  @override
+  String kanban_workflow_scheduler_satisfied(String status) {
+    return 'Scheduler: satisfied ($status)';
+  }
+
+  @override
+  String kanban_workflow_scheduler_open(String status) {
+    return 'Scheduler: still open ($status)';
+  }
+
+  @override
+  String get kanban_workflow_input_not_consumed =>
+      'Not consumed by the integrator yet';
+
+  @override
+  String kanban_workflow_input_accepted(String sha, int run) {
+    return 'Accepted exact commit $sha from run #$run';
+  }
+
+  @override
+  String kanban_workflow_input_rejected(String reason) {
+    return 'Not accepted: $reason';
+  }
+
+  @override
+  String get kanban_workflow_combined => 'Combined verification';
+
+  @override
+  String get kanban_workflow_outcome => 'Outcome';
+
+  @override
+  String get kanban_workflow_combined_not_run => 'Not run yet';
+
+  @override
+  String get kanban_workflow_combined_in_progress =>
+      'In progress; nothing recorded yet';
+
+  @override
+  String get kanban_workflow_combined_passed => 'Passed';
+
+  @override
+  String get kanban_workflow_combined_failed => 'Failed';
+
+  @override
+  String get kanban_workflow_unknown_value => 'Unknown: not reported';
+
+  @override
+  String get kanban_workflow_checkout => 'Checkout';
+
+  @override
+  String get kanban_workflow_combined_sha => 'Combined commit';
+
+  @override
+  String get kanban_workflow_conflict => 'Conflict';
+
+  @override
+  String get kanban_workflow_landing => 'Guarded landing';
+
+  @override
+  String get kanban_workflow_landing_not_attempted => 'Not attempted';
+
+  @override
+  String get kanban_workflow_landing_landed =>
+      'Landed on the unchanged destination';
+
+  @override
+  String get kanban_workflow_landing_moved => 'Refused: the destination moved';
+
+  @override
+  String get kanban_workflow_destination => 'Destination';
+
+  @override
+  String get kanban_workflow_expected => 'Expected';
+
+  @override
+  String get kanban_workflow_observed => 'Observed';
+
+  @override
+  String get kanban_workflow_landed_sha => 'Landed commit';
+
+  @override
+  String get kanban_workflow_publication => 'Publication or deployment';
+
+  @override
+  String get kanban_workflow_not_recorded => 'Not recorded';
+
+  @override
+  String get kanban_workflow_pr_head => 'PR exact head';
+
+  @override
+  String kanban_workflow_pr_head_body(String sha, String outcome) {
+    return '$sha · checks $outcome. This is the PR head, not the combined result.';
+  }
+
+  @override
+  String get kanban_workflow_issue => 'Issue acceptance and closure';
+
+  @override
+  String get kanban_workflow_closure_open =>
+      'Open. Only the coordinator accepts and closes the issue.';
+
+  @override
+  String kanban_workflow_closure_accepted(String coordinator, String revision) {
+    return 'Accepted and closed by $coordinator against $revision';
+  }
+
+  @override
+  String get kanban_workflow_closure_unavailable =>
+      'Not available here: Beads owns it';
+
+  @override
+  String get kanban_workflow_owners =>
+      'Read only. The integrator lands with a guarded update; only the coordinator accepts and closes the issue.';
+
+  @override
+  String get kanban_workflow_cp_combined => 'Combined';
+
+  @override
+  String get kanban_workflow_cp_landing => 'Landing';
+
+  @override
+  String get kanban_workflow_cp_publication => 'Publication';
+
+  @override
+  String get kanban_workflow_cp_issue => 'Issue';
+
+  @override
+  String kanban_workflow_cp_waiting(int count) {
+    return 'Waiting on $count';
+  }
+
+  @override
+  String get kanban_workflow_cp_held => 'Held';
+
+  @override
+  String get kanban_workflow_cp_schedulable => 'Schedulable';
+
+  @override
+  String get kanban_workflow_cp_card_done => 'Card done';
+
+  @override
+  String kanban_workflow_cp_handoffs(int reported, int total) {
+    return '$reported of $total';
+  }
+
+  @override
+  String kanban_workflow_cp_handoffs_unknown(int reported, int total) {
+    return '$reported of $total, rest unknown';
+  }
+
+  @override
+  String get kanban_workflow_cp_not_run => 'Not run';
+
+  @override
+  String get kanban_workflow_cp_unknown => 'Unknown';
+
+  @override
+  String get kanban_workflow_cp_landed => 'Landed';
+
+  @override
+  String get kanban_workflow_cp_moved => 'Refused';
+
+  @override
+  String get kanban_workflow_cp_open => 'Open';
+
+  @override
+  String get kanban_workflow_cp_accepted => 'Accepted';
+
+  @override
+  String get kanban_workflow_cp_unreadable => 'Not readable';
+
+  @override
+  String get kanban_workflow_ev_reported => 'Handoff reported';
+
+  @override
+  String kanban_workflow_ev_missing(String fields) {
+    return 'Missing: $fields';
+  }
+
+  @override
+  String get kanban_workflow_ev_failed => 'A check failed';
+
+  @override
+  String get kanban_workflow_ev_base => 'Base differs from pin';
+
+  @override
+  String get kanban_workflow_ev_archived => 'Archived: no handoff';
+
+  @override
+  String get kanban_workflow_ev_none => 'No handoff';
+
+  @override
+  String get kanban_workflow_ev_not_yet => 'No handoff yet';
+
+  @override
+  String get kanban_workflow_ev_unknown => 'Evidence unknown';
 }

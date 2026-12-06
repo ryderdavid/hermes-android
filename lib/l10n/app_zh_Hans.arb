@@ -1111,21 +1111,57 @@
   "model_timing_tokens_per_second": "每秒 {rate} 个令牌",
   "project_board_title": "看板",
   "project_board_open_count": "{count} 个未关闭",
-  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_open_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_updated_now": "刚刚更新",
   "project_board_updated_minutes": "{minutes} 分钟前更新",
-  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_updated_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_col_in_progress": "进行中",
   "project_board_col_ready": "就绪",
   "project_board_col_blocked": "已阻塞",
   "project_board_col_done": "已完成",
   "project_board_col_other": "其他未关闭",
   "project_board_run_title": "Epic 运行 · {epic}",
-  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_board_run_title": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_run_progress": "已完成 {done}/{total} · {live} 个进行中",
-  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "@project_board_run_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "live": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_needs_you": "{count} 个需要你处理",
-  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_run_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_watch": "查看",
   "project_board_run_show_all": "显示全部",
   "project_board_phase_queued": "排队中",
@@ -1137,13 +1173,37 @@
   "project_board_phase_done": "已完成",
   "project_board_phase_needs_you": "需要你处理",
   "project_board_attempt": "第 {n} 次尝试",
-  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "@project_board_attempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_minutes": "{minutes} 分钟",
-  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_waiting_on": "等待 {count} 个",
-  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_waiting_on": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unlocks": "解锁 {count} 个",
-  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unassigned": "未分配",
   "project_board_unsupported_title": "此 Hermes 暂不支持",
   "project_board_unsupported_body": "此 Hermes 无法读取项目看板。请更新 Hermes，以便在此查看该项目的问题。",
@@ -1152,20 +1212,56 @@
   "project_board_failed_title": "无法读取看板",
   "project_board_retry": "重试",
   "project_board_stale": "{minutes} 分钟前的看板 · 正在重新连接",
-  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_stale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_truncated": "仅显示前 500 个未关闭的问题",
   "project_board_empty_column": "暂无内容",
   "project_board_done_newest": "显示最新的 {shown} 个，共 {total} 个",
-  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_board_done_newest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_now": "当前 · {epic}",
-  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_issue_now": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_open_execution": "打开执行详情",
   "project_issue_acceptance": "验收标准",
   "project_issue_acceptance_met": "已显示的 {total} 项中满足 {met} 项",
-  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_issue_acceptance_met": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_no_evidence": "暂无证据",
   "project_issue_evidence": "移交证据 · {evidence}",
-  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "@project_issue_evidence": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_verified": "已通过 Hermes 检查验证",
   "project_issue_check_failed": "Hermes 检查未通过",
   "project_issue_description": "描述",
@@ -1181,7 +1277,13 @@
   "project_issue_created": "创建时间",
   "project_issue_comments": "评论",
   "project_issue_closed_because": "已关闭：{reason}",
-  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_issue_closed_because": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_copy_id": "复制问题 ID",
   "project_issue_copied": "问题 ID 已复制",
   "project_issue_failed": "无法读取此问题",
@@ -1199,18 +1301,57 @@
   "project_exec_not_yet": "尚未",
   "project_exec_now": "现在",
   "project_exec_attempt_row": "第 {n} 次尝试 · {outcome}",
-  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@project_exec_attempt_row": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_attempt_running": "运行中",
   "project_exec_files": "已更改 {count} 个文件",
-  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_criteria": "{count} 项标准有证据",
-  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_criteria": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_landed_sha": "已合入于 {sha}",
-  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_landed_sha": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_failed": "失败：{reason}",
-  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_exec_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_from_base": "基于 {sha} 的全新检出",
-  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_from_base": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_landing_pending": "验证后合并到本次运行的分支",
   "project_exec_closed_pending": "Hermes 仅在合入后才会在 Beads 中关闭该问题",
   "project_exec_failed_read": "无法读取此卡片",
@@ -1267,5 +1408,23 @@
   "thread_model_answered_instead": "回答的是 {served}，而不是 {requested}。",
   "thread_model_no_record": "CLI 没有记录本次运行，因此不知道是哪个模型回答的。不会假定是所请求的模型。",
   "thread_model_ran": "运行 {duration}",
-  "thread_model_unfinished": "未完成"
+  "thread_model_unfinished": "未完成",
+  "thread_worker_requested": "{model}（已请求）",
+  "thread_worker_model_confirmed": "模型 {model}，已由工作者确认",
+  "thread_worker_model_default": "模型 {model}，工作者默认值",
+  "thread_worker_model_configured": "模型 {model}，按配置",
+  "thread_worker_model_requested_only": "已请求模型 {model}，尚未确认",
+  "thread_worker_model_plain": "模型 {model}",
+  "thread_worker_model_requested": "请求的模型 {model}",
+  "thread_worker_effort_acknowledged": "推理强度 {effort}，服务器已确认收到",
+  "thread_worker_effort_default": "推理强度 {effort}，工作者默认值",
+  "thread_worker_effort_configured": "推理强度 {effort}，按配置",
+  "thread_worker_effort_unavailable": "工作者不提供推理强度设置",
+  "thread_worker_effort_requested_only": "已请求推理强度 {effort}，尚未确认收到",
+  "thread_worker_effort_plain": "推理强度 {effort}",
+  "thread_worker_effort_requested": "请求的推理强度 {effort}",
+  "thread_tool_run": "{count, plural, other{{count} 次工具调用}}",
+  "thread_tool_run_kind": "工具调用",
+  "thread_checkpoint_update": "更新",
+  "thread_checkpoint_question": "问题"
 }

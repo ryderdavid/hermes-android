@@ -215,6 +215,8 @@ ThreadRosterRow rosterRow(
   String? childSessionId,
   String? delegationId,
   Map<String, dynamic>? question,
+  Map<String, dynamic>? runtime,
+  String? workerState,
 }) => ThreadRosterRow.parse({
   'subagent_id': id,
   'goal': goal,
@@ -226,4 +228,6 @@ ThreadRosterRow rosterRow(
   'child_session_id': childSessionId,
   'delegation_id': delegationId,
   'pending_question': question,
+  'runtime': ?runtime,
+  'worker_state': ?workerState,
 })!;

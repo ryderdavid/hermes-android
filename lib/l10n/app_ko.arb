@@ -1111,21 +1111,57 @@
   "model_timing_tokens_per_second": "초당 {rate}토큰",
   "project_board_title": "보드",
   "project_board_open_count": "열림 {count}개",
-  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_open_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_updated_now": "방금 업데이트됨",
   "project_board_updated_minutes": "{minutes}분 전 업데이트됨",
-  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_updated_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_col_in_progress": "진행 중",
   "project_board_col_ready": "준비됨",
   "project_board_col_blocked": "차단됨",
   "project_board_col_done": "완료",
   "project_board_col_other": "기타 열림",
   "project_board_run_title": "에픽 실행 · {epic}",
-  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_board_run_title": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_run_progress": "{total}개 중 {done}개 완료 · {live}개 작업 중",
-  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "@project_board_run_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "live": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_needs_you": "{count}개가 확인 필요",
-  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_run_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_watch": "보기",
   "project_board_run_show_all": "모두 보기",
   "project_board_phase_queued": "대기 중",
@@ -1137,13 +1173,37 @@
   "project_board_phase_done": "완료",
   "project_board_phase_needs_you": "확인 필요",
   "project_board_attempt": "시도 {n}",
-  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "@project_board_attempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_minutes": "{minutes}분",
-  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_waiting_on": "{count}개 대기 중",
-  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_waiting_on": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unlocks": "{count}개 해제",
-  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unassigned": "담당자 없음",
   "project_board_unsupported_title": "이 Hermes에서는 아직 사용할 수 없습니다",
   "project_board_unsupported_body": "이 Hermes는 프로젝트 보드를 읽을 수 없습니다. 이 프로젝트의 이슈를 여기서 보려면 Hermes를 업데이트하세요.",
@@ -1152,20 +1212,56 @@
   "project_board_failed_title": "보드를 읽을 수 없습니다",
   "project_board_retry": "재시도",
   "project_board_stale": "{minutes}분 전 보드 · 다시 연결 중",
-  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_stale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_truncated": "열린 이슈 처음 500개를 표시 중",
   "project_board_empty_column": "항목 없음",
   "project_board_done_newest": "{total}개 중 최신 {shown}개 표시 중",
-  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_board_done_newest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_now": "지금 · {epic}",
-  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_issue_now": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_open_execution": "실행 열기",
   "project_issue_acceptance": "인수 조건",
   "project_issue_acceptance_met": "표시된 {total}개 중 {met}개 충족",
-  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_issue_acceptance_met": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_no_evidence": "아직 증거 없음",
   "project_issue_evidence": "인계 증거 · {evidence}",
-  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "@project_issue_evidence": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_verified": "Hermes 검사로 검증됨",
   "project_issue_check_failed": "Hermes 검사 실패",
   "project_issue_description": "설명",
@@ -1181,7 +1277,13 @@
   "project_issue_created": "생성일",
   "project_issue_comments": "댓글",
   "project_issue_closed_because": "닫힘: {reason}",
-  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_issue_closed_because": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_copy_id": "이슈 ID 복사",
   "project_issue_copied": "이슈 ID가 복사되었습니다",
   "project_issue_failed": "이 이슈를 읽을 수 없습니다",
@@ -1199,18 +1301,57 @@
   "project_exec_not_yet": "아직 없음",
   "project_exec_now": "지금",
   "project_exec_attempt_row": "시도 {n} · {outcome}",
-  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@project_exec_attempt_row": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_attempt_running": "실행 중",
   "project_exec_files": "파일 {count}개 변경",
-  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_criteria": "증거가 있는 기준 {count}개",
-  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_criteria": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_landed_sha": "{sha}에 통합됨",
-  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_landed_sha": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_failed": "실패: {reason}",
-  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_exec_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_from_base": "{sha}의 새 체크아웃",
-  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_from_base": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_landing_pending": "검증되면 실행 브랜치에 병합됩니다",
   "project_exec_closed_pending": "Hermes는 통합된 후에만 Beads에서 이슈를 닫습니다",
   "project_exec_failed_read": "이 카드를 읽을 수 없습니다",
@@ -1267,5 +1408,23 @@
   "thread_model_answered_instead": "{requested} 대신 {served}이(가) 응답했습니다.",
   "thread_model_no_record": "CLI가 이 실행을 기록하지 않아 응답한 모델을 알 수 없습니다. 요청한 모델로 간주하지 않습니다.",
   "thread_model_ran": "실행 시간 {duration}",
-  "thread_model_unfinished": "완료되지 않음"
+  "thread_model_unfinished": "완료되지 않음",
+  "thread_worker_requested": "{model} (요청됨)",
+  "thread_worker_model_confirmed": "모델 {model}, 워커가 확인함",
+  "thread_worker_model_default": "모델 {model}, 워커 기본값",
+  "thread_worker_model_configured": "모델 {model}, 설정대로",
+  "thread_worker_model_requested_only": "모델 {model} 요청됨, 아직 확인되지 않음",
+  "thread_worker_model_plain": "모델 {model}",
+  "thread_worker_model_requested": "요청한 모델 {model}",
+  "thread_worker_effort_acknowledged": "추론 수준 {effort}, 서버가 수신함",
+  "thread_worker_effort_default": "추론 수준 {effort}, 워커 기본값",
+  "thread_worker_effort_configured": "추론 수준 {effort}, 설정대로",
+  "thread_worker_effort_unavailable": "워커에 추론 수준 설정이 없습니다",
+  "thread_worker_effort_requested_only": "추론 수준 {effort} 요청됨, 아직 수신되지 않음",
+  "thread_worker_effort_plain": "추론 수준 {effort}",
+  "thread_worker_effort_requested": "요청한 추론 수준 {effort}",
+  "thread_tool_run": "{count, plural, other{도구 호출 {count}회}}",
+  "thread_tool_run_kind": "도구 호출",
+  "thread_checkpoint_update": "업데이트",
+  "thread_checkpoint_question": "질문"
 }

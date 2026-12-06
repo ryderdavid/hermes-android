@@ -1111,21 +1111,57 @@
   "model_timing_tokens_per_second": "{rate} токенов/с",
   "project_board_title": "Доска",
   "project_board_open_count": "Открыто: {count}",
-  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_open_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_updated_now": "обновлено только что",
   "project_board_updated_minutes": "обновлено {minutes} мин назад",
-  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_updated_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_col_in_progress": "В работе",
   "project_board_col_ready": "Готово к работе",
   "project_board_col_blocked": "Заблокировано",
   "project_board_col_done": "Готово",
   "project_board_col_other": "Прочие открытые",
   "project_board_run_title": "Запуск эпика · {epic}",
-  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_board_run_title": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_run_progress": "Готово {done} из {total} · в работе: {live}",
-  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "@project_board_run_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "live": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_needs_you": "Нужно ваше участие: {count}",
-  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_run_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_watch": "Следить",
   "project_board_run_show_all": "Показать все",
   "project_board_phase_queued": "В очереди",
@@ -1137,13 +1173,37 @@
   "project_board_phase_done": "Готово",
   "project_board_phase_needs_you": "Нужны вы",
   "project_board_attempt": "попытка {n}",
-  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "@project_board_attempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_minutes": "{minutes} мин",
-  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_waiting_on": "Ждёт: {count}",
-  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_waiting_on": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unlocks": "Разблокирует: {count}",
-  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unassigned": "Не назначено",
   "project_board_unsupported_title": "На этом Hermes пока недоступно",
   "project_board_unsupported_body": "Этот Hermes не умеет читать доски проектов. Обновите Hermes, чтобы видеть здесь задачи этого проекта.",
@@ -1152,20 +1212,56 @@
   "project_board_failed_title": "Не удалось прочитать доску",
   "project_board_retry": "Повторить",
   "project_board_stale": "Доска {minutes} мин назад · переподключение",
-  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_stale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_truncated": "Показаны первые 500 открытых задач",
   "project_board_empty_column": "Здесь пусто",
   "project_board_done_newest": "Показаны последние {shown} из {total}",
-  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_board_done_newest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_now": "Сейчас · {epic}",
-  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_issue_now": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_open_execution": "Открыть выполнение",
   "project_issue_acceptance": "Критерии приёмки",
   "project_issue_acceptance_met": "Выполнено {met} из {total} показанных",
-  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_issue_acceptance_met": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_no_evidence": "Подтверждений пока нет",
   "project_issue_evidence": "Подтверждение передачи · {evidence}",
-  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "@project_issue_evidence": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_verified": "Подтверждено проверкой Hermes",
   "project_issue_check_failed": "Проверка Hermes не пройдена",
   "project_issue_description": "Описание",
@@ -1181,7 +1277,13 @@
   "project_issue_created": "Создано",
   "project_issue_comments": "Комментарии",
   "project_issue_closed_because": "Закрыто: {reason}",
-  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_issue_closed_because": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_copy_id": "Копировать ID задачи",
   "project_issue_copied": "ID задачи скопирован",
   "project_issue_failed": "Не удалось прочитать задачу",
@@ -1199,18 +1301,57 @@
   "project_exec_not_yet": "Ещё нет",
   "project_exec_now": "сейчас",
   "project_exec_attempt_row": "Попытка {n} · {outcome}",
-  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@project_exec_attempt_row": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_attempt_running": "выполняется",
   "project_exec_files": "Изменено файлов: {count}",
-  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_criteria": "Критериев с подтверждением: {count}",
-  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_criteria": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_landed_sha": "Интегрировано в {sha}",
-  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_landed_sha": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_failed": "Сбой: {reason}",
-  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_exec_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_from_base": "чистый checkout {sha}",
-  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_from_base": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_landing_pending": "Вливается в ветку запуска после проверки",
   "project_exec_closed_pending": "Hermes закрывает задачу в Beads только после интеграции",
   "project_exec_failed_read": "Не удалось прочитать карточку",
@@ -1267,5 +1408,23 @@
   "thread_model_answered_instead": "Вместо {requested} ответила {served}.",
   "thread_model_no_record": "CLI не сохранил запись об этом запуске, поэтому неизвестно, какая модель ответила. Не считается, что это была запрошенная.",
   "thread_model_ran": "Работал {duration}",
-  "thread_model_unfinished": "Не завершён"
+  "thread_model_unfinished": "Не завершён",
+  "thread_worker_requested": "{model} (запрошено)",
+  "thread_worker_model_confirmed": "Модель {model}, подтверждена исполнителем",
+  "thread_worker_model_default": "Модель {model}, по умолчанию у исполнителя",
+  "thread_worker_model_configured": "Модель {model}, по настройкам",
+  "thread_worker_model_requested_only": "Модель {model} запрошена, ещё не подтверждена",
+  "thread_worker_model_plain": "Модель {model}",
+  "thread_worker_model_requested": "Запрошенная модель {model}",
+  "thread_worker_effort_acknowledged": "Усилие {effort}, принято сервером",
+  "thread_worker_effort_default": "Усилие {effort}, по умолчанию у исполнителя",
+  "thread_worker_effort_configured": "Усилие {effort}, по настройкам",
+  "thread_worker_effort_unavailable": "Исполнитель не предлагает настройку усилия",
+  "thread_worker_effort_requested_only": "Усилие {effort} запрошено, ещё не принято",
+  "thread_worker_effort_plain": "Усилие {effort}",
+  "thread_worker_effort_requested": "Запрошенное усилие {effort}",
+  "thread_tool_run": "{count, plural, one{{count} вызов инструмента} few{{count} вызова инструментов} many{{count} вызовов инструментов} other{{count} вызова инструментов}}",
+  "thread_tool_run_kind": "Вызовы инструментов",
+  "thread_checkpoint_update": "Обновление",
+  "thread_checkpoint_question": "Вопрос"
 }

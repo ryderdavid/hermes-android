@@ -8343,6 +8343,1548 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Did not finish'**
   String get thread_model_unfinished;
+
+  /// No description provided for @thread_worker_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} (requested)'**
+  String thread_worker_requested(String model);
+
+  /// No description provided for @thread_worker_model_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}, confirmed by the worker'**
+  String thread_worker_model_confirmed(String model);
+
+  /// No description provided for @thread_worker_model_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}, the worker\'s default'**
+  String thread_worker_model_default(String model);
+
+  /// No description provided for @thread_worker_model_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}, as configured'**
+  String thread_worker_model_configured(String model);
+
+  /// No description provided for @thread_worker_model_requested_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model} requested, not yet confirmed'**
+  String thread_worker_model_requested_only(String model);
+
+  /// No description provided for @thread_worker_model_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}'**
+  String thread_worker_model_plain(String model);
+
+  /// No description provided for @thread_worker_model_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested model {model}'**
+  String thread_worker_model_requested(String model);
+
+  /// No description provided for @thread_worker_effort_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}, acknowledged by the server'**
+  String thread_worker_effort_acknowledged(String effort);
+
+  /// No description provided for @thread_worker_effort_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}, the worker\'s default'**
+  String thread_worker_effort_default(String effort);
+
+  /// No description provided for @thread_worker_effort_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}, as configured'**
+  String thread_worker_effort_configured(String effort);
+
+  /// No description provided for @thread_worker_effort_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The worker offers no effort setting'**
+  String get thread_worker_effort_unavailable;
+
+  /// No description provided for @thread_worker_effort_requested_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort} requested, not yet acknowledged'**
+  String thread_worker_effort_requested_only(String effort);
+
+  /// No description provided for @thread_worker_effort_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {effort}'**
+  String thread_worker_effort_plain(String effort);
+
+  /// No description provided for @thread_worker_effort_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested effort {effort}'**
+  String thread_worker_effort_requested(String effort);
+
+  /// No description provided for @thread_tool_run.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tool call} other{{count} tool calls}}'**
+  String thread_tool_run(int count);
+
+  /// No description provided for @thread_tool_run_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calls'**
+  String get thread_tool_run_kind;
+
+  /// No description provided for @thread_checkpoint_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get thread_checkpoint_update;
+
+  /// No description provided for @thread_checkpoint_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get thread_checkpoint_question;
+
+  /// No description provided for @kanban_board_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Kanban board'**
+  String get kanban_board_title;
+
+  /// No description provided for @kanban_board_preview_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview · synthetic data'**
+  String get kanban_board_preview_subtitle;
+
+  /// No description provided for @kanban_board_preview_banner_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic preview'**
+  String get kanban_board_preview_banner_title;
+
+  /// No description provided for @kanban_board_preview_banner_body.
+  ///
+  /// In en, this message translates to:
+  /// **'These cards are made-up fixture data, not a live board. Nothing here starts, stops or changes a job.'**
+  String get kanban_board_preview_banner_body;
+
+  /// No description provided for @kanban_board_synthetic_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic'**
+  String get kanban_board_synthetic_badge;
+
+  /// No description provided for @kanban_board_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the board again'**
+  String get kanban_board_refresh;
+
+  /// No description provided for @kanban_board_lanes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Lanes'**
+  String get kanban_board_lanes_label;
+
+  /// No description provided for @kanban_board_lane_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get kanban_board_lane_active;
+
+  /// No description provided for @kanban_board_lane_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get kanban_board_lane_queued;
+
+  /// No description provided for @kanban_board_column_triage.
+  ///
+  /// In en, this message translates to:
+  /// **'Triage'**
+  String get kanban_board_column_triage;
+
+  /// No description provided for @kanban_board_column_todo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get kanban_board_column_todo;
+
+  /// No description provided for @kanban_board_column_scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get kanban_board_column_scheduled;
+
+  /// No description provided for @kanban_board_column_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get kanban_board_column_ready;
+
+  /// No description provided for @kanban_board_lane_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{lane}, {count, plural, one{{count} card} other{{count} cards}}'**
+  String kanban_board_lane_count(String lane, int count);
+
+  /// No description provided for @kanban_board_unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get kanban_board_unassigned;
+
+  /// No description provided for @kanban_board_assigned_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {name}'**
+  String kanban_board_assigned_to(String name);
+
+  /// No description provided for @kanban_board_block_dependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on another card'**
+  String get kanban_board_block_dependency;
+
+  /// No description provided for @kanban_board_block_needs_input.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs input'**
+  String get kanban_board_block_needs_input;
+
+  /// No description provided for @kanban_board_block_capability.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a capability'**
+  String get kanban_board_block_capability;
+
+  /// No description provided for @kanban_board_block_transient.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary failure'**
+  String get kanban_board_block_transient;
+
+  /// No description provided for @kanban_board_latest_handoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest handoff'**
+  String get kanban_board_latest_handoff;
+
+  /// No description provided for @kanban_board_last_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Last error'**
+  String get kanban_board_last_error;
+
+  /// No description provided for @kanban_board_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get kanban_board_details;
+
+  /// No description provided for @kanban_board_field_assignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get kanban_board_field_assignee;
+
+  /// No description provided for @kanban_board_field_priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get kanban_board_field_priority;
+
+  /// No description provided for @kanban_board_field_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get kanban_board_field_created;
+
+  /// No description provided for @kanban_board_field_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Run started'**
+  String get kanban_board_field_started;
+
+  /// No description provided for @kanban_board_field_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get kanban_board_field_completed;
+
+  /// No description provided for @kanban_board_field_run.
+  ///
+  /// In en, this message translates to:
+  /// **'Current run'**
+  String get kanban_board_field_run;
+
+  /// No description provided for @kanban_board_field_subtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks'**
+  String get kanban_board_field_subtasks;
+
+  /// No description provided for @kanban_board_subtasks_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String kanban_board_subtasks_progress(int done, int total);
+
+  /// No description provided for @kanban_board_field_comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get kanban_board_field_comments;
+
+  /// No description provided for @kanban_board_field_failures.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed attempts'**
+  String get kanban_board_field_failures;
+
+  /// No description provided for @kanban_board_field_card_id.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get kanban_board_field_card_id;
+
+  /// No description provided for @kanban_board_select_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a card'**
+  String get kanban_board_select_title;
+
+  /// No description provided for @kanban_board_select_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Its status, owner and latest handoff appear here.'**
+  String get kanban_board_select_body;
+
+  /// No description provided for @kanban_board_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Board summary'**
+  String get kanban_board_summary_title;
+
+  /// No description provided for @kanban_board_summary_fixture_caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic fixture · not live data'**
+  String get kanban_board_summary_fixture_caption;
+
+  /// No description provided for @kanban_board_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the board…'**
+  String get kanban_board_loading;
+
+  /// No description provided for @kanban_board_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards yet'**
+  String get kanban_board_empty_title;
+
+  /// No description provided for @kanban_board_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards appear here when tasks are added to the board.'**
+  String get kanban_board_empty_body;
+
+  /// No description provided for @kanban_board_lane_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {lane}'**
+  String kanban_board_lane_empty_title(String lane);
+
+  /// No description provided for @kanban_board_lane_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Other lanes may still have cards.'**
+  String get kanban_board_lane_empty_body;
+
+  /// No description provided for @kanban_board_show_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Show active cards'**
+  String get kanban_board_show_active;
+
+  /// No description provided for @kanban_board_unavailable_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Board not available'**
+  String get kanban_board_unavailable_title;
+
+  /// No description provided for @kanban_board_unavailable_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection doesn\'t offer a Kanban board the app can read yet.'**
+  String get kanban_board_unavailable_body;
+
+  /// No description provided for @kanban_board_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the board'**
+  String get kanban_board_error_title;
+
+  /// No description provided for @kanban_board_error_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection and try again.'**
+  String get kanban_board_error_body;
+
+  /// No description provided for @kanban_board_ago_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get kanban_board_ago_now;
+
+  /// No description provided for @kanban_board_ago_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} min ago} other{{count} min ago}}'**
+  String kanban_board_ago_minutes(int count);
+
+  /// No description provided for @kanban_board_ago_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} hour ago} other{{count} hours ago}}'**
+  String kanban_board_ago_hours(int count);
+
+  /// No description provided for @kanban_board_ago_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day ago} other{{count} days ago}}'**
+  String kanban_board_ago_days(int count);
+
+  /// Tooltip and TalkBack label for closing a Kanban card's detail sheet on the wide status-column board.
+  ///
+  /// In en, this message translates to:
+  /// **'Close details'**
+  String get kanban_board_close_details;
+
+  /// Shown inside an empty status column of the wide Kanban board.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards'**
+  String get kanban_board_lane_no_cards;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Title of the Workflow view of the Kanban board.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get kanban_workflow_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Button under a linked card's board details that opens the Workflow view focused on that card.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Workflow'**
+  String get kanban_workflow_open;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): App-bar action that leaves Workflow and returns to the board.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to board'**
+  String get kanban_workflow_back_to_board;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): How many prerequisites and dependents a card has.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on {parents} · Unlocks {children}'**
+  String kanban_workflow_links_summary(int parents, int children);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Note at the top of the Workflow preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic walkthrough: made-up cards and evidence. Nothing here changes a job.'**
+  String get kanban_workflow_synthetic_note;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Shown when a refresh fails and the last read stays visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing an older read. Refresh failed.'**
+  String get kanban_workflow_stale;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Shown when a refresh fails; when is a relative time such as '5 minutes ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the read from {when}. Refresh failed.'**
+  String kanban_workflow_stale_at(String when);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Loading state for a card's details.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading card details…'**
+  String get kanban_workflow_loading;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Toggle that shows the relationships as a list instead of a graph.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get kanban_workflow_show_list;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Toggle that shows the relationships as a graph.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph'**
+  String get kanban_workflow_show_graph;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Reveals the prerequisites of the focused card's prerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'Show earlier stages ({count})'**
+  String kanban_workflow_show_earlier(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Hides the earlier stages again.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide earlier stages'**
+  String get kanban_workflow_hide_earlier;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): One-line explanation under the focused graph.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows run from a prerequisite to the card that waits on it. Dashed arrows link other cards.'**
+  String get kanban_workflow_graph_hint;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Group of a card's prerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on'**
+  String get kanban_workflow_waiting_on;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Group of the cards that wait on this card.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks'**
+  String get kanban_workflow_unlocks;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Group of cards that feed the same dependent as the focused card.
+  ///
+  /// In en, this message translates to:
+  /// **'In parallel'**
+  String get kanban_workflow_in_parallel;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Prerequisites the scheduler still counts as open.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open · {count}'**
+  String kanban_workflow_still_open(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Expandable group of prerequisites that are done or archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Satisfied · {count}'**
+  String kanban_workflow_satisfied(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Empty Waiting on group.
+  ///
+  /// In en, this message translates to:
+  /// **'No prerequisites. Nothing to wait on.'**
+  String get kanban_workflow_no_prerequisites;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Empty Unlocks group.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waits on this card.'**
+  String get kanban_workflow_no_dependents;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The board counts more links than the details read so far name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 more linked card not shown} other{{count} more linked cards not shown}}'**
+  String kanban_workflow_not_shown(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under an earlier-stage card: the prerequisites it feeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeds {titles}'**
+  String kanban_workflow_feeds(String titles);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under a parallel card: the dependents it also feeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Also feeds {titles}'**
+  String kanban_workflow_also_feeds(String titles);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under a dependent: its other prerequisites, from its details.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Also waits on 1 more} other{Also waits on {count} more}}'**
+  String kanban_workflow_also_waits_on(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under a dependent whose only open prerequisite is the focused card.
+  ///
+  /// In en, this message translates to:
+  /// **'Released when this card is done or archived'**
+  String get kanban_workflow_released_by_this;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under a dependent whose details were not read.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Its details are not loaded} one{Board counts 1 other prerequisite; details not loaded} other{Board counts {count} other prerequisites; details not loaded}}'**
+  String kanban_workflow_others_not_loaded(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph row label for earlier-stage cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier stages'**
+  String get kanban_workflow_row_earlier;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph row label for the focused card.
+  ///
+  /// In en, this message translates to:
+  /// **'This card'**
+  String get kanban_workflow_row_focus;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph row label for the focused card and its parallel peers.
+  ///
+  /// In en, this message translates to:
+  /// **'This card · In parallel'**
+  String get kanban_workflow_row_focus_peers;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of the focused graph node.
+  ///
+  /// In en, this message translates to:
+  /// **'This card'**
+  String get kanban_workflow_relation_focus;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of a prerequisite node.
+  ///
+  /// In en, this message translates to:
+  /// **'Prerequisite'**
+  String get kanban_workflow_relation_prerequisite;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of an earlier-stage node.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier stage'**
+  String get kanban_workflow_relation_earlier;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of a dependent node.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits on this card'**
+  String get kanban_workflow_relation_dependent;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): TalkBack relation of a parallel peer node.
+  ///
+  /// In en, this message translates to:
+  /// **'In parallel'**
+  String get kanban_workflow_relation_peer;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): TalkBack hint for activating a related card.
+  ///
+  /// In en, this message translates to:
+  /// **'focus Workflow on this card'**
+  String get kanban_workflow_focus_hint;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short status suffix for a card held by its intake.
+  ///
+  /// In en, this message translates to:
+  /// **'Held at intake'**
+  String get kanban_workflow_held_short;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Status of an archived card.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get kanban_workflow_state_archived;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Status that could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get kanban_workflow_state_unknown;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A card's details read returned not found.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this board'**
+  String get kanban_workflow_card_not_found_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Body for a card that is not found.
+  ///
+  /// In en, this message translates to:
+  /// **'This card is no longer on this board. Go back to choose another.'**
+  String get kanban_workflow_card_not_found_body;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A card's details read was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission to read this card'**
+  String get kanban_workflow_card_denied_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Body for a refused read.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection may not read this card\'s details. Its evidence reads as unknown.'**
+  String get kanban_workflow_card_denied_body;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A card's details read failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this card'**
+  String get kanban_workflow_card_failed_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Body for a failed card read.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of the view still works. Try again.'**
+  String get kanban_workflow_card_failed_body;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Tooltip for retrying one card's read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this card again'**
+  String get kanban_workflow_retry_card;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A card with no structured Beads link.
+  ///
+  /// In en, this message translates to:
+  /// **'No Beads link. This is a Kanban-only card.'**
+  String get kanban_workflow_no_beads_link;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A card that records an originating chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Started from a chat. A chat is where it came from, not a board dependency.'**
+  String get kanban_workflow_chat_origin;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: the card was created held and not released yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Held at intake'**
+  String get kanban_workflow_ready_intake_hold;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Explains an intake hold.
+  ///
+  /// In en, this message translates to:
+  /// **'Not released yet. The coordinator releases it after checking the link on both sides.'**
+  String get kanban_workflow_ready_intake_hold_body;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: open prerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Waiting on 1 prerequisite} other{Waiting on {count} prerequisites}}'**
+  String kanban_workflow_ready_waiting(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: todo with no open prerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'To do. Not promoted yet.'**
+  String get kanban_workflow_ready_todo;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: ready and not claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. No worker has claimed it yet.'**
+  String get kanban_workflow_ready_unclaimed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): No dispatch reason was reported.
+  ///
+  /// In en, this message translates to:
+  /// **'The board reports no reason for the wait.'**
+  String get kanban_workflow_ready_unclaimed_body;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: ready but dispatch paused with a reported reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Dispatch paused.'**
+  String get kanban_workflow_ready_paused;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Reported reason for a dispatch pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported: rate limited.'**
+  String get kanban_workflow_pause_rate_limited;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Reported reason for a dispatch pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported: a worker failed to start.'**
+  String get kanban_workflow_pause_spawn_failed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: triage.
+  ///
+  /// In en, this message translates to:
+  /// **'In triage. Needs sorting before it can run.'**
+  String get kanban_workflow_ready_triage;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: running, with the active attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Running · attempt {attempt}, run #{run}'**
+  String kanban_workflow_ready_running(int attempt, int run);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Readiness: rework after review.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes requested. Back with the implementer.'**
+  String get kanban_workflow_ready_changes;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under a done integration card.
+  ///
+  /// In en, this message translates to:
+  /// **'Card done. That is not acceptance or issue closure.'**
+  String get kanban_workflow_done_not_accepted;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Explains an archived card.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts as finished for scheduling. Passes no handoff to the cards that wait on it.'**
+  String get kanban_workflow_archived_body;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Under a ready integration card with an evidence gap.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to schedule is not evidence: see the handoffs below.'**
+  String get kanban_workflow_schedulable_not_evidence;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The profile a run actually used.
+  ///
+  /// In en, this message translates to:
+  /// **'Ran as {profile}'**
+  String kanban_workflow_ran_as(String profile);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Title of the attempt history.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts ({count})'**
+  String kanban_workflow_attempts(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Empty attempt history.
+  ///
+  /// In en, this message translates to:
+  /// **'No attempts yet.'**
+  String get kanban_workflow_no_attempts;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Shown when a card has several attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Same card {id} across {count} attempts'**
+  String kanban_workflow_same_card(String id, int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): One attempt row.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {index} · run #{run}'**
+  String kanban_workflow_attempt_title(int index, int run);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The attempt that is running now.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get kanban_workflow_attempt_active;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): When the active attempt started.
+  ///
+  /// In en, this message translates to:
+  /// **'started {when}'**
+  String kanban_workflow_attempt_started(String when);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): An attempt refused by its workspace or base check.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace check failed'**
+  String get kanban_workflow_workspace_refused;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Workspace check: the batch's expected base.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected base'**
+  String get kanban_workflow_expected_base;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Workspace check: the base the run found.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed base'**
+  String get kanban_workflow_observed_base;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Workspace check: whether the run wrote anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes'**
+  String get kanban_workflow_writes;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The run reports it wrote nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No write recorded'**
+  String get kanban_workflow_no_write;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The run did not report whether it wrote.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get kanban_workflow_write_unknown;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get kanban_workflow_outcome_running;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get kanban_workflow_outcome_completed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get kanban_workflow_outcome_blocked;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Crashed'**
+  String get kanban_workflow_outcome_crashed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get kanban_workflow_outcome_timed_out;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Reclaimed'**
+  String get kanban_workflow_outcome_reclaimed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to start'**
+  String get kanban_workflow_outcome_spawn_failed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Gave up'**
+  String get kanban_workflow_outcome_gave_up;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Went stale'**
+  String get kanban_workflow_outcome_stale;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to review'**
+  String get kanban_workflow_outcome_review;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes requested'**
+  String get kanban_workflow_outcome_changes;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get kanban_workflow_outcome_scheduled;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Run outcome this build does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended (outcome not recognized)'**
+  String get kanban_workflow_outcome_unknown;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Title of a card's reported handoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff evidence'**
+  String get kanban_workflow_handoff_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Handoff block before any completed attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'No handoff yet: no attempt has completed.'**
+  String get kanban_workflow_handoff_not_yet;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A completed attempt without structured handoff fields.
+  ///
+  /// In en, this message translates to:
+  /// **'No structured handoff. Any summary above is prose and is not read as evidence.'**
+  String get kanban_workflow_handoff_unstructured;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Where the shown handoff came from.
+  ///
+  /// In en, this message translates to:
+  /// **'From attempt {attempt} · run #{run} · proposed run metadata'**
+  String kanban_workflow_provenance(int attempt, int run);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Handoff field.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get kanban_workflow_field_branch;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Handoff field: the base commit.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get kanban_workflow_field_base;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Handoff field: the resulting commit.
+  ///
+  /// In en, this message translates to:
+  /// **'Result commit'**
+  String get kanban_workflow_field_result;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Handoff field.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed paths'**
+  String get kanban_workflow_field_paths;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Handoff field: check outcomes.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks'**
+  String get kanban_workflow_field_checks;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A required handoff field is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get kanban_workflow_not_reported;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Check outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get kanban_workflow_check_passed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Check outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get kanban_workflow_check_failed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Check outcome not reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get kanban_workflow_check_unknown;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state: every required field present.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff reported (run #{run})'**
+  String kanban_workflow_evidence_reported(int run);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state: missing fields, named.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff incomplete: missing {fields}'**
+  String kanban_workflow_evidence_incomplete(String fields);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff reports a failed check'**
+  String get kanban_workflow_evidence_checks_failed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff base differs from the batch pin'**
+  String get kanban_workflow_evidence_base_mismatch;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state for an archived prerequisite.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived without a handoff: satisfies scheduling only'**
+  String get kanban_workflow_evidence_archived;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, but no completed attempt recorded a handoff'**
+  String get kanban_workflow_evidence_none;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state for an open prerequisite.
+  ///
+  /// In en, this message translates to:
+  /// **'No handoff yet: still open'**
+  String get kanban_workflow_evidence_not_yet;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Evidence state when the prerequisite is unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence unknown: details could not be read'**
+  String get kanban_workflow_evidence_unknown;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Tag on values that are not canonical board fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed · fixture'**
+  String get kanban_workflow_tag_fixture_proposed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Title of the coordinator's batch record.
+  ///
+  /// In en, this message translates to:
+  /// **'Beads batch'**
+  String get kanban_workflow_batch_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Batch record field.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get kanban_workflow_batch_issue;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Batch record field.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get kanban_workflow_batch_batch;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Batch record field.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane'**
+  String get kanban_workflow_batch_lane;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Batch record field.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinator'**
+  String get kanban_workflow_batch_coordinator;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Batch record field.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned base'**
+  String get kanban_workflow_batch_pin;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Batch record field: the issue-card link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get kanban_workflow_batch_link;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The link was read back on both sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on the issue and the card'**
+  String get kanban_workflow_batch_link_verified;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The link is not verified on both sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet recorded on the issue. The card stays held.'**
+  String get kanban_workflow_batch_link_missing;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Lane role.
+  ///
+  /// In en, this message translates to:
+  /// **'writer'**
+  String get kanban_workflow_role_writer;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Lane role.
+  ///
+  /// In en, this message translates to:
+  /// **'integration'**
+  String get kanban_workflow_role_integration;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Title of an integration card's evidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration'**
+  String get kanban_workflow_integration_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Title of the A2UI checkpoint summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration checkpoints'**
+  String get kanban_workflow_checkpoints_title;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Source caption of the checkpoint summary in the preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic fixture · proposed fields'**
+  String get kanban_workflow_checkpoints_caption_fixture;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Source caption of the checkpoint summary on live data.
+  ///
+  /// In en, this message translates to:
+  /// **'From the board\'s task and run reads'**
+  String get kanban_workflow_checkpoints_caption_live;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Checkpoint: scheduler readiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduler'**
+  String get kanban_workflow_checkpoint_scheduler;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Checkpoint: prerequisites' handoffs.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoffs'**
+  String get kanban_workflow_checkpoint_handoffs;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Integration section: the prerequisites it consumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get kanban_workflow_inputs;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): An input's scheduler state.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduler: satisfied ({status})'**
+  String kanban_workflow_scheduler_satisfied(String status);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): An input's scheduler state.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduler: still open ({status})'**
+  String kanban_workflow_scheduler_open(String status);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): An input the integration record does not list.
+  ///
+  /// In en, this message translates to:
+  /// **'Not consumed by the integrator yet'**
+  String get kanban_workflow_input_not_consumed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): An accepted input.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted exact commit {sha} from run #{run}'**
+  String kanban_workflow_input_accepted(String sha, int run);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A rejected input, with the recorded reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted: {reason}'**
+  String kanban_workflow_input_rejected(String reason);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Integration section.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined verification'**
+  String get kanban_workflow_combined;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Label for a section's outcome line.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get kanban_workflow_outcome;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Combined verification has not run.
+  ///
+  /// In en, this message translates to:
+  /// **'Not run yet'**
+  String get kanban_workflow_combined_not_run;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The integration is running.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress; nothing recorded yet'**
+  String get kanban_workflow_combined_in_progress;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Combined verification passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get kanban_workflow_combined_passed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Combined verification failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get kanban_workflow_combined_failed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A value that was not reported (distinct from failed).
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown: not reported'**
+  String get kanban_workflow_unknown_value;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The integration's separate checkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get kanban_workflow_checkout;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The combined revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined commit'**
+  String get kanban_workflow_combined_sha;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A recorded conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflict'**
+  String get kanban_workflow_conflict;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Integration section.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarded landing'**
+  String get kanban_workflow_landing;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Landing outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Not attempted'**
+  String get kanban_workflow_landing_not_attempted;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Landing outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed on the unchanged destination'**
+  String get kanban_workflow_landing_landed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Landing outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: the destination moved'**
+  String get kanban_workflow_landing_moved;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The destination ref.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get kanban_workflow_destination;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Destination's expected revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected'**
+  String get kanban_workflow_expected;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Destination's observed revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed'**
+  String get kanban_workflow_observed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): The revision landed.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed commit'**
+  String get kanban_workflow_landed_sha;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Integration section.
+  ///
+  /// In en, this message translates to:
+  /// **'Publication or deployment'**
+  String get kanban_workflow_publication;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Nothing was recorded (neutral, not a failure).
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get kanban_workflow_not_recorded;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): A recorded GitHub exact-head receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'PR exact head'**
+  String get kanban_workflow_pr_head;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): PR exact-head receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'{sha} · checks {outcome}. This is the PR head, not the combined result.'**
+  String kanban_workflow_pr_head_body(String sha, String outcome);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Integration section owned by the coordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue acceptance and closure'**
+  String get kanban_workflow_issue;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Issue still open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open. Only the coordinator accepts and closes the issue.'**
+  String get kanban_workflow_closure_open;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Issue accepted by the coordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted and closed by {coordinator} against {revision}'**
+  String kanban_workflow_closure_accepted(String coordinator, String revision);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Issue state cannot be read on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available here: Beads owns it'**
+  String get kanban_workflow_closure_unavailable;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Names who owns later decisions; no control is offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only. The integrator lands with a guarded update; only the coordinator accepts and closes the issue.'**
+  String get kanban_workflow_owners;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: combined verification.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined'**
+  String get kanban_workflow_cp_combined;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: guarded landing.
+  ///
+  /// In en, this message translates to:
+  /// **'Landing'**
+  String get kanban_workflow_cp_landing;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: publication or deployment.
+  ///
+  /// In en, this message translates to:
+  /// **'Publication'**
+  String get kanban_workflow_cp_publication;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short A2UI checkpoint label: issue acceptance and closure.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get kanban_workflow_cp_issue;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: open prerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on {count}'**
+  String kanban_workflow_cp_waiting(int count);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: held at intake.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get kanban_workflow_cp_held;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: ready to schedule (not evidence).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedulable'**
+  String get kanban_workflow_cp_schedulable;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: the card is done (not acceptance).
+  ///
+  /// In en, this message translates to:
+  /// **'Card done'**
+  String get kanban_workflow_cp_card_done;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: handoffs reported.
+  ///
+  /// In en, this message translates to:
+  /// **'{reported} of {total}'**
+  String kanban_workflow_cp_handoffs(int reported, int total);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail when a prerequisite is unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{reported} of {total}, rest unknown'**
+  String kanban_workflow_cp_handoffs_unknown(int reported, int total);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: combined verification not run.
+  ///
+  /// In en, this message translates to:
+  /// **'Not run'**
+  String get kanban_workflow_cp_not_run;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: not reported (distinct from failed).
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get kanban_workflow_cp_unknown;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: landed on the unchanged destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed'**
+  String get kanban_workflow_cp_landed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: landing refused because the destination moved (the native line says why).
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get kanban_workflow_cp_moved;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: issue open; the coordinator decides.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get kanban_workflow_cp_open;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: the coordinator accepted and closed the issue.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get kanban_workflow_cp_accepted;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Short checkpoint detail: issue state is not readable here.
+  ///
+  /// In en, this message translates to:
+  /// **'Not readable'**
+  String get kanban_workflow_cp_unreadable;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff reported'**
+  String get kanban_workflow_ev_reported;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line: missing handoff fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {fields}'**
+  String kanban_workflow_ev_missing(String fields);
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'A check failed'**
+  String get kanban_workflow_ev_failed;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'Base differs from pin'**
+  String get kanban_workflow_ev_base;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived: no handoff'**
+  String get kanban_workflow_ev_archived;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'No handoff'**
+  String get kanban_workflow_ev_none;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'No handoff yet'**
+  String get kanban_workflow_ev_not_yet;
+
+  /// Kanban Workflow preview (android-kanban-workflow-view): Graph node evidence line.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence unknown'**
+  String get kanban_workflow_ev_unknown;
 }
 
 class _AppLocalizationsDelegate

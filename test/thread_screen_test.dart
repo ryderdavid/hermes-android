@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -14,6 +15,7 @@ import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
+import 'package:hermes_android/core/widgets/thread_checkpoint.dart';
 import 'package:hermes_android/core/widgets/thread_state.dart';
 import 'package:hermes_android/core/widgets/thread_steer_bar.dart';
 import 'package:hermes_android/core/widgets/thread_worker_header.dart';
@@ -86,6 +88,8 @@ Future<_Screen> _pump(
   String tail = _tail,
   bool reduceMotion = false,
   double textScale = 1,
+  Map<String, dynamic>? runtime,
+  List<Map<String, dynamic>>? stored,
 }) async {
   final gateway = (fake ?? FakeThreadsGateway(support: support))
     ..tailSnapshot = ThreadTailSnapshot(available: true, text: tail)
@@ -99,6 +103,7 @@ Future<_Screen> _pump(
           startedAt: _now.millisecondsSinceEpoch / 1000 - 120,
           childSessionId: 'child-a',
           acceptingSteer: acceptingSteer,
+          runtime: runtime,
         ),
       ],
     );
@@ -107,7 +112,7 @@ Future<_Screen> _pump(
   await threads.seed();
   final screen = _Screen(gateway, threads);
   if (finished) {
-    screen.history['child-a'] = _stored();
+    screen.history['child-a'] = stored ?? _stored();
     screen.event(ThreadEventType.complete, {
       'status': 'completed',
       'tool_count': 9,
@@ -1432,5 +1437,275 @@ void main() {
       tester.widget<Text>(find.byKey(ThreadWorkerTitle.goalKey)).data,
       'Licence audit for the 3.2 release',
     );
+  });
+
+  // hmy-al2t: an Antigravity worker's page names who does the work, and
+  // its real words lead over compact runs of tool calls.
+  group('external worker identity', () {
+    const agyRuntime = <String, dynamic>{
+      'kind': 'external',
+      'agent': 'antigravity',
+      'agent_version': '1.5.21',
+      'protocol_version': 1,
+      'acp_session_id': 'acp-1',
+      'model': {
+        'requested': 'gemini-4-carbon',
+        'value': 'gemini-4-carbon',
+        'source': 'explicit',
+        'confirmed': true,
+      },
+      'effort': {
+        'requested': 'medium',
+        'value': 'medium',
+        'source': 'explicit',
+        'state': 'acknowledged',
+      },
+    };
+
+    testWidgets('the header names agent, confirmed model and effort where '
+        'the parent was; the parent stays in the accessible label', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final screen = await _pump(
+        tester,
+        goal: 'cpu.7 · Implement pinned parallel worktree fan-out',
+        model: 'gemini-4-carbon',
+        runtime: agyRuntime,
+      );
+      // Progress events stamp the coordinator's model; never shown for an
+      // external worker.
+      screen.event(ThreadEventType.tool, {
+        'goal': 'cpu.7 · Implement pinned parallel worktree fan-out',
+        'model': 'claude-opus-5-5',
+        'tool_name': 'antigravity.read',
+      });
+      await threadFrames(tester);
+
+      expect(
+        tester.widget<Text>(find.byKey(ThreadWorkerTitle.workerKey)).data,
+        'Antigravity · gemini-4-carbon · medium',
+      );
+      expect(find.byKey(ThreadWorkerTitle.workerIconKey), findsOneWidget);
+      expect(find.byKey(ThreadWorkerTitle.parentKey), findsNothing);
+      expect(_headerState(tester), 'Running');
+      expect(
+        find.bySemanticsLabel(
+          'cpu.7 · Implement pinned parallel worktree fan-out, '
+          'Antigravity · gemini-4-carbon · medium, '
+          'Thread of Release 3.2 planning, Running',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('claude-opus-5-5'), findsNothing);
+
+      await _openTask(tester);
+      // The model moves out of the generic details into its own lines.
+      expect(_details(tester), '8 tools · 2m 0s');
+      final lines = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byKey(ThreadTaskDisclosure.workerKey),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((text) => text.data)
+          .toList();
+      expect(lines, [
+        'Antigravity 1.5.21',
+        'Model gemini-4-carbon, confirmed by the worker',
+        'Effort medium, acknowledged by the server',
+      ]);
+      semantics.dispose();
+    });
+
+    testWidgets('a starting worker shows the requested model as requested; '
+        'no effort offered says so; nothing is read from the title', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        goal: 'Run on Carbon Medium',
+        runtime: {
+          'kind': 'external',
+          'agent': 'antigravity',
+          'model': {
+            'requested': 'gemini-4-neon',
+            'value': null,
+            'source': 'explicit',
+            'confirmed': false,
+          },
+          'effort': {
+            'requested': null,
+            'value': null,
+            'source': 'antigravity_default',
+            'state': 'unavailable',
+          },
+        },
+      );
+
+      expect(
+        tester.widget<Text>(find.byKey(ThreadWorkerTitle.workerKey)).data,
+        'Antigravity · gemini-4-neon (requested)',
+      );
+      await _openTask(tester);
+      final lines = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byKey(ThreadTaskDisclosure.workerKey),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((text) => text.data)
+          .toList();
+      expect(lines, [
+        'Antigravity',
+        'Model gemini-4-neon requested, not yet confirmed',
+        'The worker offers no effort setting',
+      ]);
+      expect(find.textContaining('Carbon'), findsOneWidget); // the goal only
+    });
+
+    testWidgets('a gateway without runtime keeps the parent line', (
+      tester,
+    ) async {
+      await _pump(tester);
+      expect(find.byKey(ThreadWorkerTitle.workerKey), findsNothing);
+      expect(find.byKey(ThreadWorkerTitle.parentKey), findsOneWidget);
+    });
+
+    String agyTail({bool withUpdate = false}) {
+      final buffer = StringBuffer(
+        '14:45:11 user     | kickoff: cpu.7 · Implement fan-out\n'
+        '14:45:11 start    | cpu.7 · Implement fan-out\n',
+      );
+      for (var i = 0; i < 12; i++) {
+        final second = (12 + i).toString().padLeft(2, '0');
+        buffer
+          ..write(
+            '14:45:$second tool     | -> antigravity.read('
+            'File Code/hermes-agent-cpu-fanout/tools/f$i.py)\n',
+          )
+          ..write('14:45:$second result   | antigravity.read ok 0.1s: ok\n');
+      }
+      if (withUpdate) {
+        buffer
+          ..write(
+            '14:46:00 tool     | -> message_parent({"kind": "update", '
+            r'"text": "Base is clean;\nstarting the **fan-out**."})'
+            '\n',
+          )
+          ..write('14:46:00 result   | message_parent ok 0.0s: {}\n');
+      }
+      buffer.write(
+        '14:46:01 tool     | -> antigravity.execute('
+        'git -C /Users/ryder/Code/hermes-agent-cpu-fanout status -sb)\n',
+      );
+      return buffer.toString();
+    }
+
+    testWidgets('live: twelve finished calls fold into one row; the running '
+        'call stays its own row; the run opens every call', (tester) async {
+      await _pump(tester, runtime: agyRuntime, tail: agyTail());
+
+      expect(find.byType(ActivityRow), findsNWidgets(2));
+      expect(find.text('12 tool calls'), findsOneWidget);
+      expect(find.textContaining('status -sb'), findsOneWidget);
+      // No agent prose is invented for a worker that wrote none.
+      expect(find.byType(MessageBubble), findsNothing);
+
+      await tester.tap(find.text('12 tool calls'));
+      await threadFrames(tester);
+      final sheet = find.byType(ActivityDetailSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Tool calls')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.textContaining('f0.py')),
+        findsWidgets,
+      );
+      // Every call is listed (the unit test checks all twelve).
+    });
+
+    testWidgets('live: an update the worker sent leads as its own words, '
+        'with its details one tap away', (tester) async {
+      await _pump(tester, runtime: agyRuntime, tail: agyTail(withUpdate: true));
+
+      expect(find.byType(ThreadCheckpointCard), findsOneWidget);
+      expect(find.text('Update'), findsOneWidget);
+      expect(
+        find.textContaining('starting the', findRichText: true),
+        findsOneWidget,
+      );
+      // The update sits between the folded run and the running call.
+      final run = tester.getRect(find.text('12 tool calls'));
+      final card = tester.getRect(find.byType(ThreadCheckpointCard));
+      final running = tester.getRect(find.textContaining('status -sb'));
+      expect(card.top, greaterThanOrEqualTo(run.bottom));
+      expect(running.top, greaterThanOrEqualTo(card.bottom));
+
+      await tester.tap(find.byKey(ThreadCheckpointCard.detailsKey));
+      await threadFrames(tester);
+      expect(find.byType(ActivityDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('reopened: stored calls fold the same way and the stored '
+        'update reads from its call arguments', (tester) async {
+      Map<String, dynamic> call(String id, String name, Object args) => {
+        'id': id,
+        'function': {'name': name, 'arguments': jsonEncode(args)},
+      };
+      Map<String, dynamic> result(int row, String id, String name) => {
+        'id': row,
+        'role': 'tool',
+        'tool_name': name,
+        'tool_call_id': id,
+        'content': 'ok',
+      };
+      await _pump(
+        tester,
+        finished: true,
+        runtime: agyRuntime,
+        stored: [
+          {'id': 1, 'role': 'user', 'content': 'cpu.7 · Implement fan-out'},
+          {
+            'id': 2,
+            'role': 'assistant',
+            'content': '',
+            'tool_calls': [
+              call('c1', 'antigravity.read', {'path': 'a.py'}),
+              call('c2', 'antigravity.read', {'path': 'b.py'}),
+              call('m1', 'message_parent', {
+                'kind': 'update',
+                'text': 'Found the worktree helper.',
+              }),
+              call('c3', 'antigravity.execute', {'command': 'git status'}),
+              call('c4', 'antigravity.read', {'path': 'c.py'}),
+            ],
+          },
+          result(3, 'c1', 'antigravity.read'),
+          result(4, 'c2', 'antigravity.read'),
+          result(5, 'm1', 'message_parent'),
+          result(6, 'c3', 'antigravity.execute'),
+          result(7, 'c4', 'antigravity.read'),
+        ],
+      );
+
+      expect(_headerState(tester), 'Done');
+      // The identity seen while it ran stays after the roster drops it.
+      expect(
+        tester.widget<Text>(find.byKey(ThreadWorkerTitle.workerKey)).data,
+        'Antigravity · gemini-4-carbon · medium',
+      );
+      expect(find.text('2 tool calls'), findsNWidgets(2));
+      expect(find.byType(ThreadCheckpointCard), findsOneWidget);
+      expect(
+        find.textContaining('Found the worktree helper.', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.byType(MessageBubble), findsNothing);
+    });
   });
 }

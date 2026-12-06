@@ -1,0 +1,78 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s_kanban_integration_checkpoints",
+      "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s_kanban_integration_checkpoints",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "caption",
+            "row_scheduler",
+            "row_handoffs",
+            "row_combined",
+            "row_landing",
+            "row_publication",
+            "row_closure"
+          ]
+        },
+        {
+          "id": "caption",
+          "component": "Text",
+          "text": "Synthetic fixture · proposed fields",
+          "variant": "caption"
+        },
+        {
+          "id": "row_scheduler",
+          "component": "StatusRow",
+          "label": "Scheduler",
+          "status": "warning",
+          "detail": "Blocked"
+        },
+        {
+          "id": "row_handoffs",
+          "component": "StatusRow",
+          "label": "Handoffs",
+          "status": "ok",
+          "detail": "2 of 2"
+        },
+        {
+          "id": "row_combined",
+          "component": "StatusRow",
+          "label": "Combined",
+          "status": "ok",
+          "detail": "Passed"
+        },
+        {
+          "id": "row_landing",
+          "component": "StatusRow",
+          "label": "Landing",
+          "status": "error",
+          "detail": "Refused"
+        },
+        {
+          "id": "row_publication",
+          "component": "StatusRow",
+          "label": "Publication",
+          "status": "info",
+          "detail": "Not recorded"
+        },
+        {
+          "id": "row_closure",
+          "component": "StatusRow",
+          "label": "Issue",
+          "status": "pending",
+          "detail": "Open"
+        }
+      ]
+    }
+  }
+]

@@ -1111,21 +1111,57 @@
   "model_timing_tokens_per_second": "{rate} tokens/s",
   "project_board_title": "Quadro",
   "project_board_open_count": "{count} abertos",
-  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_open_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_updated_now": "atualizado agora",
   "project_board_updated_minutes": "atualizado há {minutes} min",
-  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_updated_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_col_in_progress": "Em andamento",
   "project_board_col_ready": "Pronto",
   "project_board_col_blocked": "Bloqueado",
   "project_board_col_done": "Concluído",
   "project_board_col_other": "Outros abertos",
   "project_board_run_title": "Execução do epic · {epic}",
-  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_board_run_title": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_run_progress": "{done} de {total} concluídos · {live} em andamento",
-  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "@project_board_run_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "live": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_needs_you": "{count} precisam de si",
-  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_run_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_watch": "Acompanhar",
   "project_board_run_show_all": "Mostrar tudo",
   "project_board_phase_queued": "Na fila",
@@ -1137,13 +1173,37 @@
   "project_board_phase_done": "Concluído",
   "project_board_phase_needs_you": "Precisa de si",
   "project_board_attempt": "tentativa {n}",
-  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "@project_board_attempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_minutes": "{minutes} min",
-  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_waiting_on": "Aguardando {count}",
-  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_waiting_on": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unlocks": "Desbloqueia {count}",
-  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unassigned": "Sem responsável",
   "project_board_unsupported_title": "Ainda não disponível neste Hermes",
   "project_board_unsupported_body": "Este Hermes não consegue ler quadros de projeto. Atualize o Hermes para ver os issues deste projeto aqui.",
@@ -1152,20 +1212,56 @@
   "project_board_failed_title": "Não foi possível ler o quadro",
   "project_board_retry": "Tentar novamente",
   "project_board_stale": "Quadro de {minutes} min atrás · reconectando",
-  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_stale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_truncated": "Mostrando os primeiros 500 issues abertos",
   "project_board_empty_column": "Nada aqui",
   "project_board_done_newest": "Mostrando os {shown} mais recentes de {total}",
-  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_board_done_newest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_now": "Agora · {epic}",
-  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_issue_now": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_open_execution": "Abrir execução",
   "project_issue_acceptance": "Critérios de aceitação",
   "project_issue_acceptance_met": "{met} de {total} mostrados atendidos",
-  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_issue_acceptance_met": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_no_evidence": "Ainda sem evidências",
   "project_issue_evidence": "Evidência da entrega · {evidence}",
-  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "@project_issue_evidence": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_verified": "Verificado pela verificação do Hermes",
   "project_issue_check_failed": "A verificação do Hermes falhou",
   "project_issue_description": "Descrição",
@@ -1181,7 +1277,13 @@
   "project_issue_created": "Criado",
   "project_issue_comments": "Comentários",
   "project_issue_closed_because": "Fechado: {reason}",
-  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_issue_closed_because": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_copy_id": "Copiar ID do issue",
   "project_issue_copied": "ID do issue copiado",
   "project_issue_failed": "Não foi possível ler este issue",
@@ -1199,18 +1301,57 @@
   "project_exec_not_yet": "Ainda não",
   "project_exec_now": "agora",
   "project_exec_attempt_row": "Tentativa {n} · {outcome}",
-  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@project_exec_attempt_row": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_attempt_running": "em execução",
   "project_exec_files": "{count} arquivos alterados",
-  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_criteria": "{count} critérios com evidência",
-  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_criteria": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_landed_sha": "Integrado em {sha}",
-  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_landed_sha": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_failed": "Falhou: {reason}",
-  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_exec_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_from_base": "checkout limpo de {sha}",
-  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_from_base": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_landing_pending": "É mesclado no branch da execução após a verificação",
   "project_exec_closed_pending": "O Hermes só fecha o issue no Beads depois de ser integrado",
   "project_exec_failed_read": "Não foi possível ler este cartão",
@@ -1267,5 +1408,23 @@
   "thread_model_answered_instead": "{served} respondeu em vez de {requested}.",
   "thread_model_no_record": "A CLI não guardou registo desta execução, por isso não se sabe que modelo respondeu. Não se assume que tenha sido o pedido.",
   "thread_model_ran": "Durou {duration}",
-  "thread_model_unfinished": "Não terminou"
+  "thread_model_unfinished": "Não terminou",
+  "thread_worker_requested": "{model} (pedido)",
+  "thread_worker_model_confirmed": "Modelo {model}, confirmado pelo worker",
+  "thread_worker_model_default": "Modelo {model}, predefinição do worker",
+  "thread_worker_model_configured": "Modelo {model}, conforme configurado",
+  "thread_worker_model_requested_only": "Modelo {model} pedido, ainda não confirmado",
+  "thread_worker_model_plain": "Modelo {model}",
+  "thread_worker_model_requested": "Modelo pedido {model}",
+  "thread_worker_effort_acknowledged": "Esforço {effort}, reconhecido pelo servidor",
+  "thread_worker_effort_default": "Esforço {effort}, predefinição do worker",
+  "thread_worker_effort_configured": "Esforço {effort}, conforme configurado",
+  "thread_worker_effort_unavailable": "O worker não oferece definição de esforço",
+  "thread_worker_effort_requested_only": "Esforço {effort} pedido, ainda não reconhecido",
+  "thread_worker_effort_plain": "Esforço {effort}",
+  "thread_worker_effort_requested": "Esforço pedido {effort}",
+  "thread_tool_run": "{count, plural, one{{count} chamada de ferramenta} other{{count} chamadas de ferramentas}}",
+  "thread_tool_run_kind": "Chamadas de ferramentas",
+  "thread_checkpoint_update": "Atualização",
+  "thread_checkpoint_question": "Pergunta"
 }

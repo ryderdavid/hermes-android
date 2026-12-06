@@ -1,0 +1,85 @@
+// Preview-only entry for the Kanban execution board. Not reachable from the
+// app's navigation: the phone has no verified whole-board read yet, so the
+// board runs here on synthetic fixture data only.
+//
+//   flutter run -t lib/preview/kanban_board_preview.dart
+//
+// The scenario menu sits in the preview's own frame, outside the board
+// screen, and only swaps the fixture; nothing reads or changes a live job.
+import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/material.dart';
+
+import '../core/screens/kanban_board_screen.dart';
+import '../core/services/kanban_board_source.dart';
+import '../core/theme/hermes_theme.dart';
+import '../l10n/app_localizations.dart';
+
+void main() => runApp(const KanbanBoardPreviewApp());
+
+class KanbanBoardPreviewApp extends StatefulWidget {
+  const KanbanBoardPreviewApp({super.key});
+
+  @override
+  State<KanbanBoardPreviewApp> createState() => _KanbanBoardPreviewAppState();
+}
+
+class _KanbanBoardPreviewAppState extends State<KanbanBoardPreviewApp> {
+  KanbanPreviewScenario _scenario = KanbanPreviewScenario.populated;
+
+  @override
+  Widget build(BuildContext context) {
+    return DynamicColorBuilder(
+      builder: (lightDynamic, darkDynamic) => MaterialApp(
+        title: 'Kanban board preview',
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: hermesTheme(
+          Brightness.light,
+          colorScheme: hermesColorScheme(
+            Brightness.light,
+            dynamicScheme: lightDynamic,
+          ),
+        ),
+        darkTheme: hermesTheme(
+          Brightness.dark,
+          colorScheme: hermesColorScheme(
+            Brightness.dark,
+            dynamicScheme: darkDynamic,
+          ),
+        ),
+        home: Banner(
+          message: 'PREVIEW',
+          location: BannerLocation.topEnd,
+          child: Stack(
+            children: [
+              KanbanBoardScreen(
+                key: ValueKey(_scenario),
+                source: SyntheticKanbanBoardSource(scenario: _scenario),
+              ),
+              Positioned(
+                left: 16,
+                bottom: 16,
+                child: SafeArea(
+                  child: PopupMenuButton<KanbanPreviewScenario>(
+                    tooltip: 'Preview scenario',
+                    initialValue: _scenario,
+                    onSelected: (value) => setState(() => _scenario = value),
+                    itemBuilder: (_) => [
+                      for (final value in KanbanPreviewScenario.values)
+                        PopupMenuItem(value: value, child: Text(value.name)),
+                    ],
+                    child: Chip(
+                      avatar: const Icon(Icons.science_outlined, size: 18),
+                      label: Text('Scenario: ${_scenario.name}'),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

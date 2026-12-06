@@ -1111,21 +1111,57 @@
   "model_timing_tokens_per_second": "{rate} トークン/秒",
   "project_board_title": "ボード",
   "project_board_open_count": "オープン {count}件",
-  "@project_board_open_count": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_open_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_updated_now": "たった今更新",
   "project_board_updated_minutes": "{minutes}分前に更新",
-  "@project_board_updated_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_updated_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_col_in_progress": "進行中",
   "project_board_col_ready": "着手可能",
   "project_board_col_blocked": "ブロック中",
   "project_board_col_done": "完了",
   "project_board_col_other": "その他のオープン",
   "project_board_run_title": "エピック実行 · {epic}",
-  "@project_board_run_title": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_board_run_title": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_board_run_progress": "{total}件中{done}件完了 · {live}件作業中",
-  "@project_board_run_progress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "live": {"type": "int"}}},
+  "@project_board_run_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "live": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_needs_you": "{count}件が対応待ち",
-  "@project_board_run_needs_you": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_run_needs_you": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_run_watch": "見る",
   "project_board_run_show_all": "すべて表示",
   "project_board_phase_queued": "待機中",
@@ -1137,13 +1173,37 @@
   "project_board_phase_done": "完了",
   "project_board_phase_needs_you": "対応が必要",
   "project_board_attempt": "試行 {n}",
-  "@project_board_attempt": {"placeholders": {"n": {"type": "int"}}},
+  "@project_board_attempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_minutes": "{minutes}分",
-  "@project_board_minutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_waiting_on": "{count}件待ち",
-  "@project_board_waiting_on": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_waiting_on": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unlocks": "{count}件を解放",
-  "@project_board_unlocks": {"placeholders": {"count": {"type": "int"}}},
+  "@project_board_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_unassigned": "未割り当て",
   "project_board_unsupported_title": "このHermesではまだ利用できません",
   "project_board_unsupported_body": "このHermesはプロジェクトボードを読み込めません。Hermesを更新すると、このプロジェクトの課題をここで確認できます。",
@@ -1152,20 +1212,56 @@
   "project_board_failed_title": "ボードを読み込めませんでした",
   "project_board_retry": "再試行",
   "project_board_stale": "{minutes}分前のボード · 再接続中",
-  "@project_board_stale": {"placeholders": {"minutes": {"type": "int"}}},
+  "@project_board_stale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "project_board_truncated": "最初の500件のオープンな課題を表示中",
   "project_board_empty_column": "ここには何もありません",
   "project_board_done_newest": "{total}件中、最新の{shown}件を表示中",
-  "@project_board_done_newest": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_board_done_newest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_now": "現在 · {epic}",
-  "@project_issue_now": {"placeholders": {"epic": {"type": "String"}}},
+  "@project_issue_now": {
+    "placeholders": {
+      "epic": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_open_execution": "実行を開く",
   "project_issue_acceptance": "受け入れ基準",
   "project_issue_acceptance_met": "表示中の{total}件中{met}件を達成",
-  "@project_issue_acceptance_met": {"placeholders": {"met": {"type": "int"}, "total": {"type": "int"}}},
+  "@project_issue_acceptance_met": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "project_issue_no_evidence": "まだ証拠がありません",
   "project_issue_evidence": "引き渡しの証拠 · {evidence}",
-  "@project_issue_evidence": {"placeholders": {"evidence": {"type": "String"}}},
+  "@project_issue_evidence": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_verified": "Hermesのチェックで検証済み",
   "project_issue_check_failed": "Hermesのチェックに失敗",
   "project_issue_description": "説明",
@@ -1181,7 +1277,13 @@
   "project_issue_created": "作成日",
   "project_issue_comments": "コメント",
   "project_issue_closed_because": "クローズ: {reason}",
-  "@project_issue_closed_because": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_issue_closed_because": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_issue_copy_id": "課題IDをコピー",
   "project_issue_copied": "課題IDをコピーしました",
   "project_issue_failed": "この課題を読み込めませんでした",
@@ -1199,18 +1301,57 @@
   "project_exec_not_yet": "まだ",
   "project_exec_now": "現在",
   "project_exec_attempt_row": "試行 {n} · {outcome}",
-  "@project_exec_attempt_row": {"placeholders": {"n": {"type": "int"}, "outcome": {"type": "String"}}},
+  "@project_exec_attempt_row": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_attempt_running": "実行中",
   "project_exec_files": "{count}個のファイルを変更",
-  "@project_exec_files": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_criteria": "証拠のある基準 {count}件",
-  "@project_exec_criteria": {"placeholders": {"count": {"type": "int"}}},
+  "@project_exec_criteria": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "project_exec_landed_sha": "{sha}で統合",
-  "@project_exec_landed_sha": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_landed_sha": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_failed": "失敗: {reason}",
-  "@project_exec_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@project_exec_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_from_base": "{sha}のクリーンなチェックアウト",
-  "@project_exec_from_base": {"placeholders": {"sha": {"type": "String"}}},
+  "@project_exec_from_base": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "project_exec_landing_pending": "検証後に実行のブランチへマージされます",
   "project_exec_closed_pending": "Hermesは統合後にのみBeadsで課題をクローズします",
   "project_exec_failed_read": "このカードを読み込めませんでした",
@@ -1267,5 +1408,23 @@
   "thread_model_answered_instead": "{requested} ではなく {served} が応答しました。",
   "thread_model_no_record": "CLI はこの実行を記録していないため、応答したモデルは不明です。指定したモデルだったとはみなしません。",
   "thread_model_ran": "実行時間 {duration}",
-  "thread_model_unfinished": "完了せず"
+  "thread_model_unfinished": "完了せず",
+  "thread_worker_requested": "{model}（リクエスト）",
+  "thread_worker_model_confirmed": "モデル {model}（ワーカーが確認済み）",
+  "thread_worker_model_default": "モデル {model}（ワーカーの既定値）",
+  "thread_worker_model_configured": "モデル {model}（設定どおり）",
+  "thread_worker_model_requested_only": "モデル {model} をリクエスト、未確認",
+  "thread_worker_model_plain": "モデル {model}",
+  "thread_worker_model_requested": "リクエストしたモデル {model}",
+  "thread_worker_effort_acknowledged": "推論レベル {effort}（サーバーが受領）",
+  "thread_worker_effort_default": "推論レベル {effort}（ワーカーの既定値）",
+  "thread_worker_effort_configured": "推論レベル {effort}（設定どおり）",
+  "thread_worker_effort_unavailable": "ワーカーに推論レベルの設定はありません",
+  "thread_worker_effort_requested_only": "推論レベル {effort} をリクエスト、未受領",
+  "thread_worker_effort_plain": "推論レベル {effort}",
+  "thread_worker_effort_requested": "リクエストした推論レベル {effort}",
+  "thread_tool_run": "{count, plural, other{ツール呼び出し {count} 件}}",
+  "thread_tool_run_kind": "ツール呼び出し",
+  "thread_checkpoint_update": "更新",
+  "thread_checkpoint_question": "質問"
 }
