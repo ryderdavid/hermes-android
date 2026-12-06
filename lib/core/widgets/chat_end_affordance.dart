@@ -1,4 +1,9 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+
+import '../expressive/springs.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 
@@ -50,24 +55,51 @@ class ChatEndAffordance extends StatelessWidget {
         heroTag: null,
         onPressed: onPressed,
         icon: const Icon(Icons.arrow_downward_rounded),
-        label: Text(indicatorText, key: countKey),
+        // The button's width follows its label on the kit's shape spring
+        // ("Latest" → "1 new"), not in one jump.
+        label: AnimatedSize(
+          duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+              ? Duration.zero
+              : HermesSprings.shapeDuration,
+          curve: HermesSprings.shape,
+          child: Text(indicatorText, key: countKey),
+        ),
       ),
     );
   }
 }
 
-/// Brings [child] (the end button) in and out with the M3 FAB motion: it
-/// scales up from its centre and fades in on the emphasized-decelerate
-/// easing over 400 ms (Durations.medium4), and leaves on
-/// emphasized-accelerate over 200 ms (Durations.short4). Hidden, it takes
-/// no taps or semantics and builds nothing. Reduced motion swaps it at
-/// once.
+/// Brings [child] (the end button) in and out with M3 Expressive spring
+/// motion, the way Compose's `Modifier.animateFloatingActionButton` does
+/// (compose-material3 `FabVisibleNode`, androidx-main):
+///
+/// - scale from [hiddenScale] (Compose `ShowHideTargetScale`, 0.2) to 1 on
+///   the fast spatial spring (`motionScheme.fastSpatialSpec`; expressive
+///   damping 0.6, stiffness 800), which may overshoot a little;
+/// - opacity from 0 to 1 on the fast effects spring
+///   (`motionScheme.fastEffectsSpec`; damping 1, stiffness 3800), which
+///   never overshoots;
+/// - both pivot on the button's centre.
+///
+/// A change of [visible] mid-flight retargets each spring from its current
+/// value and velocity rather than restarting. Hidden, it takes no taps or
+/// semantics, and once fully faded it builds nothing (Compose lays out at
+/// zero size at alpha 0). Reduced motion swaps it at once.
 class ChatEndAffordanceMotion extends StatefulWidget {
   const ChatEndAffordanceMotion({
     required this.visible,
     required this.child,
     super.key,
   });
+
+  /// Compose `FloatingActionButtonDefaults.ShowHideTargetScale`.
+  static const hiddenScale = 0.2;
+
+  /// Scale: fast spatial.
+  static const scaleSpring = HermesSprings.spatialFast;
+
+  /// Opacity: fast effects.
+  static const fadeSpring = HermesSprings.effectsFast;
 
   final bool visible;
   final Widget child;
@@ -78,53 +110,92 @@ class ChatEndAffordanceMotion extends StatefulWidget {
 }
 
 class _ChatEndAffordanceMotionState extends State<ChatEndAffordanceMotion>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: Durations.medium4,
-    reverseDuration: Durations.short4,
-    value: widget.visible ? 1 : 0,
-  )..addStatusListener((_) => setState(() {}));
+    with TickerProviderStateMixin {
+  late final AnimationController _scale;
+  late final AnimationController _fade;
+  late bool _built;
 
-  late final Animation<double> _curve = CurvedAnimation(
-    parent: _controller,
-    curve: Easing.emphasizedDecelerate,
-    reverseCurve: Easing.emphasizedAccelerate.flipped,
-  );
+  @override
+  void initState() {
+    super.initState();
+    final start = widget.visible ? 1.0 : 0.0;
+    // Unbounded: the spatial spring overshoots 1 on the way in.
+    _scale = AnimationController.unbounded(vsync: this, value: start);
+    _fade = AnimationController(vsync: this, value: start)
+      ..addListener(_onFade);
+    _built = widget.visible;
+  }
+
+  void _onFade() {
+    final built = widget.visible || _fade.value > 0;
+    if (built != _built) setState(() => _built = built);
+  }
 
   @override
   void didUpdateWidget(ChatEndAffordanceMotion oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.visible == widget.visible) return;
+    final target = widget.visible ? 1.0 : 0.0;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.visible) _built = true;
     if (reduced) {
-      _controller.value = widget.visible ? 1 : 0;
-    } else if (widget.visible) {
-      _controller.forward();
-    } else {
-      _controller.reverse();
+      _scale.value = target;
+      _fade.value = target;
+      return;
     }
+    _springTo(_scale, ChatEndAffordanceMotion.scaleSpring, target);
+    _springTo(_fade, ChatEndAffordanceMotion.fadeSpring, target);
+  }
+
+  /// Starts [spring] from where [controller] is now, carrying its velocity,
+  /// and lands exactly on [target].
+  static void _springTo(
+    AnimationController controller,
+    SpringDescription spring,
+    double target,
+  ) {
+    controller.animateWith(
+      SpringSimulation(
+        spring,
+        controller.value,
+        target,
+        controller.velocity,
+        snapToEnd: true,
+      ),
+    );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _scale.dispose();
+    _fade.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_controller.isDismissed) return const SizedBox.shrink();
+    if (!_built) return const SizedBox.shrink();
     return IgnorePointer(
       ignoring: !widget.visible,
       child: ExcludeSemantics(
         excluding: !widget.visible,
         child: FadeTransition(
-          opacity: _curve,
+          opacity: _fade,
           // A screen reader finds it as soon as it is shown, not once the
           // fade has started.
           alwaysIncludeSemantics: true,
-          child: ScaleTransition(scale: _curve, child: widget.child),
+          child: AnimatedBuilder(
+            animation: _scale,
+            builder: (context, child) => Transform.scale(
+              scale: lerpDouble(
+                ChatEndAffordanceMotion.hiddenScale,
+                1,
+                _scale.value,
+              )!,
+              child: child,
+            ),
+            child: widget.child,
+          ),
         ),
       ),
     );
