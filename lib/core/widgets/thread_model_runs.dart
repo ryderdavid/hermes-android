@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../models/model_run.dart';
 import '../theme/hermes_theme.dart';
@@ -34,78 +37,62 @@ class _ThreadModelRunsCardState extends State<ThreadModelRunsCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final tokens = HermesTokens.of(context);
     final runs = widget.runs;
     final different = runs
         .where((run) => run.match == ModelRunMatch.different)
         .length;
 
-    final header = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        HermesSpacing.lg,
-        HermesSpacing.md,
-        HermesSpacing.lg,
-        HermesSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              container: true,
-              child: Text(
-                l10n.thread_models_header(runs.length),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.6,
-                ),
-              ),
-            ),
-          ),
-          if (different > 0)
-            _WarningChip(
-              key: ThreadModelRunsCard.differentCountKey,
-              text: l10n.thread_models_different_count(different),
-            ),
-        ],
-      ),
-    );
-
+    // An M3 Expressive segmented list (kit SegmentedListGroup): the group
+    // title, then one tile per run with 2 dp gaps and 24 / 4 dp corners on
+    // a surface-container role (hmy-prd9).
     return Padding(
+      key: ThreadModelRunsCard.cardKey,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
-        key: ThreadModelRunsCard.cardKey,
-        color: scheme.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(HermesRadius.lg),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              header,
-              for (final run in runs) ...[
-                Divider(height: 1, thickness: 1, color: tokens.border),
-                _RunRow(
-                  key: ValueKey<String>(run.runId),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: SegmentedListGroup(
+          title: l10n.thread_models_header(runs.length),
+          trailing: different > 0
+              ? _WarningChip(
+                  key: ThreadModelRunsCard.differentCountKey,
+                  text: l10n.thread_models_different_count(different),
+                )
+              : null,
+          children: [
+            for (final run in runs)
+              _RunTile(
+                key: ValueKey<String>(run.runId),
+                child: _RunRow(
                   run: run,
                   open: _open == run.runId,
                   onToggle: () => setState(
                     () => _open = _open == run.runId ? null : run.runId,
                   ),
                 ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// One run's tile in the segmented group: its corners come from where it
+/// sits (SegmentScope).
+class _RunTile extends StatelessWidget {
+  const _RunTile({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = SegmentScope.maybeOf(context) ?? SegmentPosition.only;
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      borderRadius: position.radius(),
+      clipBehavior: Clip.antiAlias,
+      child: child,
     );
   }
 }
@@ -115,7 +102,6 @@ class _RunRow extends StatelessWidget {
     required this.run,
     required this.open,
     required this.onToggle,
-    super.key,
   });
 
   final ModelRun run;
@@ -130,10 +116,6 @@ class _RunRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tokens = HermesTokens.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final motion = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
     final match = run.match;
     final servedName = run.servedName ?? l10n.thread_model_not_reported;
     final servedColor = switch (match) {
@@ -200,7 +182,8 @@ class _RunRow extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6),
+                    // M3 corner radius scale: small (8 dp).
+                    borderRadius: BorderRadius.circular(HermesRadius.sm),
                   ),
                   child: Text(
                     run.cli,
@@ -267,9 +250,10 @@ class _RunRow extends StatelessWidget {
                   ),
                 },
                 const SizedBox(width: HermesSpacing.xs),
-                AnimatedRotation(
-                  turns: open ? 0.5 : 0,
-                  duration: motion,
+                SpringValueBuilder(
+                  value: open ? math.pi : 0,
+                  builder: (context, angle, child) =>
+                      Transform.rotate(angle: angle, child: child),
                   child: Icon(Icons.expand_more, size: 18, color: tokens.muted),
                 ),
               ],
@@ -341,19 +325,16 @@ class _RunRow extends StatelessWidget {
       ),
     );
 
-    final body = Column(
+    // The detail opens on the default spatial spring and retargets if
+    // tapped again mid-way.
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [line, if (open) detail],
+      children: [
+        line,
+        SpringReveal(open: open, child: detail),
+      ],
     );
-    return reduceMotion
-        ? body
-        : AnimatedSize(
-            duration: motion,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: body,
-          );
   }
 
   /// Where the served model came from, and what that means for this run.
