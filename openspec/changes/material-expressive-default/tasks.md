@@ -34,5 +34,5 @@ Branch: hermes-android `feature/now-line`. App only; no gateway change.
 - [x] 5.4 hmy-fipa: live step card on springs; 48 dp tap row
 - [x] 5.5 hmy-ws1z: composer slot and pill colour on springs
 - [x] 5.6 Conformance scan of the touched files; new findings filed as hmy-oyu3
-- [ ] 5.7 Signed ARM64 release you.93, tagged; Taildrop to the Fold8 (not installed)
+- [x] 5.7 Signed ARM64 release, tagged; Taildrop to the Fold8 (not installed). Shipped as you.94, merged with the you.93 model sheet redesign (hmy-26fh), because another session's you.93 took that number
 - [ ] 5.8 Device check on the Fold8: Send/Stop, connected buttons, theme swatches, Models card, live step card, pill and tray
