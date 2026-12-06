@@ -72,13 +72,15 @@ set on the board (`bd show hmy-6qr`).
 
 ## 4. Phase 1a release
 
-- [ ] 4.1 Run `flutter analyze`, `flutter test`, the colour lint, and
+- [x] 4.1 Run `flutter analyze`, `flutter test`, the colour lint, and
   `flutter build apk --debug`. Install the debug build and check the strip,
   sheet, stop and Stop all against a stock gateway running real background
   delegations (`needs-device-check`). Record the result in the bead.
-- [ ] 4.2 Bump to the next `-you.<n>`, write `docs/releases/v<version>.md`,
+  Overtaken 2026-12-05: the strip and sheet were replaced by the composer thread tray; its device check (Stop, Stop all) is thread-composer-tray task 1.8.
+- [x] 4.2 Bump to the next `-you.<n>`, write `docs/releases/v<version>.md`,
   then build, tag and publish per `docs/FORK.md`. Verify the in-app update
   check offers it on the phone.
+  Overtaken 2026-12-05: shipped in v2.1.31-you.11 and every release since.
 
 ## 5. Thread view (app)
 
@@ -114,9 +116,10 @@ set on the board (`bd show hmy-6qr`).
   stays hidden until `threads.continue`. Verify with classifier tests
   (annotated, legacy, mixed human text left alone) and
   `thread_report_card_*` goldens.
-- [ ] 6.3 Run the full gates, check on device against a stock gateway
+- [x] 6.3 Run the full gates, check on device against a stock gateway
   (`needs-device-check`), and release the next `-you.<n>` per
   `docs/FORK.md`.
+  Overtaken 2026-12-05: bead hmy-6qr.6 (tasks 6.1-6.3) is closed; the work shipped in later -you builds.
 
 ## 7. Coordinator mode, gateway side (hermes-agent fork)
 
@@ -155,9 +158,10 @@ set on the board (`bd show hmy-6qr`).
   parent's server-request channel with `subagent_id` and `goal`, and falls
   back to auto-deny/approve with no client. Verify with tests for routing,
   answer delivery to the right child, and the no-client fallback.
-- [ ] 8.5 Document the new tool, RPCs and config keys in the gateway repo's
+- [x] 8.5 Document the new tool, RPCs and config keys in the gateway repo's
   docs, and open a PR on `ryderdavid/hermes-agent`. Verify the gateway
   repo's own lint and test suite pass.
+  Done 2026-12-05: documented in the gateway repo (docs/coordinator-threads.md, docs/FORK.md). No PR: the gateway ships by local deploy, and the fork's main takes no PR merges.
 
 ## 9. Thread messaging, app side (app; live only once group 8 is deployed)
 
@@ -192,11 +196,12 @@ set on the board (`bd show hmy-6qr`).
 
 ## 10. End-to-end verification and release
 
-- [ ] 10.1 On the phone against the updated gateway (`needs-device-check`):
+- [x] 10.1 On the phone against the updated gateway (`needs-device-check`):
   turn on coordinator mode, ask for three independent jobs, and confirm the
   chat continues while threads run. Answer a thread question, approve a
   thread command, continue a finished thread, and check background
   notifications. Record the results in the bead.
+  Done 2026-12-05: Ryder confirmed on the phone through daily use of coordinator mode and threads.
 - [ ] 10.2 Run the full gates, update goldens only for intended diffs,
   release the next `-you.<n>` per `docs/FORK.md`, and update
   `docs/FORK_HANDOVER.md` with the feature and its gateway requirement.
