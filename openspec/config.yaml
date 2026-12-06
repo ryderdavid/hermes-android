@@ -6,6 +6,11 @@ context: |
   Expressive components and the repo's tokens (lib/core/theme, lib/core/expressive), take values
   from the spec or the kit with the source cited, use HermesSprings for motion, meet the
   accessibility floors, and deviate only on purpose with the reason recorded.
+  Every change to what a person sees or does in the app is described in OpenSpec: OpenSpec owns
+  requirements, Beads owns coordination. A bead that changes behaviour links to its OpenSpec change
+  (or names the requirement it restores), and its close reason says "spec: <change or requirement>",
+  or "spec: none - <why>" for work with no behaviour change (builds, research, docs). Small changes
+  get small OpenSpec changes. bd-spec-check enforces the close note.
 
 rules:
   proposal:
@@ -13,6 +18,7 @@ rules:
   design:
     - A design that touches UI has a "Material Expressive conformance" section listing the components and tokens used and every deviation from the spec, each with its reason.
   tasks:
+    - 'Each task group that changes behaviour names its bead, and closing that bead cites this change ("spec: <change>").'
     - Tasks for UI work include a Material Expressive conformance check (against openspec/specs/material-expressive-design) before any device build.
 
 # Project context (optional)

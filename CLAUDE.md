@@ -155,7 +155,9 @@ re-skins it as a Material You app; see `docs/FORK.md` and
   never hardcode `Color(0x…)` or `Colors.*` outside `lib/core/theme/`.
 - Set component styling once in `hermesTheme`; delete per-call-site styling
   rather than rewriting it, to keep upstream rebases cheap.
-- Track work in beads (`bd`) and tick the matching task in
-  `openspec/changes/material-you-redesign/tasks.md`
-  (`.beads/openspec-map.json` maps task numbers to bead ids). Label checks that
-  need a phone `needs-device-check`.
+- OpenSpec owns requirements; Beads owns coordination. Any change to what a
+  person sees or does in the app goes through an OpenSpec change (a small one
+  for a small change), and its beads tick the matching tasks. Close a bead with
+  `--reason "... spec: <change or requirement>"`, or `spec: none - <why>` for
+  builds, research or docs. A hook (`bd-spec-check`) refuses closes without it.
+  Label checks that need a phone `needs-device-check`.
