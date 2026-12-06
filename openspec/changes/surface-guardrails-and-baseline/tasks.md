@@ -14,11 +14,13 @@ nothing waits for S0a, and every provider ships on Direct JSON. S0b runs
 before the WebView changes in `transcript-placement-and-streaming`
 because it is their "before" number.
 
-- [x] 0.1 [gateway] Owner named the providers, in test order (2026-12-06):
-  1. Claude (`claude-subscription-directsdk-experimental`: Opus 5.5,
-     Sonnet 5.5); 2. Antigravity/Gemini (`antigravity-acp`:
-     gemini-4-neon); 3. Codex (`openai-codex`: gpt-6.2-sol). Recorded in
-     design.md, Step 0 results.
+- [x] 0.1 [gateway] Owner named the providers, in test order (2026-12-06,
+  revised the same day): 1. Claude (`claude-subscription-directsdk-
+  experimental`: Opus 5.5, Sonnet 5.5); 2. Codex (`openai-codex`:
+  gpt-6.2-sol). Antigravity/Gemini (`antigravity-acp`: gemini-4-neon)
+  cannot draw cards until `surface-mcp-bridge` gives its chat sessions the
+  surface tools, so it is run there (that change's task 2.1). Recorded in
+  design.md, Step 0 results.
 - [ ] 0.2 [gateway] S0a: a small harness under `evals/` with 8 to 10
   fixture cards (at least comparison, decision, status, timeline,
   calculator, form, chart, diagram) run once per card per form (Direct

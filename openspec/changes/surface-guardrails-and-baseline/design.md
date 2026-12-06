@@ -191,10 +191,10 @@ the owner's order.
 |---|---|---|---|---|---|
 | 1. Claude Opus 5.5 / Sonnet 5.5 | Direct JSON | | | | default |
 | 1. Claude Opus 5.5 / Sonnet 5.5 | Express | | | | |
-| 2. Antigravity gemini-4-neon | Direct JSON | | | | default |
-| 2. Antigravity gemini-4-neon | Express | | | | |
-| 3. Codex gpt-6.2-sol | Direct JSON | | | | default |
-| 3. Codex gpt-6.2-sol | Express | | | | |
+| 2. Codex gpt-6.2-sol | Direct JSON | | | | default |
+| 2. Codex gpt-6.2-sol | Express | | | | |
+| 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Direct JSON | | | | default |
+| 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Express | | | | |
 
 | Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
 |---|---|---|---|---|
@@ -238,4 +238,6 @@ optional field).
 ## Open Questions
 
 - ~~Which providers S0a covers.~~ Decided 2026-12-06: Claude, then
-  Antigravity/Gemini, then Codex (tasks 0.1).
+  Codex; Antigravity once `surface-mcp-bridge` lets it draw cards
+  (tasks 0.1). A direct Gemini API route would let Gemini be measured
+  without ACP; that is an open option in `surface-mcp-bridge`.

@@ -127,6 +127,15 @@ deltas (task 1.1 records which), gets the single snapshot at tool
 completion, exactly as now. No surface ever depends on streaming to be
 correct.
 
+### SS6a. Per-route outcome (from task 1.1)
+
+- **Claude:** streams once the provider plugin passes argument fragments
+  through (task 2.0). Until then it uses the SS6 snapshot.
+- **Codex:** streams; needs its own listener hook on the Codex assembler.
+- **Antigravity:** snapshot only, permanently: ACP has no argument-delta
+  message. Its chat sessions first need the surface tools, which
+  `surface-mcp-bridge` provides.
+
 ### SS7. Both payload forms stream
 
 The owner asked for Express streaming. Direct JSON streams through the

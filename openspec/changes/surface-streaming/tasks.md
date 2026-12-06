@@ -10,7 +10,7 @@ clamps, anchoring, `size_hint`).
 
 Bead: hermes-agent-dc5.19.
 
-- [ ] 1.1 [gateway] For each provider route that draws cards (Claude
+- [x] 1.1 [gateway] (Done 2026-12-06; see design.md "Provider streaming check".) For each provider route that draws cards (Claude
   subscription direct SDK, Antigravity ACP, Codex), record whether tool
   arguments arrive as deltas the gateway can read before the call ends.
   Record the table in design.md (SS6). Verify with one logged
@@ -20,9 +20,20 @@ Bead: hermes-agent-dc5.19.
 
 Bead: hermes-agent-dc5.20.
 
+- [ ] 2.0 [gateway] Claude route (task 1.1 finding): patch the
+  `claude-subscription-directsdk-experimental` plugin (`directsdk.py`) to
+  yield OpenAI `tool_calls` delta chunks from `content_block_start`
+  (tool_use) and `input_json_delta` (now dropped), with the
+  `mcp__hermes__` prefix removed, and stop re-sending the full calls in
+  the final chunk. The plugin is upstream code under `~/.hermes/plugins`:
+  carry it as a recorded local patch and offer it upstream. Verify with a
+  unit test over a recorded Claude Code stream that the accumulator sees
+  the same arguments once.
 - [ ] 2.1 [gateway] Argument listener on the accumulators
   (`agent/chat_completion_helpers_tool_calls.py`, relay
-  `input_json_delta`, Codex runtime) and an incremental reader that
+  `input_json_delta`) and on the Codex assembler
+  (`_CodexResponseAssembler`, which does not use the shared accumulator),
+  fed `(call id, tool name, fragment)`, and an incremental reader that
   forwards the `source` string and records `name` and `fallback_text`
   (SS2). Verify with unit tests over fragmented argument streams,
   including `source` before `name`.
