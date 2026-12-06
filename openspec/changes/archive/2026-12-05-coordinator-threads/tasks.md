@@ -202,9 +202,10 @@ set on the board (`bd show hmy-6qr`).
   thread command, continue a finished thread, and check background
   notifications. Record the results in the bead.
   Done 2026-12-05: Ryder confirmed on the phone through daily use of coordinator mode and threads.
-- [ ] 10.2 Run the full gates, update goldens only for intended diffs,
+- [x] 10.2 Run the full gates, update goldens only for intended diffs,
   release the next `-you.<n>` per `docs/FORK.md`, and update
   `docs/FORK_HANDOVER.md` with the feature and its gateway requirement.
+  Overtaken 2026-12-05: gates, goldens and releases run with every -you build (4501 tests green on you.94). The FORK_HANDOVER.md update moves to a full refresh from today's app (bead hmy-qh4z), not a section on the November design.
 
 ## Workflow follow-up
 
