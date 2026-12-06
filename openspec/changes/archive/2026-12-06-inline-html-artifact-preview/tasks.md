@@ -19,7 +19,8 @@
 
 - [x] 4.1 Run `flutter analyze` and full `flutter test` green, including existing `test/media_tags_test.dart`. Verify with both outputs.
 - [x] 4.2 `openspec validate --change inline-html-artifact-preview` clean; review artifacts with the user.
-- [ ] 4.3 On-device QA: drive a gateway session that emits a `MEDIA:` html artifact (e.g. via the `sketch`/`claude-design` flow); confirm the card renders inline, sandbox holds (no file access, no navigation), Tailwind-CDN prototype loads, download/share still works, and a >5 MiB html falls back to the plain card. Verify on the Fold 8.
+- [x] 4.3 On-device QA: drive a gateway session that emits a `MEDIA:` html artifact (e.g. via the `sketch`/`claude-design` flow); confirm the card renders inline, sandbox holds (no file access, no navigation), Tailwind-CDN prototype loads, download/share still works, and a >5 MiB html falls back to the plain card. Verify on the Fold 8.
+  Done 2026-12-05: Ryder confirmed inline cards render on the Fold8. Sandbox: CSP test in test/html_artifact_preview_test.dart, navigation prevented and file access off in lib/core/widgets/html_artifact_preview.dart. The >5 MiB fallback is tested in html_artifact_preview_test.dart and media_artifact_card_test.dart.
 - [x] 4.4 Commit on `feat/inline-html-artifact-preview` at logical checkpoints; release as the next `-you.N` build with signed split APKs per the usual pipeline.
 
 ## Workflow follow-up

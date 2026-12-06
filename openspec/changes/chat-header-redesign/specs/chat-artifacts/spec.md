@@ -9,6 +9,10 @@ When a standalone `MEDIA:` reference resolves to a path with extension `html` or
 - **WHEN** an assistant message contains a standalone `MEDIA:/path/to/mockup.html` and the message is final
 - **THEN** the transcript shows the live rendered preview as a rounded surface with a single expand button, and no filename, border or download/share row around it
 
+#### Scenario: Non-HTML artifact
+- **WHEN** a standalone `MEDIA:` ref ends in `.png`, `.pdf`, `.svg`, etc.
+- **THEN** no HTML preview mounts: a raster image renders as a chromeless inline image, and any other type as a file row with the filename and a download button
+
 #### Scenario: Artifact that is neither HTML nor a raster image
 - **WHEN** a standalone `MEDIA:` ref ends in `.pdf`, `.svg`, `.zip`, etc.
 - **THEN** the card renders exactly as before this change, as a file row with the filename and a download button
@@ -23,6 +27,10 @@ When a standalone `MEDIA:` reference resolves to a path with extension `html` or
 
 ### Requirement: Download and share remain available
 Every artifact SHALL keep a way to download and share the raw file. Artifact cards that are neither HTML nor raster images SHALL keep their download/share action on the card. For a chromeless HTML preview or a chromeless inline image, the filename, download and share SHALL be offered in the fullscreen view's top bar and in a menu opened by long-pressing the surface. Download and Share SHALL be two separate entries, both using the existing share flow.
+
+#### Scenario: User wants the raw file
+- **WHEN** the user shares an HTML artifact whose preview is showing, from the fullscreen top bar or the long-press menu
+- **THEN** the file is shared exactly as before, with MIME `text/html`
 
 #### Scenario: User wants the raw file from fullscreen
 - **WHEN** the user opens an HTML preview fullscreen and taps share in its top bar
