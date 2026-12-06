@@ -208,10 +208,9 @@ class _Swatch extends StatelessWidget {
             radius: size / 2 + 4,
             // The selected swatch morphs from a circle into the cookie shape,
             // as Pixel's wallpaper-color picker does, rather than gaining a ring.
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: selected ? 1 : 0),
-              duration: HermesSprings.shapeDuration,
-              curve: HermesSprings.shape,
+            child: SpringValueBuilder(
+              value: selected ? 1 : 0,
+              spring: HermesSprings.spatialFast,
               builder: (context, t, _) => SizedBox.square(
                 dimension: size,
                 child: ClipPath(

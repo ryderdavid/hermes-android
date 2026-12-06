@@ -380,13 +380,9 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
             ],
           ),
         ),
-        AnimatedSize(
-          duration: HermesSprings.shapeDuration,
-          curve: HermesSprings.shape,
-          alignment: Alignment.topCenter,
-          child: _searching
-              ? const SizedBox(width: double.infinity)
-              : widget.contextWindow == null
+        SpringReveal(
+          open: !_searching,
+          child: widget.contextWindow == null
               ? _buildEffortSection(context)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

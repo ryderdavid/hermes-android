@@ -1,5 +1,8 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 
+import 'spring_widgets.dart';
 import 'springs.dart';
 
 /// One choice in a [ConnectedButtonGroup].
@@ -104,12 +107,10 @@ class ConnectedButtonView extends StatelessWidget {
     final scheme = theme.colorScheme;
     final full = Radius.circular(height / 2);
     const inner = Radius.circular(8);
-    final radius = selected
-        ? BorderRadius.all(full)
-        : BorderRadius.horizontal(
-            left: first ? full : inner,
-            right: last ? full : inner,
-          );
+    final resting = BorderRadius.horizontal(
+      left: first ? full : inner,
+      right: last ? full : inner,
+    );
     final fg = selected ? scheme.onSecondary : scheme.onSurfaceVariant;
     return Semantics(
       button: true,
@@ -124,17 +125,32 @@ class ConnectedButtonView extends StatelessWidget {
         child: SizedBox(
           height: height < 48 ? 48 : height,
           child: Center(
-            child: AnimatedContainer(
-              duration: HermesSprings.shapeDuration,
-              curve: HermesSprings.shape,
-              height: height,
-              width: expand ? double.infinity : null,
-              padding: EdgeInsets.symmetric(horizontal: selected ? 18 : 16),
-              decoration: BoxDecoration(
+            // Shape and padding on the fast spatial spring, the fill on the
+            // default effects spring; both retarget if tapped mid-way.
+            child: SpringValueBuilder(
+              value: selected ? 1 : 0,
+              spring: HermesSprings.spatialFast,
+              builder: (context, t, child) => SpringColorBuilder(
                 color: selected
                     ? scheme.secondary
                     : scheme.surfaceContainerHighest,
-                borderRadius: radius,
+                builder: (context, fill, child) => Container(
+                  height: height,
+                  width: expand ? double.infinity : null,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: lerpDouble(16, 18, t)!,
+                  ),
+                  decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: BorderRadius.lerp(
+                      resting,
+                      BorderRadius.all(full),
+                      t,
+                    ),
+                  ),
+                  child: child,
+                ),
+                child: child,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

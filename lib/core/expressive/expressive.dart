@@ -8,4 +8,5 @@ export 'loading.dart';
 export 'menu.dart';
 export 'segmented_list.dart';
 export 'shapes.dart';
+export 'spring_widgets.dart';
 export 'springs.dart';

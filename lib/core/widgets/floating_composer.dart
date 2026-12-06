@@ -534,10 +534,9 @@ class ComposerSendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: streaming ? 14 : _controlSize / 2),
-      duration: HermesSprings.shapeDuration,
-      curve: HermesSprings.shape,
+    return SpringValueBuilder(
+      value: streaming ? 14 : _controlSize / 2,
+      spring: HermesSprings.spatialFast,
       builder: (context, radius, _) {
         final shape = RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
