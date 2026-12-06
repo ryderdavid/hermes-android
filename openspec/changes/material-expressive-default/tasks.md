@@ -25,3 +25,14 @@ Branch: hermes-android `feature/now-line`. App only; no gateway change.
 - [x] 4.1 Conformance check before the build: the end button's motion matches D2; no new deviation without a record
 - [x] 4.2 Signed ARM64 release you.92, tagged; Taildrop to the Fold8 (not installed)
 - [ ] 4.3 Device check on the Fold8: the end button's show, hide and turn-around feel (bead hmy-7apd, `needs-device-check`)
+
+## 5. you.93: fix the audit's deviations
+
+- [x] 5.1 hmy-3ylg: kit curves play springs at real speed; spring-driven value, colour, reveal and switcher widgets; Send/Stop, connected buttons, swatches and the model sheet moved onto them (D4)
+- [x] 5.2 hmy-99om: warning container role pair; chip text 7.2:1 or more
+- [x] 5.3 hmy-prd9: Models card as segmented tiles, spring reveal, 8 dp badge corner
+- [x] 5.4 hmy-fipa: live step card on springs; 48 dp tap row
+- [x] 5.5 hmy-ws1z: composer slot and pill colour on springs
+- [x] 5.6 Conformance scan of the touched files; new findings filed as hmy-oyu3
+- [ ] 5.7 Signed ARM64 release you.93, tagged; Taildrop to the Fold8 (not installed)
+- [ ] 5.8 Device check on the Fold8: Send/Stop, connected buttons, theme swatches, Models card, live step card, pill and tray

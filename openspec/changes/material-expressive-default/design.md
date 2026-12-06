@@ -56,10 +56,37 @@ context, read 2026-12-05). The table gives damping ratio / stiffness:
 | Effects default | 1.0 / 1600 | 1.0 / 1600 |
 | Effects slow | 1.0 / 800 | 1.0 / 800 |
 
-One mismatch is in how the kit plays a spring, not in its values. `HermesSprings.shape` is a
-`SpringCurve` that spans 0.5 s of spring time, played over a 350 ms implicit animation. The spring
-therefore runs about 1.43 times faster than the token, and a curve cannot carry velocity when
-interrupted. Left unchanged here, as asked; bead hmy-3ylg.
+One mismatch was in how the kit played a spring, not in its values. `HermesSprings.shape` was a
+`SpringCurve` that spanned 0.5 s of spring time, played over a 350 ms implicit animation. The spring
+therefore ran about 1.43 times faster than the token, and a curve cannot carry velocity when
+interrupted. Fixed in you.93 (D4; hmy-3ylg).
+
+## D4. How the kit plays springs (you.93, hmy-3ylg)
+
+- **Implicit curves at real speed.** Each kit curve now spans exactly its duration of spring time.
+  The durations are the ones m3.material.io gives for these springs in its "convert springs to
+  curves" table:
+  - `shape`: fast spatial over 350 ms;
+  - `spatial`: default spatial over 500 ms;
+  - `effect`: default effects over 200 ms.
+
+  Each spring is within 0.5 % of its target by the end, so pinning the curve's end is no jump.
+  `HermesSprings.curveOver(spring, duration)` builds others.
+- **Spring-driven widgets** (`spring_widgets.dart`), for anything that can be interrupted. Each runs
+  a `SpringSimulation` and restarts from the current value and velocity when its target changes:
+  - `SpringValueBuilder`: a number;
+  - `SpringColorBuilder`: a colour, one spring per channel;
+  - `SpringReveal`: content that opens and closes, replacing `AnimatedSize`;
+  - `SpringSwitcher`: replaces `AnimatedSwitcher`; a child that comes back while leaving turns
+    around.
+- **Existing users moved onto them:**
+  - Send/Stop corners: `SpringValueBuilder`, fast spatial;
+  - connected buttons: shape and padding on fast spatial, fill on `SpringColorBuilder`;
+  - theme colour swatches: the morph on `SpringValueBuilder`;
+  - the model sheet's effort section: `SpringReveal`.
+
+  The model sheet's scroll-to-selection keeps `Scrollable.ensureVisible` with the now-real-speed
+  `shape` curve. Their goldens are unchanged.
 
 ## Material Expressive conformance
 
@@ -97,6 +124,31 @@ Checked against `material-expressive-design`. Contrast was measured with the app
 | Models card (hmy-5zkh) | **Deviation, accessibility:** the warning chip's text measures 3.74–3.77:1 in light (7.5:1 in dark), under 4.5:1, on a background blended at the call site. Bead **hmy-99om** (P1). **Deviations, motion and shape:** rows open with 200 ms easeOutCubic; rows are separated by dividers, not segmented tiles; the CLI badge's 6 dp corner is not on the radius scale. Bead **hmy-prd9** |
 | Live step card around the worm | **Deviation:** it opens with 220 ms easeOutCubic and changes step with 280 ms easeOutCubic. The tappable current-call row is 40 dp tall, under the 48 dp floor. Bead **hmy-fipa** |
 
+### you.93: deviations fixed
+
+| Bead | Fix |
+|---|---|
+| hmy-99om | `HermesTokens.warningContainer` / `onWarningContainer`: the warning hue's tonal palette at the M3 container tones. The chip measures 7.2:1 or more in light and dark (was 3.76:1 in light) |
+| hmy-prd9 | Models card is a kit `SegmentedListGroup`: 2 dp gaps, 24 / 4 dp corners, surface-container-high tiles. Run detail on `SpringReveal`, chevron on fast spatial, CLI badge corner 8 dp (small) |
+| hmy-fipa | Live step card: earlier calls on `SpringReveal`; a new step slides on default spatial and fades on default effects (real-speed curves over 500 ms); tap row 48 dp |
+| hmy-ws1z | Composer slot on `SpringSwitcher` (default spatial for size, default effects for opacity, turns around mid-flight); pill colour on `SpringColorBuilder` |
+| hmy-3ylg | D4 |
+
+### Still deviating after you.93
+
+- **Live step card, step switch.** It plays spring curves over an `AnimatedSwitcher`. The timing is
+  real, but an interrupted switch doesn't carry velocity. Each new step is a new child, so this
+  shows only if steps change faster than about 0.5 s. Deliberate: a `SpringSwitcher` would stack
+  the steps instead of sliding one in.
+- **End button label width.** It plays the real-speed `shape` curve over `AnimatedSize`. A label
+  change mid-resize restarts from the current width with no velocity. Deliberate: labels rarely
+  change twice within 350 ms.
+- **Found by the you.93 scan** (bead **hmy-oyu3**):
+  - colours blended in the widget instead of theme roles: the live step card's background and rail,
+    and three pill/tray state colours;
+  - corners off the M3 scale in the tray (22 dp, 18 dp, and 2–3 dp bar segments) and in the model
+    sheet (6 dp).
+
 ### Deviations found (beads)
 
 - hmy-99om — Models card: warning chip text below 4.5:1 in light (P1 bug).
@@ -104,3 +156,5 @@ Checked against `material-expressive-design`. Contrast was measured with the app
 - hmy-fipa — Live step card: springs for opening and step changes; a 48 dp tap row.
 - hmy-ws1z — Composer pill and tray: springs for the rise and the colour change.
 - hmy-3ylg — Springs kit: the implicit `SpringCurve` runs faster than the token.
+- hmy-oyu3 — Colours blended in the widget, and corners off the radius scale, in the live step card
+  and thread tray (found in the you.93 scan).
