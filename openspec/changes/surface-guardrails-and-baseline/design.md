@@ -117,8 +117,15 @@ does today (split at 840dp, genUI D12).
 A turn runs on a local model when its resolved provider is classed local:
 the `lmstudio` provider, a local Ollama, or a `custom` provider whose base
 URL resolves to a loopback, link-local or private (RFC 1918, Tailscale
-CGNAT `100.64.0.0/10`) address. A new `ProviderProfile.local` flag carries
-the class for named providers; the base-URL test covers `custom`.
+CGNAT `100.64.0.0/10`, or a tailnet host name) address. A new
+`ProviderProfile.local` flag carries the class for named providers; the
+base-URL test covers `custom`. **Owner decision 2026-12-06:** "local"
+means the owner's virtual local network, so Tailscale addresses count.
+What is classed is where inference runs, not where the harness runs:
+Claude, Codex and Antigravity turns orchestrated on the Mac Studio are
+cloud models. Ollama cloud models (served through the local Ollama but
+run in Ollama's cloud) are the one ambiguous case; the per-provider
+config override marks them not local if the owner wants cards there.
 *Alternative:* a list of model names. Rejected: names change weekly; where
 the model is served does not.
 

@@ -9,7 +9,8 @@ Tags: [app] is `hermes-android` (beads prefix `hmy-`), [gateway] is
 
 Bead: hmy-b9hc.4.1.
 
-- [ ] 1.1 Get the owner's verdict on the translated and heuristic rules in
+- [x] 1.1 (Owner accepted the SLOP-05 and SLOP-08 translations, 2026-12-06.)
+  Get the owner's verdict on the translated and heuristic rules in
   design.md MS3: SLOP-02, SLOP-05, SLOP-08, REQ-2. Record the answer in
   design.md and adjust the spec if a rule changes.
 - [ ] 1.2 Get the owner's answer on rule waivers (design.md Open

@@ -48,13 +48,13 @@ provider, whatever it was told.
 - **THEN** the gateway compiles and accepts it
 
 ### Requirement: Local models are not offered surface tools
-The gateway SHALL NOT offer the surface tools (`ui_render`, `ui_ask`,
-`canvas_edit`, `mock_render`, `mock_edit` and any later surface tool) to
-an agent built for a local model, whatever the viewers advertise. A
-local model is one served from the owner's own machines or network: the
-LM Studio provider, a local Ollama, or a custom provider at a loopback,
-link-local or private address, unless the owner's configuration marks it
-as not local.
+The gateway SHALL NOT offer any surface tool (`ui_render`, `ui_ask`,
+`canvas_edit`, `mock_render`, `mock_edit`) to an agent built for a local
+model, whatever the viewers advertise. A model is local when its
+inference runs on the owner's own network, physical or virtual: LM
+Studio, a local Ollama, or a provider at a loopback, private or
+Tailscale address, unless configuration marks it not local. Where the
+harness runs does not count.
 
 #### Scenario: Session on a local model
 - **WHEN** a session whose viewer advertised surfaces runs on the LM
@@ -66,6 +66,18 @@ as not local.
 - **WHEN** a session runs on a custom provider whose address is
   `127.0.0.1` or a private network address
 - **THEN** the agent is not offered the surface tools
+
+#### Scenario: Model served over Tailscale
+- **WHEN** a session runs on a custom provider whose address is a
+  Tailscale address (`100.64.0.0/10`) or a tailnet host name, such as LM
+  Studio on the Mac Studio reached from another machine
+- **THEN** the agent is not offered the surface tools
+
+#### Scenario: Cloud model driven from the Mac Studio
+- **WHEN** a session runs a cloud model (Claude, Codex or Gemini) through
+  a harness or CLI that itself runs on the Mac Studio
+- **THEN** the model is not local and the agent is offered the surface
+  tools as before
 
 #### Scenario: Cloud model
 - **WHEN** a session whose viewer advertised surfaces runs on a cloud
