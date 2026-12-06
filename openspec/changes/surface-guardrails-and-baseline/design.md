@@ -1,0 +1,221 @@
+# Design
+
+## Context
+
+See `proposal.md` for the motivation. Sources: the Intelligent UI
+blueprint (`hermes-intelligent-ui-master-guide.html`, the Gemini
+synthesis; decisions table row 1 and the guidance delta are locked) and
+Report 3 (§03 trust tiers, §06 model assumption, §07 step 0, §5.4 W6).
+
+Two sets of design decision numbers already exist, and both are cited in
+code. This document always qualifies them: **genUI Dn** is
+`2026-12-06-generative-ui-and-interactive-artifacts` (archived; D1–D19),
+**cvr Dn** is `contextual-visual-replies` (D1–D15). This change's own
+decisions are **GB-D1** to **GB-D7**.
+
+State of the code (gateway: live checkout `~/.hermes/hermes-agent` at
+`57afbce0fe`; app: `spec-backfill` at `d76cdbc7`, version
+`2.1.31-you.94`):
+
+- **Tool gating is by viewer, not by model.** The surface toolset is
+  folded into the agent's toolsets once, at agent build, by
+  `_surface_session_toolsets` in `tui_gateway/methods_surfaces.py`. It
+  checks only whether an attached viewer advertised surfaces
+  (`ui_surfaces/capabilities.py`). The decision is fixed for the agent's
+  life because the tool list is part of the cached prompt prefix.
+- **There is no automatic local-or-frontier router.** The blueprint names
+  `hermes-agent/core/tool_router.py`; that file does not exist. A route is
+  chosen explicitly (`_resolve_agent_model_runtime` at
+  `tui_gateway/agent_factory.py:651`, `hermes_cli/model_switch.py`,
+  `gateway/session_local_route.py`), and `fallback_model` is passed to the
+  agent (`agent_factory.py:686`). A fallback can move a running agent to
+  another provider without rebuilding its tool list.
+- **Provider profiles have capability flags** (`providers/base.py`,
+  `ProviderProfile`: `supports_vision`, `supports_streaming` and others)
+  but nothing that says "local". Local providers include `lmstudio` and a
+  `custom` entry whose base URL is on the owner's machine or LAN.
+- **A2UI Express is already accepted input.** `ui_surfaces/a2ui.py`
+  compiles Express with the pinned SDK (genUI D5 accepts Express or JSON).
+  There is no `express_adapter.py` and none is needed. What is missing is
+  a measured choice of which form each provider is told to write.
+- **No trust-tier vocabulary.** MCP servers have `trust: full | untrusted`
+  (`tools/mcp_tool.py`). The app has two WebView classes (genUI D15: the
+  trusted host for bundled pages; the bridgeless HTML preview) and the
+  native A2UI renderer, but no rule ties a renderer to a bridge policy.
+- **Reply-form guidance exists** (`ui_surfaces/guidance.py`
+  `REPLY_FORM_GUIDANCE`, cvr D1): text, card, or durable document. There
+  is no escalation ladder.
+- **Updates are keyed on `name`.** `ui_render` updates a card when it is
+  sent again under the same name; `base_revision` is required only for
+  delegated workers. The blueprint's "surface_id + base_revision" wording
+  maps to `name` for `ui_render` and to `base_revision` for `canvas_edit`.
+
+## Goals / Non-Goals
+
+**Goals**
+
+- Measure Express against Direct JSON on the providers Hermes actually
+  routes surface turns to, and measure WebView cost on the Fold8.
+- Define T0–T3 once, so every later renderer inherits a bridge and
+  placement policy instead of re-arguing it.
+- Keep rich output off local models, in the gateway, not the prompt.
+- Make the reply-form rule cover every form, including the new ladder.
+
+**Non-Goals**
+
+- No new renderer, component, screen or control. Later changes add them.
+- No automatic router. The guardrail reads the provider that was chosen.
+- No change to the WebView classes themselves (that is
+  `transcript-placement-and-streaming`).
+- No honesty, diagram, mock or MCP guidance blocks here; each is added by
+  the change that adds its tool.
+
+## Decisions
+
+### GB-D1. Trust tiers are named by who wrote the drawing code
+
+Report 3 §03 adopted verbatim:
+
+| Tier | Data from | Code from | Bridge | Inline in chat |
+|---|---|---|---|---|
+| T0 native | agent or an MCP server | Hermes (Flutter) | actions only (genUI D8), local bindings | live |
+| T1 trusted page | agent | Hermes (bundled JS) | typed, origin-scoped channel (genUI D15) | poster; live on expand |
+| T2 model code | agent | the model | none; injected CSP | poster; live on expand |
+| T3 third-party code | MCP server | MCP server | MCP Apps JSON-RPC, mediated | desktop; phone opt-in only |
+
+The invariant: a bridge never points at code the model or a third party
+wrote unless policy mediates every message. T2 gets no bridge. T3 gets one
+only through the host. Current renderers map as: `a2ui` is T0; `canvas` is
+T1; `MEDIA:` HTML previews (including Open Design artifacts) are T2. Later:
+Vega-Lite and MockStudio are T1 (their input is data or scriptless markup),
+`mcp_app` is T3. The tier is decided by the renderer at render time, never
+by anything in the payload. *Alternative:* sort by engine (native vs web),
+as Report 2 did. Rejected: it cannot tell a bundled page from a model page,
+which is the distinction that decides the bridge.
+
+The "T2 inline: poster" column states the target placement. Today the
+inline HTML preview is a live WebView; `transcript-placement-and-streaming`
+moves it to a poster. Until then the tier table is the rule and the
+preview is a known deviation recorded there.
+
+### GB-D2. Placement by tier and posture
+
+From the blueprint's routing table, reduced to rules:
+
+| Tier | Phone (< 600dp) | Fold unfolded (≥ 840dp) | Desktop |
+|---|---|---|---|
+| T0 | live card inline (one-axis controls only) | live card inline; Expand docks in the right pane | live card inline |
+| T1 | poster inline; live full screen on Expand | poster inline; live in the right split pane | live in the workspace |
+| T2 | poster inline; live full screen on Expand | poster inline; live in the right split pane | live in the workspace |
+| T3 | text result plus "Open on the Mac" unless opted in | same as phone unless opted in | mediated host |
+
+Medium widths (600–839dp) follow the phone column, as the workspace host
+does today (split at 840dp, genUI D12).
+
+### GB-D3. "Local model" is a property of the resolved provider
+
+A turn runs on a local model when its resolved provider is classed local:
+the `lmstudio` provider, a local Ollama, or a `custom` provider whose base
+URL resolves to a loopback, link-local or private (RFC 1918, Tailscale
+CGNAT `100.64.0.0/10`) address. A new `ProviderProfile.local` flag carries
+the class for named providers; the base-URL test covers `custom`.
+*Alternative:* a list of model names. Rejected: names change weekly; where
+the model is served does not.
+
+### GB-D4. Withhold at build, refuse at write
+
+The toolset is fixed at agent build, so `_surface_session_toolsets` also
+takes the resolved runtime and leaves out the surface and canvas toolsets
+(and later `mock_render`, `mock_edit`) when the provider is local. Because
+the guidance sections are chosen from the tool list, they drop out too.
+A fallback can switch a running agent to a local provider without a
+rebuild, so the surface services also refuse any write whose turn is being
+served by a local provider, returning the refusal as the tool result. The
+turn is stored with a `text_only` mark, and the app shows one line of
+secondary text ("Answered by a local model, text only") so a missing card
+does not read as a bug. *Alternative:* a prompt rule only. Rejected:
+Report 3 §06 — enforce in the gateway, not the prompt.
+
+### GB-D5. Payload form follows measurement, default Direct JSON
+
+The guidance tells each provider which form to write. The default is
+Direct JSON, the form every provider handles today. A provider moves to
+Express only when Step 0 shows a lower validation failure rate and repair
+count and no worse time to first control. The table lives in gateway
+config, keyed by provider, so a re-run changes it without code. Both forms
+stay accepted on input. *Alternative:* "Express first" from Google's
+numbers. Rejected: those are Gemini numbers; an independent reading found
+Express medians slower (Report 3 §01).
+
+### GB-D6. The escalation ladder extends the reply-form rule
+
+Report 1's levels: 0 conversation, 1 visual augmentation, 2 inline
+interaction, 3 composable mini-app, 4 persistent artifact, 5 dedicated
+workspace. The rule is to answer in prose first and pick the lowest level
+that earns its space. It is a prompt rule (cvr D1 still holds: no app
+switch). The ladder maps onto forms: L0 text; L1–L3 native surfaces; L4
+canvas, mock or durable artifact; L5 the expanded workspace. UI mocks are
+a separate form owned by `mock-studio`; durable briefings and decks stay
+with `design-artifacts` (cvr scope, narrowed).
+
+### GB-D7. Step 0 runs on fixtures, not on the owner's chats
+
+S0a uses a fixed prompt set (comparison, decision, status, timeline,
+calculator, form) run N = 20 times per provider and form against the
+staging gateway (genUI D18). S0b uses an integration test on the Fold8
+that opens a canvas workspace cold (after process start) and warm (second
+open), five runs each, and samples renderer memory with `dumpsys meminfo`.
+Results go in the table below. No owner data leaves the Mac.
+
+## Step 0 results
+
+To be filled by tasks 0.1–0.3. Leave a row blank rather than estimate.
+
+| Provider / model | Form | Validation failures | Repair turns (mean) | Time to first control (median) | Decision |
+|---|---|---|---|---|---|
+| | Direct JSON | | | | |
+| | Express | | | | |
+
+| Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
+|---|---|---|---|---|
+| Tap to first workspace frame | 300 ms warm, 800 ms cold | | | |
+| Renderer memory, one live workspace | record | | | |
+| Live WebViews with the chat idle | 0 | | | |
+
+## Material Expressive conformance
+
+This change adds no component, token or motion. The only visible addition
+is the text-only mark on a transcript row:
+
+- Component: existing transcript row text; no chip, no icon button.
+- Colour role: `onSurfaceVariant`. Type: `bodySmall`. No new shape.
+- Motion: none.
+- Deviations: none.
+
+The moved tasks (cvr 4.5, 5.4) keep the components and tokens recorded in
+`contextual-visual-replies` design.md; this change does not alter them.
+
+## Risks / Trade-offs
+
+- **A custom provider on a LAN host that is really a cloud proxy** would
+  be classed local and lose surfaces → the `local` flag can be set false
+  explicitly in config for that entry.
+- **Fallback mid-turn** leaves the tools in the list while writes are
+  refused → the model may try once and get a refusal; the guidance's
+  reply-form section already says to answer in text when a tool fails.
+- **Step 0 cost** on paid providers → 20 runs × 6 prompts × 2 forms per
+  provider, on the cheapest model that serves surfaces in each family.
+- **Tier table drift** as renderers are added → each later change states
+  its renderer's tier in its design, and this spec is the only source.
+
+## Migration Plan
+
+Gateway first (guardrail and refusal are inert for cloud providers), then
+docs, then guidance. The app change is one string and one mark. Rollback:
+revert the gateway commit; no data migration (the `text_only` mark is an
+optional field).
+
+## Open Questions
+
+- Which providers count as "routed frontier models" for S0a today
+  (Anthropic, OpenAI Codex, Gemini)? The owner names the list before 0.1.

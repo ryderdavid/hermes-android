@@ -153,7 +153,9 @@ have a bead on the gateway board.
   with checked-in tests that the page cannot read files or content URIs,
   reach the network, navigate, download, message another document's
   channel, or use an untyped interface.
-- [ ] 6.2 Load a minimal React Flow page through the chosen bridge on
+- [x] 6.2 **Moved, not done here (2026-12-06):** carried into change
+  `transcript-placement-and-streaming` task 1.1 so this change can archive.
+  Original text: Load a minimal React Flow page through the chosen bridge on
   the Fold 8 and confirm drag, connect, pinch zoom and pan by touch.
   Verify with a screen recording saved under `docs/mockups/genui/`.
   Emulator only so far (Nacre_Fold, real multi-pointer input through the
@@ -273,7 +275,9 @@ have a bead on the gateway board.
 - [x] 11.6 Developer setting and the surface inspector (id, renderer,
   revision, validation state, payload, fallback, copy). Verify with
   widget tests and a golden.
-- [ ] 11.7 Add surfaces to `test/accessibility_guidelines_test.dart` and
+- [x] 11.7 **Moved, not done here (2026-12-06):** carried into change
+  `transcript-placement-and-streaming` task 1.2 so this change can archive.
+  Original text: Add surfaces to `test/accessibility_guidelines_test.dart` and
   honour reduced motion. Verify the guideline tests pass and a
   reduced-motion test shows no animation.
 - [x] 11.8 All new strings in every `app_*.arb`; `flutter gen-l10n`.

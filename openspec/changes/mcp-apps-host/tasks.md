@@ -1,0 +1,71 @@
+# Tasks
+
+Repos: [gateway] is `hermes-agent` (beads prefix `hermes-agent-`), [app]
+is `hermes-android` (beads prefix `hmy-`). Closing a bead cites this
+change ("spec: mcp-apps-host").
+
+## 1. Rung 1: native A2UI from MCP results (blueprint bd-09)
+
+Bead: hermes-agent-dc5.12 (gateway) and hmy-b9hc.5.1 (1.3, app).
+
+- [ ] 1.1 [gateway] Rung selection in the MCP result path
+  (`tools/mcp_tool_handlers.py`): detect A2UI in `structuredContent`,
+  check every component against the catalogs the viewer advertises, and
+  publish a T0 surface with the server's name; always pass the text
+  result to the model. Verify with fixtures: a valid A2UI result, one
+  with an unknown component (falls to rung 3), and one with no A2UI.
+- [ ] 1.2 [gateway] Mapper registry for servers Hermes does not control,
+  with a first mapper for one hosted Fastmail tool. Verify a recognised
+  result draws a card and an unrecognised one falls back to text.
+- [ ] 1.3 [app] Provenance chip on rung 1 cards using the catalog v1.1
+  footer chip. Verify with a widget test and a golden.
+- [ ] 1.4 [gateway] Guidance: prefer rung 1, and app messages are
+  untrusted (requirement "The agent treats app views as untrusted").
+  Verify with a prompt fixture that the block appears only when a
+  server with an interface is present.
+- [ ] 1.5 [gateway] Document the ladder in `docs/ui-surfaces.md`.
+
+## 2. Rung 2: mediated MCP App host, desktop first (blueprint bd-10)
+
+Bead: hermes-agent-dc5.13.
+
+- [ ] 2.1 [gateway] Keep `_meta.ui` on MCP tools; add `ui.mcp.resource`
+  (read `ui://` through the declaring server only) and `ui.mcp.call`
+  (same server, `app` visibility, approval policy, destructive held).
+  Verify with a local fixture server and tests for every refusal case in
+  the spec.
+- [ ] 2.2 [gateway] View message rules: 5-second gesture window, hidden
+  turn `[app message · <server>]`, link scheme allowlist, model-context
+  cap and display/selection gate. Verify with unit tests per rule.
+- [ ] 2.3 [gateway] Audit line per view call, no payloads. Verify a test
+  that greps the log for argument text and finds none.
+- [ ] 2.4 [gateway] Replay record and restore order; "app updated since"
+  on hash change. Verify with a restart test.
+- [ ] 2.5 Desktop host: host page with the official MCP Apps host bridge
+  (pinned), nested isolated frame, deny-all default CSP. Verify against
+  the fixture server, then an MCP Apps example server.
+
+## 3. Phone: off by default, per-server opt-in (blueprint bd-10)
+
+Bead: hmy-b9hc.5.2.
+
+- [ ] 3.1 [app] Default: no MCP App WebView on the phone; rung 1 or 3 with
+  "Open on the Mac" where a desktop host is attached. Verify with a
+  widget test that no platform view is created.
+- [ ] 3.2 [app] Per-server opt-in in settings with the risk statement and
+  confirmation dialog; revocable. New strings in every
+  `lib/l10n/app_*.arb`. Verify with widget tests and `flutter gen-l10n`.
+- [ ] 3.3 [app] Opted-in host: fresh WebView per view, separate profile
+  where supported, at most one live view, poster or text elsewhere. Keep
+  `knownOpenChannels` running against the MCP App host. Verify with
+  instrumentation tests on the emulator; label the Fold8 run
+  `needs-device-check`.
+- [ ] 3.4 Material Expressive conformance check of the chip, action,
+  opt-in and dialog against `openspec/specs/material-expressive-design`
+  before any device build.
+
+## 4. Close-out
+
+Bead: closes with epic hmy-b9hc.5.
+
+- [ ] 4.1 `openspec validate mcp-apps-host --strict` passes.

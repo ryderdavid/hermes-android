@@ -3,8 +3,12 @@
 ## Purpose
 
 Decide the form of each Hermes reply on the phone: plain text by default,
-a native visual surface when it makes a decision or relationship clearer,
-and a durable design artifact only when the owner asks for one.
+the lowest escalation level that earns its space, a native visual surface
+when it makes a decision or relationship clearer, a software UI mock when
+the owner is designing an app, and a durable design artifact only when the
+owner asks for one. This capability moved here from
+`contextual-visual-replies` on 2026-12-06; that change now covers durable
+briefings and decks only.
 
 ## ADDED Requirements
 
@@ -19,6 +23,73 @@ is warranted under the requirements below.
 #### Scenario: Surfaces turned off
 - **WHEN** the surfaces setting is off or the gateway does not advertise surfaces
 - **THEN** every reply is text, and a request for a durable artifact is answered in text that says it cannot be shown on this device
+
+### Requirement: The answer comes first, in prose
+A reply that includes any visual SHALL state its answer or conclusion in
+prose before the visual. The agent SHALL NOT hide an answer behind an
+interaction the owner must perform.
+
+#### Scenario: Card with a conclusion
+- **WHEN** the agent answers a comparison question with a comparison card
+- **THEN** the text above the card already names the recommended option
+
+### Requirement: Replies climb the escalation ladder only as far as needed
+The agent SHALL choose the lowest escalation level that serves the
+request: 0 conversation; 1 static visual (chart, diagram, sequence, table,
+metric); 2 inline interaction (one-axis controls, choices, approvals); 3
+mini-app with local bindings; 4 persistent artifact (canvas, UI mock or
+durable artifact); 5 dedicated workspace. This SHALL be a rule in the
+agent's prompt, not an app setting.
+
+#### Scenario: Direct question
+- **WHEN** the owner asks how many days are left before a release date
+- **THEN** the reply is text at level 0, with no surface
+
+#### Scenario: What-if question
+- **WHEN** the owner asks how light-gathering changes across telescope
+  apertures
+- **THEN** the reply first states the answer in text, then may add a
+  level 3 card whose slider recomputes locally
+
+#### Scenario: Large dependency graph
+- **WHEN** the owner asks to see a graph of more than 40 modules
+- **THEN** the reply states the main finding in text and offers the graph
+  in the canvas, a level 4 form, rather than an inline card
+
+### Requirement: A card is updated in place, not redrawn
+When the agent revises something it already drew in the conversation, it
+SHALL update that surface (`ui_render` under the same `name`, or a canvas
+operation with `base_revision`) and SHALL NOT draw a near-duplicate card.
+
+#### Scenario: Correct one row
+- **WHEN** the owner asks to fix one value in a comparison the agent drew
+  earlier in the chat
+- **THEN** the existing comparison is updated and no second comparison
+  card appears
+
+### Requirement: UI mocks, durable artifacts and native surfaces are separate forms
+When the owner is designing software and the mock tools are offered, a
+mock of an interface SHALL be produced with the `mock-studio` tools, not
+as a native surface or a durable artifact. A durable briefing, one-pager
+or deck SHALL stay a durable artifact (`design-artifacts`). A comparison,
+decision, structure or set of numbers SHALL stay a native surface. When
+the mock tools are not offered, a request for a UI mock SHALL be answered
+in text, or as a durable artifact if the owner asks for a file.
+
+#### Scenario: Designing an app screen
+- **WHEN** the owner asks to see what the threads screen of an app they
+  are planning could look like and the mock tools are offered
+- **THEN** the reply uses `mock_render` and pairs the mock with text
+
+#### Scenario: Briefing request
+- **WHEN** the owner asks for a one-page briefing on a project
+- **THEN** the reply produces a durable artifact, not a mock
+
+#### Scenario: Mock tools absent
+- **WHEN** the owner asks for an app screen mock in a session without the
+  mock tools
+- **THEN** the reply describes the screen in text and does not draw an
+  HTML page unasked
 
 ### Requirement: Native surfaces are used for decisions and relationships
 A native surface SHALL be used only when it helps the owner compare
@@ -95,7 +166,7 @@ and full view SHALL be optional.
 
 #### Scenario: Briefing arrives
 - **WHEN** revision 1 of a briefing is delivered as the head
-- **THEN** its card shows a live preview of the document in the transcript with no tap
+- **THEN** its card shows a preview of the document in the transcript with no tap
 
 ### Requirement: Full view stays reachable for every revision
 Every artifact revision SHALL have a route to full view. A revision drawn

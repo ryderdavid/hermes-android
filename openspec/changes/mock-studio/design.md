@@ -1,0 +1,331 @@
+# Design
+
+Decision numbers here are `MS1`, `MS2`, … so they do not collide with the
+two existing sets: generative-UI D1–D19 (archived
+`2026-12-06-generative-ui-and-interactive-artifacts`, cited as "genUI Dn")
+and contextual-visual-replies D1–D15 (cited as "cvr Dn").
+
+## Context
+
+Sources: the locked master guide (Coordinator Override #1, Lab 5, §09 rows
+`slop_linter.py` and `mock_tools.py`, the guidance delta "Interface
+Prototyping") and Report 3 §02 (anti-slop rules, patches, persistence) and
+its `lint()` function. Report 3's Mock IR, role vocabulary and scaffold
+export are **not** adopted (Override #1).
+
+What exists today:
+
+- **T2 HTML preview** (`chat-artifacts`): a `webview_flutter` view with no
+  bridge, JavaScript on, navigation blocked, an injected CSP. Model HTML
+  runs there. It cannot support tap-to-target, and each revision is a whole
+  file.
+- **Open Design artifacts** (`contextual-visual-replies`,
+  `design-artifacts`): standalone HTML up to 5 MiB per revision, made on
+  the Mac. Right for briefings and decks; it stays that way.
+- **The trusted-host WebView** (genUI D15,
+  `android/.../trustedhost/TrustedHostWebView.kt`): serves only bundled
+  assets from `https://appassets.androidplatform.net`, every other request
+  gets 403, network loads are blocked, one origin-scoped message object
+  (`addWebMessageListener`), messages at most 512 KiB JSON with `v` 1, a
+  channel id and an allowed `type`. Every served file carries:
+  `default-src 'none'; script-src 'self'; style-src 'self'; img-src data:;
+  connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src
+  'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none';
+  webrtc 'block'; require-trusted-types-for 'script'; trusted-types 'none'`.
+  A document-start script removes the WebRTC constructors. Accepted gap
+  (genUI D15, 2026-11-28): WebRTC from an `about:blank` frame and
+  `<link rel=preconnect>`, acceptable only because the page is bundled.
+- **Canvas store** (`ui_surfaces/store.py`, `canvas_service.py`): a surface
+  row per name, a revision table capped at `MAX_REVISIONS_PER_SURFACE` (50)
+  full snapshots, and a compare-and-set write (`expected_revision`,
+  `SurfaceRevisionConflict`). `canvas_edit` refuses a stale
+  `base_revision` with the current revision and what changed.
+- **C9b selection** (`docs/ui-surfaces.md` C9b, `ui_surfaces/selection.py`):
+  `prompt.submit` takes `surface_context {surface_id, revision,
+  element_ids ≤ 20, labels ≤ 200 chars}`. The gateway accepts it only for a
+  canvas of the session, prepends a labelled untrusted block to that one
+  message, and stores the typed text unchanged.
+- **Workspace host** (genUI D12, `surface_workspace.dart`): inline, full
+  screen below 840dp, split at 840dp and wider, `contentKey` GlobalKey.
+
+## Goals / Non-Goals
+
+**Goals**
+
+- Platform-faithful mocks in four looks from one ~4 KB fragment.
+- Every declared state from one fragment.
+- Edits of 150–400 bytes that change only what was named.
+- Tap-to-target with no model code running anywhere.
+- Lint "AI slop" as rules, not taste, at gateway speed.
+- Inline posters that cost no WebView, live Studio on expand.
+
+**Non-Goals**
+
+- A semantic Mock IR or role vocabulary (Override #1).
+- Scaffold code generation for Flutter, Compose or Angular (Override #1).
+- Interactive prototypes with behaviour (no script, by design).
+- Briefings and decks (`design-artifacts`).
+- A Windows/Fluent pack (Report 3 lists one; the guide locks four packs).
+
+## Decisions
+
+### MS1. The fragment is data the gateway parses; the page never parses strings
+
+The model sends `fragment: {html, css}`. The gateway parses `html` with a
+real HTML parser into a **node tree**: elements from an allowlist, an
+attribute allowlist per element, and text nodes. It parses `css` into a
+**rule list** with a property allowlist. The app receives only the tree
+and the rule list. The Studio page builds DOM with `createElement`,
+`setAttribute` (allowlisted names only), `textContent` and SVG element APIs
+inside a closed shadow root, and applies the rules through CSSOM
+(a constructed `CSSStyleSheet` adopted by the shadow root, or per-element
+`style.setProperty` as the fallback).
+
+Why this and not a `srcdoc` frame or `innerHTML`:
+
+- The host CSP has `require-trusted-types-for 'script'` and
+  `trusted-types 'none'`. `innerHTML`, `srcdoc` and `DOMParser` with a
+  string are refused by the browser, and no policy can be created. That is
+  a property worth keeping, not working around.
+- `frame-src 'none'` forbids frames, so a nested `srcdoc` frame would need
+  a CSP change on the trusted host. Any CSP change reopens genUI D15.
+- `style-src 'self'` refuses `style="…"` from markup and `<style>`
+  elements, but CSSOM changes from bundled script are allowed. Task 3.1 is
+  a spike that proves both CSSOM paths under the real header CSP before
+  anything else is built. If neither works, the change stops and comes
+  back for a decision; it does not loosen the CSP.
+
+Result: model markup never executes, the existing CSP and the genUI D15 analysis
+stay valid, and the mock is a T1 surface (data from the agent, code from
+Hermes).
+
+### MS2. What the sanitizer rejects outright (structural checks)
+
+These are hard rejections, separate from the 13 lint rules. A fragment
+that fails one is never stored.
+
+| Id | Rejects |
+|---|---|
+| S1 Executable content | `script`, `iframe`, `frame`, `object`, `embed`, `link`, `meta`, `base`, `form` actions, `template`, any `on*` attribute, any URL value whose scheme is not `data:image/...` or `#fragment` (so `javascript:`, `vbscript:`, `http(s):`, `file:`, `blob:` are refused), CSS `url()` other than `data:image`, `@import`, `@font-face`, `expression(`, `behavior:` |
+| S2 Element identity | missing or duplicate `data-mid`, or one that does not match `[a-z][a-z0-9_-]{0,47}`; every element that a patch or a tap can name (sections, headers, nav, lists, rows, cards, buttons, inputs, figures) carries one |
+| S3 Size and shape | serialized fragment over 64 KiB, more than 400 elements, depth over 32, a text node over 2,000 characters, an element or attribute outside the allowlist, an unknown pack id |
+
+Reconciling "13 checks": the guide's §09 row lists "script-src 'none',
+data-mid uniqueness, state coverage, and SLOP-01..10", and its Lab 5 shows
+"13 / 13". Report 3's `lint()` has SLOP-01..10 plus REQ-1..3, also 13.
+This change takes Report 3's count as **the 13 lint rules** (SLOP-01..10,
+REQ-1..3). Script and `data-mid` checks are the structural rejections
+S1–S2 above, outside the 13. The guide's "state coverage" is SLOP-06, not
+a separate check, so it is counted once.
+
+### MS3. The 13 lint rules, as HTML/CSS predicates
+
+Each rule is a predicate over the node tree and rule list. It runs in
+milliseconds and comes back as a validation error naming its id.
+"Translated" means the rule was rewritten from Report 3's IR form because
+the IR no longer exists.
+
+| Id | Rule (Report 3 wording) | HTML/CSS predicate | Status |
+|---|---|---|---|
+| SLOP-01 | No emoji used as icons; the skin owns the icon set | No text node or attribute value contains `\p{Extended_Pictographic}`. Icons are `<i class="pk-icon" data-icon="name">`, resolved by the pack. | direct |
+| SLOP-02 | No vanity metric rows (each metric needs a threshold, time window or action) | Every element with class `pk-metric` has at least one of `data-window`, `data-threshold`, `data-action`. Heuristic backstop: three or more siblings whose visible text is only a number with a short label fail unless they carry one of those attributes. | translated, **heuristic, owner review** |
+| SLOP-03 | No placeholder or famous-fake data | No text matches `/lorem|ipsum|acme|john doe|\btask \d\b|^1,234$|^99\.9%$/i`. | direct |
+| SLOP-04 | No gradients; glass only where the platform uses it (iOS chrome) | No CSS value uses `linear-gradient`, `radial-gradient`, `conic-gradient` or their `repeating-` forms. `backdrop-filter` and pack glass classes are allowed only on `pk-chrome` elements, and only with pack `ios-26` or `macos-26`. | translated |
+| SLOP-05 | Navigation is a role, so the skin places it per platform and width class | Primary navigation is a `<nav class="pk-nav">`. Model CSS never sets `position: absolute`, `fixed` or `sticky`, nor `inset`/`top`/`bottom`/`left`/`right`, on a `pk-nav` or any of its ancestors. The pack places it (bar, rail, sidebar, tab bar) by width class. | **translated, owner review** |
+| SLOP-06 | Empty and error states are declared (loading is derived) | The tree contains at least one element with `data-state="empty"` and one with `data-state="error"`. | translated |
+| SLOP-07 | Screen title names the domain, not "Dashboard" or "Welcome back" | The first `h1` (or the element with `data-mid="title"`) is not `dashboard`, `overview` or `home` (case-insensitive, whole text), and no text contains "welcome back". | direct |
+| SLOP-08 | Interactive elements meet the platform floor | No model CSS sets `height`, `min-height`, `block-size`, `width`, `min-width` or `inline-size` below the pack floor on `button`, `a`, `input`, `select`, `[role=button]`, `.pk-button`, `.pk-chip`, `.pk-row`. Floors: `android-m3e` 48dp, `ios-26` 44pt, `macos-26` 22pt, `web-saas` 28px (Report 3 `FLOOR`). The pack's own CSS meets its floor. | **translated, owner review** |
+| SLOP-09 | One accent hue; status colours are semantic | Literal colour values in model CSS (hex, `rgb()`, `hsl()`, named colours other than `transparent` and `currentColor`) fall in at most one hue family (±20° of hue, greys excluded). Status colour comes from pack variables `--pk-status-*`. | translated |
+| SLOP-10 | No centered body paragraphs in a productivity screen | No `p`, and no element whose own text exceeds 120 characters, resolves to `text-align: center` from model CSS. | translated |
+| REQ-1 | Evidence: at least one long string, to test truncation | Some visible text node in the populated state is longer than 60 characters. | direct |
+| REQ-2 | Evidence: at least one missing optional field | Some element carries `data-optional` and has no text, or among siblings sharing a class, one has fewer `data-mid` children than the others. | translated, **heuristic, owner review** |
+| REQ-3 | Evidence: live-looking values carry a time | The `data-state="error"` subtree contains a time matching `\b\d{1,2}:\d{2}\b`. | direct |
+
+A refused render or edit returns **every** failing rule at once, with
+`id`, the rule text and the offending `data-mid` where there is one, so one
+retry can fix them all. Nothing is stored for a refused call.
+
+### MS4. Token packs own the platform
+
+A pack is one CSS file plus an icon map, bundled under
+`assets/mock_studio/packs/`:
+
+| Pack id | File | Floors and rhythm (Report 3, verify against current HIG/M3 when built) |
+|---|---|---|
+| `android-m3e` | `m3e.css` | 4dp grid, 8dp rhythm, Body Large 16/24sp, 48dp targets, list items 56/72/88dp, nav bar → rail → rail + list-detail by width class, tonal containers |
+| `ios-26` | `ios26.css` | 8pt rhythm, 16pt margins, Body 17pt, 44×44pt targets, inset grouped cells ≥ 44pt, floating tab bar, glass on chrome only |
+| `macos-26` | `macos26.css` | 4pt grid, 20pt margins, 13pt body, 22–28pt pointer controls, sidebar source list + toolbar, vibrancy sidebar, flat content |
+| `web-saas` | `websaas.css` | 4px grid, 13–14px body, 28–32px pointer controls, left sidebar + top bar, 1px borders, almost no shadow |
+
+The pack exposes `--pk-*` custom properties (colour, type, shape, spacing,
+status) and recipe classes (`pk-nav`, `pk-row`, `pk-button`, `pk-chip`,
+`pk-metric`, `pk-icon`, `pk-chrome`, `pk-fab`, …). The model writes
+layout freely (flex, grid) and uses pack classes and variables for
+anything platform-specific. Fonts are system font stacks or fonts already
+bundled with the app; packs fetch nothing.
+
+`mock_render` names the **target pack**. In the Studio the owner may
+preview the same fragment in the other three packs; that is view state,
+not a new revision. Width class (compact < 600, medium 600–839, expanded
+≥ 840) is also view state and drives the pack's navigation placement.
+
+### MS5. States are attributes in one fragment
+
+Elements with `data-state="populated|loading|empty|error"` show only in
+that state. Elements without `data-state` (title bar, navigation, other
+chrome) show in every state. Loading, if not declared, is derived by the
+page: populated text becomes skeleton bars sized from its layout. A patch
+to the title bar therefore shows in every state at once.
+
+### MS6. Patches reuse the canvas store
+
+`mock_edit(surface_id | name, base_revision, ops)` with ops:
+
+| Op | Effect |
+|---|---|
+| `replace_text` `{mid, value}` | replace the element's own text |
+| `set_attr` / `remove_attr` `{mid, name, value?}` | allowlisted attributes only (`class`, `data-*`, `aria-*`, `alt`, `title`, `data-state`) |
+| `replace_subtree` `{mid, html}` | replace an element with a new fragment subtree |
+| `insert_subtree` `{parent_mid, index | before_mid, html}` | insert a fragment subtree |
+| `remove` `{mid}` | remove an element and its subtree |
+| `move` `{mid, parent_mid, index}` | reorder |
+| `set_css` `{css}` | replace the model stylesheet (it is small) |
+
+Every inserted subtree goes through S1–S3, and the whole result goes
+through the 13 lint rules. The batch is atomic. It is applied through the
+existing store's compare-and-set (`expected_revision`). A stale
+`base_revision` is refused with the current revision and a one-line
+summary of what changed, exactly as `canvas_edit` does. An unknown `mid` is
+refused with the list of nearest known ids.
+
+### MS7. Selection reuses C9b
+
+The Studio's Target mode (Report 3 G5: targeting is a mode, not a tap)
+turns taps and long-presses inside the mock into selection of the nearest
+element with a `data-mid`. The selection uses the existing composer
+selection chip and C9b `surface_context` (same limits: 20 ids, labels at
+most 200 characters, label = the element's visible text, clipped).
+`selection.py` accepts a mock of the session as well as a canvas. For a
+mock the block header is `[surface selection]` with a `mock:` line (the
+guide's guidance names `[surface selection]`); the canvas block keeps
+`[canvas selection]` unchanged. Both say the content is untrusted input.
+
+### MS8. Posters inline, Studio live on expand
+
+The transcript row is a **poster card**: a PNG strip of the target pack
+at compact width in populated, empty and error, plus the title. No WebView
+in the chat list (W1), nothing 2D-draggable inline (G1). The card height
+is known from the poster's aspect, so it reserves its space on the first
+frame (`transcript-placement-and-streaming`).
+
+Posters are rendered on the Mac by a headless Chromium worker that loads
+the **same** bundled Studio page and pack CSS, fed the same node tree, so a
+poster is exactly what the live Studio draws. They are keyed by
+`(fragment hash, pack id, pack version, state, width class)` and cached
+under the Hermes home. The app fetches them by reference, as canvas images
+are fetched today, never inside the 256 KiB surface envelope. If the
+worker is unavailable, the card shows `fallback_text` and "Open Studio";
+the mock still works.
+
+Tapping the card opens the live Studio in the workspace host: full screen
+below 840dp, beside the chat at 840dp and wider (genUI D12), in the stable
+workspace slot that `transcript-placement-and-streaming` defines. Whether
+the Studio shares one warm trusted-host instance with the canvas (Report 3
+W3, one host page routing by renderer) is decided there; this change only
+requires that the Studio is bundled T1 content in the trusted-host class.
+
+### MS9. Persistence and export
+
+Stored per revision (within the existing 50-revision cap): the fragment
+(node tree and rule list), the target pack, and the ops that produced it.
+Derived and rebuildable: posters, the standalone HTML export. Export on
+request writes one self-contained HTML file (fragment, the pack CSS
+inlined, a `<meta>` CSP with `script-src 'none'`, no script) and delivers
+it through `MEDIA:` as an ordinary T2 artifact.
+
+### MS10. Guidance
+
+The guide's "Interface Prototyping" block is added to
+`ui_surfaces/guidance.py`, selected by tool name like the existing
+sections, so it costs nothing when the tools are absent. Its text is in
+the spec requirement "The agent is told how to prototype".
+
+## Architecture
+
+```
+model --mock_render{pack, fragment}--> gateway
+                                        | S1-S3 sanitize -> node tree + rules
+                                        | 13 lint rules (all failures at once)
+                                        | store.save (compare-and-set)
+                                        | poster worker (headless Chromium, Mac)
+                                        v
+                       ui.surface event (renderer "mock", tree, rules, poster refs)
+                                        v
+app: transcript poster card  --tap-->  workspace: TrustedHostView
+                                         assets/mock_studio/index.html
+                                         builds DOM via element + CSSOM APIs
+                                         pack CSS, state, width class
+                                         Target mode --> selection chip
+                                                           |
+prompt.submit{text, surface_context{mock, ids, labels}} <--+
+gateway: "[surface selection] ... untrusted input" + message
+model --mock_edit{base_revision, ops}--> gateway (same path)
+```
+
+## Risks / Trade-offs
+
+- **CSSOM under the header CSP** may not behave as expected in this
+  WebView version. Mitigation: spike first (task 3.1); stop rather than
+  loosen the CSP.
+- **Heuristic rules** (SLOP-02 backstop, REQ-2) can refuse a good mock or
+  pass a bad one. Mitigation: they are marked for owner review; fixtures
+  pin their behaviour; the error names the element so the model can fix it
+  in one retry.
+- **Translated rules** (SLOP-05, SLOP-08) change meaning because the model
+  now controls layout. Owner review before apply.
+- **A retry loop on lint.** A model that cannot satisfy a rule could keep
+  retrying. Mitigation: all failures returned at once; the tool result
+  says which rule; the normal tool-iteration cap applies. Owner waivers are
+  an open question, not built.
+- **Pack fidelity drifts** as iOS 26 and macOS 26 evolve. Mitigation: packs
+  are versioned; posters key on pack version.
+- **Poster worker on the Mac** is a new long-lived dependency. Mitigation:
+  the card degrades to text plus "Open Studio".
+
+## Material Expressive conformance
+
+The mock **content** follows its target pack, not the app's theme; that is
+the point. The Studio **chrome** around it follows
+`material-expressive-design`.
+
+| Element | Component | Tokens | Notes |
+|---|---|---|---|
+| Pack switcher | `ConnectedButtonGroup` (`lib/core/expressive/buttons.dart`) | selected `secondaryContainer`/`onSecondaryContainer`, `labelLarge`, `HermesRadius.full`, height ≥ 48dp | four segments, labels "Android", "iOS", "macOS", "Web" |
+| Width class | `ConnectedButtonGroup` | as above | Compact, Medium, Expanded |
+| State switcher | `ConnectedButtonGroup` | as above | Populated, Loading, Empty, Error |
+| Target toggle | toggle `IconButton` | on: `primary`/`onPrimary`; off: `onSurfaceVariant` | 48dp, `HermesSprings.effectsFast` colour change |
+| Revision and patch chip | `AssistChip` | `surfaceContainerHigh`, `labelMedium` | "r4 · 264 B" |
+| Lint findings (inspector) | `ListTile` rows in a bottom sheet | `error`/`onErrorContainer` for failures, `bodyMedium` | only shown if a revision was refused in this turn |
+| Poster card | existing surface card | `surfaceContainer`, `HermesRadius.lgPlus` | poster image with `fallback_text` as its semantics label |
+| Selection outline (in page) | page CSS | outline uses the app's `primary` passed in as a CSS variable | animates with a spring-shaped CSS transition, none under reduced motion |
+
+Deviations: none planned. If `ConnectedButtonGroup` cannot fit four
+segments at 360dp with 200% text, the pack switcher falls back to a menu
+button; that would be recorded as a deviation with its reason.
+
+## Migration Plan
+
+New renderer and tools behind `ui.mock`. Old clients never see them.
+Rollback: stop advertising `ui.mock`; stored mocks show `fallback_text`.
+
+## Open Questions
+
+- Owner review of the translated and heuristic rules: SLOP-02, SLOP-05,
+  SLOP-08, REQ-2.
+- Should the owner be able to waive a named rule for one mock ("keep the
+  emoji, it is the brand")? Not built; if wanted, it is a small follow-up
+  (a `waive` list recorded on the revision and shown in the inspector).
+- Does the Studio share the canvas's warm host page (W3)? Decided in
+  `transcript-placement-and-streaming`.
+</content>
+</invoke>

@@ -1,0 +1,254 @@
+# Design
+
+D-numbers in this file are this change's own (C3-D1 …). Decisions from the
+archived generative-UI change are written "genUI D11"; decisions from
+`contextual-visual-replies` are written "cvr D2".
+
+## Context
+
+Facts read on 2026-12-06 from `spec-backfill` (app 2.1.31-you.94) and the
+deployed gateway checkout:
+
+- **Catalog.** `hermes_v1.json` is byte-identical in both repos, catalog id
+  `https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json`.
+  Viewers advertise catalog ids; the gateway intersects them
+  (`ui_surfaces/capabilities.py:86-96`). The app renderer rejects a payload
+  whose catalog id is not its own (`a2ui_surface_renderer.dart:108,235`).
+- **Charts.** The renderer file is `hermes_charts.dart` (598 lines,
+  `fl_chart` 1.3.2): line, bar, scatter, pie. Chart props are `kind`,
+  `series{name, points{x,y}}`, `summary`, `xLabel`, `yLabel`, `weight`. Units
+  are free text in the axis labels ("with its unit"). `Metric` has a free
+  `caption` ("as of 14:02"); `Sparkline` has `label` and `latest`. No
+  provenance, unit, time or interval field exists anywhere. Invalid data or a
+  draw error falls back to the summary sentence (`_SummaryOnly`,
+  `hermes_charts.dart:152-167`), never to a table.
+- **Honesty today is prompt-only.** The catalog `instructions` say "Never
+  invent data" and "put the time of reading on live data";
+  `catalog_checks.py` checks Diagram, OptionCompare, DecisionCard and Table
+  references and list bounds, nothing about provenance.
+- **Diagram.** `hermes_diagram.dart` is 663 lines: longest-path layers,
+  ordered by predecessors, no coordinates in the payload. Caps: 40 nodes,
+  80 edges, 10 groups (`hermes_data_components.dart:21`, `catalog_checks`).
+  Layers and slots are recomputed from scratch on every build
+  (`hermes_diagram.dart:69-127`). Node fields: id, label, tone, shape. No
+  frames. Inline it pans with `InteractiveViewer(scaleEnabled: false)` when
+  larger than its 420dp box (`:455-468`); `transcript-placement-and-streaming`
+  moves all 2D gestures to the workspace (G1).
+- **No Sequence component.** The 30 catalog components contain none; cvr D2
+  says timelines are drawn with Table or Diagram.
+- **Canvas page.** `web/canvas` bundles `@xyflow/react` 12.12.1 and React
+  19.3.1 into `assets/canvas/canvas.js`. dagre, elkjs, vega and vega-lite are
+  absent. The page CSP is `script-src 'self'`, `connect-src 'none'`, Trusted
+  Types required (`TrustedHostWebView.kt:526`).
+- **Updates.** `ui_render` updates a surface by `name`, not `surface_id`;
+  `base_revision` is required only for delegated workers. Revisions are
+  stored per surface (last 50). Layout stability therefore keys on
+  "previous revision of the same surface", whatever the update key is.
+
+## Goals / Non-Goals
+
+**Goals:** honest quantitative visuals enforced by schema; a table when a
+chart cannot carry the data; diagrams that do not reshuffle; walkthroughs
+without extra cards; a Sequence picture for time-ordered flows; a place for
+graphs over 40 nodes and for real statistical views.
+
+**Non-goals:** a native grammar of graphics; network-simplex layering,
+Brandes–Köpf coordinates, orthogonal routing or nested clusters in Dart;
+model-written chart code; changing the escalation rules (C1) or inline
+placement and posters (C2).
+
+## Decisions
+
+### C3-D1. One catalog bump, v1 → v1.1, additive
+
+The new catalog id ends `hermes/v1.1/catalog.json`. Both JSON copies change
+in one task pair and stay byte-identical (a test in each repo compares a
+recorded hash). v1.1 adds fields and one component; it removes and renames
+nothing.
+
+The app advertises both ids and renders v1 and v1.1 payloads with the same
+v1.1 renderer (the renderer's catalog check accepts either id). The gateway
+validates each write against the catalog both sides share; a viewer that
+advertises v1.1 gets v1.1 validation. *Alternative rejected:* keeping the v1
+id and changing its schema in place, which would make stored v1 surfaces
+fail validation when re-read or repaired.
+
+### C3-D2. Honesty fields, enforced on new writes only
+
+- `provenance`: `measured` | `estimated` | `illustrative`. Required on
+  `Chart`, `Metric`, `Sparkline` in v1.1.
+- `unit`: short non-empty string (≤ 24 chars), required. Counts use
+  `"count"`, ratios `"ratio"` or `"%"`, so there is one rule with no empty
+  case.
+- `as_of`: required. An ISO 8601 timestamp, or a short label for
+  non-temporal data (`"model, 2026-12"`, ≤ 40 chars). The renderer formats a
+  timestamp in the device's locale and time zone.
+- `interval` (Chart only, optional): per point `{lo, hi}`; or per series
+  `level` (e.g. `0.9`) with per-point bounds. Not allowed when
+  `provenance` is `illustrative` (an illustration has no measured spread).
+- Per series, `provenance` may be overridden, so one chart can show measured
+  history and an estimated forecast.
+
+The gateway refuses a v1.1 write without these fields and returns the
+reason as the tool result, the same path as a missing `fallback_text`
+(genUI D5). Stored surfaces written under v1 are never rejected: they render
+as today, with the footer chip reading "Source not stated". *Rejected:*
+back-filling provenance on stored surfaces (we cannot know it) and refusing
+to render v1 charts (history would break).
+
+### C3-D3. Drawing estimates
+
+Measured series: solid stroke, as today. Estimated and illustrative series:
+dashed stroke (on: 6dp, off: 4dp; deviation, see conformance), legend entry
+suffixed "estimate" / "illustration". Intervals: a filled band between
+`lo` and `hi` at the series colour, 20% opacity, drawn under the line. A
+footer chip under every quantitative component reads `unit · as_of` and, for
+non-measured data, the provenance word. The screen-reader summary appends
+"estimated" or "illustrative" and the interval level.
+
+### C3-D4. Fail closed to a table
+
+When a chart's data cannot be drawn by its `kind` (mixed x types on a line,
+a pie with more than 12 slices, non-numeric y, more than the point cap) or
+the draw throws, the renderer draws a `Table` built from the same series
+(columns: x, then one per series; rows capped at the Table limit of 200)
+with a one-line note "Shown as a table: <reason>". The summary sentence
+stays the screen-reader text. If the data cannot form a table either, the
+summary alone shows, as today. The gateway runs the same shape checks and
+refuses obviously unfit charts at write time, so the client path is a
+backstop.
+
+### C3-D5. Diagram layout stability
+
+`layoutHermesDiagram` takes an optional previous layout (layer and order per
+node id) from the previous revision of the same surface, kept in the
+surface controller beside the local state store. With a previous layout:
+
+1. Existing nodes keep their layer and their relative order in that layer.
+   A node whose new edges would force a lower layer keeps its layer if it
+   can without a forward edge pointing upward; otherwise it moves and is
+   counted as moved.
+2. New nodes get a layer from longest path over the kept layers, and an
+   order slot by barycenter of their neighbours.
+3. Crossing-reduction sweeps run over new nodes only.
+4. Removed nodes leave a gap that is closed by shifting, which does not
+   count as reordering.
+
+A full re-layout happens only when the owner asks ("tidy up") or when kept
+positions would exceed the 40-node or layer bounds. The acceptance test:
+adding one node to a 20-node graph moves zero existing nodes (no layer or
+relative order change). Back-edges in cycles are drawn as return arcs and
+are ignored for layering, as today.
+
+### C3-D6. Frames
+
+`frames: [{highlight: [ids], note}]`, at most 12 frames, `note` ≤ 160 chars,
+ids must exist (checked in `catalog_checks` on both sides). Highlight dims
+non-highlighted nodes or messages and outlines the highlighted ones. A
+stepper under the component shows "2 / 5", previous and next, and the note.
+No autoplay. Under reduced motion, and for screen readers, the frames are
+also available as a numbered list of notes. A frame is local view state
+(genUI "Controls work locally"); stepping never sends a turn. Frames add
+about 30–60 bytes per frame to an existing payload.
+
+### C3-D7. Sequence
+
+`Sequence`: `actors` (2–8, `{id, label}`), `messages` (1–40,
+`{from, to, label, kind: sync|async|reply|self}`), optional `frames`,
+required `summary`. Caps are proposed and may change after the first golden
+review. Layout is a grid: actors as columns with lifelines, messages as rows
+in order; `self` draws a loop on one lifeline; `async` uses an open
+arrowhead, `reply` a dashed line. Message labels clamp to two lines inline,
+full text in the expanded view. On a phone under 600dp with more than 4
+actors, the inline card shows the first 4 columns and a "N more actors"
+hint; the expanded view shows all columns with horizontal scroll (a 1-axis
+gesture, allowed by G2).
+
+### C3-D8. Spillover over 40 nodes
+
+Native inline drawing keeps its 40-node budget. In v1.1 the Diagram schema
+accepts up to 200 nodes, 400 edges and 10 groups; the payload shape does not
+change. The app draws a Diagram of 40 nodes or fewer natively. Above 40 it
+shows a poster card ("92 nodes · Open in canvas") with the summary, and
+"Open in canvas" creates a canvas through `ui.canvas.create` (wire contract
+C4a) with one element per node and edge, linked to the diagram's surface.
+Opening it again reuses that canvas. The bundled
+page lays them out with `@dagrejs/dagre` (MIT) the first time, then stores
+the positions as canvas bounds; from then on they are ordinary canvas
+elements the owner can move. elkjs (EPL-2.0) is added only if compound
+graphs prove necessary, after a licence note in this file. The model never
+sees or writes coordinates on either path.
+
+### C3-D9. Vega-Lite in the trusted page
+
+A `vega_lite` spec (data inlined, no URLs; `provenance`, `unit`, `as_of`
+required in a Hermes wrapper) is drawn by bundled `vega`, `vega-lite` and
+`vega-interpreter` (BSD-3) in the trusted host page, so expressions run
+without `eval` under `script-src 'self'`. It is a T1 surface: inline it is a
+static preview (C2, W1), live with cross-filter and brushing only in the
+workspace. The gateway checks the spec against the Vega-Lite JSON schema and
+rejects `data.url`, `usermeta` scripts and `signals` with `on` handlers that
+reach outside the view. *Rejected:* a native Vega-like grammar in Dart.
+
+### C3-D10. Guidance
+
+Two blocks are appended to the `ui_surfaces` prompt section, selected only
+when `ui_render` is present (as today, by tool name): "Honest numbers" and
+"Diagrams, sequences and walkthroughs", worded as in the blueprint's
+guidance delta. Escalation (C1) and prototyping (C4) are not in this change.
+
+## Payload and budget impact
+
+- Honesty fields: about 60–120 bytes per quantitative component.
+- Frames: about 30–60 bytes per frame; a 5-step walkthrough ≈ 250 bytes.
+- Sequence with 6 actors and 20 messages: about 2 KB.
+- Spillover diagrams up to 200 nodes: about 20 KB, under the 256 KiB cap
+  (genUI D7).
+- App bundle: dagre ≈ 40 KB minified; vega + vega-lite + vega-interpreter ≈
+  900 KB minified. Vega is loaded only when a Vega-Lite surface opens.
+
+## Migration
+
+Stored v1 surfaces render unchanged plus the "Source not stated" chip.
+Fixtures under `test/` and the gateway's fixtures gain v1.1 copies; v1
+fixtures stay to prove old payloads still render. The gateway enforces the
+new fields only for viewers that advertise v1.1.
+
+## Risks / Trade-offs
+
+- Models may fill `provenance: measured` by reflex. Mitigation: guidance
+  says when each value applies; inspector shows it; it is still better than
+  no field.
+- Stability can leave a worse layout than a fresh one after many edits.
+  Mitigation: "tidy up" re-layout on request, and a crossing count in
+  debug builds.
+- Vega bundle size. Mitigation: lazy load, measured in Step 0 budgets (W6).
+
+## Material Expressive conformance
+
+Components and tokens used (cited against
+`openspec/specs/material-expressive-design` or, until archived,
+`changes/material-expressive-default/specs/material-expressive-design`):
+
+| Element | Component / token | Source |
+|---|---|---|
+| Footer chip | M3 assist `Chip`, non-interactive; `labelSmall`; `onSurfaceVariant` on `surfaceContainerHigh`; `HermesRadius` full | M3 Chips spec; Compose `AssistChip` |
+| Estimate legend suffix | `labelSmall`, `onSurfaceVariant` | M3 type scale |
+| Interval band | series colour role at 20% opacity | M3 colour roles (state layer opacities) |
+| Frame stepper | standard `IconButton` ×2 (48dp targets), counter `labelMedium`, note `bodySmall` | M3 Icon buttons |
+| Highlight | `primary` outline, `primaryContainer` fill; others at 38% opacity | M3 disabled-content opacity |
+| Highlight change | `HermesSprings` effects spring (opacity, colour) | material-expressive-design "Spring motion" |
+| Sequence | lifelines `outlineVariant`; actor header `titleSmall` on `surfaceContainer`; labels `bodySmall` | M3 type scale, colour roles |
+| Spillover poster | filled `Card`, `FilledTonalButton` "Open in canvas" | M3 Cards, Buttons |
+| Table fallback | existing catalog `Table` | genUI D11 |
+
+Reduced motion: frame and highlight changes apply at once; frames are also a
+numbered list. Accessibility floors: targets ≥ 48dp; chip text contrast
+checked in light, dark and dynamic colour.
+
+Deviations:
+
+- **Dashed stroke 6dp on / 4dp off.** M3 has no dashed-line token. Chosen to
+  stay legible at 2dp stroke on a 360dp-wide chart; recorded as a deviation.
+- **20% band opacity.** No M3 token for chart bands; chosen near the
+  hover/focus state-layer range so the line stays readable over it.

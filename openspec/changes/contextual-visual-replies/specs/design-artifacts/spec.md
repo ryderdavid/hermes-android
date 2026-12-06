@@ -8,6 +8,31 @@ conversation, with every earlier revision preserved.
 
 ## ADDED Requirements
 
+### Requirement: Design artifacts are briefings and decks, not software mocks
+Design artifacts SHALL be used for durable briefings, decks and similar
+standalone documents the owner asks for. When the owner is designing the
+interface of software they plan to build and the mock tools are
+available, the agent SHALL use the mock tools (capability `mock-studio`)
+and SHALL NOT produce the mock as a design artifact. When the mock tools
+are not available, the agent SHALL say so in text and MAY offer a design
+artifact as a picture of the idea, labelled as not the source of truth.
+
+#### Scenario: Briefing request
+- **WHEN** the owner asks for a one-page briefing about a trip plan
+- **THEN** the agent produces a design artifact through Open Design
+
+#### Scenario: App screen request with mock tools present
+- **WHEN** the owner asks to mock up the threads screen of an app they
+  are building, and `mock_render` is available
+- **THEN** the agent uses `mock_render` and no design artifact is made
+
+#### Scenario: App screen request without mock tools
+- **WHEN** the same request arrives and the mock tools are not available
+- **THEN** the agent says the mock tools are not available, and any
+  design artifact it offers is labelled as a picture of the idea, not
+  the source of truth
+
+
 ### Requirement: Artifacts have stable references
 Every durable artifact revision SHALL carry a stable project reference,
 artifact reference and revision reference that stay the same across
