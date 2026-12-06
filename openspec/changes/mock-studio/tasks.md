@@ -9,12 +9,15 @@ Tags: [app] is `hermes-android` (beads prefix `hmy-`), [gateway] is
 
 Bead: hmy-b9hc.4.1.
 
-- [x] 1.1 (Owner accepted the SLOP-05 and SLOP-08 translations, 2026-12-06.)
-  Get the owner's verdict on the translated and heuristic rules in
+- [x] 1.1 Get the owner's verdict on the translated and heuristic rules in
   design.md MS3: SLOP-02, SLOP-05, SLOP-08, REQ-2. Record the answer in
-  design.md and adjust the spec if a rule changes.
-- [ ] 1.2 Get the owner's answer on rule waivers (design.md Open
-  Questions). Default if unanswered: no waivers.
+  design.md and adjust the spec if a rule changes. (Done 2026-12-06:
+  SLOP-05 and SLOP-08 as written; SLOP-02 without the number backstop;
+  REQ-2 with only the empty `data-optional` clause. design.md MS3a.)
+- [x] 1.2 Get the owner's answer on rule waivers (design.md Open
+  Questions). (Done 2026-12-06: owner-only waivers, one rule for one mock,
+  with a reason. design.md MS3b, spec requirement "Only the owner can
+  waive a lint rule".)
 
 ## 2. Gateway: fragment, sanitizer, linter, tools (hermes-agent, cross-repo)
 
@@ -76,6 +79,14 @@ Bead: hermes-agent-dc5.10.
   `mock`, payload: node tree, rule list, pack, poster refs; `mock_render`
   and `mock_edit` schemas; ops; errors; `ui.mock`; selection). Verify it
   matches the code by the existing doc-contract tests or a new one.
+- [ ] 2.11 Add owner waivers (design.md MS3b): the `ui.mock.waive` host
+  message from the app connection only, the in-memory latest refused
+  attempt per mock, re-lint with waived rules skipped, `waivers` copied to
+  every later revision of the same mock, removal, and the host note in the
+  next turn. Verify with tests: waive turns a refused render into revision
+  1; a tool call with a waiver field is refused; an edit keeps the waiver;
+  a new mock does not get it; S1–S3 failures cannot be waived; removal
+  makes the next edit lint in full.
 
 ## 3. App: Studio page and token packs (hermes-android)
 
@@ -133,6 +144,12 @@ Bead: hmy-b9hc.4.3.
   the outgoing context, and with Target off that a tap selects nothing.
 - [ ] 4.5 New strings in every `lib/l10n/app_*.arb`, `flutter gen-l10n`.
   Verify `flutter analyze` and `tools/check_no_hardcoded_colors.sh`.
+- [ ] 4.6 Waive action in the lint findings sheet (design.md MS3b,
+  conformance table): "Waive for this mock", a reason dialog that requires
+  1–200 characters, `ui.mock.waive`, and the inspector list of waived rules
+  with their reasons and a remove action. Verify with widget tests (empty
+  reason blocked; message sent; list and removal) and goldens light and
+  dark.
 
 ## 5. Fixtures
 
@@ -161,5 +178,3 @@ Bead: hmy-b9hc.4.4.
   Studio sits beside the chat; scroll past poster cards with no WebView
   alive (W1).
 - [ ] 6.4 Run `openspec validate mock-studio --strict` and verify it passes.
-</content>
-</invoke>

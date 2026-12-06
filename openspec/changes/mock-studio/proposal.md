@@ -123,5 +123,3 @@ the C9b wire without changing the `canvas-artifacts` requirement.
   (posters inline, `size_hint`, workspace slot; blueprint bd-03).
 - **Beads:** blueprint bd-07 (gateway) and bd-08 (app and bundle), assigned
   after spec approval.
-</content>
-</invoke>

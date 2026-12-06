@@ -134,13 +134,15 @@ loading skeletons from the populated content.
 ### Requirement: Generic output is refused by thirteen lint rules
 The gateway SHALL run the 13 lint rules SLOP-01..10 and REQ-1..3 (as
 defined in this change's design.md, MS3) on every render and on every
-edit result. A mock that fails any rule SHALL be refused and not stored.
+edit result. A mock that fails any rule not waived for it SHALL be
+refused and not stored.
 The tool result SHALL list every failing rule at once, with its id, its
 text and the offending `data-mid` where there is one.
 
 #### Scenario: Generic dashboard
 - **WHEN** a fragment has the title "Dashboard", a "Welcome back! 👋"
-  hero with a gradient, and a row of three bare numbers
+  hero with a gradient, and three `pk-metric` tiles with no window,
+  threshold or action
 - **THEN** the call is refused listing SLOP-01, SLOP-02, SLOP-04 and
   SLOP-07 together
 
@@ -154,6 +156,33 @@ text and the offending `data-mid` where there is one.
   empty optional field, empty and error states with a time in the error,
   and pack classes for navigation and icons
 - **THEN** all 13 rules pass and the mock is stored
+
+### Requirement: Only the owner can waive a lint rule
+The owner SHALL be able to waive one named lint rule for one mock from
+the Studio, with a reason. The waiver SHALL be stored on the revision,
+shown in the inspector, carried to later revisions of that mock and not
+given to any other mock. The model SHALL NOT be able to waive a rule, and
+the structural checks SHALL NOT be waivable.
+
+#### Scenario: Owner keeps the brand emoji
+- **WHEN** a render is refused only for SLOP-01 and the owner waives it
+  with the reason "the emoji is the brand"
+- **THEN** the refused attempt is stored as the mock's revision with that
+  waiver, the inspector shows the reason, and the model's next turn is told
+
+#### Scenario: Model tries to waive
+- **WHEN** a `mock_render` or `mock_edit` call carries a waiver field
+- **THEN** the call is refused and nothing is stored
+
+#### Scenario: Waiver stays with its mock
+- **WHEN** the mock with the SLOP-01 waiver is edited, and a new mock with
+  an emoji icon is rendered
+- **THEN** the edit passes SLOP-01, and the new mock is refused for
+  SLOP-01
+
+#### Scenario: Structural checks stay hard
+- **WHEN** a fragment contains a `script` element
+- **THEN** it is refused, and no waiver is offered
 
 ### Requirement: Mocks change by data-mid patches
 `mock_edit` SHALL take a surface id or name, a `base_revision` and a list
@@ -320,5 +349,3 @@ outline SHALL appear without animation.
 #### Scenario: Poster with TalkBack
 - **WHEN** TalkBack focuses a mock poster card
 - **THEN** it reads the mock's title and text fallback
-</content>
-</invoke>

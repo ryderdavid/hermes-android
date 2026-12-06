@@ -128,18 +128,61 @@ the IR no longer exists.
 | Id | Rule (Report 3 wording) | HTML/CSS predicate | Status |
 |---|---|---|---|
 | SLOP-01 | No emoji used as icons; the skin owns the icon set | No text node or attribute value contains `\p{Extended_Pictographic}`. Icons are `<i class="pk-icon" data-icon="name">`, resolved by the pack. | direct |
-| SLOP-02 | No vanity metric rows (each metric needs a threshold, time window or action) | Every element with class `pk-metric` has at least one of `data-window`, `data-threshold`, `data-action`. Heuristic backstop: three or more siblings whose visible text is only a number with a short label fail unless they carry one of those attributes. | translated, **heuristic, owner review** |
+| SLOP-02 | No vanity metric rows (each metric needs a threshold, time window or action) | Every element with class `pk-metric` has at least one of `data-window`, `data-threshold`, `data-action`. | translated, owner approved without the number backstop (MS3a) |
 | SLOP-03 | No placeholder or famous-fake data | No text matches `/lorem|ipsum|acme|john doe|\btask \d\b|^1,234$|^99\.9%$/i`. | direct |
 | SLOP-04 | No gradients; glass only where the platform uses it (iOS chrome) | No CSS value uses `linear-gradient`, `radial-gradient`, `conic-gradient` or their `repeating-` forms. `backdrop-filter` and pack glass classes are allowed only on `pk-chrome` elements, and only with pack `ios-26` or `macos-26`. | translated |
-| SLOP-05 | Navigation is a role, so the skin places it per platform and width class | Primary navigation is a `<nav class="pk-nav">`. Model CSS never sets `position: absolute`, `fixed` or `sticky`, nor `inset`/`top`/`bottom`/`left`/`right`, on a `pk-nav` or any of its ancestors. The pack places it (bar, rail, sidebar, tab bar) by width class. | **translated, owner review** |
+| SLOP-05 | Navigation is a role, so the skin places it per platform and width class | Primary navigation is a `<nav class="pk-nav">`. Model CSS never sets `position: absolute`, `fixed` or `sticky`, nor `inset`/`top`/`bottom`/`left`/`right`, on a `pk-nav` or any of its ancestors. The pack places it (bar, rail, sidebar, tab bar) by width class. | translated, owner approved (MS3a) |
 | SLOP-06 | Empty and error states are declared (loading is derived) | The tree contains at least one element with `data-state="empty"` and one with `data-state="error"`. | translated |
 | SLOP-07 | Screen title names the domain, not "Dashboard" or "Welcome back" | The first `h1` (or the element with `data-mid="title"`) is not `dashboard`, `overview` or `home` (case-insensitive, whole text), and no text contains "welcome back". | direct |
-| SLOP-08 | Interactive elements meet the platform floor | No model CSS sets `height`, `min-height`, `block-size`, `width`, `min-width` or `inline-size` below the pack floor on `button`, `a`, `input`, `select`, `[role=button]`, `.pk-button`, `.pk-chip`, `.pk-row`. Floors: `android-m3e` 48dp, `ios-26` 44pt, `macos-26` 22pt, `web-saas` 28px (Report 3 `FLOOR`). The pack's own CSS meets its floor. | **translated, owner review** |
+| SLOP-08 | Interactive elements meet the platform floor | No model CSS sets `height`, `min-height`, `block-size`, `width`, `min-width` or `inline-size` below the pack floor on `button`, `a`, `input`, `select`, `[role=button]`, `.pk-button`, `.pk-chip`, `.pk-row`. Floors: `android-m3e` 48dp, `ios-26` 44pt, `macos-26` 22pt, `web-saas` 28px (Report 3 `FLOOR`). The pack's own CSS meets its floor. | translated, owner approved (MS3a) |
 | SLOP-09 | One accent hue; status colours are semantic | Literal colour values in model CSS (hex, `rgb()`, `hsl()`, named colours other than `transparent` and `currentColor`) fall in at most one hue family (±20° of hue, greys excluded). Status colour comes from pack variables `--pk-status-*`. | translated |
 | SLOP-10 | No centered body paragraphs in a productivity screen | No `p`, and no element whose own text exceeds 120 characters, resolves to `text-align: center` from model CSS. | translated |
 | REQ-1 | Evidence: at least one long string, to test truncation | Some visible text node in the populated state is longer than 60 characters. | direct |
-| REQ-2 | Evidence: at least one missing optional field | Some element carries `data-optional` and has no text, or among siblings sharing a class, one has fewer `data-mid` children than the others. | translated, **heuristic, owner review** |
+| REQ-2 | Evidence: at least one missing optional field | Some element carries `data-optional` and has no text. | translated, owner approved with one clause (MS3a) |
 | REQ-3 | Evidence: live-looking values carry a time | The `data-state="error"` subtree contains a time matching `\b\d{1,2}:\d{2}\b`. | direct |
+
+### MS3a. Owner review of the rules (2026-12-06)
+
+The owner reviewed the four rules marked for review against side-by-side
+failing and passing mocks (artboards, 2026-12-06).
+
+- **SLOP-05** and **SLOP-08**: approved as written.
+- **SLOP-02**: the heuristic backstop (three or more sibling elements whose
+  text is only a number with a short label) is dropped. The rule checks only
+  `pk-metric` elements for `data-window`, `data-threshold` or
+  `data-action`. A plain number outside a `pk-metric` is not checked.
+- **REQ-2**: only the first clause stays: some element carries
+  `data-optional` and has no text. The second clause (a sibling with fewer
+  `data-mid` children than the others) is removed.
+
+With these changes no rule is heuristic: each is a plain check on
+attributes, text or CSS.
+
+### MS3b. Owner waivers
+
+The owner, and never the model, can waive a named lint rule for one mock.
+
+- **Where.** In the Studio's lint findings sheet, each failing rule has a
+  "Waive for this mock" action that asks for a reason (1–200 characters,
+  required). The app sends it as a host message `ui.mock.waive {surface,
+  rule, reason}` on the owner's authenticated connection. `mock_render` and
+  `mock_edit` have no waiver field; a tool call that carries one is refused
+  as an unknown field.
+- **Refused attempts.** The gateway keeps the latest refused attempt of each
+  mock (by surface name for a first render) in memory for the session. It
+  is never shown and never stored as a revision. When the owner waives a
+  rule, the gateway lints that attempt again with the waived rules skipped.
+  If it now passes, it is stored as the next revision and its snapshot is
+  sent. If other rules still fail, the findings sheet updates.
+- **Stored on the revision.** Each revision carries `waivers: [{rule,
+  reason, at}]`. Every later revision of that mock copies the list. A new
+  mock starts with none; waivers are never inherited from another mock.
+- **Visible.** The inspector lists each waived rule with its reason. The
+  owner can remove a waiver there; the next edit is then linted in full.
+- **The model is told.** The next turn gets a short host note naming the
+  mock, the waived rule and the owner's reason, so the model stops
+  repairing that rule. Waiving starts no turn on its own.
+- **Not waivable.** The structural checks S1–S3 can never be waived.
 
 A refused render or edit returns **every** failing rule at once, with
 `id`, the rule text and the offending `data-mid` where there is one, so one
@@ -277,16 +320,15 @@ model --mock_edit{base_revision, ops}--> gateway (same path)
 - **CSSOM under the header CSP** may not behave as expected in this
   WebView version. Mitigation: spike first (task 3.1); stop rather than
   loosen the CSP.
-- **Heuristic rules** (SLOP-02 backstop, REQ-2) can refuse a good mock or
-  pass a bad one. Mitigation: they are marked for owner review; fixtures
-  pin their behaviour; the error names the element so the model can fix it
-  in one retry.
-- **Translated rules** (SLOP-05, SLOP-08) change meaning because the model
-  now controls layout. Owner review before apply.
+- **A rule refuses a good mock.** The heuristic parts were removed in
+  owner review (MS3a), but a plain rule can still be wrong for one design.
+  Mitigation: fixtures pin each rule's behaviour; the error names the
+  element so the model can fix it in one retry; the owner can waive the
+  rule for that mock (MS3b).
 - **A retry loop on lint.** A model that cannot satisfy a rule could keep
   retrying. Mitigation: all failures returned at once; the tool result
-  says which rule; the normal tool-iteration cap applies. Owner waivers are
-  an open question, not built.
+  says which rule; the normal tool-iteration cap applies. Only the owner
+  can waive a rule (MS3b); the model cannot.
 - **Pack fidelity drifts** as iOS 26 and macOS 26 evolve. Mitigation: packs
   are versioned; posters key on pack version.
 - **Poster worker on the Mac** is a new long-lived dependency. Mitigation:
@@ -306,6 +348,7 @@ the point. The Studio **chrome** around it follows
 | Target toggle | toggle `IconButton` | on: `primary`/`onPrimary`; off: `onSurfaceVariant` | 48dp, `HermesSprings.effectsFast` colour change |
 | Revision and patch chip | `AssistChip` | `surfaceContainerHigh`, `labelMedium` | "r4 · 264 B" |
 | Lint findings (inspector) | `ListTile` rows in a bottom sheet | `error`/`onErrorContainer` for failures, `bodyMedium` | only shown if a revision was refused in this turn |
+| Waive action | trailing `TextButton` "Waive for this mock" on a finding row, then an `AlertDialog` with a required `TextField` for the reason | `primary` label, `labelLarge`; dialog `surfaceContainerHigh`, `HermesRadius.xl` | 48dp target; waived rules then listed in the inspector with their reason and a remove action |
 | Poster card | existing surface card | `surfaceContainer`, `HermesRadius.lgPlus` | poster image with `fallback_text` as its semantics label |
 | Selection outline (in page) | page CSS | outline uses the app's `primary` passed in as a CSS variable | animates with a spring-shaped CSS transition, none under reduced motion |
 
@@ -320,12 +363,7 @@ Rollback: stop advertising `ui.mock`; stored mocks show `fallback_text`.
 
 ## Open Questions
 
-- Owner review of the translated and heuristic rules: SLOP-02, SLOP-05,
-  SLOP-08, REQ-2.
-- Should the owner be able to waive a named rule for one mock ("keep the
-  emoji, it is the brand")? Not built; if wanted, it is a small follow-up
-  (a `waive` list recorded on the revision and shown in the inspector).
+- Decided 2026-12-06: owner review of SLOP-02, SLOP-05, SLOP-08 and REQ-2
+  (MS3a) and owner-only waivers (MS3b).
 - Does the Studio share the canvas's warm host page (W3)? Decided in
   `transcript-placement-and-streaming`.
-</content>
-</invoke>
