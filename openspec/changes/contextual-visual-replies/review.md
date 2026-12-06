@@ -210,3 +210,6 @@ owner's rule for hands-on builds and is replaced:
   suggestion).** Consider a narrower content policy for durable
   standalone artifacts in addition to the helper's standalone check.
   Default: no sandbox or CSP change (design, Security considerations).
+  **Decided 2026-12-06 elsewhere:** `transcript-placement-and-streaming`
+  sets `connect-src 'none'` for every HTML preview and shows a poster
+  inline, live only when expanded.

@@ -2,6 +2,16 @@
 
 ## Context
 
+**Scope narrowed 2026-12-06.** This change now covers Open Design
+briefings and decks only. `visual-reply-selection` and tasks 3.1, 4.5
+and 5.4 moved to `surface-guardrails-and-baseline`; software UI mocks
+belong to `mock-studio`; preview network isolation (R14) is decided by
+`transcript-placement-and-streaming`. Decisions D1, D2, D12 and D13
+below still explain the reply-form rules and are cited from there as
+"cvr D1" and so on. Gateway code cites this change's D-numbers (for
+example `ui_surfaces/guidance.py` cites D1, D2 and D5); they are kept
+unchanged so those citations stay valid.
+
 See proposal.md for motivation. Checked on 2026-11-29 in worktree
 `/Users/ryder/Code/hermes-android-visual-replies`, branch
 `docs/contextual-visual-replies`, based on `29836df9` (you.38). Line
@@ -479,6 +489,10 @@ depends at runtime on `generative-ui-and-interactive-artifacts`
 (`ui-surfaces`, `native-surface-catalog`) and on
 `inline-html-artifact-preview` / `fullscreen-artifact-canvas`
 (`chat-artifacts`). Archive those first so the specs it builds on exist.
+`generative-ui-and-interactive-artifacts` was archived on 2026-12-06.
+`visual-reply-selection` is no longer part of this change; archive
+`surface-guardrails-and-baseline` in whichever order suits, since the two
+changes now add different capabilities.
 
 ## Risks / Trade-offs
 

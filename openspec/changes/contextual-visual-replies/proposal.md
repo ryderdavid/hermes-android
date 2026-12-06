@@ -17,6 +17,26 @@ Client apply started 2026-11-30 (see tasks.md for the delivery order).
 Preferences the owner has not settled are listed in `review.md` as
 review decisions, not as decisions.
 
+## Scope narrowed (2026-12-06)
+
+This change now covers durable briefings and decks made through Open
+Design, and nothing else. Two parts moved out when the Intelligent UI
+plan was split into changes:
+
+- The `visual-reply-selection` capability (how a reply's form is
+  chosen) moved to `surface-guardrails-and-baseline`, together with
+  tasks 3.1, 4.5 and 5.4. That change extends it with the L0 to L5
+  escalation ladder and a fourth form, software UI mocks.
+- Software UI mocks for apps the owner plans to build belong to
+  `mock-studio` (scriptless HTML fragments, bundled platform token
+  packs, `data-mid` patches). Open Design artifacts are not the source
+  of truth for software the owner will implement.
+- Review item R14 (network isolation for standalone artifacts) is now
+  decided by `transcript-placement-and-streaming`: every HTML preview,
+  including design artifacts, runs with `connect-src 'none'`, shows a
+  static poster inline and runs live only when expanded. Design
+  artifacts are already standalone, so nothing they need is lost.
+
 ## What Changes
 
 - **Contextual reply form.** Text stays the default. A native A2UI surface
@@ -105,10 +125,8 @@ ordinary text and ordinary HTML file cards.
 
 ### New Capabilities
 
-- `visual-reply-selection`: how a reply's form is chosen (text, native
-  surface, durable artifact), the text pairing rule, visible-without-tap
-  content, native surfaces inline and expanded, the React Flow canvas
-  boundary, and the no-new-chrome rule.
+- `visual-reply-selection`: moved to `surface-guardrails-and-baseline`
+  on 2026-12-06 (see "Scope narrowed").
 - `design-artifacts`: durable, revisable artifacts produced on the Mac:
   stable references, standalone sandboxed delivery, conversational
   revision bound to the referent snapshotted at input start (including

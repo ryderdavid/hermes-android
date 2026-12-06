@@ -65,7 +65,9 @@ part is pending stays unchecked, with the split noted in the task log
 
 ## 3. Gateway reply-form and revision guidance (cross-repo)
 
-- [ ] 3.1 Extend the `ui_surfaces` prompt section with the text-first,
+- [x] 3.1 **Moved, not done here (2026-12-06):** carried into change
+  `surface-guardrails-and-baseline`, which now owns `visual-reply-selection`.
+  Original text: Extend the `ui_surfaces` prompt section with the text-first,
   surface-for-decisions and artifact-on-request rules. Verify with prompt
   fixture tests covering the slip, timeline, briefing and simple-fact
   cases.
@@ -116,7 +118,9 @@ part is pending stays unchecked, with the split noted in the task log
 - [ ] 4.4 New strings in every `lib/l10n/app_*.arb`. Verify with
   `flutter gen-l10n`, `flutter analyze` and
   `tools/check_no_hardcoded_colors.sh`.
-- [ ] 4.5 Inline content with no tap (D12): native surfaces and the head
+- [x] 4.5 **Moved, not done here (2026-12-06):** carried into change
+  `surface-guardrails-and-baseline`, which now owns `visual-reply-selection`.
+  Original text: Inline content with no tap (D12): native surfaces and the head
   artifact card show their content in the transcript without expand.
   Verify with widget tests that pump a comparison surface and a head
   revision card and find their content with no tap.
@@ -149,7 +153,9 @@ part is pending stays unchecked, with the split noted in the task log
   same payload shape as one sent from the transcript (referent only, no
   change-request marker) and leaves the document unchanged, so D5's
   negative fixtures still apply.
-- [ ] 5.4 Native A2UI surfaces open in the expanded view with the same
+- [x] 5.4 **Moved, not done here (2026-12-06):** carried into change
+  `surface-guardrails-and-baseline`, which now owns `visual-reply-selection`.
+  Original text: Native A2UI surfaces open in the expanded view with the same
   composer and full-view behaviour (D13); the `canvas` renderer (React
   Flow) is unchanged. Verify with a widget test that expands an inline
   comparison, finds its content with no further tap and the composer,

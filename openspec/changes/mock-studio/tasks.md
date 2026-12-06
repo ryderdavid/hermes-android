@@ -1,0 +1,165 @@
+# Tasks
+
+Beads assigned 2026-12-06: app epic hmy-b9hc, gateway epic hermes-agent-dc5. Cross-board blockers are gate beads (label cross-board-gate).
+Tags: [app] is `hermes-android` (beads prefix `hmy-`), [gateway] is
+`hermes-agent` (beads prefix `hermes-agent-`). Closing a bead cites
+"spec: mock-studio". Device-only checks carry `needs-device-check`.
+
+## 1. Owner review before apply
+
+Bead: hmy-b9hc.4.1.
+
+- [x] 1.1 (Owner accepted the SLOP-05 and SLOP-08 translations, 2026-12-06.)
+  Get the owner's verdict on the translated and heuristic rules in
+  design.md MS3: SLOP-02, SLOP-05, SLOP-08, REQ-2. Record the answer in
+  design.md and adjust the spec if a rule changes.
+- [ ] 1.2 Get the owner's answer on rule waivers (design.md Open
+  Questions). Default if unanswered: no waivers.
+
+## 2. Gateway: fragment, sanitizer, linter, tools (hermes-agent, cross-repo)
+
+Bead: hermes-agent-dc5.10.
+
+- [ ] 2.1 Add `ui_surfaces/mock.py`: parse `fragment.html` with a real HTML
+  parser into the node tree and `fragment.css` into the rule list, with the
+  element, attribute and CSS property allowlists, structural checks S1–S3
+  and the limits (64 KiB, 400 elements, depth 32, 2,000-character text,
+  `data-mid` pattern). Verify with unit tests: every S1 vector (script,
+  `on*`, `javascript:`/`vbscript:`/`http:`/`blob:` URLs, `url()`,
+  `@import`, `@font-face`, `expression(`, frames, `<template>`, `<base>`),
+  duplicate and missing `data-mid`, and each limit.
+- [ ] 2.2 Add `ui_surfaces/slop_linter.py` with SLOP-01..10 and REQ-1..3
+  as predicates over the node tree and rule list (design.md MS3), returning
+  every failure with id, text and `data-mid`. Verify with fixtures: the
+  generic-slop fragment fails SLOP-01, 02, 03, 04, 06, 07 and REQ-1..3 as
+  listed in the fixture; the crafted threads fragment and the Astro
+  Sequencer HUD fragment pass all 13; one targeted fixture per rule fails
+  only that rule; the linter runs under 20 ms on a 400-element fragment.
+- [ ] 2.3 Add the patch applier: `replace_text`, `set_attr`, `remove_attr`,
+  `replace_subtree`, `insert_subtree`, `remove`, `move`, `set_css`;
+  atomic batches; inserted subtrees through S1–S3; result through the
+  linter; unknown `mid` refused with nearest ids. Verify with unit tests
+  per op, an atomic-failure test (second op invalid, nothing applied) and a
+  test that a 264-byte `replace_text` batch changes only its element.
+- [ ] 2.4 Add `tools/mock_tools.py` with `mock_render` and `mock_edit`
+  (flat schemas, genUI D5), saving through `ui_surfaces/store.py` with
+  `renderer "mock"` and the compare-and-set path used by `canvas_edit`;
+  stale `base_revision` refused with the current revision and a change
+  summary; `fallback_text` required (genUI D3). Verify with tool tests:
+  create, edit, stale edit, concurrent write conflict, too many surfaces,
+  refused calls store nothing.
+- [ ] 2.5 Advertise `ui.mock` in `ui_surfaces/capabilities.py` and offer the
+  tools only when the viewer advertised `ui.mock` and the turn may draw
+  surfaces (the hook added by `surface-guardrails-and-baseline`). Verify
+  with tests: viewer without `ui.mock`; local-model turn; both present.
+- [ ] 2.6 Extend `ui_surfaces/selection.py` to accept a mock of the session:
+  header `[surface selection]`, a `mock:` line, the untrusted note; the
+  canvas block unchanged. Verify with tests mirroring
+  `tests/tui_gateway/test_ui_canvas_selection.py` for a mock, including a
+  vanished mock (dropped, message still sent) and label limits.
+- [ ] 2.7 Add the poster worker: headless Chromium on the Mac loads the
+  bundled Studio page and packs (from the app's built `assets/mock_studio/`
+  copied into the gateway at release), renders populated, empty and error
+  at compact width for the target pack, caches PNGs keyed by fragment hash,
+  pack id, pack version, state and width class, and serves them by
+  reference (as canvas images are served). Verify with a test that renders
+  the crafted fixture, a cache-hit test, and a test that the card falls back
+  to `fallback_text` when the worker is down.
+- [ ] 2.8 Add standalone export on request: one HTML file with the
+  fragment, inlined pack CSS, `<meta>` CSP `script-src 'none'`, no script,
+  delivered through `MEDIA:`. Verify the export passes the existing
+  `design_artifact_store` standalone check and contains no `<script>`.
+- [ ] 2.9 Add the "Interface Prototyping" block to `ui_surfaces/guidance.py`,
+  selected by tool name. Verify with prompt tests: present with the mock
+  tools, absent without them.
+- [ ] 2.10 Write the mock section in `docs/ui-surfaces.md` (renderer
+  `mock`, payload: node tree, rule list, pack, poster refs; `mock_render`
+  and `mock_edit` schemas; ops; errors; `ui.mock`; selection). Verify it
+  matches the code by the existing doc-contract tests or a new one.
+
+## 3. App: Studio page and token packs (hermes-android)
+
+Bead: hmy-b9hc.4.2.
+
+- [ ] 3.1 Spike first: under the real trusted-host header CSP on the Fold8
+  WebView, build a node tree with element APIs in a closed shadow root and
+  apply CSS through an adopted constructed `CSSStyleSheet`, then through
+  per-element `style.setProperty`. Record which works (and the WebView
+  version) in design.md MS1. If neither works, stop and report; do not
+  change the CSP. Verify with an instrumentation test like the existing
+  hostile-page tests. `needs-device-check`.
+- [ ] 3.2 Build `web/mock_studio/` into `assets/mock_studio/`: page that
+  receives the node tree and rule list over the typed bridge, builds DOM
+  without any markup sink, applies the chosen pack, state and width class,
+  derives loading skeletons, draws the Target overlay and reports
+  selections. Verify with page unit tests (a text node containing markup
+  renders as text; state filtering; derived loading) and a bundle check
+  like `web/canvas/build.sh`.
+- [ ] 3.3 Write the four packs `m3e.css`, `ios26.css`, `macos26.css`,
+  `websaas.css` with `--pk-*` tokens, recipe classes (`pk-nav`, `pk-row`,
+  `pk-button`, `pk-chip`, `pk-metric`, `pk-icon`, `pk-chrome`, `pk-fab`),
+  icon maps, floors and width-class navigation. Check token values against
+  the current HIG and Material 3 Expressive spec and cite the source in a
+  header comment. Verify with page goldens of the crafted fixture in each
+  pack at compact and expanded width, light and dark.
+- [ ] 3.4 Add the `mock` renderer adapter under `lib/core/surfaces/mock/`
+  and register it beside A2UI and Canvas (`surface_renderers.dart`), with
+  the Studio message types allowed in `TrustedHostWebView` and checked
+  again in Dart. Verify with unit tests for message validation and a widget
+  test for teardown when the workspace closes.
+
+## 4. App: poster card, workspace and Target mode
+
+Bead: hmy-b9hc.4.3.
+
+- [ ] 4.1 Poster card in the transcript: the poster strip fetched by
+  reference, title, height reserved from the poster aspect, no WebView, no
+  2D gesture; text fallback and Open Studio when posters are missing.
+  Verify with widget tests (no `WebViewWidget` or `TrustedHostView` in the
+  chat list; scroll passes through; fallback state) and goldens light and
+  dark.
+- [ ] 4.2 Open the live Studio in the workspace host (full screen below
+  840dp, split at 840dp and wider) in the stable slot from
+  `transcript-placement-and-streaming`. Verify with widget tests at both
+  widths and a width change that keeps the Studio controller.
+- [ ] 4.3 Studio chrome: pack, width and state `ConnectedButtonGroup`s,
+  Target toggle `IconButton`, revision and patch `AssistChip`, lint
+  findings sheet. Verify with widget tests and goldens; 48dp targets;
+  TalkBack labels and states.
+- [ ] 4.4 Target mode → the existing composer selection chip and
+  `surface_context` (≤ 20 ids, labels ≤ 200 characters) for a mock surface,
+  sent only when the gateway advertises `ui.mock`. Verify with a widget
+  test that taps two elements in Target mode, sends a message and checks
+  the outgoing context, and with Target off that a tap selects nothing.
+- [ ] 4.5 New strings in every `lib/l10n/app_*.arb`, `flutter gen-l10n`.
+  Verify `flutter analyze` and `tools/check_no_hardcoded_colors.sh`.
+
+## 5. Fixtures
+
+Bead: hermes-agent-dc5.11.
+
+- [ ] 5.1 Shared fixtures in both repos: crafted "Coordinator Threads"
+  fragment (list/table archetype), crafted "Astro Sequencer HUD" fragment
+  (non-CRUD: histogram, meridian countdown, filter-wheel slots), the
+  generic-slop fragment, one fixture per lint rule, a hostile fragment for
+  every S1 vector, and a patch sequence r1→r4. Verify both repos' tests load
+  the same files.
+
+## 6. Conformance, checks and acceptance
+
+Bead: hmy-b9hc.4.4.
+
+- [ ] 6.1 Material Expressive conformance check of the Studio chrome
+  against `openspec/specs/material-expressive-design` before any device
+  build; record deviations in design.md.
+- [ ] 6.2 Run `flutter analyze` (no issues) and the full `flutter test`;
+  gateway `pytest` for the new modules and the selection tests. Record any
+  pre-existing failure separately with its name and output.
+- [ ] 6.3 `needs-device-check`: on the Fold8, render the HUD fixture, switch
+  packs, states and width classes, Target-select the filter card, ask for a
+  change, see a patch-sized edit apply in place; unfold and confirm the
+  Studio sits beside the chat; scroll past poster cards with no WebView
+  alive (W1).
+- [ ] 6.4 Run `openspec validate mock-studio --strict` and verify it passes.
+</content>
+</invoke>

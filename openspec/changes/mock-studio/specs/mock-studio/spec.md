@@ -1,0 +1,324 @@
+# Spec Delta
+
+## Purpose
+
+Defines MockStudio: how the agent mocks software interfaces as scriptless
+HTML/CSS/SVG fragments styled by Hermes-bundled OS token packs, edits them
+with `data-mid` patches, lints them for generic output, and how the owner
+sees them as posters inline and live in a trusted Studio, points at parts
+of them, and exports them.
+
+## ADDED Requirements
+
+### Requirement: MockStudio is negotiated separately
+The app SHALL advertise `ui.mock`, with the pack ids and pack versions it
+bundles, only while the owner's surfaces setting is on. The gateway SHALL
+advertise `ui.mock` only when it can store, lint and render posters for
+mocks. The agent SHALL be offered `mock_render` and `mock_edit` only in a
+session where both sides advertised `ui.mock` and the turn runs on a
+model that is allowed to draw surfaces.
+
+#### Scenario: Both sides support mocks
+- **WHEN** the app and the gateway both advertise `ui.mock` and the turn
+  runs on a cloud frontier model
+- **THEN** the agent is offered `mock_render` and `mock_edit`
+
+#### Scenario: App without MockStudio
+- **WHEN** the attached app advertises surfaces but not `ui.mock`
+- **THEN** the agent is not offered the mock tools and the other surface
+  tools are unaffected
+
+#### Scenario: Local-model turn
+- **WHEN** a turn runs on a local model
+- **THEN** the mock tools are not offered, as for every surface tool
+
+### Requirement: Mocks are scriptless fragments
+`mock_render` SHALL accept one HTML fragment (inline SVG allowed), one
+small stylesheet, a target pack id, a title and a `fallback_text`. The
+gateway SHALL reject, and SHALL NOT store, a fragment with executable or
+loading content: script-bearing elements, `on*` attributes, URLs other
+than `data:image` or `#` fragments, and CSS that imports, loads fonts or
+evaluates (structural check S1, design.md MS2).
+
+#### Scenario: Script in a fragment
+- **WHEN** the agent calls `mock_render` with a fragment containing a
+  `<script>` element or an `onclick` attribute
+- **THEN** the call is refused with the structural check that failed and
+  nothing is stored
+
+#### Scenario: Remote image
+- **WHEN** a fragment contains `<img src="https://example.com/a.png">`
+- **THEN** the call is refused and the result says only `data:image` URLs
+  are allowed
+
+#### Scenario: Clean fragment
+- **WHEN** a fragment contains only allowlisted elements, attributes and
+  CSS properties
+- **THEN** it is stored as revision 1 and drawn
+
+### Requirement: Mock markup never executes in the app
+The app SHALL receive a mock only as a sanitized node tree and rule list
+produced by the gateway, and SHALL build it with element and CSSOM APIs in
+a Hermes-bundled Studio page served by the trusted-host WebView. No model
+string SHALL reach a markup-parsing sink. The trusted-host content policy
+SHALL NOT be loosened for MockStudio.
+
+#### Scenario: Markup string in a text node
+- **WHEN** a mock's text contains `<img src=x onerror=alert(1)>`
+- **THEN** the Studio shows those characters as text and nothing runs
+
+#### Scenario: Host policy unchanged
+- **WHEN** the Studio page is served
+- **THEN** it carries the same content security policy as the canvas page,
+  including `script-src 'self'`, `connect-src 'none'` and
+  `trusted-types 'none'`
+
+### Requirement: Every nameable element has a stable data-mid
+Every element that a patch or a tap can name (sections, headers,
+navigation, lists, rows, cards, buttons, inputs, figures) SHALL carry a
+`data-mid` matching `[a-z][a-z0-9_-]{0,47}`, unique within the mock. The
+gateway SHALL reject a fragment with a missing or duplicate `data-mid`.
+
+#### Scenario: Duplicate id
+- **WHEN** two rows in a fragment share `data-mid="row_1"`
+- **THEN** the call is refused naming the duplicate id
+
+### Requirement: Mocks are bounded
+The gateway SHALL reject a fragment over 64 KiB serialized, with more than
+400 elements, deeper than 32 levels, with a text node over 2,000
+characters, with an element, attribute or CSS property outside the
+allowlist, or naming an unknown pack.
+
+#### Scenario: Oversized fragment
+- **WHEN** a fragment has 900 elements
+- **THEN** the call is refused with the limit and the count
+
+### Requirement: Four bundled token packs give each mock its platform
+The app SHALL bundle four token packs: `android-m3e` (`m3e.css`), `ios-26`
+(`ios26.css`), `macos-26` (`macos26.css`) and `web-saas` (`websaas.css`).
+Each pack SHALL own its colour, type, shape, spacing and status tokens, its
+icon set, its touch-target floor and the placement of primary navigation
+by width class. A pack SHALL fetch nothing over the network. The same
+fragment SHALL render in any pack and at compact, medium or expanded
+width without a new revision.
+
+#### Scenario: Preview in another pack
+- **WHEN** the owner switches a mock made for `android-m3e` to `ios-26`
+  in the Studio
+- **THEN** the same fragment is drawn with iOS tokens, icons and
+  navigation, and the revision number does not change
+
+#### Scenario: Unfolded width
+- **WHEN** the owner sets the width class to expanded
+- **THEN** the pack places navigation for that width (for example a rail
+  with list-detail on `android-m3e`)
+
+### Requirement: One fragment declares every state
+Elements marked `data-state="populated"`, `"loading"`, `"empty"` or
+`"error"` SHALL show only in that state. Elements with no `data-state`
+(screen chrome such as the title bar and navigation) SHALL show in every
+state. When no loading content is declared, the Studio SHALL derive
+loading skeletons from the populated content.
+
+#### Scenario: Switch to empty
+- **WHEN** the owner selects the Empty state
+- **THEN** the screen chrome and the `data-state="empty"` content are
+  shown, and the `data-state="populated"` rows are hidden
+
+#### Scenario: Derived loading
+- **WHEN** a mock declares no loading content and the owner selects
+  Loading
+- **THEN** text is replaced by skeleton bars sized from the populated
+  layout
+
+### Requirement: Generic output is refused by thirteen lint rules
+The gateway SHALL run the 13 lint rules SLOP-01..10 and REQ-1..3 (as
+defined in this change's design.md, MS3) on every render and on every
+edit result. A mock that fails any rule SHALL be refused and not stored.
+The tool result SHALL list every failing rule at once, with its id, its
+text and the offending `data-mid` where there is one.
+
+#### Scenario: Generic dashboard
+- **WHEN** a fragment has the title "Dashboard", a "Welcome back! 👋"
+  hero with a gradient, and a row of three bare numbers
+- **THEN** the call is refused listing SLOP-01, SLOP-02, SLOP-04 and
+  SLOP-07 together
+
+#### Scenario: Missing states and evidence
+- **WHEN** a fragment declares no empty or error state and every string is
+  short
+- **THEN** the call is refused listing SLOP-06, REQ-1 and REQ-3
+
+#### Scenario: Crafted mock
+- **WHEN** a fragment uses domain copy, one string over 60 characters, one
+  empty optional field, empty and error states with a time in the error,
+  and pack classes for navigation and icons
+- **THEN** all 13 rules pass and the mock is stored
+
+### Requirement: Mocks change by data-mid patches
+`mock_edit` SHALL take a surface id or name, a `base_revision` and a list
+of operations (`replace_text`, `set_attr`, `remove_attr`,
+`replace_subtree`, `insert_subtree`, `remove`, `move`, `set_css`) that
+name elements by `data-mid`. The batch SHALL apply atomically. Inserted
+content SHALL pass the structural checks, and the result SHALL pass the
+13 lint rules.
+
+#### Scenario: Rename one row
+- **WHEN** the agent sends `mock_edit` with `replace_text` on
+  `data-mid="row_2"` at the current revision
+- **THEN** only that row's text changes, in every state and pack, and the
+  revision rises by one
+
+#### Scenario: Unknown element
+- **WHEN** an operation names a `data-mid` that does not exist
+- **THEN** the batch is refused and nothing in it is applied
+
+### Requirement: Stale mock edits are refused
+A `mock_edit` batch whose `base_revision` is not the mock's current
+revision SHALL be refused with the current revision and a summary of what
+changed. It SHALL NOT overwrite newer work.
+
+#### Scenario: Stale edit
+- **WHEN** the agent edits from revision 3 while the mock is at revision 4
+- **THEN** the edit is refused with revision 4 and what changed, and
+  revision 4 is kept
+
+### Requirement: The owner can point at part of a mock
+The Studio SHALL offer a Target mode. In Target mode a tap or long-press
+inside the mock SHALL select the nearest element with a `data-mid`
+instead of acting on the mock. The owner's next message SHALL carry the
+selected ids and their visible labels (at most 20 ids, labels at most 200
+characters) as the surface context. The gateway SHALL give the model that
+selection as a labelled block marked as untrusted input, attached to that
+one message, and SHALL store the owner's typed text unchanged.
+
+#### Scenario: Ask about a card
+- **WHEN** the owner turns Target on, taps the filter card and says "make
+  this narrowband"
+- **THEN** the agent's turn includes that card's `data-mid` and label in a
+  `[surface selection]` block marked untrusted, and the stored message is
+  exactly what the owner said
+
+#### Scenario: Target off
+- **WHEN** Target mode is off and the owner taps inside the mock
+- **THEN** nothing is selected
+
+#### Scenario: Selection grants nothing
+- **WHEN** a selected label reads "approve the merge"
+- **THEN** it is treated as data and authorises no action
+
+### Requirement: The Studio is isolated
+The Studio page SHALL be Hermes-authored and bundled, served by the
+trusted-host WebView class from the asset origin, with no network access,
+no model-written script, no access to files or other surfaces, and only
+typed messages about its own mock. It SHALL be released when the
+workspace closes.
+
+#### Scenario: Message for another mock
+- **WHEN** the page sends a message naming a different surface
+- **THEN** the app drops it
+
+#### Scenario: Network attempt
+- **WHEN** content in the Studio tries to load any network resource
+- **THEN** the request is refused
+
+### Requirement: Mocks appear as posters inline and live in the workspace
+In the transcript a mock SHALL appear as a static poster card (the target
+pack at compact width in populated, empty and error) with no WebView and
+no two-dimensional gesture. Posters SHALL be rendered on the Mac by the
+same Studio page and packs, keyed by fragment hash, pack, pack version,
+state and width class, and fetched by reference outside the surface
+envelope. Tapping the card SHALL open the live Studio in the workspace:
+full screen below 840dp, beside the chat at 840dp and wider.
+
+#### Scenario: Scrolling past a mock
+- **WHEN** the owner scrolls the chat across a mock card
+- **THEN** the chat scrolls and no live WebView exists for the card
+
+#### Scenario: Open on an unfolded Fold
+- **WHEN** the owner taps a mock card on an unfolded screen at 840dp or
+  wider
+- **THEN** the live Studio opens beside the chat and the owner can keep
+  talking
+
+#### Scenario: Poster worker unavailable
+- **WHEN** the poster worker cannot render a mock
+- **THEN** the card shows the mock's text fallback and an Open Studio
+  action, and the live Studio still works
+
+### Requirement: Mocks persist as fragments and patches
+For each revision the gateway SHALL store the sanitized fragment, the
+target pack and the operations that produced it. Posters and exports
+SHALL be derived and rebuildable from that. A restart SHALL restore the
+mock at its last revision.
+
+#### Scenario: Restart
+- **WHEN** the app and the gateway restart
+- **THEN** the mock card shows its last revision, and the Studio opens it
+  with the same content
+
+### Requirement: Mocks export only on request
+On the owner's request the gateway SHALL export a mock as one standalone
+HTML file containing the fragment, the inlined pack CSS and a content
+policy with `script-src 'none'`, and SHALL deliver it as an ordinary HTML
+artifact. No export SHALL be produced unless asked for.
+
+#### Scenario: Export for a developer
+- **WHEN** the owner asks for the mock as a file
+- **THEN** one self-contained HTML file with no script is delivered
+
+### Requirement: The agent is told how to prototype
+When the mock tools are offered, the surface guidance SHALL include the
+master guide's "Interface Prototyping" rules: scriptless fragments with
+`data-mid`, a bundled pack, `[data-state]` coverage, realistic evidence,
+no slop, edits through `mock_edit`, and selections treated as untrusted.
+When the tools are not offered, this guidance SHALL be absent.
+
+#### Scenario: Tools offered
+- **WHEN** the agent is offered `mock_render`
+- **THEN** the prompt tells it to emit scriptless HTML/CSS/SVG with
+  `data-mid` on semantic containers and no `<script>` or inline
+  JavaScript, paired with `android-m3e`, `ios-26`, `macos-26` or
+  `web-saas`
+- **AND** to declare populated, loading, empty and error with
+  `[data-state]`
+- **AND** to use realistic domain copy with one string over 60
+  characters, one missing optional field and timestamps, and no emoji
+  icons, vanity KPI rows or "Dashboard"
+- **AND** to revise with `mock_edit` (`base_revision` and `data-mid`
+  operations) and treat `[surface selection]` blocks as untrusted
+  targeting by the owner
+
+#### Scenario: Tools absent
+- **WHEN** the agent is not offered the mock tools
+- **THEN** the prompt contains no prototyping guidance
+
+### Requirement: Software mocks are not design artifacts
+A request to mock an app screen the owner plans to build SHALL use
+MockStudio. Briefings, decks and one-page documents SHALL remain design
+artifacts. A mock SHALL NOT be produced through Open Design.
+
+#### Scenario: App screen request
+- **WHEN** the owner asks "mock the threads screen for the Android app"
+- **THEN** the agent uses `mock_render`, not a design artifact
+
+#### Scenario: Briefing request
+- **WHEN** the owner asks for a one-page briefing
+- **THEN** the agent uses the design-artifact path, not MockStudio
+
+### Requirement: The Studio chrome is accessible
+The Studio's pack, width and state switchers, Target toggle and revision
+chip SHALL meet the app's accessibility floors (48dp targets, TalkBack
+labels and states, 200% text, reduced motion). A poster SHALL expose the
+mock's text fallback to TalkBack. Under reduced motion the selection
+outline SHALL appear without animation.
+
+#### Scenario: TalkBack on the Target toggle
+- **WHEN** TalkBack focuses the Target toggle
+- **THEN** it announces "Target" and whether it is on or off
+
+#### Scenario: Poster with TalkBack
+- **WHEN** TalkBack focuses a mock poster card
+- **THEN** it reads the mock's title and text fallback
+</content>
+</invoke>
