@@ -58,7 +58,7 @@ When a standalone `MEDIA:` reference resolves to a path with extension `html` or
 ### Requirement: The preview offers a fullscreen canvas mode
 The chromeless preview's floating expand button SHALL open the same artifact in a fullscreen in-app surface using the same sandboxed WebView configuration, with WebView zoom enabled (`enableZoom(true)`, no on-screen zoom controls) so pan/pinch gestures operate on canvas-type content. The fullscreen surface SHALL have a top bar with a close affordance, the filename, and download and share actions, and SHALL be dismissible with system back.
 
-#### Scenario: User expands a board artifact
+#### Scenario: User maximizes a board artifact
 - **WHEN** the user taps the expand button on an HTML preview
 - **THEN** a fullscreen sandboxed preview opens with the filename, download, share and close in its top bar; pinch-zoom changes the page scale; tapping close or system back dismisses it and returns to the chat with scroll position intact
 
@@ -69,7 +69,7 @@ The chromeless preview's floating expand button SHALL open the same artifact in 
 ### Requirement: Preview controls are labeled for accessibility
 The floating expand button on a chromeless HTML preview or inline image SHALL carry the `media_card_maximize` tooltip. The fullscreen top bar's close, download and share actions, in both the HTML and the image viewer, SHALL carry tooltips from the l10n catalog (`media_card_close_preview`, `media_card_download`, `media_card_share`). The long-press menu SHALL be reachable through accessibility actions on the surface.
 
-#### Scenario: TalkBack user explores the preview
+#### Scenario: TalkBack user explores the card
 - **WHEN** an assistive service reads a chromeless HTML preview
 - **THEN** it announces the expand button as "Maximize preview" and offers the download and share actions as custom actions, and in fullscreen announces "Close preview", download and share
 

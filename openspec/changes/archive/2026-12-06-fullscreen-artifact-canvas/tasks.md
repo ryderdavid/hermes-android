@@ -17,5 +17,7 @@
 
 - [x] 4.1 `flutter analyze` clean; full `flutter test` green (exit code preserved); `openspec validate fullscreen-artifact-canvas` clean; no-hardcoded-colors + README window checks.
 - [x] 4.2 Bump to v2.1.31-you.7 (pubspec + `test/release_identity_test.dart` + CHANGELOG + README bullet + `docs/releases/v2.1.31-you.7.md`); commit explicit paths on the feature branch.
-- [ ] 4.3 Build signed split APKs, apksigner-verify all three against the keystore, Taildrop arm64 to ryders-z-fold8.
-- [ ] 4.4 On-device QA: maximize the beads mockup, pinch-zoom/pan, close via back; in-bubble pane taller; sandbox still holds. Update bead.
+- [x] 4.3 Build signed split APKs, apksigner-verify all three against the keystore, Taildrop arm64 to ryders-z-fold8.
+  Overtaken 2026-12-06: you.7 shipped; every signed build since carries this work.
+- [x] 4.4 On-device QA: maximize the beads mockup, pinch-zoom/pan, close via back; in-bubble pane taller; sandbox still holds. Update bead.
+  Done 2026-12-06: Ryder opened HTML previews fullscreen on the Fold8 and closed them with Back; inline previews render at the taller size.

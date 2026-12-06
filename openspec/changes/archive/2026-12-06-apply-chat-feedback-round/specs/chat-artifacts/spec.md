@@ -16,7 +16,7 @@ A mounted HTML preview SHALL use a 9:8 width-to-height ratio with a 240dp height
 ### Requirement: The preview offers a fullscreen canvas mode
 The expand action SHALL open the same sandboxed HTML with pinch zoom enabled. Close, filename, Download and Share SHALL live in a separate compact Material toolbar aligned to the safe area above the document viewport. The toolbar SHALL NOT cover or intercept the document's controls. System Back SHALL dismiss the viewer.
 
-#### Scenario: User expands a board artifact
+#### Scenario: User maximizes a board artifact
 - **WHEN** the user expands an HTML preview
 - **THEN** the file controls are readable, the page starts below the toolbar, pinch zoom changes its scale, and Back or Close restores the chat position
 

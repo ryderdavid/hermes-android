@@ -2,7 +2,9 @@
 
 ## Purpose
 The message composer at the bottom of a chat: a floating card detached from the screen edges, with the text field on top and one row of controls (attach, model pill, dictation, Send/Stop) below, behaving the same as before the redesign.
+
 ## Requirements
+
 ### Requirement: Floating composer card
 The composer SHALL render as a card detached from the screen: 12 dp from both side edges and 12 dp above the keyboard or bottom system inset, with a 28 dp corner radius, the surface-container-low role and a soft shadow.
 
@@ -49,18 +51,38 @@ The text field SHALL span the card with about 12 dp inner padding and a 52 dp mi
 - **THEN** the field grows up to its maximum height and the controls row stays below it
 
 ### Requirement: One controls row
-Below the field, one row SHALL hold, left to right: attach, the model pill, then (right-aligned) the steer-send button when applicable, dictation, and Send/Stop. Attach, dictation and Send/Stop SHALL be 44 dp circles inside padded 48 dp touch targets, about 6 dp apart.
+Below the field, one row SHALL hold, left to right: attach, the model pill, then right-aligned Stop when applicable, dictation, and Send/Steer. Attach, dictation and Send/Steer SHALL be 44dp circles inside 48dp touch targets. Stop SHALL be a separate tonal rounded square inside a 48dp touch target.
 
 #### Scenario: Control placement
 - **WHEN** the composer is idle
 - **THEN** attach, the model pill, mic and Send appear on one row under the field
 
+#### Scenario: Stop does not displace Send or Voice
+- **WHEN** a turn starts or ends
+- **THEN** Stop appears to the left of Voice only while available and the centers of Voice and Send/Steer do not move
+
 ### Requirement: Model pill
-The composer SHALL show the chat's model and, when known, its thinking effort in a tonal stadium pill (key `composer-model-pill`, semantics label "Model and effort"); tapping it SHALL open the per-chat model sheet. The pill SHALL be disabled while a turn runs or the model is changing. The chat app bar subtitle SHALL keep opening the same sheet.
+The composer SHALL show the chat's model and, when known, its thinking effort in a tonal stadium pill reading `<model> · <effort>`, with the effort in the on-surface-variant colour (key `composer-model-pill`, semantics label "Model and effort"); tapping it SHALL open the per-chat model sheet. The pill SHALL be disabled while a turn runs, while the chat's history is resyncing, or while the model is loading or changing. The pill SHALL be the only place in the chat screen that shows the model and effort or opens the model sheet; the chat app bar SHALL NOT open it.
 
 #### Scenario: Changing model from the composer
 - **WHEN** the user taps the model pill
 - **THEN** the per-chat model and thinking-effort sheet opens
+
+#### Scenario: Model and effort label
+- **WHEN** the chat uses `claude-opus-5-5` with thinking effort High
+- **THEN** the pill reads "claude-opus-5-5 · High", with "· High" in the on-surface-variant colour
+
+#### Scenario: Effort unknown
+- **WHEN** the chat has no known thinking effort
+- **THEN** the pill shows the model alone
+
+#### Scenario: Blocked while history resyncs
+- **WHEN** the chat is re-fetching its authoritative history after a reattach
+- **THEN** the pill is disabled and tapping it does not open the sheet
+
+#### Scenario: App bar does not open the sheet
+- **WHEN** the user taps the chat app bar title
+- **THEN** the model sheet does not open
 
 ### Requirement: Remaining-context ring in the model pill
 When the chat is served by the desktop gateway, the expanded model pill SHALL start with a small ring showing the share of the model's context window still free, read only from the gateway's nested `usage.context_used`/`usage.context_max` (session resume/create `info.usage`, `session.usage`, `message.complete.usage`). The ring SHALL add no tap target, SHALL be part of the pill's spoken value (e.g. "Context: about 64% left"), and SHALL NOT appear in the folded composer. Missing or invalid figures SHALL show a dotted "not reported" ring, never 0% or 100%. Low space SHALL add a "!" mark; compaction SHALL show a turning arc (static under reduced motion). A sample SHALL be discarded on a lost socket, rebind, compaction start or model change, and not replaced by an older one. The model sheet SHALL show the same state as a chip on its title row ("N% left") only when reported.
@@ -74,7 +96,7 @@ When the chat is served by the desktop gateway, the expanded model pill SHALL st
 - **THEN** the ring is dotted and announced as "Context: not reported"
 
 ### Requirement: Compact single row on short viewports
-When the space for the composer is below the regular card's minimum (for example landscape with the keyboard up), the composer SHALL fall back to one bottom-aligned row (attach, field, dictation, Send/Stop) with tighter margins, keeping the same TextField instance so focus, selection and draft survive the switch. While attachment drafts are present, the regular card's minimum SHALL include room for one draft row (56 dp), so the drafts tray never shrinks to a sliver.
+On a short viewport the composer SHALL use one bottom-aligned row (attach, field, Stop when applicable, dictation, Send/Steer), retaining the same TextField instance, focus, selection, and draft. When attachment drafts are present the regular card's minimum SHALL include 56dp for one draft row, so the tray never shrinks to a sliver.
 
 #### Scenario: Landscape keyboard
 - **WHEN** the keyboard leaves less height than the regular card needs
@@ -85,22 +107,22 @@ When the space for the composer is below the regular card's minimum (for example
 - **THEN** the composer uses the compact row, the drafts tray keeps its full share of the height, and each draft's move and remove controls stay reachable
 
 ### Requirement: Send button sizing and state
-Send/Stop SHALL show Send when the draft is non-empty, Stop while a turn is running, and SHALL be disabled-styled when nothing can be sent. Send is round; Stop springs to a rounded square.
+The trailing button SHALL remain a circular Send/Steer action, enabled only when the existing send eligibility is satisfied. It SHALL never become Stop. The separate Stop SHALL stop the active turn using the existing stop behavior.
 
 #### Scenario: Typing enables send
-- **WHEN** the user types the first character
+- **WHEN** the user types the first character in an idle composer
 - **THEN** the trailing button becomes an enabled primary-colored Send button
 
 #### Scenario: Turn in progress
 - **WHEN** the agent is streaming a response
-- **THEN** the trailing button shows Stop and stopping the turn works as before
+- **THEN** the separate Stop control is available, and the trailing action stays in its Send/Steer slot, disabled when there is nothing eligible to send
 
 ### Requirement: Steer-send while a turn runs
-While a turn is running and the draft has text or attachments, an additional compact send button (key `composer-steer-send`) SHALL appear just left of dictation and Stop; tapping it sends the draft to the gateway mid-turn, where `busy_input_mode` decides whether it interrupts, queues, or steers. With an empty draft, only Stop SHALL appear.
+While a turn runs and the draft is eligible, the trailing Send/Steer button SHALL submit it through the same busy path. The gateway's existing `busy_input_mode` SHALL determine whether to interrupt, queue, or steer. The separate Stop action SHALL not submit or clear the draft.
 
 #### Scenario: Steering a running turn
-- **WHEN** the agent is streaming and the draft is non-empty
-- **THEN** a steer send button appears next to Stop, and tapping it submits the draft without stopping the turn
+- **WHEN** the agent is streaming and the user activates the trailing action with an eligible draft
+- **THEN** the draft is submitted for the configured busy-input behavior rather than invoking the Stop action
 
 ### Requirement: No turn-status bar above the composer
 While sending or streaming, work-in-progress SHALL be represented by the timeline activity rows and the animated session mark in the chat app bar (which carries the gateway's live turn-status text, ellipsized, in its semantics label); the composer SHALL NOT grow a status bar above the field.
@@ -130,3 +152,10 @@ Spoken replies SHALL stay in the chat overflow menu, not in the composer.
 #### Scenario: Toggling spoken replies
 - **WHEN** the user opens the chat overflow menu
 - **THEN** the spoken replies toggle is there and the composer has no spoken-replies control
+
+### Requirement: Reply quote above the draft
+When the user replies to a Hermes reply, the floating composer SHALL show the quote inside the card, above and separate from the text field, with an accessible remove control in its own 48 dp target. The quote alone SHALL not enable Send. Selecting, switching or removing it SHALL keep the same TextField, its focus, draft and attachments. A long quote SHALL show a bounded preview while the whole quote is sent.
+
+#### Scenario: Quote with the keyboard open on a narrow screen
+- **WHEN** a long quote is selected on a narrow screen with large text and the keyboard open
+- **THEN** the quote shows at most three lines, the regular card reserves 56 dp for it before going compact, and the field and Send stay on screen above the keyboard without overflow
