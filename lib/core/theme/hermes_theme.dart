@@ -320,6 +320,12 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
   final Color accent;
   final Color success;
   final Color warning;
+
+  /// Container role pair for warning content (chips, banners): the
+  /// warning hue's tonal palette at the M3 container tones (90 / 10 light,
+  /// 30 / 90 dark), as M3 custom colours define them (hmy-99om).
+  final Color warningContainer;
+  final Color onWarningContainer;
   final Color danger;
   final Color running;
   final Color blocked;
@@ -335,6 +341,8 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
     required this.accent,
     required this.success,
     required this.warning,
+    required this.warningContainer,
+    required this.onWarningContainer,
     required this.danger,
     required this.running,
     required this.blocked,
@@ -366,6 +374,13 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
     final brightness = scheme.brightness;
     final base = _statusBase[brightness]!;
     Color harmonize(Color color) => color.harmonizeWith(scheme.primary);
+    final warning = harmonize(base[1]);
+    // The warning hue's tonal palette, read through a seeded scheme: its
+    // primary container pair sits at the container tones.
+    final warningPalette = ColorScheme.fromSeed(
+      seedColor: warning,
+      brightness: brightness,
+    );
     return HermesTokens(
       brightness: brightness,
       surface: scheme.surface,
@@ -375,7 +390,9 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
       muted: scheme.onSurfaceVariant,
       accent: scheme.primary,
       success: harmonize(base[0]),
-      warning: harmonize(base[1]),
+      warning: warning,
+      warningContainer: warningPalette.primaryContainer,
+      onWarningContainer: warningPalette.onPrimaryContainer,
       danger: scheme.error,
       running: harmonize(base[2]),
       blocked: harmonize(base[3]),
@@ -430,6 +447,8 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
     Color? accent,
     Color? success,
     Color? warning,
+    Color? warningContainer,
+    Color? onWarningContainer,
     Color? danger,
     Color? running,
     Color? blocked,
@@ -445,6 +464,8 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
       accent: accent ?? this.accent,
       success: success ?? this.success,
       warning: warning ?? this.warning,
+      warningContainer: warningContainer ?? this.warningContainer,
+      onWarningContainer: onWarningContainer ?? this.onWarningContainer,
       danger: danger ?? this.danger,
       running: running ?? this.running,
       blocked: blocked ?? this.blocked,
@@ -465,6 +486,16 @@ class HermesTokens extends ThemeExtension<HermesTokens> {
       accent: Color.lerp(accent, other.accent, t)!,
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      onWarningContainer: Color.lerp(
+        onWarningContainer,
+        other.onWarningContainer,
+        t,
+      )!,
       danger: Color.lerp(danger, other.danger, t)!,
       running: Color.lerp(running, other.running, t)!,
       blocked: Color.lerp(blocked, other.blocked, t)!,

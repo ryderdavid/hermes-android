@@ -121,6 +121,12 @@ void main() {
           });
           expect(tokens.success, isNot(tokens.danger));
           expect(tokens.running, isNot(tokens.blocked));
+          // The warning container pair is a text pair (hmy-99om).
+          expect(
+            contrastRatio(tokens.onWarningContainer, tokens.warningContainer),
+            greaterThanOrEqualTo(4.5),
+            reason: 'onWarningContainer on $seed $brightness',
+          );
         }
       }
     });

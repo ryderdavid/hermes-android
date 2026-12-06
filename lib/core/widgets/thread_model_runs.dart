@@ -383,25 +383,28 @@ class _WarningChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final tokens = HermesTokens.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: Color.lerp(tokens.warning, scheme.surface, 0.82),
+        color: tokens.warningContainer,
         borderRadius: BorderRadius.circular(HermesRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon) ...[
-            Icon(Icons.warning_amber_rounded, size: 14, color: tokens.warning),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 14,
+              color: tokens.onWarningContainer,
+            ),
             const SizedBox(width: HermesSpacing.xs),
           ],
           Text(
             text,
             style: theme.textTheme.labelMedium?.copyWith(
-              color: tokens.warning,
+              color: tokens.onWarningContainer,
               fontWeight: FontWeight.w600,
             ),
           ),
