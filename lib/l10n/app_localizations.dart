@@ -7096,6 +7096,42 @@ abstract class AppLocalizations {
   /// **'Context: not reported'**
   String get context_window_semantics_not_reported;
 
+  /// No description provided for @context_window_percent_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% left'**
+  String context_window_percent_left(int percent);
+
+  /// No description provided for @model_for_this_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Model for this chat'**
+  String get model_for_this_chat;
+
+  /// No description provided for @model_sheet_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {model}'**
+  String model_sheet_default(String model);
+
+  /// No description provided for @model_sheet_default_via.
+  ///
+  /// In en, this message translates to:
+  /// **'via {provider}'**
+  String model_sheet_default_via(String provider);
+
+  /// No description provided for @model_sheet_thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get model_sheet_thinking;
+
+  /// No description provided for @model_sheet_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get model_sheet_apply;
+
   /// No description provided for @canvas_chat_title.
   ///
   /// In en, this message translates to:

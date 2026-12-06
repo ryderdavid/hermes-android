@@ -4180,6 +4180,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get context_window_semantics_not_reported => 'Context: not reported';
 
   @override
+  String context_window_percent_left(int percent) {
+    return '$percent% left';
+  }
+
+  @override
+  String get model_for_this_chat => 'Model for this chat';
+
+  @override
+  String model_sheet_default(String model) {
+    return 'Default: $model';
+  }
+
+  @override
+  String model_sheet_default_via(String provider) {
+    return 'via $provider';
+  }
+
+  @override
+  String get model_sheet_thinking => 'Thinking';
+
+  @override
+  String get model_sheet_apply => 'Apply';
+
+  @override
   String get canvas_chat_title => '채팅';
 
   @override

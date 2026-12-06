@@ -133,12 +133,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(
-        find.text('Profile default: profile-model • nous'),
+        find.text('Default: profile-model', findRichText: true),
         findsOneWidget,
       );
       expect(find.text('new-model'), findsOneWidget);
       await tester.tap(find.text('new-model'));
-      await tester.tap(find.text('Apply to this chat'));
+      await tester.tap(find.byKey(ChatModelSheet.applyKey));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -261,7 +261,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('new-model'));
-    await tester.tap(find.text('Apply to this chat'));
+    await tester.tap(find.byKey(ChatModelSheet.applyKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -347,7 +347,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('new-model'));
-    await tester.tap(find.text('Apply to this chat'));
+    await tester.tap(find.byKey(ChatModelSheet.applyKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     // The sheet closes first; then the chat's header slot shows the pill.
@@ -440,7 +440,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    final applyFinder = find.widgetWithText(FilledButton, 'Apply to this chat');
+    final applyFinder = find.byKey(ChatModelSheet.applyKey);
     expect(tester.widget<FilledButton>(applyFinder).onPressed, isNull);
 
     // Rows sit under provider headers and the provider chips also read
