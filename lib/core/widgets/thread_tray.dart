@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../chat_icons/chat_mark.dart';
 import '../expressive/shapes.dart';
+import '../expressive/spring_widgets.dart';
 import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
@@ -887,8 +888,10 @@ class _ChatSeen {
 }
 
 /// Where the composer's pill or tray appears (D11): it grows up from the
-/// composer on the spatial spring curve and fades; switching between pill
-/// and tray cross-fades as the tray rises. Under reduced motion it only
+/// composer on the default spatial spring and fades on the default effects
+/// spring; switching between pill and tray cross-fades as the tray rises.
+/// Interrupted, each part turns around from where it is, carrying its
+/// velocity (kit SpringSwitcher; hmy-ws1z). Under reduced motion it only
 /// fades.
 class ThreadComposerSlot extends StatelessWidget {
   const ThreadComposerSlot({required this.child, super.key});
@@ -898,31 +901,14 @@ class ThreadComposerSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    return AnimatedSwitcher(
-      duration: Duration(milliseconds: reduced ? 150 : 350),
-      reverseDuration: const Duration(milliseconds: 150),
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.bottomCenter,
-        children: [...previous, ?current],
+    return SpringSwitcher(
+      alignment: Alignment.bottomCenter,
+      // The spatial spring's slight overshoot is for size only; opacity
+      // follows the effects spring, which stays within 0–1.
+      transitionBuilder: (child, size, fade) => _RiseFromComposer(
+        sizeFactor: size,
+        child: FadeTransition(opacity: fade, child: child),
       ),
-      transitionBuilder: (child, animation) {
-        final fade = FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-          child: child,
-        );
-        if (reduced) return fade;
-        // The spatial spring's slight overshoot is for size only: opacity
-        // must stay within 0–1.
-        return _RiseFromComposer(
-          sizeFactor: CurvedAnimation(
-            parent: animation,
-            curve: const Cubic(0.34, 1.3, 0.64, 1),
-            reverseCurve: Curves.easeIn,
-          ),
-          child: fade,
-        );
-      },
       child: child == null
           ? const SizedBox.shrink(key: ValueKey<String>('thread-slot-empty'))
           : _TuckedUnderComposer(
@@ -1185,14 +1171,11 @@ class ThreadComposerPill extends StatelessWidget {
       label: '$first. $second',
       hint: context.l10n.thread_pill_hint,
       onTap: onTap,
-      // A change of urgency cross-fades the colour (D11).
-      child: TweenAnimationBuilder<Color?>(
-        tween: ColorTween(end: target),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 250),
-        builder: (context, animated, _) {
-          final background = animated ?? target;
+      // A change of urgency moves the colour on the default effects spring
+      // (D11; hmy-ws1z).
+      child: SpringColorBuilder(
+        color: target,
+        builder: (context, background, _) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
             child: Material(
