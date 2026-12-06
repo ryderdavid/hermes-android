@@ -146,9 +146,15 @@ Report 3 §06 — enforce in the gateway, not the prompt.
 ### GB-D5. Payload form follows measurement, default Direct JSON
 
 The guidance tells each provider which form to write. The default is
-Direct JSON, the form every provider handles today. A provider moves to
-Express only when Step 0 shows a lower validation failure rate and repair
-count and no worse time to first control. The table lives in gateway
+Direct JSON, the form every provider handles today, for every provider
+including Gemini (owner decision 2026-12-06). A provider moves to Express
+only on a clear win on the Step 0 harness: Pass@1 validation accuracy no
+lower than Direct JSON, and either fewer repair turns or a median time to
+first control at least 20% faster (the 20% is proposed). A mixed result
+stays on Direct JSON. Express is compiled as a whole message today
+(genUI D7), so its streaming advantage does not apply yet; if
+`a2ui-agent-sdk` adds incremental streaming for Express, re-run the
+harness and flip the flag. The table lives in gateway
 config, keyed by provider, so a re-run changes it without code. Both forms
 stay accepted on input. *Alternative:* "Express first" from Google's
 numbers. Rejected: those are Gemini numbers; an independent reading found
@@ -176,12 +182,18 @@ Results go in the table below. No owner data leaves the Mac.
 
 ## Step 0 results
 
-To be filled by tasks 0.1–0.3. Leave a row blank rather than estimate.
+To be filled by tasks 0.2–0.3. Leave a row blank rather than estimate.
+Harness: 8 to 10 fixture cards, one run per card per form. Providers in
+the owner's order.
 
-| Provider / model | Form | Validation failures | Repair turns (mean) | Time to first control (median) | Decision |
+| Provider / model | Form | Pass@1 validation | Repair turns (mean) | Time to first control (median) | Decision |
 |---|---|---|---|---|---|
-| | Direct JSON | | | | |
-| | Express | | | | |
+| 1. Claude Opus 5.5 / Sonnet 5.5 | Direct JSON | | | | default |
+| 1. Claude Opus 5.5 / Sonnet 5.5 | Express | | | | |
+| 2. Antigravity gemini-4-neon | Direct JSON | | | | default |
+| 2. Antigravity gemini-4-neon | Express | | | | |
+| 3. Codex gpt-6.2-sol | Direct JSON | | | | default |
+| 3. Codex gpt-6.2-sol | Express | | | | |
 
 | Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
 |---|---|---|---|---|
@@ -224,5 +236,5 @@ optional field).
 
 ## Open Questions
 
-- Which providers count as "routed frontier models" for S0a today
-  (Anthropic, OpenAI Codex, Gemini)? The owner names the list before 0.1.
+- ~~Which providers S0a covers.~~ Decided 2026-12-06: Claude, then
+  Antigravity/Gemini, then Codex (tasks 0.1).

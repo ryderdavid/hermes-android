@@ -30,9 +30,10 @@ text only.
 ### Requirement: Payload form follows the provider benchmark
 The gateway SHALL tell each provider to write A2UI payloads either as
 A2UI Express or as Direct JSON, from a per-provider table set from
-measured results. A provider with no measured result SHALL be told to
-write Direct JSON. The gateway SHALL accept both forms from every
-provider, whatever it was told.
+measured results. Every provider SHALL be told to write Direct JSON
+until a measurement shows a clear win for Express, and the switch SHALL
+be a configuration change, not code. The gateway SHALL accept both forms
+from every provider, whatever it was told.
 
 #### Scenario: Unmeasured provider
 - **WHEN** a session runs on a provider that has no entry in the table
@@ -41,6 +42,11 @@ provider, whatever it was told.
 #### Scenario: Provider measured better on Express
 - **WHEN** the table records Express for a provider
 - **THEN** the surface guidance for that provider asks for Express
+
+#### Scenario: Express measured but not clearly better
+- **WHEN** Step 0 finds Express no better than Direct JSON for a provider,
+  or better on one measure and worse on another
+- **THEN** that provider stays on Direct JSON
 
 #### Scenario: Model writes the other form
 - **WHEN** a provider told to write Direct JSON sends a valid Express

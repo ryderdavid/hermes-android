@@ -9,16 +9,25 @@ Tags: [app] is `hermes-android` (beads prefix `hmy-`), [gateway] is
 
 Bead: hermes-agent-dc5.1 (S0a, gateway) and hmy-b9hc.1.1 (S0b, app).
 
-- [ ] 0.1 [gateway] Owner names the frontier providers that serve
-  surface turns today (design.md, Open Questions). Record the list in
-  design.md, Step 0 results.
-- [ ] 0.2 [gateway] S0a: build a benchmark under `evals/` that runs the
-  six fixture prompts (comparison, decision, status, timeline,
-  calculator, form) 20 times per provider and per form (Direct JSON,
-  A2UI Express) against the staging gateway (genUI D18). Record
-  validation failure rate, mean repair turns and median time to first
-  control. Verify by checking the script into `evals/`, re-running one
-  provider end to end, and filling its rows in design.md.
+Step 0 is lightweight and non-blocking (owner decision 2026-12-06):
+nothing waits for S0a, and every provider ships on Direct JSON. S0b runs
+before the WebView changes in `transcript-placement-and-streaming`
+because it is their "before" number.
+
+- [x] 0.1 [gateway] Owner named the providers, in test order (2026-12-06):
+  1. Claude (`claude-subscription-directsdk-experimental`: Opus 5.5,
+     Sonnet 5.5); 2. Antigravity/Gemini (`antigravity-acp`:
+     gemini-4-neon); 3. Codex (`openai-codex`: gpt-6.2-sol). Recorded in
+     design.md, Step 0 results.
+- [ ] 0.2 [gateway] S0a: a small harness under `evals/` with 8 to 10
+  fixture cards (at least comparison, decision, status, timeline,
+  calculator, form, chart, diagram) run once per card per form (Direct
+  JSON, A2UI Express) against the staging gateway (genUI D18), providers
+  in the order above. Record Pass@1 validation accuracy (valid on the
+  first try), repair turns until valid, and time to first control.
+  Verify by checking the harness into `evals/` and filling each
+  provider's rows in design.md. Apply GB-D5's clear-win rule; otherwise
+  the provider stays on Direct JSON.
 - [ ] 0.3 [app] S0b `needs-device-check`: add an integration test that
   opens a canvas workspace cold (after process start) and warm (second
   open), five runs each, on the Fold8, and samples renderer memory with
@@ -92,7 +101,8 @@ Bead: hermes-agent-dc5.4.
   card; a UI mock request without mock tools gives text.
 - [ ] 3.3 [gateway] Add the per-provider payload-form table to gateway
   config, default Direct JSON, and the matching line in the guidance
-  (GB-D5). Needs 0.2. Verify with tests: an unmeasured provider is asked
+  (GB-D5). Ships with every provider on Direct JSON; does not wait for
+  0.2. Verify with tests: an unmeasured provider is asked
   for Direct JSON; a provider set to Express is asked for Express; an
   Express payload from a Direct JSON provider is still accepted.
 
