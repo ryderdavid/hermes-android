@@ -92,8 +92,14 @@ class ChatScrollCoordinator {
 /// State for the floating end affordance and its new-message indicator.
 ///
 /// The affordance has a generous visibility threshold, while unread state is
-/// cleared only at the actual end (within [endTolerance]). Merely requesting a
-/// jump never clears the indicator; the subsequent position update does.
+/// cleared only at the end (within [endTolerance], the follow threshold:
+/// there new content is followed anyway, so the owner has seen it). Merely
+/// requesting a jump never clears the indicator; the subsequent position
+/// update does.
+///
+/// While the transcript follows new content to its end (a followed stream,
+/// or the end alignment after "go to end" and after a turn), the affordance
+/// stays hidden: the follow takes the owner there itself.
 ///
 /// While the owner reads above the end (past [revealThreshold]) and
 /// something new arrives below, it shows too, nearer the end than
@@ -105,6 +111,7 @@ class ChatEndAffordanceController {
   final double endTolerance;
   bool _isAtEnd = true;
   bool _isVisible = false;
+  bool _following = false;
   int _newMessageCount = 0;
   bool _newActivity = false;
   double _distance = 0;
@@ -112,7 +119,7 @@ class ChatEndAffordanceController {
   ChatEndAffordanceController({
     this.showThreshold = 200,
     this.revealThreshold = ChatScrollCoordinator.followThreshold,
-    this.endTolerance = 1,
+    this.endTolerance = ChatScrollCoordinator.followThreshold,
   });
 
   bool get isAtEnd => _isAtEnd;
@@ -124,15 +131,22 @@ class ChatEndAffordanceController {
   bool get hasNewActivity => _newActivity;
 
   bool _visibleNow() =>
-      _distance > showThreshold ||
-      (_distance > revealThreshold && (_newMessageCount > 0 || _newActivity));
+      !_following &&
+      (_distance > showThreshold ||
+          (_distance > revealThreshold &&
+              (_newMessageCount > 0 || _newActivity)));
 
   /// Returns whether observable affordance state changed.
+  ///
+  /// [following] says the transcript is being taken to its end by itself
+  /// (see the class comment); the affordance hides meanwhile.
   bool updatePosition({
     required double pixels,
     required double maxScrollExtent,
     bool clearUnreadAtEnd = true,
+    bool following = false,
   }) {
+    _following = following;
     final previousAtEnd = _isAtEnd;
     final previousVisible = _isVisible;
     final previousCount = _newMessageCount;

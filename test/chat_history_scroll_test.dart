@@ -170,6 +170,35 @@ void main() {
       );
     });
 
+    test('unread clears within the follow threshold of the end', () {
+      final controller = ChatEndAffordanceController();
+      controller.updatePosition(pixels: 400, maxScrollExtent: 1000);
+      controller.registerMaterializedMessage(willFollow: false);
+      expect(controller.isVisible, isTrue);
+
+      // Back within two lines of the end the owner has seen it: later
+      // growth does not bring "1 new" back.
+      controller.updatePosition(pixels: 970, maxScrollExtent: 1000);
+      expect(controller.isAtEnd, isTrue);
+      expect(controller.newMessageCount, 0);
+      controller.updatePosition(pixels: 970, maxScrollExtent: 1100);
+      expect(controller.isVisible, isFalse);
+    });
+
+    test('the button stays hidden while the transcript follows to its end', () {
+      final controller = ChatEndAffordanceController();
+      // A big piece arrived; the follow has not caught up yet.
+      controller.updatePosition(
+        pixels: 500,
+        maxScrollExtent: 1000,
+        following: true,
+      );
+      expect(controller.isVisible, isFalse);
+      // The owner scrolled away: it shows.
+      controller.updatePosition(pixels: 500, maxScrollExtent: 1000);
+      expect(controller.isVisible, isTrue);
+    });
+
     test('followed messages never create transient unread state', () {
       final controller = ChatEndAffordanceController();
       controller.updatePosition(pixels: 500, maxScrollExtent: 1000);
@@ -864,6 +893,103 @@ void main() {
         remote.emit('message.complete', {'text': 'Finished'});
         remote.finish();
         await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'the end button hides back at the end, after the owner scrolls down by '
+      'hand and after the turn ends, and never covers the newest line',
+      (tester) async {
+        final remote = _ControlledRemotePrompt();
+        await _pumpChat(
+          tester,
+          client: _ControlledChatHttpClient(_longHistory()),
+          connectionId: 'end-hides',
+          sessionId: 'end-hides',
+          remoteSubmit: remote.submit,
+        );
+        await tester.enterText(find.byType(TextField), 'run a long turn');
+        await tester.tap(find.byTooltip('Send'));
+        await tester.pump();
+        await remote.started.future;
+        Map<String, dynamic> call(int index) => {
+          'tool_id': 'call-$index',
+          'name': 'terminal',
+          'args': {'command': 'flutter test'},
+        };
+        Future<void> settleFrames() async {
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 600));
+        }
+
+        remote.emit('message.delta', {'text': 'Starting the work'});
+        remote.emit('tool.start', call(0));
+        await settleFrames();
+        final controller = _chatListController(tester);
+        final goToEnd = find.bySemanticsLabel('Go to end');
+
+        // The owner scrolls up to read; new activity arrives below.
+        await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+        await settleFrames();
+        for (var index = 1; index <= 3; index++) {
+          remote.emit('tool.complete', call(index - 1));
+          remote.emit('tool.start', call(index));
+          await settleFrames();
+        }
+        expect(goToEnd, findsOneWidget);
+
+        // While it shows, the list's end makes room for it: just short of
+        // where it hides, the newest row sits clear above the button. The
+        // list sizes its end lazily, so lay the end out first, from a
+        // little above it.
+        for (var attempt = 0; attempt < 3; attempt++) {
+          controller.jumpTo(controller.position.maxScrollExtent - 300);
+          await settleFrames();
+        }
+        controller.jumpTo(
+          controller.position.maxScrollExtent -
+              ChatScrollCoordinator.followThreshold -
+              2,
+        );
+        await settleFrames();
+        expect(goToEnd, findsOneWidget);
+        final button = tester.getRect(find.byKey(ChatEndAffordance.buttonKey));
+        final newest = tester.getRect(find.byType(ActivityRow).last);
+        expect(newest.bottom, lessThanOrEqualTo(button.top));
+
+        // Back down by hand: the button hides at the end.
+        for (var attempt = 0; attempt < 6; attempt++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+          await settleFrames();
+        }
+        expect(
+          controller.position.pixels,
+          closeTo(controller.position.maxScrollExtent, 1),
+        );
+        expect(goToEnd, findsNothing);
+
+        // What streams in next is followed; the button stays hidden.
+        remote.emit('tool.complete', call(3));
+        remote.emit('message.delta', {
+          'text': ' and more text arrives at the end of the turn',
+        });
+        await settleFrames();
+        expect(goToEnd, findsNothing);
+
+        // The finished reply is longer than what streamed; the transcript
+        // stays at its end and the button stays hidden.
+        remote.emit('message.complete', {
+          'text':
+              'Starting the work and more text arrives at the end of the '
+              'turn\n\n${List.filled(8, 'A finished line.').join('\n')}',
+        });
+        remote.finish();
+        await tester.pumpAndSettle();
+        expect(
+          controller.position.pixels,
+          closeTo(controller.position.maxScrollExtent, 1),
+        );
+        expect(goToEnd, findsNothing);
       },
     );
 
