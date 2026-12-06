@@ -1,5 +1,20 @@
 schema: spec-driven
 
+context: |
+  UI work in this app defaults to the Material 3 Expressive spec (m3.material.io). Before
+  proposing or designing any UI, read openspec/specs/material-expressive-design: build from M3
+  Expressive components and the repo's tokens (lib/core/theme, lib/core/expressive), take values
+  from the spec or the kit with the source cited, use HermesSprings for motion, meet the
+  accessibility floors, and deviate only on purpose with the reason recorded.
+
+rules:
+  proposal:
+    - A proposal that touches UI names the M3 Expressive components and tokens it uses (colour roles, type scale, shape scale, springs).
+  design:
+    - A design that touches UI has a "Material Expressive conformance" section listing the components and tokens used and every deviation from the spec, each with its reason.
+  tasks:
+    - Tasks for UI work include a Material Expressive conformance check (against openspec/specs/material-expressive-design) before any device build.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
