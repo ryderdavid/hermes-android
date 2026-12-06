@@ -150,6 +150,37 @@ on and records a second set of rows; GB-D5's clear-win rule is applied to
 the streaming numbers. This replaces the earlier note in C1 that waited
 for the SDK to add Express streaming: the SDK already has it.
 
+## Provider streaming check (task 1.1)
+
+Code reading only, 2026-12-06, live checkout `~/.hermes/hermes-agent` at
+`3aa321a417` (line numbers are from that commit) and the installed plugin
+`~/.hermes/plugins/claude-subscription-directsdk-experimental` 0.3.4. No
+live probe was run. "Deltas" means fragments of a tool call's arguments
+that reach Hermes before the call is finished.
+
+| Route | Deltas before call ends | Granularity | Listener point | Streaming on in config | Work needed if no |
+|---|---|---|---|---|---|
+| Claude (`claude-subscription-directsdk-experimental`, Opus/Sonnet 5.5) | **No.** Claude Code sends them, the plugin drops them | Upstream: token-sized `input_json_delta`. Hermes today: whole call, once, at turn end | None today. After the fix: `agent/chat_completion_helpers.py:3180` (`tool_calls.feed(tc_delta)`, name known on first fragment) | Yes (`model.streaming` unset = on; `agent/agent_init.py:1140`) | Plugin change in `directsdk.py`: on `content_block_start` (tool_use) and `input_json_delta` (now discarded at `:994`) yield OpenAI `tool_calls` delta chunks (index, id, name without the `mcp__hermes__` prefix, `arguments` fragment); stop re-sending the full calls in the final chunk (`:1096`) or they double up in the accumulator. About 40–80 lines plus tests (guess). The plugin is Nous' upstream code installed under `~/.hermes/plugins`: carry it as a local patch or send upstream |
+| Antigravity (`antigravity-acp`, gemini-4-neon) | **No, and `ui_render` is not reachable** | n/a | n/a | n/a (own runtime, `api_mode antigravity_acp`) | agy runs the whole turn with no Hermes tools: chat sessions get `{"mcpServers": {}}` (`agent/transports/antigravity_acp_seal.py:212`). Cards would first need a Hermes MCP server carrying `ui_render` (as run workers get one for `web_search`). Even then ACP reports a tool call as `tool_call` / `tool_call_update` with whole `rawInput` (`agent/transports/antigravity_acp_projector.py:125-142`); ACP has no argument-delta message, and the MCP server receives finished arguments. Snapshot only (SS6); a protocol limit, not fixable in Hermes |
+| Codex (`openai-codex`, gpt-6.2-sol, `codex_responses`) | **Yes** (code path present; live arrival not probed) | Token-sized `response.function_call_arguments.delta`; name from `response.output_item.added` | `agent/codex_runtime.py:980-988` (`_CodexResponseAssembler._on_function_call`, appends to `pending["arguments"]`); name at `:913` (`_on_item_added`). Raw-event hook: `on_event` in `_consume_codex_event_stream` (`:1139`, wired at `:1426`) | Yes: Codex always streams, even on the non-streaming path (`agent/chat_completion_helpers.py:770`) | None in transport; add a per-call listener hook in the assembler |
+
+Findings:
+
+- The main Claude route cannot stream cards today. The data is there
+  (Claude Code runs with `--include-partial-messages`), but the plugin
+  turns every non-text event into an empty keep-alive chunk and builds
+  tool calls only from the finished message.
+- `agent/relay_llm.py:639` does collect `input_json_delta`, but only on
+  the Anthropic Messages / Relay path, not on the subscription route.
+- The two streaming routes do not share one point: chat-completions routes
+  go through `_ToolCallAccumulator` (`chat_completion_helpers.py:3180`),
+  Codex through `_CodexResponseAssembler`. SS1's reader needs a small
+  adapter at each, fed `(call id, tool name, fragment)`.
+- Antigravity stays on the SS6 snapshot path; it cannot draw cards at all
+  until Hermes tools are bridged into agy, which is a separate decision.
+- No route has streaming switched off in the owner's config; the runtime
+  fallback `_disable_streaming` can still turn it off after stream errors.
+
 ## Material Expressive conformance
 
 - **Provisional card:** the existing surface card container and shape;
