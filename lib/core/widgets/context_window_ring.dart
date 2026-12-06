@@ -217,14 +217,16 @@ class _RingPainter extends CustomPainter {
       old.turn != turn;
 }
 
-/// The model sheet's Context row: the ring at a larger size, the remaining
-/// amount in words when the gateway reported one, and what it measures.
-class ContextWindowSummary extends StatelessWidget {
-  const ContextWindowSummary({required this.view, super.key});
+/// The model sheet's context chip on its title row: a small ring and the
+/// remaining amount ("62% left"), or "Summarizing now" while the
+/// conversation is compacted. Shows nothing until the gateway reports the
+/// window, so an unknown amount takes no room.
+class ContextWindowChip extends StatelessWidget {
+  const ContextWindowChip({required this.view, super.key});
 
   final ContextWindowView view;
 
-  static const Key summaryKey = Key('model-sheet-context');
+  static const Key chipKey = Key('model-sheet-context');
 
   @override
   Widget build(BuildContext context) {
@@ -232,62 +234,37 @@ class ContextWindowSummary extends StatelessWidget {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final sample = view.sample;
-    final (headline, detail) = switch (view.status) {
-      ContextWindowStatus.available => (
-        l10n.context_window_about_left(sample!.approxPercentLeft),
-        _measures(context, sample),
-      ),
-      ContextWindowStatus.low => (
-        l10n.context_window_low_about_left(sample!.approxPercentLeft),
-        _measures(context, sample),
-      ),
-      ContextWindowStatus.compacting => (
-        l10n.context_window_summarizing,
-        l10n.context_window_summarizing_detail,
-      ),
-      ContextWindowStatus.unavailable => (
-        l10n.context_window_not_reported,
-        l10n.context_window_not_reported_detail,
-      ),
+    final label = switch (view.status) {
+      ContextWindowStatus.available || ContextWindowStatus.low =>
+        l10n.context_window_percent_left(sample!.approxPercentLeft),
+      ContextWindowStatus.compacting => l10n.context_window_summarizing,
+      ContextWindowStatus.unavailable => null,
     };
+    if (label == null) return const SizedBox.shrink();
     return Semantics(
-      key: summaryKey,
+      key: chipKey,
       container: true,
-      label: '${contextWindowSemantics(context, view)}. $detail',
+      label: contextWindowSemantics(context, view),
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
+        decoration: ShapeDecoration(
+          color: scheme.surfaceContainerHighest,
+          shape: const StadiumBorder(),
+        ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ContextWindowRing(view: view, size: 36),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.context_window_title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    headline,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  Text(
-                    detail,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+            ContextWindowRing(view: view, size: 16),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -295,9 +272,4 @@ class ContextWindowSummary extends StatelessWidget {
       ),
     );
   }
-
-  static String _measures(BuildContext context, ContextWindowSample sample) =>
-      sample.estimated
-      ? context.l10n.context_window_estimated_room_left
-      : context.l10n.context_window_room_left;
 }

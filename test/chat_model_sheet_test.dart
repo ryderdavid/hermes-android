@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hermes_android/core/expressive/expressive.dart';
+import 'package:flutter/foundation.dart';
+import 'package:hermes_android/core/models/context_window.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/model_picker_filter.dart';
 import 'package:hermes_android/core/widgets/chat_model_sheet.dart';
+import 'package:hermes_android/core/widgets/context_window_ring.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 const _efforts = [
@@ -46,6 +48,7 @@ Future<_Result> _open(
   Size size = const Size(412, 892),
   List<ModelChoice> choices = _choices,
   double textScale = 1,
+  ValueListenable<ContextWindowView>? contextWindow,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -76,8 +79,9 @@ Future<_Result> _open(
                     initialChoice: initial,
                     defaultChoice: _sol,
                     providerChoiceRequired: providerChoiceRequired,
-                    profileDefaultText:
-                        'Profile default: gpt-6.2-sol • openai-codex',
+                    profileDefaultModel: 'gpt-6.2-sol',
+                    profileDefaultProvider: 'openai-codex',
+                    contextWindow: contextWindow,
                   ),
                 );
                 result.closed = true;
@@ -94,10 +98,19 @@ Future<_Result> _open(
   return result;
 }
 
-ConnectedButtonView _effortButton(WidgetTester tester, String label) =>
-    tester.widget<ConnectedButtonView>(
-      find.widgetWithText(ConnectedButtonView, label),
-    );
+final _effortPill = find.byKey(ChatModelSheet.effortGroupKey);
+
+// RadioMenuButton hands its key on to its MenuItemButton: take the outer.
+Finder _effortItemFinder(String effort) =>
+    find.byKey(ChatModelSheet.effortKey(effort)).first;
+
+RadioMenuButton<String> _effortItem(WidgetTester tester, String effort) =>
+    tester.widget<RadioMenuButton<String>>(_effortItemFinder(effort));
+
+Future<void> _openEffortMenu(WidgetTester tester) async {
+  await tester.tap(_effortPill);
+  await tester.pumpAndSettle();
+}
 
 Finder get _search => find.descendant(
   of: find.byKey(ChatModelSheet.searchFieldKey),
@@ -111,6 +124,12 @@ Finder get _surface => find
 const _cancel = 'Cancel';
 final _apply = find.byKey(ChatModelSheet.applyKey);
 final _models = find.byType(CustomScrollView);
+final _title = find.text('Model for this chat');
+
+List<ModelChoice> _manyChoices([int count = 50]) => List.generate(
+  count,
+  (index) => ModelChoice(provider: 'openrouter', model: 'model-$index'),
+);
 
 void main() {
   testWidgets('surface follows the live safe area; the scrim still dismisses', (
@@ -140,31 +159,66 @@ void main() {
     expect(result.selection, isNull);
   });
 
-  testWidgets('a long list scrolls independently above the pinned actions', (
+  testWidgets('the title scrolls away; search, chips and headers stay pinned', (
     tester,
   ) async {
-    final choices = List.generate(
-      50,
-      (index) => ModelChoice(provider: 'openrouter', model: 'model-$index'),
-    );
+    final choices = _manyChoices();
     final result = await _open(
       tester,
       choices: choices,
       initial: choices.first,
     );
-    final searchBefore = tester.getRect(_search);
     final footerBefore = tester.getRect(_apply);
+    expect(_title.hitTestable(), findsOneWidget);
     final target = find.byKey(ChatModelSheet.rowKey(choices[25]));
 
     await tester.dragUntilVisible(target, _models, const Offset(0, -380));
     await tester.pumpAndSettle();
     expect(target.hitTestable(), findsOneWidget);
-    expect(tester.getRect(_search), searchBefore);
+    // The title scrolled off; the search bar now sits at the top of the
+    // scroll view with the chips and the provider header stacked under it.
+    expect(_title.hitTestable(), findsNothing);
+    final viewTop = tester.getRect(_models).top;
+    final search = tester.getRect(find.byKey(ChatModelSheet.searchFieldKey));
+    expect(search.top, moreOrLessEquals(viewTop + 4, epsilon: 0.5));
+    expect(search.height, 48);
+    final chips = tester.getRect(find.byKey(ChatModelSheet.chipKey(null)));
+    expect(chips.top, greaterThanOrEqualTo(search.bottom));
+    final header = find.byKey(ChatModelSheet.headerKey('openrouter'));
+    expect(header.hitTestable(), findsOneWidget);
+    expect(tester.getRect(header).top, greaterThanOrEqualTo(chips.bottom));
+    expect(_search.hitTestable(), findsOneWidget);
     expect(tester.getRect(_apply), footerBefore);
     await tester.tap(target);
     await tester.tap(_apply);
     await tester.pumpAndSettle();
     expect(result.selection?.choice, choices[25]);
+  });
+
+  testWidgets('the model list gets most of an 800dp sheet', (tester) async {
+    final choices = _manyChoices();
+    await _open(
+      tester,
+      size: const Size(412, 800),
+      choices: choices,
+      initial: choices.first,
+    );
+    final sheet = tester.getRect(_surface).height;
+    final listBottom = tester.getRect(_models).bottom;
+    double listRoom() =>
+        listBottom -
+        tester.getRect(find.byKey(ChatModelSheet.headerKey('openrouter'))).top;
+    // Title, search and chips together leave well over half the sheet to
+    // the list on open (the old pinned controls left ~80dp)...
+    expect(listRoom(), greaterThan(sheet * 0.55));
+    expect(
+      find.byKey(ChatModelSheet.rowKey(choices[5])).hitTestable(),
+      findsOneWidget,
+    );
+    // ...and more once the title scrolls away.
+    await tester.drag(_models, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(listRoom(), greaterThan(sheet * 0.65));
   });
 
   testWidgets('IME resize keeps search and pins actions on a short viewport', (
@@ -236,53 +290,78 @@ void main() {
     expect(result.selection, isNull);
   });
 
-  testWidgets('effort is a titled connected button group, not a dropdown', (
+  testWidgets('effort is a compact menu at the start of the action bar', (
     tester,
   ) async {
-    await _open(tester, effort: 'medium');
+    // Wide enough for the label in the square test font.
+    await _open(tester, effort: 'medium', size: const Size(600, 892));
 
-    expect(find.text('Thinking effort'), findsOneWidget);
+    // No effort section in the body: one pill beside Cancel and Apply.
+    expect(find.text('Thinking effort'), findsNothing);
     expect(find.byType(DropdownButton<String>), findsNothing);
-    // The only field left is the search bar: no labelled effort field.
     expect(
-      tester
-          .widgetList<InputDecorator>(find.byType(InputDecorator))
-          .where((d) => d.decoration.labelText != null),
-      isEmpty,
+      find.descendant(of: _effortPill, matching: find.text('Thinking')),
+      findsOneWidget,
     );
-    final group = find.byKey(ChatModelSheet.effortGroupKey);
-    expect(group, findsOneWidget);
-    // The title sits above the group, outside any field.
     expect(
-      tester.getRect(find.text('Thinking effort')).bottom,
-      lessThanOrEqualTo(tester.getRect(group).top),
+      find.descendant(of: _effortPill, matching: find.text('Medium')),
+      findsOneWidget,
     );
+    final pill = tester.getRect(_effortPill);
+    final cancel = tester.getRect(find.text(_cancel));
+    expect(pill.right, lessThan(cancel.left));
+    expect(pill.center.dy, moreOrLessEquals(cancel.center.dy, epsilon: 1));
+    expect(pill.left, lessThan(40));
+    expect(tester.getSize(_effortPill).height, greaterThanOrEqualTo(48));
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(_effortPill),
+      matchesSemantics(
+        label: 'Thinking effort: Medium',
+        isButton: true,
+        hasTapAction: true,
+        isEnabled: true,
+        hasEnabledState: true,
+        isFocusable: true,
+        hasExpandedState: true,
+        hasFocusAction: true,
+      ),
+    );
+    semantics.dispose();
+
+    await _openEffortMenu(tester);
+    expect(find.text('Thinking effort'), findsOneWidget);
     // Every level the app already supports, nothing invented.
     expect(
-      find.descendant(of: group, matching: find.byType(ConnectedButtonView)),
+      find.byType(RadioMenuButton<String>),
       findsNWidgets(_efforts.length),
     );
-    expect(_effortButton(tester, 'Medium').selected, isTrue);
-    expect(_effortButton(tester, 'High').selected, isFalse);
+    expect(_effortItem(tester, 'medium').groupValue, 'medium');
+    // The menu opens above the pill, inside the sheet.
+    expect(
+      tester.getRect(_effortItemFinder('ultra')).bottom,
+      lessThanOrEqualTo(pill.top),
+    );
   });
 
-  testWidgets('tapping a segment selects it and Apply returns it', (
+  testWidgets('choosing a level in the menu and Apply returns it', (
     tester,
   ) async {
     final result = await _open(tester, effort: 'medium');
 
-    await tester.tap(find.widgetWithText(ConnectedButtonView, 'High'));
+    await _openEffortMenu(tester);
+    await tester.tap(_effortItemFinder('high'));
     await tester.pumpAndSettle();
-    expect(_effortButton(tester, 'High').selected, isTrue);
-    expect(_effortButton(tester, 'Medium').selected, isFalse);
-    // The selected segment fills and shows a check.
+    // The menu closes and the pill shows the new level.
+    expect(find.byType(RadioMenuButton<String>), findsNothing);
     expect(
-      find.descendant(
-        of: find.widgetWithText(ConnectedButtonView, 'High'),
-        matching: find.byIcon(Icons.check),
-      ),
+      find.descendant(of: _effortPill, matching: find.text('High')),
       findsOneWidget,
     );
+    await _openEffortMenu(tester);
+    expect(_effortItem(tester, 'high').groupValue, 'high');
+    await tester.tapAt(const Offset(206, 300)); // Dismiss over the list.
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(ChatModelSheet.applyKey));
     await tester.pumpAndSettle();
@@ -331,27 +410,133 @@ void main() {
     expect(find.byKey(ChatModelSheet.headerKey('openrouter')), findsOneWidget);
   });
 
-  testWidgets('the effort group hides while the search field is focused', (
+  testWidgets('focusing search brings it to the top; effort stays put', (
     tester,
   ) async {
     await _open(tester);
-    expect(find.byKey(ChatModelSheet.effortGroupKey), findsOneWidget);
+    expect(_title.hitTestable(), findsOneWidget);
 
     await tester.tap(_search);
     await tester.pumpAndSettle();
-    expect(find.byKey(ChatModelSheet.effortGroupKey), findsNothing);
-
-    // Still hidden with a query and focus gone.
+    // Even with five models the title scrolls away under the search bar,
+    // and a narrowing query does not pull it back.
+    expect(_title.hitTestable(), findsNothing);
+    final viewTop = tester.getRect(_models).top;
+    expect(
+      tester.getRect(find.byKey(ChatModelSheet.searchFieldKey)).top,
+      moreOrLessEquals(viewTop + 4, epsilon: 0.5),
+    );
     await tester.enterText(_search, 'gpt');
-    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    expect(find.byKey(ChatModelSheet.effortGroupKey), findsNothing);
+    expect(_title.hitTestable(), findsNothing);
+    expect(
+      tester.getRect(find.byKey(ChatModelSheet.searchFieldKey)).top,
+      moreOrLessEquals(viewTop + 4, epsilon: 0.5),
+    );
+    expect(_effortPill, findsOneWidget);
+  });
 
-    await tester.tap(find.byTooltip('Clear search'));
+  testWidgets('the default is one line; a tap shows its provider route', (
+    tester,
+  ) async {
+    await _open(tester);
+    final line = find.byKey(ChatModelSheet.profileDefaultKey);
+    expect(
+      find.descendant(
+        of: line,
+        matching: find.text('Default: gpt-6.2-sol', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('via openai-codex', findRichText: true),
+      findsNothing,
+    );
+    expect(tester.getSize(line).height, greaterThanOrEqualTo(48));
+
+    await tester.tap(line);
     await tester.pumpAndSettle();
-    FocusManager.instance.primaryFocus?.unfocus();
+    expect(
+      find.text('Default: gpt-6.2-sol · via openai-codex', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.tap(line);
     await tester.pumpAndSettle();
-    expect(find.byKey(ChatModelSheet.effortGroupKey), findsOneWidget);
+    expect(
+      find.textContaining('via openai-codex', findRichText: true),
+      findsNothing,
+    );
+  });
+
+  testWidgets('context is a title-row chip, hidden until reported', (
+    tester,
+  ) async {
+    final context = ValueNotifier(ContextWindowView.unavailable);
+    addTearDown(context.dispose);
+    await _open(tester, contextWindow: context);
+    final chip = find.byKey(ContextWindowChip.chipKey);
+    expect(chip, findsNothing);
+    expect(find.text('Not reported'), findsNothing);
+    expect(find.text('Context'), findsNothing);
+
+    context.value = const ContextWindowView(
+      sample: ContextWindowSample(used: 38000, max: 100000),
+    );
+    await tester.pumpAndSettle();
+    expect(chip, findsOneWidget);
+    expect(
+      find.descendant(of: chip, matching: find.text('62% left')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getCenter(chip).dy,
+      moreOrLessEquals(tester.getCenter(_title).dy, epsilon: 2),
+    );
+    expect(tester.getRect(chip).left, greaterThan(tester.getRect(_title).left));
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(chip),
+      matchesSemantics(label: 'Context: about 62% left'),
+    );
+    semantics.dispose();
+
+    context.value = ContextWindowView.unavailable;
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing);
+  });
+
+  testWidgets('2x text on a phone lays out without overflow', (tester) async {
+    final choices = [_sol, ..._manyChoices(20)];
+    final result = await _open(
+      tester,
+      size: const Size(412, 800),
+      textScale: 2,
+      choices: choices,
+      initial: _sol,
+    );
+    expect(tester.takeException(), isNull);
+    // Short on room, the pill keeps the level and drops its label.
+    expect(
+      find.descendant(of: _effortPill, matching: find.text('Medium')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _effortPill, matching: find.text('Thinking')),
+      findsNothing,
+    );
+    final target = find.byKey(ChatModelSheet.rowKey(choices[12]));
+    await tester.dragUntilVisible(target, _models, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(target);
+    await _openEffortMenu(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(_effortItemFinder('low'));
+    await tester.pumpAndSettle();
+    await tester.tap(_apply);
+    await tester.pumpAndSettle();
+    expect(result.selection?.choice, choices[12]);
+    expect(result.selection?.reasoningEffort, 'low');
   });
 
   testWidgets('no match shows an empty state whose action clears filters', (
