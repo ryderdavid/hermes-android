@@ -64,7 +64,13 @@ so the approval, report and message card goldens have a mockup to be compared wi
 
 Supersedes, from the unarchived change `coordinator-threads` (spec `agent-threads`): the roster in
 the header ("Threads roster in the chat"), where the threads sheet opens from ("Threads sheet"), and
-the started card ("Thread cards in the parent chat", its "Threads started" part). Thread report
+the started card ("Thread cards in the parent chat", its "Threads started" part). The change's
+`chat-header` and `agent-threads` deltas remove the header counters, the thread picker and its
+Manage footer, the old threads sheet and the started card, and point the linked-Kanban requirements
+at the full Threads sheet, which is now the only place Kanban cards are listed (the pill and the tray
+list delegated threads). Report cards continue under a new name, "Thread report cards in the parent
+chat". Checked against the app on 2026-12-06: the chat screen passes the title block no counts and no
+tap handler. Thread report
 cards, the thread view, steering, approvals and notifications are unchanged.
 
 ## Capabilities

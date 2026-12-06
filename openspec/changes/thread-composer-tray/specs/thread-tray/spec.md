@@ -109,6 +109,14 @@ the previous threads sheet.
 - **WHEN** eight threads run on a gateway that allows ten
 - **THEN** the sheet reads "8 of 10 slots"
 
+#### Scenario: Pause is gateway-wide
+- **WHEN** the user chooses Pause new threads
+- **THEN** the control states that it pauses new threads for every chat on this gateway, and the Threads sheet in every open chat shows that new threads are paused
+
+#### Scenario: Stop all
+- **WHEN** the user chooses Stop all and confirms
+- **THEN** every running thread in this chat is interrupted, and each entry moves to a stopped or failed state once the gateway confirms it
+
 ### Requirement: Header without thread counts
 The chat header SHALL NOT show thread counts or the thread-picker drop-down. Threads SHALL be
 reachable from the chat's overflow menu.
