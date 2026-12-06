@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Line two names the project
-The title block SHALL always show a second line that starts with a folder icon followed by the project name, or by `Unassigned` when the chat has no project. When the chat has no threads, line two SHALL be the folder icon and project name alone, with no thread counters, no caret and no separator. When the chat's project assignment changes on the server while the chat is open, line two SHALL update in place, without leaving the chat. Sources for the in-place update: hmy-s90m.
+The title block SHALL always show a second line that starts with a folder icon followed by the project name, or by `Unassigned` when the chat has no project. Line two SHALL be the folder icon and project name alone, with no thread counters, no caret and no separator, whether or not the chat has threads. When it does not fit, the project name SHALL ellipsize and stay visible. When the chat's project assignment changes on the server while the chat is open, line two SHALL update in place, without leaving the chat. Sources for the in-place update: hmy-s90m.
 
 #### Scenario: Unassigned chat
 - **WHEN** a chat with no project is open
