@@ -423,27 +423,34 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.model_for_this_chat,
-                  style: theme.textTheme.titleLarge,
-                ),
-              ),
-              if (contextWindow != null)
-                Flexible(
-                  child: ValueListenableBuilder<ContextWindowView>(
-                    valueListenable: contextWindow,
-                    builder: (context, view, _) => Padding(
-                      padding: view.status == ContextWindowStatus.unavailable
-                          ? EdgeInsets.zero
-                          : const EdgeInsetsDirectional.only(start: 12),
-                      child: ContextWindowChip(view: view),
-                    ),
+          LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.model_for_this_chat,
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
-            ],
+                // The chip keeps its natural width (capped) so the title
+                // gets the rest of the row.
+                if (contextWindow != null)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.45,
+                    ),
+                    child: ValueListenableBuilder<ContextWindowView>(
+                      valueListenable: contextWindow,
+                      builder: (context, view, _) => Padding(
+                        padding: view.status == ContextWindowStatus.unavailable
+                            ? EdgeInsets.zero
+                            : const EdgeInsetsDirectional.only(start: 12),
+                        child: ContextWindowChip(view: view),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           if (widget.profileDefaultModel != null) _buildProfileDefault(context),
           if (widget.providerChoiceRequired) ...[
