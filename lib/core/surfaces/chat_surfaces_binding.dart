@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
@@ -356,18 +357,90 @@ class ChatSurfacesBinding extends ChangeNotifier {
     if (!SurfaceEventType.isSurfaceEvent(type)) return false;
     if (!active) return true;
     final event = SurfaceEvent.parse(type, data);
-    // canvas: the open canvas hands a patch's operations to its page.
-    if (event is SurfacePatchEvent) canvas.notePatch(event);
     final surfaceId = event?.surfaceId;
+    // Placed where it arrived, not where the next frame finds the chat.
     if (event is SurfaceSnapshotEvent &&
         surfaceId != null &&
         store.entry(surfaceId) == null &&
         !_liveAnchors.containsKey(surfaceId)) {
       _liveAnchors[surfaceId] = anchor?.call();
     }
-    store.applyEvent(type, data);
+    // canvas: a canvas keeps its page and its store copy in step, op by op,
+    // and is drawn in the workspace, not the transcript: applied at once.
+    if (_isCanvasEvent(event)) {
+      if (event is SurfacePatchEvent) canvas.notePatch(event);
+      store.applyEvent(type, data);
+      return true;
+    }
+    _pendingEvents.add((type, data));
+    final frames = _frames();
+    if (frames == null || !frames.framesEnabled) {
+      // No frame is coming (the app is in the background, or there is no
+      // Flutter binding): nothing is drawn, so nothing waits for one.
+      _applyPending();
+    } else if (!_flushScheduled) {
+      _flushScheduled = true;
+      frames.scheduleFrameCallback((_) => _applyPending());
+    }
     return true;
   }
+
+  static SchedulerBinding? _frames() {
+    try {
+      return SchedulerBinding.instance;
+    } on FlutterError {
+      return null;
+    }
+  }
+
+  /// Surface events waiting for the next frame, in arrival order.
+  final List<(String, Map<String, dynamic>)> _pendingEvents = [];
+  bool _flushScheduled = false;
+  final List<VoidCallback> _afterApplied = [];
+
+  /// Applies the events that arrived since the last frame together, at the
+  /// start of the next one, with one store notification: a burst of updates
+  /// to a card lays it out once (transcript-placement-and-streaming P5).
+  void _applyPending() {
+    _flushScheduled = false;
+    if (_disposed) return;
+    final pending = List.of(_pendingEvents);
+    _pendingEvents.clear();
+    store.batch(() {
+      for (final (type, data) in pending) {
+        store.applyEvent(type, data);
+      }
+    });
+    final callbacks = List.of(_afterApplied);
+    _afterApplied.clear();
+    for (final callback in callbacks) {
+      callback();
+    }
+  }
+
+  /// Surface events have arrived that the next frame applies.
+  @visibleForTesting
+  bool get hasPendingEvents => _pendingEvents.isNotEmpty;
+
+  /// Runs [callback] once the surface events received so far have been
+  /// applied: now when none are waiting.
+  void whenEventsApplied(VoidCallback callback) {
+    if (_pendingEvents.isEmpty) {
+      callback();
+    } else {
+      _afterApplied.add(callback);
+    }
+  }
+
+  /// canvas: whether [event] is about a canvas surface.
+  bool _isCanvasEvent(SurfaceEvent? event) => switch (event) {
+    SurfaceSnapshotEvent(:final surface) =>
+      surface.renderer == CanvasRenderer.id,
+    SurfacePatchEvent(:final ops) when ops != null => true,
+    SurfaceEvent(:final surfaceId?) =>
+      store.envelope(surfaceId)?.renderer == CanvasRenderer.id,
+    _ => false,
+  };
 
   /// The chat bound its gateway session: on open, and again after every
   /// reconnect (which is also when a restarted gateway's new replay epoch
@@ -493,18 +566,39 @@ class ChatSurfacesBinding extends ChangeNotifier {
       ),
     );
     final registry = subjectRegistry;
-    if (registry == null) return card;
-    // A surface on screen can be what a draft is about (contextual visual
-    // replies, design D5).
-    return VisibleSubjectRegistration(
-      key: ValueKey<String>('subject:${item.id}'),
-      registry: registry,
-      referent: () {
-        final entry = store.entry(item.id);
-        return SurfaceReferent(item.id, revision: entry?.revision);
-      },
-      child: card,
+    // Keyed by its surface id alone, never by revision: a new revision
+    // updates the same element in place, and the list finds it again when
+    // rows above it change ([indexOfItemKey]).
+    return KeyedSubtree(
+      key: ValueKey<String>(item.id),
+      child: registry == null
+          ? card
+          // A surface on screen can be what a draft is about (contextual
+          // visual replies, design D5).
+          : VisibleSubjectRegistration(
+              key: ValueKey<String>('subject:${item.id}'),
+              registry: registry,
+              referent: () {
+                final entry = store.entry(item.id);
+                return SurfaceReferent(item.id, revision: entry?.revision);
+              },
+              child: card,
+            ),
     );
+  }
+
+  /// Where the card keyed [key] by [buildItem] now is in [items], for a
+  /// list's `findChildIndexCallback`: a surface keeps its element when items
+  /// above it are added, removed or folded. `null` for any other key.
+  static int? indexOfItemKey(Key key, List<Object?> items) {
+    if (key is! ValueKey<String> || !key.value.startsWith('surface:')) {
+      return null;
+    }
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item is ChatSurfaceItem && item.id == key.value) return i;
+    }
+    return null;
   }
 
   /// Where surfaces on screen register as possible referents of a draft.
@@ -1062,6 +1156,7 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
             ),
             child: SurfaceCard(
               surfaceId: surfaceId,
+              sizeHint: entry?.envelope?.sizeHint,
               title: entry?.title ?? row?.title ?? '',
               fallbackText: entry?.fallbackText ?? row?.fallbackText ?? '',
               status: entry?.status ?? row?.status ?? SurfaceStatus.unknown,

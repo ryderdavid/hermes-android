@@ -181,6 +181,98 @@ List<Map<String, dynamic>>? _messageList(Object? value) {
   return List.unmodifiable(result);
 }
 
+/// The kinds of block a [SurfaceSizeHint] names (section 2, "Size hint").
+enum SurfaceSizeBlockKind {
+  text,
+  rows,
+  chart,
+  diagram,
+  table,
+  control,
+  media;
+
+  static SurfaceSizeBlockKind? parse(Object? raw) {
+    for (final kind in values) {
+      if (kind.name == raw) return kind;
+    }
+    return null;
+  }
+}
+
+/// One band of a [SurfaceSizeHint]: `lines` of text, a `count` of rows,
+/// table rows or controls, or the box `aspect` (width / height) of a chart
+/// or diagram. A `media` block carries neither.
+class SurfaceSizeBlock {
+  const SurfaceSizeBlock(this.kind, {this.amount = 0, this.aspect});
+
+  final SurfaceSizeBlockKind kind;
+
+  /// `lines` for text, `count` for rows, table and control; 0 otherwise.
+  final int amount;
+
+  /// For chart and diagram: width over height, positive and finite.
+  final double? aspect;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SurfaceSizeBlock &&
+      other.kind == kind &&
+      other.amount == amount &&
+      other.aspect == aspect;
+
+  @override
+  int get hashCode => Object.hash(kind, amount, aspect);
+}
+
+/// The structural `size_hint` of an `a2ui` surface (section 2): the blocks it
+/// stacks, top to bottom, never pixels. The app turns it into a height with
+/// its own type scale and column width, and reserves that height before the
+/// surface is drawn. It is a reservation, not a promise.
+class SurfaceSizeHint {
+  const SurfaceSizeHint(this.blocks);
+
+  /// The version of the hint this build reads.
+  static const version = 1;
+
+  /// Blocks read at most; the gateway sends no more (section 8).
+  static const maxBlocks = 64;
+
+  final List<SurfaceSizeBlock> blocks;
+
+  /// Reads a hint. Returns `null` for another version, a malformed value, or
+  /// one with no block this build knows: the surface is then shown as
+  /// before. A block of an unknown kind, or with a bad amount, is skipped.
+  static SurfaceSizeHint? parse(Object? raw) {
+    final map = _jsonObject(raw);
+    final rawBlocks = map?['blocks'];
+    if (map == null || map['v'] != version || rawBlocks is! List) return null;
+    final blocks = <SurfaceSizeBlock>[];
+    for (final item in rawBlocks.take(maxBlocks)) {
+      final block = _jsonObject(item);
+      final kind = SurfaceSizeBlockKind.parse(block?['kind']);
+      if (block == null || kind == null) continue;
+      switch (kind) {
+        case SurfaceSizeBlockKind.text:
+        case SurfaceSizeBlockKind.rows:
+        case SurfaceSizeBlockKind.table:
+        case SurfaceSizeBlockKind.control:
+          final amount =
+              block[kind == SurfaceSizeBlockKind.text ? 'lines' : 'count'];
+          if (amount is! int || amount < 0 || amount > 100000) continue;
+          blocks.add(SurfaceSizeBlock(kind, amount: amount));
+        case SurfaceSizeBlockKind.chart:
+        case SurfaceSizeBlockKind.diagram:
+          final aspect = block['aspect'];
+          if (aspect is! num || !aspect.isFinite || aspect <= 0) continue;
+          blocks.add(SurfaceSizeBlock(kind, aspect: aspect.toDouble()));
+        case SurfaceSizeBlockKind.media:
+          blocks.add(const SurfaceSizeBlock(SurfaceSizeBlockKind.media));
+      }
+    }
+    return blocks.isEmpty ? null : SurfaceSizeHint(List.unmodifiable(blocks));
+  }
+}
+
 /// One surface at one revision (section 2).
 class SurfaceEnvelope {
   const SurfaceEnvelope({
@@ -200,6 +292,7 @@ class SurfaceEnvelope {
     this.createdAt,
     this.updatedAt,
     this.statusReason,
+    this.sizeHint,
   });
 
   final int schema;
@@ -238,6 +331,12 @@ class SurfaceEnvelope {
   final String? messageId;
   final String? createdAt;
   final String? updatedAt;
+
+  /// How much room the surface takes before it is drawn, for an `a2ui`
+  /// surface read with its payload. `null` when the gateway sent none. It is
+  /// kept while the payload is let go and through patches, so a surface read
+  /// again still reserves its room.
+  final SurfaceSizeHint? sizeHint;
 
   bool get hasPayload => payload != null;
 
@@ -300,6 +399,7 @@ class SurfaceEnvelope {
           reason,
         _ => null,
       },
+      sizeHint: SurfaceSizeHint.parse(map['size_hint']),
     );
   }
 
@@ -321,6 +421,7 @@ class SurfaceEnvelope {
     createdAt: createdAt,
     updatedAt: updatedAt,
     statusReason: statusReason,
+    sizeHint: sizeHint,
   );
 
   SurfaceEnvelope copyWith({
@@ -346,6 +447,7 @@ class SurfaceEnvelope {
     updatedAt: updatedAt,
     // A reason belongs to the status it came with.
     statusReason: status == null || status == this.status ? statusReason : null,
+    sizeHint: sizeHint,
   );
 }
 

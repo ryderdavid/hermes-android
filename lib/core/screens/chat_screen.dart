@@ -6128,7 +6128,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       anchor: () => _anchorForToolActivity(seal: false),
     )) {
       if (_surfaces.active) {
-        _noteSurfaceContentArrived();
+        // Surface events are applied together at the next frame.
+        _surfaces.whenEventsApplied(_noteSurfaceContentArrived);
         // A form that was answered or ended has no ui_ask call waiting on
         // it. The call's own completion may never be read here (the turn
         // was stopped, or was not submitted by this screen).
@@ -8760,6 +8761,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   endButtonRoom,
             ),
             itemCount: transcriptEnd + (hasEndRow ? 1 : 0),
+            // A surface card keeps its element when items above it change.
+            findChildIndexCallback: (key) =>
+                switch (ChatSurfacesBinding.indexOfItemKey(
+                  key,
+                  displayMessages,
+                )) {
+                  final int index => index + historyOffset,
+                  null => null,
+                },
             itemBuilder: (context, index) {
               if (index == transcriptEnd) {
                 if (_compacting) return const CompactionStatusRow();

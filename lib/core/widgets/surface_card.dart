@@ -14,6 +14,7 @@ import '../surfaces/surfaces_preference.dart';
 import '../theme/hermes_theme.dart';
 import 'surface_error_scope.dart';
 import 'surface_inspector.dart';
+import 'surface_skeleton.dart';
 
 /// Why a surface shows its fallback text instead of being drawn.
 enum SurfaceFallbackReason {
@@ -69,6 +70,7 @@ class SurfaceCard extends StatefulWidget {
     this.onRenderFailure,
     this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
+    this.sizeHint,
     super.key,
   });
 
@@ -97,7 +99,8 @@ class SurfaceCard extends StatefulWidget {
        envelope = entry.envelope,
        loading = entry.loading,
        failure = entry.failure,
-       statusReason = entry.statusReason;
+       statusReason = entry.statusReason,
+       sizeHint = entry.envelope?.sizeHint;
 
   final String surfaceId;
   final String title;
@@ -147,6 +150,12 @@ class SurfaceCard extends StatefulWidget {
   /// The largest payload this card draws, in bytes of compact JSON: the
   /// limit the app advertised. A larger one shows the fallback.
   final int maxPayloadBytes;
+
+  /// The room the surface takes before it is drawn (transcript-placement-
+  /// and-streaming P4). While the payload is read it is shown as skeletons;
+  /// while the surface streams its body never takes less. `null`: the card
+  /// sizes to what it draws, as before.
+  final SurfaceSizeHint? sizeHint;
 
   @override
   State<SurfaceCard> createState() => _SurfaceCardState();
@@ -327,6 +336,25 @@ class _SurfaceCardState extends State<SurfaceCard> {
     }
   }
 
+  /// The body with the room [SurfaceCard.sizeHint] asks for: skeletons
+  /// shaped like its parts while the payload is read, and a floor under the
+  /// drawn surface while it streams, so the card does not grow as its parts
+  /// fill in. Once drawn and settled the card takes its drawn height.
+  Widget _reserved(SurfaceFallbackReason? reason, Widget body) {
+    final hint = widget.sizeHint;
+    if (hint != null && reason == SurfaceFallbackReason.loading) {
+      return SurfaceSkeleton(hint: hint, label: widget.fallbackText);
+    }
+    if (reason != null) return body;
+    // Always this shape around a drawn surface, so the renderer stays
+    // mounted when the reservation ends.
+    return SurfaceReservedBox(
+      hint: hint,
+      active: widget.status == SurfaceStatus.streaming,
+      child: body,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -497,14 +525,16 @@ class _SurfaceCardState extends State<SurfaceCard> {
                               const SizedBox(height: HermesSpacing.md),
                               DefaultTextStyle.merge(
                                 style: frameText,
-                                child:
-                                    _stillIfAsked(context, body) ??
-                                    _FallbackBody(
-                                      text: widget.fallbackText,
-                                      struck:
-                                          reason ==
-                                          SurfaceFallbackReason.removed,
-                                    ),
+                                child: _reserved(
+                                  reason,
+                                  _stillIfAsked(context, body) ??
+                                      _FallbackBody(
+                                        text: widget.fallbackText,
+                                        struck:
+                                            reason ==
+                                            SurfaceFallbackReason.removed,
+                                      ),
+                                ),
                               ),
                               if (reason == null)
                                 if (_answer case final answer?)
