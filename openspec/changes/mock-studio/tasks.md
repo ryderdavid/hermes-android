@@ -23,7 +23,7 @@ Bead: hmy-b9hc.4.1.
 
 Bead: hermes-agent-dc5.10.
 
-- [ ] 2.1 Add `ui_surfaces/mock.py`: parse `fragment.html` with a real HTML
+- [x] 2.1 Add `ui_surfaces/mock.py`: parse `fragment.html` with a real HTML
   parser into the node tree and `fragment.css` into the rule list, with the
   element, attribute and CSS property allowlists, structural checks S1–S3
   and the limits (64 KiB, 400 elements, depth 32, 2,000-character text,
@@ -31,31 +31,31 @@ Bead: hermes-agent-dc5.10.
   `on*`, `javascript:`/`vbscript:`/`http:`/`blob:` URLs, `url()`,
   `@import`, `@font-face`, `expression(`, frames, `<template>`, `<base>`),
   duplicate and missing `data-mid`, and each limit.
-- [ ] 2.2 Add `ui_surfaces/slop_linter.py` with SLOP-01..10 and REQ-1..3
+- [x] 2.2 Add `ui_surfaces/slop_linter.py` with SLOP-01..10 and REQ-1..3
   as predicates over the node tree and rule list (design.md MS3), returning
   every failure with id, text and `data-mid`. Verify with fixtures: the
   generic-slop fragment fails SLOP-01, 02, 03, 04, 06, 07 and REQ-1..3 as
   listed in the fixture; the crafted threads fragment and the Astro
   Sequencer HUD fragment pass all 13; one targeted fixture per rule fails
   only that rule; the linter runs under 20 ms on a 400-element fragment.
-- [ ] 2.3 Add the patch applier: `replace_text`, `set_attr`, `remove_attr`,
+- [x] 2.3 Add the patch applier: `replace_text`, `set_attr`, `remove_attr`,
   `replace_subtree`, `insert_subtree`, `remove`, `move`, `set_css`;
   atomic batches; inserted subtrees through S1–S3; result through the
   linter; unknown `mid` refused with nearest ids. Verify with unit tests
   per op, an atomic-failure test (second op invalid, nothing applied) and a
   test that a 264-byte `replace_text` batch changes only its element.
-- [ ] 2.4 Add `tools/mock_tools.py` with `mock_render` and `mock_edit`
+- [x] 2.4 Add `tools/mock_tools.py` with `mock_render` and `mock_edit`
   (flat schemas, genUI D5), saving through `ui_surfaces/store.py` with
   `renderer "mock"` and the compare-and-set path used by `canvas_edit`;
   stale `base_revision` refused with the current revision and a change
   summary; `fallback_text` required (genUI D3). Verify with tool tests:
   create, edit, stale edit, concurrent write conflict, too many surfaces,
   refused calls store nothing.
-- [ ] 2.5 Advertise `ui.mock` in `ui_surfaces/capabilities.py` and offer the
+- [x] 2.5 Advertise `ui.mock` in `ui_surfaces/capabilities.py` and offer the
   tools only when the viewer advertised `ui.mock` and the turn may draw
   surfaces (the hook added by `surface-guardrails-and-baseline`). Verify
   with tests: viewer without `ui.mock`; local-model turn; both present.
-- [ ] 2.6 Extend `ui_surfaces/selection.py` to accept a mock of the session
+- [x] 2.6 Extend `ui_surfaces/selection.py` to accept a mock of the session
   with `comments: [{n, element_id, label}]` (design.md MS7): header
   `[surface selection]`, a `mock:` line, one line per comment mapping its
   number to the element id and label, the untrusted note; the canvas block
@@ -64,7 +64,7 @@ Bead: hermes-agent-dc5.10.
   comments kept in order, the owner's text stored unchanged, 21 comments
   refused, a vanished mock (context dropped, message still sent) and label
   limits.
-- [ ] 2.7 Add the poster worker: headless Chromium on the Mac loads the
+- [x] 2.7 Add the poster worker: headless Chromium on the Mac loads the
   bundled Studio page and packs (from the app's built `assets/mock_studio/`
   copied into the gateway at release), renders populated, empty and error
   at compact width for the target pack, caches PNGs keyed by fragment hash,
@@ -72,18 +72,18 @@ Bead: hermes-agent-dc5.10.
   reference (as canvas images are served). Verify with a test that renders
   the crafted fixture, a cache-hit test, and a test that the card falls back
   to `fallback_text` when the worker is down.
-- [ ] 2.8 Add standalone export on request: one HTML file with the
+- [x] 2.8 Add standalone export on request: one HTML file with the
   fragment, inlined pack CSS, `<meta>` CSP `script-src 'none'`, no script,
   delivered through `MEDIA:`. Verify the export passes the existing
   `design_artifact_store` standalone check and contains no `<script>`.
-- [ ] 2.9 Add the "Interface Prototyping" block to `ui_surfaces/guidance.py`,
+- [x] 2.9 Add the "Interface Prototyping" block to `ui_surfaces/guidance.py`,
   selected by tool name. Verify with prompt tests: present with the mock
   tools, absent without them.
-- [ ] 2.10 Write the mock section in `docs/ui-surfaces.md` (renderer
+- [x] 2.10 Write the mock section in `docs/ui-surfaces.md` (renderer
   `mock`, payload: node tree, rule list, pack, poster refs; `mock_render`
   and `mock_edit` schemas; ops; errors; `ui.mock`; selection). Verify it
   matches the code by the existing doc-contract tests or a new one.
-- [ ] 2.11 Add owner waivers (design.md MS3b): the `ui.mock.waive` host
+- [x] 2.11 Add owner waivers (design.md MS3b): the `ui.mock.waive` host
   message from the app connection only, the in-memory latest refused
   attempt per mock, re-lint with waived rules skipped, `waivers` copied to
   every later revision of the same mock, removal, and the host note in the
@@ -91,7 +91,7 @@ Bead: hermes-agent-dc5.10.
   1; a tool call with a waiver field is refused; an edit keeps the waiver;
   a new mock does not get it; S1–S3 failures cannot be waived; removal
   makes the next edit lint in full.
-- [ ] 2.12 Add target platforms (design.md MS4a): optional `targets` on
+- [x] 2.12 Add target platforms (design.md MS4a): optional `targets` on
   `mock_render`; the resolution order (owner, `mock_targets` in project
   config, inference from the session's working folder, all four); the
   build-script and CI check that ignores unused template folders; the set
@@ -100,7 +100,7 @@ Bead: hermes-agent-dc5.10.
   projects: Android-only Flutter fork with unused `ios/` and `macos/`;
   SwiftPM app with iOS and macOS; a Vite web app; an empty folder (all
   four); a model `targets` that adds a platform is refused.
-- [ ] 2.13 Comment closing (design.md MS6, MS7): record each sent comment
+- [x] 2.13 Comment closing (design.md MS6, MS7): record each sent comment
   number on the mock as open (numbers per mock, never reused);
   `mock_edit.resolves [{n, reply}]` (reply 1 to 200 characters), with
   empty `ops` allowed when `resolves` is set (no new revision); refuse

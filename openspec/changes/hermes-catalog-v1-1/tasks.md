@@ -80,7 +80,7 @@ Bead: hmy-b9hc.3.3.
 
 Bead: hermes-agent-dc5.7 (5.1, gateway) and hmy-b9hc.3.4 (5.2, app).
 
-- [ ] 5.1 [gateway] Add `frames` (≤ 12, note ≤ 160 chars) to `Diagram` and
+- [x] 5.1 [gateway] Add `frames` (≤ 12, note ≤ 160 chars) to `Diagram` and
   `Sequence` in the catalog and check frame ids exist in
   `catalog_checks.py`. Verify with fixtures.
 - [ ] 5.2 [app] Frame stepper (position, previous, next, note), highlight
@@ -92,7 +92,7 @@ Bead: hermes-agent-dc5.7 (5.1, gateway) and hmy-b9hc.3.4 (5.2, app).
 
 Bead: hermes-agent-dc5.7 (6.1, gateway) and hmy-b9hc.3.5 (6.2, app).
 
-- [ ] 6.1 [gateway] Add `Sequence` (2–8 actors, 1–40 messages,
+- [x] 6.1 [gateway] Add `Sequence` (2–8 actors, 1–40 messages,
   `sync|async|reply|self`, frames, required summary) and its reference
   checks. Verify with fixtures.
 - [ ] 6.2 [app] New `lib/core/surfaces/a2ui/hermes_sequence.dart`: grid
