@@ -116,9 +116,9 @@ Bead: hmy-b9hc.2.6.
 
 Bead: hmy-b9hc.2.7.
 
-- [ ] 8.1 [app] Prove the workspace platform view element survives the
+- [x] 8.1 [app] Prove the workspace platform view element survives the
   840dp switch both ways. Verify with a widget test at 600dp and 884dp.
-- [ ] 8.2 [app] Forward `onTrimMemory` from `MainActivity`. Destroy
+- [x] 8.2 [app] Forward `onTrimMemory` from `MainActivity`. Destroy
   workspace and live HTML WebViews on trim memory and on pause; reload
   from gateway document and controller state. Verify with a lifecycle
   test.
@@ -129,7 +129,7 @@ Bead: hmy-b9hc.2.7.
 - [ ] 8.4 [app] One warm T1 host routed by renderer; T2 and T3 separate;
   per-tier WebView profiles where supported. Verify with unit tests of
   the host pool.
-- [ ] 8.5 [app] New strings (capture failed, local change not kept) in
+- [x] 8.5 [app] New strings (capture failed, local change not kept) in
   every `lib/l10n/app_*.arb`, then `flutter gen-l10n`.
 
 ## 9. Conformance, checks and device acceptance
