@@ -114,6 +114,7 @@ import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/canvas/canvas_reply_tracker.dart';
 import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
 import '../surfaces/chat_surfaces_binding.dart';
+import '../surfaces/chat_view_restoration.dart';
 import '../surfaces/surface_file_ref.dart';
 import '../surfaces/surface_follow_up.dart';
 import '../surfaces/surface_wire.dart'
@@ -8294,13 +8295,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         title: _sessionTitle,
         headerExtent: _chatTitleToolbarHeight,
       ),
-      child: SurfaceWorkspaceHost(
-        controller: _workspace,
-        fullScreenFooterBuilder: _buildFullViewFooter,
-        chatDrawerBuilder: _buildCanvasDrawer,
-        onChatDrawerBack: _onCanvasDrawerBack,
-        // Thread marks in the transcript get icons the way the chat's does.
-        child: _withChatIcons(context, _buildChat(context)),
+      // View state (scroll anchor, expanded surface, its revision) for
+      // restoration after process death; documents come from the gateway.
+      child: ChatViewRestoration(
+        restorationId: 'chat-view',
+        workspace: _workspace,
+        store: _surfaces.store,
+        scrollController: _scrollController,
+        openSurface: _surfaces.openWorkspace,
+        child: SurfaceWorkspaceHost(
+          controller: _workspace,
+          fullScreenFooterBuilder: _buildFullViewFooter,
+          chatDrawerBuilder: _buildCanvasDrawer,
+          onChatDrawerBack: _onCanvasDrawerBack,
+          // Thread marks in the transcript get icons the way the chat's does.
+          child: _withChatIcons(context, _buildChat(context)),
+        ),
       ),
     );
   }

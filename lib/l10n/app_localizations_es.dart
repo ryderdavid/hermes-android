@@ -3476,6 +3476,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get surface_action_sent => 'Enviado a Hermes';
 
   @override
+  String get surface_local_change_not_kept =>
+      'Tu cambio anterior no se conservó. La tarjeta ha cambiado desde entonces.';
+
+  @override
+  String get artifact_poster_capture_failed =>
+      'No se pudo crear una vista previa de esta página.';
+
+  @override
   String get surface_a11y_status_ok => 'Correcto';
 
   @override

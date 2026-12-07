@@ -14,7 +14,9 @@ import 'surface_renderer.dart';
 /// after the system recreates the app.
 ///
 /// State belongs to one revision of a surface: when the gateway sends a new
-/// payload, the state saved for the old one is not applied to it. Entries are
+/// payload, the state saved for the old one is not applied to it. State from
+/// before the app was recreated for a revision the gateway has since moved
+/// past is dropped, and [localChangeNotKept] says so. Entries are
 /// bounded in size and number, are not part of a config backup, and are
 /// never logged.
 class SurfaceLocalStateStore implements SurfaceLocalState {
@@ -79,6 +81,10 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
       _injected ?? SharedPreferences.getInstance();
   final Duration debounce;
   final Map<String, _Saved> _memory = {};
+
+  /// Surfaces whose stored state was dropped in this run, and the revision
+  /// that replaced it.
+  final Map<String, int> _notKept = {};
   final Set<String> _dirty = {};
   Timer? _timer;
   bool _loaded = false;
@@ -95,7 +101,7 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
       if (!key.startsWith(_prefix)) continue;
       final surfaceId = key.substring(_prefix.length);
       if (_memory.containsKey(surfaceId)) continue;
-      final saved = _Saved.decode(preferences.getString(key));
+      final saved = _Saved.decode(preferences.getString(key), restored: true);
       if (saved == null) {
         await preferences.remove(key);
       } else {
@@ -103,6 +109,23 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
       }
     }
     _loaded = true;
+  }
+
+  /// Whether the owner's state on [surfaceId] from before the app was
+  /// recreated was dropped because the surface is now at [revision], a newer
+  /// one (openspec transcript-placement-and-streaming 8.3). The first call
+  /// that finds it drops it; the answer stays true for this run until the
+  /// surface gets new state.
+  bool localChangeNotKept(String surfaceId, int revision) {
+    final saved = _memory[surfaceId];
+    if (saved != null && saved.restored && saved.revision < revision) {
+      _memory.remove(surfaceId);
+      _notKept[surfaceId] = revision;
+      _dirty.add(surfaceId);
+      _timer?.cancel();
+      _timer = Timer(debounce, () => unawaited(flush()));
+    }
+    return _notKept[surfaceId] == revision;
   }
 
   @override
@@ -128,6 +151,7 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
         previous.json == json) {
       return;
     }
+    _notKept.remove(surfaceId);
     if (utf8.encode(json).length > maxEntryBytes) {
       // Too large to keep: forget it instead of restoring a stale copy.
       _memory.remove(surfaceId);
@@ -232,9 +256,12 @@ class SurfaceLocalStateStore implements SurfaceLocalState {
 }
 
 class _Saved {
-  const _Saved(this.revision, this.json, this.savedAt);
+  const _Saved(this.revision, this.json, this.savedAt, {this.restored = false});
 
   final int revision;
+
+  /// Read from storage: written before the app was recreated.
+  final bool restored;
 
   /// The state as JSON text.
   final String json;
@@ -246,7 +273,7 @@ class _Saved {
     'd': json,
   });
 
-  static _Saved? decode(String? raw) {
+  static _Saved? decode(String? raw, {bool restored = false}) {
     if (raw == null) return null;
     try {
       final map = jsonDecode(raw);
@@ -256,7 +283,12 @@ class _Saved {
       final at = map['t'];
       if (revision is! int || json is! String || at is! int) return null;
       if (jsonDecode(json) is! Map<String, dynamic>) return null;
-      return _Saved(revision, json, DateTime.fromMillisecondsSinceEpoch(at));
+      return _Saved(
+        revision,
+        json,
+        DateTime.fromMillisecondsSinceEpoch(at),
+        restored: restored,
+      );
     } catch (_) {
       return null;
     }

@@ -167,6 +167,26 @@ void main() {
       expect(second.read('s_one', 3), {'a': '10', 'b': '7'});
     });
 
+    test('state from before a restart is dropped for a newer revision, '
+        'and reported until new state is written', () async {
+      final first = await _store();
+      first.write('s_one', 1, {'a': 1});
+      // Written in this run: never reported.
+      expect(first.localChangeNotKept('s_one', 2), isFalse);
+      await first.flush();
+
+      final second = await _store();
+      expect(second.localChangeNotKept('s_one', 1), isFalse);
+      expect(second.read('s_one', 1), {'a': 1});
+      expect(second.localChangeNotKept('s_one', 2), isTrue);
+      expect(second.read('s_one', 1), isNull);
+      expect(second.localChangeNotKept('s_one', 2), isTrue);
+      second.write('s_one', 2, {'a': 2});
+      expect(second.localChangeNotKept('s_one', 2), isFalse);
+      await second.flush();
+      expect((await _store()).read('s_one', 2), {'a': 2});
+    });
+
     test('is kept per connection', () async {
       final first = await _store(scope: 'conn-a');
       first.write('s_one', 1, {'a': 1});

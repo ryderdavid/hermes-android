@@ -877,6 +877,8 @@
   "surface_action_stale": "Карточка изменилась. Показана последняя версия.",
   "surface_action_closed": "Эта карточка больше не принимает действия.",
   "surface_action_sent": "Отправлено Hermes",
+  "surface_local_change_not_kept": "Ваше прежнее изменение не сохранено. С тех пор карточка изменилась.",
+  "artifact_poster_capture_failed": "Не удалось создать предпросмотр этой страницы.",
   "surface_a11y_status_ok": "ОК",
   "surface_a11y_status_warning": "Предупреждение",
   "surface_a11y_status_error": "Ошибка",

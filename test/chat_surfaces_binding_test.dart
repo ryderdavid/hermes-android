@@ -116,6 +116,93 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
+  // Task 8.3: local edits from before the app was recreated come back only
+  // at the revision they were made on.
+  group('after the app is recreated', () {
+    Future<void> typeAndDie(WidgetTester tester) async {
+      final first = await _pump(tester, FakeSurfacesGateway());
+      first.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _wire(_surface()),
+      });
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'cheapest');
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.runAsync(first.localState.flush);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+
+    Future<ChatSurfacesBinding> reopen(
+      WidgetTester tester,
+      int revision,
+    ) async {
+      final binding = await _pump(tester, FakeSurfacesGateway());
+      await tester.runAsync(() async {
+        while (!binding.localStateReady) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      });
+      binding.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _wire(_surface(revision: revision)),
+      });
+      await tester.pumpAndSettle();
+      return binding;
+    }
+
+    testWidgets('the same revision gets the edit back, with no note', (
+      tester,
+    ) async {
+      await typeAndDie(tester);
+      await reopen(tester, 1);
+      expect(find.text('cheapest'), findsOneWidget);
+      expect(_notice(tester), isNull);
+      await tester.pump(const Duration(milliseconds: 20));
+    });
+
+    testWidgets('a newer revision drops the edit and says so in one line', (
+      tester,
+    ) async {
+      await typeAndDie(tester);
+      final binding = await reopen(tester, 2);
+      expect(find.text('cheapest'), findsNothing);
+      expect(
+        _notice(tester),
+        "Your earlier change wasn't kept. The card has changed since.",
+      );
+      // Dropped from storage too.
+      await tester.runAsync(binding.localState.flush);
+      final again = await tester.runAsync(() async {
+        final store = SurfaceLocalStateStore(
+          scope: 'binding-test',
+          preferences: SharedPreferences.getInstance(),
+        );
+        await store.load();
+        return store;
+      });
+      expect(again!.read(a2uiSurfaceId, 1), isNull);
+      expect(again.localChangeNotKept(a2uiSurfaceId, 2), isFalse);
+
+      await tester.pump(const Duration(milliseconds: 20));
+    });
+
+    testWidgets('an edit overtaken while the app ran says nothing', (
+      tester,
+    ) async {
+      final binding = await _pump(tester, FakeSurfacesGateway());
+      binding.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _wire(_surface()),
+      });
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'cheapest');
+      await tester.pump();
+      binding.applyEvent(SurfaceEventType.snapshot, {
+        'surface': _wire(_surface(revision: 2)),
+      });
+      await tester.pumpAndSettle();
+      expect(_notice(tester), isNull);
+      await tester.pump(const Duration(milliseconds: 20));
+    });
+  });
+
   testWidgets('a stale revision refreshes the card and says it changed', (
     tester,
   ) async {

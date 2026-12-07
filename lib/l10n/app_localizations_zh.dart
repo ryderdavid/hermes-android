@@ -3343,6 +3343,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_action_sent => '已发送给 Hermes';
 
   @override
+  String get surface_local_change_not_kept => '您之前的更改未保留，此卡片在此期间已更新。';
+
+  @override
+  String get artifact_poster_capture_failed => '无法为此页面生成预览。';
+
+  @override
   String get surface_a11y_status_ok => '正常';
 
   @override
@@ -9164,6 +9170,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_action_sent => '已发送给 Hermes';
+
+  @override
+  String get surface_local_change_not_kept => '您之前的更改未保留，此卡片在此期间已更新。';
+
+  @override
+  String get artifact_poster_capture_failed => '无法为此页面生成预览。';
 
   @override
   String get surface_a11y_status_ok => '正常';

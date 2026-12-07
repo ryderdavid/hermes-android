@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../trusted_host/trusted_host_controller.dart';
+import '../../trusted_host/webview_reclaim.dart';
 import '../../trusted_host/webview_start_up.dart';
 import '../../widgets/measure_size.dart';
 import '../../widgets/trusted_host_view.dart';
@@ -151,6 +154,11 @@ class CanvasSurfaceRenderer
 /// workspace closed, or the chat was left). The workspace host keeps this
 /// state across fold, unfold and rotation, so the page is not reloaded.
 ///
+/// The page is destroyed when the app goes to the background or the system
+/// reports memory pressure ([WebViewReclaim], placement rule W5), and loaded
+/// again on return: the document read from the gateway, the selection and
+/// viewport from the session.
+///
 /// What the chrome and the chat drawer cover is sent to the page as
 /// `insets`, so its toolbars and Fit stay clear of it.
 class CanvasWorkspaceView extends StatefulWidget {
@@ -172,11 +180,21 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
   late final CanvasSession _session;
   ValueListenable<EdgeInsets>? _covered;
   double _chromeHeight = 0;
+  late final StreamSubscription<WebViewReclaimReason> _reclaimSub;
+  late final StreamSubscription<void> _resumeSub;
+
+  /// The page was destroyed to free memory and is loaded again on return.
+  bool _released = false;
 
   @override
   void initState() {
     super.initState();
     _session = widget.binding.sessionFor(widget.surfaceId);
+    final reclaim = WebViewReclaim.instance;
+    _reclaimSub = reclaim.reclaims.listen(_release);
+    _resumeSub = reclaim.resumes.listen((_) {
+      if (_released) _restart();
+    });
     _start();
   }
 
@@ -194,6 +212,35 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
     final old = _controller;
     _session.detach();
     old.dispose();
+    setState(_start);
+    _session.setTheme(canvasThemeOf(context));
+    _sendInsets();
+  }
+
+  /// Destroys the page now, without waiting for a frame (none is drawn in
+  /// the background). What it showed is the gateway's and the session's.
+  void _release(WebViewReclaimReason reason) {
+    if (_released || !mounted) return;
+    _released = true;
+    _session.detach();
+    _controller.dispose();
+    widget.binding.store.log(
+      'canvas_page_released',
+      surfaceId: widget.surfaceId,
+      reason: reason.name,
+    );
+    setState(() {});
+  }
+
+  /// Loads the page again after [_release]: the document is read from the
+  /// gateway (after a reconnect the store reads it anyway), and `init` is
+  /// followed by the kept selection and viewport.
+  void _restart() {
+    if (!_released || !mounted) return;
+    _released = false;
+    if (widget.binding.connected) {
+      unawaited(widget.binding.store.repair(widget.surfaceId));
+    }
     setState(_start);
     _session.setTheme(canvasThemeOf(context));
     _sendInsets();
@@ -226,6 +273,8 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
 
   @override
   void dispose() {
+    unawaited(_reclaimSub.cancel());
+    unawaited(_resumeSub.cancel());
     _covered?.removeListener(_sendInsets);
     _session.detach();
     _controller.dispose();
@@ -238,21 +287,29 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: ListenableBuilder(
-            listenable: _controller.changes,
-            builder: (context, _) => TrustedHostView(
-              // A new page after a reload is a new view.
-              key: ObjectKey(_controller),
-              controller: _controller,
-              unavailable: _Unavailable(
-                binding: widget.binding,
-                surfaceId: widget.surfaceId,
-                // Only a page that had loaded can be loaded again: a device
-                // that cannot host it would fail the same way.
-                onReload: _controller.gone ? _reload : null,
-              ),
-            ),
-          ),
+          child: _released
+              // Seen only if memory ran short while the app was visible;
+              // otherwise the page is back before the next frame.
+              ? _Unavailable(
+                  binding: widget.binding,
+                  surfaceId: widget.surfaceId,
+                  onReload: _restart,
+                )
+              : ListenableBuilder(
+                  listenable: _controller.changes,
+                  builder: (context, _) => TrustedHostView(
+                    // A new page after a reload is a new view.
+                    key: ObjectKey(_controller),
+                    controller: _controller,
+                    unavailable: _Unavailable(
+                      binding: widget.binding,
+                      surfaceId: widget.surfaceId,
+                      // Only a page that had loaded can be loaded again: a
+                      // device that cannot host it would fail the same way.
+                      onReload: _controller.gone ? _reload : null,
+                    ),
+                  ),
+                ),
         ),
         PositionedDirectional(
           start: 0,

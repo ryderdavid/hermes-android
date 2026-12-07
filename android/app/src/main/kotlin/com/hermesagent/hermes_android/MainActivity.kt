@@ -21,11 +21,13 @@ class MainActivity : FlutterActivity() {
     private val launchChannelName = "com.hermesagent.hermes_android/launch"
     private val keepAliveChannelName = "com.hermesagent.hermes_android/keepalive"
     private val htmlPosterChannelName = "com.hermesagent.hermes_android/html_poster"
+    private val memoryChannelName = "com.hermesagent.hermes_android/memory"
     private val quickChatAction = "com.hermesagent.hermes_android.action.QUICK_CHAT"
     private val maxSharedItems = 10
     private val maxSharedBytes = 64L * 1024L * 1024L
     private var shareChannel: MethodChannel? = null
     private var launchChannel: MethodChannel? = null
+    private var memoryChannel: MethodChannel? = null
     private var initialShareIntent: Intent? = null
     private var initialLaunchAction: String? = null
 
@@ -47,6 +49,9 @@ class MainActivity : FlutterActivity() {
         )
         // Only listens: start-up runs when Dart asks, never at launch (W2).
         WebViewStartUp(this).register(flutterEngine.dartExecutor.binaryMessenger)
+        // Dart destroys workspace and live HTML WebViews from a level it
+        // chooses (lib/core/trusted_host/webview_reclaim.dart, W5).
+        memoryChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, memoryChannelName)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shareChannelName).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -86,6 +91,11 @@ class MainActivity : FlutterActivity() {
         // Static posters of HTML artifacts for the transcript (rule W1).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, htmlPosterChannelName)
             .setMethodCallHandler(HtmlPosterCapture(this))
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        memoryChannel?.invokeMethod("trimMemory", level)
     }
 
     override fun onDestroy() {

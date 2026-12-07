@@ -5722,6 +5722,18 @@ abstract class AppLocalizations {
   /// **'Sent to Hermes'**
   String get surface_action_sent;
 
+  /// One line on a card whose local edits from before the app was recreated were dropped because the agent sent a newer revision (transcript-placement-and-streaming 8.3).
+  ///
+  /// In en, this message translates to:
+  /// **'Your earlier change wasn\'t kept. The card has changed since.'**
+  String get surface_local_change_not_kept;
+
+  /// Shown on an HTML artifact card when its static poster could not be captured; expanding still opens the live view (transcript-placement-and-streaming P1, 8.5).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make a preview of this page.'**
+  String get artifact_poster_capture_failed;
+
   /// No description provided for @surface_a11y_status_ok.
   ///
   /// In en, this message translates to:
