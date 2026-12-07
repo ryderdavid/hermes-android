@@ -15,19 +15,19 @@ pan).
 
 Bead: hermes-agent-dc5.6.
 
-- [ ] 1.1 [gateway] Add `provenance`, `unit`, `as_of` (required) to `Chart`,
+- [x] 1.1 [gateway] Add `provenance`, `unit`, `as_of` (required) to `Chart`,
   `Metric`, `Sparkline`; per-series `provenance` and per-point `interval` to
   `Chart`; set the v1.1 catalog id in `ui_surfaces/catalogs/hermes_v1.json`.
   Verify with schema fixture tests: a v1.1 chart without each field is
   refused; a v1 fixture still validates under the v1 id.
-- [ ] 1.2 [gateway] In `ui_surfaces/catalog_checks.py`, refuse `interval` on
+- [x] 1.2 [gateway] In `ui_surfaces/catalog_checks.py`, refuse `interval` on
   illustrative data, bounds with `lo > hi`, and charts whose points do not
   fit their `kind` (mixed x types on line or scatter, more than 12 pie
   slices). Verify with unit tests returning readable sentences.
-- [ ] 1.3 [gateway] Validate against the catalog the viewers share
+- [x] 1.3 [gateway] Validate against the catalog the viewers share
   (v1 for v1-only viewers, v1.1 otherwise). Verify with a two-viewer test
   in `tests/` and the "Viewer on version 1 only" scenario.
-- [ ] 1.4 [gateway] Update `docs/ui-surfaces.md` §10 (catalog list, new
+- [x] 1.4 [gateway] Update `docs/ui-surfaces.md` §10 (catalog list, new
   fields, catalog id) and add a Deviations entry if anything differs from
   this change. Verify the doc's fixtures section lists the new fixtures.
 
