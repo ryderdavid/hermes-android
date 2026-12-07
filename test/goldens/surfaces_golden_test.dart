@@ -19,8 +19,7 @@ Widget _page(List<Widget> cards) => Scaffold(
   ),
 );
 
-SurfaceRendererRegistry _registry() =>
-    SurfaceRendererRegistry([FakeSurfaceRenderer()]);
+SurfaceRendererRegistry _registry() => fakeRegistry([FakeSurfaceRenderer()]);
 
 Widget _card(
   String id, {
@@ -96,7 +95,7 @@ void main() {
           _card(
             's_failed',
             envelope: fakeEnvelope(),
-            registry: SurfaceRendererRegistry([
+            registry: fakeRegistry([
               FakeSurfaceRenderer(mode: FakeRenderMode.reportFailure),
             ]),
           ),

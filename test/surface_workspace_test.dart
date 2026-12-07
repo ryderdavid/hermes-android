@@ -115,7 +115,7 @@ void main() {
           title: 'Release plan',
           fallbackText: 'A plan with four steps.',
           status: status,
-          registry: SurfaceRendererRegistry([renderer]),
+          registry: fakeRegistry([renderer]),
           envelope: fakeEnvelope(status: status),
           onExpand: onExpand,
         ),

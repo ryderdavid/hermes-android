@@ -188,7 +188,8 @@ class TrustedHostController {
 /// (`android/.../trustedhost/TrustedHostWebView.kt`). [dispose] asks the
 /// native side to `release` its WebView at once.
 class PlatformTrustedHostBackend implements TrustedHostBackend {
-  PlatformTrustedHostBackend({this.tier = TrustTier.t1});
+  PlatformTrustedHostBackend({this.tier = TrustTier.t1})
+    : assert(!tier.isNative, 'T0 is drawn natively and has no WebView');
 
   static const String viewType = 'hermes/trusted_host_view';
 

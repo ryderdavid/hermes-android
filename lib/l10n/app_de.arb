@@ -873,6 +873,7 @@
   "surface_status_answered": "Beantwortet",
   "surface_status_loading": "Karte wird geladen…",
   "surface_note_unsupported": "Text wird angezeigt: Diese App kann diese Karte noch nicht darstellen.",
+  "text_only_turn_mark": "Von einem lokalen Modell beantwortet, nur Text",
   "surface_note_failed": "Text wird angezeigt: Diese Karte konnte nicht dargestellt werden.",
   "surface_note_removed": "Diese Karte wurde entfernt.",
   "surface_note_error": "Hermes konnte diese Karte nicht fertigstellen.",

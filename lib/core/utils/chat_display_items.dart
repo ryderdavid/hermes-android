@@ -272,6 +272,15 @@ class ChatSurfaceItem {
   String get id => 'surface:$surfaceId';
 }
 
+/// One line under the reply of a turn a local model served: a surface call
+/// in it was refused and stored with the `text_only` mark (contract section
+/// 6), so the reply is text only and no card is missing by mistake.
+class ChatTextOnlyMarkItem {
+  const ChatTextOnlyMarkItem({required this.id});
+
+  final String id;
+}
+
 /// A surface that arrived live, and the message it arrived after.
 class ChatLiveSurface {
   const ChatLiveSurface({
@@ -660,6 +669,9 @@ class _Turn {
   /// [ChatActivityStep]s and assistant message maps, in the order they
   /// happened.
   final List<dynamic> entries = [];
+
+  /// A stored row of this turn carries the `text_only` mark.
+  bool textOnly = false;
 
   bool get isEmpty => user == null && entries.isEmpty;
 }
@@ -1150,6 +1162,7 @@ List<dynamic> buildChatDisplayItems({
       rowKeys: rowKeys(msg),
     );
     if (isToolResultMessage(msg)) {
+      if (surfaces && SurfaceTextOnly.isMarkedRow(msg)) current.textOnly = true;
       if (liftsSurface) {
         // The row still uses up its tool activity; the surface takes the
         // step's place.
@@ -1415,6 +1428,13 @@ List<dynamic> buildChatDisplayItems({
   for (final (turnIndex, turn) in turns.indexed) {
     final running = turnActive && turnIndex == turns.length - 1;
     if (turn.user != null) displayItems.add(turn.user);
+    // A finished text-only turn says so once, under its reply.
+    final userRowId = turn.rawUser == null ? null : _rowId(turn.rawUser!);
+    final textOnlyMark = turn.textOnly && !running
+        ? ChatTextOnlyMarkItem(
+            id: 'text-only:${userRowId ?? 'turn:${turn.index}'}',
+          )
+        : null;
     final turnItemsStart = displayItems.length;
 
     // Surfaces created after the last text do not hide the final answer.
@@ -1440,7 +1460,9 @@ List<dynamic> buildChatDisplayItems({
       // A running turn shows its current step as one live card.
       displayItems.addAll(
         withMarkers(
-          running && liveSteps ? withLiveStep(turn.entries) : turn.entries,
+          running && liveSteps
+              ? withLiveStep(turn.entries)
+              : _withTextOnlyMark(turn.entries, textOnlyMark),
           turnIndex,
           null,
         ),
@@ -1490,6 +1512,7 @@ List<dynamic> buildChatDisplayItems({
       displayItems.addAll(steps.where(_staysUnfolded));
     }
     displayItems.add(finalAnswer);
+    if (textOnlyMark != null) displayItems.add(textOnlyMark);
     displayItems.addAll(trailingSurfaces);
     final turnItems = displayItems.sublist(turnItemsStart);
     displayItems
@@ -1523,6 +1546,20 @@ List<dynamic> buildChatDisplayItems({
   }
 
   return displayItems;
+}
+
+/// [entries] with [mark] right after the last assistant reply, or at the
+/// end when there is none. [entries] itself when [mark] is `null`.
+List<dynamic> _withTextOnlyMark(
+  List<dynamic> entries,
+  ChatTextOnlyMarkItem? mark,
+) {
+  if (mark == null) return entries;
+  final reply = entries.lastIndexWhere(
+    (entry) => entry is Map<String, dynamic> && entry['role'] == 'assistant',
+  );
+  return List<dynamic>.of(entries)
+    ..insert(reply < 0 ? entries.length : reply + 1, mark);
 }
 
 /// Items a folded turn still shows: surfaces, connection cards, approval

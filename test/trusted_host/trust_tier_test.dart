@@ -16,10 +16,16 @@ void main() {
     expect(TrustTier.t2.mayHost(TrustTier.t1), isFalse);
     expect(TrustTier.t1.mayHost(TrustTier.t3), isFalse);
     expect(TrustTier.t3.mayHost(TrustTier.t3), isFalse);
+    // T0 is native: no view ever hosts it.
+    expect(TrustTier.t0.mayHost(TrustTier.t0), isFalse);
+    expect(TrustTier.t1.mayHost(TrustTier.t0), isFalse);
   });
 
-  test('each tier has its own profile', () {
-    final names = {for (final tier in TrustTier.values) tier.profileName};
+  test('each web tier has its own profile', () {
+    final names = {
+      for (final tier in TrustTier.values)
+        if (!tier.isNative) tier.profileName,
+    };
     expect(names, {'hermes-t1', 'hermes-t2', 'hermes-t3'});
   });
 

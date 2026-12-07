@@ -24,6 +24,7 @@ import '../theme/hermes_theme.dart';
 import '../widgets/markdown_tables.dart';
 import '../widgets/reply_footer.dart';
 import '../widgets/reply_quote_view.dart';
+import '../widgets/text_only_turn_mark.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/scope_decision_card.dart';
 import '../widgets/session_name_dialog.dart';
@@ -2957,6 +2958,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (item is ChatProcessCompleteItem) return item.id;
     if (item is ChatConnectionCardItem) return item.id;
     if (item is ChatApprovalCardItem) return item.id;
+    if (item is ChatTextOnlyMarkItem) return item.id;
     final id = chatBubbleMessage(item)?['id'];
     return id == null ? null : 'message:$id';
   }
@@ -8883,6 +8885,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 return ProcessCompleteRow(
                   key: ValueKey<String>(item.id),
                   item: item,
+                );
+              }
+              if (item is ChatTextOnlyMarkItem) {
+                // Starts where the reply's prose does.
+                return TextOnlyTurnMark(
+                  key: ValueKey<String>(item.id),
+                  inset:
+                      _chatDensity.bubbleMargin.left +
+                      _chatDensity.bubblePadding.left,
                 );
               }
               final threadItem = _threads.buildItem(

@@ -1337,6 +1337,10 @@
   "surface_status_answered": "Answered",
   "surface_status_loading": "Loading card…",
   "surface_note_unsupported": "Showing text: this app can't draw this card yet.",
+  "text_only_turn_mark": "Answered by a local model, text only",
+  "@text_only_turn_mark": {
+    "description": "One line under a reply a local model gave: its cards were refused, so it answered in text only (surface-guardrails-and-baseline)."
+  },
   "surface_note_failed": "Showing text: this card couldn't be drawn.",
   "surface_note_removed": "This card was removed.",
   "surface_note_error": "Hermes couldn't finish this card.",

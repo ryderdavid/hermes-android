@@ -33,7 +33,7 @@ Future<void> _pump(
               title: 'Option comparison',
               fallbackText: fallbackText,
               status: status ?? envelope?.status ?? SurfaceStatus.ready,
-              registry: SurfaceRendererRegistry([?renderer]),
+              registry: fakeRegistry([?renderer]),
               envelope: envelope,
               loading: loading,
               failure: failure,
@@ -345,7 +345,7 @@ void main() {
 
   test('the registry keys renderers by id and version', () {
     final renderer = FakeSurfaceRenderer();
-    final registry = SurfaceRendererRegistry([renderer]);
+    final registry = fakeRegistry([renderer]);
     expect(registry.lookup('fake', '1'), same(renderer));
     expect(registry.lookup('fake', '2'), isNull);
     expect(registry.lookup('a2ui', '1'), isNull);

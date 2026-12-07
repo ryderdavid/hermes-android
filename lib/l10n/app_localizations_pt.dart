@@ -3465,6 +3465,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrando o texto: este app ainda não consegue desenhar este cartão.';
 
   @override
+  String get text_only_turn_mark => 'Respondido por um modelo local, só texto';
+
+  @override
   String get surface_note_failed =>
       'Mostrando o texto: não foi possível desenhar este cartão.';
 
@@ -9522,6 +9525,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get surface_note_unsupported =>
       'Mostrando o texto: este app ainda não consegue desenhar este cartão.';
+
+  @override
+  String get text_only_turn_mark => 'Respondido por um modelo local, só texto';
 
   @override
   String get surface_note_failed =>

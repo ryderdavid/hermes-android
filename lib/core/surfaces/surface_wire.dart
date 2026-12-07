@@ -7,6 +7,8 @@
 /// socket.
 library;
 
+import 'dart:convert';
+
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
 
 /// RPC method names (contract sections 4 and 5).
@@ -120,6 +122,27 @@ abstract final class SurfaceDisplayKind {
   /// A user turn the gateway submitted for the client and never paints: the
   /// labelled text of a follow-up action (section 5).
   static const hidden = 'hidden';
+}
+
+/// The mark on the tool-result row of a `ui_render`, `ui_ask` or
+/// `canvas_edit` call the gateway refused because a local model served the
+/// turn (section 6, "Text-only turns"): `display_metadata.text_only`.
+abstract final class SurfaceTextOnly {
+  static const key = 'text_only';
+
+  /// Whether [row] carries the mark. Its `display_metadata` may be a map or
+  /// the JSON text of one.
+  static bool isMarkedRow(Map<String, dynamic> row) {
+    Object? metadata = row['display_metadata'];
+    if (metadata is String && metadata.trimLeft().startsWith('{')) {
+      try {
+        metadata = jsonDecode(metadata);
+      } on FormatException {
+        return false;
+      }
+    }
+    return metadata is Map && metadata[key] == true;
+  }
 }
 
 /// The text of the hidden turn a follow-up action becomes (section 5).

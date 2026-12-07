@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../trusted_host/trust_tier.dart';
 import 'surface_layout_memory.dart';
+import 'surface_renderers.dart';
 import 'surface_wire.dart';
 
 /// An action the owner took on a surface: its name as the payload defines
@@ -120,9 +122,17 @@ abstract interface class SurfaceWorkspaceRenderer {
   Widget buildWorkspace(BuildContext context, SurfaceRenderRequest request);
 }
 
-/// The renderers this build has, by id.
+/// The renderers this build has, by id, and the trust tier of each id.
 class SurfaceRendererRegistry {
-  SurfaceRendererRegistry([Iterable<SurfaceRenderer> renderers = const []]) {
+  /// A registry whose tiers are [surfaceRendererTiers].
+  SurfaceRendererRegistry([Iterable<SurfaceRenderer> renderers = const []])
+    : this.withTiers(renderers, surfaceRendererTiers);
+
+  /// A registry with its own tier table, for a test renderer.
+  SurfaceRendererRegistry.withTiers(
+    Iterable<SurfaceRenderer> renderers,
+    this._tiers,
+  ) {
     for (final renderer in renderers) {
       register(renderer);
     }
@@ -132,12 +142,18 @@ class SurfaceRendererRegistry {
   static final SurfaceRendererRegistry empty = SurfaceRendererRegistry();
 
   final Map<String, SurfaceRenderer> _renderers = {};
+  final Map<String, TrustTier> _tiers;
 
   void register(SurfaceRenderer renderer) => _renderers[renderer.id] = renderer;
 
+  /// The trust tier of renderer [id], or `null` when it has none.
+  TrustTier? tierOf(String id) => _tiers[id];
+
   /// The renderer for [id] at [version], or `null` when either is
-  /// unsupported.
+  /// unsupported or [id] has no trust tier: a renderer without a tier is
+  /// never drawn, so its surface shows the fallback text.
   SurfaceRenderer? lookup(String id, String version) {
+    if (tierOf(id) == null) return null;
     final renderer = _renderers[id];
     return renderer != null && renderer.supportsVersion(version)
         ? renderer
