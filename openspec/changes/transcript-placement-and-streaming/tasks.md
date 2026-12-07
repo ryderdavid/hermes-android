@@ -126,7 +126,7 @@ Bead: hmy-b9hc.2.7.
   expanded surface and the displayed revision. Re-apply local edits only
   when the revision matches, else show the one-line note. Verify with
   restoration tests.
-- [ ] 8.4 [app] One T1 host routed by renderer, kept alive for a
+- [x] 8.4 [app] One T1 host routed by renderer, kept alive for a
   60-second grace after its workspace closes, then destroyed; destroyed at
   once on background or trim; T2 and T3 separate; per-tier WebView
   profiles where supported (done in hmy-b9hc.2.7 and 2.12). Verify with

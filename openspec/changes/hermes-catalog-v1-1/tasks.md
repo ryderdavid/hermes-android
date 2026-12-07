@@ -83,7 +83,7 @@ Bead: hermes-agent-dc5.7 (5.1, gateway) and hmy-b9hc.3.4 (5.2, app).
 - [x] 5.1 [gateway] Add `frames` (≤ 12, note ≤ 160 chars) to `Diagram` and
   `Sequence` in the catalog and check frame ids exist in
   `catalog_checks.py`. Verify with fixtures.
-- [ ] 5.2 [app] Frame stepper (position, previous, next, note), highlight
+- [x] 5.2 [app] Frame stepper (position, previous, next, note), highlight
   and dim, local only, no autoplay; numbered list for reduced motion and
   screen readers. Verify with widget tests (no turn sent on step;
   reduced-motion test shows no animation) and goldens.
