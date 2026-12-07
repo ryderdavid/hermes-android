@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../trusted_host/trusted_host_controller.dart';
+import '../../trusted_host/webview_start_up.dart';
 import '../../widgets/measure_size.dart';
 import '../../widgets/trusted_host_view.dart';
 import '../surface_renderer.dart';
@@ -98,7 +99,7 @@ class CanvasSurfaceRenderer
     }
     final binding = CanvasScope.maybeOf(context);
     final open = binding?.openWorkspace;
-    return CanvasPreview(
+    final preview = CanvasPreview(
       key: ValueKey<String>('canvas:${envelope.surfaceId}'),
       document: document,
       facts: canvasFactsOfPayload(envelope.payload),
@@ -106,6 +107,9 @@ class CanvasSurfaceRenderer
       summary: canvasSummary(envelope.title, document),
       onOpen: open == null ? null : () => open(envelope.surfaceId),
     );
+    // A workspace that can open here is a WebView: warm its provider now,
+    // before the owner taps (placement rule W2).
+    return open == null ? preview : WebViewWarmUp(child: preview);
   }
 
   @override
