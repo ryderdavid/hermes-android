@@ -67,12 +67,12 @@ Bead: hmy-b9hc.3.2.
 
 Bead: hmy-b9hc.3.3.
 
-- [ ] 4.1 [app] Give `layoutHermesDiagram` an optional previous layout
+- [x] 4.1 [app] Give `layoutHermesDiagram` an optional previous layout
   (layer and order per node id) and keep it per surface beside the local
   state store; implement keep-existing, barycenter insertion and sweeps on
   new nodes only (design C3-D5). Verify with unit tests: adding one node to
   a 20-node graph moves 0 existing nodes; removing a node reorders none.
-- [ ] 4.2 [app] "Tidy up" path: a revision marked for full re-layout, and
+- [x] 4.2 [app] "Tidy up" path: a revision marked for full re-layout, and
   automatic re-layout only when kept positions break bounds. Verify with a
   unit test for each.
 
