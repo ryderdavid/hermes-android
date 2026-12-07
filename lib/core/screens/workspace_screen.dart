@@ -9,6 +9,7 @@
 library;
 
 import 'project_board_screen.dart';
+import 'restorable_routes.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -50,7 +51,6 @@ import '../widgets/project_detail_screen.dart';
 import '../widgets/projects_pane.dart';
 import 'chat_screen.dart';
 import 'files_screen.dart';
-import 'cron_screen.dart';
 import 'memory_screen.dart';
 import 'settings_screen.dart';
 import 'skills_screen.dart';
@@ -1133,22 +1133,29 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
 
     final builder = widget.sessionScreenBuilder;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            builder?.call(session) ??
-            buildWorkspaceChatScreen(
-              connection: widget.connection,
-              session: session,
-              projectId: projectId,
-              projectName: projectName,
-              projectWorkingDirectory: projectWorkingDirectory,
-              isQuickChat: isQuickChat,
-              initialComposerText: initialComposerText,
-              initialAttachmentDrafts: initialAttachmentDrafts,
-              turnApplicationController: widget.turnApplicationController,
-            ),
-      ),
+    // Restorable, so the chat comes back after the process ends; a restore
+    // rebuilds it from the ids alone (restorable_routes.dart).
+    await pushRestorableChat(
+      Navigator.of(context),
+      connection: widget.connection,
+      session: session,
+      projectId: projectId,
+      projectName: projectName,
+      projectWorkingDirectory: projectWorkingDirectory,
+      isQuickChat: isQuickChat,
+      builder: (_) =>
+          builder?.call(session) ??
+          buildWorkspaceChatScreen(
+            connection: widget.connection,
+            session: session,
+            projectId: projectId,
+            projectName: projectName,
+            projectWorkingDirectory: projectWorkingDirectory,
+            isQuickChat: isQuickChat,
+            initialComposerText: initialComposerText,
+            initialAttachmentDrafts: initialAttachmentDrafts,
+            turnApplicationController: widget.turnApplicationController,
+          ),
     );
     if (!mounted) return;
     unawaited(_homeKey.currentState?.refresh() ?? Future<void>.value());
@@ -1730,8 +1737,9 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       case 'files':
         unawaited(_openFiles());
       case 'cron':
-        _push(
-          CronScreen(
+        unawaited(
+          pushRestorableCron(
+            Navigator.of(context),
             connection: connection,
             turnApplicationController: widget.turnApplicationController,
           ),

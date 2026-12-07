@@ -57,6 +57,37 @@ void main() {
     expect(_workspaces(), 1);
   });
 
+  // hmy-b9hc.2.11: the app's routes are restorable, from ids only.
+  testWidgets('after the process ends the workspace is restored once; with '
+      'its connection deleted, Home shows instead', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final manager = await ConnectionManager.create(
+      prefs,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    await manager.saveConnection('Home', '127.0.0.1', 18642, 'test-key');
+    final id = manager.getConnections().single.id;
+    await prefs.setString('last_connection_id', id);
+
+    await tester.pumpWidget(HermesApp(connManager: manager));
+    await _settle(tester);
+    expect(_workspaces(), 1);
+
+    // Not reopened from the last-connection preference: restored.
+    await prefs.remove('last_connection_id');
+    await tester.restartAndRestore();
+    await _settle(tester);
+    expect(_workspaces(), 1);
+
+    await manager.deleteConnection(id);
+    await tester.restartAndRestore();
+    await _settle(tester);
+    expect(_workspaces(), 0);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'changing appearance after adding a connection does not open another '
     'workspace',

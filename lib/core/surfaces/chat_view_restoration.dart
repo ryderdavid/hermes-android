@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import 'surface_store.dart';
@@ -52,9 +54,19 @@ class ChatViewRestorationState extends State<ChatViewRestoration>
   /// A surface to reopen once the store holds it.
   String? _pendingSurface;
 
+  /// Whether the gateway was asked for [_pendingSurface]'s document.
+  bool _readRequested = false;
+
   /// A scroll position to put back once the transcript has content.
   double? _pendingFromEnd;
   int _rescrollFrames = 0;
+
+  /// The transcript's extent when it was last put at its end.
+  double? _endSeen;
+
+  /// The position to put back once more when the restored surface opens:
+  /// it narrows the transcript, which changes its rows' heights.
+  double? _reapplyFromEnd;
 
   /// Frames to wait for the transcript to grow long enough.
   static const int maxRescrollFrames = 120;
@@ -79,6 +91,7 @@ class ChatViewRestorationState extends State<ChatViewRestoration>
     if (!initialRestore) return;
     _pendingSurface = _expanded.value;
     if (_fromEnd.value > 0) _pendingFromEnd = _fromEnd.value;
+    if (_pendingSurface != null) _reapplyFromEnd = _pendingFromEnd;
     WidgetsBinding.instance.addPostFrameCallback((_) => _reopen());
     WidgetsBinding.instance.addPostFrameCallback((_) => _rescroll());
   }
@@ -149,9 +162,27 @@ class ChatViewRestorationState extends State<ChatViewRestoration>
     final surface = _pendingSurface;
     if (!mounted || surface == null) return;
     final envelope = widget.store.envelope(surface);
-    if (envelope == null || !envelope.hasPayload) return;
+    if (envelope == null || !envelope.hasPayload) {
+      // Its card may be off screen and never ask: read it once here.
+      if (!_readRequested && !(widget.store.entry(surface)?.loading ?? false)) {
+        _readRequested = true;
+        unawaited(widget.store.repair(surface));
+      }
+      return;
+    }
     _pendingSurface = null;
     widget.openSurface(surface);
+    final again = _reapplyFromEnd;
+    _reapplyFromEnd = null;
+    // Only if the owner has not scrolled since the position was put back.
+    if (again != null &&
+        _pendingFromEnd == null &&
+        (_fromEnd.value - again).abs() < 1) {
+      _pendingFromEnd = again;
+      _rescrollFrames = 0;
+      _endSeen = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _rescroll());
+    }
   }
 
   void _onScroll() {
@@ -173,18 +204,29 @@ class ChatViewRestorationState extends State<ChatViewRestoration>
     final fromEnd = _pendingFromEnd;
     final controller = widget.scrollController;
     if (!mounted || fromEnd == null) return;
+    final waited = ++_rescrollFrames >= maxRescrollFrames;
     if (controller.positions.length != 1 ||
         !controller.position.hasContentDimensions ||
         controller.position.maxScrollExtent < fromEnd) {
-      if (++_rescrollFrames < maxRescrollFrames) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _rescroll());
-      } else {
+      if (waited) {
         _pendingFromEnd = null;
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _rescroll());
       }
       return;
     }
+    final position = controller.position;
+    final max = position.maxScrollExtent;
+    // The anchor is a distance from the end, so the end is laid out first:
+    // until then a lazy transcript's extent is only an estimate.
+    if (!waited && (_endSeen != max || position.pixels != max)) {
+      _endSeen = max;
+      controller.jumpTo(max);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _rescroll());
+      return;
+    }
     _pendingFromEnd = null;
-    controller.jumpTo(controller.position.maxScrollExtent - fromEnd);
+    controller.jumpTo(max - fromEnd);
   }
 
   @override

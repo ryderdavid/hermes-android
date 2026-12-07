@@ -143,6 +143,7 @@ import '../chat_icons/chat_icon_labeller.dart';
 import '../chat_icons/chat_icon_store.dart';
 import '../chat_icons/chat_mark.dart';
 import '../../main.dart';
+import 'restorable_routes.dart';
 
 /// The user's bubble sits on the scheme's primary container with its paired
 /// on-color, so it follows the active palette and keeps the contrast Material
@@ -2014,14 +2015,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           }
           if (session.id != sessionId || !context.mounted) return false;
           unawaited(
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ChatScreen(
-                  connection: widget.connection,
-                  session: session,
-                  turnApplicationController: widget.turnApplicationController,
-                ),
-              ),
+            pushRestorableChat(
+              Navigator.of(context),
+              connection: widget.connection,
+              session: session,
+              turnApplicationController: widget.turnApplicationController,
             ),
           );
           return true;
@@ -9156,14 +9154,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     final child = session;
     unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ChatScreen(
-            connection: widget.connection,
-            session: child,
-            turnApplicationController: widget.turnApplicationController,
-          ),
-        ),
+      pushRestorableChat(
+        Navigator.of(context),
+        connection: widget.connection,
+        session: child,
+        turnApplicationController: widget.turnApplicationController,
       ),
     );
   }
