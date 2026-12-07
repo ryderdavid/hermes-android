@@ -3333,6 +3333,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_note_unsupported => '显示文本：此应用还无法绘制这张卡片。';
 
   @override
+  String get text_only_turn_mark => '由本地模型回答，仅文本';
+
+  @override
   String get surface_note_failed => '显示文本：无法绘制这张卡片。';
 
   @override
@@ -9177,6 +9180,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_note_unsupported => '显示文本：此应用还无法绘制这张卡片。';
+
+  @override
+  String get text_only_turn_mark => '由本地模型回答，仅文本';
 
   @override
   String get surface_note_failed => '显示文本：无法绘制这张卡片。';

@@ -873,6 +873,7 @@
   "surface_status_answered": "回答済み",
   "surface_status_loading": "カードを読み込み中…",
   "surface_note_unsupported": "テキストを表示中: このアプリはまだこのカードを表示できません。",
+  "text_only_turn_mark": "ローカルモデルが回答（テキストのみ）",
   "surface_note_failed": "テキストを表示中: このカードを表示できませんでした。",
   "surface_note_removed": "このカードは削除されました。",
   "surface_note_error": "Hermes はこのカードを完成できませんでした。",

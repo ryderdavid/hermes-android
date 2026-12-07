@@ -3475,6 +3475,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Texte affiché : cette appli ne sait pas encore dessiner cette carte.';
 
   @override
+  String get text_only_turn_mark =>
+      'Réponse d’un modèle local, texte uniquement';
+
+  @override
   String get surface_note_failed =>
       'Texte affiché : cette carte n’a pas pu être dessinée.';
 

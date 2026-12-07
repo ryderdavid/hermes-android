@@ -3463,6 +3463,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se muestra el texto: esta app aún no puede dibujar esta tarjeta.';
 
   @override
+  String get text_only_turn_mark =>
+      'Respondido por un modelo local, solo texto';
+
+  @override
   String get surface_note_failed =>
       'Se muestra el texto: no se pudo dibujar esta tarjeta.';
 

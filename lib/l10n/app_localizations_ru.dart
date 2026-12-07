@@ -3489,6 +3489,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показан текст: приложение пока не умеет рисовать эту карточку.';
 
   @override
+  String get text_only_turn_mark => 'Ответ локальной модели, только текст';
+
+  @override
   String get surface_note_failed =>
       'Показан текст: карточку не удалось нарисовать.';
 

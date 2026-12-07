@@ -3364,6 +3364,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_note_unsupported => 'テキストを表示中: このアプリはまだこのカードを表示できません。';
 
   @override
+  String get text_only_turn_mark => 'ローカルモデルが回答（テキストのみ）';
+
+  @override
   String get surface_note_failed => 'テキストを表示中: このカードを表示できませんでした。';
 
   @override

@@ -873,6 +873,7 @@
   "surface_status_answered": "已回答",
   "surface_status_loading": "正在加载卡片…",
   "surface_note_unsupported": "显示文本：此应用还无法绘制这张卡片。",
+  "text_only_turn_mark": "由本地模型回答，仅文本",
   "surface_note_failed": "显示文本：无法绘制这张卡片。",
   "surface_note_removed": "此卡片已移除。",
   "surface_note_error": "Hermes 未能完成这张卡片。",

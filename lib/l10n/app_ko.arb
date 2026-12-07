@@ -873,6 +873,7 @@
   "surface_status_answered": "답변 완료",
   "surface_status_loading": "카드 불러오는 중…",
   "surface_note_unsupported": "텍스트 표시 중: 이 앱은 아직 이 카드를 그릴 수 없습니다.",
+  "text_only_turn_mark": "로컬 모델이 답변함, 텍스트만",
   "surface_note_failed": "텍스트 표시 중: 이 카드를 그릴 수 없었습니다.",
   "surface_note_removed": "이 카드는 삭제되었습니다.",
   "surface_note_error": "Hermes가 이 카드를 완성하지 못했습니다.",

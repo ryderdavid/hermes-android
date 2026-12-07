@@ -152,6 +152,51 @@ void main() {
     expect(card, lessThan(_top(tester, find.text('B is the one to pick.'))));
   });
 
+  testWidgets('a turn a local model answered in text only says so once', (
+    tester,
+  ) async {
+    // surface-guardrails-and-baseline 2.3: the refused call's tool row is
+    // marked `text_only` (contract section 6); no card, one line under the
+    // reply.
+    final rows = [
+      _history[0],
+      _history[1],
+      {
+        'id': 3,
+        'role': 'tool',
+        'tool_call_id': 'call_1',
+        'tool_name': 'ui_render',
+        'content': '{"ok": false, "reason": "local_model"}',
+        'display_metadata': {'text_only': true},
+      },
+      _history[3],
+    ];
+    await _pumpChat(tester, gateway: FakeSurfacesGateway(), rows: rows);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(_cardKey), findsNothing);
+    final mark = find.text('Answered by a local model, text only');
+    expect(mark, findsOneWidget);
+    expect(
+      _top(tester, find.text('B is the one to pick.')),
+      lessThan(_top(tester, mark)),
+    );
+    final text = tester.widget<Text>(mark);
+    final theme = Theme.of(tester.element(mark));
+    expect(text.style?.color, theme.colorScheme.onSurfaceVariant);
+    expect(text.style?.fontSize, theme.textTheme.bodySmall?.fontSize);
+  });
+
+  testWidgets('a cloud turn with a card shows no text-only mark', (
+    tester,
+  ) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[fakeSurfaceId] = fakeEnvelope(revision: 3);
+    await _pumpChat(tester, gateway: gateway);
+    expect(find.byKey(_cardKey), findsOneWidget);
+    expect(find.text('Answered by a local model, text only'), findsNothing);
+  });
+
   testWidgets('with the setting off the row is an ordinary tool row', (
     tester,
   ) async {

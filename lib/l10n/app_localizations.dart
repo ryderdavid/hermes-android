@@ -5698,6 +5698,12 @@ abstract class AppLocalizations {
   /// **'Showing text: this app can\'t draw this card yet.'**
   String get surface_note_unsupported;
 
+  /// One line under a reply a local model gave: its cards were refused, so it answered in text only (surface-guardrails-and-baseline).
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by a local model, text only'**
+  String get text_only_turn_mark;
+
   /// No description provided for @surface_note_failed.
   ///
   /// In en, this message translates to:

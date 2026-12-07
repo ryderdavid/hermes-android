@@ -3439,6 +3439,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Showing text: this app can\'t draw this card yet.';
 
   @override
+  String get text_only_turn_mark => 'Answered by a local model, text only';
+
+  @override
   String get surface_note_failed =>
       'Showing text: this card couldn\'t be drawn.';
 

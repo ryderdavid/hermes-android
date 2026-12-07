@@ -873,6 +873,7 @@
   "surface_status_answered": "Respondido",
   "surface_status_loading": "Cargando tarjeta…",
   "surface_note_unsupported": "Se muestra el texto: esta app aún no puede dibujar esta tarjeta.",
+  "text_only_turn_mark": "Respondido por un modelo local, solo texto",
   "surface_note_failed": "Se muestra el texto: no se pudo dibujar esta tarjeta.",
   "surface_note_removed": "Esta tarjeta se eliminó.",
   "surface_note_error": "Hermes no pudo terminar esta tarjeta.",

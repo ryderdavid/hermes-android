@@ -3475,6 +3475,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Text wird angezeigt: Diese App kann diese Karte noch nicht darstellen.';
 
   @override
+  String get text_only_turn_mark =>
+      'Von einem lokalen Modell beantwortet, nur Text';
+
+  @override
   String get surface_note_failed =>
       'Text wird angezeigt: Diese Karte konnte nicht dargestellt werden.';
 

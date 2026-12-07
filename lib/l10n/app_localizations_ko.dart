@@ -3366,6 +3366,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_note_unsupported => '텍스트 표시 중: 이 앱은 아직 이 카드를 그릴 수 없습니다.';
 
   @override
+  String get text_only_turn_mark => '로컬 모델이 답변함, 텍스트만';
+
+  @override
   String get surface_note_failed => '텍스트 표시 중: 이 카드를 그릴 수 없었습니다.';
 
   @override
