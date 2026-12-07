@@ -791,6 +791,9 @@ Widget _buildStatusRow(
             Expanded(
               child: Text(
                 label,
+                key: const Key('surface-status-row-label'),
+                maxLines: HermesSurfaceScope.rowTextLines(context),
+                overflow: HermesSurfaceScope.rowTextOverflow(context),
                 style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
               ),
             ),
@@ -800,7 +803,8 @@ Widget _buildStatusRow(
                 child: Text(
                   detail,
                   textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: HermesSurfaceScope.rowTextLines(context),
+                  overflow: HermesSurfaceScope.rowTextOverflow(context),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: tokens.muted,
                   ),
@@ -849,7 +853,14 @@ Widget _buildProgress(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
-                  Expanded(child: Text(label ?? '', style: muted)),
+                  Expanded(
+                    child: Text(
+                      label ?? '',
+                      maxLines: HermesSurfaceScope.rowTextLines(context),
+                      overflow: HermesSurfaceScope.rowTextOverflow(context),
+                      style: muted,
+                    ),
+                  ),
                   if (percent != null) Text(percent, style: muted),
                 ],
               ),

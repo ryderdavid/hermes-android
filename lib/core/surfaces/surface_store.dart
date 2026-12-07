@@ -179,7 +179,31 @@ class SurfaceStore extends ChangeNotifier {
   }
 
   void _notify() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    if (_batchDepth > 0) {
+      _batchChanged = true;
+      return;
+    }
+    notifyListeners();
+  }
+
+  int _batchDepth = 0;
+  bool _batchChanged = false;
+
+  /// Runs [apply], and notifies listeners once at the end if anything in it
+  /// changed, instead of once per change: events that arrived together are
+  /// drawn together (transcript-placement-and-streaming P5).
+  void batch(void Function() apply) {
+    _batchDepth++;
+    try {
+      apply();
+    } finally {
+      _batchDepth--;
+      if (_batchDepth == 0 && _batchChanged) {
+        _batchChanged = false;
+        _notify();
+      }
+    }
   }
 
   SurfaceEntry _entryFor(String surfaceId) =>

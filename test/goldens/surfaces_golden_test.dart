@@ -32,6 +32,7 @@ Widget _card(
   String? notice,
   bool noticeIsError = false,
   SurfaceRendererRegistry? registry,
+  SurfaceSizeHint? sizeHint,
 }) => SurfaceCard(
   surfaceId: id,
   title: title,
@@ -46,6 +47,7 @@ Widget _card(
   onAction: (_, _) {},
   notice: notice,
   noticeIsError: noticeIsError,
+  sizeHint: sizeHint,
 );
 
 void main() {
@@ -129,6 +131,46 @@ void main() {
       await matchGolden(
         tester,
         'surfaces/surface_card_loading_${variant.name}.png',
+      );
+    });
+
+    // transcript-placement-and-streaming 4.1: the room a size hint reserves,
+    // as skeletons shaped like the parts, while the payload is read.
+    testWidgets('surface card skeleton states ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        _page([
+          _card(
+            's_skeleton_rows',
+            title: 'Deploy progress',
+            loading: true,
+            sizeHint: SurfaceSizeHint.parse({
+              'v': 1,
+              'blocks': [
+                {'kind': 'text', 'lines': 2},
+                {'kind': 'rows', 'count': 3},
+                {'kind': 'control', 'count': 1},
+              ],
+            }),
+          ),
+          _card(
+            's_skeleton_chart',
+            title: 'Monthly cost',
+            loading: true,
+            sizeHint: SurfaceSizeHint.parse({
+              'v': 1,
+              'blocks': [
+                {'kind': 'text', 'lines': 1},
+                {'kind': 'chart', 'aspect': 1.6},
+              ],
+            }),
+          ),
+        ]),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'surfaces/surface_card_skeleton_${variant.name}.png',
       );
     });
   }

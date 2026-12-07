@@ -52,7 +52,12 @@ class A2uiSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
       SingleChildScrollView(
         key: ValueKey<String>('a2ui-workspace:${request.envelope.surfaceId}'),
         padding: const EdgeInsets.all(16),
-        child: build(context, request),
+        child: _A2uiSurfaceView(
+          key: ValueKey<String>('a2ui:${request.envelope.surfaceId}'),
+          catalog: catalog,
+          request: request,
+          expanded: true,
+        ),
       );
 }
 
@@ -156,11 +161,15 @@ class _A2uiSurfaceView extends StatefulWidget {
   const _A2uiSurfaceView({
     required this.catalog,
     required this.request,
+    this.expanded = false,
     super.key,
   });
 
   final CatalogImplementation catalog;
   final SurfaceRenderRequest request;
+
+  /// Drawn in the expanded view: row text is shown in full.
+  final bool expanded;
 
   @override
   State<_A2uiSurfaceView> createState() => _A2uiSurfaceViewState();
@@ -413,6 +422,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       surfaceId: _envelope.surfaceId,
       revision: _envelope.revision,
       layouts: request.layouts,
+      expanded: widget.expanded,
       child: A2uiSurface(surface: surface),
     );
   }

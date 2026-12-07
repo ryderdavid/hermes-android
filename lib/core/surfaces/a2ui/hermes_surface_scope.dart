@@ -18,6 +18,7 @@ class HermesSurfaceScope extends InheritedWidget {
     this.surfaceId,
     this.revision = 0,
     this.layouts,
+    this.expanded = false,
     super.key,
   });
 
@@ -48,6 +49,22 @@ class HermesSurfaceScope extends InheritedWidget {
   /// when nothing is kept: each draw is laid out from scratch.
   final SurfaceLayoutMemory? layouts;
 
+  /// The surface is drawn in the expanded view, not inline in the chat.
+  /// Inline, row text is held to one line so a changing wrap never changes
+  /// the card's height (transcript-placement-and-streaming P5); expanded, it
+  /// is shown in full.
+  final bool expanded;
+
+  /// The most lines a row's text takes in [context]: one inline, all of
+  /// them in the expanded view.
+  static int? rowTextLines(BuildContext context) =>
+      (maybeOf(context)?.expanded ?? false) ? null : 1;
+
+  /// How a row's text that does not fit ends: an ellipsis inline. Expanded
+  /// it wraps; an ellipsis there would cut it after its first line.
+  static TextOverflow? rowTextOverflow(BuildContext context) =>
+      (maybeOf(context)?.expanded ?? false) ? null : TextOverflow.ellipsis;
+
   static HermesSurfaceScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HermesSurfaceScope>();
 
@@ -67,5 +84,6 @@ class HermesSurfaceScope extends InheritedWidget {
       fileRefBuilder != oldWidget.fileRefBuilder ||
       surfaceId != oldWidget.surfaceId ||
       revision != oldWidget.revision ||
-      layouts != oldWidget.layouts;
+      layouts != oldWidget.layouts ||
+      expanded != oldWidget.expanded;
 }

@@ -82,7 +82,12 @@ void main() {
       gateway.sendEvent(SurfaceEventType.snapshot, {
         'surface': _wireEnvelope(),
       });
-      await waitFor(() => binding.store.envelope(a2uiSurfaceId) != null);
+      // Received; the next frame applies it.
+      await waitFor(
+        () =>
+            binding.hasPendingEvents ||
+            binding.store.envelope(a2uiSurfaceId) != null,
+      );
     });
     addTearDown(() async {
       binding.dispose();

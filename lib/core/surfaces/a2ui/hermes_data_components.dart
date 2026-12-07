@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../widgets/back_gesture_inset.dart';
 import 'hermes_support.dart';
+import 'hermes_surface_scope.dart';
 
 /// Catalog limits a renderer applies to lists read from the data model.
 abstract final class HermesLimits {
@@ -306,8 +307,8 @@ Widget buildHermesBarList(
                     flex: 4,
                     child: Text(
                       item.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: HermesSurfaceScope.rowTextLines(context),
+                      overflow: HermesSurfaceScope.rowTextOverflow(context),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
