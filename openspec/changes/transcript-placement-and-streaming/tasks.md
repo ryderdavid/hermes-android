@@ -98,16 +98,16 @@ Bead: hmy-b9hc.2.5.
 
 Bead: hmy-b9hc.2.6.
 
-- [ ] 7.1 [app] Remove the inline Diagram's `InteractiveViewer`. Draw an
+- [x] 7.1 [app] Remove the inline Diagram's `InteractiveViewer`. Draw an
   oversized diagram scaled to fit with an expand control; pan and zoom in
   the expanded view. Verify a vertical drag on an inline diagram scrolls
   the chat.
-- [ ] 7.2 [app] Add the debug assertion that a `TrustedHostView` has no
+- [x] 7.2 [app] Add the debug assertion that a `TrustedHostView` has no
   `Scrollable` ancestor. Verify with a test that expects the assertion.
-- [ ] 7.3 [app] Inset horizontal drag targets by
+- [x] 7.3 [app] Inset horizontal drag targets by
   `MediaQuery.systemGestureInsets`. Verify with a widget test at a
   screen edge.
-- [ ] 7.4 [app] Provide the targeting-mode hook (toggle or long-press)
+- [x] 7.4 [app] Provide the targeting-mode hook (toggle or long-press)
   that `mock-studio` (as Comment mode) and the expanded HTML view (as
   Target mode) use. Verify a tap with the mode off reaches the content
   and with it on picks the element instead.
