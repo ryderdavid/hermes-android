@@ -1100,4 +1100,186 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  // Moved from contextual-visual-replies (cvr 4.5, 5.4) into
+  // surface-guardrails-and-baseline tasks 4.1 and 4.2.
+  group(
+    'inline and expanded native surfaces (surface-guardrails 4.1, 4.2)',
+    () {
+      List<Map<String, dynamic>> comparisonHistory() => [
+        {'id': 1, 'role': 'user', 'content': 'compare storage plans'},
+        {
+          'id': 2,
+          'role': 'assistant',
+          'content': 'Comparing.',
+          'tool_calls': [
+            {
+              'id': 'call_cmp',
+              'type': 'function',
+              'function': {'name': 'ui_render', 'arguments': '{}'},
+            },
+          ],
+        },
+        _surfaceRow(3),
+      ];
+
+      Finder inSurfaceCard(Finder matching) => find.descendant(
+        of: find.byKey(const ValueKey<String>('surface-card-s_compare')),
+        matching: matching,
+      );
+
+      List<String> tooltipsUnder(Finder root) => find
+          .descendant(of: root, matching: find.byType(Tooltip))
+          .evaluate()
+          .map((e) => (e.widget as Tooltip).message ?? '')
+          .toList();
+
+      testWidgets('4.1: a comparison surface and the head revision card show '
+          'their content in the transcript with no tap (cvr D12)', (
+        tester,
+      ) async {
+        _phone(tester);
+        surfacesEnabled.value = true;
+        addTearDown(() => surfacesEnabled.value = false);
+        final gateway = FakeSurfacesGateway()
+          ..surfaces['s_compare'] = optionCompareSurface();
+        await _pumpChat(
+          tester,
+          surfaces: gateway,
+          history: [
+            ...comparisonHistory(),
+            {
+              'id': 4,
+              'role': 'assistant',
+              'content': 'The first briefing.\nMEDIA:${_path(1)}',
+            },
+            {
+              'id': 5,
+              'role': 'assistant',
+              'content': 'The revised briefing.\nMEDIA:${_path(2)}',
+            },
+          ],
+          files: {_path(1): _html(1), _path(2): _html(2)},
+        );
+        // Nothing is tapped in this test: only the transcript is scrolled.
+        expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+        final scroll = _transcript(tester);
+        scroll.jumpTo(0);
+        await tester.pumpAndSettle();
+        // The comparison's rows and values are drawn inside its card.
+        expect(
+          inSurfaceCard(find.text('Plan A')).hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          inSurfaceCard(find.text('40 GBP / month')).hitTestable(),
+          findsOneWidget,
+        );
+        expect(inSurfaceCard(find.text('Plan B')), findsOneWidget);
+        expect(inSurfaceCard(find.text('28 GBP / month')), findsOneWidget);
+
+        // The head revision (r2) shows its document in its card.
+        scroll.jumpTo(scroll.position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(find.text('Revision 2'), findsOneWidget);
+        expect(find.text('Headline 2').hitTestable(), findsOneWidget);
+        expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+      });
+
+      testWidgets('4.2: an expanded comparison shows its content and the chat '
+          'composer; a question keeps it open with the comparison as referent '
+          'and the answer above the composer; close returns to the transcript '
+          '(cvr D11, D13)', (tester) async {
+        _phone(tester);
+        surfacesEnabled.value = true;
+        addTearDown(() => surfacesEnabled.value = false);
+        final gateway = FakeSurfacesGateway()
+          ..surfaces['s_compare'] = optionCompareSurface();
+        final prompt = await _pumpChat(
+          tester,
+          surfaces: gateway,
+          history: comparisonHistory(),
+        );
+        final chatControls = tooltipsUnder(
+          find.byKey(const Key('chat-composer-overlay')),
+        );
+        expect(chatControls, contains('Send'));
+
+        final expand = inSurfaceCard(
+          find.byKey(const Key('surface-card-expand')),
+        );
+        await tester.ensureVisible(expand);
+        await tester.pumpAndSettle();
+        await tester.tap(expand);
+        await tester.pumpAndSettle();
+
+        // The same surface, expanded: its content with no further tap.
+        final view = find.byKey(const Key('workspace-fullscreen'));
+        expect(view, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('a2ui-workspace:s_compare')),
+          findsOne,
+        );
+        for (final value in ['Plan A', '40 GBP / month', '28 GBP / month']) {
+          expect(
+            find.descendant(of: view, matching: find.text(value)).hitTestable(),
+            findsWidgets,
+            reason: value,
+          );
+        }
+        // The chat's own composer, with exactly its controls.
+        expect(_footerField, findsOneWidget);
+        expect(tooltipsUnder(_footer), chatControls);
+
+        await _sendFromFooter(tester, 'which option is cheapest?');
+        expect(
+          prompt.sent.last,
+          'which option is cheapest?\n\n[viewing surface]\nsurface: s_compare\n'
+          'revision: 1',
+        );
+        expect(view, findsOneWidget);
+        expect(find.byKey(const Key('full-view-reply')), findsNothing);
+        prompt.reply('Plan B is cheapest at 28 GBP a month.');
+        await tester.pumpAndSettle();
+        expect(view, findsOneWidget);
+        final reply = find.descendant(
+          of: find.byKey(const Key('full-view-reply')),
+          matching: find.textContaining('Plan B is cheapest'),
+        );
+        expect(reply, findsOneWidget);
+        expect(
+          tester.getRect(find.byKey(const Key('full-view-reply'))).bottom,
+          lessThanOrEqualTo(tester.getRect(_footerField).top),
+        );
+        // Accessibility floors (4.3): every control in the expanded view,
+        // its close and the composer, is at least 48dp and labelled.
+        final semantics = tester.ensureSemantics();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        semantics.dispose();
+
+        // The existing close returns to the transcript, where the question
+        // and its answer appear once each, in order, below the comparison.
+        await tester.tap(find.byKey(const Key('workspace-close')));
+        await tester.pumpAndSettle();
+        expect(view, findsNothing);
+        expect(_chatField, findsOneWidget);
+        final question = find.text('which option is cheapest?');
+        final answer = find.textContaining('Plan B is cheapest');
+        expect(question, findsOneWidget);
+        expect(answer, findsOneWidget);
+        expect(
+          tester.getTopLeft(question).dy,
+          lessThan(tester.getTopLeft(answer).dy),
+        );
+        expect(
+          find.byKey(
+            const ValueKey<String>('surface-card-s_compare'),
+            skipOffstage: false,
+          ),
+          findsOneWidget,
+        );
+      });
+    },
+  );
 }
