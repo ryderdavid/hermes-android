@@ -51,16 +51,16 @@ Bead: hermes-agent-dc5.5.
 
 Bead: hmy-b9hc.2.3.
 
-- [ ] 4.1 [app] Parse `size_hint` in `surface_wire.dart`. Reserve its
+- [x] 4.1 [app] Parse `size_hint` in `surface_wire.dart`. Reserve its
   height on the first frame with component-shaped skeletons. Verify with
   widget tests: a surface with a hint never changes height as rows fill
   in; a surface without one behaves as before.
-- [ ] 4.2 [app] Clamp streamed row text to one line inline, full text in
+- [x] 4.2 [app] Clamp streamed row text to one line inline, full text in
   the expanded view. Verify with a widget test using a 120-character
   label.
-- [ ] 4.3 [app] Queue surface events and apply them in one post-frame
+- [x] 4.3 [app] Queue surface events and apply them in one post-frame
   callback. Verify five events in one frame cause one layout.
-- [ ] 4.4 [app] Key each surface by `ValueKey(surface_id)`. Verify a new
+- [x] 4.4 [app] Key each surface by `ValueKey(surface_id)`. Verify a new
   revision keeps the same element.
 
 ## 5. App: reader anchoring (P6)
