@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
+import 'package:hermes_android/core/surfaces/surface_renderers.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
+import 'package:hermes_android/core/trusted_host/trust_tier.dart';
 
 const fakeSurfaceId = 's_9f2c41a07b3e';
+
+/// The app's tier table plus the test renderer id `fake`, drawn as native.
+const fakeRendererTiers = {...surfaceRendererTiers, 'fake': TrustTier.t0};
+
+/// A registry of [renderers] in which the test renderer id `fake` has a
+/// tier, so it is drawn.
+SurfaceRendererRegistry fakeRegistry(Iterable<SurfaceRenderer> renderers) =>
+    SurfaceRendererRegistry.withTiers(renderers, fakeRendererTiers);
 
 /// An envelope with the given fields; the payload is whatever the test's
 /// renderer wants to see.

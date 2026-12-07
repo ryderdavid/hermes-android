@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/workspace/surface_workspace.dart';
 import 'package:hermes_android/core/widgets/surface_card.dart';
@@ -23,7 +22,7 @@ Widget _page(SurfaceWorkspaceController controller) => SurfaceWorkspaceHost(
           title: 'Release plan',
           fallbackText: 'A plan with four steps.',
           status: SurfaceStatus.ready,
-          registry: SurfaceRendererRegistry([DemoWorkspaceRenderer()]),
+          registry: fakeRegistry([DemoWorkspaceRenderer()]),
           envelope: fakeEnvelope(title: 'Release plan'),
           onExpand: () {},
         ),
