@@ -116,6 +116,14 @@ Future<_ScopeLog> _pump(
   return log;
 }
 
+/// The posters shown inline (the transcript holds no live view, W1).
+final Finder _posters = find.byWidgetPredicate(
+  (widget) =>
+      widget is Image &&
+      widget.key is ValueKey<String> &&
+      (widget.key! as ValueKey<String>).value.startsWith('media-card-poster-'),
+);
+
 void main() {
   testWidgets('a published worker file opens the exact revision in chat', (
     tester,
@@ -129,7 +137,7 @@ void main() {
       surfaceFile: true,
     );
     expect(files.requested, [_path(2)]);
-    expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+    expect(_posters, findsOneWidget);
     expect(find.text('Revision 2'), findsOneWidget);
     await tester.tap(find.byKey(const Key('media-card-maximize')));
     await tester.pumpAndSettle();
@@ -147,7 +155,7 @@ void main() {
       cards: [_path(1)],
       files: files,
     );
-    expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+    expect(_posters, findsOneWidget);
     expect(find.text('Revision 1'), findsOneWidget);
     expect(find.byKey(const Key('media-card-superseded')), findsNothing);
     expect(find.text('Q3 briefing'), findsOneWidget);
@@ -173,8 +181,8 @@ void main() {
       find.descendant(of: r2, matching: find.text('Superseded')),
       findsNothing,
     );
-    // Earlier revision keeps its preview (R7 default).
-    expect(find.byKey(const Key('preview-stub')), findsNWidgets(2));
+    // Earlier revision keeps its poster (R7 default).
+    expect(_posters, findsNWidgets(2));
   });
 
   testWidgets('r3 based on r1 makes r2 superseded', (tester) async {
@@ -203,7 +211,7 @@ void main() {
       files: files,
     );
     expect(find.byKey(const Key('media-card-revision-label')), findsNothing);
-    expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+    expect(_posters, findsOneWidget);
   });
 
   testWidgets('offline with r1 never downloaded: number, superseded and '
@@ -218,7 +226,7 @@ void main() {
     expect(find.text('Revision 1'), findsOneWidget);
     expect(find.text('Superseded'), findsOneWidget);
     // The existing unavailable state, never another revision's content.
-    expect(find.byKey(const Key('preview-stub')), findsNothing);
+    expect(_posters, findsNothing);
     expect(find.textContaining('offline'), findsOneWidget);
 
     await tester.longPress(find.byKey(Key('media-card-${_path(1)}')));
@@ -240,7 +248,7 @@ void main() {
       cards: [_path(1)],
       files: files,
     );
-    await tester.longPress(find.byKey(const Key('preview-stub')));
+    await tester.longPress(_posters.first);
     await tester.pumpAndSettle();
     expect(find.text('Latest'), findsOneWidget);
     expect(find.text('Shown'), findsOneWidget);

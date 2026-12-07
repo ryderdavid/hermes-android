@@ -3,22 +3,34 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import '../l10n/l10n.dart';
 import '../utils/html_artifact_preview.dart';
 import 'targeting_mode.dart';
 
-/// Sandboxed live preview of one HTML artifact.
+/// Sandboxed live view of one HTML artifact: the expanded view and the
+/// fullscreen dialog. The transcript shows a static poster instead
+/// (`transcript-placement-and-streaming` P1, P2; placement rule W1).
 ///
 /// Security posture mirrors the desktop's opaque-origin `sandbox` iframe:
 /// JavaScript runs, but file access is off, there is NO `addJavascriptInterface`
 /// bridge, every top-level navigation is prevented, and the served document
-/// carries [kArtifactPreviewCsp]. Content is loaded with `loadHtmlString`
-/// (opaque base URL) — never `file://`, which fails anyway with file access
-/// disabled. Single-file HTML artifacts render fully; relative sibling assets
-/// do not resolve under an opaque base URL (same limitation as the desktop
-/// srcdoc preview).
+/// carries [kArtifactPreviewCsp] (no network at all) and, before any script
+/// of its own, [kArtifactRemoveWebRtcScript]. Content is loaded with
+/// `loadHtmlString` (opaque base URL) — never `file://`, which fails anyway
+/// with file access disabled. Single-file HTML artifacts render fully;
+/// relative sibling assets do not resolve under an opaque base URL (same
+/// limitation as the desktop srcdoc preview).
+///
+/// Lifecycle (P2): at most one live view exists in the app; showing a
+/// second releases the first. A live view releases its WebView when the
+/// app goes to the background (and loads afresh on return) and when the
+/// system reports memory pressure (a Refresh button loads it again). A
+/// released view unloads its page at once; the platform view is disposed
+/// with it.
 ///
 /// Appearance: a document that opts in with
 /// `<meta name="hermes-color-scheme" content="adaptive">` in its `<head>`
@@ -29,7 +41,7 @@ import 'targeting_mode.dart';
 /// theme changes. This is one-way host-to-page state; no bridge is added.
 ///
 /// [controllerFactory] / [webViewBuilder] are injectable so widget tests can
-/// pump the surrounding card without a platform WebView.
+/// pump the surrounding view without a platform WebView.
 class HtmlArtifactPreview extends StatefulWidget {
   final Uint8List bytes;
 
@@ -39,13 +51,7 @@ class HtmlArtifactPreview extends StatefulWidget {
 
   /// Fullscreen canvas mode: enables pinch-zoom/pan in the WebView (no
   /// on-screen zoom buttons) so canvas-style artifacts can be explored.
-  /// Off in the fixed in-bubble pane.
   final bool enableZoom;
-
-  /// Inline content-flow reports can report a measured height-to-width ratio.
-  /// Null results let the host retain its bounded preview. No page-to-host
-  /// channel is exposed: only the result of the host's fixed script is read.
-  final ValueChanged<double?>? onContentAspectRatio;
 
   /// Target mode (placement rule G5): while it is on, a tap on the page
   /// picks the element under it for [onTarget] instead of reaching the
@@ -63,7 +69,6 @@ class HtmlArtifactPreview extends StatefulWidget {
     required this.bytes,
     required this.backgroundColor,
     this.enableZoom = false,
-    this.onContentAspectRatio,
     this.targeting,
     this.targetByLongPress = false,
     this.onTarget,
@@ -71,12 +76,31 @@ class HtmlArtifactPreview extends StatefulWidget {
     this.webViewBuilder,
   });
 
+  /// How many live views hold a WebView right now (at most one).
+  @visibleForTesting
+  static int get debugLiveCount =>
+      _HtmlArtifactPreviewState._live == null ? 0 : 1;
+
   @override
   State<HtmlArtifactPreview> createState() => _HtmlArtifactPreviewState();
 }
 
-class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
-  late final WebViewController _controller;
+/// Why a view holds no WebView.
+enum _Released {
+  /// The app is in the background; it loads again on return.
+  background,
+
+  /// Memory pressure, or another live view took over; Refresh loads it.
+  waiting,
+}
+
+class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview>
+    with WidgetsBindingObserver {
+  /// The one view that holds a WebView, if any.
+  static _HtmlArtifactPreviewState? _live;
+
+  WebViewController? _controller;
+  _Released? _released;
   late final String _html;
 
   /// Where the host scheme is stamped; null unless the document opted in
@@ -90,67 +114,78 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   /// [didChangeDependencies] reads the theme.
   ArtifactColorScheme? _colorScheme;
   bool _loadFailed = false;
-  Timer? _measurementTimer;
-  bool _measuring = false;
-  bool _measurementEnabled = true;
-
-  void _startMeasuring() {
-    if (widget.onContentAspectRatio == null) return;
-    _measurementTimer?.cancel();
-    unawaited(_measureContent());
-    // Recheck for font loads, width changes, and in-page interactions. Only
-    // one platform evaluation is in flight, and only for mounted reports.
-    _measurementTimer = Timer.periodic(
-      const Duration(milliseconds: 350),
-      (_) => unawaited(_measureContent()),
-    );
-  }
-
-  Future<void> _measureContent() async {
-    if (_measuring || _loadFailed || !_measurementEnabled) return;
-    _measuring = true;
-    double? ratio;
-    try {
-      final result = await _controller.runJavaScriptReturningResult(
-        artifactContentHeightScript,
-      );
-
-      ratio = switch (result) {
-        num value => value.toDouble(),
-        String value => double.tryParse(value),
-        _ => null,
-      };
-    } catch (_) {
-      // The bounded preview remains available if measurement is unsupported.
-    } finally {
-      _measuring = false;
-    }
-    if (!mounted) return;
-    widget.onContentAspectRatio?.call(
-      ratio != null && ratio.isFinite && ratio > 0 ? ratio : null,
-    );
-  }
-
-  @override
-  void dispose() {
-    _measurementTimer?.cancel();
-    super.dispose();
-  }
 
   @override
   void initState() {
     super.initState();
-    _controller = (widget.controllerFactory ?? WebViewController.new)();
+    WidgetsBinding.instance.addObserver(this);
     _html = decodeArtifactHtml(widget.bytes);
     _target = findArtifactColorSchemeTarget(_html);
   }
 
   @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _release(null);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        if (_controller != null) _release(_Released.background);
+      case AppLifecycleState.resumed:
+        if (_released == _Released.background) _goLive();
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    if (_controller != null) _release(_Released.waiting);
+  }
+
+  /// Takes the one live slot and loads the document afresh.
+  void _goLive() {
+    final previous = _live;
+    if (previous != null && previous != this) {
+      previous._release(_Released.waiting);
+    }
+    _live = this;
+    final controller = (widget.controllerFactory ?? WebViewController.new)();
+    _controller = controller;
+    _loadFailed = false;
+    if (_released != null && mounted) setState(() => _released = null);
+    unawaited(_configureAndLoad(controller));
+  }
+
+  /// Drops the WebView: the page is unloaded at once and the platform view
+  /// goes with the widget. [reason] null means the view is going away.
+  void _release(_Released? reason) {
+    final controller = _controller;
+    _controller = null;
+    if (_live == this) _live = null;
+    if (controller != null) {
+      unawaited(
+        controller.loadHtmlString('<!doctype html>').catchError((Object _) {}),
+      );
+    }
+    if (reason == null || !mounted) return;
+    setState(() => _released = reason);
+    // Frames are off in the background; force one so the platform view is
+    // disposed now, not when the app returns.
+    if (reason == _Released.background) {
+      SchedulerBinding.instance.scheduleForcedFrame();
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.onContentAspectRatio != null) {
-      _measurementEnabled = TickerMode.valuesOf(context).enabled;
-    }
     // The active theme, not the OS: the app's Appearance setting can force
     // light or dark, while the WebView's prefers-color-scheme follows the OS.
     final scheme = ArtifactColorScheme.fromBrightness(
@@ -159,7 +194,7 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
     final previous = _colorScheme;
     _colorScheme = scheme;
     if (previous == null) {
-      unawaited(_configureAndLoad());
+      _goLive();
     } else if (previous != scheme) {
       // Update in place: no reload, so in-page state survives.
       _syncColorScheme();
@@ -171,31 +206,33 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   /// while the document is still loading is not lost.
   void _syncColorScheme() {
     final scheme = _colorScheme;
-    if (!_adaptive || scheme == null || _loadFailed) return;
+    final controller = _controller;
+    if (!_adaptive || scheme == null || _loadFailed || controller == null) {
+      return;
+    }
     unawaited(
-      _controller
+      controller
           .runJavaScript(artifactColorSchemeScript(scheme))
           .catchError((Object _) {}),
     );
   }
 
-  Future<void> _configureAndLoad() async {
+  Future<void> _configureAndLoad(WebViewController controller) async {
     try {
       // Sandbox: scripts on, everything else locked down.
-      await _controller.setJavaScriptMode(JavaScriptMode.unrestricted);
-      await _controller.setNavigationDelegate(
+      await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await controller.setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) => NavigationDecision.prevent,
           onPageFinished: (_) {
-            if (!mounted) return;
+            if (!mounted || _controller != controller) return;
             _syncColorScheme();
-            _startMeasuring();
           },
         ),
       );
-      await _controller.setBackgroundColor(widget.backgroundColor);
+      await controller.setBackgroundColor(widget.backgroundColor);
       // No addJavascriptInterface anywhere: the page gets no host bridge.
-      final platform = _controller.platform;
+      final platform = controller.platform;
       if (platform is AndroidWebViewController) {
         await platform.setAllowFileAccess(false);
         await platform.setAllowContentAccess(false);
@@ -203,8 +240,10 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
         // (setDisplayZoomControls(false)); pinch-zoom needs only supportZoom.
       }
       if (widget.enableZoom) {
-        await _controller.enableZoom(true);
+        await controller.enableZoom(true);
       }
+      // A view released while it was being set up loads nothing.
+      if (_controller != controller) return;
       // An adaptive document gets the scheme in its markup so the first
       // paint already matches the app.
       final scheme = _colorScheme;
@@ -212,9 +251,11 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
       final html = target != null && scheme != null
           ? applyArtifactColorScheme(_html, target, scheme)
           : _html;
-      await _controller.loadHtmlString(injectArtifactCsp(html));
+      await controller.loadHtmlString(injectArtifactCsp(html));
     } catch (e) {
-      if (mounted) setState(() => _loadFailed = true);
+      if (mounted && _controller == controller) {
+        setState(() => _loadFailed = true);
+      }
     }
   }
 
@@ -223,13 +264,18 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   Future<void> _pick(Offset position) async {
     final size = context.size;
     final onTarget = widget.onTarget;
-    if (size == null || size.isEmpty || onTarget == null || _loadFailed) {
+    final controller = _controller;
+    if (size == null ||
+        size.isEmpty ||
+        onTarget == null ||
+        _loadFailed ||
+        controller == null) {
       return;
     }
     HtmlArtifactTarget? target;
     try {
       target = HtmlArtifactTarget.parse(
-        await _controller.runJavaScriptReturningResult(
+        await controller.runJavaScriptReturningResult(
           artifactElementAtScript(
             position.dx / size.width,
             position.dy / size.height,
@@ -247,10 +293,27 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
     if (_loadFailed) {
       return const SizedBox.shrink();
     }
+    final controller = _controller;
+    if (controller == null) {
+      return ColoredBox(
+        key: const Key('html-artifact-released'),
+        color: widget.backgroundColor,
+        child: _released == _Released.waiting
+            ? Center(
+                child: IconButton.filledTonal(
+                  key: const Key('html-artifact-reload'),
+                  tooltip: context.l10n.refresh,
+                  icon: const Icon(Icons.refresh),
+                  onPressed: _goLive,
+                ),
+              )
+            : const SizedBox.expand(),
+      );
+    }
     final builder = widget.webViewBuilder;
     final view = builder != null
-        ? builder(_controller)
-        : WebViewWidget(controller: _controller);
+        ? builder(controller)
+        : WebViewWidget(controller: controller);
     final targeting = widget.targeting;
     if (targeting == null || widget.onTarget == null) return view;
     return TargetingRegion(

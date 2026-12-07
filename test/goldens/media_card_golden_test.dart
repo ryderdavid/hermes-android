@@ -3,14 +3,17 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/artifacts/html_poster.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/utils/media_tags.dart';
 import 'package:hermes_android/core/widgets/media_artifact_card.dart';
 
+import '../support/fake_html_posters.dart';
 import 'golden_harness.dart';
 
 /// `MEDIA:` artifact cards (chat-header-redesign D7): chromeless image and
-/// HTML surfaces, and the bordered card for a streaming image and a PDF.
+/// HTML poster surfaces (transcript-placement-and-streaming P1), and the
+/// bordered card for a streaming image and a PDF.
 class _Files implements RemoteFilesDataSource {
   _Files(this.files);
   final Map<String, List<int>> files;
@@ -52,12 +55,40 @@ Future<Uint8List> _chartPng(ColorScheme scheme) async {
   return data!.buffer.asUint8List();
 }
 
+/// A board-like poster in the variant's own scheme colours, standing in
+/// for what the offscreen capture draws.
+Future<Uint8List> _posterPng(ColorScheme scheme) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  const rect = Rect.fromLTWH(0, 0, 320, 284);
+  canvas.drawRect(rect, Paint()..color = scheme.secondaryContainer);
+  final card = Paint()..color = scheme.surfaceContainerLowest;
+  for (var i = 0; i < 3; i++) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(16 + i * 100.0, 24, 88, 236),
+        const Radius.circular(12),
+      ),
+      card,
+    );
+  }
+  final image = await recorder.endRecording().toImage(320, 284);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
+}
+
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.ref, required this.files, this.final_ = true});
+  const _Bubble({
+    required this.ref,
+    required this.files,
+    this.final_ = true,
+    this.posters,
+  });
 
   final MediaTagRef ref;
   final _Files files;
   final bool final_;
+  final HtmlPosterService? posters;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +105,7 @@ class _Bubble extends StatelessWidget {
                 ref: ref,
                 filesClient: () => files,
                 allowPreview: final_,
+                posterService: posters ?? fakePosterService(),
                 // A platform WebView cannot render in tests.
                 previewBuilder: (_) => ColoredBox(
                   color: scheme.secondaryContainer,
@@ -126,15 +158,20 @@ void main() {
     });
 
     testWidgets('media card chromeless html ${variant.name}', (tester) async {
+      final png = (await tester.runAsync(
+        () => _posterPng(variant.theme.colorScheme),
+      ))!;
       await pumpGolden(
         tester,
         _Bubble(
           ref: const MediaTagRef(path: '/out/board.html'),
           files: _Files({'/out/board.html': _html.codeUnits}),
+          posters: fakePosterService(capturer: FakePosterCapturer(png: png)),
         ),
         variant: variant,
         size: _size,
       );
+      await _decodeImages(tester);
       await matchGolden(
         tester,
         'artifacts/media_card_html_${variant.name}.png',

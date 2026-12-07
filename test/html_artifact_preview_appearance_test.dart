@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/artifacts/html_poster.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/html_artifact_preview.dart';
@@ -11,6 +12,8 @@ import 'package:hermes_android/core/widgets/html_artifact_preview.dart';
 import 'package:hermes_android/core/widgets/media_artifact_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+
+import 'support/fake_html_posters.dart';
 
 /// Records what the preview asks of the platform WebView, so the
 /// host-to-document appearance sync is testable without a real WebView.
@@ -44,8 +47,6 @@ class _FakeController extends PlatformWebViewController {
   final List<String> scripts = [];
   _FakeNavigationDelegate? navigation;
   bool javaScriptEnabled = false;
-  Object measurement = 'null';
-  final measurementScripts = <String>[];
 
   /// The last scheme any script set, or null when none ran.
   String? get lastScriptScheme {
@@ -86,10 +87,8 @@ class _FakeController extends PlatformWebViewController {
   }
 
   @override
-  Future<Object> runJavaScriptReturningResult(String javaScript) async {
-    measurementScripts.add(javaScript);
-    return measurement;
-  }
+  Future<Object> runJavaScriptReturningResult(String javaScript) async =>
+      'null';
 
   @override
   Future<void> addJavaScriptChannel(
@@ -206,16 +205,6 @@ Future<void> _setMode(
 ) async {
   mode.value = value;
   await tester.pumpAndSettle();
-}
-
-void _longPressCard(WidgetTester tester, Finder surface) {
-  final detector = find.ancestor(
-    of: surface,
-    matching: find.byWidgetPredicate(
-      (w) => w is GestureDetector && w.onLongPress != null,
-    ),
-  );
-  tester.widget<GestureDetector>(detector.first).onLongPress!();
 }
 
 void main() {
@@ -407,12 +396,17 @@ void main() {
           '<meta name="hermes-color-scheme" content="adaptive"><p>x</p>';
       await _pumpPreview(tester, html: implied, themeMode: ThemeMode.dark);
       final controller = platform.controllers.single;
+      // The doctype stays first; the policy comes before every element.
       expect(
         controller.loadedHtml.single,
         startsWith(
           '<!-- mock -->\n<!doctype html>'
-          '<html data-hermes-color-scheme="dark">',
+          '<meta http-equiv="Content-Security-Policy"',
         ),
+      );
+      expect(
+        controller.loadedHtml.single,
+        contains('<html data-hermes-color-scheme="dark"><meta name='),
       );
       controller.finishLoad();
       expect(controller.lastScriptScheme, 'dark');
@@ -428,6 +422,7 @@ void main() {
       bool allowPreview = true,
       String html = _adaptiveHtml,
       MediaTagRef ref = plainRef,
+      HtmlPosterService? posters,
     }) async {
       final mode = ValueNotifier(ThemeMode.light);
       addTearDown(mode.dispose);
@@ -450,6 +445,7 @@ void main() {
                     ref: ref,
                     filesClient: () => files,
                     allowPreview: allowPreview,
+                    posterService: posters,
                   ),
                 ),
               ),
@@ -461,169 +457,77 @@ void main() {
       return mode;
     }
 
-    testWidgets('inline and fullscreen previews both follow the app theme', (
-      tester,
-    ) async {
-      final mode = await pumpCard(tester);
-      final inline = platform.controllers.single;
+    testWidgets('the card shows a poster in the app appearance and no live '
+        'view; fullscreen follows the theme in place; a theme switch shows '
+        'the other poster', (tester) async {
+      final capturer = FakePosterCapturer();
+      final mode = await pumpCard(
+        tester,
+        posters: fakePosterService(capturer: capturer),
+      );
+      expect(platform.controllers, isEmpty);
       expect(
-        inline.loadedHtml.single,
+        capturer.requests.single.html,
         contains('data-hermes-color-scheme="light"'),
       );
+      expect(capturer.requests.single.html, contains(kArtifactPreviewCsp));
 
       await tester.tap(find.byKey(const Key('media-card-maximize')));
       await tester.pumpAndSettle();
-      expect(platform.controllers, hasLength(2));
-      final fullscreen = platform.controllers.last;
+      final fullscreen = platform.controllers.single;
       expect(
         fullscreen.loadedHtml.single,
         contains('data-hermes-color-scheme="light"'),
       );
 
       await _setMode(tester, mode, ThemeMode.dark);
-      expect(inline.lastScriptScheme, 'dark');
       expect(fullscreen.lastScriptScheme, 'dark');
-      expect(inline.loadedHtml, hasLength(1));
       expect(fullscreen.loadedHtml, hasLength(1));
+      // The card under the dialog now wants the dark poster.
+      expect(capturer.requests, hasLength(2));
+      expect(
+        capturer.requests.last.html,
+        contains('data-hermes-color-scheme="dark"'),
+      );
+
+      // Closing unloads the live page; only posters remain.
+      await tester.tap(find.byKey(const Key('media-card-close-preview')));
+      await tester.pumpAndSettle();
+      expect(fullscreen.loadedHtml.last, '<!doctype html>');
+      expect(HtmlArtifactPreview.debugLiveCount, 0);
+      expect(platform.controllers, hasLength(1));
     });
 
-    testWidgets('a streaming message still mounts no preview', (tester) async {
-      await pumpCard(tester, allowPreview: false);
+    testWidgets('a streaming message still captures and mounts nothing', (
+      tester,
+    ) async {
+      final capturer = FakePosterCapturer();
+      await pumpCard(
+        tester,
+        allowPreview: false,
+        posters: fakePosterService(capturer: capturer),
+      );
       expect(platform.controllers, isEmpty);
+      expect(capturer.requests, isEmpty);
     });
 
-    testWidgets('a content-height card grows and shrinks without reopening', (
-      tester,
-    ) async {
+    testWidgets('a content-height opt-in no longer sizes the card: the poster '
+        'keeps 9:8 and its expand button', (tester) async {
       await pumpCard(
         tester,
-        html: _adaptiveHtml.replaceFirst('</head>', '$_inlineMeta</head>'),
+        html: _adaptiveHtml.replaceFirst(
+          '</head>',
+          '<meta name="hermes-inline-layout" content="content-height"></head>',
+        ),
       );
-      final controller = platform.controllers.single;
+      expect(platform.controllers, isEmpty);
       final card = find.byKey(Key('media-card-preview-${ref.path}'));
-      final expand = find.byKey(const Key('media-card-maximize'));
-      final bounded = tester.getSize(card).height;
-      controller.measurement = 2.5;
-      controller.finishLoad();
-      await tester.pumpAndSettle();
-      expect(tester.getSize(card).height, greaterThan(bounded));
-      expect(tester.getSize(card).height, 802);
-      expect(expand, findsNothing);
-      final viewport = find.byType(Scrollable);
-      final position = tester.state<ScrollableState>(viewport).position;
-      await tester.dragFrom(tester.getCenter(card), const Offset(0, -180));
-      await tester.pumpAndSettle();
-      expect(position.pixels, greaterThan(0));
-
-      controller.measurement = '0.5';
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pumpAndSettle();
-      expect(tester.getSize(card).height, 162);
-      expect(expand, findsNothing);
-      expect(controller.loadedHtml, hasLength(1));
-
-      for (final value in ['NaN', 100]) {
-        controller.measurement = value;
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pumpAndSettle();
-        expect(tester.getSize(card).height, bounded);
-        expect(expand, findsOneWidget);
-      }
-
-      await tester.pumpWidget(const SizedBox.shrink());
-      final reads = controller.measurementScripts.length;
-      await tester.pump(const Duration(seconds: 1));
+      final window = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(
-        controller.measurementScripts,
-        List.filled(reads, artifactContentHeightScript),
+        tester.getSize(card).height,
+        htmlPreviewHeight(width: 320, safeWindowHeight: window.height),
       );
-    });
-
-    testWidgets('a versioned content-height briefing that fits inline has '
-        'no maximize but opens full view from its actions sheet; an '
-        'ordinary content-height report gains nothing (acceptance §4.1)', (
-      tester,
-    ) async {
-      const briefing = MediaTagRef(
-        path: '/h/.hermes/artifacts/design/proj-1/brief/q3-briefing.r1.html',
-      );
-      final html = _adaptiveHtml.replaceFirst(
-        '</head>',
-        '$_inlineMeta<meta name="hermes-artifact" content="project=proj-1;'
-            'artifact=brief;revision=od1;n=1;title=Q3 briefing"></head>',
-      );
-      await pumpCard(tester, html: html, ref: briefing);
-      final controller = platform.controllers.single;
-      controller.measurement = 1.2;
-      controller.finishLoad();
-      await tester.pumpAndSettle();
-      final card = find.byKey(Key('media-card-preview-${briefing.path}'));
-      expect(tester.getSize(card).height, greaterThan(300));
-      // No chrome restored on the inline card.
-      expect(find.byKey(const Key('media-card-maximize')), findsNothing);
-
-      // The fake WebView is not hit-testable; call the card's own
-      // long-press (on a device the platform view forwards to it).
-      _longPressCard(tester, card);
-      await tester.pumpAndSettle();
-      final open = find.byKey(const Key('media-card-menu-open-full-view'));
-      expect(open, findsOneWidget);
-      expect(find.text('Open in full view'), findsOneWidget);
-      await tester.tap(open);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('media-card-fullscreen-document')), findsOne);
-      expect(platform.controllers, hasLength(2));
-    });
-
-    testWidgets('an ordinary content-height report offers no full view entry', (
-      tester,
-    ) async {
-      await pumpCard(
-        tester,
-        html: _adaptiveHtml.replaceFirst('</head>', '$_inlineMeta</head>'),
-      );
-      final controller = platform.controllers.single;
-      controller.measurement = 1.2;
-      controller.finishLoad();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('media-card-maximize')), findsNothing);
-      _longPressCard(
-        tester,
-        find.byKey(Key('media-card-preview-${plainRef.path}')),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('media-card-menu-download')), findsOneWidget);
-      expect(
-        find.byKey(const Key('media-card-menu-open-full-view')),
-        findsNothing,
-      );
-    });
-
-    testWidgets('an ordinary HTML preview is not measured', (tester) async {
-      await pumpCard(tester);
-      final controller = platform.controllers.single..measurement = 1.5;
-      controller.finishLoad();
-      await tester.pump(const Duration(seconds: 1));
-      expect(controller.measurementScripts, isEmpty);
       expect(find.byKey(const Key('media-card-maximize')), findsOneWidget);
     });
   });
-
-  test('content-height opt-in requires a real meta in the head', () {
-    expect(
-      artifactOptsIntoInlineContentHeight('<head>$_inlineMeta</head>'),
-      isTrue,
-    );
-    for (final text in [
-      '<head><!-- $_inlineMeta --></head>',
-      '<head><script>"$_inlineMeta"</script></head>',
-      '<head></head><body>$_inlineMeta</body>',
-      _adaptiveHtml,
-    ]) {
-      expect(artifactOptsIntoInlineContentHeight(text), isFalse, reason: text);
-    }
-  });
 }
-
-const _inlineMeta =
-    '<meta name="hermes-inline-layout" content="content-height">';

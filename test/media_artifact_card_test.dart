@@ -100,10 +100,16 @@ void main() {
   const htmlRef = MediaTagRef(path: '/out/mockup.html');
   final smallHtml = '<html><head></head><body>hi</body></html>'.codeUnits;
 
-  testWidgets('html ref on a final message mounts the preview', (tester) async {
+  testWidgets('html ref on a final message shows a poster, no live view', (
+    tester,
+  ) async {
     final files = FakeMediaFiles({'/out/mockup.html': smallHtml});
     await pumpCard(tester, ref: htmlRef, files: files, allowPreview: true);
-    expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+    expect(
+      find.byKey(const Key('media-card-poster-/out/mockup.html')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('preview-stub')), findsNothing);
     expect(
       find.byKey(const Key('media-card-/out/mockup.html')),
       findsOneWidget,
@@ -152,7 +158,7 @@ void main() {
   });
 
   testWidgets(
-    're-pointing the card at a new path re-downloads and re-keys the preview',
+    're-pointing the card at a new path re-downloads and shows its poster',
     (tester) async {
       final files = FakeMediaFiles({
         '/out/a.html': smallHtml,
@@ -164,7 +170,10 @@ void main() {
         files: files,
         allowPreview: true,
       );
-      expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+      expect(
+        find.byKey(const Key('media-card-poster-/out/a.html')),
+        findsOneWidget,
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -191,7 +200,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(files.requested, ['/out/a.html', '/out/b.html']);
-      expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+      expect(
+        find.byKey(const Key('media-card-poster-/out/a.html')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('media-card-poster-/out/b.html')),
+        findsOneWidget,
+      );
     },
   );
 
@@ -204,15 +220,15 @@ void main() {
 
       await tester.tap(find.byKey(const Key('media-card-maximize')));
       await tester.pumpAndSettle();
-      // Fullscreen dialog carries the close button; the stub renders in both
-      // the in-bubble pane and the dialog.
+      // Fullscreen dialog carries the close button; the live view runs
+      // only there, never in the bubble (W1).
       expect(find.byKey(const Key('media-card-close-preview')), findsOneWidget);
-      expect(find.byKey(const Key('preview-stub')), findsNWidgets(2));
+      expect(find.byKey(const Key('preview-stub')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('media-card-close-preview')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('media-card-close-preview')), findsNothing);
-      expect(find.byKey(const Key('preview-stub')), findsOneWidget);
+      expect(find.byKey(const Key('preview-stub')), findsNothing);
     },
   );
 
@@ -249,7 +265,7 @@ void main() {
 
       await tester.tap(_maximize);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('preview-stub')), findsNWidgets(2));
+      expect(find.byKey(const Key('preview-stub')), findsOneWidget);
       expect(find.text('mockup.html'), findsOneWidget);
       expect(
         find.byKey(const Key('media-card-fullscreen-download')),
