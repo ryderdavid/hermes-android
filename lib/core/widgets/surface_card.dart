@@ -692,6 +692,10 @@ class _AnswerReceipt extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Deviation (no M3 component for an answer receipt): 18dp,
+                // the M3 size for an icon beside one label line (buttons,
+                // chips); recorded in surface-guardrails-and-baseline
+                // design.md.
                 Icon(
                   Icons.touch_app_outlined,
                   size: 18,

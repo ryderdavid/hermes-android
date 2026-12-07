@@ -204,7 +204,7 @@ class FullViewReply extends StatelessWidget {
                 child: MarkdownBody(
                   data: text,
                   selectable: false,
-                  styleSheet: MarkdownStyleSheet.fromTheme(theme),
+                  styleSheet: fullViewReplyStyleSheet(theme),
                 ),
               ),
             ),
@@ -213,4 +213,34 @@ class FullViewReply extends StatelessWidget {
       },
     );
   }
+}
+
+/// The reply's Markdown: flutter_markdown's theme sheet for type and
+/// spacing, with every colour taken from a scheme role as
+/// `threadMarkdownStyleSheet` (thread_markdown.dart) does. The library's own link blue and blue
+/// quote fill fail the 4.5:1 text floor (hmy-b9hc.17).
+MarkdownStyleSheet fullViewReplyStyleSheet(ThemeData theme) {
+  final scheme = theme.colorScheme;
+  final sheet = MarkdownStyleSheet.fromTheme(theme);
+  return sheet.copyWith(
+    a: TextStyle(color: scheme.primary),
+    // Same inline code and code block fill as chat messages.
+    code: sheet.code?.copyWith(backgroundColor: scheme.surfaceContainerHighest),
+    codeblockDecoration: BoxDecoration(
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    // No fill: the quote text sits on the reply surface, marked by a rule.
+    blockquote: sheet.blockquote?.copyWith(color: scheme.onSurfaceVariant),
+    blockquoteDecoration: BoxDecoration(
+      border: Border(left: BorderSide(color: scheme.primary, width: 3)),
+    ),
+    blockquotePadding: const EdgeInsets.only(left: 12),
+    checkbox: sheet.checkbox?.copyWith(color: scheme.primary),
+    tableBorder: TableBorder.all(color: scheme.outlineVariant),
+    // The M3 divider: 1dp, outlineVariant.
+    horizontalRuleDecoration: BoxDecoration(
+      border: Border(top: BorderSide(color: scheme.outlineVariant)),
+    ),
+  );
 }
