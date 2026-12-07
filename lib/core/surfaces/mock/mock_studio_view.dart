@@ -585,6 +585,7 @@ class MockStudioViewState extends State<MockStudioView> {
           ),
         );
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             chrome,
             Expanded(

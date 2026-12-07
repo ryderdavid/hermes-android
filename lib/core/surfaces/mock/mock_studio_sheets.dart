@@ -465,7 +465,7 @@ class MockPartsList extends StatelessWidget {
       shrinkWrap: true,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HermesSpacing.xl),
+          padding: EdgeInsets.zero,
           child: Text(l10n.mock_parts_title, style: theme.textTheme.titleLarge),
         ),
         if (parts.isEmpty)
@@ -476,9 +476,7 @@ class MockPartsList extends StatelessWidget {
         for (final part in parts)
           ListTile(
             key: Key('mock-part-${part.mid}'),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: HermesSpacing.xl,
-            ),
+            contentPadding: EdgeInsets.zero,
             title: Text(part.label.isEmpty ? part.mid : part.label),
             onTap: () => onPick(part),
           ),
@@ -514,7 +512,7 @@ class MockInspector extends StatelessWidget {
       shrinkWrap: true,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HermesSpacing.xl),
+          padding: EdgeInsets.zero,
           child: Text(
             l10n.mock_inspector_title,
             style: theme.textTheme.titleLarge,
@@ -522,12 +520,7 @@ class MockInspector extends StatelessWidget {
         ),
         if (findings.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              HermesSpacing.xl,
-              HermesSpacing.md,
-              HermesSpacing.xl,
-              0,
-            ),
+            padding: const EdgeInsets.only(top: HermesSpacing.md),
             child: Text(
               l10n.mock_findings_title,
               style: theme.textTheme.titleSmall?.copyWith(color: scheme.error),
@@ -536,6 +529,7 @@ class MockInspector extends StatelessWidget {
           for (final f in findings)
             ListTile(
               key: Key('mock-finding-${f.rule}'),
+              contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.error_outline, color: scheme.error),
               title: Text(f.rule),
               subtitle: Text(
@@ -566,12 +560,13 @@ class MockInspector extends StatelessWidget {
         ),
         if (waivers.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(HermesSpacing.xl),
+            padding: const EdgeInsets.symmetric(vertical: HermesSpacing.md),
             child: Text(l10n.mock_no_waivers),
           ),
         for (final w in waivers)
           ListTile(
             key: Key('mock-waiver-${w.rule}'),
+            contentPadding: EdgeInsets.zero,
             title: Text(w.rule),
             subtitle: Text(w.reason, style: theme.textTheme.bodyMedium),
             trailing: onUnwaive == null
