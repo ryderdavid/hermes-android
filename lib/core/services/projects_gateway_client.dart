@@ -1,6 +1,7 @@
 import '../models/hermes_project.dart';
 import '../models/project_sessions_tree.dart';
 import '../models/projects_tree_overview.dart';
+import '../models/session_scope.dart';
 import 'capability_registry.dart';
 import 'ws_client.dart';
 
@@ -192,11 +193,10 @@ class ProjectsGatewayClient {
     if (trimmedPath.isEmpty) {
       throw ArgumentError.value(path, 'path', 'A folder path is required');
     }
-    final params = <String, dynamic>{
-      'id': _requireId(id),
-      'path': trimmedPath,
-    };
-    if (label != null && label.trim().isNotEmpty) params['label'] = label.trim();
+    final params = <String, dynamic>{'id': _requireId(id), 'path': trimmedPath};
+    if (label != null && label.trim().isNotEmpty) {
+      params['label'] = label.trim();
+    }
     if (isPrimary) params['is_primary'] = true;
     final result = await _request('projects.add_folder', params);
     return _requireProject('projects.add_folder', result);
@@ -209,14 +209,15 @@ class ProjectsGatewayClient {
 
   /// Re-homes a stored session's workspace to [cwd] via `session.workspace.move`.
   ///
-  /// This is how Hermes Desktop moves a chat between Projects: the gateway
-  /// derives project membership from the session's cwd (`project_for_path`),
-  /// so rewriting the cwd IS the move. Works on every gateway that serves
-  /// sessions, including stock ones without any explicit assignment RPC.
-  /// [sessionKey] must be the gateway's stored session key, not a local id.
-  Future<void> moveSessionWorkspace({
+  /// When the gateway supports `session_scope`, passing [projectId],
+  /// [scopeMode], or [expectedScopeRevision] transitions the authoritative
+  /// durable scope atomically and returns the updated [SessionScope].
+  Future<SessionScope?> moveSessionWorkspace({
     required String sessionKey,
     required String cwd,
+    String? projectId,
+    String? scopeMode,
+    int? expectedScopeRevision,
   }) async {
     final key = sessionKey.trim();
     if (key.isEmpty) {
@@ -227,13 +228,42 @@ class ProjectsGatewayClient {
       );
     }
     final folder = cwd.trim();
-    if (folder.isEmpty) {
+    final mode = scopeMode?.trim();
+    if (folder.isEmpty && mode != 'quick_chat' && mode != 'unscoped') {
       throw ArgumentError.value(cwd, 'cwd', 'A working directory is required');
     }
-    await _request('session.workspace.move', {
+    final params = <String, dynamic>{
       'session_key': key,
-      'cwd': folder,
-    });
+      if (folder.isNotEmpty) 'cwd': folder,
+      if (projectId != null && projectId.trim().isNotEmpty)
+        'project_id': projectId.trim(),
+      if (mode != null && mode.isNotEmpty) 'scope_mode': mode,
+      'expected_scope_revision': ?expectedScopeRevision,
+    };
+    final result = await _request('session.workspace.move', params);
+    return SessionScope.tryParse(result['scope']);
+  }
+
+  /// Reads the profile's Project folders discovery policy (`desktop.repo_scan_*`).
+  /// Listing folders populates the owner's project picker only and grants no chat access.
+  Future<ProjectDiscoveryPolicy> getDiscoveryPolicy() async {
+    final result = await _request('projects.discovery_policy.get', const {});
+    return ProjectDiscoveryPolicy.fromJson(result);
+  }
+
+  /// Updates the profile's Project folders discovery policy (`desktop.repo_scan_*`).
+  Future<ProjectDiscoveryPolicy> setDiscoveryPolicy({
+    bool? enabled,
+    List<String>? roots,
+    List<String>? excludePaths,
+  }) async {
+    final params = <String, dynamic>{
+      'enabled': ?enabled,
+      'roots': ?roots,
+      'exclude_paths': ?excludePaths,
+    };
+    final result = await _request('projects.discovery_policy.set', params);
+    return ProjectDiscoveryPolicy.fromJson(result);
   }
 
   /// Selects [id] as the gateway's active project, or clears it when null.

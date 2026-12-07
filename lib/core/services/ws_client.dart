@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:web_socket_channel/io.dart';
 
+import '../models/session_scope.dart';
 import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
 import '../surfaces/surfaces_preference.dart';
@@ -247,10 +248,14 @@ class CreatedGatewaySession {
   /// The `info` object of the result (the session.info shape), when present.
   final Map<String, dynamic>? info;
 
+  /// Authoritative project scope acknowledged by the gateway, when supported.
+  final SessionScope? scope;
+
   const CreatedGatewaySession({
     required this.runtimeSessionId,
     required this.storedSessionId,
     this.info,
+    this.scope,
   });
 }
 
@@ -261,6 +266,7 @@ class CreatedGatewaySession {
 /// surface the failure instead of polling history forever.
 class ResumedGatewaySession {
   final String runtimeSessionId;
+  final String? storedSessionId;
   final bool? running;
   final String? status;
   final Map<String, dynamic>? inflight;
@@ -269,17 +275,22 @@ class ResumedGatewaySession {
   /// The `info` object of the result (the session.info shape), when present.
   final Map<String, dynamic>? info;
 
+  /// Authoritative project scope acknowledged by the gateway, when supported.
+  final SessionScope? scope;
+
   /// The session's open connection operation (`pending_connection`) as its
   /// `connection.request` payload, when one is open.
   final Map<String, dynamic>? pendingConnection;
 
   const ResumedGatewaySession({
     required this.runtimeSessionId,
+    this.storedSessionId,
     this.running,
     this.status,
     this.inflight,
     this.openRequests = const [],
     this.info,
+    this.scope,
     this.pendingConnection,
   });
 }
@@ -1090,6 +1101,9 @@ class WsClient {
     Duration ackTimeout = promptSubmitAckTimeout,
     Map<String, dynamic>? surfaceContext,
     String? clientSendId,
+    int? expectedScopeRevision,
+    String? expectedProjectId,
+    String? expectedScopeMode,
   }) async {
     final completion = Completer<void>();
     final terminalFuture = completion.future;
@@ -1165,6 +1179,9 @@ class WsClient {
             'text': message,
             'surface_context': ?surfaceContext,
             promptSubmitClientSendIdParam: ?clientSendId,
+            'expected_scope_revision': ?expectedScopeRevision,
+            'expected_project_id': ?expectedProjectId,
+            'expected_scope_mode': ?expectedScopeMode,
           },
           onSent: () {
             written = true;
@@ -1391,8 +1408,15 @@ class WsClient {
       );
     }
     final rawInflight = payload['inflight'];
+    final info = payload['info'] is Map
+        ? Map<String, dynamic>.from(payload['info'] as Map)
+        : null;
+    final storedSessionId = payload['stored_session_id']?.toString().trim();
     return ResumedGatewaySession(
       runtimeSessionId: runtimeSessionId,
+      storedSessionId: (storedSessionId?.isNotEmpty ?? false)
+          ? storedSessionId
+          : null,
       running: payload['running'] as bool?,
       status: payload['status']?.toString(),
       inflight: rawInflight is Map
@@ -1401,9 +1425,8 @@ class WsClient {
       openRequests: payload['open_requests'] is List
           ? List<dynamic>.from(payload['open_requests'] as List)
           : const [],
-      info: payload['info'] is Map
-          ? Map<String, dynamic>.from(payload['info'] as Map)
-          : null,
+      info: info,
+      scope: SessionScope.tryParse(payload['scope'] ?? info?['scope']),
       pendingConnection: payload['pending_connection'] is Map
           ? Map<String, dynamic>.from(payload['pending_connection'] as Map)
           : null,
@@ -1514,12 +1537,18 @@ class WsClient {
     required String name,
     required String dataUrl,
     String path = '',
+    int? expectedScopeRevision,
+    String? expectedProjectId,
+    String? expectedScopeMode,
   }) async {
     final params = <String, dynamic>{
       'session_id': sessionId,
       'name': name,
       'path': path,
       'data_url': dataUrl,
+      'expected_scope_revision': ?expectedScopeRevision,
+      'expected_project_id': ?expectedProjectId,
+      'expected_scope_mode': ?expectedScopeMode,
     };
     final response = await send('file.attach', params);
     final error = response['error'];
@@ -1564,11 +1593,25 @@ class WsClient {
   Future<CreatedGatewaySession> createSession({
     String? model,
     String? workingDirectory,
+    String? projectId,
+    String? scopeMode,
+    String? creationMode,
+    bool? cwdExplicit,
+    String? idempotencyKey,
   }) async {
     final params = <String, dynamic>{};
     if (model != null) params['model'] = model;
     final cwd = workingDirectory?.trim();
     if (cwd != null && cwd.isNotEmpty) params['cwd'] = cwd;
+    final pid = projectId?.trim();
+    if (pid != null && pid.isNotEmpty) params['project_id'] = pid;
+    final sm = scopeMode?.trim();
+    if (sm != null && sm.isNotEmpty) params['scope_mode'] = sm;
+    final cm = creationMode?.trim();
+    if (cm != null && cm.isNotEmpty) params['creation_mode'] = cm;
+    if (cwdExplicit != null) params['cwd_explicit'] = cwdExplicit;
+    final idem = idempotencyKey?.trim();
+    if (idem != null && idem.isNotEmpty) params['idempotency_key'] = idem;
     final result = await send('session.create', params);
     if (result['error'] != null) {
       throw _gatewayResponseError(
@@ -1590,12 +1633,14 @@ class WsClient {
         'Gateway returned incomplete session identities',
       );
     }
+    final info = payload['info'] is Map
+        ? Map<String, dynamic>.from(payload['info'] as Map)
+        : null;
     return CreatedGatewaySession(
       runtimeSessionId: runtimeSessionId,
       storedSessionId: storedSessionId,
-      info: payload['info'] is Map
-          ? Map<String, dynamic>.from(payload['info'] as Map)
-          : null,
+      info: info,
+      scope: SessionScope.tryParse(payload['scope'] ?? info?['scope']),
     );
   }
 
