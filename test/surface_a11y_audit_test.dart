@@ -1,8 +1,8 @@
 // Audit of the native A2UI catalog against the accessibility and theming
-// requirements of the generative-ui spec (native-surface-catalog): the
-// components the guideline matrix did not yet reach (diagram, bar and
-// scatter charts, sparkline, bar list and the basic-catalog inputs), large
-// text, focus order and a live theme switch.
+// requirements of the generative-ui spec (native-surface-catalog): large
+// text, focus order, diagram structure as text and a live theme switch. The
+// Android guideline matrix for every surface is in
+// accessibility_guidelines_test.dart.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,20 +68,8 @@ Future<void> _pump(
 }
 
 void main() {
-  for (final MapEntry(key: scheme, value: theme) in _schemes.entries) {
-    for (final MapEntry(key: name, value: build) in _audited.entries) {
-      testWidgets('$name meets Android guidelines ($scheme)', (tester) async {
-        final handle = tester.ensureSemantics();
-        await _pump(tester, theme, build());
-        expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        handle.dispose();
-      });
-    }
-  }
-
+  // The guideline matrix for these surfaces lives with the rest of the
+  // catalog in accessibility_guidelines_test.dart.
   final everything = <String, SurfaceEnvelope Function()>{
     ..._audited,
     'line chart': lineChartSurface,

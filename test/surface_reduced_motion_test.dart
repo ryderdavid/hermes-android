@@ -237,4 +237,129 @@ void main() {
       );
     });
   });
+
+  testWidgets('an expanded diagram opens and closes without a transition', (
+    tester,
+  ) async {
+    final probe = await _pump(tester, largeDiagramSurface(), reduced: true);
+    expect(probe.failures, isEmpty);
+    await tester.tap(find.byKey(const Key('surface-diagram-expand')));
+    await tester.pump();
+    // Open on the first frame, with no fade running, and at rest after it.
+    expect(find.byKey(const Key('surface-diagram-expanded')), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    await tester.tap(find.byType(CloseButton));
+    await tester.pump();
+    expect(find.byKey(const Key('surface-diagram-expanded')), findsNothing);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  // The phone's own setting (Settings > Accessibility > Remove animations),
+  // not only a MediaQuery override. With it Flutter also shortens the
+  // animation controllers inside framework controls (radio, check box, chip,
+  // slider thumb, text field label) to a twentieth, which a theme cannot
+  // reach. Every control a surface draws then shows its new state within
+  // two frames (about 33ms) and leaves nothing running.
+  group('with the system setting to remove animations', () {
+    /// Frames of 16ms until nothing is animating, after an input.
+    Future<int> framesUntilStill(WidgetTester tester) async {
+      var frames = 0;
+      do {
+        await tester.pump(const Duration(milliseconds: 16));
+        frames++;
+      } while ((tester.binding.transientCallbackCount > 0 ||
+              tester.binding.hasScheduledFrame) &&
+          frames < 60);
+      return frames;
+    }
+
+    void systemSetting(WidgetTester tester, {required bool on}) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: on);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      tester.view.physicalSize = const Size(412 * 3, 2400 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+    }
+
+    /// Taps each input of the inputs surface, then a tab and a toggle, and
+    /// returns how many frames each took to come to rest.
+    Future<Map<String, int>> walk(WidgetTester tester, bool on) async {
+      final frames = <String, int>{};
+      await _pump(tester, inputsSurface(), reduced: on);
+      await tester.pumpAndSettle();
+      Future<void> input(String name, Finder target) async {
+        await tester.tap(target);
+        frames[name] = await framesUntilStill(tester);
+      }
+
+      await input('radio', find.text('NAS'));
+      await input('chip', find.text('Photos'));
+      await input('check box', find.text('Only tell me on failure'));
+      await input('text field focus', find.byType(TextField).first);
+      final slider = tester.getRect(find.byType(Slider));
+      await tester.tapAt(
+        Offset(slider.left + slider.width * 0.9, slider.center.dy),
+      );
+      frames['slider with steps'] = await framesUntilStill(tester);
+
+      await _pump(tester, tabsSurface(), reduced: on);
+      await tester.pumpAndSettle();
+      await input('tab', find.byType(Tab).last);
+
+      await _pump(tester, contentSurface(), reduced: on);
+      await tester.pumpAndSettle();
+      await input('toggle', find.byKey(const Key('surface-toggle')));
+      return frames;
+    }
+
+    testWidgets('every control is at rest within two frames', (tester) async {
+      systemSetting(tester, on: true);
+      final frames = await walk(tester, true);
+      for (final MapEntry(key: name, value: count) in frames.entries) {
+        expect(count, lessThanOrEqualTo(2), reason: '$name took $count');
+      }
+      // The inputs took: the new values are drawn.
+      expect(
+        tester.widget<SwitchListTile>(find.byKey(const Key('surface-toggle'))),
+        isA<SwitchListTile>().having((t) => t.value, 'value', isFalse),
+      );
+    });
+
+    testWidgets('without it the same taps animate', (tester) async {
+      systemSetting(tester, on: false);
+      final frames = await walk(tester, false);
+      for (final name in ['radio', 'chip', 'check box', 'text field focus']) {
+        expect(frames[name], greaterThan(2), reason: name);
+      }
+    });
+
+    testWidgets('the date picker of a date input opens within three frames', (
+      tester,
+    ) async {
+      // The picker is the framework's dialog, opened by the basic catalog;
+      // its route and calendar run on shortened controllers.
+      systemSetting(tester, on: true);
+      await _pump(tester, inputsSurface(), reduced: true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('2026'));
+      expect(await framesUntilStill(tester), lessThanOrEqualTo(3));
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('an expanded diagram opens within two frames', (tester) async {
+      systemSetting(tester, on: true);
+      await _pump(tester, largeDiagramSurface(), reduced: true);
+      await tester.tap(find.byKey(const Key('surface-diagram-expand')));
+      expect(await framesUntilStill(tester), lessThanOrEqualTo(2));
+      expect(find.byKey(const Key('surface-diagram-expanded')), findsOneWidget);
+    });
+  });
 }
