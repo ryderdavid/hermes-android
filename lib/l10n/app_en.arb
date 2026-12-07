@@ -1411,7 +1411,6 @@
   "surface_a11y_diagram_edge": "{from} to {to}",
   "surface_a11y_diagram_group": "Group {name}: {members}",
   "surface_diagram_expand": "Expand diagram",
-  "targeting_target_mode": "Target mode",
   "surface_recommended": "Recommended",
   "surface_choose": "Choose",
   "surface_a11y_choose": "Choose {option}",

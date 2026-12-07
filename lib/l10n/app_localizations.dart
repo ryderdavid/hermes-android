@@ -6142,12 +6142,6 @@ abstract class AppLocalizations {
   /// **'Expand diagram'**
   String get surface_diagram_expand;
 
-  /// No description provided for @targeting_target_mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Target mode'**
-  String get targeting_target_mode;
-
   /// No description provided for @surface_recommended.
   ///
   /// In en, this message translates to:

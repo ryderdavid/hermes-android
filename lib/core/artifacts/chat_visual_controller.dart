@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../utils/media_tags.dart';
 import '../utils/message_content.dart';
+import '../widgets/targeting_mode.dart';
 import 'chat_visual_scope.dart';
 import 'design_artifact.dart';
 
@@ -33,12 +34,19 @@ class ArtifactFullView {
   /// The card that opened full view; accessibility focus returns to it.
   final BuildContext? origin;
 
+  /// Target mode of the document (placement rule G5): while on, a tap picks
+  /// an element to point the agent at instead of reaching the page.
+  final targeting = TargetingModeController();
+
   void swapTo(DesignArtifactRef next) {
     _design = next;
     shown.value = MediaTagRef(path: next.path);
   }
 
-  void dispose() => shown.dispose();
+  void dispose() {
+    shown.dispose();
+    targeting.dispose();
+  }
 }
 
 /// A message sent while full view was open (design D11): its reply is shown

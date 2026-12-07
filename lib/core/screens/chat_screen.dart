@@ -1091,6 +1091,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           shown: view.shown,
           filesClient: filesClient,
           previewBuilder: widget.testArtifactPreviewBuilder,
+          targeting: view.targeting,
+          // A long press picks the element under it (placement rule G5),
+          // so full view adds no Target button (D11).
+          targetByLongPress: true,
+          onTarget: (target) {
+            // A pick ends Target mode, should a toggle have turned it on.
+            view.targeting.value = false;
+            _pointComposerAt(target.describe());
+          },
         ),
         // Full view adds no button beyond the composer and close (D11):
         // Download and Share stay in the artifact's actions sheet, opened
@@ -1106,6 +1115,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               unawaited(_shareFullViewDocument(filesClient, view)),
         },
       ),
+    );
+  }
+
+  /// Puts a reference to an element picked in Target mode at the end of
+  /// the draft and focuses the composer that is on screen, so the owner can
+  /// say what to do with it.
+  void _pointComposerAt(String reference) {
+    if (!mounted) return;
+    final text = _textController.text;
+    final gap = text.isEmpty || RegExp(r'\s$').hasMatch(text) ? '' : ' ';
+    final next = '$text$gap$reference ';
+    _textController.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    _focusComposerIn(
+      MediaQuery.sizeOf(context).width < SurfaceWorkspaceHost.splitBreakpoint
+          ? _fullViewComposerKey
+          : _chatComposerKey,
     );
   }
 

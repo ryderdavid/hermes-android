@@ -947,7 +947,6 @@
   "surface_a11y_diagram_edge": "{from} vers {to}",
   "surface_a11y_diagram_group": "Groupe {name} : {members}",
   "surface_diagram_expand": "Agrandir le diagramme",
-  "targeting_target_mode": "Mode cible",
   "surface_recommended": "Recommandé",
   "surface_choose": "Choisir",
   "surface_a11y_choose": "Choisir {option}",

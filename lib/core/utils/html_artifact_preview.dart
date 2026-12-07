@@ -149,6 +149,100 @@ const artifactContentHeightScript = '''
 })()
 ''';
 
+/// The host's fixed script that names the element under a point of the
+/// view, for Target mode (placement rule G5). The point is a fraction of
+/// the native view's width and height, so page zoom and a scaled layout
+/// viewport do not matter. It returns a JSON string, or null where there is
+/// no element. Nothing in the page can call it: no bridge is added.
+String artifactElementAtScript(double fractionX, double fractionY) {
+  final x = fractionX.clamp(0.0, 1.0).toStringAsFixed(4);
+  final y = fractionY.clamp(0.0, 1.0).toStringAsFixed(4);
+  return '''
+(() => {
+  const v = window.visualViewport;
+  const w = v ? v.width : window.innerWidth;
+  const h = v ? v.height : window.innerHeight;
+  const el = document.elementFromPoint(
+      (v ? v.offsetLeft : 0) + $x * w, (v ? v.offsetTop : 0) + $y * h);
+  if (!el) return null;
+  return JSON.stringify({
+    tag: el.tagName.toLowerCase(),
+    id: el.id || '',
+    classes: Array.from(el.classList || []).slice(0, 2),
+    label: el.getAttribute('aria-label') || '',
+    text: (el.innerText || el.textContent || '').slice(0, 200),
+  });
+})()
+''';
+}
+
+/// The element picked in Target mode, as the page described it. Every
+/// field is untrusted page text, bounded and on one line.
+class HtmlArtifactTarget {
+  const HtmlArtifactTarget({
+    required this.tag,
+    this.id = '',
+    this.classes = const [],
+    this.label = '',
+    this.text = '',
+  });
+
+  final String tag;
+  final String id;
+  final List<String> classes;
+  final String label;
+  final String text;
+
+  /// Parses what [artifactElementAtScript] returned (the platform may hand
+  /// back the JSON string itself or that string encoded once more), or
+  /// null when it named no element.
+  static HtmlArtifactTarget? parse(Object? result) {
+    Object? value = result;
+    for (var depth = 0; depth < 2 && value is String; depth++) {
+      try {
+        value = jsonDecode(value);
+      } on FormatException {
+        return null;
+      }
+    }
+    if (value is! Map) return null;
+    String field(Object? raw, int max) {
+      if (raw is! String) return '';
+      final line = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+      return line.length <= max ? line : '${line.substring(0, max - 1)}…';
+    }
+
+    final tag = field(value['tag'], 20);
+    if (tag.isEmpty || !RegExp(r'^[a-z][a-z0-9-]*$').hasMatch(tag)) {
+      return null;
+    }
+    final classes = value['classes'];
+    return HtmlArtifactTarget(
+      tag: tag,
+      id: field(value['id'], 40),
+      classes: [
+        if (classes is List)
+          for (final name in classes.take(2))
+            if (field(name, 30) case final String c when c.isNotEmpty) c,
+      ],
+      label: field(value['label'], 80),
+      text: field(value['text'], 80),
+    );
+  }
+
+  /// A short reference for the composer, such as
+  /// `<button#buy.primary> "Buy now"`.
+  String describe() {
+    final selector = StringBuffer(tag);
+    if (id.isNotEmpty) selector.write('#$id');
+    for (final name in classes) {
+      selector.write('.$name');
+    }
+    final words = label.isNotEmpty ? label : text;
+    return words.isEmpty ? '<$selector>' : '<$selector> "$words"';
+  }
+}
+
 /// Where an adaptive document receives the host appearance before its
 /// first paint. Only [findArtifactColorSchemeTarget] creates one, and only
 /// for a document that opted in.

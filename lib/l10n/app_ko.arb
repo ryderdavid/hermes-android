@@ -947,7 +947,6 @@
   "surface_a11y_diagram_edge": "{from}에서 {to}",
   "surface_a11y_diagram_group": "그룹 {name}: {members}",
   "surface_diagram_expand": "다이어그램 확대",
-  "targeting_target_mode": "대상 모드",
   "surface_recommended": "추천",
   "surface_choose": "선택",
   "surface_a11y_choose": "{option} 선택",

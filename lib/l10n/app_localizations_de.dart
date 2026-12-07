@@ -3749,9 +3749,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get surface_diagram_expand => 'Diagramm vergrößern';
 
   @override
-  String get targeting_target_mode => 'Zielmodus';
-
-  @override
   String get surface_recommended => 'Empfohlen';
 
   @override

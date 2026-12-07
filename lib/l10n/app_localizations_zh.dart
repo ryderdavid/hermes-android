@@ -3591,9 +3591,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_diagram_expand => '展开图表';
 
   @override
-  String get targeting_target_mode => '目标模式';
-
-  @override
   String get surface_recommended => '推荐';
 
   @override
@@ -9415,9 +9412,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_diagram_expand => '展开图表';
-
-  @override
-  String get targeting_target_mode => '目标模式';
 
   @override
   String get surface_recommended => '推荐';

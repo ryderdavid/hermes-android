@@ -3736,9 +3736,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_diagram_expand => 'Expandir diagrama';
 
   @override
-  String get targeting_target_mode => 'Modo de alvo';
-
-  @override
   String get surface_recommended => 'Recomendado';
 
   @override
@@ -9744,9 +9741,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_diagram_expand => 'Expandir diagrama';
-
-  @override
-  String get targeting_target_mode => 'Modo de alvo';
 
   @override
   String get surface_recommended => 'Recomendado';

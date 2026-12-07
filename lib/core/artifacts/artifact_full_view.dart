@@ -21,11 +21,19 @@ class ArtifactFullViewBody extends StatefulWidget {
     required this.shown,
     required this.filesClient,
     this.previewBuilder,
+    this.targeting,
+    this.targetByLongPress = false,
+    this.onTarget,
     super.key,
   });
 
   final ValueListenable<MediaTagRef> shown;
   final RemoteFilesDataSource Function() filesClient;
+
+  /// Target mode (placement rule G5) and what a picked element is for.
+  final ValueListenable<bool>? targeting;
+  final bool targetByLongPress;
+  final ValueChanged<HtmlArtifactTarget>? onTarget;
 
   /// Test seam: a platform WebView cannot run in widget tests.
   final Widget Function(Uint8List bytes)? previewBuilder;
@@ -106,6 +114,9 @@ class _ArtifactFullViewBodyState extends State<ArtifactFullViewBody> {
             bytes: bytes,
             backgroundColor: Theme.of(context).colorScheme.surface,
             enableZoom: true,
+            targeting: widget.targeting,
+            targetByLongPress: widget.targetByLongPress,
+            onTarget: widget.onTarget,
           );
     } else if (_error != null || bytes != null) {
       // The unavailable state names the file and, for a durable artifact,
