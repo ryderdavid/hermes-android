@@ -11,6 +11,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/surfaces/workspace/workspace_chat_drawer.dart';
+import 'package:hermes_android/core/trusted_host/t1_host_pool.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -338,6 +339,10 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
+    // Kept for the 60 s grace (W3), then destroyed.
+    expect(chat.page.disposed, isFalse);
+    await tester.pump(T1HostPool.defaultGrace);
+    await tester.pump();
     expect(chat.page.disposed, isTrue);
     // The transcript is back in the chat with the same position.
     expect(tester.state<ScrollableState>(scrollable), same(stateBefore));

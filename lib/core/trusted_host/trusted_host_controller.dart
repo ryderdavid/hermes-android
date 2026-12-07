@@ -44,8 +44,9 @@ abstract class TrustedHostBackend {
 /// Owns one trusted host page: which bundled page it is, its channel id, and
 /// the validated messages in both directions.
 ///
-/// Create one per open workspace and keep it above anything that rebuilds on
-/// a layout change. [dispose] tears the native view down.
+/// Create one per host page and keep it above anything that rebuilds on a
+/// layout change; a T1 page is shared and kept by `T1HostPool`. [dispose]
+/// tears the native view down.
 class TrustedHostController {
   TrustedHostController({
     TrustedHostBackend? backend,
@@ -114,6 +115,11 @@ class TrustedHostController {
   bool get gone => _gone;
   bool _gone = false;
 
+  /// The page has said `ready`. A page kept for reuse (placement rule W3)
+  /// does not say it again, so its next user starts at once.
+  bool get ready => _ready;
+  bool _ready = false;
+
   static String newChannelId() {
     final random = Random.secure();
     final bytes = List<int>.generate(32, (_) => random.nextInt(256));
@@ -177,7 +183,9 @@ class TrustedHostController {
   void _onRaw(String raw) {
     if (_disposed) return;
     final message = _validator.validate(raw);
-    if (message != null) _messages.add(message);
+    if (message == null) return;
+    if (message.type == 'ready') _ready = true;
+    _messages.add(message);
   }
 
   /// Releases the native view and closes [messages]. The widget showing this

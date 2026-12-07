@@ -5,7 +5,12 @@ openspec surface-guardrails-and-baseline, GB-D7, task 0.3. Builds the
 integration test integration_test/workspace_open_test.dart as a profile APK,
 installs it on the adb device you name, and starts it --runs times (one fresh
 process each). Each run opens the canvas workspace cold and then warm; the
-app writes `S0B {...}` lines to the device log, and at every `mark` this
+app waits past the 60 s grace for which a closed workspace's page is kept
+(placement rule W3) before each `idle_*` mark and before the warm open, so
+warm is a new page in a started WebView provider. A third open, `reopen`,
+comes within the grace and reuses the kept page; its sample (with
+`reused`) and its marks `kept_warm` and `open_reopen` are in the raw output
+but not in the tables. The app writes `S0B {...}` lines to the device log, and at every `mark` this
 script samples `dumpsys meminfo` for the app and its WebView renderer while
 the app holds the screen still. It prints a results table in the shape of
 design.md's "Fold8 measure" table and writes everything under --out.
@@ -444,7 +449,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip-build", action="store_true", help="reuse the last profile APK")
     parser.add_argument("--hold-ms", type=int, default=5000,
                         help="how long each mark holds still for sampling (build time)")
-    parser.add_argument("--run-timeout", type=float, default=240)
+    # Two waits past the 60 s grace per run.
+    parser.add_argument("--run-timeout", type=float, default=420)
     default_flutter = pathlib.Path.home() / "development/flutter/bin/flutter"
     parser.add_argument("--flutter", default=os.environ.get(
         "FLUTTER", str(default_flutter) if default_flutter.exists() else "flutter"))

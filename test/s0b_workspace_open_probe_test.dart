@@ -67,12 +67,14 @@ void main() {
   });
   tearDown(() => surfacesEnabled.value = false);
 
-  testWidgets('opens the canvas cold and warm, times each step and counts '
-      'no live WebView once it is closed', (tester) async {
+  testWidgets('opens the canvas cold, warm and within the grace, times each '
+      'step, and counts no live WebView once the grace has ended', (
+    tester,
+  ) async {
     final pages = await _pumpChat(tester);
     expect(countWebViews().live, 0);
 
-    for (final kind in ['cold', 'warm']) {
+    Future<WorkspaceOpenSample> open(String kind) async {
       final sample = await openCanvasWorkspace(tester, kind: kind);
       expect(sample.kind, kind);
       expect(sample.frameMs, greaterThanOrEqualTo(0));
@@ -80,15 +82,35 @@ void main() {
       // No engine frame timings under a widget test: the UI-thread mark.
       expect(sample.rasterMs, isNull);
       expect(sample.firstFrameMs, sample.frameMs);
-      expect(sample.toJson().keys, containsAll(['frame_ms', 'ready_ms']));
+      expect(
+        sample.toJson().keys,
+        containsAll(['frame_ms', 'ready_ms', 'reused']),
+      );
       expect(countWebViews().live, 1, reason: 'the open canvas page');
-      expect(pages.last.of('init'), hasLength(1));
-
       await closeCanvasWorkspace(tester);
+      await tester.pump();
+      expect(countWebViews().live, 1, reason: 'kept for the grace');
+      expect(pages.last.disposed, isFalse);
+      return sample;
+    }
+
+    Future<void> pastGrace(String kind) async {
+      await tester.pump(t1HostGrace);
+      await tester.pump();
       expect(countWebViews().live, 0, reason: 'chat idle after $kind');
       expect(pages.last.disposed, isTrue);
     }
-    expect(pages, hasLength(2), reason: 'each open loads its own page');
+
+    expect((await open('cold')).reused, isFalse);
+    await pastGrace('cold');
+    expect((await open('warm')).reused, isFalse);
+    expect(pages, hasLength(2), reason: 'after the grace a new page loads');
+    expect(pages.last.of('init'), hasLength(1));
+    await tester.pump(const Duration(seconds: 2));
+    expect((await open('reopen')).reused, isTrue);
+    expect(pages, hasLength(2), reason: 'within the grace the page is kept');
+    expect(pages.last.of('init'), hasLength(2), reason: 'given the document');
+    await pastGrace('reopen');
   });
 
   testWidgets('says which step failed when the page never loads', (

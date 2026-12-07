@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import '../../trusted_host/t1_host_pool.dart';
 import '../../trusted_host/trusted_host_controller.dart';
 import '../../trusted_host/webview_reclaim.dart';
 import '../../trusted_host/webview_start_up.dart';
 import '../../widgets/measure_size.dart';
-import '../../widgets/trusted_host_view.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import '../workspace/workspace_chat_drawer.dart';
@@ -149,10 +149,12 @@ class CanvasSurfaceRenderer
 /// `android-canvas-chat-drawer`, D11). Add image, Share and Ask about
 /// selection are in the workspace's title bar ([CanvasTitleActions]).
 ///
-/// It owns the document's [TrustedHostController] for exactly as long as
-/// the workspace is open: created here, disposed when this state goes (the
-/// workspace closed, or the chat was left). The workspace host keeps this
-/// state across fold, unfold and rotation, so the page is not reloaded.
+/// It holds the chat's T1 host page ([T1HostPool], placement rule W3) for
+/// exactly as long as the workspace is open. The page is the kept one when
+/// a T1 workspace closed less than a minute ago (no page load), else a new
+/// one. On close the page is handed back and kept for the grace; leaving
+/// the chat destroys it. The workspace host keeps this state across fold,
+/// unfold and rotation, so the page is not reloaded.
 ///
 /// The page is destroyed when the app goes to the background or the system
 /// reports memory pressure ([WebViewReclaim], placement rule W5), and loaded
@@ -176,7 +178,13 @@ class CanvasWorkspaceView extends StatefulWidget {
 }
 
 class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
-  late TrustedHostController _controller;
+  late T1HostPool _pool;
+
+  /// Without the chat's pool (tests, tools) the page is this workspace's
+  /// alone and goes with it.
+  T1HostPool? _ownPool;
+  late T1HostLease _lease;
+  TrustedHostController get _controller => _lease.controller;
   late final CanvasSession _session;
   ValueListenable<EdgeInsets>? _covered;
   double _chromeHeight = 0;
@@ -190,6 +198,12 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
   void initState() {
     super.initState();
     _session = widget.binding.sessionFor(widget.surfaceId);
+    _pool =
+        widget.binding.hostPool ??
+        (_ownPool = T1HostPool(
+          create: widget.binding.newController,
+          grace: Duration.zero,
+        ));
     final reclaim = WebViewReclaim.instance;
     _reclaimSub = reclaim.reclaims.listen(_release);
     _resumeSub = reclaim.resumes.listen((_) {
@@ -199,9 +213,8 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
   }
 
   void _start() {
-    _controller = widget.binding.newController();
+    _lease = _pool.acquire(canvasPageAsset);
     _session.attach(_controller, context: () => mounted ? context : null);
-    _controller.load(canvasPageAsset, channelId: _controller.channelId);
   }
 
   /// The page's process ended: the dead view is torn down and a new page is
@@ -209,9 +222,8 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
   /// the selection and the viewport the session kept; unsaved batches are
   /// still in the session's queue.
   void _reload() {
-    final old = _controller;
     _session.detach();
-    old.dispose();
+    _lease.discard();
     setState(_start);
     _session.setTheme(canvasThemeOf(context));
     _sendInsets();
@@ -223,7 +235,7 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
     if (_released || !mounted) return;
     _released = true;
     _session.detach();
-    _controller.dispose();
+    _lease.discard();
     widget.binding.store.log(
       'canvas_page_released',
       surfaceId: widget.surfaceId,
@@ -277,7 +289,9 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
     unawaited(_resumeSub.cancel());
     _covered?.removeListener(_sendInsets);
     _session.detach();
-    _controller.dispose();
+    // Kept for the grace by the chat's pool; destroyed now without one.
+    _lease.release();
+    _ownPool?.dispose();
     super.dispose();
   }
 
@@ -297,10 +311,8 @@ class _CanvasWorkspaceViewState extends State<CanvasWorkspaceView> {
                 )
               : ListenableBuilder(
                   listenable: _controller.changes,
-                  builder: (context, _) => TrustedHostView(
-                    // A new page after a reload is a new view.
-                    key: ObjectKey(_controller),
-                    controller: _controller,
+                  // A new page after a reload is a new view.
+                  builder: (context, _) => _lease.buildView(
                     unavailable: _Unavailable(
                       binding: widget.binding,
                       surfaceId: widget.surfaceId,
