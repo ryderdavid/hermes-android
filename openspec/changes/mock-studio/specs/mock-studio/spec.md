@@ -34,7 +34,8 @@ model that is allowed to draw surfaces.
 
 ### Requirement: Mocks are scriptless fragments
 `mock_render` SHALL accept one HTML fragment (inline SVG allowed), one
-small stylesheet, a target pack id, a title and a `fallback_text`. The
+small stylesheet, a target pack id, optional `targets`, a title and a
+`fallback_text`. The
 gateway SHALL reject, and SHALL NOT store, a fragment with executable or
 loading content: script-bearing elements, `on*` attributes, URLs other
 than `data:image` or `#` fragments, and CSS that imports, loads fonts or
@@ -112,6 +113,47 @@ width without a new revision.
 - **WHEN** the owner sets the width class to expanded
 - **THEN** the pack places navigation for that width (for example a rail
   with list-detail on `android-m3e`)
+
+### Requirement: The Studio offers only the platforms the work targets
+Each mock SHALL carry a target platform set, chosen from the owner's
+explicit choice, then the project's declaration, then the platforms the
+session's project actually builds, then all four packs (design.md MS4a).
+The Studio and the posters SHALL use only target packs. The model SHALL
+NOT add a platform the owner or the project did not name.
+
+#### Scenario: Android-only project
+- **WHEN** the session works in a project whose build scripts and CI
+  build only an Android app, and the agent renders a mock without
+  `targets`
+- **THEN** the mock's targets are `android-m3e`, the Studio shows a single
+  "Android" chip instead of the platform group, and only Android posters
+  are made
+
+#### Scenario: Unused template folders
+- **WHEN** the project has Flutter's `ios/` and `macos/` folders but no
+  build script, workflow or release config builds them
+- **THEN** iOS and macOS are not targets
+
+#### Scenario: Owner names the platform
+- **WHEN** the owner says "this one is a web app" and the agent renders a
+  mock with `targets` set to `web-saas`
+- **THEN** the mock's targets are `web-saas` alone, whatever the project
+  inference says
+
+#### Scenario: Model adds a platform
+- **WHEN** the project and the owner name only Android and the agent
+  passes `targets` with `ios-26`
+- **THEN** the call is refused with the allowed targets
+
+#### Scenario: Owner adds a platform
+- **WHEN** the owner picks macOS from the "More platforms" menu and keeps
+  it
+- **THEN** macOS is stored as a target on the mock's next revision and
+  its posters are rendered
+
+#### Scenario: The model is told why
+- **WHEN** a mock's targets were inferred
+- **THEN** the tool result names the targets and their source
 
 ### Requirement: One fragment declares every state
 Elements marked `data-state="populated"`, `"loading"`, `"empty"` or

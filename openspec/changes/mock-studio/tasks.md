@@ -87,6 +87,15 @@ Bead: hermes-agent-dc5.10.
   1; a tool call with a waiver field is refused; an edit keeps the waiver;
   a new mock does not get it; S1–S3 failures cannot be waived; removal
   makes the next edit lint in full.
+- [ ] 2.12 Add target platforms (design.md MS4a): optional `targets` on
+  `mock_render`; the resolution order (owner, `mock_targets` in project
+  config, inference from the session's working folder, all four); the
+  build-script and CI check that ignores unused template folders; the set
+  stored on the revision and named with its source in the tool result;
+  posters and SLOP-08 limited to targets. Verify with tests over fixture
+  projects: Android-only Flutter fork with unused `ios/` and `macos/`;
+  SwiftPM app with iOS and macOS; a Vite web app; an empty folder (all
+  four); a model `targets` that adds a platform is refused.
 
 ## 3. App: Studio page and token packs (hermes-android)
 
@@ -150,6 +159,11 @@ Bead: hmy-b9hc.4.3.
   with their reasons and a remove action. Verify with widget tests (empty
   reason blocked; message sent; list and removal) and goldens light and
   dark.
+- [ ] 4.7 Target platforms in the Studio chrome (design.md MS4a,
+  conformance table): one segment per target, "More platforms" menu, the
+  single-target chip, and keeping an added platform. Verify with widget
+  tests for one, two and four targets, and goldens at 360dp with 200%
+  text.
 
 ## 5. Fixtures
 

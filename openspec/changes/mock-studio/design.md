@@ -212,6 +212,60 @@ preview the same fragment in the other three packs; that is view state,
 not a new revision. Width class (compact < 600, medium 600–839, expanded
 ≥ 840) is also view state and drives the pack's navigation placement.
 
+### MS4a. Only the platforms the work targets
+
+A project that only ships for Android has no use for the iOS, macOS and
+Web packs. Each mock carries a **target platform set**, and the Studio and
+the posters use only those packs. The set is chosen in this order, first
+match wins:
+
+1. **The owner's explicit choice.** Something the owner said in this
+   session ("Android only", "it's a web app"), passed by the model as
+   `targets` on `mock_render`, or a platform the owner adds or removes in
+   the Studio. The model may only narrow or repeat what the owner or the
+   project says; it cannot add a platform on its own.
+2. **The project's declaration.** A `mock_targets` list in the project's
+   `openspec/config.yaml` (or `.hermes/project.yaml` where there is no
+   OpenSpec), when present.
+3. **Inference from the session's working folder** (the session's terminal
+   working directory, `_terminal_scope_cwd` in `gateway/run.py`):
+   - `AndroidManifest.xml` or an Android Gradle plugin gives
+     `android-m3e`;
+   - an Xcode project or `Package.swift` with an iOS deployment target
+     gives `ios-26`;
+   - one with a macOS target gives `macos-26`;
+   - a web app (`index.html` or a web framework dependency in
+     `package.json`, a Flutter `web/` folder that the build actually
+     targets) gives `web-saas`.
+
+   Platform folders that a cross-platform template creates but the
+   project never builds (for example Flutter's default `ios/` or
+   `macos/` folder in a fork that only builds Android) do not count:
+   inference checks the project's own build scripts, CI workflows and
+   release config for the platforms actually built. If nothing is found,
+   inference returns nothing.
+4. **All four packs**, when none of the above says anything.
+
+The gateway resolves the set once per mock at `mock_render`, stores it on
+the revision, and tells the model in the tool result which set it used
+and why ("targets: android-m3e, from the project's build scripts"), so
+the owner can correct it in one message.
+
+In the Studio:
+
+- **Two or more targets:** the platform group shows one segment per
+  target. The other packs are not shown; a trailing "More platforms" icon
+  button opens a menu to add one for this mock.
+- **One target:** the platform group is replaced by a single label chip
+  ("Android") with the same menu. This also removes the 360dp / 200% text
+  fit problem for most projects.
+- Adding a platform from the menu is the owner's explicit choice (rule 1).
+  It is view state until the owner keeps it, then it is stored on the
+  mock's next revision and the poster worker renders that pack too.
+
+Posters are rendered only for the target packs (MS8). SLOP-08 checks the
+floors of the target packs only.
+
 ### MS5. States are attributes in one fragment
 
 Elements with `data-state="populated|loading|empty|error"` show only in
@@ -255,7 +309,7 @@ guide's guidance names `[surface selection]`); the canvas block keeps
 
 ### MS8. Posters inline, Studio live on expand
 
-The transcript row is a **poster card**: a PNG strip of the target pack
+The transcript row is a **poster card**: a PNG strip of the first target pack (MS4a)
 at compact width in populated, empty and error, plus the title. No WebView
 in the chat list (W1), nothing 2D-draggable inline (G1). The card height
 is known from the poster's aspect, so it reserves its space on the first
@@ -342,7 +396,8 @@ the point. The Studio **chrome** around it follows
 
 | Element | Component | Tokens | Notes |
 |---|---|---|---|
-| Pack switcher | `ConnectedButtonGroup` (`lib/core/expressive/buttons.dart`) | selected `secondaryContainer`/`onSecondaryContainer`, `labelLarge`, `HermesRadius.full`, height ≥ 48dp | four segments, labels "Android", "iOS", "macOS", "Web" |
+| Pack switcher | `ConnectedButtonGroup` (`lib/core/expressive/buttons.dart`) | selected `secondaryContainer`/`onSecondaryContainer`, `labelLarge`, `HermesRadius.full`, height ≥ 48dp | one segment per target platform (MS4a), labels from "Android", "iOS", "macOS", "Web"; trailing "More platforms" `IconButton` (48dp) opens a `MenuAnchor` of the others |
+| Single target | `AssistChip` with the platform name and a trailing dropdown icon | `surfaceContainerHigh`, `labelLarge` | replaces the group when the mock has one target; opens the same menu |
 | Width class | `ConnectedButtonGroup` | as above | Compact, Medium, Expanded |
 | State switcher | `ConnectedButtonGroup` | as above | Populated, Loading, Empty, Error |
 | Target toggle | toggle `IconButton` | on: `primary`/`onPrimary`; off: `onSurfaceVariant` | 48dp, `HermesSprings.effectsFast` colour change |
