@@ -23,6 +23,8 @@ import 'canvas/canvas_surface_renderer.dart' show CanvasTitleActions;
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
 import 'mock/mock_binding.dart';
 import 'mock/mock_comments.dart';
+import 'mock/mock_refusal_card.dart';
+import 'mock/mock_wire.dart' show MockFinding;
 import 'surface_follow_up.dart';
 import 'surface_layout_memory.dart';
 import 'surface_local_state_store.dart';
@@ -152,15 +154,18 @@ class ChatSurfacesBinding extends ChangeNotifier {
           ..hostPool = t1Hosts;
     // canvas: end
     // mock: begin
-    mock = ChatMockBinding(
-      store: store,
-      openWorkspace: openWorkspace,
-      comments: MockCommentStore(
-        scope: base64Url
-            .encode(utf8.encode(connectionIdentity))
-            .replaceAll('=', ''),
-      ),
-    )..hostPool = t1Hosts;
+    mock =
+        ChatMockBinding(
+            store: store,
+            openWorkspace: openWorkspace,
+            comments: MockCommentStore(
+              scope: base64Url
+                  .encode(utf8.encode(connectionIdentity))
+                  .replaceAll('=', ''),
+            ),
+          )
+          ..hostPool = t1Hosts
+          ..onRefusedRenderSettled = _settleRefusedRender;
     // mock: end
     gateway?.supportChanges?.addListener(_onSupportChanged);
     surfacesEnabled.addListener(_onSupportChanged);
@@ -352,6 +357,15 @@ class ChatSurfacesBinding extends ChangeNotifier {
     final result = data['result'];
     final surfaceId = result is Map ? result['surface_id'] : null;
     final toolId = data['tool_id'];
+    // mock: a first render the lint rules refused has no surface yet; the
+    // refusal is drawn at its call, with the waive action (design MS3b).
+    if (data['name'] == 'mock_render' &&
+        result is Map &&
+        result['reason'] == 'lint_failed' &&
+        surfaceId == null) {
+      _noteRefusedRender(toolId, data['args'], result);
+      return;
+    }
     if (surfaceId is! String || surfaceId.isEmpty) return;
     var changed = false;
     if (toolId is String &&
@@ -368,6 +382,38 @@ class ChatSurfacesBinding extends ChangeNotifier {
     }
     if (changed) _notify();
   }
+
+  // mock: begin
+  void _noteRefusedRender(Object? toolId, Object? args, Map result) {
+    final name = args is Map ? args['name'] : null;
+    if (toolId is! String || toolId.isEmpty) return;
+    if (name is! String || name.isEmpty) return;
+    final title = args is Map ? args['title'] : null;
+    _toolSurfaces[toolId] = mock.noteRefusedRender(
+      toolCallId: toolId,
+      name: name,
+      title: title is String && title.trim().isNotEmpty ? title : name,
+      failures: MockFinding.parseList(result['failures']),
+    );
+    _notify();
+  }
+
+  /// A refused first render was stored by a waiver (drawn at the refused
+  /// call from now on) or by a later render (the call is a tool row again).
+  void _settleRefusedRender(String key, String? surfaceId) {
+    final toolId = [
+      for (final e in _toolSurfaces.entries)
+        if (e.value == key) e.key,
+    ].firstOrNull;
+    if (toolId == null) return;
+    if (surfaceId != null && !_toolSurfaces.containsValue(surfaceId)) {
+      _toolSurfaces[toolId] = surfaceId;
+    } else {
+      _toolSurfaces.remove(toolId);
+    }
+    _notify();
+  }
+  // mock: end
 
   /// The tools whose result names the surface they drew. An edit is listed
   /// so that a mock first seen through an edit is placed at that call; an
@@ -642,6 +688,13 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// The card for a [ChatSurfaceItem], or `null` for any other item.
   Widget? buildItem(BuildContext context, Object? item) {
     if (item is! ChatSurfaceItem) return null;
+    // mock: a refused first render stands where a surface would.
+    if (item.surfaceId.startsWith(ChatMockBinding.refusedRenderPrefix)) {
+      return KeyedSubtree(
+        key: ValueKey<String>(item.id),
+        child: MockRefusalCard(binding: mock, refusalKey: item.surfaceId),
+      );
+    }
     // canvas: the scope gives the canvas renderer this chat's binding.
     final card = CanvasScope(
       binding: canvas,

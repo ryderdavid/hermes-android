@@ -67,6 +67,27 @@ class FakeMockGateway implements MockGateway {
     return waiveLeaves;
   }
 
+  /// The surface id a first render stored by a waiver gets.
+  String storedSurfaceId = 's_m0c4d1e5f6a7';
+
+  /// Runs while a waive is in flight (the gateway publishes a stored
+  /// revision before it answers).
+  void Function()? whileWaiving;
+
+  @override
+  Future<({List<MockFinding> failures, String? surfaceId})> waiveFirstRender({
+    required String name,
+    required String rule,
+    required String reason,
+  }) async {
+    calls.add((MockRpc.waive, {'name': name, 'rule': rule, 'reason': reason}));
+    whileWaiving?.call();
+    return (
+      failures: waiveLeaves,
+      surfaceId: waiveLeaves.isEmpty ? storedSurfaceId : null,
+    );
+  }
+
   @override
   Future<void> unwaive({
     required String surfaceId,
