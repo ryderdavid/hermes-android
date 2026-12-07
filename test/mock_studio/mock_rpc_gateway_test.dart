@@ -169,6 +169,45 @@ void main() {
     );
   });
 
+  // hmy-b9hc.4.6: a refused first render has no surface id; the waiver
+  // names the mock, and a stored attempt answers with its new surface id.
+  test('a first render is waived by name', () async {
+    final (gateway, client) = await _connect([mockCapabilityKey]);
+    final mock = DesktopMockGateway(client, sessionId: _mobileId);
+    var stored = false;
+    gateway.handlers[MockRpc.waive] = (_) => rpcResult(
+      stored
+          ? {'stored': true, 'revision': 1, 'surface_id': 's_new'}
+          : {
+              'stored': false,
+              'failures': [
+                {'rule': 'REQ-3', 'text': 'needs a time', 'mids': []},
+              ],
+            },
+    );
+    final still = await mock.waiveFirstRender(
+      name: 'threads-screen',
+      rule: 'SLOP-01',
+      reason: 'the emoji is the brand',
+    );
+    expect(still.failures.single.rule, 'REQ-3');
+    expect(still.surfaceId, isNull);
+    stored = true;
+    final done = await mock.waiveFirstRender(
+      name: 'threads-screen',
+      rule: 'REQ-3',
+      reason: 'shown in a later state',
+    );
+    expect(done.failures, isEmpty);
+    expect(done.surfaceId, 's_new');
+    expect(gateway.requestsFor(MockRpc.waive).first['params'], {
+      'name': 'threads-screen',
+      'rule': 'SLOP-01',
+      'reason': 'the emoji is the brand',
+      'session_id': gateway.lastRuntimeSessionId,
+    });
+  });
+
   test('a poster the gateway cannot serve is an error', () async {
     final (gateway, client) = await _connect([mockCapabilityKey]);
     gateway.handlers[MockRpc.posterGet] = (_) =>

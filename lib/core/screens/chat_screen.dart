@@ -219,6 +219,14 @@ enum _ResponseTransport { none, rest, desktop }
 /// is still settling its own.
 enum _OwnTurnWire { idle, started, ended, passed }
 
+/// mock: a send of the Studio's comments in flight (openspec mock-studio
+/// MS7).
+typedef _MockSend = ({
+  Map<String, dynamic>? context,
+  Completer<bool> sent,
+  VoidCallback? onRefused,
+});
+
 @visibleForTesting
 typedef TestRemotePromptSubmit =
     Future<void> Function({
@@ -227,6 +235,10 @@ typedef TestRemotePromptSubmit =
       required StreamCallback onEvent,
       required void Function() onSent,
     });
+
+@visibleForTesting
+typedef TestRemotePromptSurfaceContext =
+    void Function(Map<String, dynamic>? surfaceContext);
 
 @visibleForTesting
 typedef TestRemoteAttachmentUpload =
@@ -368,6 +380,11 @@ class ChatScreen extends StatefulWidget {
   @visibleForTesting
   final TestRemotePromptSubmit? testRemotePromptSubmit;
 
+  /// The `surface_context` a send over [testRemotePromptSubmit] carries,
+  /// as the gateway transport would send it on `prompt.submit`.
+  @visibleForTesting
+  final TestRemotePromptSurfaceContext? testRemotePromptSurfaceContext;
+
   @visibleForTesting
   final Future<String?> Function()? testServerFilePicker;
 
@@ -487,6 +504,7 @@ class ChatScreen extends StatefulWidget {
     this.testApiClient,
     this.testAttachmentDraftService,
     this.testRemotePromptSubmit,
+    this.testRemotePromptSurfaceContext,
     this.testServerFilePicker,
     this.testRemoteAttachmentUpload,
     this.testInitialAttachmentDrafts = const [],
@@ -1974,17 +1992,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// The comments being sent from the Studio, for the next prompt.submit:
-  /// their C9b context, and whether the prompt was written.
-  ({Map<String, dynamic>? context, Completer<bool> sent})? _pendingMockSend;
+  /// their C9b context, whether the prompt was written, and what to do when
+  /// the gateway refuses it after it was written.
+  _MockSend? _pendingMockSend;
 
   /// Sends the owner's numbered comments on a mock as one message, with
   /// `surface_context.comments` (openspec mock-studio MS7). A send during a
   /// turn follows the same rule as a typed one. Completes with whether the
-  /// prompt was written.
+  /// prompt was written. [onRefused] runs when the gateway refuses the
+  /// written prompt: the comments go back to the tray.
   Future<bool> _sendMockComments(
     String text,
-    Map<String, dynamic>? surfaceContext,
-  ) async {
+    Map<String, dynamic>? surfaceContext, {
+    VoidCallback? onRefused,
+  }) async {
     if (!mounted || text.trim().isEmpty) return false;
     if (_voiceComposer.listening || _preparingSend || _pendingReattachResync) {
       return false;
@@ -1998,7 +2019,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         (_turnApplicationSession == null || _legacyTransportFallback);
     if (!selectionTransport) return false;
     final sent = Completer<bool>();
-    _pendingMockSend = (context: surfaceContext, sent: sent);
+    _pendingMockSend = (
+      context: surfaceContext,
+      sent: sent,
+      onRefused: onRefused,
+    );
     _threads.onUserSent();
     setState(() => _sending = true);
     unawaited(
@@ -5118,6 +5143,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _activeResponseTransport = _ResponseTransport.desktop;
     var turnAdded = false;
     var promptSubmitted = false;
+    // mock: the Studio's comments this send carries, if any.
+    _MockSend? mockSendInFlight;
 
     setState(() {
       _sending = true;
@@ -5256,6 +5283,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           // mock: comments from the Studio go with this message only.
           final mockSend = _pendingMockSend;
           _pendingMockSend = null;
+          mockSendInFlight = mockSend;
           void markPromptSent() {
             promptSubmitted = true;
             if (mockSend != null && !mockSend.sent.isCompleted) {
@@ -5268,6 +5296,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
           try {
             if (testRemotePromptSubmit != null) {
+              // Only the context a mock send carries is reported here.
+              widget.testRemotePromptSurfaceContext?.call(mockSend?.context);
               await testRemotePromptSubmit(
                 sessionId: widget.session.id,
                 text: prompt,
@@ -5350,6 +5380,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // turn's own error frame carries no code; that turn ran.
       final refusedByGateway =
           promptSubmitted && error is JsonRpcError && error.code != null;
+      // mock: refused comments go back to the Studio's tray, not the
+      // composer, which never held them.
+      final mockSend = mockSendInFlight;
+      if (mockSend != null && refusedByGateway) mockSend.onRefused?.call();
       if (!resyncLanded && (!promptSubmitted || refusedByGateway)) {
         setState(() {
           if (turnAdded &&
@@ -5363,7 +5397,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               _messages.last['role'] == 'user') {
             _messages.removeLast();
           }
-          _restoreComposerAfterRejectedSend(text);
+          if (mockSend == null) _restoreComposerAfterRejectedSend(text);
           _attachmentDrafts
             ..clear()
             ..addAll(attachments);

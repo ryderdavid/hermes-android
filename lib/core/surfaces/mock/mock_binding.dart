@@ -34,6 +34,16 @@ abstract class MockGateway {
     required String reason,
   });
 
+  /// `ui.mock.waive` for a first render the lint rules refused: no mock
+  /// exists yet, so the refused attempt is named by the mock's [name].
+  /// Returns the failures still open, or the new mock's surface id when the
+  /// attempt was stored.
+  Future<({List<MockFinding> failures, String? surfaceId})> waiveFirstRender({
+    required String name,
+    required String rule,
+    required String reason,
+  });
+
   /// `ui.mock.unwaive`.
   Future<void> unwaive({required String surfaceId, required String rule});
 
@@ -85,6 +95,30 @@ class DesktopMockGateway implements MockGateway {
   }
 
   @override
+  Future<({List<MockFinding> failures, String? surfaceId})> waiveFirstRender({
+    required String name,
+    required String rule,
+    required String reason,
+  }) async {
+    final result = await _client.mockCall(sessionId, MockRpc.waive, {
+      'name': name,
+      'rule': rule,
+      'reason': reason,
+    });
+    if (result['stored'] == false) {
+      return (
+        failures: MockFinding.parseList(result['failures']),
+        surfaceId: null,
+      );
+    }
+    final surfaceId = result['surface_id'];
+    return (
+      failures: const <MockFinding>[],
+      surfaceId: surfaceId is String ? surfaceId : null,
+    );
+  }
+
+  @override
   Future<void> unwaive({required String surfaceId, required String rule}) =>
       _client.mockCall(sessionId, MockRpc.unwaive, {
         'surface_id': surfaceId,
@@ -101,10 +135,43 @@ class DesktopMockGateway implements MockGateway {
   });
 }
 
+/// A first render the lint rules refused (design MS3b, "A refused first
+/// render"): no mock and no Studio exist, so the refusal is drawn at its
+/// `mock_render` call with the failing rules and the waive action.
+class MockRefusedRender {
+  MockRefusedRender({
+    required this.toolCallId,
+    required this.name,
+    required this.title,
+    required this.failures,
+  });
+
+  final String toolCallId;
+
+  /// The mock's name: what the gateway keeps the refused attempt under.
+  final String name;
+  final String title;
+
+  /// The rules still failing.
+  List<MockFinding> failures;
+
+  /// The rules the owner waived for this attempt so far.
+  final List<MockWaiver> waived = [];
+
+  /// The transcript key it is drawn under, in place of a surface id
+  /// (`ChatSurfacesBinding.surfaceToolCalls`).
+  String get key => ChatMockBinding.refusedRenderKey(toolCallId);
+}
+
 /// Sends the owner's numbered comments as one message with its C9b
-/// context (`prompt.submit`). Completes with whether it was sent.
+/// context (`prompt.submit`). Completes with whether it was sent;
+/// [onRefused] runs if the gateway refuses the message after that.
 typedef MockCommentSubmit =
-    Future<bool> Function(String text, Map<String, dynamic>? surfaceContext);
+    Future<bool> Function(
+      String text,
+      Map<String, dynamic>? surfaceContext, {
+      VoidCallback? onRefused,
+    });
 
 /// Everything a chat needs for mocks, kept out of `ChatSurfacesBinding` so
 /// that file only gains hook points: the posters, the refused attempts the
@@ -157,6 +224,17 @@ class ChatMockBinding extends ChangeNotifier {
   final Map<String, Future<Uint8List?>> _posterBytes = {};
   final Map<String, List<MockFinding>> _refused = {};
   final Map<String, MockComments> _comments = {};
+  final Map<String, MockRefusedRender> _refusedRenders = {};
+
+  /// Names whose first render is being waived: their snapshot is the
+  /// waiver's, not a later render's.
+  final Set<String> _waiving = {};
+
+  /// A refused first render was settled: stored by a waiver ([surfaceId]
+  /// set, drawn in the refusal's place) or by a later render of the same
+  /// name (`null`, the refusal is no longer drawn). Set by the chat's
+  /// surfaces binding.
+  void Function(String key, String? surfaceId)? onRefusedRenderSettled;
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -256,6 +334,83 @@ class ChatMockBinding extends ChangeNotifier {
     );
     // A new revision answers the refused attempt the findings sheet showed.
     if (_refused.remove(surfaceId) != null) _notify();
+    // A mock of that name was stored by a later render: the gateway no
+    // longer holds the refused attempt, so there is nothing to waive.
+    final name = surface['name'];
+    if (name is String && !_waiving.contains(name)) {
+      final settled = [
+        for (final r in _refusedRenders.values)
+          if (r.name == name) r,
+      ];
+      for (final r in settled) {
+        _refusedRenders.remove(r.key);
+        onRefusedRenderSettled?.call(r.key, null);
+      }
+      if (settled.isNotEmpty) _notify();
+    }
+  }
+
+  // ── Refused first renders ────────────────────────────────────────────
+
+  static const refusedRenderPrefix = 'mock-refused:';
+
+  static String refusedRenderKey(String toolCallId) =>
+      '$refusedRenderPrefix$toolCallId';
+
+  /// The refused first render drawn under [key], if any.
+  MockRefusedRender? refusedRender(String key) => _refusedRenders[key];
+
+  /// A `mock_render` call the lint rules refused. Returns its key.
+  String noteRefusedRender({
+    required String toolCallId,
+    required String name,
+    required String title,
+    required List<MockFinding> failures,
+  }) {
+    final render = MockRefusedRender(
+      toolCallId: toolCallId,
+      name: name,
+      title: title,
+      failures: failures,
+    );
+    _refusedRenders[render.key] = render;
+    _notify();
+    return render.key;
+  }
+
+  /// Waives [rule] for the refused first render with the owner's [reason].
+  /// When the attempt now passes it is stored and drawn in the refusal's
+  /// place. Returns whether the gateway took the waiver.
+  Future<bool> waiveRefusedRender(
+    MockRefusedRender render,
+    String rule,
+    String reason,
+  ) async {
+    final gateway = _gateway;
+    if (gateway == null) return false;
+    _waiving.add(render.name);
+    try {
+      final done = await gateway.waiveFirstRender(
+        name: render.name,
+        rule: rule,
+        reason: reason,
+      );
+      if (done.failures.isEmpty) {
+        _refusedRenders.remove(render.key);
+        onRefusedRenderSettled?.call(render.key, done.surfaceId);
+      } else {
+        render
+          ..failures = done.failures
+          ..waived.add(MockWaiver(rule, reason));
+      }
+      _notify();
+      return true;
+    } catch (_) {
+      store.log('mock_waive_failed');
+      return false;
+    } finally {
+      _waiving.remove(render.name);
+    }
   }
 
   // ── Findings and the owner's changes ─────────────────────────────────
@@ -327,11 +482,16 @@ class ChatMockBinding extends ChangeNotifier {
     },
   );
 
-  /// Sends [send] for [comments]; on success its comments leave the tray.
+  /// Sends [send] for [comments]; on success its comments leave the tray,
+  /// and they come back to it if the gateway then refuses the message.
   Future<bool> sendComments(MockComments comments, MockSend send) async {
     final submit = this.submit;
     if (submit == null || !canSend) return false;
-    final ok = await submit(send.text, send.context);
+    final ok = await submit(
+      send.text,
+      send.context,
+      onRefused: () => comments.unsend(send),
+    );
     if (ok) comments.markSent(send);
     return ok;
   }

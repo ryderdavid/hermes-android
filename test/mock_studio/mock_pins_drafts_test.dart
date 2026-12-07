@@ -28,6 +28,30 @@ Map<String, dynamic> _snapshot({
 };
 
 void main() {
+  // hmy-b9hc.4.8: the gateway refused the message after it was written.
+  test('a refused send puts its comments back in the tray, in order', () async {
+    final h = StudioHarness();
+    final comments = h.binding.commentsFor(_id);
+    await comments.load();
+    comments
+      ..add(mid: 'row_1', label: 'Fix the flaky test', text: 'One')
+      ..add(mid: 'row_2', label: 'Rotate the key', text: 'Two');
+    final send = comments.buildSend(revision: 2)!;
+    expect(await h.binding.sendComments(comments, send), isTrue);
+    expect(comments.drafts, isEmpty);
+    expect(comments.open, hasLength(2));
+
+    h.refuse!();
+    expect(comments.drafts.map((d) => d.text), ['One', 'Two']);
+    expect(comments.open, isEmpty);
+    expect(comments.draftNumber(comments.drafts.first), 1);
+    // Kept on the device as unsent.
+    await Future<void>.delayed(Duration.zero);
+    final saved = (await _saved()).values.whereType<String>().join();
+    expect(saved, contains('"drafts":[{"id"'));
+    expect(saved, contains('"sent":[]'));
+  });
+
   testWidgets('drafts survive a restart: pins and tray come back', (
     tester,
   ) async {

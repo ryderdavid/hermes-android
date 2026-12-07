@@ -29,8 +29,9 @@ class StudioHarness {
         );
       },
     )..gateway = gateway;
-    binding.submit = (text, context) async {
+    binding.submit = (text, context, {onRefused}) async {
       sends.add((text, context));
+      refuse = onRefused;
       return submitOk;
     };
   }
@@ -40,6 +41,9 @@ class StudioHarness {
   final pages = <FakeStudioPage>[];
   final sends = <(String, Map<String, dynamic>?)>[];
   bool submitOk = true;
+
+  /// Refuses the last send after it was written, as the gateway can.
+  VoidCallback? refuse;
   SurfaceEnvelope envelope = mockEnvelope();
 
   FakeStudioPage get page => pages.last;

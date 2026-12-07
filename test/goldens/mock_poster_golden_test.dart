@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/mock/mock_binding.dart';
+import 'package:hermes_android/core/surfaces/mock/mock_refusal_card.dart';
+import 'package:hermes_android/core/surfaces/mock/mock_wire.dart';
 import 'package:hermes_android/core/surfaces/surface_renderers.dart';
 import 'package:hermes_android/core/surfaces/surface_store.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -71,6 +73,39 @@ void main() {
       await matchGolden(
         tester,
         'mock_studio/mock_poster_card_${variant.name}.png',
+      );
+    });
+  }
+
+  // hmy-b9hc.4.6: a refused first render at its mock_render call.
+  for (final variant in goldenMatrix.take(3)) {
+    testWidgets('mock refusal card ${variant.name}', (tester) async {
+      final binding = ChatMockBinding(
+        store: SurfaceStore(),
+        comments: testCommentStore(),
+      )..gateway = FakeMockGateway();
+      final key = binding.noteRefusedRender(
+        toolCallId: 'call_r1',
+        name: 'coordinator-threads',
+        title: 'Coordinator threads',
+        failures: const [
+          MockFinding('SLOP-01', 'No emoji as icons', ['fab']),
+          MockFinding('REQ-3', 'A time in the error state', []),
+        ],
+      );
+      await pumpGolden(
+        tester,
+        Scaffold(
+          appBar: AppBar(title: const Text('Mock refused')),
+          body: ListView(
+            children: [MockRefusalCard(binding: binding, refusalKey: key)],
+          ),
+        ),
+        variant: variant,
+      );
+      await matchGolden(
+        tester,
+        'mock_studio/mock_refusal_card_${variant.name}.png',
       );
     });
   }

@@ -210,6 +210,21 @@ The owner, and never the model, can waive a named lint rule for one mock.
   mock, the waived rule and the owner's reason, so the model stops
   repairing that rule. Waiving starts no turn on its own.
 - **Not waivable.** The structural checks S1–S3 can never be waived.
+- **A refused first render.** (Decision 2026-12-07, hmy-b9hc.4.6.) A
+  first render refused by lint rules has no mock, so no poster card and
+  no Studio. The refusal takes the place of its `mock_render` call in the
+  transcript: a card with the mock's title (from the call's arguments),
+  "Refused by lint rules" and the failing rule ids, and "Lint findings",
+  which opens the same inspector with "Waive for this mock" on each rule.
+  The app sends `ui.mock.waive {name, rule, reason}` (no `surface_id`),
+  which the gateway already takes. If the attempt then passes, the stored
+  mock's poster card takes the refusal's place at that call; if rules
+  still fail, the card lists them and the inspector lists the waived rules
+  (with no remove action, since no revision holds them yet). A later
+  render of the same name settles the refusal: the call is an ordinary
+  tool row again. The card lives only as long as the chat screen that saw
+  the call, like the gateway's in-memory attempt; a chat opened again
+  later shows the refused call as a tool row.
 
 A refused render or edit returns **every** failing rule at once, with
 `id`, the rule text and the offending `data-mid` where there is one, so one
