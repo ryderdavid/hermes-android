@@ -117,8 +117,10 @@ typedef SharedAttachmentPreparer =
 Widget buildWorkspaceChatScreen({
   required SavedConnection connection,
   required Session session,
+  String? projectId,
   String? projectName,
   String? projectWorkingDirectory,
+  bool isQuickChat = false,
   String? initialComposerText,
   List<AttachmentDraft> initialAttachmentDrafts = const [],
   GatewayTurnApplicationController? turnApplicationController,
@@ -126,8 +128,10 @@ Widget buildWorkspaceChatScreen({
   return ChatScreen(
     connection: connection,
     session: session,
+    projectId: projectId,
     projectName: projectName,
     projectWorkingDirectory: projectWorkingDirectory,
+    isQuickChat: isQuickChat,
     initialComposerText: initialComposerText,
     initialAttachmentDrafts: initialAttachmentDrafts,
     turnApplicationController: turnApplicationController,
@@ -1115,8 +1119,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   /// was blocked usually stops being true while the user is inside it.
   Future<void> _openSession(
     Session session, {
+    String? projectId,
     String? projectName,
     String? projectWorkingDirectory,
+    bool isQuickChat = false,
     String? initialComposerText,
     List<AttachmentDraft> initialAttachmentDrafts = const [],
   }) async {
@@ -1134,8 +1140,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             buildWorkspaceChatScreen(
               connection: widget.connection,
               session: session,
+              projectId: projectId,
               projectName: projectName,
               projectWorkingDirectory: projectWorkingDirectory,
+              isQuickChat: isQuickChat,
               initialComposerText: initialComposerText,
               initialAttachmentDrafts: initialAttachmentDrafts,
               turnApplicationController: widget.turnApplicationController,
@@ -1399,8 +1407,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
     await _openSession(
       draft.session,
+      projectId: draft.projectId,
       projectName: draft.projectName,
       projectWorkingDirectory: draft.projectWorkingDirectory,
+      isQuickChat: draft.isQuick,
       initialComposerText: initialComposerText,
       initialAttachmentDrafts: initialAttachmentDrafts,
     );

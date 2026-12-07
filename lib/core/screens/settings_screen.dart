@@ -17,6 +17,7 @@ import '../theme/hermes_theme.dart';
 import 'appearance_screen.dart';
 import '../widgets/config_backup_card.dart';
 import '../widgets/agent_credential_card.dart';
+import '../widgets/project_discovery_policy_tile.dart';
 import '../widgets/settings_group.dart';
 import '../../main.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -251,7 +252,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // ---- Section: Session Sources ----
         SettingsGroup(
           title: context.l10n.session_sources,
-          children: [_SessionSourcesFilter(connectionId: widget.connection.id)],
+          children: [
+            _SessionSourcesFilter(connectionId: widget.connection.id),
+            ProjectDiscoveryPolicyTile(connection: widget.connection),
+          ],
         ),
 
         // ---- Section: Backup ----

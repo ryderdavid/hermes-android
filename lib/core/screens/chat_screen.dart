@@ -25,6 +25,7 @@ import '../widgets/markdown_tables.dart';
 import '../widgets/reply_footer.dart';
 import '../widgets/reply_quote_view.dart';
 import '../widgets/hermes_components.dart';
+import '../widgets/scope_decision_card.dart';
 import '../widgets/session_name_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -44,6 +45,7 @@ import '../services/agent_threads_controller.dart';
 import '../services/chat_density_preference.dart';
 import '../services/chat_history_window.dart';
 import '../services/desktop_gateway_client.dart';
+import '../services/session_scope_draft_store.dart';
 import '../services/reply_branch.dart';
 import '../services/gateway_turn_application_controller.dart';
 import '../services/gateway_turn_coordinator.dart';
@@ -63,6 +65,7 @@ import '../utils/media_tags.dart';
 import '../utils/reply_quote.dart';
 import '../utils/copy_feedback.dart';
 import '../models/attachment_draft.dart';
+import '../models/session_scope.dart';
 import '../models/chat_connection_status.dart';
 import '../models/context_window.dart';
 import '../models/gateway_activity.dart';
@@ -324,6 +327,9 @@ class ChatScreen extends StatefulWidget {
   final SavedConnection connection;
   final Session session;
 
+  /// The server-owned Project ID this chat was opened from, when known.
+  final String? projectId;
+
   /// The server-owned Project this chat was opened from, when known.
   /// `null` stays explicit as Unassigned in the sticky context header.
   final String? projectName;
@@ -333,6 +339,9 @@ class ChatScreen extends StatefulWidget {
   /// the project folder — stock Hermes derives project membership from the
   /// session cwd (`project_for_path`), so the cwd is the filing.
   final String? projectWorkingDirectory;
+
+  /// True when opened explicitly as a projectless Quick Chat.
+  final bool isQuickChat;
 
   /// Optional text supplied by Android's share sheet. It only prefills the
   /// composer; sending remains an explicit user action.
@@ -454,11 +463,19 @@ class ChatScreen extends StatefulWidget {
   final void Function(BuildContext context, ReplyBranchResult branch)?
   testOpenBranchedChat;
 
+  @visibleForTesting
+  final SessionScopeDraftStore? testScopeDraftStore;
+
+  @visibleForTesting
+  final ScopeDecisionSubmit? testScopeDecisionSubmit;
+
   const ChatScreen({
     required this.connection,
     required this.session,
+    this.projectId,
     this.projectName,
     this.projectWorkingDirectory,
+    this.isQuickChat = false,
     this.initialComposerText,
     this.initialAttachmentDrafts = const [],
     this.turnApplicationController,
@@ -489,6 +506,8 @@ class ChatScreen extends StatefulWidget {
     this.testCanvasPageBackend,
     this.testReplyBranchRequest,
     this.testOpenBranchedChat,
+    this.testScopeDraftStore,
+    this.testScopeDecisionSubmit,
     super.key,
   });
 
@@ -610,6 +629,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String? _sessionReasoningEffort;
   String? _projectName;
   String? _storedSessionId;
+  late final SessionScopeDraftStore _scopeDraftStore;
+  SessionScope? _acknowledgedScope;
+  SessionScopeDraftIntent? _draftScopeIntent;
+  final List<ScopeDecisionRequest> _scopeDecisionQueue = [];
+  final Map<String, String> _settledScopeDecisions = {};
   int _projectNameRefreshGeneration = 0;
   Timer? _projectNameRefreshDebounce;
 
@@ -774,6 +798,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _titleSync = SessionTitleSync(_sessionTitle);
     WidgetsBinding.instance.addObserver(this);
     _projectName = _normalisedProjectName(widget.projectName);
+    _scopeDraftStore = widget.testScopeDraftStore ?? SessionScopeDraftStore();
+    _draftScopeIntent = _buildInitialScopeDraftIntent();
     _textController.addListener(_onComposerChanged);
     _workspace.addListener(_onWorkspaceChanged);
     _canvasDrawer.addListener(_onCanvasDrawerChanged);
@@ -857,6 +883,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _desktopGateway = DesktopGatewayClient.fromConnection(
           widget.connection,
         );
+        if (_draftScopeIntent != null) {
+          _desktopGateway!.registerDraftIntent(
+            widget.session.id,
+            _draftScopeIntent!,
+          );
+        }
+        _desktopGateway!.setScopeListener(_onDesktopScopeChanged);
         _desktopGateway!.setAsyncEventListener(_handleDesktopAsyncEvent);
         _desktopGateway!.setConnectionListener(_onDesktopConnectionChanged);
         _desktopGateway!.setSessionBoundListener(_onDesktopSessionBound);
@@ -970,6 +1003,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _turnApplicationBoundRegistration = turnApplicationSession
           .setSessionBoundListener(widget.session.id, _onSessionBound);
     }
+    unawaited(_hydratePersistedScopeIntent());
     unawaited(_refreshProjectName());
     unawaited(_initializeChat());
     _loadVerboseMode();
@@ -1584,12 +1618,154 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  String get _scopeEndpointDigest =>
+      DesktopGatewayClient.endpointDigestFor(widget.connection) ??
+      widget.connection.id;
+
+  String get _scopeProfile => widget.connection.gatewayProfile?.trim() ?? '';
+
+  SessionScopeDraftIntent? _buildInitialScopeDraftIntent() {
+    final pid = widget.projectId?.trim() ?? '';
+    final wd = widget.projectWorkingDirectory?.trim() ?? '';
+    final hasProject = pid.isNotEmpty || wd.isNotEmpty;
+    if (!widget.isQuickChat && !hasProject && !widget.session.isLocalDraft) {
+      return null;
+    }
+    final mode = widget.isQuickChat
+        ? 'quick_chat'
+        : (hasProject ? 'project' : 'unscoped');
+    return SessionScopeDraftIntent(
+      mode: mode,
+      projectId: pid.isEmpty ? null : pid,
+      projectName: _normalisedProjectName(widget.projectName),
+      workingDirectory: wd.isEmpty ? null : wd,
+      idempotencyKey:
+          'draft:$_scopeEndpointDigest:$_scopeProfile:${widget.session.id}',
+      enforceScopeContract: hasProject,
+    );
+  }
+
+  Future<void> _hydratePersistedScopeIntent() async {
+    final saved = await _scopeDraftStore.load(
+      endpointDigest: _scopeEndpointDigest,
+      profile: _scopeProfile,
+      mobileSessionId: widget.session.id,
+    );
+    if (!mounted) return;
+    if (saved != null) {
+      _draftScopeIntent = saved;
+      _desktopGateway?.registerDraftIntent(widget.session.id, saved);
+      final savedStored = saved.boundStoredSessionId?.trim() ?? '';
+      final savedProject = _normalisedProjectName(saved.projectName);
+      setState(() {
+        if (savedStored.isNotEmpty && (_storedSessionId?.isEmpty ?? true)) {
+          _storedSessionId = savedStored;
+        }
+        if (savedProject != null && (_projectName?.isEmpty ?? true)) {
+          _projectName = savedProject;
+        }
+      });
+      return;
+    }
+    final initial = _draftScopeIntent;
+    if (initial != null &&
+        (initial.isProject || initial.mode == 'quick_chat')) {
+      await _persistScopeDraftIntent(initial);
+    }
+  }
+
+  Future<void> _persistScopeDraftIntent(SessionScopeDraftIntent intent) {
+    return _scopeDraftStore.save(
+      endpointDigest: _scopeEndpointDigest,
+      profile: _scopeProfile,
+      mobileSessionId: widget.session.id,
+      intent: intent,
+    );
+  }
+
+  void _onDesktopScopeChanged(String localSessionId, SessionScope scope) {
+    if (!mounted || localSessionId != widget.session.id) return;
+    final storedId =
+        _storedSessionId ??
+        _desktopGateway?.storedSessionKeyFor(localSessionId);
+    final updatedIntent = SessionScopeDraftIntent(
+      mode: scope.mode,
+      projectId: scope.projectId,
+      projectName: scope.projectName,
+      workingDirectory: scope.allowedRoots.isNotEmpty
+          ? scope.allowedRoots.first
+          : _draftScopeIntent?.workingDirectory,
+      idempotencyKey: _draftScopeIntent?.idempotencyKey,
+      enforceScopeContract: scope.isProject,
+      boundStoredSessionId: storedId,
+      acknowledgedRevision: scope.revision,
+    );
+    _draftScopeIntent = updatedIntent;
+    unawaited(_persistScopeDraftIntent(updatedIntent));
+    setState(() {
+      _acknowledgedScope = scope;
+      if (scope.isProject && (scope.projectName?.trim().isNotEmpty ?? false)) {
+        _projectName = scope.projectName!.trim();
+      } else if (scope.isQuickChat || scope.isUnscoped) {
+        _projectName = null;
+      }
+    });
+  }
+
+  void _enqueueScopeDecision(Map<String, dynamic> data) {
+    final req = ScopeDecisionRequest.fromEventData(data);
+    if (req.requestId.isEmpty) return;
+    if (_scopeDecisionQueue.any((item) => item.requestId == req.requestId)) {
+      return;
+    }
+    setState(() {
+      _scopeDecisionQueue.add(req);
+    });
+  }
+
+  Future<void> _handleScopeDecisionChoice(
+    ScopeDecisionRequest request,
+    String decision, {
+    String? chosenProjectId,
+  }) async {
+    final testSubmit = widget.testScopeDecisionSubmit;
+    if (testSubmit != null) {
+      await testSubmit(request, decision, chosenProjectId: chosenProjectId);
+    } else {
+      final gateway = _desktopGateway;
+      if (gateway == null) {
+        throw StateError('Desktop gateway is not connected.');
+      }
+      await gateway.respondToScopeDecision(
+        requestId: request.requestId,
+        serverRequestId: request.serverRequestId,
+        decision: decision,
+        sessionId: widget.session.id,
+        revision: request.revision,
+        chosenProjectId: chosenProjectId,
+      );
+    }
+    if (!mounted) return;
+    setState(() {
+      _settledScopeDecisions[request.requestId] = decision;
+    });
+  }
+
   /// The legacy Desktop transport bound this chat's session: on open and
   /// after every reconnect. That is when the roster is read and coordinator
   /// mode re-applied.
   void _onDesktopSessionBound(String localSessionId, String storedSessionId) {
     _onSessionBound(localSessionId, storedSessionId);
     if (localSessionId == widget.session.id) {
+      final existingIntent = _draftScopeIntent;
+      if (existingIntent != null &&
+          existingIntent.boundStoredSessionId != storedSessionId) {
+        final nextIntent = existingIntent.copyWith(
+          boundStoredSessionId: storedSessionId,
+        );
+        _draftScopeIntent = nextIntent;
+        unawaited(_persistScopeDraftIntent(nextIntent));
+      }
       _threads.onSessionBound(storedSessionId);
       _surfaces.onSessionBound();
     }
@@ -1903,6 +2079,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (localSessionId != widget.session.id) return;
     if (!mounted) return;
     setState(() => _storedSessionId = storedSessionId);
+    unawaited(_hydratePersistedScopeIntent());
     unawaited(_refreshProjectName());
     // Open, reconnect, resume or rebind: adopt the stored title.
     unawaited(_reconcileStoredTitle());
@@ -2220,6 +2397,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // canvas: edits made while disconnected wait in the canvas's queue.
     _surfaces.canvas.setConnected(state == DesktopConnectionState.connected);
     if (connectionChanged && state == DesktopConnectionState.connected) {
+      unawaited(_hydratePersistedScopeIntent());
       unawaited(_refreshProjectName());
       _requestImmediateReattachResync();
       // A notification tap that landed before this route-local gateway was
@@ -2238,6 +2416,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final gateway = _desktopGateway;
     widget.testDesktopSessionEnsured?.call();
     if (gateway == null) {
+      unawaited(_hydratePersistedScopeIntent());
       unawaited(_refreshProjectName());
       return;
     }
@@ -2251,6 +2430,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // single-use ticket and surfaces an actionable error if it still fails.
       return;
     }
+    unawaited(_hydratePersistedScopeIntent());
     unawaited(_refreshProjectName());
   }
 
@@ -5549,6 +5729,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _showGatewayApproval(event.data, responseGeneration);
       return;
     }
+    if (event.type == 'scope_decision.request') {
+      _enqueueScopeDecision(event.data);
+      return;
+    }
     if (event.type == 'clarify.request') {
       _queueClarifyPrompt(event.data, responseGeneration);
       return;
@@ -5816,8 +6000,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted || mobileSessionId != widget.session.id) return;
     if (_noteModelEvent(event)) return;
     // Workspace signals only re-read the Project; they are not turn frames.
-    if (event.type == 'session.info' && event.data.containsKey('project')) {
-      _noteSessionInfoPlacement(event.data);
+    if (event.type == 'session.info' &&
+        (event.data.containsKey('project') ||
+            event.data.containsKey('scope'))) {
+      final parsedScope = SessionScope.tryParse(event.data['scope']);
+      if (parsedScope != null) {
+        _onDesktopScopeChanged(mobileSessionId, parsedScope);
+      }
+      if (event.data.containsKey('project')) {
+        _noteSessionInfoPlacement(event.data);
+      }
       return;
     }
     if (event.type == 'projects.changed') {
@@ -5843,6 +6035,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       'connection.request',
       'connection.update',
       'approval.request',
+      'scope_decision.request',
       'clarify.request',
       'clarify.remaining',
       'sudo.request',
@@ -7444,6 +7637,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
+    if (method == 'scope_decision') {
+      setState(() {
+        _scopeDecisionQueue.removeWhere(
+          (item) =>
+              item.requestId == requestId || item.serverRequestId == requestId,
+        );
+      });
+      return;
+    }
+
     _cancelledInteractiveRequestIds.add(requestId);
     if (method == 'clarify') {
       _clarifyPromptQueue.removeWhere(
@@ -8009,11 +8212,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               // Threads live on the composer and in the overflow menu
               // (thread-composer-tray D10): the header names the chat and
               // its project only.
+              final displayProject =
+                  (_desktopGateway != null &&
+                      widget.session.isLocalDraft &&
+                      _acknowledgedScope == null &&
+                      _storedSessionId == null &&
+                      project != null &&
+                      project.isNotEmpty)
+                  ? '$project · binding'
+                  : project;
               return ChatTitleBlock(
                 chatName: _sessionTitle.trim().isEmpty
                     ? l10n.untitled_chat
                     : _sessionTitle,
-                project: project,
+                project: displayProject,
                 connection: connection,
                 counts: null,
                 expanded: false,
@@ -8157,6 +8369,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               const HeaderNoticeSlot(),
               for (final notification in _gatewayNotifications.values)
                 _buildGatewayNotification(notification),
+              for (final scopeReq in _scopeDecisionQueue)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: ScopeDecisionCard(
+                    request: scopeReq,
+                    settledDecision: _settledScopeDecisions[scopeReq.requestId],
+                    onDecide: _handleScopeDecisionChoice,
+                  ),
+                ),
               if (_legacyTransportFallback)
                 Container(
                   key: const ValueKey('legacy-transport-notice'),
