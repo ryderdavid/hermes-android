@@ -8,6 +8,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../l10n/l10n.dart';
+import '../trusted_host/trust_tier.dart';
+import '../trusted_host/webview_profile.dart';
+import '../trusted_host/webview_reclaim.dart';
 import '../utils/html_artifact_preview.dart';
 import 'targeting_mode.dart';
 
@@ -26,11 +29,15 @@ import 'targeting_mode.dart';
 /// limitation as the desktop srcdoc preview).
 ///
 /// Lifecycle (P2): at most one live view exists in the app; showing a
-/// second releases the first. A live view releases its WebView when the
-/// app goes to the background (and loads afresh on return) and when the
-/// system reports memory pressure (a Refresh button loads it again). A
-/// released view unloads its page at once; the platform view is disposed
-/// with it.
+/// second releases the first. A live view releases its WebView on the
+/// canvas's signal ([WebViewReclaim], placement rule W5): when the app goes
+/// to the background, or memory pressure arrives while it is there, it
+/// loads afresh on return; memory pressure in the foreground leaves a
+/// Refresh button. A released view unloads its page at once; the platform
+/// view is disposed with it.
+///
+/// Storage (W4): the WebView is moved to the T2 profile before it loads
+/// anything, where the device's WebView supports profiles.
 ///
 /// Appearance: a document that opts in with
 /// `<meta name="hermes-color-scheme" content="adaptive">` in its `<head>`
@@ -94,8 +101,7 @@ enum _Released {
   waiting,
 }
 
-class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview>
-    with WidgetsBindingObserver {
+class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
   /// The one view that holds a WebView, if any.
   static _HtmlArtifactPreviewState? _live;
 
@@ -114,39 +120,37 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview>
   /// [didChangeDependencies] reads the theme.
   ArtifactColorScheme? _colorScheme;
   bool _loadFailed = false;
+  late final StreamSubscription<WebViewReclaimReason> _reclaimSub;
+  late final StreamSubscription<void> _resumeSub;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _html = decodeArtifactHtml(widget.bytes);
     _target = findArtifactColorSchemeTarget(_html);
+    final reclaim = WebViewReclaim.instance;
+    _reclaimSub = reclaim.reclaims.listen(_reclaimed);
+    _resumeSub = reclaim.resumes.listen((_) {
+      if (_released == _Released.background) _goLive();
+    });
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_reclaimSub.cancel());
+    unawaited(_resumeSub.cancel());
     _release(null);
     super.dispose();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.hidden:
-      case AppLifecycleState.paused:
-      case AppLifecycleState.detached:
-        if (_controller != null) _release(_Released.background);
-      case AppLifecycleState.resumed:
-        if (_released == _Released.background) _goLive();
-      case AppLifecycleState.inactive:
-        break;
-    }
-  }
-
-  @override
-  void didHaveMemoryPressure() {
-    if (_controller != null) _release(_Released.waiting);
+  /// Destroys the WebView now (W5). Away from the app it loads again on
+  /// return; under memory pressure in the foreground it waits for Refresh.
+  void _reclaimed(WebViewReclaimReason reason) {
+    if (_controller == null) return;
+    final away =
+        reason == WebViewReclaimReason.background ||
+        !WebViewReclaim.instance.foreground;
+    _release(away ? _Released.background : _Released.waiting);
   }
 
   /// Takes the one live slot and loads the document afresh.
@@ -219,6 +223,8 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview>
 
   Future<void> _configureAndLoad(WebViewController controller) async {
     try {
+      // Its own storage (W4), before the view is used for anything.
+      await WebViewProfiles.instance.use(controller, TrustTier.t2);
       // Sandbox: scripts on, everything else locked down.
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setNavigationDelegate(
