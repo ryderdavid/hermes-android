@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_binding.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_chrome.dart';
@@ -19,6 +20,7 @@ import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/surfaces/workspace/surface_workspace.dart';
 import 'package:hermes_android/core/surfaces/workspace/workspace_chat_drawer.dart';
 import 'package:hermes_android/core/trusted_host/trusted_host_controller.dart';
+import 'package:hermes_android/core/trusted_host/webview_reclaim.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -171,8 +173,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     surfacesEnabled.value = true;
     _theme.value = null;
+    WebViewReclaim.instance = WebViewReclaim();
   });
-  tearDown(() => surfacesEnabled.value = false);
+  tearDown(() {
+    surfacesEnabled.value = false;
+    WebViewReclaim.instance.dispose();
+  });
 
   group('preview', () {
     testWidgets('a canvas is a native drawing with counts, time and Expand', (
@@ -1308,6 +1314,118 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       });
     }
+
+    // Task 8.2 (W5/P7): the page goes on background and memory pressure
+    // and comes back from the gateway and the session.
+    testWidgets('background destroys the page at once; return reloads the '
+        'document from the gateway with the same selection and viewport', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      final first = harness.page;
+      first
+        ..say('selection', {
+          'ids': ['n_fix'],
+          'labels': ['Fix the build'],
+        })
+        ..say('viewport', {'x': 120, 'y': -40, 'zoom': 1.25});
+      await tester.pumpAndSettle();
+      int reads() =>
+          harness.gateway.calls.where((m) => m == SurfaceRpc.get).length;
+      final readsBefore = reads();
+
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      // No frame is drawn in the background: disposed without one.
+      expect(first.disposed, isTrue);
+      expect(harness.gateway.canvasCalls.last, CanvasRpc.unwatch);
+      expect(harness.pages, hasLength(1));
+      // An edit by the agent meanwhile lands in the app's copy.
+      harness.binding.applyEvent(SurfaceEventType.patch, {
+        'surface_id': fakeCanvasId,
+        'base_revision': 4,
+        'revision': 5,
+        'ops': [_move('n_fix', 99)],
+      });
+
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(harness.pages, hasLength(2));
+      expect(reads(), readsBefore + 1);
+      expect(find.byKey(const Key('fake-canvas-page')), findsOneWidget);
+      final second = harness.page..ready();
+      await tester.pumpAndSettle();
+      final init = second.of('init').single;
+      expect(init['revision'], 5);
+      final hint = second.of('hint').single;
+      expect(hint['select'], ['n_fix']);
+      expect(hint['viewport'], {'x': 120, 'y': -40, 'zoom': 1.25});
+      expect(harness.session.pageReady, isTrue);
+      expect(harness.gateway.watching, contains(fakeCanvasId));
+    });
+
+    testWidgets('memory pressure below the level keeps the page; at the level '
+        'it is destroyed and can be loaded again', (tester) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      Future<void> trim(int level) async {
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          WebViewReclaim.defaultChannel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('trimMemory', level),
+          ),
+          (_) {},
+        );
+      }
+
+      await trim(15); // TRIM_MEMORY_RUNNING_CRITICAL
+      expect(harness.page.disposed, isFalse);
+      await trim(WebViewReclaim.defaultTrimLevel); // TRIM_MEMORY_UI_HIDDEN
+      expect(harness.page.disposed, isTrue);
+      await tester.pumpAndSettle();
+      // Still on screen: the app's copy and a way back.
+      expect(find.byKey(const Key('fake-canvas-page')), findsNothing);
+      expect(find.byType(CanvasPreview), findsWidgets);
+      await tester.tap(find.byKey(const Key('canvas-reload')));
+      await tester.pumpAndSettle();
+      expect(harness.pages, hasLength(2));
+      harness.page.ready();
+      await tester.pumpAndSettle();
+      expect(harness.page.of('init'), hasLength(1));
+    });
+
+    testWidgets('a closed workspace ignores background and return', (
+      tester,
+    ) async {
+      final harness = await _pump(tester);
+      await _open(tester, harness);
+      harness.workspace.close();
+      await tester.pumpAndSettle();
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(harness.pages, hasLength(1));
+    });
 
     testWidgets('a recreated page is given the selection and viewport again', (
       tester,

@@ -2,6 +2,8 @@ package com.hermesagent.hermes_android.trustedhost
 
 import android.content.Context
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import io.flutter.FlutterInjector
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -16,7 +18,9 @@ import io.flutter.plugin.platform.PlatformViewFactory
  * `hermes/trusted_host_view/<view id>`:
  *
  *  - Dart to native: `load` (assetPath, channelId, allowedTypes, query),
- *    `send` (json). Both answer a boolean.
+ *    `send` (json), `release` (destroy the WebView now, before Flutter
+ *    disposes the platform view, which waits for a frame). Each answers a
+ *    boolean.
  *  - Native to Dart: `message` (json text that passed the native gate),
  *    `dropped` (reason code), `gone` (renderer process ended).
  */
@@ -49,13 +53,25 @@ private class TrustedHostPlatformView(
         { path -> appAssets.open(loader.getLookupKeyForAsset(path)) },
         this,
     )
+    // The view Flutter holds. `release` destroys the WebView inside it while
+    // the app is in the background, when no frame disposes the platform
+    // view; the empty container stays until Flutter does (placement rule W5).
+    private val container = FrameLayout(context).apply {
+        addView(
+            host.view,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+    }
     private var disposed = false
 
     init {
         channel.setMethodCallHandler(this)
     }
 
-    override fun getView(): View = host.view
+    override fun getView(): View = container
 
     override fun dispose() {
         if (disposed) return
@@ -79,6 +95,12 @@ private class TrustedHostPlatformView(
                 )
             }
             "send" -> result.success(host.send(call.argument<String>("json").orEmpty()))
+            "release" -> {
+                // destroy() takes the WebView out of the container and is
+                // safe to call again from dispose().
+                host.destroy()
+                result.success(true)
+            }
             else -> result.notImplemented()
         }
     }

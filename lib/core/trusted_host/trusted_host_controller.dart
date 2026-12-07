@@ -184,7 +184,8 @@ class TrustedHostController {
 }
 
 /// The Android platform view `hermes/trusted_host_view`
-/// (`android/.../trustedhost/TrustedHostWebView.kt`).
+/// (`android/.../trustedhost/TrustedHostWebView.kt`). [dispose] asks the
+/// native side to `release` its WebView at once.
 class PlatformTrustedHostBackend implements TrustedHostBackend {
   static const String viewType = 'hermes/trusted_host_view';
 
@@ -267,7 +268,16 @@ class PlatformTrustedHostBackend implements TrustedHostBackend {
     if (_disposed) return;
     _disposed = true;
     if (_channel.isCompleted) {
-      (await _channel.future).setMethodCallHandler(null);
+      final channel = await _channel.future;
+      channel.setMethodCallHandler(null);
+      // Destroys the WebView now. The platform view itself goes when its
+      // widget leaves the tree, which waits for a frame, and no frame is
+      // drawn while the app is in the background (W5).
+      unawaited(
+        channel
+            .invokeMethod<bool>('release')
+            .then<void>((_) {}, onError: (Object _) {}),
+      );
     }
     await _raw.close();
     await _drops.close();

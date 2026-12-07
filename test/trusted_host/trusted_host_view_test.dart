@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/trusted_host/trusted_host_controller.dart';
 import 'package:hermes_android/core/trusted_host/trusted_host_messages.dart';
 import 'package:hermes_android/core/widgets/trusted_host_view.dart';
+
+import '../support/fake_platform_views.dart';
 
 /// Stands in for the platform view.
 class FakeTrustedHostBackend implements TrustedHostBackend {
@@ -338,5 +341,35 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('fake-native-view')), findsOneWidget);
     });
+  });
+
+  // Task 8.2 (W5): in the background no frame removes the platform view, so
+  // disposing the controller releases the WebView over its own channel.
+  testWidgets('disposing the platform backend releases the WebView without '
+      'waiting for a frame', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final views = FakeAndroidPlatformViews(
+      tester,
+      viewType: PlatformTrustedHostBackend.viewType,
+    );
+    final controller = TrustedHostController();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: TrustedHostView(controller: controller),
+      ),
+    );
+    expect(views.created, hasLength(1));
+    final id = views.created.single;
+    expect(views.viewCalls[id], isNull);
+
+    controller.dispose();
+    await tester.idle();
+    expect(views.viewCalls[id]!.map((call) => call.method), ['release']);
+    // The platform view itself goes with the next frame.
+    expect(views.disposed, isEmpty);
+    await tester.pump();
+    expect(views.disposed, [id]);
+    debugDefaultTargetPlatformOverride = null;
   });
 }
