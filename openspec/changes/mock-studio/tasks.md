@@ -123,21 +123,21 @@ Bead: hmy-b9hc.4.2.
   version) in design.md MS1. If neither works, stop and report; do not
   change the CSP. Verify with an instrumentation test like the existing
   hostile-page tests. `needs-device-check`.
-- [ ] 3.2 Build `web/mock_studio/` into `assets/mock_studio/`: page that
+- [x] 3.2 Build `web/mock_studio/` into `assets/mock_studio/`: page that
   receives the node tree and rule list over the typed bridge, builds DOM
   without any markup sink, applies the chosen pack, state and width class,
   derives loading skeletons, draws the Target overlay and reports
   selections. Verify with page unit tests (a text node containing markup
   renders as text; state filtering; derived loading) and a bundle check
   like `web/canvas/build.sh`.
-- [ ] 3.3 Write the four packs `m3e.css`, `ios26.css`, `macos26.css`,
+- [x] 3.3 Write the four packs `m3e.css`, `ios26.css`, `macos26.css`,
   `websaas.css` with `--pk-*` tokens, recipe classes (`pk-nav`, `pk-row`,
   `pk-button`, `pk-chip`, `pk-metric`, `pk-icon`, `pk-chrome`, `pk-fab`),
   icon maps, floors and width-class navigation. Check token values against
   the current HIG and Material 3 Expressive spec and cite the source in a
   header comment. Verify with page goldens of the crafted fixture in each
   pack at compact and expanded width, light and dark.
-- [ ] 3.4 Add the `mock` renderer adapter under `lib/core/surfaces/mock/`
+- [x] 3.4 Add the `mock` renderer adapter under `lib/core/surfaces/mock/`
   and register it beside A2UI and Canvas (`surface_renderers.dart`), with
   the Studio message types allowed in `TrustedHostWebView` and checked
   again in Dart. Verify with unit tests for message validation and a widget
