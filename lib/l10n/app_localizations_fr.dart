@@ -3672,6 +3672,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le canevas ne peut pas être affiché sur cet appareil.';
 
   @override
+  String get mock_studio_unavailable =>
+      'Le Studio ne peut pas s\'afficher sur cet appareil. La maquette est décrite ci-dessous.';
+
+  @override
   String canvas_selection_chip(Object label) {
     return 'À propos de : $label';
   }

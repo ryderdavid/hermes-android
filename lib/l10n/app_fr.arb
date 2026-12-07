@@ -929,6 +929,7 @@
   "canvas_share": "Partager comme image",
   "canvas_add_image": "Ajouter une image",
   "canvas_unavailable": "Le canevas ne peut pas être affiché sur cet appareil.",
+  "mock_studio_unavailable": "Le Studio ne peut pas s'afficher sur cet appareil. La maquette est décrite ci-dessous.",
   "canvas_selection_chip": "À propos de : {label}",
   "canvas_selection_chip_more": "À propos de : {label}, +{count}",
   "canvas_selection_clear": "Retirer la sélection du canevas",

@@ -35,6 +35,33 @@ class TrustedHostMessage {
   String toString() => 'TrustedHostMessage($type)';
 }
 
+/// The message types a bundled page may send and the fields of each. The
+/// canvas page's is [CanvasPageProtocol]; the MockStudio page has its own.
+/// The same type list is given to the native view, which drops any other
+/// type before it reaches Dart.
+abstract class TrustedHostPageProtocol {
+  const TrustedHostPageProtocol();
+
+  /// The page-to-app message types.
+  List<String> get pageTypes;
+
+  /// The fields [type] defines, checked, and nothing else; `null` when one
+  /// is missing or has the wrong shape.
+  Map<String, dynamic>? fields(String type, Map<String, dynamic> message);
+}
+
+/// The canvas page's messages (canvas contract, section 4).
+class CanvasPageProtocol extends TrustedHostPageProtocol {
+  const CanvasPageProtocol();
+
+  @override
+  List<String> get pageTypes => TrustedHostMessageValidator.pageTypes;
+
+  @override
+  Map<String, dynamic>? fields(String type, Map<String, dynamic> message) =>
+      TrustedHostMessageValidator._fields(type, message);
+}
+
 /// Checks messages from the page against the contract. Pure Dart.
 ///
 /// A message is delivered only when it is a JSON object of at most
@@ -42,16 +69,22 @@ class TrustedHostMessage {
 /// known `type`, and every field of that type present with the right shape.
 /// Fields the contract does not name are removed.
 class TrustedHostMessageValidator {
-  TrustedHostMessageValidator({required this.channelId});
+  TrustedHostMessageValidator({
+    required this.channelId,
+    this.protocol = const CanvasPageProtocol(),
+  });
 
   final String channelId;
+
+  /// Which page this checks messages for.
+  final TrustedHostPageProtocol protocol;
 
   /// How many messages were dropped, by reason. For debugging and tests.
   final Map<TrustedHostDropReason, int> dropped = {};
 
   int get droppedTotal => dropped.values.fold(0, (a, b) => a + b);
 
-  /// The page-to-app message types.
+  /// The canvas page's page-to-app message types.
   static const List<String> pageTypes = [
     'ready',
     'ops',
@@ -96,10 +129,10 @@ class TrustedHostMessageValidator {
       return _drop(TrustedHostDropReason.channel);
     }
     final type = decoded['type'];
-    if (type is! String || !pageTypes.contains(type)) {
+    if (type is! String || !protocol.pageTypes.contains(type)) {
       return _drop(TrustedHostDropReason.unknownType);
     }
-    final fields = _fields(type, decoded);
+    final fields = protocol.fields(type, decoded);
     if (fields == null) return _drop(TrustedHostDropReason.schema);
     return TrustedHostMessage(type, fields);
   }

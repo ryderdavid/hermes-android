@@ -929,6 +929,7 @@
   "canvas_share": "以图片分享",
   "canvas_add_image": "添加图片",
   "canvas_unavailable": "此设备无法显示画布。",
+  "mock_studio_unavailable": "此设备无法显示 Studio。下方是模型稿的说明。",
   "canvas_selection_chip": "关于：{label}",
   "canvas_selection_chip_more": "关于：{label}，+{count}",
   "canvas_selection_clear": "清除画布选择",

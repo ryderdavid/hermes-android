@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/a2ui_surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_surface_renderer.dart';
+import 'package:hermes_android/core/surfaces/mock/mock_surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_renderers.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -31,9 +32,10 @@ void main() {
     expect(registry.lookup('canvas', '1'), isA<CanvasSurfaceRenderer>());
   });
 
-  test('mock is T1, though this build has no renderer for it', () {
+  test('mock is T1 trusted page and is drawn', () {
     expect(registry.tierOf('mock'), TrustTier.t1);
-    expect(registry.lookup('mock', '1'), isNull);
+    expect(registry.lookup('mock', '1'), isA<MockSurfaceRenderer>());
+    expect(registry.lookup('mock', '2'), isNull);
   });
 
   test('a MEDIA: HTML preview is T2 model code', () {

@@ -1402,6 +1402,10 @@
   "canvas_share": "Share as image",
   "canvas_add_image": "Add image",
   "canvas_unavailable": "The canvas can't be shown on this device.",
+  "mock_studio_unavailable": "The Studio can't be shown on this device. The mock is described below.",
+  "@mock_studio_unavailable": {
+    "description": "Shown in the workspace when the MockStudio page cannot be loaded on this device; the mock's text fallback follows."
+  },
   "canvas_selection_chip": "About: {label}",
   "canvas_selection_chip_more": "About: {label}, +{count}",
   "canvas_selection_clear": "Clear canvas selection",

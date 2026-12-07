@@ -929,6 +929,7 @@
   "canvas_share": "Compartilhar como imagem",
   "canvas_add_image": "Adicionar imagem",
   "canvas_unavailable": "A tela não pode ser mostrada neste dispositivo.",
+  "mock_studio_unavailable": "O Studio não pode ser mostrado neste dispositivo. A maqueta está descrita abaixo.",
   "canvas_selection_chip": "Sobre: {label}",
   "canvas_selection_chip_more": "Sobre: {label}, +{count}",
   "canvas_selection_clear": "Limpar seleção da tela",

@@ -1,0 +1,205 @@
+import 'dart:async';
+import 'dart:ui' show Rect;
+
+import 'package:flutter/foundation.dart';
+
+import '../../trusted_host/trusted_host_controller.dart';
+import '../../trusted_host/trusted_host_messages.dart';
+import 'mock_wire.dart';
+
+/// The bundled Studio page the workspace hosts (built in `web/mock_studio`).
+const mockStudioPageAsset = 'assets/mock_studio/index.html';
+
+/// A labelled part of the mock as the page reported it, for choosing a part
+/// without pointing at it.
+@immutable
+class MockPart {
+  const MockPart(this.mid, this.label);
+  final String mid;
+  final String label;
+}
+
+/// A part the owner tapped in Comment mode: its id, visible label and box in
+/// the page's CSS pixels.
+@immutable
+class MockPick {
+  const MockPick(this.mid, this.label, this.box);
+  final String mid;
+  final String label;
+  final Rect box;
+}
+
+/// A comment pin the page draws on its part (design MS7).
+@immutable
+class MockPin {
+  const MockPin(this.n, this.mid, this.status);
+  final int n;
+  final String mid;
+
+  /// `unsent`, `open` or `done`.
+  final String status;
+
+  Map<String, dynamic> toWire() => {'n': n, 'mid': mid, 'status': status};
+}
+
+/// One live Studio page for one mock: loads the page, sends the mock and
+/// the view, and receives parts and picks. Messages from the page that name
+/// another surface are dropped. [dispose] releases the WebView.
+class MockStudioSession extends ChangeNotifier {
+  MockStudioSession({
+    required this.controller,
+    required this.surfaceId,
+    required MockPayload payload,
+    required int revision,
+    required MockView view,
+  }) {
+    _payload = payload;
+    _revision = revision;
+    _view = view;
+  }
+
+  final TrustedHostController controller;
+  final String surfaceId;
+  late MockPayload _payload;
+  late int _revision;
+  late MockView _view;
+  Map<String, String> _accent = const {};
+  bool _reducedMotion = false;
+  bool _ready = false;
+  bool _disposed = false;
+  StreamSubscription<TrustedHostMessage>? _sub;
+  final StreamController<MockPick> _picks = StreamController.broadcast();
+
+  List<MockPart> _parts = const [];
+
+  /// The labelled parts shown in the current state, in document order.
+  List<MockPart> get parts => _parts;
+
+  /// The last error code the page reported, if any.
+  String? get lastError => _lastError;
+  String? _lastError;
+
+  /// Messages dropped because they named another surface.
+  int get droppedForOtherSurface => _droppedForOtherSurface;
+  int _droppedForOtherSurface = 0;
+
+  Stream<MockPick> get picks => _picks.stream;
+
+  MockView get view => _view;
+  bool get ready => _ready;
+
+  /// Loads the page. `false` when the device cannot host it.
+  Future<bool> start() {
+    _sub = controller.messages.listen(_onMessage);
+    return controller.load(
+      mockStudioPageAsset,
+      channelId: controller.channelId,
+    );
+  }
+
+  void _onMessage(TrustedHostMessage message) {
+    if (_disposed) return;
+    if (message.type != 'ready' && message.fields['surface_id'] != surfaceId) {
+      // Typed messages only about this Studio's own mock (MS1 isolation).
+      if (message.type != 'error') {
+        _droppedForOtherSurface++;
+        return;
+      }
+    }
+    switch (message.type) {
+      case 'ready':
+        _ready = true;
+        _sendRender();
+      case 'rendered':
+        if (message.fields['revision'] != _revision) return;
+        _parts = [
+          for (final p in message.fields['parts'] as List)
+            MockPart(p['mid'] as String, p['label'] as String),
+        ];
+        notifyListeners();
+      case 'pick':
+        final box = message.fields['box'] as Map;
+        _picks.add(
+          MockPick(
+            message.fields['mid'] as String,
+            message.fields['label'] as String,
+            Rect.fromLTWH(
+              (box['x'] as num).toDouble(),
+              (box['y'] as num).toDouble(),
+              (box['w'] as num).toDouble(),
+              (box['h'] as num).toDouble(),
+            ),
+          ),
+        );
+      case 'error':
+        _lastError = message.fields['message'] as String;
+        notifyListeners();
+    }
+  }
+
+  /// A new revision of the mock.
+  void update(MockPayload payload, int revision) {
+    if (revision == _revision && identical(payload, _payload)) return;
+    _payload = payload;
+    _revision = revision;
+    _sendRender();
+  }
+
+  /// The app's primary colours for the outline and pins (`#rrggbb`) and the
+  /// reduced-motion setting. Sent with the next render.
+  void setAppearance({
+    required Map<String, String> accent,
+    required bool reducedMotion,
+  }) {
+    if (mapEquals(accent, _accent) && reducedMotion == _reducedMotion) return;
+    _accent = accent;
+    _reducedMotion = reducedMotion;
+    _sendRender();
+  }
+
+  void setView(MockView view) {
+    if (view == _view) return;
+    _view = view;
+    _send({'type': 'view', ...view.toWire()});
+  }
+
+  void setCommentMode(bool on) => _send({'type': 'comment_mode', 'on': on});
+
+  void select(String? mid) => _send({'type': 'select', 'mid': mid});
+
+  void setPins(List<MockPin> pins) => _send({
+    'type': 'pins',
+    'pins': [for (final p in pins) p.toWire()],
+  });
+
+  void _sendRender() {
+    if (!_ready || _disposed) return;
+    unawaited(
+      controller.send({
+        'type': 'render',
+        'surface_id': surfaceId,
+        'revision': _revision,
+        'tree': _payload.tree,
+        'rules': _payload.rules,
+        'view': _view.toWire(),
+        'accent': _accent,
+        'reduced_motion': _reducedMotion,
+      }),
+    );
+  }
+
+  void _send(Map<String, dynamic> message) {
+    if (!_ready || _disposed) return;
+    unawaited(controller.send({...message, 'surface_id': surfaceId}));
+  }
+
+  @override
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    unawaited(_sub?.cancel());
+    unawaited(_picks.close());
+    controller.dispose();
+    super.dispose();
+  }
+}

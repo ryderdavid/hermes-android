@@ -3515,6 +3515,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get canvas_unavailable => '此设备无法显示画布。';
 
   @override
+  String get mock_studio_unavailable => '此设备无法显示 Studio。下方是模型稿的说明。';
+
+  @override
   String canvas_selection_chip(Object label) {
     return '关于：$label';
   }
@@ -9388,6 +9391,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get canvas_unavailable => '此设备无法显示画布。';
+
+  @override
+  String get mock_studio_unavailable => '此设备无法显示 Studio。下方是模型稿的说明。';
 
   @override
   String canvas_selection_chip(Object label) {

@@ -3660,6 +3660,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El lienzo no se puede mostrar en este dispositivo.';
 
   @override
+  String get mock_studio_unavailable =>
+      'El Studio no se puede mostrar en este dispositivo. La maqueta se describe abajo.';
+
+  @override
   String canvas_selection_chip(Object label) {
     return 'Sobre: $label';
   }
