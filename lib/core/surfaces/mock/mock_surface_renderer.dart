@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../trusted_host/trusted_host_controller.dart';
+import '../../trusted_host/webview_start_up.dart';
 import '../../widgets/trusted_host_view.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
+import 'mock_binding.dart';
+import 'mock_poster_card.dart';
 import 'mock_studio_protocol.dart';
 import 'mock_studio_session.dart';
 import 'mock_wire.dart';
@@ -15,9 +18,9 @@ String _hex(Color color) =>
 
 /// Draws renderer `mock` surfaces (openspec `mock-studio`).
 ///
-/// In the transcript: the mock's text fallback, with no WebView (W1); the
-/// poster card replaces it in its own task. In the workspace: the bundled
-/// Studio page in a `TrustedHostView` ([MockStudioView]).
+/// In the transcript: the poster card ([MockPosterCard]), with no WebView
+/// (W1). In the workspace: the bundled Studio page in a `TrustedHostView`
+/// ([MockStudioView]).
 class MockSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
   MockSurfaceRenderer({this.newController});
 
@@ -42,14 +45,39 @@ class MockSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
 
   @override
   Widget build(BuildContext context, SurfaceRenderRequest request) {
-    if (payloadOf(request.envelope) == null) {
+    final envelope = request.envelope;
+    final payload = payloadOf(envelope);
+    if (payload == null) {
       request.onFailure('mock_payload');
       return const SizedBox.shrink();
     }
-    return Text(
-      request.envelope.fallbackText,
-      style: Theme.of(context).textTheme.bodyMedium,
+    final binding = MockScope.maybeOf(context);
+    if (binding == null) {
+      return MockPosterCard(
+        fallbackText: envelope.fallbackText,
+        strip: null,
+        load: (_) async => null,
+      );
+    }
+    final card = ListenableBuilder(
+      listenable: binding,
+      builder: (context, _) {
+        final open = binding.openWorkspace;
+        return MockPosterCard(
+          key: ValueKey<String>('mock:${envelope.surfaceId}'),
+          fallbackText: envelope.fallbackText,
+          // The first target pack's posters (design MS4a, MS8).
+          strip: binding
+              .postersOf(envelope, payload)
+              .strip(payload.targets.first),
+          load: (posterId) => binding.posterBytes(envelope.surfaceId, posterId),
+          onOpen: open == null ? null : () => open(envelope.surfaceId),
+        );
+      },
     );
+    // The Studio that opens from here is a WebView: warm its provider now,
+    // before the owner taps (placement rule W2).
+    return binding.openWorkspace == null ? card : WebViewWarmUp(child: card);
   }
 
   @override

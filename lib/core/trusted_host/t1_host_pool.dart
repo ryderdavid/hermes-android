@@ -52,8 +52,13 @@ class T1HostPool extends ChangeNotifier {
 
   /// The host page for a workspace showing [pageAsset]: the kept one when
   /// it shows that page (no page load), else a new one, loaded now.
-  /// Whoever held the page before loses it.
-  T1HostLease acquire(String pageAsset) {
+  /// Whoever held the page before loses it. [create] makes a new page's
+  /// controller for a page whose messages differ from the canvas's (the
+  /// MockStudio page); without it the pool's own [create] is used.
+  T1HostLease acquire(
+    String pageAsset, {
+    TrustedHostController Function()? create,
+  }) {
     assert(!_disposed);
     _reclaimSub ??= WebViewReclaim.instance.reclaims.listen(_onReclaim);
     _graceTimer?.cancel();
@@ -65,7 +70,7 @@ class T1HostPool extends ChangeNotifier {
       host = kept;
     } else {
       if (kept != null) _retire(kept);
-      final controller = create();
+      final controller = (create ?? this.create)();
       host = _T1Host(controller, pageAsset);
       _host = host;
       controller.load(pageAsset, channelId: controller.channelId);

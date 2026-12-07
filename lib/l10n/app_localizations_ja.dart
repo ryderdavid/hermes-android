@@ -6187,4 +6187,191 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get kanban_workflow_ev_unknown => 'Evidence unknown';
+
+  @override
+  String get mock_open_studio => 'Studio を開く';
+
+  @override
+  String get mock_state_populated => 'データあり';
+
+  @override
+  String get mock_state_loading => '読み込み中';
+
+  @override
+  String get mock_state_empty => '空';
+
+  @override
+  String get mock_state_error => 'エラー';
+
+  @override
+  String get mock_width_compact => 'コンパクト';
+
+  @override
+  String get mock_width_medium => 'ミディアム';
+
+  @override
+  String get mock_width_expanded => '拡大';
+
+  @override
+  String get mock_platform_group => 'プラットフォーム';
+
+  @override
+  String get mock_width_group => '幅';
+
+  @override
+  String get mock_state_group => '状態';
+
+  @override
+  String get mock_more_platforms => '他のプラットフォーム';
+
+  @override
+  String get mock_keep_platforms => 'プラットフォームを保持';
+
+  @override
+  String get mock_comment => 'コメント';
+
+  @override
+  String mock_revision_chip(int revision, int bytes) {
+    return 'r$revision · $bytes B';
+  }
+
+  @override
+  String mock_revision_chip_first(int revision) {
+    return 'r$revision';
+  }
+
+  @override
+  String get mock_inspector_title => 'モックの詳細';
+
+  @override
+  String get mock_findings_open => 'Lint の指摘';
+
+  @override
+  String get mock_findings_title => 'Lint ルールで拒否';
+
+  @override
+  String get mock_waive => 'このモックでは免除';
+
+  @override
+  String mock_waive_title(String rule) {
+    return '$rule を免除しますか？';
+  }
+
+  @override
+  String get mock_waive_reason => '理由';
+
+  @override
+  String get mock_waive_reason_hint => 'このルールがここで当てはまらない理由';
+
+  @override
+  String get mock_waive_confirm => '免除';
+
+  @override
+  String get mock_waive_failed => 'ルールを免除できませんでした。';
+
+  @override
+  String get mock_waivers_title => '免除したルール';
+
+  @override
+  String get mock_no_waivers => '免除したルールはありません。';
+
+  @override
+  String get mock_waiver_remove => '免除を解除';
+
+  @override
+  String get mock_comment_hint => 'コメント';
+
+  @override
+  String get mock_send_now => 'すぐに送信';
+
+  @override
+  String get mock_comment_add => '追加';
+
+  @override
+  String get mock_comment_send => '送信';
+
+  @override
+  String mock_tray_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'コメント $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mock_tray_status(int done, int open) {
+    return '完了 $done · 未完了 $open';
+  }
+
+  @override
+  String get mock_review => '確認';
+
+  @override
+  String get mock_send_limit => '一度に送信できるのは 20 件までです';
+
+  @override
+  String get mock_send_unavailable => 'このゲートウェイはまだモックへのコメントを受け付けません。';
+
+  @override
+  String get mock_send_failed => '送信できませんでした。コメントは保持されています。';
+
+  @override
+  String get mock_review_title => 'コメント';
+
+  @override
+  String get mock_review_unsent => '未送信';
+
+  @override
+  String get mock_review_open => '未完了';
+
+  @override
+  String get mock_review_done => '完了';
+
+  @override
+  String get mock_review_note => 'まとめてのメモ（任意）';
+
+  @override
+  String get mock_show_done_pins => '完了したピンを表示';
+
+  @override
+  String get mock_comment_on_part => 'パーツにコメント…';
+
+  @override
+  String get mock_parts_title => 'このモックのパーツ';
+
+  @override
+  String get mock_parts_empty => 'この状態にはラベル付きのパーツがありません。';
+
+  @override
+  String get mock_edit_comment => 'コメントを編集';
+
+  @override
+  String get mock_delete_comment => 'コメントを削除';
+
+  @override
+  String get mock_part_removed => 'パーツは削除されました';
+
+  @override
+  String get mock_reopen => '再開';
+
+  @override
+  String mock_reopens(int n) {
+    return '$n を再開';
+  }
+
+  @override
+  String get mock_done_your_comment => 'あなたのコメント';
+
+  @override
+  String get mock_done_reply => '返信';
+
+  @override
+  String get mock_new_comment => '新しいコメント';
+
+  @override
+  String mock_pin_label(int n, String label) {
+    return '$n. $label';
+  }
 }

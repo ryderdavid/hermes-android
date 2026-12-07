@@ -6149,6 +6149,193 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get kanban_workflow_ev_unknown => 'Evidence unknown';
+
+  @override
+  String get mock_open_studio => '打开 Studio';
+
+  @override
+  String get mock_state_populated => '有数据';
+
+  @override
+  String get mock_state_loading => '加载中';
+
+  @override
+  String get mock_state_empty => '空';
+
+  @override
+  String get mock_state_error => '错误';
+
+  @override
+  String get mock_width_compact => '紧凑';
+
+  @override
+  String get mock_width_medium => '中等';
+
+  @override
+  String get mock_width_expanded => '展开';
+
+  @override
+  String get mock_platform_group => '平台';
+
+  @override
+  String get mock_width_group => '宽度';
+
+  @override
+  String get mock_state_group => '状态';
+
+  @override
+  String get mock_more_platforms => '更多平台';
+
+  @override
+  String get mock_keep_platforms => '保留平台';
+
+  @override
+  String get mock_comment => '评论';
+
+  @override
+  String mock_revision_chip(int revision, int bytes) {
+    return 'r$revision · $bytes B';
+  }
+
+  @override
+  String mock_revision_chip_first(int revision) {
+    return 'r$revision';
+  }
+
+  @override
+  String get mock_inspector_title => '模型稿详情';
+
+  @override
+  String get mock_findings_open => '检查结果';
+
+  @override
+  String get mock_findings_title => '被检查规则拒绝';
+
+  @override
+  String get mock_waive => '对此模型稿豁免';
+
+  @override
+  String mock_waive_title(String rule) {
+    return '豁免 $rule？';
+  }
+
+  @override
+  String get mock_waive_reason => '原因';
+
+  @override
+  String get mock_waive_reason_hint => '为什么此规则不适用于这里';
+
+  @override
+  String get mock_waive_confirm => '豁免';
+
+  @override
+  String get mock_waive_failed => '无法豁免该规则。';
+
+  @override
+  String get mock_waivers_title => '已豁免的规则';
+
+  @override
+  String get mock_no_waivers => '没有已豁免的规则。';
+
+  @override
+  String get mock_waiver_remove => '移除豁免';
+
+  @override
+  String get mock_comment_hint => '你的评论';
+
+  @override
+  String get mock_send_now => '立即发送';
+
+  @override
+  String get mock_comment_add => '添加';
+
+  @override
+  String get mock_comment_send => '发送';
+
+  @override
+  String mock_tray_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条评论',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mock_tray_status(int done, int open) {
+    return '已完成 $done · 未完成 $open';
+  }
+
+  @override
+  String get mock_review => '查看';
+
+  @override
+  String get mock_send_limit => '一次最多发送 20 条';
+
+  @override
+  String get mock_send_unavailable => '此网关暂不支持对模型稿评论。';
+
+  @override
+  String get mock_send_failed => '发送失败。你的评论已保留。';
+
+  @override
+  String get mock_review_title => '评论';
+
+  @override
+  String get mock_review_unsent => '未发送';
+
+  @override
+  String get mock_review_open => '未完成';
+
+  @override
+  String get mock_review_done => '已完成';
+
+  @override
+  String get mock_review_note => '整批备注（可选）';
+
+  @override
+  String get mock_show_done_pins => '显示已完成的标记';
+
+  @override
+  String get mock_comment_on_part => '评论某个部分…';
+
+  @override
+  String get mock_parts_title => '此模型稿的部分';
+
+  @override
+  String get mock_parts_empty => '此状态下没有带标签的部分。';
+
+  @override
+  String get mock_edit_comment => '编辑评论';
+
+  @override
+  String get mock_delete_comment => '删除评论';
+
+  @override
+  String get mock_part_removed => '部分已删除';
+
+  @override
+  String get mock_reopen => '重新打开';
+
+  @override
+  String mock_reopens(int n) {
+    return '重新打开 $n';
+  }
+
+  @override
+  String get mock_done_your_comment => '你的评论';
+
+  @override
+  String get mock_done_reply => '回复';
+
+  @override
+  String get mock_new_comment => '新评论';
+
+  @override
+  String mock_pin_label(int n, String label) {
+    return '$n. $label';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -10961,4 +11148,191 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get thread_checkpoint_question => '问题';
+
+  @override
+  String get mock_open_studio => '打开 Studio';
+
+  @override
+  String get mock_state_populated => '有数据';
+
+  @override
+  String get mock_state_loading => '加载中';
+
+  @override
+  String get mock_state_empty => '空';
+
+  @override
+  String get mock_state_error => '错误';
+
+  @override
+  String get mock_width_compact => '紧凑';
+
+  @override
+  String get mock_width_medium => '中等';
+
+  @override
+  String get mock_width_expanded => '展开';
+
+  @override
+  String get mock_platform_group => '平台';
+
+  @override
+  String get mock_width_group => '宽度';
+
+  @override
+  String get mock_state_group => '状态';
+
+  @override
+  String get mock_more_platforms => '更多平台';
+
+  @override
+  String get mock_keep_platforms => '保留平台';
+
+  @override
+  String get mock_comment => '评论';
+
+  @override
+  String mock_revision_chip(int revision, int bytes) {
+    return 'r$revision · $bytes B';
+  }
+
+  @override
+  String mock_revision_chip_first(int revision) {
+    return 'r$revision';
+  }
+
+  @override
+  String get mock_inspector_title => '模型稿详情';
+
+  @override
+  String get mock_findings_open => '检查结果';
+
+  @override
+  String get mock_findings_title => '被检查规则拒绝';
+
+  @override
+  String get mock_waive => '对此模型稿豁免';
+
+  @override
+  String mock_waive_title(String rule) {
+    return '豁免 $rule？';
+  }
+
+  @override
+  String get mock_waive_reason => '原因';
+
+  @override
+  String get mock_waive_reason_hint => '为什么此规则不适用于这里';
+
+  @override
+  String get mock_waive_confirm => '豁免';
+
+  @override
+  String get mock_waive_failed => '无法豁免该规则。';
+
+  @override
+  String get mock_waivers_title => '已豁免的规则';
+
+  @override
+  String get mock_no_waivers => '没有已豁免的规则。';
+
+  @override
+  String get mock_waiver_remove => '移除豁免';
+
+  @override
+  String get mock_comment_hint => '你的评论';
+
+  @override
+  String get mock_send_now => '立即发送';
+
+  @override
+  String get mock_comment_add => '添加';
+
+  @override
+  String get mock_comment_send => '发送';
+
+  @override
+  String mock_tray_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条评论',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mock_tray_status(int done, int open) {
+    return '已完成 $done · 未完成 $open';
+  }
+
+  @override
+  String get mock_review => '查看';
+
+  @override
+  String get mock_send_limit => '一次最多发送 20 条';
+
+  @override
+  String get mock_send_unavailable => '此网关暂不支持对模型稿评论。';
+
+  @override
+  String get mock_send_failed => '发送失败。你的评论已保留。';
+
+  @override
+  String get mock_review_title => '评论';
+
+  @override
+  String get mock_review_unsent => '未发送';
+
+  @override
+  String get mock_review_open => '未完成';
+
+  @override
+  String get mock_review_done => '已完成';
+
+  @override
+  String get mock_review_note => '整批备注（可选）';
+
+  @override
+  String get mock_show_done_pins => '显示已完成的标记';
+
+  @override
+  String get mock_comment_on_part => '评论某个部分…';
+
+  @override
+  String get mock_parts_title => '此模型稿的部分';
+
+  @override
+  String get mock_parts_empty => '此状态下没有带标签的部分。';
+
+  @override
+  String get mock_edit_comment => '编辑评论';
+
+  @override
+  String get mock_delete_comment => '删除评论';
+
+  @override
+  String get mock_part_removed => '部分已删除';
+
+  @override
+  String get mock_reopen => '重新打开';
+
+  @override
+  String mock_reopens(int n) {
+    return '重新打开 $n';
+  }
+
+  @override
+  String get mock_done_your_comment => '你的评论';
+
+  @override
+  String get mock_done_reply => '回复';
+
+  @override
+  String get mock_new_comment => '新评论';
+
+  @override
+  String mock_pin_label(int n, String label) {
+    return '$n. $label';
+  }
 }

@@ -6338,4 +6338,194 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get kanban_workflow_ev_unknown => 'Evidence unknown';
+
+  @override
+  String get mock_open_studio => 'Abrir Studio';
+
+  @override
+  String get mock_state_populated => 'Con datos';
+
+  @override
+  String get mock_state_loading => 'Cargando';
+
+  @override
+  String get mock_state_empty => 'Vacío';
+
+  @override
+  String get mock_state_error => 'Error';
+
+  @override
+  String get mock_width_compact => 'Compacto';
+
+  @override
+  String get mock_width_medium => 'Mediano';
+
+  @override
+  String get mock_width_expanded => 'Expandido';
+
+  @override
+  String get mock_platform_group => 'Plataforma';
+
+  @override
+  String get mock_width_group => 'Ancho';
+
+  @override
+  String get mock_state_group => 'Estado';
+
+  @override
+  String get mock_more_platforms => 'Más plataformas';
+
+  @override
+  String get mock_keep_platforms => 'Conservar plataformas';
+
+  @override
+  String get mock_comment => 'Comentar';
+
+  @override
+  String mock_revision_chip(int revision, int bytes) {
+    return 'r$revision · $bytes B';
+  }
+
+  @override
+  String mock_revision_chip_first(int revision) {
+    return 'r$revision';
+  }
+
+  @override
+  String get mock_inspector_title => 'Detalles del mock';
+
+  @override
+  String get mock_findings_open => 'Hallazgos de lint';
+
+  @override
+  String get mock_findings_title => 'Rechazado por reglas de lint';
+
+  @override
+  String get mock_waive => 'Omitir en este mock';
+
+  @override
+  String mock_waive_title(String rule) {
+    return '¿Omitir $rule?';
+  }
+
+  @override
+  String get mock_waive_reason => 'Motivo';
+
+  @override
+  String get mock_waive_reason_hint => 'Por qué esta regla no aplica aquí';
+
+  @override
+  String get mock_waive_confirm => 'Omitir';
+
+  @override
+  String get mock_waive_failed => 'No se pudo omitir la regla.';
+
+  @override
+  String get mock_waivers_title => 'Reglas omitidas';
+
+  @override
+  String get mock_no_waivers => 'No hay reglas omitidas.';
+
+  @override
+  String get mock_waiver_remove => 'Quitar omisión';
+
+  @override
+  String get mock_comment_hint => 'Tu comentario';
+
+  @override
+  String get mock_send_now => 'Enviar ahora';
+
+  @override
+  String get mock_comment_add => 'Añadir';
+
+  @override
+  String get mock_comment_send => 'Enviar';
+
+  @override
+  String mock_tray_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comentarios',
+      one: '1 comentario',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mock_tray_status(int done, int open) {
+    return '$done hechos · $open abiertos';
+  }
+
+  @override
+  String get mock_review => 'Revisar';
+
+  @override
+  String get mock_send_limit => 'Envía hasta 20 a la vez';
+
+  @override
+  String get mock_send_unavailable =>
+      'Este gateway aún no acepta comentarios sobre mocks.';
+
+  @override
+  String get mock_send_failed =>
+      'No se pudo enviar. Tus comentarios se conservan.';
+
+  @override
+  String get mock_review_title => 'Comentarios';
+
+  @override
+  String get mock_review_unsent => 'Sin enviar';
+
+  @override
+  String get mock_review_open => 'Abiertos';
+
+  @override
+  String get mock_review_done => 'Hechos';
+
+  @override
+  String get mock_review_note => 'Nota para todo el lote (opcional)';
+
+  @override
+  String get mock_show_done_pins => 'Mostrar pines hechos';
+
+  @override
+  String get mock_comment_on_part => 'Comentar una parte…';
+
+  @override
+  String get mock_parts_title => 'Partes de este mock';
+
+  @override
+  String get mock_parts_empty => 'No hay partes con etiqueta en este estado.';
+
+  @override
+  String get mock_edit_comment => 'Editar comentario';
+
+  @override
+  String get mock_delete_comment => 'Eliminar comentario';
+
+  @override
+  String get mock_part_removed => 'Parte eliminada';
+
+  @override
+  String get mock_reopen => 'Reabrir';
+
+  @override
+  String mock_reopens(int n) {
+    return 'Reabre $n';
+  }
+
+  @override
+  String get mock_done_your_comment => 'Tu comentario';
+
+  @override
+  String get mock_done_reply => 'Respuesta';
+
+  @override
+  String get mock_new_comment => 'Nuevo comentario';
+
+  @override
+  String mock_pin_label(int n, String label) {
+    return '$n. $label';
+  }
 }

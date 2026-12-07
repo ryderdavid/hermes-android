@@ -1785,6 +1785,13 @@ class WsClient {
     return Map<String, dynamic>.from(result);
   }
 
+  /// One of the owner's MockStudio calls (`ui.mock.*`, hermes-agent
+  /// `docs/ui-surfaces.md` M6 to M8): its result, or a `JsonRpcError`.
+  Future<Map<String, dynamic>> mockCall(
+    String method,
+    Map<String, dynamic> params,
+  ) => _threadCall(method, params);
+
   /// The live threads of one chat (`subagent.list`).
   Future<ThreadRosterSnapshot> listSubagents(String sessionId) async {
     return ThreadRosterSnapshot.parse(

@@ -21,6 +21,8 @@ import 'canvas/canvas_binding.dart';
 import 'canvas/canvas_chrome.dart';
 import 'canvas/canvas_surface_renderer.dart' show CanvasTitleActions;
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
+import 'mock/mock_binding.dart';
+import 'mock/mock_comments.dart';
 import 'surface_follow_up.dart';
 import 'surface_layout_memory.dart';
 import 'surface_local_state_store.dart';
@@ -149,6 +151,17 @@ class ChatSurfacesBinding extends ChangeNotifier {
           ..shareImage = shareCanvasPng
           ..hostPool = t1Hosts;
     // canvas: end
+    // mock: begin
+    mock = ChatMockBinding(
+      store: store,
+      openWorkspace: openWorkspace,
+      comments: MockCommentStore(
+        scope: base64Url
+            .encode(utf8.encode(connectionIdentity))
+            .replaceAll('=', ''),
+      ),
+    )..hostPool = t1Hosts;
+    // mock: end
     gateway?.supportChanges?.addListener(_onSupportChanged);
     surfacesEnabled.addListener(_onSupportChanged);
     _onSupportChanged();
@@ -166,6 +179,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// canvas: the chat's canvases (documents open in the workspace, their
   /// unsaved edits, the selection). The chat screen attaches its gateway.
   late final ChatCanvasBinding canvas;
+
+  /// mock: the chat's mocks (posters, refused attempts, comments). The chat
+  /// screen attaches its gateway and how comments are sent.
+  late final ChatMockBinding mock;
 
   /// The chat's one T1 host page, shared by its T1 workspaces and kept for
   /// a minute after one closes (placement rule W3). The workspace host
@@ -367,8 +384,16 @@ class ChatSurfacesBinding extends ChangeNotifier {
       return true;
     }
     // canvas: end
+    // mock: refused attempts and posters are not `ui.surface.*` events.
+    if (ChatMockBinding.handles(type)) {
+      if (active) mock.applyEvent(type, data);
+      return true;
+    }
     if (!SurfaceEventType.isSurfaceEvent(type)) return false;
     if (!active) return true;
+    // mock: comments a revision closed and parts it removed ride beside the
+    // envelope, and a snapshot at the same revision is not taken again.
+    if (type == SurfaceEventType.snapshot) mock.noteSnapshot(data);
     final event = SurfaceEvent.parse(type, data);
     final surfaceId = event?.surfaceId;
     // Placed where it arrived, not where the next frame finds the chat. A
@@ -615,10 +640,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
     // canvas: the scope gives the canvas renderer this chat's binding.
     final card = CanvasScope(
       binding: canvas,
-      child: SurfaceCardHost(
-        key: ValueKey<String>(item.id),
-        binding: this,
-        item: item,
+      // mock: the scope gives the mock renderer this chat's binding.
+      child: MockScope(
+        binding: mock,
+        child: SurfaceCardHost(
+          key: ValueKey<String>(item.id),
+          binding: this,
+          item: item,
+        ),
       ),
     );
     final registry = subjectRegistry;
@@ -687,49 +716,52 @@ class ChatSurfacesBinding extends ChangeNotifier {
         // canvas: the scope gives the canvas renderer this chat's binding.
         builder: (context) => CanvasScope(
           binding: canvas,
-          child: _SurfaceRetainer(
-            store: store,
-            surfaceId: surfaceId,
-            child: ListenableBuilder(
-              listenable: store,
-              builder: (context, _) {
-                final current = store.entry(surfaceId);
-                final envelope = current?.envelope;
-                final renderer = envelope == null
-                    ? null
-                    : registry.lookup(
-                        envelope.renderer,
-                        envelope.rendererVersion,
-                      );
-                if (envelope == null ||
-                    !envelope.hasPayload ||
-                    renderer is! SurfaceWorkspaceRenderer) {
-                  return const SizedBox.shrink();
-                }
-                final closed = current!.status.isClosed;
-                return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
-                  context,
-                  SurfaceRenderRequest(
-                    envelope: envelope,
-                    onFailure: (reason) => store.log(
-                      'render_failed',
-                      surfaceId: surfaceId,
-                      reason: reason,
+          child: MockScope(
+            binding: mock,
+            child: _SurfaceRetainer(
+              store: store,
+              surfaceId: surfaceId,
+              child: ListenableBuilder(
+                listenable: store,
+                builder: (context, _) {
+                  final current = store.entry(surfaceId);
+                  final envelope = current?.envelope;
+                  final renderer = envelope == null
+                      ? null
+                      : registry.lookup(
+                          envelope.renderer,
+                          envelope.rendererVersion,
+                        );
+                  if (envelope == null ||
+                      !envelope.hasPayload ||
+                      renderer is! SurfaceWorkspaceRenderer) {
+                    return const SizedBox.shrink();
+                  }
+                  final closed = current!.status.isClosed;
+                  return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
+                    context,
+                    SurfaceRenderRequest(
+                      envelope: envelope,
+                      onFailure: (reason) => store.log(
+                        'render_failed',
+                        surfaceId: surfaceId,
+                        reason: reason,
+                      ),
+                      onAction: closed
+                          ? null
+                          : (name, actionContext) => unawaited(
+                              sendAction(surfaceId, name, actionContext),
+                            ),
+                      localState: localState,
+                      layouts: layouts,
+                      onOpenLink: openLink,
+                      fileRefBuilder: fileRefBuilder,
+                      trustedImageOrigins: trustedImageOrigins,
+                      actionsEnabled: !closed,
                     ),
-                    onAction: closed
-                        ? null
-                        : (name, actionContext) => unawaited(
-                            sendAction(surfaceId, name, actionContext),
-                          ),
-                    localState: localState,
-                    layouts: layouts,
-                    onOpenLink: openLink,
-                    fileRefBuilder: fileRefBuilder,
-                    trustedImageOrigins: trustedImageOrigins,
-                    actionsEnabled: !closed,
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -1081,6 +1113,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
     _disposed = true;
     _followUp.reset();
     canvas.dispose(); // canvas: unwatch, and release every open document.
+    mock.dispose();
     t1Hosts.dispose();
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);
