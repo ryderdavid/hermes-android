@@ -114,6 +114,7 @@ import '../surfaces/canvas/canvas_chrome.dart';
 import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/canvas/canvas_reply_tracker.dart';
 import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
+import '../surfaces/mock/mock_binding.dart';
 import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/chat_view_restoration.dart';
 import '../surfaces/surface_file_ref.dart';
@@ -966,6 +967,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ..workspace = _workspace
           ..subjectRegistry = _visual.registry;
     _attachCanvas(desktopGateway); // canvas
+    _attachMock(desktopGateway); // mock
     // Only now: opening the socket reports "connecting" to the listeners
     // above before this call returns, and they use the bindings just made.
     if (desktopGateway != null) unawaited(_ensureDesktopSession());
@@ -1956,6 +1958,61 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         CanvasRefOption(kind: 'session', id: sessionKey, title: _sessionTitle),
     ];
   }
+
+  // mock: begin
+  /// Gives the chat's mocks their gateway and the way comments are sent.
+  void _attachMock(DesktopGatewayClient? desktopGateway) {
+    final Object? test = widget.testSurfacesGateway;
+    _surfaces.mock
+      ..gateway = test is MockGateway
+          ? test
+          : desktopGateway == null
+          ? null
+          : DesktopMockGateway(desktopGateway, sessionId: widget.session.id)
+      ..submit = _sendMockComments;
+  }
+
+  /// The comments being sent from the Studio, for the next prompt.submit:
+  /// their C9b context, and whether the prompt was written.
+  ({Map<String, dynamic>? context, Completer<bool> sent})? _pendingMockSend;
+
+  /// Sends the owner's numbered comments on a mock as one message, with
+  /// `surface_context.comments` (openspec mock-studio MS7). A send during a
+  /// turn follows the same rule as a typed one. Completes with whether the
+  /// prompt was written.
+  Future<bool> _sendMockComments(
+    String text,
+    Map<String, dynamic>? surfaceContext,
+  ) async {
+    if (!mounted || text.trim().isEmpty) return false;
+    if (_voiceComposer.listening || _preparingSend || _pendingReattachResync) {
+      return false;
+    }
+    if ((_sending && !_streaming) || _transcriptLoadBlocksComposer) {
+      return false;
+    }
+    // The context travels on the legacy prompt.submit only.
+    final selectionTransport =
+        (_desktopGateway != null || widget.testRemotePromptSubmit != null) &&
+        (_turnApplicationSession == null || _legacyTransportFallback);
+    if (!selectionTransport) return false;
+    final sent = Completer<bool>();
+    _pendingMockSend = (context: surfaceContext, sent: sent);
+    _threads.onUserSent();
+    setState(() => _sending = true);
+    unawaited(
+      _submitMessage(
+        text: text,
+        attachments: const [],
+        speakResponse: false,
+      ).whenComplete(() {
+        _pendingMockSend = null;
+        if (!sent.isCompleted) sent.complete(false);
+      }),
+    );
+    return sent.future;
+  }
+  // mock: end
 
   /// Gives the chat's canvases their gateway and the native screens a live
   /// card opens.
@@ -5198,8 +5255,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _handleDesktopGatewayEvent(event, responseGeneration);
           }
 
+          // mock: comments from the Studio go with this message only.
+          final mockSend = _pendingMockSend;
+          _pendingMockSend = null;
           void markPromptSent() {
             promptSubmitted = true;
+            if (mockSend != null && !mockSend.sent.isCompleted) {
+              mockSend.sent.complete(true);
+            }
             if (mounted && responseGeneration == _responseGeneration) {
               _legacyDesktopPromptSubmitted = true;
             }
@@ -5216,7 +5279,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             } else {
               // canvas: what is selected on the canvas goes with this
               // message (`surface_context`), when the gateway takes one.
-              final selection = _surfaces.active
+              final selection = mockSend != null
+                  ? mockSend.context
+                  : _surfaces.active
                   ? _surfaces.canvas.selectionContext()
                   : null;
               await desktopGateway!.submitPrompt(
@@ -5226,7 +5291,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 onSent: () {
                   markPromptSent();
                   // Sent with this message, and with no other.
-                  if (selection != null) {
+                  if (selection != null && mockSend == null) {
                     _surfaces.canvas.clearSelectionContext();
                   }
                 },
