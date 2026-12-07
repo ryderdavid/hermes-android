@@ -120,9 +120,11 @@ dependencies {
    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
    // Material You fork: themed launch splash on every API level.
    implementation("androidx.core:core-splashscreen:1.0.1")
-   // Origin-scoped WebView messaging for the trusted host view. The same
-   // version webview_flutter_android already brings in.
-   implementation("androidx.webkit:webkit:1.15.0")
+   // Origin-scoped WebView messaging for the trusted host view, and
+   // WebViewCompat.startUpWebView (placement rule W2: 1.17.x or later).
+   // Newer than the 1.15.0 webview_flutter_android asks for; Gradle
+   // resolves both to this one.
+   implementation("androidx.webkit:webkit:1.17.1")
    androidTestImplementation("androidx.test:runner:1.7.0")
    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }

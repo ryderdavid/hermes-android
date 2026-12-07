@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
+import com.hermesagent.hermes_android.trustedhost.WebViewStartUp
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -42,6 +43,8 @@ class MainActivity : FlutterActivity() {
             TrustedHostViewFactory.VIEW_TYPE,
             TrustedHostViewFactory(flutterEngine.dartExecutor.binaryMessenger),
         )
+        // Only listens: start-up runs when Dart asks, never at launch (W2).
+        WebViewStartUp(this).register(flutterEngine.dartExecutor.binaryMessenger)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shareChannelName).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
