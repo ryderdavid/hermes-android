@@ -1,0 +1,11 @@
+Current WebView Update Service state
+  Fallback logic enabled: false
+  Multiprocess enabled: true
+  Current WebView package (name, version): (com.google.android.webview, 131.0.6778.135)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: 677813500
+  Number of relros started: 2
+  Number of relros finished: 2
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.google.android.webview, 131.0.6778.135)

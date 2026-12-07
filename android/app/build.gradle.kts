@@ -64,6 +64,16 @@ android {
            versionNameSuffix = "-dev"
            manifestPlaceholders["appLabel"] = "Hermes Dev"
        }
+       // Flutter's plugin made `profile` from `debug` before the suffix above
+       // was set, so it would install as the release id and, with the debug
+       // key, make `flutter run --profile` uninstall the owner's app. Profile
+       // builds (the Step 0 measurement, scripts/s0b_workspace_bench.py) get
+       // their own id instead.
+       getByName("profile") {
+           applicationIdSuffix = ".profile"
+           versionNameSuffix = "-profile"
+           manifestPlaceholders["appLabel"] = "Hermes Profile"
+       }
        release {
            // CI/local analysis may build a release artifact without access to
            // the private distribution keystore. Never fall back to the debug
