@@ -805,11 +805,15 @@ class _DiagramView extends StatelessWidget {
     );
   }
 
-  /// Opens the diagram where it pans and zooms, at full size.
+  /// Opens the diagram where it pans and zooms, at full size. Under reduced
+  /// motion it opens and closes without the dialog's fade.
   void _expand(BuildContext context, HermesDiagramLayout layout, bool down) {
     unawaited(
       showDialog<void>(
         context: context,
+        animationStyle: hermesReducedMotion(context)
+            ? AnimationStyle.noAnimation
+            : null,
         builder: (context) => _ExpandedDiagram(
           title: title,
           spoken: spoken,
