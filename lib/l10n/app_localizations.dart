@@ -5644,6 +5644,36 @@ abstract class AppLocalizations {
   /// **'Hermes is drawing this card…'**
   String get surface_status_streaming;
 
+  /// No description provided for @surface_stream_drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing…'**
+  String get surface_stream_drawing;
+
+  /// No description provided for @surface_stream_drawing_controls.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing… buttons work when the card is finished'**
+  String get surface_stream_drawing_controls;
+
+  /// No description provided for @surface_stream_arriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Card arriving'**
+  String get surface_stream_arriving;
+
+  /// No description provided for @surface_stream_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, card ready'**
+  String surface_stream_ready(Object title);
+
+  /// No description provided for @surface_stream_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The card couldn\'t be finished.'**
+  String get surface_stream_failed;
+
   /// No description provided for @surface_status_waiting.
   ///
   /// In en, this message translates to:

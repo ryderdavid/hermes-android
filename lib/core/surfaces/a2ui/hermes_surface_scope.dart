@@ -12,6 +12,7 @@ class HermesSurfaceScope extends InheritedWidget {
     required super.child,
     this.actionsEnabled = true,
     this.readOnly = false,
+    this.inert = false,
     this.framed = false,
     this.trustedImageOrigins = const {},
     this.fileRefBuilder,
@@ -30,6 +31,10 @@ class HermesSurfaceScope extends InheritedWidget {
   /// Inputs show their values but cannot be changed: the surface is a record
   /// of what was submitted, or its form was closed.
   final bool readOnly;
+
+  /// The surface is still streaming: every control is disabled until it
+  /// commits (surface-streaming SS8).
+  final bool inert;
 
   /// The surface sits inside the chat card's own container: the root
   /// `Card` of the payload draws no second one.
@@ -75,10 +80,13 @@ class HermesSurfaceScope extends InheritedWidget {
   static bool readOnlyOf(BuildContext context) =>
       maybeOf(context)?.readOnly ?? false;
 
+  static bool inertOf(BuildContext context) => maybeOf(context)?.inert ?? false;
+
   @override
   bool updateShouldNotify(HermesSurfaceScope oldWidget) =>
       actionsEnabled != oldWidget.actionsEnabled ||
       readOnly != oldWidget.readOnly ||
+      inert != oldWidget.inert ||
       framed != oldWidget.framed ||
       !setEquals(trustedImageOrigins, oldWidget.trustedImageOrigins) ||
       fileRefBuilder != oldWidget.fileRefBuilder ||

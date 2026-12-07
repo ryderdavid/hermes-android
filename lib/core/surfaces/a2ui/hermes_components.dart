@@ -218,10 +218,23 @@ ComponentWidgetBuilder _readOnlyAware(String name) => _readOnly(
 ComponentWidgetBuilder _readOnly(ComponentWidgetBuilder builder) =>
     (context, node, props, buildChild) {
       final built = builder(context, node, props, buildChild);
+      if (HermesSurfaceScope.inertOf(context)) return _inertControl(built);
       return HermesSurfaceScope.readOnlyOf(context)
           ? IgnorePointer(child: ExcludeFocus(child: built))
           : built;
     };
+
+/// A basic input on a surface that is still streaming (surface-streaming
+/// SS8): it takes no touch or focus, is announced as disabled, and is drawn
+/// at the M3 disabled content opacity, 38% (m3.material.io, "States":
+/// disabled content `onSurface` at 0.38). The basic catalog builds these
+/// inputs without an `enabled` switch, so the opacity stands in for it.
+Widget _inertControl(Widget child) => Semantics(
+  enabled: false,
+  child: IgnorePointer(
+    child: ExcludeFocus(child: Opacity(opacity: 0.38, child: child)),
+  ),
+);
 
 /// Basic `ChoicePicker`, drawn by the basic catalog, inside a group that a
 /// screen reader announces by the picker's label: the options are read as
@@ -448,6 +461,7 @@ Widget _buildTextField(
   final theme = Theme.of(context);
   final label = _nonEmpty(props.string('label'));
   final readOnly = HermesSurfaceScope.readOnlyOf(context);
+  final inert = HermesSurfaceScope.inertOf(context);
   final field = BasicComponents.textField.builder(
     context,
     node,
@@ -479,8 +493,10 @@ Widget _buildTextField(
           ),
         Semantics(
           label: label,
-          readOnly: readOnly ? true : null,
-          child: readOnly
+          readOnly: readOnly && !inert ? true : null,
+          child: inert
+              ? _inertControl(field)
+              : readOnly
               ? IgnorePointer(child: ExcludeFocus(child: field))
               : field,
         ),
@@ -499,8 +515,11 @@ Widget _buildButton(
   ComponentProps props,
   ChildWidgetBuilder buildChild,
 ) {
-  if (HermesSurfaceScope.actionsEnabledOf(context) ||
-      !hermesIsEventAction(node, 'action')) {
+  // surface-streaming SS8: on a card still streaming every button is
+  // disabled, including one that only runs a function on the device.
+  if (!HermesSurfaceScope.inertOf(context) &&
+      (HermesSurfaceScope.actionsEnabledOf(context) ||
+          !hermesIsEventAction(node, 'action'))) {
     return BasicComponents.button.builder(context, node, props, buildChild);
   }
   final child = props.child('child');

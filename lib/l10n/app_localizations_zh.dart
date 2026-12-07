@@ -3304,6 +3304,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_status_streaming => 'Hermes 正在绘制此卡片…';
 
   @override
+  String get surface_stream_drawing => '正在绘制…';
+
+  @override
+  String get surface_stream_drawing_controls => '正在绘制… 卡片完成后按钮即可使用';
+
+  @override
+  String get surface_stream_arriving => '卡片即将到达';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title，卡片已就绪';
+  }
+
+  @override
+  String get surface_stream_failed => '无法完成此卡片。';
+
+  @override
   String get surface_status_waiting => 'Hermes 正在等待你的回答';
 
   @override
@@ -9131,6 +9148,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_status_streaming => 'Hermes 正在绘制此卡片…';
+
+  @override
+  String get surface_stream_drawing => '正在绘制…';
+
+  @override
+  String get surface_stream_drawing_controls => '正在绘制… 卡片完成后按钮即可使用';
+
+  @override
+  String get surface_stream_arriving => '卡片即将到达';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title，卡片已就绪';
+  }
+
+  @override
+  String get surface_stream_failed => '无法完成此卡片。';
 
   @override
   String get surface_status_waiting => 'Hermes 正在等待你的回答';

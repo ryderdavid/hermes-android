@@ -3408,6 +3408,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_status_streaming => 'Hermes is drawing this card…';
 
   @override
+  String get surface_stream_drawing => 'Drawing…';
+
+  @override
+  String get surface_stream_drawing_controls =>
+      'Drawing… buttons work when the card is finished';
+
+  @override
+  String get surface_stream_arriving => 'Card arriving';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, card ready';
+  }
+
+  @override
+  String get surface_stream_failed => 'The card couldn\'t be finished.';
+
+  @override
   String get surface_status_waiting => 'Hermes is waiting for your answer';
 
   @override
