@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_binding.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_surface_renderer.dart';
+import 'package:hermes_android/core/trusted_host/t1_host_pool.dart';
 import 'package:hermes_android/core/widgets/trusted_host_view.dart';
 import 'package:webview_flutter/webview_flutter.dart' show WebViewWidget;
 
@@ -33,10 +34,16 @@ class WorkspaceOpenSample {
     required this.frameMs,
     required this.rasterMs,
     required this.readyMs,
+    this.reused = false,
   });
 
-  /// `cold` (first open in the process) or `warm` (second open).
+  /// `cold` (first open in the process), `warm` (a new page, the WebView
+  /// provider already started) or `reopen` (within the 60 s grace).
   final String kind;
+
+  /// The open showed the page kept from the last workspace (placement rule
+  /// W3): no page load.
+  final bool reused;
 
   /// The UI thread finished the first frame that holds the workspace.
   final double frameMs;
@@ -56,6 +63,7 @@ class WorkspaceOpenSample {
     'raster_ms': rasterMs == null ? null : _round(rasterMs!),
     'ready_ms': _round(readyMs),
     'first_frame_ms': _round(firstFrameMs),
+    'reused': reused,
   };
 
   static double _round(double ms) => (ms * 10).roundToDouble() / 10;
@@ -65,7 +73,8 @@ class WorkspaceOpenSample {
 class WebViewCount {
   const WebViewCount({required this.live, required this.platformViews});
 
-  /// Trusted host views with a live controller (the canvas page) plus
+  /// Trusted host views with a live controller (the canvas page, also
+  /// while it is kept offstage for its grace) plus
   /// `webview_flutter` views (HTML artifact previews).
   final int live;
 
@@ -129,6 +138,9 @@ Future<bool> s0bWaitUntil(
   return done();
 }
 
+/// The channel of the page the last open showed, to tell a kept page.
+String? _lastChannel;
+
 /// Holds the current screen for [duration] while frames keep coming.
 Future<void> s0bHold(WidgetTester tester, Duration duration) =>
     s0bWaitUntil(tester, () => false, timeout: duration);
@@ -156,6 +168,7 @@ Future<WorkspaceOpenSample> openCanvasWorkspace(
   int? frameMark;
   int? readyMark;
   CanvasSession? session;
+  String? channel;
   void onSession() {
     if (readyMark == null && (session?.pageReady ?? false)) {
       readyMark = Timeline.now;
@@ -174,6 +187,15 @@ Future<WorkspaceOpenSample> openCanvasWorkspace(
     final view = _workspace.evaluate().first.widget as CanvasWorkspaceView;
     session = view.binding.sessionFor(view.surfaceId)..addListener(onSession);
     onSession();
+    final page = find.descendant(
+      of: _workspace,
+      matching: find.byType(TrustedHostView),
+    );
+    if (page.evaluate().isNotEmpty) {
+      channel = (page.evaluate().first.widget as TrustedHostView)
+          .controller
+          .channelId;
+    }
   }
 
   binding.addPostFrameCallback(onFrame);
@@ -209,11 +231,14 @@ Future<WorkspaceOpenSample> openCanvasWorkspace(
   }
   final raster = _rasterFinish(timings, frameMark!);
   double ms(int micros) => (micros - tap) / 1000;
+  final reused = channel != null && channel == _lastChannel;
+  _lastChannel = channel;
   return WorkspaceOpenSample(
     kind: kind,
     frameMs: ms(frameMark!),
     rasterMs: raster == null ? null : ms(raster),
     readyMs: ms(readyMark!),
+    reused: reused,
   );
 }
 
@@ -234,10 +259,14 @@ int? _rasterFinish(List<FrameTiming> timings, int mark) {
 }
 
 /// Closes the workspace with its close button and waits until the canvas
-/// view (and with it the page's controller) is gone.
+/// view is gone. Its page is kept offstage for the 60 s grace (W3); hold
+/// past [t1HostGrace] for it to be destroyed.
 Future<void> closeCanvasWorkspace(WidgetTester tester) async {
   await tester.tap(_close);
   if (!await s0bWaitUntil(tester, () => _workspace.evaluate().isEmpty)) {
     throw TestFailure('the workspace did not close');
   }
 }
+
+/// How long a closed workspace's page is kept (placement rule W3).
+const Duration t1HostGrace = T1HostPool.defaultGrace;

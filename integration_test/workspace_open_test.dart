@@ -2,7 +2,14 @@
 // opens the canvas workspace cold (first open after process start) and warm
 // (second open), times both, and counts live WebViews with the chat idle.
 //
-// One process gives one cold and one warm open. The host script
+// A closed workspace's page is kept for a 60 s grace (placement rule W3,
+// transcript-placement P9), so each open is followed by a wait past the
+// grace: `warm` is a new page in a started WebView provider (W6's warm), and
+// `idle_*` counts WebViews once the grace has ended (W1: zero). Then a
+// third open, `reopen`, comes 2 s after a close and shows the kept page
+// with no page load; `kept_warm` is the count during that grace (one).
+//
+// One process gives one cold, one warm and one reopen. The host script
 // `scripts/s0b_workspace_bench.py` starts the app five times, reads the
 // `S0B {...}` lines from the device log, and samples renderer memory with
 // `dumpsys meminfo` at each `mark` while this test holds the screen still.
@@ -56,16 +63,24 @@ void main() {
       await mark('baseline');
 
       final samples = <Map<String, Object?>>[];
-      for (final kind in ['cold', 'warm']) {
+      Future<void> open(String kind) async {
         final sample = await openCanvasWorkspace(tester, kind: kind);
         samples.add(sample.toJson());
         s0bLog('sample', {'run': run, ...sample.toJson()});
         await s0bHold(tester, _settle);
         await mark('open_$kind');
         await closeCanvasWorkspace(tester);
-        await s0bHold(tester, _settle);
-        await mark('idle_$kind');
       }
+
+      await open('cold');
+      await s0bHold(tester, t1HostGrace + _settle);
+      await mark('idle_cold');
+      await open('warm');
+      await s0bHold(tester, _settle);
+      await mark('kept_warm');
+      await open('reopen');
+      await s0bHold(tester, t1HostGrace + _settle);
+      await mark('idle_warm');
       binding.reportData = {'run': run, 'samples': samples};
       s0bLog('done', {'run': run});
     } catch (error) {
