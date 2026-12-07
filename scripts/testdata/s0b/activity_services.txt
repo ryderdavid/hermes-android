@@ -1,0 +1,35 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{3c1f2a1 u0 com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}
+    intent={cmp=com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}
+    packageName=com.google.android.webview
+    processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+    baseDir=/data/app/~~a1==/com.google.android.webview-b2==/base.apk
+    dataDir=/data/user/0/com.google.android.webview
+    app=ProcessRecord{8d1e0b7 9001:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i9010}
+    createTime=-14m2s345ms startingBgTimeout=--
+    Bindings:
+    * IntentBindRecord{5f7a8c4 CREATE}:
+      intent={cmp=com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}
+      binder=android.os.BinderProxy@9b2c3d
+      requested=true received=true hasBound=true doRebind=false
+      * Client AppBindRecord{1a2b3c4 ProcessRecord{7e8f9a0 7702:com.example.mail/u0a245}}
+        Per-process Connections:
+          ConnectionRecord{6d5e4f3 u0 CR IMP com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0:@4c3b2a1}
+  * ServiceRecord{77aa001 u0 com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}
+    intent={cmp=com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}
+    packageName=com.google.android.webview
+    processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+    app=ProcessRecord{2b3c4d5 23456:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i9022}
+    createTime=-6s120ms startingBgTimeout=--
+    Bindings:
+    * IntentBindRecord{9a8b7c6 CREATE}:
+      intent={cmp=com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}
+      requested=true received=true hasBound=true doRebind=false
+      * Client AppBindRecord{4e5f6a7 ProcessRecord{3f4a5b6 12345:com.ryderdavid.hermes_you.profile/u0a301}}
+        Per-process Connections:
+          ConnectionRecord{1c2d3e4 u0 CR IMP com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0:@8d7c6b5}
+  * ServiceRecord{1234abc u0 com.ryderdavid.hermes_you.profile/com.hermesagent.hermes_android.ConnectionKeepAliveService}
+    intent={cmp=com.ryderdavid.hermes_you.profile/com.hermesagent.hermes_android.ConnectionKeepAliveService}
+    packageName=com.ryderdavid.hermes_you.profile
+    app=ProcessRecord{3f4a5b6 12345:com.ryderdavid.hermes_you.profile/u0a301}

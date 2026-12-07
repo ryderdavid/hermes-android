@@ -1,0 +1,9 @@
+00:00 +0: S0b: canvas workspace open, cold then warm
+S0B {"event":"done","run":"0ld"}
+S0B {"event":"start","run":"a1b2","hold_ms":5000}
+S0B {"event":"mark","run":"a1b2","phase":"baseline","webviews":0,"platform_views":0}
+S0B {"event":"sample","run":"a1b2","kind":"cold","frame_ms":41.2,"raster_ms":58.9,"ready_ms":612.4,"first_frame_ms":58.9}
+S0B {"event":"mark","run":"a1b2","phase":"open_cold","webviews":1,"platform_views":1}
+not json S0B {broken
+S0B {"event":"mark","run":"a1b2","phase":"idle_cold","webviews":0,"platform_views":0}
+S0B {"event":"sample","run":"a1b2","kind":"warm","frame_ms":22.0,"raster_ms":null,"ready_ms":201.7,"first_frame_ms":22.0}

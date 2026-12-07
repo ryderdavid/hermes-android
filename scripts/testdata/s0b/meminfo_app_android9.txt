@@ -1,0 +1,30 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 5123456 Realtime: 5123456
+
+** MEMINFO in pid 12345 [com.ryderdavid.hermes_you.profile] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    41210    41150        0        0    62464    50112    12351
+  Dalvik Heap     6120     6064        0        0    12288     6144     6144
+        Stack     1200     1200        0        0
+    Other dev       24        0       24        0
+     .so mmap    30112     2004    22344        0
+   Other mmap      812        8      600        0
+   EGL mtrack    24576    24576        0        0
+    GL mtrack     9120     9120        0        0
+      Unknown    12010    11990        0        0
+        TOTAL   125184    96112    22968        0    74752    56256    18495
+
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     7120
+         Native Heap:    41150
+                Code:    24348
+               Stack:     1200
+            Graphics:    33696
+       Private Other:    11566
+              System:     6104
+
+               TOTAL:   125184       TOTAL SWAP PSS:        0
