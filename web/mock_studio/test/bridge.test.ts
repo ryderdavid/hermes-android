@@ -91,4 +91,25 @@ describe('Bridge', () => {
     // is what this covers (no throw, no message back).
     expect(document.querySelectorAll('.mock-overlay').length).toBe(1);
   });
+
+  it('moves the pins with their parts when the width class changes', async () => {
+    const { studio, deliver, render } = setup();
+    render();
+    // jsdom loads no pack stylesheet and lays nothing out: the pack counts as
+    // loaded, and each width class places row_2 at its own x.
+    studio.packLoaded = () => Promise.resolve();
+    const xFor: Record<string, number> = { compact: 100, medium: 300, expanded: 600 };
+    studio.boxOf = (element: Element) =>
+      (element as HTMLElement).dataset.mid === 'row_2'
+        ? { x: xFor[studio.screen.getAttribute('data-width-class') ?? 'compact'], y: 40, w: 200, h: 56 }
+        : { x: 0, y: 0, w: 0, h: 0 };
+    deliver({ type: 'pins', surface_id: 's_1', pins: [{ n: 1, mid: 'row_2', status: 'unsent' }] });
+    const pin = () => document.querySelector('.mock-pin') as HTMLElement;
+    expect(pin().style.getPropertyValue('left')).toBe('288px');
+    deliver({ type: 'view', surface_id: 's_1', pack: 'android-m3e', state: 'populated', width_class: 'expanded', theme: 'light' });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(pin().style.getPropertyValue('left')).toBe('788px');
+    expect(pin().textContent).toBe('1');
+    expect(pin().getAttribute('data-status')).toBe('unsent');
+  });
 });
