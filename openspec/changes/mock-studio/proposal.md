@@ -50,10 +50,12 @@ lint rules and the patch and persistence model.
   and REQ-1..3 from Report 3, translated from its IR predicates to
   HTML/CSS predicates. Failures come back as the tool result, all at once,
   the way catalog validation errors do today.
-- **Tap-to-target.** A Target mode in the Studio (Report 3 rule G5) selects
-  elements by `data-mid`. The selection rides the existing C9b
-  `surface_context` (at most 20 ids plus labels) and reaches the model as
-  untrusted input.
+- **Tap-to-comment.** A Comment mode in the Studio (Report 3 rule G5):
+  tap a part, write a comment, and it becomes a numbered pin. A "Send now"
+  checkbox sends it at once; otherwise comments wait in a tray and go as
+  one message. The parts ride the existing C9b `surface_context` (at most
+  20, with labels) and reach the model as untrusted input; the owner's
+  words are the message.
 - **Posters inline, live Studio on expand.** The transcript shows a static
   PNG state strip rendered headlessly on the Mac (rule W1/G1). Tapping it
   opens the live Studio in the workspace: full screen below 840dp, beside
@@ -75,11 +77,11 @@ never sees the tools and gets text.
 
 The Studio chrome is native Flutter around the trusted-host view:
 `ConnectedButtonGroup` (pack and width class), a second
-`ConnectedButtonGroup` (state), a toggle `IconButton` (Target), an assist
+`ConnectedButtonGroup` (state), a toggle `IconButton` (Comment), an assist
 chip (revision and last patch size) and the existing workspace title bar.
 Colour roles: `surfaceContainer`, `surfaceContainerHigh`,
 `secondaryContainer`/`onSecondaryContainer` for selected segments,
-`primary`/`onPrimary` for Target on, `error` for lint findings in the
+`primary`/`onPrimary` for Comment on and pins, `error` for lint findings in the
 inspector. Type scale: `labelLarge` for buttons, `labelMedium` for chips,
 `bodyMedium` for the inspector. Shape: `HermesRadius.full` for buttons and
 chips, `HermesRadius.lgPlus` for the poster card. Motion: `HermesSprings`
@@ -92,7 +94,7 @@ fades).
 
 - `mock-studio`: the `mock_render` and `mock_edit` tools, the scriptless
   fragment rules, the token packs, states, `data-mid` patches and
-  conflicts, the slop linter, Target mode and selection, the T1 Studio
+  conflicts, the slop linter, Comment mode and pins, the T1 Studio
   host, posters and the live workspace, persistence and export, guidance,
   and the Studio's accessibility.
 
@@ -115,8 +117,8 @@ the C9b wire without changing the `canvas-artifacts` requirement.
   compare-and-set path.
 - **App** (`hermes-android`): new Studio page under `web/mock_studio/`
   built into `assets/mock_studio/` with the four packs, a `mock` renderer
-  adapter under `lib/core/surfaces/mock/`, the poster card, Target mode
-  wired to the existing selection chip and `CanvasSelectionWire`-style
+  adapter under `lib/core/surfaces/mock/`, the poster card, Comment mode
+  (comment box, pins, tray, drafts) sending `CanvasSelectionWire`-style
   context, workspace integration, l10n strings in every `app_*.arb`.
 - **Depends on:** `surface-guardrails-and-baseline` (trust tiers, local
   stripping; blueprint bd-02) and `transcript-placement-and-streaming`

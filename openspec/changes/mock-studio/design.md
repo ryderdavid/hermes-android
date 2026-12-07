@@ -55,7 +55,7 @@ What exists today:
 - Platform-faithful mocks in four looks from one ~4 KB fragment.
 - Every declared state from one fragment.
 - Edits of 150–400 bytes that change only what was named.
-- Tap-to-target with no model code running anywhere.
+- Tap-to-comment with no model code running anywhere.
 - Lint "AI slop" as rules, not taste, at gateway speed.
 - Inline posters that cost no WebView, live Studio on expand.
 
@@ -295,17 +295,59 @@ existing store's compare-and-set (`expected_revision`). A stale
 summary of what changed, exactly as `canvas_edit` does. An unknown `mid` is
 refused with the list of nearest known ids.
 
-### MS7. Selection reuses C9b
+### MS7. Comments on a mock ride C9b
 
-The Studio's Target mode (Report 3 G5: targeting is a mode, not a tap)
-turns taps and long-presses inside the mock into selection of the nearest
-element with a `data-mid`. The selection uses the existing composer
-selection chip and C9b `surface_context` (same limits: 20 ids, labels at
-most 200 characters, label = the element's visible text, clipped).
-`selection.py` accepts a mock of the session as well as a canvas. For a
-mock the block header is `[surface selection]` with a `mock:` line (the
-guide's guidance names `[surface selection]`); the canvas block keeps
-`[canvas selection]` unchanged. Both say the content is untrusted input.
+Owner decision 2026-12-07: the Studio has a Comment mode instead of a bare
+Target mode (Report 3 G5: targeting is a mode, not a tap). With Comment
+mode on, a tap or long-press inside the mock picks the nearest element
+with a `data-mid` and opens a comment box for it. With it off, taps act on
+the mock and nothing is picked. Mocks no longer use the composer selection
+chip; the chat composer still takes ordinary messages.
+
+- **Comment box.** Native Flutter, not page HTML, so typing, l10n and
+  TalkBack use the app's own fields. The page reports the picked element's
+  `data-mid`, its visible text clipped to 200 characters (the label) and
+  its box. Below 840dp the box is a bottom sheet docked above the
+  keyboard, headed by the label; at 840dp and wider it is a card anchored
+  beside the element. It holds a text field (1 to 1000 characters) and a
+  "Send now" checkbox. The checkbox is off by default and its last value
+  is remembered on the device. The confirm button reads "Send" when it is
+  checked and "Add" when it is not.
+- **Pins.** Each comment becomes a numbered pin, drawn by the page on its
+  element so it follows layout, width class and scrolling. The app passes
+  the page `{surface, pins: [{n, mid, status}]}` as a typed message; the
+  page draws pins from it and nothing else.
+- **Tray.** While one or more comments are unsent, a bar sits at the foot
+  of the Studio: "N comments", Review, Send. Review opens a sheet that
+  lists them in order to edit or delete, with an optional note for the
+  whole batch. Send sends all of them as one message.
+- **Drafts** are kept on the device, keyed by surface id, across closing
+  the Studio, folding and app restarts, until sent or deleted. They are
+  dropped when the mock is deleted.
+- **What is sent.** One `prompt.submit` per send. `text` is the owner's
+  words: the optional note, then one line per comment, "n. comment".
+  `surface_context` is the C9b context for the mock plus
+  `comments: [{n, element_id, label}]`, at most 20, within the existing
+  C9b limits (`MAX_SELECTED` 20, `MAX_LABEL_CHARS` 200). `selection.py`
+  accepts it only for a mock of the session and prepends a
+  `[surface selection]` block with a `mock:` line that maps each number to
+  its element id and label, marked as untrusted input. It stores `text`
+  unchanged. A context over the limits is refused, as C9b refuses one
+  today, so the app disables Send above 20 ("Send up to 20 at a time"). A
+  mock that has vanished drops the context and still sends the message.
+  Sending while a turn runs follows the app's normal rule for a message
+  sent mid-turn.
+- **After a revision.** The `ui.surface` event for a mock revision carries
+  `changed_mids` and `removed_mids` (the ids the revision's operations
+  touched or deleted). A sent pin on a changed element shows "updated"; a
+  comment on a removed element moves to the tray marked "part removed".
+  The owner clears a pin with its check action, or with "Clear updated"
+  in the tray. Pins never change the mock themselves.
+- **Without pointing.** The Review sheet has "Comment on a part…", a list
+  of the mock's labelled parts, so a TalkBack user can comment without
+  hitting a point inside the WebView.
+- **Canvases** keep `[canvas selection]` and its single-selection form
+  unchanged. Comments on canvases could follow later in their own change.
 
 ### MS8. Posters inline, Studio live on expand
 
@@ -362,10 +404,10 @@ app: transcript poster card  --tap-->  workspace: TrustedHostView
                                          assets/mock_studio/index.html
                                          builds DOM via element + CSSOM APIs
                                          pack CSS, state, width class
-                                         Target mode --> selection chip
+                                         Comment mode --> pins, tray, Send
                                                            |
-prompt.submit{text, surface_context{mock, ids, labels}} <--+
-gateway: "[surface selection] ... untrusted input" + message
+prompt.submit{text: "1. ...", surface_context{mock, comments}} <--+
+gateway: "[surface selection] ... untrusted input" + owner's text
 model --mock_edit{base_revision, ops}--> gateway (same path)
 ```
 
@@ -400,7 +442,11 @@ the point. The Studio **chrome** around it follows
 | Single target | `AssistChip` with the platform name and a trailing dropdown icon | `surfaceContainerHigh`, `labelLarge` | replaces the group when the mock has one target; opens the same menu |
 | Width class | `ConnectedButtonGroup` | as above | Compact, Medium, Expanded |
 | State switcher | `ConnectedButtonGroup` | as above | Populated, Loading, Empty, Error |
-| Target toggle | toggle `IconButton` | on: `primary`/`onPrimary`; off: `onSurfaceVariant` | 48dp, `HermesSprings.effectsFast` colour change |
+| Comment toggle | toggle `IconButton` with the comment icon | on: `primary`/`onPrimary`; off: `onSurfaceVariant` | 48dp, `HermesSprings.effectsFast` colour change |
+| Comment box | `ModalBottomSheet` below 840dp, anchored `Card` at 840dp and wider; `TextField`, `Checkbox` labelled "Send now", `TextButton` Cancel, `FilledButton` "Add" or "Send" | `surfaceContainerHigh`, `HermesRadius.xl`, `bodyLarge` field, `labelLarge` buttons | sheet docks above the keyboard; header is the part's label |
+| Pin (in page) | page CSS | numbered 24px disc in the app's `primary`/`onPrimary`, passed in as CSS variables; 48dp hit area | unsent filled, sent outlined, updated with a check |
+| Comment tray | `Surface` bar at the foot of the Studio with `TextButton` Review and `FilledButton` Send | `surfaceContainerHigh`, `labelLarge` | "3 comments"; shows "Clear updated" after a revision |
+| Review sheet | `ModalBottomSheet` of `ListTile` rows with edit and delete `IconButton`s, a note `TextField`, and a "Comment on a part…" row | `surfaceContainer`, `bodyMedium` | the TalkBack path to comment without pointing |
 | Revision and patch chip | `AssistChip` | `surfaceContainerHigh`, `labelMedium` | "r4 · 264 B" |
 | Lint findings (inspector) | `ListTile` rows in a bottom sheet | `error`/`onErrorContainer` for failures, `bodyMedium` | only shown if a revision was refused in this turn |
 | Waive action | trailing `TextButton` "Waive for this mock" on a finding row, then an `AlertDialog` with a required `TextField` for the reason | `primary` label, `labelLarge`; dialog `surfaceContainerHigh`, `HermesRadius.xl` | 48dp target; waived rules then listed in the inspector with their reason and a remove action |
@@ -420,5 +466,8 @@ Rollback: stop advertising `ui.mock`; stored mocks show `fallback_text`.
 
 - Decided 2026-12-06: owner review of SLOP-02, SLOP-05, SLOP-08 and REQ-2
   (MS3a) and owner-only waivers (MS3b).
+- Decided 2026-12-07: Comment mode with "Send now" or a batched tray
+  replaces Target mode and the composer chip for mocks (MS7).
 - Does the Studio share the canvas's warm host page (W3)? Decided in
   `transcript-placement-and-streaming`.
+- Should canvases get the same comment mode? Not in this change.

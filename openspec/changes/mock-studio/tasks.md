@@ -55,11 +55,15 @@ Bead: hermes-agent-dc5.10.
   tools only when the viewer advertised `ui.mock` and the turn may draw
   surfaces (the hook added by `surface-guardrails-and-baseline`). Verify
   with tests: viewer without `ui.mock`; local-model turn; both present.
-- [ ] 2.6 Extend `ui_surfaces/selection.py` to accept a mock of the session:
-  header `[surface selection]`, a `mock:` line, the untrusted note; the
-  canvas block unchanged. Verify with tests mirroring
-  `tests/tui_gateway/test_ui_canvas_selection.py` for a mock, including a
-  vanished mock (dropped, message still sent) and label limits.
+- [ ] 2.6 Extend `ui_surfaces/selection.py` to accept a mock of the session
+  with `comments: [{n, element_id, label}]` (design.md MS7): header
+  `[surface selection]`, a `mock:` line, one line per comment mapping its
+  number to the element id and label, the untrusted note; the canvas block
+  unchanged. Verify with tests mirroring
+  `tests/tui_gateway/test_ui_canvas_selection.py` for a mock: three
+  comments kept in order, the owner's text stored unchanged, 21 comments
+  refused, a vanished mock (context dropped, message still sent) and label
+  limits.
 - [ ] 2.7 Add the poster worker: headless Chromium on the Mac loads the
   bundled Studio page and packs (from the app's built `assets/mock_studio/`
   copied into the gateway at release), renders populated, empty and error
@@ -96,6 +100,10 @@ Bead: hermes-agent-dc5.10.
   projects: Android-only Flutter fork with unused `ios/` and `macos/`;
   SwiftPM app with iOS and macOS; a Vite web app; an empty folder (all
   four); a model `targets` that adds a platform is refused.
+- [ ] 2.13 Add `changed_mids` and `removed_mids` to the `ui.surface` event
+  for a mock revision: the ids the revision's operations touched or
+  deleted (design.md MS7). Verify with tests: a `replace` op, a `remove`
+  op, a full re-render (every id changed, missing ids removed).
 
 ## 3. App: Studio page and token packs (hermes-android)
 
@@ -128,7 +136,7 @@ Bead: hmy-b9hc.4.2.
   again in Dart. Verify with unit tests for message validation and a widget
   test for teardown when the workspace closes.
 
-## 4. App: poster card, workspace and Target mode
+## 4. App: poster card, workspace and Comment mode
 
 Bead: hmy-b9hc.4.3.
 
@@ -143,14 +151,19 @@ Bead: hmy-b9hc.4.3.
   `transcript-placement-and-streaming`. Verify with widget tests at both
   widths and a width change that keeps the Studio controller.
 - [ ] 4.3 Studio chrome: pack, width and state `ConnectedButtonGroup`s,
-  Target toggle `IconButton`, revision and patch `AssistChip`, lint
+  Comment toggle `IconButton`, revision and patch `AssistChip`, lint
   findings sheet. Verify with widget tests and goldens; 48dp targets;
   TalkBack labels and states.
-- [ ] 4.4 Target mode → the existing composer selection chip and
-  `surface_context` (≤ 20 ids, labels ≤ 200 characters) for a mock surface,
-  sent only when the gateway advertises `ui.mock`. Verify with a widget
-  test that taps two elements in Target mode, sends a message and checks
-  the outgoing context, and with Target off that a tap selects nothing.
+- [ ] 4.4 Comment mode (design.md MS7): a tap picks the nearest
+  `data-mid`; the comment box (bottom sheet below 840dp, anchored card at
+  840dp and wider) with the "Send now" checkbox remembered on the device;
+  the tray with Review and Send; one `prompt.submit` per send with the
+  numbered text and `surface_context.comments` (≤ 20, labels ≤ 200
+  characters), sent only when the gateway advertises `ui.mock`. Verify
+  with widget tests: Send now on sends one comment; Send now off holds
+  three and sends them as one message in order; 21 disables Send; Comment
+  mode off picks nothing; folded width comments without closing the
+  Studio.
 - [ ] 4.5 New strings in every `lib/l10n/app_*.arb`, `flutter gen-l10n`.
   Verify `flutter analyze` and `tools/check_no_hardcoded_colors.sh`.
 - [ ] 4.6 Waive action in the lint findings sheet (design.md MS3b,
@@ -164,6 +177,15 @@ Bead: hmy-b9hc.4.3.
   single-target chip, and keeping an added platform. Verify with widget
   tests for one, two and four targets, and goldens at 360dp with 200%
   text.
+- [ ] 4.8 Pins and drafts (design.md MS7): the page draws numbered pins
+  from the app's `pins` message; unsent comments kept on the device by
+  surface id across closing, folding and restart, dropped with the mock;
+  "updated" and "part removed" from `changed_mids` and `removed_mids`;
+  "Clear updated"; the Review sheet with edit, delete, the batch note and
+  "Comment on a part…". Verify with widget tests (drafts survive a
+  restart; a changed id marks its pin; a removed id moves its comment to
+  the tray; TalkBack comments from the parts list) and page unit tests
+  that pins follow a width-class change.
 
 ## 5. Fixtures
 
@@ -187,8 +209,10 @@ Bead: hmy-b9hc.4.4.
   gateway `pytest` for the new modules and the selection tests. Record any
   pre-existing failure separately with its name and output.
 - [ ] 6.3 `needs-device-check`: on the Fold8, render the HUD fixture, switch
-  packs, states and width classes, Target-select the filter card, ask for a
-  change, see a patch-sized edit apply in place; unfold and confirm the
+  packs, states and width classes, comment on the filter card with "Send
+  now" off, add a second comment, send both from the tray, see a
+  patch-sized edit apply in place and both pins show "updated"; folded,
+  comment and send without leaving the Studio; unfold and confirm the
   Studio sits beside the chat; scroll past poster cards with no WebView
   alive (W1).
 - [ ] 6.4 Run `openspec validate mock-studio --strict` and verify it passes.
