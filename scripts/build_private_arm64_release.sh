@@ -331,11 +331,15 @@ trap finish_build EXIT
 purge_apk_outputs
 BUILD_START_MARKER=$(mktemp "$PRIVATE_TMP/apk-build-start.XXXXXX")
 
+# No --no-pub here: in Flutter 3.44 it also skips regenerating the plugin
+# registrant in release mode, so the debug registrant from step 4 would still
+# name dev-only plugins (integration_test) that Gradle leaves out of release
+# builds. pub get is already up to date at this point, and the handoff check
+# below rejects any change to pubspec.lock or other tracked files.
 "$FLUTTER_BIN" --suppress-analytics --no-version-check build apk \
   --release \
   --split-per-abi \
-  --target-platform android-arm64 \
-  --no-pub
+  --target-platform android-arm64
 
 [ -f "$APK_PATH" ] || fail "Expected ARM64 APK not found at $APK_PATH"
 [ ! -L "$APK_PATH" ] || fail "Expected regular APK file at $APK_PATH, found symlink"
