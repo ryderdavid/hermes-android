@@ -10,10 +10,6 @@ import 'surface_wire.dart';
 /// The renderers this build draws surfaces with. What
 /// `SurfaceClientCapabilities.advertisement` tells the gateway must match
 /// what is registered here.
-///
-/// The mock renderer is registered, but `mock` is not advertised yet: the
-/// gateway sends no mock until the poster card and the Studio chrome
-/// (openspec `mock-studio` section 4) are in.
 SurfaceRendererRegistry defaultSurfaceRenderers() => SurfaceRendererRegistry([
   A2uiSurfaceRenderer(),
   CanvasSurfaceRenderer(),

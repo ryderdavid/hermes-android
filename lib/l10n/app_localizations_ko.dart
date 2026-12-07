@@ -6190,4 +6190,191 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get kanban_workflow_ev_unknown => 'Evidence unknown';
+
+  @override
+  String get mock_open_studio => 'Studio 열기';
+
+  @override
+  String get mock_state_populated => '데이터 있음';
+
+  @override
+  String get mock_state_loading => '로딩';
+
+  @override
+  String get mock_state_empty => '비어 있음';
+
+  @override
+  String get mock_state_error => '오류';
+
+  @override
+  String get mock_width_compact => '컴팩트';
+
+  @override
+  String get mock_width_medium => '중간';
+
+  @override
+  String get mock_width_expanded => '확장';
+
+  @override
+  String get mock_platform_group => '플랫폼';
+
+  @override
+  String get mock_width_group => '너비';
+
+  @override
+  String get mock_state_group => '상태';
+
+  @override
+  String get mock_more_platforms => '다른 플랫폼';
+
+  @override
+  String get mock_keep_platforms => '플랫폼 유지';
+
+  @override
+  String get mock_comment => '댓글';
+
+  @override
+  String mock_revision_chip(int revision, int bytes) {
+    return 'r$revision · $bytes B';
+  }
+
+  @override
+  String mock_revision_chip_first(int revision) {
+    return 'r$revision';
+  }
+
+  @override
+  String get mock_inspector_title => '목업 세부정보';
+
+  @override
+  String get mock_findings_open => '린트 결과';
+
+  @override
+  String get mock_findings_title => '린트 규칙에 의해 거부됨';
+
+  @override
+  String get mock_waive => '이 목업에서 면제';
+
+  @override
+  String mock_waive_title(String rule) {
+    return '$rule을(를) 면제할까요?';
+  }
+
+  @override
+  String get mock_waive_reason => '이유';
+
+  @override
+  String get mock_waive_reason_hint => '이 규칙이 여기에 해당하지 않는 이유';
+
+  @override
+  String get mock_waive_confirm => '면제';
+
+  @override
+  String get mock_waive_failed => '규칙을 면제할 수 없습니다.';
+
+  @override
+  String get mock_waivers_title => '면제된 규칙';
+
+  @override
+  String get mock_no_waivers => '면제된 규칙이 없습니다.';
+
+  @override
+  String get mock_waiver_remove => '면제 해제';
+
+  @override
+  String get mock_comment_hint => '댓글';
+
+  @override
+  String get mock_send_now => '지금 보내기';
+
+  @override
+  String get mock_comment_add => '추가';
+
+  @override
+  String get mock_comment_send => '보내기';
+
+  @override
+  String mock_tray_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '댓글 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mock_tray_status(int done, int open) {
+    return '완료 $done · 열림 $open';
+  }
+
+  @override
+  String get mock_review => '검토';
+
+  @override
+  String get mock_send_limit => '한 번에 최대 20개까지 보낼 수 있습니다';
+
+  @override
+  String get mock_send_unavailable => '이 게이트웨이는 아직 목업 댓글을 받을 수 없습니다.';
+
+  @override
+  String get mock_send_failed => '보내지 못했습니다. 댓글은 유지됩니다.';
+
+  @override
+  String get mock_review_title => '댓글';
+
+  @override
+  String get mock_review_unsent => '보내지 않음';
+
+  @override
+  String get mock_review_open => '열림';
+
+  @override
+  String get mock_review_done => '완료';
+
+  @override
+  String get mock_review_note => '전체에 대한 메모(선택)';
+
+  @override
+  String get mock_show_done_pins => '완료된 핀 표시';
+
+  @override
+  String get mock_comment_on_part => '부분에 댓글…';
+
+  @override
+  String get mock_parts_title => '이 목업의 부분';
+
+  @override
+  String get mock_parts_empty => '이 상태에는 라벨이 있는 부분이 없습니다.';
+
+  @override
+  String get mock_edit_comment => '댓글 편집';
+
+  @override
+  String get mock_delete_comment => '댓글 삭제';
+
+  @override
+  String get mock_part_removed => '부분이 삭제됨';
+
+  @override
+  String get mock_reopen => '다시 열기';
+
+  @override
+  String mock_reopens(int n) {
+    return '$n 다시 열기';
+  }
+
+  @override
+  String get mock_done_your_comment => '내 댓글';
+
+  @override
+  String get mock_done_reply => '답장';
+
+  @override
+  String get mock_new_comment => '새 댓글';
+
+  @override
+  String mock_pin_label(int n, String label) {
+    return '$n. $label';
+  }
 }

@@ -83,7 +83,15 @@ Map<String, dynamic> threadsPayload() {
 SurfaceEnvelope mockEnvelope({
   int revision = 2,
   Map<String, dynamic>? payload,
-}) => SurfaceEnvelope.parse({
+}) => SurfaceEnvelope.parse(
+  mockEnvelopeJson(revision: revision, payload: payload),
+)!;
+
+/// The wire form of [mockEnvelope].
+Map<String, dynamic> mockEnvelopeJson({
+  int revision = 2,
+  Map<String, dynamic>? payload,
+}) => {
   'schema': 1,
   'surface_id': 's_m0c4d1e5f6a7',
   'name': 'coordinator-threads',
@@ -95,4 +103,4 @@ SurfaceEnvelope mockEnvelope({
   'status': 'ready',
   'actions': <String>[],
   'payload': payload ?? threadsPayload(),
-})!;
+};

@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
+import 'package:hermes_android/core/surfaces/mock/mock_wire.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 
@@ -66,6 +67,11 @@ void main() {
           },
           'canvas': {
             'versions': ['1'],
+          },
+          // mock-studio: renderer mock with the bundled packs (M1).
+          'mock': {
+            'versions': ['1'],
+            'packs': mockPackVersions,
           },
         },
         'max_payload_bytes': 262144,

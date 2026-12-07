@@ -95,6 +95,8 @@ void main() {
     expect(renderers.remove('canvas'), {
       'versions': ['1'],
     });
+    // And the mock renderer with its packs (contract part "Mock", M1).
+    expect((renderers.remove('mock') as Map)['versions'], ['1']);
     // It also lists the streamed parts it takes (surface-streaming 3.4), as
     // section 1 of the contract shows; the fixture predates the key.
     final surfaces = {...advertised, 'renderers': renderers};

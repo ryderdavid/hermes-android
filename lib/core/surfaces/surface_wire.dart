@@ -10,6 +10,7 @@ library;
 import 'dart:convert';
 
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
+import 'mock/mock_wire.dart' show MockRenderer, mockPackVersions;
 
 /// RPC method names (contract sections 4 and 5).
 abstract final class SurfaceRpc {
@@ -83,6 +84,12 @@ abstract final class SurfaceClientCapabilities {
       },
       // canvas: the canvas renderer (contract part "Canvas").
       CanvasRenderer.id: CanvasRenderer.advertisement(),
+      // mock: MockStudio (contract part "Mock", M1), with the packs this
+      // build bundles and their versions.
+      MockRenderer.id: {
+        'versions': MockRenderer.versions.toList(),
+        'packs': mockPackVersions,
+      },
     },
     'max_payload_bytes': maxPayloadBytes,
     // surface-streaming: this build takes the streamed parts of a card.

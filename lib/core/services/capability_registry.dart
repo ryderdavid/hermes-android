@@ -21,6 +21,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import '../surfaces/canvas/canvas_wire.dart';
+import '../surfaces/mock/mock_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
@@ -344,6 +345,10 @@ class CapabilityRegistry extends ChangeNotifier {
   /// only: without the key the param is refused, and the message with it.
   bool get uiCanvasSelection =>
       advertisesSessionCapability(CanvasCapabilityKey.selection);
+
+  /// The gateway stores, lints and draws mocks (renderer `mock`, the
+  /// `ui.mock.*` calls and events). Advertised only.
+  bool get uiMock => advertisesSessionCapability(mockCapabilityKey);
 
   /// The gateway takes `client_send_id` on `prompt.submit` (hmy-mf90). Read
   /// from this connection only: an older gateway at the same address refuses

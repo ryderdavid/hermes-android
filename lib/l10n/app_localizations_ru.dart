@@ -6391,4 +6391,195 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kanban_workflow_ev_unknown => 'Evidence unknown';
+
+  @override
+  String get mock_open_studio => 'Открыть Studio';
+
+  @override
+  String get mock_state_populated => 'С данными';
+
+  @override
+  String get mock_state_loading => 'Загрузка';
+
+  @override
+  String get mock_state_empty => 'Пусто';
+
+  @override
+  String get mock_state_error => 'Ошибка';
+
+  @override
+  String get mock_width_compact => 'Компактная';
+
+  @override
+  String get mock_width_medium => 'Средняя';
+
+  @override
+  String get mock_width_expanded => 'Расширенная';
+
+  @override
+  String get mock_platform_group => 'Платформа';
+
+  @override
+  String get mock_width_group => 'Ширина';
+
+  @override
+  String get mock_state_group => 'Состояние';
+
+  @override
+  String get mock_more_platforms => 'Другие платформы';
+
+  @override
+  String get mock_keep_platforms => 'Сохранить платформы';
+
+  @override
+  String get mock_comment => 'Комментировать';
+
+  @override
+  String mock_revision_chip(int revision, int bytes) {
+    return 'r$revision · $bytes Б';
+  }
+
+  @override
+  String mock_revision_chip_first(int revision) {
+    return 'r$revision';
+  }
+
+  @override
+  String get mock_inspector_title => 'Сведения о макете';
+
+  @override
+  String get mock_findings_open => 'Замечания линтера';
+
+  @override
+  String get mock_findings_title => 'Отклонено правилами линтера';
+
+  @override
+  String get mock_waive => 'Отменить для этого макета';
+
+  @override
+  String mock_waive_title(String rule) {
+    return 'Отменить $rule?';
+  }
+
+  @override
+  String get mock_waive_reason => 'Причина';
+
+  @override
+  String get mock_waive_reason_hint => 'Почему это правило здесь не подходит';
+
+  @override
+  String get mock_waive_confirm => 'Отменить правило';
+
+  @override
+  String get mock_waive_failed => 'Не удалось отменить правило.';
+
+  @override
+  String get mock_waivers_title => 'Отменённые правила';
+
+  @override
+  String get mock_no_waivers => 'Отменённых правил нет.';
+
+  @override
+  String get mock_waiver_remove => 'Убрать отмену';
+
+  @override
+  String get mock_comment_hint => 'Ваш комментарий';
+
+  @override
+  String get mock_send_now => 'Отправить сразу';
+
+  @override
+  String get mock_comment_add => 'Добавить';
+
+  @override
+  String get mock_comment_send => 'Отправить';
+
+  @override
+  String mock_tray_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count комментария',
+      many: '$count комментариев',
+      few: '$count комментария',
+      one: '$count комментарий',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mock_tray_status(int done, int open) {
+    return 'Готово: $done · открыто: $open';
+  }
+
+  @override
+  String get mock_review => 'Просмотреть';
+
+  @override
+  String get mock_send_limit => 'Можно отправить до 20 за раз';
+
+  @override
+  String get mock_send_unavailable =>
+      'Этот шлюз пока не принимает комментарии к макетам.';
+
+  @override
+  String get mock_send_failed => 'Не удалось отправить. Комментарии сохранены.';
+
+  @override
+  String get mock_review_title => 'Комментарии';
+
+  @override
+  String get mock_review_unsent => 'Не отправлены';
+
+  @override
+  String get mock_review_open => 'Открытые';
+
+  @override
+  String get mock_review_done => 'Готово';
+
+  @override
+  String get mock_review_note => 'Заметка ко всем (необязательно)';
+
+  @override
+  String get mock_show_done_pins => 'Показать выполненные метки';
+
+  @override
+  String get mock_comment_on_part => 'Прокомментировать часть…';
+
+  @override
+  String get mock_parts_title => 'Части макета';
+
+  @override
+  String get mock_parts_empty => 'В этом состоянии нет подписанных частей.';
+
+  @override
+  String get mock_edit_comment => 'Изменить комментарий';
+
+  @override
+  String get mock_delete_comment => 'Удалить комментарий';
+
+  @override
+  String get mock_part_removed => 'Часть удалена';
+
+  @override
+  String get mock_reopen => 'Открыть снова';
+
+  @override
+  String mock_reopens(int n) {
+    return 'Снова открывает $n';
+  }
+
+  @override
+  String get mock_done_your_comment => 'Ваш комментарий';
+
+  @override
+  String get mock_done_reply => 'Ответ';
+
+  @override
+  String get mock_new_comment => 'Новый комментарий';
+
+  @override
+  String mock_pin_label(int n, String label) {
+    return '$n. $label';
+  }
 }

@@ -10138,6 +10138,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Evidence unknown'**
   String get kanban_workflow_ev_unknown;
+
+  /// MockStudio poster card: opens the live Studio when posters are unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Studio'**
+  String get mock_open_studio;
+
+  /// MockStudio state: the mock with its data.
+  ///
+  /// In en, this message translates to:
+  /// **'Populated'**
+  String get mock_state_populated;
+
+  /// MockStudio state: loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get mock_state_loading;
+
+  /// MockStudio state: empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get mock_state_empty;
+
+  /// MockStudio state: error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get mock_state_error;
+
+  /// MockStudio width class below 600dp.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get mock_width_compact;
+
+  /// MockStudio width class 600–839dp.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get mock_width_medium;
+
+  /// MockStudio width class 840dp and wider.
+  ///
+  /// In en, this message translates to:
+  /// **'Expanded'**
+  String get mock_width_expanded;
+
+  /// MockStudio chrome: label of the platform (pack) switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get mock_platform_group;
+
+  /// MockStudio chrome: label of the width class switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get mock_width_group;
+
+  /// MockStudio chrome: label of the state switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get mock_state_group;
+
+  /// MockStudio chrome: opens a menu to add a platform the mock does not target.
+  ///
+  /// In en, this message translates to:
+  /// **'More platforms'**
+  String get mock_more_platforms;
+
+  /// MockStudio chrome: stores the platforms the owner added on the mock's next revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep platforms'**
+  String get mock_keep_platforms;
+
+  /// MockStudio Comment mode toggle; TalkBack reads it with its on/off state.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get mock_comment;
+
+  /// MockStudio revision chip: revision number and the size of the patch that made it.
+  ///
+  /// In en, this message translates to:
+  /// **'r{revision} · {bytes} B'**
+  String mock_revision_chip(int revision, int bytes);
+
+  /// MockStudio revision chip for a revision made without a patch.
+  ///
+  /// In en, this message translates to:
+  /// **'r{revision}'**
+  String mock_revision_chip_first(int revision);
+
+  /// MockStudio inspector sheet title: lint findings and waived rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock details'**
+  String get mock_inspector_title;
+
+  /// MockStudio chrome: opens the lint findings of a refused revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Lint findings'**
+  String get mock_findings_open;
+
+  /// MockStudio inspector: heading of the failing lint rules of the latest refused attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by lint rules'**
+  String get mock_findings_title;
+
+  /// MockStudio lint finding: the owner waives this rule for this mock only.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive for this mock'**
+  String get mock_waive;
+
+  /// MockStudio waive dialog title; rule is a lint rule id such as SLOP-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive {rule}?'**
+  String mock_waive_title(String rule);
+
+  /// MockStudio waive dialog: label of the required reason field.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get mock_waive_reason;
+
+  /// MockStudio waive dialog: hint of the reason field.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this rule doesn\'t apply here'**
+  String get mock_waive_reason_hint;
+
+  /// MockStudio waive dialog: confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive'**
+  String get mock_waive_confirm;
+
+  /// MockStudio: the waive call failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t waive the rule.'**
+  String get mock_waive_failed;
+
+  /// MockStudio inspector: heading of the rules the owner waived for this mock.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived rules'**
+  String get mock_waivers_title;
+
+  /// MockStudio inspector: no waived rules.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules are waived.'**
+  String get mock_no_waivers;
+
+  /// MockStudio inspector: removes a waiver; the next edit is linted in full.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove waiver'**
+  String get mock_waiver_remove;
+
+  /// MockStudio comment box: hint of the comment field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comment'**
+  String get mock_comment_hint;
+
+  /// MockStudio comment box: checkbox; sends the comment at once instead of adding it to the tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get mock_send_now;
+
+  /// MockStudio comment box: confirm when Send now is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get mock_comment_add;
+
+  /// MockStudio: sends comments as one message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get mock_comment_send;
+
+  /// MockStudio tray: number of unsent comments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
+  String mock_tray_count(int count);
+
+  /// MockStudio tray after a revision: comments the agent closed and still open.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} done · {open} open'**
+  String mock_tray_status(int done, int open);
+
+  /// MockStudio tray: opens the Review sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get mock_review;
+
+  /// MockStudio tray: more than 20 unsent comments; Send is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Send up to 20 at a time'**
+  String get mock_send_limit;
+
+  /// MockStudio tray: the gateway does not advertise ui.mock; comments are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t take comments on a mock yet.'**
+  String get mock_send_unavailable;
+
+  /// MockStudio: a send failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Your comments are kept.'**
+  String get mock_send_failed;
+
+  /// MockStudio Review sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get mock_review_title;
+
+  /// MockStudio Review: unsent comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get mock_review_unsent;
+
+  /// MockStudio Review: sent comments the agent has not closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get mock_review_open;
+
+  /// MockStudio Review: comments the agent closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mock_review_done;
+
+  /// MockStudio Review: optional note sent before the numbered comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the whole batch (optional)'**
+  String get mock_review_note;
+
+  /// MockStudio Review: switch that shows hidden done pins again until the Studio closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show done pins'**
+  String get mock_show_done_pins;
+
+  /// MockStudio Review: opens the list of the mock's labelled parts, to comment without pointing.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment on a part…'**
+  String get mock_comment_on_part;
+
+  /// MockStudio: title of the labelled parts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts of this mock'**
+  String get mock_parts_title;
+
+  /// MockStudio: the parts list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No labelled parts in this state.'**
+  String get mock_parts_empty;
+
+  /// MockStudio Review: edit an unsent comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get mock_edit_comment;
+
+  /// MockStudio Review: delete an unsent comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get mock_delete_comment;
+
+  /// MockStudio: an open comment whose part a later revision removed; it is sent without a part.
+  ///
+  /// In en, this message translates to:
+  /// **'Part removed'**
+  String get mock_part_removed;
+
+  /// MockStudio: puts a done comment back in the tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get mock_reopen;
+
+  /// MockStudio Review: an unsent comment that reopens done comment n.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopens {n}'**
+  String mock_reopens(int n);
+
+  /// MockStudio done pin detail: the owner's comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comment'**
+  String get mock_done_your_comment;
+
+  /// MockStudio done pin detail: the agent's one-line reply, shown as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get mock_done_reply;
+
+  /// MockStudio done pin detail: comment on the same part again.
+  ///
+  /// In en, this message translates to:
+  /// **'New comment'**
+  String get mock_new_comment;
+
+  /// MockStudio Review row title: comment number and the part's label.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}. {label}'**
+  String mock_pin_label(int n, String label);
 }
 
 class _AppLocalizationsDelegate

@@ -17,6 +17,7 @@ import 'pending_approval_inbox.dart';
 import 'projects_gateway_client.dart';
 import 'project_board_client.dart';
 import '../surfaces/canvas/canvas_wire.dart';
+import '../surfaces/mock/mock_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
@@ -132,6 +133,8 @@ class DesktopGatewayClient {
     'tool.purpose',
     // Canvas facts and hints. Async only, like the surface updates.
     ...CanvasEventType.all,
+    // MockStudio: refused attempts (the findings sheet) and posters.
+    ...MockEventType.all,
     // The gateway's automatic title for a bound session (stored key in the
     // payload), and the session-less store change that follows any title
     // write, including an external rename.
@@ -1018,7 +1021,13 @@ class DesktopGatewayClient {
         onSent: onSent,
         // Only to a gateway that said it takes one: any other refuses the
         // unknown param, and the message with it.
-        surfaceContext: _capabilities.uiCanvasSelection ? surfaceContext : null,
+        // A mock's comments ride the same param on a gateway with
+        // `ui.mock` (hermes-agent docs/ui-surfaces.md M9).
+        surfaceContext:
+            _capabilities.uiCanvasSelection ||
+                (_capabilities.uiMock && surfaceContext?['comments'] != null)
+            ? surfaceContext
+            : null,
         clientSendId: _capabilities.promptClientSendId ? clientSendId : null,
         expectedScopeRevision: scope?.revision,
         expectedProjectId: scope?.isProject == true ? scope?.projectId : null,
@@ -2057,6 +2066,21 @@ class DesktopGatewayClient {
       surfaceId: surfaceId,
       imageId: imageId,
     ),
+  );
+
+  /// One of the owner's MockStudio calls on the chat bound to [sessionId]
+  /// (`ui.mock.poster.get`, `ui.mock.waive`, `ui.mock.unwaive`,
+  /// `ui.mock.targets`).
+  Future<Map<String, dynamic>> mockCall(
+    String sessionId,
+    String method,
+    Map<String, dynamic> params,
+  ) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.mockCall(method, {
+      ...params,
+      'session_id': gateway.sessionId,
+    }),
   );
 
   // ── Threads (background subagents) and coordinator mode ───────────────
