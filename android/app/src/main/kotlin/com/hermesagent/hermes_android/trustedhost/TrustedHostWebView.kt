@@ -27,6 +27,8 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.Profile
+import androidx.webkit.ProfileStore
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
@@ -72,6 +74,13 @@ class TrustedHostWebView(
      * what the other layers block on their own. The app never passes it.
      */
     private val enforceResponseCsp: Boolean = true,
+    /**
+     * The WebView profile for this view's trust tier (placement rule W4),
+     * used where the WebView supports several; `null` keeps the default
+     * profile. Either way the asset origin's storage is cleared on load and
+     * teardown, in whichever profile the view uses.
+     */
+    private val profileName: String? = null,
 ) {
     /** Opens a bundled file by its path under the asset root, or `null`. */
     fun interface AssetSource {
@@ -111,6 +120,9 @@ class TrustedHostWebView(
     private var replyProxy: JavaScriptReplyProxy? = null
     private var destroyed = false
 
+    /** This view's own profile, or `null` for the default one. */
+    private var profile: Profile? = null
+
     init {
         configure()
         if (debuggable) {
@@ -128,6 +140,9 @@ class TrustedHostWebView(
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configure() {
+        // Before anything else touches the view: a profile can only be set
+        // on a WebView that has not been used.
+        profile = useOwnProfile()
         view.settings.apply {
             javaScriptEnabled = true
             allowFileAccess = false
@@ -187,7 +202,8 @@ class TrustedHostWebView(
         }
         view.overScrollMode = View.OVER_SCROLL_NEVER
         view.setBackgroundColor(Color.TRANSPARENT)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(view, false)
+        (profile?.cookieManager ?: CookieManager.getInstance())
+            .setAcceptThirdPartyCookies(view, false)
         view.setDownloadListener { _, _, _, _, _ -> ignoredDownloads.incrementAndGet() }
         view.webViewClient = Client()
         view.webChromeClient = Chrome()
@@ -358,13 +374,32 @@ class TrustedHostWebView(
         return path
     }
 
+    private fun useOwnProfile(): Profile? {
+        val name = profileName ?: return null
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return null
+        return try {
+            val own = ProfileStore.getInstance().getOrCreateProfile(name)
+            WebViewCompat.setProfile(view, name)
+            own
+        } catch (_: RuntimeException) {
+            // Refused: the view stays on the default profile, still cleared.
+            null
+        }
+    }
+
     private fun installServiceWorkerGuard() {
         // Service worker requests bypass WebViewClient. The page cannot
         // register one (the CSP has worker-src 'none'), and if that ever
         // failed its requests would end here. Process-wide, but the app has
         // no other service worker.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
-        ServiceWorkerController.getInstance().apply {
+        guardServiceWorkers(ServiceWorkerController.getInstance())
+        profile?.let { guardServiceWorkers(it.serviceWorkerController) }
+    }
+
+    private fun guardServiceWorkers(controller: ServiceWorkerController) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        controller.apply {
             serviceWorkerWebSettings.apply {
                 allowContentAccess = false
                 allowFileAccess = false
@@ -383,8 +418,8 @@ class TrustedHostWebView(
      */
     private fun clearOriginData() {
         try {
-            WebStorage.getInstance().deleteOrigin(ORIGIN)
-            val cookies = CookieManager.getInstance()
+            (profile?.webStorage ?: WebStorage.getInstance()).deleteOrigin(ORIGIN)
+            val cookies = profile?.cookieManager ?: CookieManager.getInstance()
             for (url in listOfNotNull("$ORIGIN/", loadedUrl)) {
                 val path = Uri.parse(url).path.orEmpty()
                 val names = cookies.getCookie(url)?.split(';').orEmpty()

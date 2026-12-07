@@ -28,13 +28,24 @@ class TrustedHostViewFactory(
     private val messenger: BinaryMessenger,
 ) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView =
-        TrustedHostPlatformView(context, messenger, viewId)
+        TrustedHostPlatformView(context, messenger, viewId, profileNameOf(args))
 
     companion object {
         const val VIEW_TYPE = "hermes/trusted_host_view"
 
         /** The only bundled directories a trusted host page may come from. */
         val ALLOWED_ASSET_ROOTS = listOf("assets/canvas/")
+
+        /** Storage profiles by trust tier (placement rule W4). */
+        val PROFILES = mapOf(
+            "t1" to "hermes-t1",
+            "t2" to "hermes-t2",
+            "t3" to "hermes-t3",
+        )
+
+        /** The profile for the tier Dart created the view with; T1 if none. */
+        fun profileNameOf(args: Any?): String =
+            PROFILES[(args as? Map<*, *>)?.get("tier") as? String] ?: PROFILES.getValue("t1")
     }
 }
 
@@ -42,6 +53,7 @@ private class TrustedHostPlatformView(
     context: Context,
     messenger: BinaryMessenger,
     viewId: Int,
+    profileName: String,
 ) : PlatformView, MethodChannel.MethodCallHandler, TrustedHostWebView.Callbacks {
     private val channel =
         MethodChannel(messenger, "${TrustedHostViewFactory.VIEW_TYPE}/$viewId")
@@ -52,6 +64,7 @@ private class TrustedHostPlatformView(
         // The page's URL path is its Flutter asset key.
         { path -> appAssets.open(loader.getLookupKeyForAsset(path)) },
         this,
+        profileName = profileName,
     )
     // The view Flutter holds. `release` destroys the WebView inside it while
     // the app is in the background, when no frame disposes the platform

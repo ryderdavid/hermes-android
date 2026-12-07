@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'trust_tier.dart';
 import 'trusted_host_messages.dart';
 
 /// The native side of one trusted host view. Injectable, so widget tests
@@ -187,7 +188,19 @@ class TrustedHostController {
 /// (`android/.../trustedhost/TrustedHostWebView.kt`). [dispose] asks the
 /// native side to `release` its WebView at once.
 class PlatformTrustedHostBackend implements TrustedHostBackend {
+  PlatformTrustedHostBackend({this.tier = TrustTier.t1});
+
   static const String viewType = 'hermes/trusted_host_view';
+
+  /// The tier of the pages this view hosts; it chooses the native view's
+  /// storage profile (W4). The bundled canvas is T1.
+  final TrustTier tier;
+
+  /// What the native view is created with.
+  Map<String, Object?> get creationParams => {
+    'tier': tier.wire,
+    'profile': tier.profileName,
+  };
 
   final Completer<MethodChannel> _channel = Completer<MethodChannel>();
   final StreamController<String> _raw = StreamController<String>.broadcast();
@@ -211,6 +224,8 @@ class PlatformTrustedHostBackend implements TrustedHostBackend {
     }
     return AndroidView(
       viewType: viewType,
+      creationParams: creationParams,
+      creationParamsCodec: const StandardMessageCodec(),
       onPlatformViewCreated: _onCreated,
       // The page pans, pinches and drags; no ancestor scroll view may take
       // those gestures from it.

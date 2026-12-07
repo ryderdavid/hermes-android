@@ -39,6 +39,9 @@ class FakeAndroidPlatformViews {
   /// Ids of views disposed, in order.
   final List<int> disposed = [];
 
+  /// The creation params each view was created with, decoded.
+  final Map<int, Object?> createParams = {};
+
   /// Calls made on each view's own channel, by view id.
   final Map<int, List<MethodCall>> viewCalls = {};
 
@@ -59,6 +62,12 @@ class FakeAndroidPlatformViews {
         final args = call.arguments as Map<Object?, Object?>;
         final id = args['id']! as int;
         created.add(id);
+        final params = args['params'];
+        if (params is Uint8List) {
+          createParams[id] = const StandardMessageCodec().decodeMessage(
+            ByteData.sublistView(params),
+          );
+        }
         _answerViewChannel(id);
         // A texture id: the view is drawn through a texture (TLHC).
         return id;
