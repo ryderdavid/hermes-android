@@ -16,6 +16,10 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayInputStream
@@ -30,7 +34,8 @@ import kotlin.math.roundToInt
  * on, no file or content access, no bridge, every navigation refused) and,
  * stricter still, network loads blocked and every subresource request
  * refused. The document comes from Dart already carrying the preview CSP and
- * the WebRTC removal. The view is attached to the window off screen, hidden
+ * the WebRTC removal. Where the WebView supports profiles, the view uses
+ * the T2 profile like the live preview (rule W4). The view is attached to the window off screen, hidden
  * from accessibility, so the page lays out and draws as it would live; it is
  * drawn once the page finished loading plus two frames, then removed and
  * destroyed. A capture that takes longer than its timeout fails.
@@ -87,6 +92,9 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
         fun start(html: String, timeoutMs: Long) {
             val view = WebView(activity)
             webView = view
+            // Before anything else touches the view: a profile can only be
+            // set on a WebView that has not been used yet.
+            useT2Profile(view)
             view.settings.apply {
                 // As the live preview (webview_flutter's defaults plus the
                 // card's own settings), so the page lays out the same.
@@ -192,6 +200,18 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
             release()
             if (active === this) active = null
             result.success(png)
+        }
+    }
+
+    /** Puts [view] in the T2 profile; where unsupported or refused it stays on the default. */
+    private fun useT2Profile(view: WebView) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
+        val name = TrustedHostViewFactory.PROFILES.getValue("t2")
+        try {
+            ProfileStore.getInstance().getOrCreateProfile(name)
+            WebViewCompat.setProfile(view, name)
+        } catch (_: RuntimeException) {
+            // Refused: the capture proceeds on the default profile.
         }
     }
 
