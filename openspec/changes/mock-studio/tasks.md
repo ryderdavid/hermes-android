@@ -188,7 +188,8 @@ Bead: hmy-b9hc.4.3.
   from the app's `pins` message; unsent comments kept on the device by
   surface id across closing, folding and restart, dropped with the mock;
   done pins from `resolved` with the detail (comment, reply, Reopen);
-  "part removed" from `removed_mids`; "Hide done pins"; Reopen sending
+  "part removed" from `removed_mids`; "done pins hide once seen (on leaving the Studio or the next
+  send) with the "Show done pins" switch in Review; Reopen sending
   under the next number with "(reopens m)"; the Review sheet with open
   and done lists, edit, delete, the batch note and
   "Comment on a part…". Verify with widget tests (drafts survive a

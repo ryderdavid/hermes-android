@@ -330,6 +330,12 @@ open. The owner SHALL be able to reopen a closed comment.
   label must match the hardware" and no operations
 - **THEN** pin 4 shows done and the mock's revision does not change
 
+#### Scenario: Done pins hide once seen
+- **WHEN** pins 1 and 2 show done and the owner then closes the Studio or
+  sends the next batch
+- **THEN** pins 1 and 2 are no longer drawn on the mock, and Review still
+  lists them under Done with Reopen and a "Show done pins" switch
+
 #### Scenario: Unknown number
 - **WHEN** the agent lists comment 9 and the mock has no open comment 9
 - **THEN** the call is refused, naming the open comment numbers

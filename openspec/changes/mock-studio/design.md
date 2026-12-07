@@ -357,8 +357,12 @@ chip; the chat composer still takes ordinary messages.
   grants nothing.
 - **Open comments stay open.** A sent comment the model did not list keeps
   its outlined pin, so nothing quietly disappears. Review lists open and
-  done comments separately, and "Hide done pins" hides the checks on the
-  mock.
+  done comments separately.
+- **Done pins hide once seen** (owner decision 2026-12-07). Pins closed by
+  a revision show their check until the owner leaves the Studio or sends
+  the next batch; then they are hidden from the mock. They stay in Review
+  under Done, with Reopen, and a "Show done pins" switch there shows them
+  again until the Studio closes.
 - **Reopen** puts the comment back in the tray as unsent with its text.
   Sending it gives it the next number, and its line reads
   "n. (reopens m) comment".
