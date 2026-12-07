@@ -59,7 +59,7 @@ Map<String, Object?> _asVersion1(Map<String, dynamic> document) {
 /// from the document, so the app cannot drift from the gateway without
 /// regenerating `hermes_catalog_v1.g.dart`. A name in the document that this
 /// build has no implementation for throws here, which the catalog test
-/// catches.
+/// catches, unless it is one of [hermesPendingComponents].
 final CatalogImplementation hermesCatalog = _build(hermesCatalogDocument);
 
 /// Catalog version 1, drawn by the same builders as [hermesCatalog].
@@ -71,23 +71,31 @@ final List<CatalogImplementation> hermesCatalogs = [
   hermesCatalogV1,
 ];
 
+/// Components the catalog document declares that this build does not draw
+/// yet (`Sequence` lands with hmy-b9hc.3.5). They are left out of the
+/// implementation, so a surface that uses one is refused as an unknown
+/// component and its card shows the fallback text, as for any other.
+const hermesPendingComponents = {'Sequence'};
+
 CatalogImplementation _build(CatalogApi document) {
   final basicFunctions = BasicCatalog.v1_0().functions;
   return CatalogImplementation(
     id: document.id,
     components: [
       for (final api in document.components.values)
-        ComponentImplementation(
-          name: api.name,
-          schema: api.schema,
-          allowedParents: api.allowedParents,
-          allowedChildren: api.allowedChildren,
-          builder:
-              hermesComponentBuilders[api.name] ??
-              (throw StateError(
-                'Hermes catalog component "${api.name}" has no builder',
-              )),
-        ),
+        if (!(hermesPendingComponents.contains(api.name) &&
+            !hermesComponentBuilders.containsKey(api.name)))
+          ComponentImplementation(
+            name: api.name,
+            schema: api.schema,
+            allowedParents: api.allowedParents,
+            allowedChildren: api.allowedChildren,
+            builder:
+                hermesComponentBuilders[api.name] ??
+                (throw StateError(
+                  'Hermes catalog component "${api.name}" has no builder',
+                )),
+          ),
     ],
     functions: [
       for (final api in document.functions.values)

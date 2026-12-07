@@ -39,9 +39,33 @@ void main() {
     final functions = (document['functions'] as Map).keys.toSet();
 
     test('implements exactly the document\'s components', () {
-      expect(hermesCatalog.components.keys.toSet(), components);
+      // Less the ones a later bead draws, which the document must have.
+      expect(components.containsAll(hermesPendingComponents), isTrue);
+      final drawn = components.difference(hermesPendingComponents);
+      expect(hermesCatalog.components.keys.toSet(), drawn);
+      expect(hermesCatalogV1.components.keys.toSet(), drawn);
       // Every builder is for a component the document has.
-      expect(hermesComponentBuilders.keys.toSet(), components);
+      expect(hermesComponentBuilders.keys.toSet(), drawn);
+    });
+
+    test('catalog version 1 is the 1.1 document under the v1 id, with the '
+        'honesty fields optional', () {
+      expect(hermesCatalogV1.id, hermesCatalogV1Id);
+      expect(hermesCatalogs.map((catalog) => catalog.id), hermesCatalogIds);
+      for (final name in ['Chart', 'Metric', 'Sparkline']) {
+        final v11 = hermesCatalog.components[name]!.schema.value;
+        final v1 = hermesCatalogV1.components[name]!.schema.value;
+        expect(
+          v11['required'],
+          containsAll(['provenance', 'unit', 'as_of']),
+          reason: name,
+        );
+        expect(v1['required'], [
+          for (final field in v11['required'] as List)
+            if (!{'provenance', 'unit', 'as_of'}.contains(field)) field,
+        ], reason: name);
+        expect(v1['properties'], v11['properties'], reason: name);
+      }
     });
 
     test('implements exactly the document\'s functions', () {

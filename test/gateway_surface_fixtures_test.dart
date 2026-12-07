@@ -373,6 +373,14 @@ void main() {
       );
     });
 
+    /// The component types a fixture's envelope uses.
+    Set<String> types(SurfaceEnvelope surface) => {
+      for (final message in surface.a2uiMessages!)
+        for (final body in message.values.whereType<Map>())
+          for (final component in (body['components'] as List? ?? []))
+            (component as Map)['component'] as String,
+    };
+
     for (final name in validCases) {
       testWidgets('$name is drawn', (tester) async {
         final fixture = _read('render/$name.json');
@@ -383,6 +391,17 @@ void main() {
         final probe = await pumpA2ui(tester, surface);
         await tester.pump(const Duration(milliseconds: 100));
 
+        if (types(surface).any(hermesPendingComponents.contains)) {
+          // A component a later bead draws: refused like any unknown
+          // component, and the card shows its text instead of crashing.
+          expect(probe.failures, ['unknown_component']);
+          expect(
+            find.byKey(const Key('surface-card-fallback')),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          return;
+        }
         expect(probe.failures, isEmpty);
         expect(find.byType(A2uiSurface), findsOneWidget);
         expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
