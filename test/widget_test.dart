@@ -7,6 +7,22 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
+/// Opens a message's actions the way a user does now: a long press on its
+/// prose selects a word in place, and the selection toolbar's "Message
+/// actions" entry opens the sheet.
+Future<void> _openMessageActions(WidgetTester tester, String prose) async {
+  final rect = tester.getRect(find.text(prose));
+  await tester.longPressAt(rect.topLeft + const Offset(6, 8));
+  await tester.pumpAndSettle();
+  // A narrow toolbar at large text sizes moves the entry into its overflow.
+  if (find.text('Message actions').evaluate().isEmpty) {
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.text('Message actions'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   test('bubbles use scheme roles and pass WCAG AA for every seed', () {
     for (final brightness in Brightness.values) {
@@ -75,8 +91,7 @@ void main() {
     expect(find.byTooltip('Copy message'), findsNothing);
     expect(find.byKey(const Key('message-bubble')), findsOneWidget);
 
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
+    await _openMessageActions(tester, 'Use Hermes from a remote gateway.');
     expect(find.text('Message actions'), findsOneWidget);
     await tester.tap(find.byTooltip('Copy message'));
     await tester.pump();
@@ -85,78 +100,6 @@ void main() {
     expect(clipboard?.text, message);
     expect(find.text('Message copied'), findsOneWidget);
   });
-
-  testWidgets('message actions offer a selectable text dialog', (
-    WidgetTester tester,
-  ) async {
-    const message = 'First sentence. Second sentence. Third sentence.';
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: MessageBubble(content: message, isUser: false)),
-      ),
-    );
-
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Select text'));
-    await tester.pumpAndSettle();
-
-    // The dialog renders the message selectable so a single sentence can be
-    // copied with the platform handles, leaving the bubble's long-press
-    // actions untouched.
-    expect(find.text('Select text'), findsOneWidget);
-    expect(find.byType(SelectableText), findsWidgets);
-    expect(find.text('Close'), findsOneWidget);
-
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.text('Close'), findsNothing);
-    expect(find.byType(SelectableText), findsNothing);
-  });
-
-  testWidgets(
-    'the select-text dialog keeps user messages readable in dark mode',
-    (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: hermesTheme(Brightness.dark),
-          home: Scaffold(
-            body: MessageBubble(content: 'Dark mode message.', isUser: true),
-          ),
-        ),
-      );
-
-      await tester.longPress(find.byKey(const Key('message-bubble')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Select text'));
-      await tester.pumpAndSettle();
-
-      final selectable = tester.widget<SelectableText>(
-        find.byType(SelectableText),
-      );
-      Color? leafColor;
-      selectable.textSpan?.visitChildren((span) {
-        if (leafColor == null &&
-            span is TextSpan &&
-            span.style?.color != null) {
-          leafColor = span.style!.color;
-        }
-        return true;
-      });
-
-      // The prose must not reuse the user-bubble foreground, which is tuned
-      // for the bubble and can vanish on the dialog surface.
-      expect(leafColor, isNotNull);
-      final scheme = Theme.of(
-        tester.element(find.byType(SelectableText)),
-      ).colorScheme;
-      expect(leafColor, isNot(hermesUserMessageForeground(scheme)));
-    },
-  );
 
   testWidgets('assistant message exposes a read aloud action', (
     WidgetTester tester,
@@ -180,8 +123,7 @@ void main() {
     );
 
     expect(find.byTooltip('Read aloud'), findsNothing);
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
+    await _openMessageActions(tester, 'Răspuns Hermes.');
     expect(find.byTooltip('Read aloud'), findsOneWidget);
     await tester.tap(find.byTooltip('Read aloud'));
     await tester.pump();
@@ -203,8 +145,7 @@ void main() {
 
     expect(find.byTooltip('Copy message'), findsNothing);
     expect(find.byTooltip('Read aloud'), findsNothing);
-    await tester.longPress(find.byKey(const Key('message-bubble')));
-    await tester.pumpAndSettle();
+    await _openMessageActions(tester, 'Mesaj utilizator.');
     expect(find.byTooltip('Copy message'), findsOneWidget);
     expect(find.byTooltip('Read aloud'), findsNothing);
   });
@@ -241,8 +182,7 @@ void main() {
         ),
       );
 
-      await tester.longPress(find.byKey(const Key('message-bubble')));
-      await tester.pumpAndSettle();
+      await _openMessageActions(tester, 'A compact action layout.');
       for (final label in const [
         'Copy message',
         'Read aloud',
