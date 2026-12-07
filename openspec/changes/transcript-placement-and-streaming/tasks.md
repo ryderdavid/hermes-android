@@ -39,11 +39,11 @@ Bead: hmy-b9hc.2.2.
 
 Bead: hermes-agent-dc5.5.
 
-- [ ] 3.1 [gateway] Compute `size_hint` in `ui_surfaces/` from the
+- [x] 3.1 [gateway] Compute `size_hint` in `ui_surfaces/` from the
   complete component message (block kinds, row counts, chart and diagram
   aspect). Verify with unit tests over the shared fixtures, including a
   surface with no measurable blocks (no hint sent).
-- [ ] 3.2 [gateway] Add `size_hint` to the envelope and snapshot reads.
+- [x] 3.2 [gateway] Add `size_hint` to the envelope and snapshot reads.
   Document it in `docs/ui-surfaces.md` §2 and its limits in §8. Verify
   with a wire test that an older client ignores it.
 
