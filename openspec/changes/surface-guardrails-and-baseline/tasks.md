@@ -72,15 +72,15 @@ Bead: hermes-agent-dc5.3 (2.1, gateway) and hmy-b9hc.1.2 (2.2-2.4, app).
   with the GB-D1 table, the bridge invariant, the GB-D2 placement table,
   and every current renderer with its tier (`a2ui` T0, `canvas` T1,
   `MEDIA:` HTML T2). Verify each renderer in the contract is listed once.
-- [ ] 2.2 [app] Map renderer to tier in one place
+- [x] 2.2 [app] Map renderer to tier in one place
   (`lib/core/surfaces/surface_renderers.dart`); a renderer without a tier
   shows its fallback text. Verify with a unit test for each renderer and
   one for an unknown renderer.
-- [ ] 2.3 [app] Show the text-only mark on a turn stored with `text_only`
+- [x] 2.3 [app] Show the text-only mark on a turn stored with `text_only`
   (one line, `bodySmall`, `onSurfaceVariant`), with the string in every
   `lib/l10n/app_*.arb` and `flutter gen-l10n`. Verify with a widget test
   and `flutter analyze`.
-- [ ] 2.4 [app] Material Expressive conformance check of 2.3 against
+- [x] 2.4 [app] Material Expressive conformance check of 2.3 against
   `openspec/specs/material-expressive-design` before any device build.
   Verify the result is recorded in design.md, Material Expressive
   conformance.
