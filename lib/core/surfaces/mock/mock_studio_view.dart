@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import '../../services/app_notices.dart';
 import '../../theme/hermes_theme.dart';
 import '../../trusted_host/t1_host_pool.dart';
 import '../../trusted_host/trusted_host_controller.dart';
@@ -363,9 +364,7 @@ class MockStudioViewState extends State<MockStudioView> {
     if (ok) {
       if (which == null) _note.clear();
     } else {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(context.l10n.mock_send_failed)));
+      appNotices.error(context.l10n.mock_send_failed);
     }
   }
 
@@ -485,9 +484,7 @@ class MockStudioViewState extends State<MockStudioView> {
     if (reason == null || !mounted) return;
     final ok = await binding.waive(widget.envelope, finding.rule, reason);
     if (!ok && mounted) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(context.l10n.mock_waive_failed)));
+      appNotices.error(context.l10n.mock_waive_failed);
     }
   }
 
