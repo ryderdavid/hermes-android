@@ -53,8 +53,12 @@ class FakeStudioPage implements TrustedHostBackend {
   Stream<String> get rawMessages => raw.stream;
   @override
   Stream<void> get nativeDrops => const Stream.empty();
+  final _gone = StreamController<void>.broadcast();
   @override
-  Stream<void> get gone => const Stream.empty();
+  Stream<void> get gone => _gone.stream;
+
+  /// The page's process died.
+  void crash() => _gone.add(null);
 
   @override
   Future<void> dispose() async => disposed = true;

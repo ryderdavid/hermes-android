@@ -500,6 +500,32 @@ class MockComments extends ChangeNotifier {
     _notify();
   }
 
+  /// The gateway refused [send] after it was written: its comments go back
+  /// to the front of the tray, unsent, in their order.
+  void unsend(MockSend send) {
+    final back = [
+      for (final c in send.comments)
+        if (_sent[c.n]?.id == c.id) c,
+    ];
+    if (back.isEmpty) return;
+    for (final c in back) {
+      _sent.remove(c.n);
+    }
+    _drafts.insertAll(0, [
+      for (final c in back)
+        MockComment(
+          id: c.id,
+          mid: c.mid,
+          label: c.label,
+          text: c.text,
+          reopens: c.reopens,
+          partRemoved: c.partRemoved,
+        ),
+    ]);
+    _save();
+    _notify();
+  }
+
   /// The owner left the Studio: done pins seen there are hidden, and the
   /// "Show done pins" switch turns off.
   void leaveStudio() {

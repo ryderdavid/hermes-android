@@ -164,9 +164,14 @@ class MockRefusedRender {
 }
 
 /// Sends the owner's numbered comments as one message with its C9b
-/// context (`prompt.submit`). Completes with whether it was sent.
+/// context (`prompt.submit`). Completes with whether it was sent;
+/// [onRefused] runs if the gateway refuses the message after that.
 typedef MockCommentSubmit =
-    Future<bool> Function(String text, Map<String, dynamic>? surfaceContext);
+    Future<bool> Function(
+      String text,
+      Map<String, dynamic>? surfaceContext, {
+      VoidCallback? onRefused,
+    });
 
 /// Everything a chat needs for mocks, kept out of `ChatSurfacesBinding` so
 /// that file only gains hook points: the posters, the refused attempts the
@@ -477,11 +482,16 @@ class ChatMockBinding extends ChangeNotifier {
     },
   );
 
-  /// Sends [send] for [comments]; on success its comments leave the tray.
+  /// Sends [send] for [comments]; on success its comments leave the tray,
+  /// and they come back to it if the gateway then refuses the message.
   Future<bool> sendComments(MockComments comments, MockSend send) async {
     final submit = this.submit;
     if (submit == null || !canSend) return false;
-    final ok = await submit(send.text, send.context);
+    final ok = await submit(
+      send.text,
+      send.context,
+      onRefused: () => comments.unsend(send),
+    );
     if (ok) comments.markSent(send);
     return ok;
   }

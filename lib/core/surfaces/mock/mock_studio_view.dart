@@ -491,7 +491,7 @@ class MockStudioViewState extends State<MockStudioView> {
   // ── Layout ───────────────────────────────────────────────────────────
 
   Widget _page() {
-    final unavailable = _Unavailable(
+    Widget unavailable() => _Unavailable(
       fallback: widget.envelope.fallbackText,
       onReload: _released
           ? _restart
@@ -499,11 +499,12 @@ class MockStudioViewState extends State<MockStudioView> {
           ? _reload
           : null,
     );
-    if (_released) return unavailable;
+    if (_released) return unavailable();
     return ListenableBuilder(
       listenable: controller.changes,
-      // A new page after a reload is a new view.
-      builder: (context, _) => _lease.buildView(unavailable: unavailable),
+      // A new page after a reload is a new view. Built here, so a page that
+      // died offers Open Studio (`controller.gone` is read on each change).
+      builder: (context, _) => _lease.buildView(unavailable: unavailable()),
     );
   }
 
