@@ -66,6 +66,11 @@ provider paths that deliver tool arguments as they are written. Every
 other case SHALL receive the single snapshot at tool completion, as
 before.
 
+#### Scenario: Two viewers attached
+- **WHEN** the phone and the desktop app are both attached and both
+  advertised streaming, and the turn started on the phone
+- **THEN** both receive the provisional parts
+
 #### Scenario: Older app
 - **WHEN** a viewer that did not advertise streaming is attached
 - **THEN** it receives only the snapshot at tool completion

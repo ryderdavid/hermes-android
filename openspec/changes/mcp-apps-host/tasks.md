@@ -16,8 +16,11 @@ Bead: hermes-agent-dc5.12 (gateway) and hmy-b9hc.5.1 (1.3, app).
   result to the model. Verify with fixtures: a valid A2UI result, one
   with an unknown component (falls to rung 3), and one with no A2UI.
 - [ ] 1.2 [gateway] Mapper registry for servers Hermes does not control,
-  with a first mapper for one hosted Fastmail tool. Verify a recognised
-  result draws a card and an unrecognised one falls back to text.
+  with the first Fastmail mappers (M2): email search and read
+  (`search_email`, `read_email`, `read_thread`), calendar events
+  (`search_events`) and contacts (`search_contacts`), read results only.
+  Verify a recognised result draws a card, an unrecognised one falls back
+  to text, and a send or delete tool never gets a card.
 - [ ] 1.3 [app] Provenance chip on rung 1 cards using the catalog v1.1
   footer chip. Verify with a widget test and a golden.
 - [ ] 1.4 [gateway] Guidance: prefer rung 1, and app messages are
@@ -70,6 +73,12 @@ Bead: hermes-agent-dc5.18. Blocked by hermes-agent-dc5.13.
   enabling MCP Apps in `Hermes.app`.
 - [ ] 2a.5 [desktop] Verify against the fixture server, then an MCP Apps
   example server, then one real permitted app.
+- [ ] 2a.6 [gateway] [desktop] "Open on the Mac" push (M9): the
+  `ui.mcp.open_on_desktop {session_id, surface_id}` method checks the
+  surface belongs to the session, pushes to the attached desktop host,
+  and errors when none is attached; `Hermes.app` opens the session and
+  view. Verify with a gateway test (wrong session refused, no host
+  errors) and a desktop test that the pushed pair opens the view.
 
 ## 3. Phone: off by default, per-server opt-in (blueprint bd-10)
 

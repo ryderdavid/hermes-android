@@ -72,6 +72,14 @@ normal surface and passes the normal validation. A mismatch falls back to
 text. Mappers carry the server's name for the provenance chip. This is
 the only practical rung 1 for Fastmail today.
 
+First mappers (owner decision 2026-12-06): Fastmail email search and
+read, calendar events, and contacts. On the hosted server today these are
+`search_email`, `read_email` and `read_thread`; `search_events`; and
+`search_contacts` (names as the server lists them now; the registry keys
+on the name the server reports, so a rename falls back to text). Mappers
+cover read results only. Tools that send, change or delete stay text and
+keep the approval flow.
+
 ### M3. Desktop first; phone off by default (genUI D15 applied)
 
 The D15 acceptance note says to revisit "if the canvas page ever loads
@@ -162,6 +170,19 @@ behind a separate-origin sandbox proxy frame by writing transport code
 only. *Alternative:* policy in Electron main. Rejected: the dashboard and
 the phone would each need a second copy.
 
+### M9. "Open on the Mac" is a gateway push
+
+Owner decision 2026-12-06. When the owner taps "Open on the Mac", the
+phone sends `ui.mcp.open_on_desktop {session_id, surface_id}` to the
+gateway. The gateway checks that the surface belongs to that session and
+that a desktop host is attached, then pushes the same pair to
+`Hermes.app`, which opens that session and the view. Nothing goes from
+the phone to the Mac directly, and no link or code is copied by hand. If
+no desktop host is attached when the request arrives, the gateway answers
+with an error and the phone shows a short message; the text result stays
+on screen. *Alternative:* a deep link the owner opens on the Mac.
+Rejected: it needs a second step on the Mac and a way to carry the link.
+
 ## Material Expressive conformance
 
 UI touched: the provenance chip on rung 1 cards, the "Open on the Mac"
@@ -198,6 +219,8 @@ and the poster for an app surface on the phone.
 
 - ~~Which desktop client hosts MCP Apps first.~~ Decided 2026-12-06:
   `Hermes.app` (M7); the dashboard may follow on the same mediator (M8).
-- How `Hermes.app` learns which phone session to open for "Open on the
-  Mac" (a gateway session id handoff is the likely path).
-- Which Fastmail tools get a mapper first (likely search and read).
+- ~~How `Hermes.app` learns which phone session to open for "Open on the
+  Mac".~~ Decided 2026-12-06: a gateway push carrying the session id and
+  surface id (M9).
+- ~~Which Fastmail tools get a mapper first.~~ Decided 2026-12-06: email
+  search and read, calendar events, and contacts (M2).

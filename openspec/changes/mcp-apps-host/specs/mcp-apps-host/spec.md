@@ -251,6 +251,21 @@ result does not match what the mapper expects.
 - **WHEN** the same tool returns a result the mapper does not recognise
 - **THEN** the text result is shown and nothing invalid is drawn
 
+### Requirement: The first Fastmail mappers cover mail, calendar and contacts
+The first gateway mappers for the hosted Fastmail server SHALL cover
+email search and read, calendar events, and contacts. Mappers SHALL draw
+read results only; tools that send, change or delete SHALL stay text and
+keep the approval flow.
+
+#### Scenario: Calendar search
+- **WHEN** Fastmail's calendar event search returns events the mapper
+  recognises
+- **THEN** a native card lists the events, with a chip naming Fastmail
+
+#### Scenario: Sending mail
+- **WHEN** a Fastmail tool that sends an email returns
+- **THEN** no mapper card is drawn and the text result is shown
+
 ### Requirement: MCP Apps are desktop first and off on the phone by default
 MCP App views SHALL be hosted first in the Hermes desktop app
 (`Hermes.app`, `apps/desktop`). On the phone they SHALL be off by
@@ -279,6 +294,23 @@ or hide the text.
 - **WHEN** the same result arrives while `Hermes.app` is attached
 - **THEN** the full text result is shown first, with "Open on the Mac" as
   a secondary action below it
+
+### Requirement: "Open on the Mac" goes through the gateway
+"Open on the Mac" SHALL send the session id and surface id to the
+gateway, which SHALL check that the surface belongs to that session and
+push both to the attached desktop host. The desktop host SHALL open that
+session and view. The phone SHALL NOT contact the Mac directly.
+
+#### Scenario: Mac opens the view
+- **WHEN** the owner taps "Open on the Mac" while `Hermes.app` is
+  attached
+- **THEN** `Hermes.app` opens the same session with the app view showing
+
+#### Scenario: Mac detached in between
+- **WHEN** the desktop host detaches before the request reaches the
+  gateway
+- **THEN** the phone shows a short error and the text result stays on
+  screen
 
 ### Requirement: The phone opt-in is per server and states the risk
 The owner MAY turn MCP Apps on for one server at a time on the phone.

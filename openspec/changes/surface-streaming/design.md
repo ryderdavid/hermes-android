@@ -119,6 +119,9 @@ normal repair (`ui.surface.get`) restores the committed revision.
   does not flood the socket. The app still applies at most once per frame.
 - Capability keys: the app advertises `ui.surface.stream`; the gateway
   advertises it only when it can stream for the session's provider.
+- Provisional parts go to every attached viewer that advertised
+  `ui.surface.stream`, not only the one that started the turn (owner
+  confirmed 2026-12-06). Other viewers get the snapshot.
 
 ### SS6. Fallback is today's behaviour
 
@@ -219,6 +222,5 @@ Findings:
 ## Open Questions
 
 - The batching interval (50 ms proposed) after the first device runs.
-- Whether provisional parts should also reach a second attached viewer
-  (desktop) or only the one that started the turn. Default: all viewers
-  that advertised the capability.
+- ~~Whether provisional parts reach a second attached viewer.~~ Decided
+  2026-12-06: all attached viewers that advertised the capability (SS5).

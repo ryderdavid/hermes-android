@@ -32,6 +32,11 @@ Bead: hermes-agent-dc5.22.
   (who gets it, binding, snapshot-only).
 - [ ] 1.8 `needs-device-check`: on the Fold8, an Antigravity chat draws a
   comparison card and a tap on it reaches the same session.
+- [ ] 1.9 [gateway] Offer the bridge to every ACP agent by default
+  (MB8): the decision reads the ACP transport, the viewer's surface
+  capability and model locality, never an agent-name list. Verify with a
+  launch test that a fixture ACP agent other than Antigravity gets the
+  tools, and gets none on a local model.
 
 ## 2. Step 0 on Antigravity
 
