@@ -78,6 +78,26 @@ class ChatModelSheet extends StatefulWidget {
   static const clearFiltersKey = Key('model-sheet-clear-filters');
   static const applyKey = Key('model-sheet-apply');
 
+  static Future<ChatModelSelection?> show(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) {
+    final navigator = Navigator.of(context);
+    final l10n = MaterialLocalizations.of(context);
+    return navigator.push(
+      _ChatModelSheetRoute(
+        builder: builder,
+        capturedThemes: InheritedTheme.capture(
+          from: context,
+          to: navigator.context,
+        ),
+        barrierLabel: l10n.scrimLabel,
+        barrierOnTapHint: l10n.scrimOnTapHint(l10n.bottomSheetLabel),
+        modalBarrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor,
+      ),
+    );
+  }
+
   static Key rowKey(ModelChoice choice) =>
       ValueKey<String>('model-row-${choice.key}');
   static Key chipKey(String? provider) =>
@@ -89,11 +109,39 @@ class ChatModelSheet extends StatefulWidget {
   State<ChatModelSheet> createState() => _ChatModelSheetState();
 }
 
+class _ChatModelSheetRoute extends ModalBottomSheetRoute<ChatModelSelection> {
+  _ChatModelSheetRoute({
+    required super.builder,
+    super.capturedThemes,
+    super.barrierLabel,
+    super.barrierOnTapHint,
+    super.modalBarrierColor,
+  }) : super(isScrollControlled: true, showDragHandle: true, useSafeArea: true);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    // Pad the route, not the child of BottomSheet: its Material and drag
+    // handle must stay below the top safe area, and the scrim stays edge to edge.
+    return Padding(
+      padding: EdgeInsets.only(
+        top: 16,
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: super.buildPage(context, animation, secondaryAnimation),
+    );
+  }
+}
+
 class _ChatModelSheetState extends State<ChatModelSheet> {
   final _query = TextEditingController();
   final _searchFocus = FocusNode();
   final _listController = ScrollController();
   final _effortScroll = ScrollController();
+  final _controlsKey = GlobalKey();
   final _effortKeys = <String, GlobalKey>{};
 
   late ModelChoice? _selected = widget.initialChoice;
@@ -152,7 +200,9 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
   /// even for rows the lazy list has not built yet.
   void _revealSelectedRow() {
     final selected = _selected;
-    if (selected == null || !_listController.hasClients) return;
+    if (selected == null || !_listController.hasClients || _controlsScroll) {
+      return;
+    }
     final view = _view(context);
     final row = _rowExtent(context);
     final header = _headerExtent(context);
@@ -181,8 +231,18 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     pinnedLabel: context.l10n.recent_and_default,
   );
 
+  // The same controls and scroll view survive resizing. In compact mode
+  // don't scroll the search field away (or jump back to the title) on input.
+  bool _controlsScroll = false;
+
   void _resetListScroll() {
-    if (_listController.hasClients) _listController.jumpTo(0);
+    if (!_listController.hasClients) return;
+    final controlsExtent = _controlsScroll
+        ? (_controlsKey.currentContext?.size?.height ?? 0)
+        : 0.0;
+    _listController.jumpTo(
+      math.min(controlsExtent, math.max(0, _listController.offset)),
+    );
   }
 
   void _setQuery(String value) {
@@ -209,129 +269,169 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final view = _view(context);
+    // Keep the surface behind the navigation area, but keep actions above it.
+    // The route already reserves the keyboard inset: don't add it here again.
+    final bottom = media.viewInsets.bottom > 0
+        ? 0.0
+        : math.max(media.padding.bottom, media.systemGestureInsets.bottom);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Leave ~100dp for results after the controls. On short or
+              // enlarged-text layouts they scroll with the list instead.
+              final compact =
+                  constraints.maxHeight <
+                  390 + 4 * (media.textScaler.scale(24) - 24);
+              _controlsScroll = compact;
+              final controls = KeyedSubtree(
+                key: _controlsKey,
+                child: _buildControls(context, view),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!compact) controls,
+                  Expanded(
+                    child: CustomScrollView(
+                      controller: _listController,
+                      keyboardDismissBehavior: compact
+                          ? ScrollViewKeyboardDismissBehavior.manual
+                          : ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        if (compact) SliverToBoxAdapter(child: controls),
+                        if (view.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _buildEmpty(context),
+                          )
+                        else
+                          ..._buildModelSlivers(context, view),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        const Divider(height: 1),
+        _buildActions(context, bottom),
+      ],
+    );
+  }
+
+  Widget _buildControls(BuildContext context, ModelPickerView view) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
-    final media = MediaQuery.of(context);
-    final view = _view(context);
-    final height = math.max(
-      320.0,
-      math.min(780.0, media.size.height * 0.88 - media.viewInsets.bottom),
-    );
-    final selected = _selected;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: height,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.model_and_thinking_for_this_chat,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    if (widget.profileDefaultText != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.profileDefaultText!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                    if (widget.providerChoiceRequired) ...[
-                      const SizedBox(height: 8),
-                      const Text(
-                        'This model is available from multiple providers. Choose a provider to continue.',
-                      ),
-                    ],
-                  ],
+              Text(
+                l10n.model_and_thinking_for_this_chat,
+                style: theme.textTheme.titleLarge,
+              ),
+              if (widget.profileDefaultText != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  widget.profileDefaultText!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              AnimatedSize(
-                duration: HermesSprings.shapeDuration,
-                curve: HermesSprings.shape,
-                alignment: Alignment.topCenter,
-                child: _searching
-                    ? const SizedBox(width: double.infinity)
-                    : _buildEffortSection(context),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: SearchBar(
-                  key: ChatModelSheet.searchFieldKey,
-                  controller: _query,
-                  focusNode: _searchFocus,
-                  hintText: l10n.search_models_count(view.totalCount),
-                  leading: Icon(Icons.search, color: scheme.onSurfaceVariant),
-                  trailing: [
-                    if (_query.text.isNotEmpty)
-                      IconButton(
-                        tooltip: l10n.clear_search,
-                        icon: const Icon(Icons.close),
-                        onPressed: _clearQuery,
-                      ),
-                  ],
-                  onChanged: _setQuery,
-                  textInputAction: TextInputAction.search,
+              ],
+              if (widget.providerChoiceRequired) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'This model is available from multiple providers. Choose a provider to continue.',
                 ),
-              ),
-              _buildChips(context, view),
-              Expanded(
-                child: view.isEmpty
-                    ? _buildEmpty(context)
-                    : _buildList(context, view),
-              ),
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(l10n.cancel),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: FilledButton(
-                        key: ChatModelSheet.applyKey,
-                        // Read the selection at tap time, not build time: a
-                        // row tap followed at once by Apply must apply the
-                        // row even before the sheet rebuilds.
-                        onPressed: selected == null
-                            ? null
-                            : () => Navigator.pop(
-                                context,
-                                ChatModelSelection(
-                                  choice: _selected ?? selected,
-                                  reasoningEffort: _effort,
-                                ),
-                              ),
-                        child: Text(
-                          l10n.apply_to_this_chat,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ],
           ),
         ),
+        AnimatedSize(
+          duration: HermesSprings.shapeDuration,
+          curve: HermesSprings.shape,
+          alignment: Alignment.topCenter,
+          child: _searching
+              ? const SizedBox(width: double.infinity)
+              : _buildEffortSection(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: SearchBar(
+            key: ChatModelSheet.searchFieldKey,
+            controller: _query,
+            focusNode: _searchFocus,
+            hintText: l10n.search_models_count(view.totalCount),
+            leading: Icon(Icons.search, color: scheme.onSurfaceVariant),
+            trailing: [
+              if (_query.text.isNotEmpty)
+                IconButton(
+                  tooltip: l10n.clear_search,
+                  icon: const Icon(Icons.close),
+                  onPressed: _clearQuery,
+                ),
+            ],
+            onChanged: _setQuery,
+            textInputAction: TextInputAction.search,
+          ),
+        ),
+        _buildChips(context, view),
+      ],
+    );
+  }
+
+  Widget _buildActions(BuildContext context, double bottom) {
+    final l10n = context.l10n;
+    final selected = _selected;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + bottom),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: FilledButton(
+              key: ChatModelSheet.applyKey,
+              // Read the selection at tap time, not build time: a
+              // row tap followed at once by Apply must apply the
+              // row even before the sheet rebuilds.
+              onPressed: selected == null
+                  ? null
+                  : () => Navigator.pop(
+                      context,
+                      ChatModelSelection(
+                        choice: _selected ?? selected,
+                        reasoningEffort: _effort,
+                      ),
+                    ),
+              child: Text(
+                l10n.apply_to_this_chat,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -434,7 +534,7 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     final l10n = context.l10n;
     final query = _query.text.trim();
     return Center(
-      child: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -466,45 +566,41 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     );
   }
 
-  Widget _buildList(BuildContext context, ModelPickerView view) {
+  List<Widget> _buildModelSlivers(BuildContext context, ModelPickerView view) {
     final rowExtent = _rowExtent(context);
     final headerExtent = _headerExtent(context);
-    return CustomScrollView(
-      controller: _listController,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        for (final group in view.groups)
-          SliverMainAxisGroup(
-            key: ValueKey<String>('model-group-sliver-${group.id}'),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _GroupHeaderDelegate(
-                  key: ChatModelSheet.headerKey(group.id),
-                  title: group.title,
-                  subtitle:
-                      group.provider != null && group.title != group.provider
-                      ? group.provider
-                      : null,
-                  count: group.items.length,
-                  extent: headerExtent,
-                  background: Theme.of(context).colorScheme.surfaceContainerLow,
-                ),
+    return [
+      for (final group in view.groups)
+        SliverMainAxisGroup(
+          key: ValueKey<String>('model-group-sliver-${group.id}'),
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _GroupHeaderDelegate(
+                key: ChatModelSheet.headerKey(group.id),
+                title: group.title,
+                subtitle:
+                    group.provider != null && group.title != group.provider
+                    ? group.provider
+                    : null,
+                count: group.items.length,
+                extent: headerExtent,
+                background: Theme.of(context).colorScheme.surfaceContainerLow,
               ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                sliver: SliverFixedExtentList.builder(
-                  itemExtent: rowExtent,
-                  itemCount: group.items.length,
-                  itemBuilder: (context, index) =>
-                      _buildRow(context, group.items[index], group.pinned),
-                ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              sliver: SliverFixedExtentList.builder(
+                itemExtent: rowExtent,
+                itemCount: group.items.length,
+                itemBuilder: (context, index) =>
+                    _buildRow(context, group.items[index], group.pinned),
               ),
-            ],
-          ),
-        const SliverToBoxAdapter(child: SizedBox(height: 8)),
-      ],
-    );
+            ),
+          ],
+        ),
+      const SliverToBoxAdapter(child: SizedBox(height: 8)),
+    ];
   }
 
   Widget _buildRow(BuildContext context, ModelChoice choice, bool pinned) {

@@ -42,10 +42,8 @@ Widget _host() => Builder(
   builder: (context) => Scaffold(
     body: Center(
       child: TextButton(
-        onPressed: () => showModalBottomSheet<ChatModelSelection>(
-          context: context,
-          showDragHandle: true,
-          isScrollControlled: true,
+        onPressed: () => ChatModelSheet.show(
+          context,
           builder: (_) => const ChatModelSheet(
             choices: _choices,
             effortOptions: _efforts,
@@ -64,6 +62,8 @@ Widget _host() => Builder(
 void main() {
   for (final variant in goldenMatrix) {
     testWidgets('model sheet ${variant.name}', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 32, bottom: 24);
+      tester.view.viewPadding = tester.view.padding;
       await pumpGolden(tester, _host(), variant: variant);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
@@ -71,6 +71,8 @@ void main() {
     });
 
     testWidgets('model sheet searching ${variant.name}', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 32, bottom: 24);
+      tester.view.viewPadding = tester.view.padding;
       await pumpGolden(tester, _host(), variant: variant);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
