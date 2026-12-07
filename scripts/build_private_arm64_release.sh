@@ -90,11 +90,11 @@ EXPECTED_FLUTTER_REV="559ffa3f75e7402d65a8def9c28389a9b2e6fe42"
 EXPECTED_JBR_VERSION="21.0.10"
 EXPECTED_ANDROID_PLATFORM="android-36"
 EXPECTED_BUILD_TOOLS="36.0.0"
-EXPECTED_PUBSPEC_LOCK_SHA256="0a6792c9f242ad8e76193694a092cfd583cd5ad27c1c0385a7060c6393ae855c"
+EXPECTED_PUBSPEC_LOCK_SHA256="e3104f2c7da048ea68ded355412d3e652e438a5c82453621cf3fb98e21020015"
 EXPECTED_PACKAGE="com.ryderdavid.hermes_you"
-EXPECTED_VERSION_NAME="2.1.31-you.97"
-EXPECTED_BASE_CODE="2260"
-EXPECTED_ARM64_CODE="22602"
+EXPECTED_VERSION_NAME="2.1.31-you.98"
+EXPECTED_BASE_CODE="2261"
+EXPECTED_ARM64_CODE="22612"
 EXPECTED_ABI="arm64-v8a"
 EXPECTED_CERT_SHA256="e0d6ddb5d4098972dcf88dfd23df5e01552874614762413ee00bb98fa405bb24"
 
@@ -331,11 +331,15 @@ trap finish_build EXIT
 purge_apk_outputs
 BUILD_START_MARKER=$(mktemp "$PRIVATE_TMP/apk-build-start.XXXXXX")
 
+# No --no-pub here: in Flutter 3.44 it also skips regenerating the plugin
+# registrant in release mode, so the debug registrant from step 4 would still
+# name dev-only plugins (integration_test) that Gradle leaves out of release
+# builds. pub get is already up to date at this point, and the handoff check
+# below rejects any change to pubspec.lock or other tracked files.
 "$FLUTTER_BIN" --suppress-analytics --no-version-check build apk \
   --release \
   --split-per-abi \
-  --target-platform android-arm64 \
-  --no-pub
+  --target-platform android-arm64
 
 [ -f "$APK_PATH" ] || fail "Expected ARM64 APK not found at $APK_PATH"
 [ ! -L "$APK_PATH" ] || fail "Expected regular APK file at $APK_PATH, found symlink"
