@@ -127,4 +127,14 @@ dependencies {
    implementation("androidx.webkit:webkit:1.17.1")
    androidTestImplementation("androidx.test:runner:1.7.0")
    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+   constraints {
+       // The integration_test dev plugin (debug and profile only, never
+       // release) pulls androidx.test:runner 1.3.0 into the debug app, and
+       // AGP pins the androidTest classpath to the app's versions. Raise the
+       // debug app to the test APK's runner so connectedDebugAndroidTest
+       // resolves. Profile (the S0b bench) keeps what integration_test asks.
+       debugImplementation("androidx.test:runner:1.7.0") {
+           because("androidTest needs runner 1.7.0; integration_test pins 1.3.0")
+       }
+   }
 }
