@@ -220,6 +220,16 @@ results reversed from the streaming-off run, so a second pass is advised
 before changing `ui_surfaces.payload_forms`. Runs: hermes-agent
 `evals/surface_payload_form/RESULTS-streaming.md`.
 
+Second streaming pass and pooled result (hermes-agent-dc5.30, 2026-12-07):
+pass 2 Claude DJ 18/20, 0.10 repairs, 3.4 s first lasting control vs Express
+19/20, 0.05, 3.8 s; Codex DJ 9/10, 0.10, 4.2 s vs Express 10/10, 0.00, 4.1 s.
+Pooled: Claude DJ 35/40, 0.17, 4.2 s (accepted 7.5 s) vs Express 37/40, 0.07,
+3.8 s (5.4 s); Codex DJ 18/20, 0.10, 4.5 s (10.0 s) vs Express 20/20, 0.00,
+4.2 s (8.1 s). GB-D5 picks Express for both providers in each pass and pooled,
+under either 20% reading (fewer repairs; never 20% faster). Not statistically
+significant (Fisher p = 0.71 Claude, 0.49 Codex); the guide fixes between
+passes explain some of the gain. The switch waits on the owner.
+
 | Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
 |---|---|---|---|---|
 | Tap to first workspace frame | 300 ms warm, 800 ms cold | | | |
