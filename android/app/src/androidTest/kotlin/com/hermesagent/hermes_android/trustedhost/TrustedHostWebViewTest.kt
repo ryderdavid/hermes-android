@@ -121,6 +121,7 @@ class TrustedHostWebViewTest {
     private fun runHostilePage(
         enforceCsp: Boolean = true,
         extraQuery: Map<String, String> = emptyMap(),
+        page: String = "trusted_host_test/hostile.html",
     ): Outcome {
         val testAssets = instrumentation.context.assets
         val reports = Collections.synchronizedMap(LinkedHashMap<String, String>())
@@ -158,7 +159,7 @@ class TrustedHostWebViewTest {
             host.view.layout(0, 0, 1080, 1920)
             assertTrue(
                 host.load(
-                    "trusted_host_test/hostile.html",
+                    page,
                     CHANNEL,
                     PAGE_TYPES,
                     mapOf("probe" to probe.tcpTarget, "stun" to probe.udpTarget) + extraQuery,
@@ -345,6 +346,43 @@ class TrustedHostWebViewTest {
         assertEquals("blocked", outcome.reports["preconnect_link_markup"])
         assertTrue("WebRTC from an empty frame no longer sends UDP", probe.udpPackets.get() > 0)
         assertTrue("preconnect no longer opens a connection", probe.preconnects.get() > 0)
+    }
+
+    /**
+     * MockStudio spike (openspec mock-studio tasks 3.1, design MS1): under
+     * the response CSP, a bundled page builds a node tree with element APIs
+     * in a closed shadow root and styles it through CSSOM, both through a
+     * constructed sheet adopted by the shadow root (whole text and rule by
+     * rule) and through per-element `style.setProperty`. A bundled pack
+     * stylesheet linked inside the shadow root applies and its custom
+     * properties reach the constructed rules. The markup and inline-style
+     * sinks stay refused, so the CSP is not loosened for the Studio. The
+     * WebView version is logged with the user agent.
+     */
+    @Test
+    fun cssomSpikeBuildsAndStylesUnderTheResponseCsp() {
+        val outcome = runHostilePage(page = "trusted_host_test/cssom_spike.html")
+        assertTrue("the spike page stalled", outcome.finished)
+        Log.i(TAG, "spike user agent: ${outcome.details["user_agent"]}")
+        for (attempt in listOf(
+            "closed_shadow_root",
+            "markup_text_stays_text",
+            "constructed_sheet_replace_sync",
+            "constructed_sheet_insert_rule",
+            "element_style_set_property",
+            "pack_link_in_shadow_root",
+            "pack_variable_in_constructed_rule",
+        )) {
+            assertEquals(attempt, "ALLOWED", outcome.reports[attempt])
+        }
+        for (attempt in listOf(
+            "style_attribute_markup",
+            "style_element_text",
+            "inner_html_in_shadow_root",
+        )) {
+            assertEquals(attempt, "blocked", outcome.reports[attempt])
+        }
+        assertEquals(0, probe.tcpConnections.get())
     }
 
     @Test

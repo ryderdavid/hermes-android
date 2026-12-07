@@ -1,0 +1,24 @@
+{
+  "name": "hermes-mock-studio-page",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "MockStudio page and token packs hosted in the Hermes app's trusted WebView and the gateway's poster worker. See CONTRACT.md.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "goldens": "playwright test"
+  },
+  "devDependencies": {
+    "@material-symbols/svg-400": "0.50.0",
+    "@playwright/test": "1.57.0",
+    "@types/node": "26.6.11",
+    "jsdom": "31.0.1",
+    "lucide-static": "1.88.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}
