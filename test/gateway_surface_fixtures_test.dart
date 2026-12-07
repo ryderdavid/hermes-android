@@ -95,10 +95,11 @@ void main() {
     expect(renderers.remove('canvas'), {
       'versions': ['1'],
     });
-    expect(params, {
-      'server_requests': true,
-      'surfaces': {...advertised, 'renderers': renderers},
-    });
+    // It also lists the streamed parts it takes (surface-streaming 3.4), as
+    // section 1 of the contract shows; the fixture predates the key.
+    final surfaces = {...advertised, 'renderers': renderers};
+    expect(surfaces.remove('capabilities'), ['ui.surface.stream']);
+    expect(params, {'server_requests': true, 'surfaces': surfaces});
     expect(fixture['session_info_capabilities_subset'], [
       SurfaceCapabilityKey.surfaces,
       SurfaceCapabilityKey.a2ui,
