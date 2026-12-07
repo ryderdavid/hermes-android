@@ -92,7 +92,7 @@ Map<String, dynamic> _snapshot(int rows, {int revision = 1}) => {
     'name': 'hosting',
     'renderer': 'a2ui',
     'renderer_version': '1.0',
-    'catalog_id': hermesCatalogId,
+    'catalog_id': hermesCatalogV1Id,
     'revision': revision,
     'title': _title,
     'fallback_text': 'Mac Studio, cloud VM or laptop.',

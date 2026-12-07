@@ -106,7 +106,7 @@ void main() {
       expect(inSheet(a2uiSurfaceId), findsOneWidget);
       expect(inSheet('test_surface'), findsOneWidget);
       expect(inSheet('a2ui 1.0'), findsOneWidget);
-      expect(inSheet(hermesCatalogId), findsOneWidget);
+      expect(inSheet(hermesCatalogV1Id), findsOneWidget);
       expect(inSheet('4'), findsOneWidget);
       expect(inSheet('ready'), findsOneWidget);
       expect(inSheet('Valid: drawn'), findsOneWidget);

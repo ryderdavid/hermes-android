@@ -23,18 +23,55 @@ final CatalogApi hermesCatalogDocument = Catalog.fromJson(
   expectedCatalogId: hermesCatalogId,
 );
 
-/// The Hermes catalog, v1, ready to draw: every component and function the
-/// document declares, each with this build's implementation.
+/// The fields catalog 1.1 made required on its quantitative components.
+const _honestyFields = {'provenance', 'unit', 'as_of'};
+
+/// Catalog version 1 as this build reads it: the 1.1 document under the v1
+/// id, with the honesty fields optional again. Version 1.1 only adds, so
+/// every surface written under version 1 validates against it and is drawn
+/// by the same builders (it then shows "Source not stated").
+final CatalogApi hermesCatalogV1Document = Catalog.fromJson(
+  _asVersion1(jsonDecode(hermesCatalogV1Json) as Map<String, dynamic>),
+  expectedCatalogId: hermesCatalogV1Id,
+);
+
+Map<String, Object?> _asVersion1(Map<String, dynamic> document) {
+  final components = Map<String, dynamic>.from(document['components'] as Map);
+  for (final name in const ['Chart', 'Metric', 'Sparkline']) {
+    final schema = Map<String, dynamic>.from(components[name] as Map);
+    schema['required'] = [
+      for (final field in schema['required'] as List)
+        if (!_honestyFields.contains(field)) field,
+    ];
+    components[name] = schema;
+  }
+  return {
+    ...document,
+    'catalogId': hermesCatalogV1Id,
+    'components': components,
+  };
+}
+
+/// The Hermes catalog, version 1.1, ready to draw: every component and
+/// function the document declares, each with this build's implementation.
 ///
 /// Component and function names, properties and argument schemas are taken
 /// from the document, so the app cannot drift from the gateway without
 /// regenerating `hermes_catalog_v1.g.dart`. A name in the document that this
 /// build has no implementation for throws here, which the catalog test
 /// catches.
-final CatalogImplementation hermesCatalog = _build();
+final CatalogImplementation hermesCatalog = _build(hermesCatalogDocument);
 
-CatalogImplementation _build() {
-  final document = hermesCatalogDocument;
+/// Catalog version 1, drawn by the same builders as [hermesCatalog].
+final CatalogImplementation hermesCatalogV1 = _build(hermesCatalogV1Document);
+
+/// The catalogs a surface may name, in the order of [hermesCatalogIds].
+final List<CatalogImplementation> hermesCatalogs = [
+  hermesCatalog,
+  hermesCatalogV1,
+];
+
+CatalogImplementation _build(CatalogApi document) {
   final basicFunctions = BasicCatalog.v1_0().functions;
   return CatalogImplementation(
     id: document.id,

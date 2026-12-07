@@ -31,7 +31,7 @@ Map<String, dynamic> _wireEnvelope() => {
   'name': 'calculator',
   'renderer': 'a2ui',
   'renderer_version': '1.0',
-  'catalog_id': hermesCatalogId,
+  'catalog_id': hermesCatalogV1Id,
   'revision': 1,
   'title': 'Calculator',
   'fallback_text': '2 + 3 = 5',

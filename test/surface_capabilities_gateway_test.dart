@@ -62,7 +62,7 @@ void main() {
         'renderers': {
           'a2ui': {
             'versions': ['1.0'],
-            'catalogs': [hermesCatalogId],
+            'catalogs': hermesCatalogIds,
           },
           'canvas': {
             'versions': ['1'],

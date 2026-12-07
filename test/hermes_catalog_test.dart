@@ -98,6 +98,9 @@ void main() {
           'delta',
           'trend',
           'caption',
+          'provenance',
+          'unit',
+          'as_of',
           'weight',
         });
         expect(properties('StatusRow'), {

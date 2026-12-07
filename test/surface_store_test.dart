@@ -78,7 +78,7 @@ void main() {
       )!;
       expect(surface.surfaceId, _surfaceId);
       expect(surface.revision, 3);
-      expect(surface.catalogId, hermesCatalogId);
+      expect(surface.catalogId, hermesCatalogV1Id);
       expect(surface.status, SurfaceStatus.ready);
       expect(surface.a2uiMessages, hasLength(3));
       expect(surface.messageId, '412');

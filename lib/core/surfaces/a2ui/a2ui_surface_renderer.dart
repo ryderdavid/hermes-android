@@ -22,12 +22,18 @@ import 'hermes_surface_scope.dart';
 /// type as nothing and would leave an empty card. A payload that is
 /// incomplete, names another catalog, fails validation or names an unknown
 /// component is reported as a failure, and the card shows the fallback text.
+///
+/// Hermes catalog 1.1 and version 1 are both drawn, by the same builders:
+/// each surface is validated against the catalog it names.
 class A2uiSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
   A2uiSurfaceRenderer({CatalogImplementation? catalog})
-    : catalog = catalog ?? hermesCatalog;
+    : catalogs = catalog == null ? hermesCatalogs : [catalog];
 
-  /// The catalog surfaces are drawn with.
-  final CatalogImplementation catalog;
+  /// The catalogs a surface may name; the first is used when it names none.
+  final List<CatalogImplementation> catalogs;
+
+  /// The catalog a surface that names none is drawn with.
+  CatalogImplementation get catalog => catalogs.first;
 
   @override
   String get id => SurfaceRendererId.a2ui;
@@ -40,7 +46,7 @@ class A2uiSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
   Widget build(BuildContext context, SurfaceRenderRequest request) =>
       _A2uiSurfaceView(
         key: ValueKey<String>('a2ui:${request.envelope.surfaceId}'),
-        catalog: catalog,
+        catalogs: catalogs,
         request: request,
       );
 
@@ -54,7 +60,7 @@ class A2uiSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
         padding: const EdgeInsets.all(16),
         child: _A2uiSurfaceView(
           key: ValueKey<String>('a2ui:${request.envelope.surfaceId}'),
-          catalog: catalog,
+          catalogs: catalogs,
           request: request,
           expanded: true,
         ),
@@ -159,13 +165,13 @@ const _fatalRendererErrors = {
 
 class _A2uiSurfaceView extends StatefulWidget {
   const _A2uiSurfaceView({
-    required this.catalog,
+    required this.catalogs,
     required this.request,
     this.expanded = false,
     super.key,
   });
 
-  final CatalogImplementation catalog;
+  final List<CatalogImplementation> catalogs;
   final SurfaceRenderRequest request;
 
   /// Drawn in the expanded view: row text is shown in full.
@@ -179,6 +185,9 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
   MessageProcessor<ComponentImplementation>? _processor;
   SurfaceModel<ComponentImplementation>? _surface;
   DataSubscription<Object?>? _dataSubscription;
+
+  /// The catalog the mounted messages were checked and processed with.
+  CatalogImplementation? _catalog;
 
   /// The messages the processor has been given, in order.
   List<Map<String, dynamic>> _applied = const [];
@@ -221,8 +230,32 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     _surface = null;
     _processor?.dispose();
     _processor = null;
+    _catalog = null;
     _applied = const [];
     _relaxed = false;
+  }
+
+  /// The catalog a surface is drawn with: the one the envelope names, else
+  /// the one its `createSurface` names, else the first. `null` when it names
+  /// a catalog this build does not draw.
+  CatalogImplementation? _catalogFor(
+    String? envelopeCatalogId,
+    List<Map<String, dynamic>> messages,
+  ) {
+    var id = envelopeCatalogId;
+    if (id == null) {
+      for (final message in messages) {
+        if (message['createSurface'] case {'catalogId': final String named}) {
+          id = named;
+          break;
+        }
+      }
+    }
+    if (id == null) return widget.catalogs.first;
+    for (final catalog in widget.catalogs) {
+      if (catalog.id == id) return catalog;
+    }
+    return null;
   }
 
   void _fail(String code) {
@@ -241,7 +274,8 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       _fail('incomplete_messages');
       return;
     }
-    if (envelope.catalogId != null && envelope.catalogId != widget.catalog.id) {
+    final catalog = _catalogFor(envelope.catalogId, messages);
+    if (catalog == null) {
       _fail('unsupported_catalog');
       return;
     }
@@ -252,6 +286,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     final settle = _relaxed && envelope.status != SurfaceStatus.streaming;
     final grows =
         _processor != null &&
+        identical(_catalog, catalog) &&
         _surface != null &&
         messages.length >= _applied.length &&
         _applied.indexed.every(
@@ -264,7 +299,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
           guardA2uiMessages(
             tail,
             surfaceId: envelope.surfaceId,
-            catalog: widget.catalog,
+            catalog: catalog,
             requireCreate: false,
           );
           _process(tail);
@@ -274,10 +309,11 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
         guardA2uiMessages(
           messages,
           surfaceId: envelope.surfaceId,
-          catalog: widget.catalog,
+          catalog: catalog,
         );
+        _catalog = catalog;
         _processor = MessageProcessor<ComponentImplementation>(
-          catalogs: [widget.catalog],
+          catalogs: [catalog],
           defaultVersion: A2uiProtocolVersion.v1_0,
           onAction: _onAction,
           onError: _onRendererError,

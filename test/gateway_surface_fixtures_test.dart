@@ -37,7 +37,7 @@ JsonRpcError _error(String method, Map<String, dynamic> fixture) =>
 /// The data model an envelope's messages build, by the real processor.
 Object? _dataModel(SurfaceEnvelope surface) {
   final processor = MessageProcessor<ComponentImplementation>(
-    catalogs: [hermesCatalog],
+    catalogs: hermesCatalogs,
     defaultVersion: A2uiProtocolVersion.v1_0,
   );
   addTearDown(processor.dispose);
@@ -177,7 +177,7 @@ void main() {
       expect(surface.hasPayload, isTrue);
       expect(surface.a2uiMessages, isNotEmpty);
       expect(surface.renderer, SurfaceRendererId.a2ui);
-      expect(surface.catalogId, hermesCatalogId);
+      expect(hermesCatalogIds, contains(surface.catalogId));
     });
 
     test('get for an unknown surface is the unknown_surface refusal', () {

@@ -40,9 +40,20 @@ abstract final class SurfaceRendererId {
   static const a2ui = 'a2ui';
 }
 
-/// The Hermes A2UI catalog. An identifier only: it is never fetched.
+/// The Hermes A2UI catalog this build draws, version 1.1. An identifier
+/// only: it is never fetched.
 const hermesCatalogId =
+    'https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1.1/catalog.json';
+
+/// Hermes catalog version 1, which 1.1 only adds to. Surfaces stored under
+/// it, and a gateway that knows no newer catalog, are drawn by the same
+/// renderer (openspec `hermes-catalog-v1-1`, C3-D1).
+const hermesCatalogV1Id =
     'https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json';
+
+/// The catalog ids this build advertises, newest first, so the gateway
+/// validates against version 1.1 when it has it.
+const hermesCatalogIds = [hermesCatalogId, hermesCatalogV1Id];
 
 /// What this build tells the gateway it can draw (section 1, client to
 /// gateway).
@@ -66,7 +77,7 @@ abstract final class SurfaceClientCapabilities {
     'renderers': {
       SurfaceRendererId.a2ui: {
         'versions': a2uiVersions,
-        'catalogs': [hermesCatalogId],
+        'catalogs': hermesCatalogIds,
       },
       // canvas: the canvas renderer (contract part "Canvas").
       CanvasRenderer.id: CanvasRenderer.advertisement(),

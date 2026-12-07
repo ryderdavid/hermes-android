@@ -151,7 +151,7 @@ void main() {
       final view = entry.provisional!;
       expect(view.status, SurfaceStatus.streaming);
       expect(view.revision, 1);
-      expect(view.catalogId, hermesCatalogId);
+      expect(view.catalogId, hermesCatalogV1Id);
       expect(view.a2uiMessages, [for (final part in parts) ...part]);
       expect(notified, parts.length);
     });
