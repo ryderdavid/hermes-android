@@ -43,7 +43,12 @@ void main() {
       expect(components.containsAll(hermesPendingComponents), isTrue);
       final drawn = components.difference(hermesPendingComponents);
       expect(hermesCatalog.components.keys.toSet(), drawn);
-      expect(hermesCatalogV1.components.keys.toSet(), drawn);
+      // Version 1 has every component but the ones 1.1 added.
+      expect(
+        hermesCatalogV1.components.keys.toSet(),
+        drawn.difference(hermesVersion11Components),
+      );
+      expect(hermesCatalogV1.components.containsKey('Sequence'), isFalse);
       // Every builder is for a component the document has.
       expect(hermesComponentBuilders.keys.toSet(), drawn);
     });
