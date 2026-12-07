@@ -125,7 +125,7 @@ Bead: hermes-agent-dc5.8 (7.1, 7.5, gateway) and hmy-b9hc.3.6 (7.2-7.4, app).
 
 Bead: hermes-agent-dc5.9.
 
-- [ ] 8.1 [gateway] Append "Honest numbers" and "Diagrams, sequences and
+- [x] 8.1 [gateway] Append "Honest numbers" and "Diagrams, sequences and
   walkthroughs" to `ui_surfaces/guidance.py`, selected when `ui_render` is
   present. Verify with prompt tests for both scenarios and the existing
   guidance tests.
