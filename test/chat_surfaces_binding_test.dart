@@ -4,6 +4,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/chat_visual_scope.dart';
+import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
 import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -418,6 +419,86 @@ void main() {
       complete('call_h', {'surface_id': 's_z'}),
     );
     expect(binding.surfaceToolCalls.containsKey('call_h'), isFalse);
+  });
+
+  // hmy-b9hc.4.7: a mock is drawn at the mock_render call that made it, not
+  // where its snapshot arrived; a later mock_edit keeps that place.
+  test('the mock_render tool result ties a mock to its call', () {
+    final binding = ChatSurfacesBinding(
+      gateway: FakeSurfacesGateway(),
+      localState: SurfaceLocalStateStore(
+        scope: 'mock-tool-events',
+        preferences: SharedPreferences.getInstance(),
+      ),
+    );
+    addTearDown(binding.dispose);
+    const mockId = 's_m0c4d1e5f6a7';
+    Map<String, dynamic> complete(String tool, String toolId, int revision) => {
+      'tool_id': toolId,
+      'name': tool,
+      'args': const {'name': 'threads-screen'},
+      'result': {
+        'surface_id': mockId,
+        'name': 'threads-screen',
+        'revision': revision,
+        'message': 'Mock threads-screen created.',
+      },
+    };
+
+    // The snapshot is sent while the call runs: it arrives first.
+    binding.applyEvent(SurfaceEventType.snapshot, {
+      'surface': {
+        'schema': 1,
+        'surface_id': mockId,
+        'name': 'threads-screen',
+        'renderer': 'mock',
+        'renderer_version': '1',
+        'revision': 1,
+        'title': 'Threads',
+        'fallback_text': 'The threads screen.',
+        'status': 'ready',
+        'actions': const <String>[],
+        'payload': const <String, dynamic>{},
+      },
+    }, anchor: () => 3);
+    binding.noteToolEvent(
+      'tool.complete',
+      complete('mock_render', 'call_m1', 1),
+      anchor: () => 5,
+    );
+    expect(binding.surfaceToolCalls, {'call_m1': mockId});
+    // The arrival place is kept for a chat that never sees the call row.
+    expect(binding.liveSurfaces.single.anchorMessageIndex, 3);
+
+    final items = buildChatDisplayItems(
+      messages: [
+        {'id': 1, 'role': 'user', 'content': 'Mock the threads screen'},
+        {'id': 2, 'role': 'assistant', 'content': ''},
+      ],
+      toolActivities: [
+        GatewayToolActivity(
+          name: 'mock_render',
+          toolId: 'call_m1',
+          phase: GatewayToolActivityPhase.completed,
+        ),
+      ],
+      surfaces: true,
+      liveSurfaces: binding.liveSurfaces,
+      surfaceToolCalls: binding.surfaceToolCalls,
+    );
+    expect(items.whereType<ChatSurfaceItem>().map((i) => i.surfaceId), [
+      mockId,
+    ]);
+    // The call's row is the card: no tool step is left for it.
+    expect(items.whereType<ChatActivityStep>(), isEmpty);
+
+    // An edit of the same mock keeps the first call's place.
+    binding.noteToolEvent(
+      'tool.complete',
+      complete('mock_edit', 'call_m2', 2),
+      anchor: () => 9,
+    );
+    expect(binding.surfaceToolCalls, {'call_m1': mockId});
   });
 
   // hmy-b9hc.2.9: the draft context names the bare surface id, not the

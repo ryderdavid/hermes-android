@@ -335,16 +335,18 @@ class ChatSurfacesBinding extends ChangeNotifier {
   }
 
   /// Reads a `tool.*` event of the running turn. The `tool.complete` of a
-  /// `ui_render` call names the surface it drew in its result, which ties
-  /// the surface to that call's place in the transcript. A gateway that
-  /// sends no tool events still places the surface: by where the snapshot
-  /// arrived.
+  /// `ui_render` call (or a mock's `mock_render` or `mock_edit`) names the
+  /// surface it drew in its result, which ties the surface to that call's
+  /// place in the transcript. A gateway that sends no tool events still
+  /// places the surface: by where the snapshot arrived.
   void noteToolEvent(
     String type,
     Map<String, dynamic> data, {
     int? Function()? anchor,
   }) {
-    if (!active || type != 'tool.complete' || data['name'] != _renderTool) {
+    if (!active ||
+        type != 'tool.complete' ||
+        !_renderTools.contains(data['name'])) {
       return;
     }
     final result = data['result'];
@@ -367,7 +369,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
     if (changed) _notify();
   }
 
-  static const _renderTool = 'ui_render';
+  /// The tools whose result names the surface they drew. An edit is listed
+  /// so that a mock first seen through an edit is placed at that call; an
+  /// edit of a placed surface keeps the first call's place.
+  static const _renderTools = {'ui_render', 'mock_render', 'mock_edit'};
 
   /// Applies one async gateway event. Returns true when it was a
   /// `ui.surface.*` event, which no other handler should see. [anchor] gives
