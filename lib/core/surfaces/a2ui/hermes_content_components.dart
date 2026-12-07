@@ -93,6 +93,7 @@ Widget buildHermesCodeBlock(
     code: code,
     language: language == null || language.isEmpty ? null : language,
     initialWrap: props.boolean('wrap') ?? false,
+    wrapToggle: true,
     controlSize: 48,
   );
 }

@@ -329,9 +329,7 @@ void main() {
     }
   });
 
-  testWidgets('fenced code has language, copy, and wrap controls', (
-    tester,
-  ) async {
+  testWidgets('fenced code has its language and a copy glyph', (tester) async {
     String? clipboardText;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -362,15 +360,14 @@ void main() {
     expect(find.byKey(const Key('markdown-code-block')), findsOneWidget);
     expect(find.text('dart'), findsOneWidget);
     expect(find.byTooltip('Copy code'), findsOneWidget);
-    expect(find.byTooltip('Wrap lines'), findsOneWidget);
+    // Chat keeps long lines on one row and scrolls them sideways; the
+    // wrap toggle is kept for tool output and A2UI blocks only.
+    expect(find.byTooltip('Wrap lines'), findsNothing);
 
     await tester.tap(find.byTooltip('Copy code'));
     await tester.pump();
     expect(clipboardText, 'void main() => print("Hermes");\n');
-
-    await tester.tap(find.byTooltip('Wrap lines'));
-    await tester.pump();
-    expect(find.byTooltip('Scroll horizontally'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 }
 
