@@ -364,6 +364,7 @@ void main() {
           'Sparkline',
           'Chart',
           'Diagram',
+          'Sequence',
           'OptionCompare',
           'DecisionCard',
           'CodeBlock',

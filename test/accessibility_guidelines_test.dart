@@ -25,6 +25,7 @@ import 'support/composer_harness.dart';
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/catalog_payloads.dart';
+import 'support/sequence_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/fixture_gateway.dart';
@@ -405,6 +406,8 @@ void main() {
     'bar list': barListSurface,
     'diagram': diagramSurface,
     'diagram too large to show inline': largeDiagramSurface,
+    'sequence': handshakeSequenceSurface,
+    'sequence wider than a phone': wideSequenceSurface,
     'option comparison': optionCompareSurface,
     'decision card': decisionCardSurface,
     'data': tableSurface,
@@ -455,6 +458,21 @@ void main() {
       await tester.tap(find.byKey(const Key('surface-diagram-expand')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('surface-diagram-expanded')), findsOneWidget);
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('surface: an expanded sequence meets Android guidelines '
+        '($name)', (tester) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      await _pumpSurface(tester, theme, wideSequenceSurface());
+      await tester.tap(find.byKey(const Key('surface-sequence-expand')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('surface-sequence-expanded')),
+        findsOneWidget,
+      );
       await _expectGuidelines(tester);
       handle.dispose();
     });

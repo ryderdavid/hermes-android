@@ -72,10 +72,10 @@ final List<CatalogImplementation> hermesCatalogs = [
 ];
 
 /// Components the catalog document declares that this build does not draw
-/// yet (`Sequence` lands with hmy-b9hc.3.5). They are left out of the
-/// implementation, so a surface that uses one is refused as an unknown
-/// component and its card shows the fallback text, as for any other.
-const hermesPendingComponents = {'Sequence'};
+/// yet (none today; `Sequence` was one until hmy-b9hc.3.5). They are left
+/// out of the implementation, so a surface that uses one is refused as an
+/// unknown component and its card shows the fallback text, as for any other.
+const hermesPendingComponents = <String>{};
 
 CatalogImplementation _build(CatalogApi document) {
   final basicFunctions = BasicCatalog.v1_0().functions;

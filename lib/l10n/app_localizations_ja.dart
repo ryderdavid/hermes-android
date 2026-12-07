@@ -3705,6 +3705,63 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_diagram_expand => '図を拡大';
 
   @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかに$count人のアクター',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => 'すべてのアクターを表示';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return 'アクター: $actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $fromから$toへ: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $fromから$toへ（待たずに）: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $fromが$toに応答: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $fromが自身に: $label';
+  }
+
+  @override
   String get surface_recommended => 'おすすめ';
 
   @override

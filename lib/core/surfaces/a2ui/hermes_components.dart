@@ -15,6 +15,7 @@ import 'hermes_data_components.dart';
 import 'hermes_diagram.dart';
 import 'hermes_image.dart';
 import 'hermes_provenance.dart';
+import 'hermes_sequence.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 import '../../expressive/loading.dart';
@@ -73,6 +74,7 @@ final Map<String, ComponentWidgetBuilder> _builders = ({
   'Sparkline': buildHermesSparkline,
   'Chart': buildHermesChart,
   'Diagram': buildHermesDiagram,
+  'Sequence': buildHermesSequence,
   'OptionCompare': buildHermesOptionCompare,
   'DecisionCard': buildHermesDecisionCard,
   'CodeBlock': buildHermesCodeBlock,

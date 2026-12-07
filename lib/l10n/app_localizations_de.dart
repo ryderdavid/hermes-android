@@ -3837,6 +3837,64 @@ class AppLocalizationsDe extends AppLocalizations {
   String get surface_diagram_expand => 'Diagramm vergrößern';
 
   @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Akteure',
+      one: '$count weiterer Akteur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => 'Alle Akteure zeigen';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return 'Akteure: $actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from an $to: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from an $to, ohne zu warten: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from antwortet $to: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $from, an sich selbst: $label';
+  }
+
+  @override
   String get surface_recommended => 'Empfohlen';
 
   @override
