@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/scheduler.dart';
 
+import '../expressive/springs.dart';
 import '../l10n/l10n.dart';
 import '../surfaces/surface_follow_up.dart' show surfaceActionLabel;
 import '../surfaces/surface_layout_memory.dart';
@@ -71,6 +73,7 @@ class SurfaceCard extends StatefulWidget {
     this.onExpand,
     this.maxPayloadBytes = SurfaceClientCapabilities.maxPayloadBytes,
     this.sizeHint,
+    this.streamHasControls = false,
     super.key,
   });
 
@@ -100,7 +103,8 @@ class SurfaceCard extends StatefulWidget {
        loading = entry.loading,
        failure = entry.failure,
        statusReason = entry.statusReason,
-       sizeHint = entry.envelope?.sizeHint;
+       sizeHint = entry.envelope?.sizeHint,
+       streamHasControls = false;
 
   final String surfaceId;
   final String title;
@@ -157,6 +161,10 @@ class SurfaceCard extends StatefulWidget {
   /// sizes to what it draws, as before.
   final SurfaceSizeHint? sizeHint;
 
+  /// surface-streaming: the parts so far include a control, so the footer
+  /// of a card still streaming says its controls work once it is finished.
+  final bool streamHasControls;
+
   @override
   State<SurfaceCard> createState() => _SurfaceCardState();
 }
@@ -164,6 +172,13 @@ class SurfaceCard extends StatefulWidget {
 class _SurfaceCardState extends State<SurfaceCard> {
   /// The revision the renderer failed at. A newer revision gets a new try.
   int? _failedRevision;
+
+  /// surface-streaming: the provisional payload the renderer failed on. A
+  /// failure while streaming never sticks to the committed snapshot of the
+  /// same revision, and the next part gets a new try.
+  Map<String, dynamic>? _failedStreamPayload;
+
+  bool get _streaming => widget.status == SurfaceStatus.streaming;
 
   /// The reason code the renderer gave when it last failed, for the
   /// inspector.
@@ -233,6 +248,14 @@ class _SurfaceCardState extends State<SurfaceCard> {
       return SurfaceFallbackReason.loading;
     }
     if (_renderer == null) return SurfaceFallbackReason.unsupported;
+    if (_streaming) {
+      // Provisional parts (surface-streaming): the store bounds their size,
+      // and the fallback arrives with the commit. Parts the renderer cannot
+      // draw yet leave the card drawing, not failed.
+      return identical(_failedStreamPayload, envelope.payload)
+          ? SurfaceFallbackReason.loading
+          : null;
+    }
     // The gateway refuses both; a client checks them all the same. A
     // surface with no text fallback is not drawn, and neither is a payload
     // over the limit the app advertised.
@@ -248,15 +271,24 @@ class _SurfaceCardState extends State<SurfaceCard> {
 
   void _fail(String reason) {
     final revision = widget.envelope?.revision;
-    if (!mounted || revision == null || _failedRevision == revision) return;
+    if (!mounted || revision == null) return;
+    final streamingPayload = _streaming ? widget.envelope?.payload : null;
+    if (streamingPayload == null && _failedRevision == revision) return;
+    if (streamingPayload != null &&
+        identical(_failedStreamPayload, streamingPayload)) {
+      return;
+    }
     widget.onRenderFailure?.call(reason);
     void apply() {
-      if (mounted) {
-        setState(() {
+      if (!mounted) return;
+      setState(() {
+        if (streamingPayload != null) {
+          _failedStreamPayload = streamingPayload;
+        } else {
           _failedRevision = revision;
           _failureCode = reason;
-        });
-      }
+        }
+      });
     }
 
     // A renderer may report while it is being built or laid out.
@@ -302,6 +334,9 @@ class _SurfaceCardState extends State<SurfaceCard> {
     final envelope = widget.envelope!;
     final renderer = _renderer!;
     final closed = widget.status.isClosed;
+    // surface-streaming SS8: nothing on a card still streaming responds,
+    // and nothing typed into it is kept.
+    final inert = _streaming;
     try {
       // Not keyed by revision: a patch must reach the mounted renderer, so
       // that what the owner typed stays.
@@ -312,17 +347,19 @@ class _SurfaceCardState extends State<SurfaceCard> {
           SurfaceRenderRequest(
             envelope: envelope,
             onFailure: _fail,
-            onAction: closed || widget.busy || widget.awaitingReply
+            onAction: closed || inert || widget.busy || widget.awaitingReply
                 ? null
                 : widget.onAction,
             // A closed surface is a record: nothing typed into it is saved
             // or restored.
-            localState: closed ? null : widget.localState,
+            localState: closed || inert ? null : widget.localState,
             layouts: widget.layouts,
             onOpenLink: widget.onOpenLink,
             fileRefBuilder: widget.fileRefBuilder,
             trustedImageOrigins: widget.trustedImageOrigins,
-            actionsEnabled: !closed && !widget.busy && !widget.awaitingReply,
+            actionsEnabled:
+                !closed && !inert && !widget.busy && !widget.awaitingReply,
+            inert: inert,
             // An answered or closed form is a record: its inputs show what
             // was entered and take no more.
             readOnly: widget.status == SurfaceStatus.answered || _closedForm,
@@ -396,6 +433,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
         tokens.muted,
         l10n.surface_note_unavailable,
       ),
+      SurfaceFallbackReason.loading when _streaming => null,
       SurfaceFallbackReason.loading => (
         Icons.hourglass_empty,
         tokens.muted,
@@ -411,12 +449,8 @@ class _SurfaceCardState extends State<SurfaceCard> {
           _ => l10n.surface_form_closed,
         },
       ),
+      // surface-streaming: a card still streaming says so in its footer.
       null => switch (widget.status) {
-        SurfaceStatus.streaming => (
-          Icons.auto_awesome_outlined,
-          theme.colorScheme.primary,
-          l10n.surface_status_streaming,
-        ),
         SurfaceStatus.waiting => (
           Icons.pause_circle_outline,
           tokens.blocked,
@@ -474,18 +508,6 @@ class _SurfaceCardState extends State<SurfaceCard> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (reason == null &&
-                            widget.status == SurfaceStatus.streaming)
-                          LinearProgressIndicator(
-                            key: const Key('surface-card-progress'),
-                            minHeight: 2,
-                            // Reduced motion: a still, empty line.
-                            value:
-                                (MediaQuery.maybeDisableAnimationsOf(context) ??
-                                    false)
-                                ? 0
-                                : null,
-                          ),
                         Padding(
                           padding: const EdgeInsets.all(HermesSpacing.lg),
                           child: Column(
@@ -542,6 +564,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
                                     envelope: widget.envelope!,
                                     answer: answer,
                                   ),
+                              if (_streaming &&
+                                  (reason == null ||
+                                      reason == SurfaceFallbackReason.loading))
+                                SurfaceDrawingFooter(
+                                  controls: widget.streamHasControls,
+                                ),
                             ],
                           ),
                         ),
@@ -676,6 +704,180 @@ class _AnswerReceipt extends StatelessWidget {
 
 /// The widest a surface card is drawn, in logical pixels.
 const double surfaceCardMaxWidth = 560;
+
+/// The footer of a card that is still streaming (surface-streaming, board 4):
+/// a thin linear indicator over one line of Label Small in
+/// `onSurfaceVariant`. It goes when the card commits. Plain text, never a
+/// live region: a screen reader is told once that the card is arriving and
+/// once that it is ready, not as parts arrive.
+class SurfaceDrawingFooter extends StatelessWidget {
+  const SurfaceDrawingFooter({this.controls = false, super.key});
+
+  /// The parts so far include a control: the line says controls work once
+  /// the card is finished.
+  final bool controls;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // Its own node: the line is not read as part of the body above it.
+    return Semantics(
+      container: true,
+      child: Padding(
+        key: const Key('surface-card-drawing'),
+        padding: const EdgeInsets.only(top: HermesSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: HermesSpacing.xs,
+          children: [
+            // The line the card already used while streaming, moved into
+            // the footer as board 4 draws it, at the M3 track thickness of
+            // 4dp (MDC-Android `Widget.Material3.LinearProgressIndicator`
+            // `trackThickness`; Flutter's M3 default). Reduced motion: still.
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                key: const Key('surface-card-progress'),
+                value: still ? 0 : null,
+              ),
+            ),
+            Text(
+              controls
+                  ? l10n.surface_stream_drawing_controls
+                  : l10n.surface_stream_drawing,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades a withdrawn provisional view out (surface-streaming SS4): opacity
+/// on the effects default spring, which never overshoots (material-
+/// expressive-design: effects springs for opacity). Under reduced motion it
+/// goes at once. [onWithdrawn] is called when it is gone. While not
+/// [withdrawing] the child is drawn as it is, and the tree keeps its shape.
+class SurfaceWithdrawFade extends StatefulWidget {
+  const SurfaceWithdrawFade({
+    required this.withdrawing,
+    required this.onWithdrawn,
+    required this.child,
+    super.key,
+  });
+
+  final bool withdrawing;
+  final VoidCallback onWithdrawn;
+  final Widget child;
+
+  @override
+  State<SurfaceWithdrawFade> createState() => _SurfaceWithdrawFadeState();
+}
+
+class _SurfaceWithdrawFadeState extends State<SurfaceWithdrawFade>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _opacity = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // Mounted mid-withdrawal (scrolled back into view): it carries on.
+    if (widget.withdrawing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.withdrawing) _start();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(SurfaceWithdrawFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.withdrawing && !oldWidget.withdrawing) {
+      _start();
+    } else if (!widget.withdrawing && oldWidget.withdrawing) {
+      _opacity
+        ..stop()
+        ..value = 1;
+    }
+  }
+
+  void _start() {
+    void done() {
+      if (mounted && widget.withdrawing) widget.onWithdrawn();
+    }
+
+    // Called from a build: the store is told after the frame.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => done());
+      return;
+    }
+    _opacity
+        .animateWith(
+          SpringSimulation(
+            HermesSprings.effectsDefault,
+            _opacity.value,
+            0,
+            _opacity.velocity,
+            snapToEnd: true,
+          ),
+        )
+        .whenCompleteOrCancel(() {
+          if (_opacity.value <= 0) done();
+        });
+  }
+
+  @override
+  void dispose() {
+    _opacity.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _opacity,
+    builder: (context, child) =>
+        Opacity(opacity: _opacity.value.clamp(0.0, 1.0), child: child),
+    child: widget.child,
+  );
+}
+
+/// What is left where a card that never committed was withdrawn after a
+/// failure (surface-streaming SS4, board 4): one small line. The model's
+/// own text follows it in the transcript.
+class SurfaceStreamFailedNote extends StatelessWidget {
+  const SurfaceStreamFailedNote({required this.surfaceId, super.key});
+
+  final String surfaceId;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      key: ValueKey<String>('surface-stream-failed-$surfaceId'),
+      padding: const EdgeInsets.fromLTRB(
+        HermesSpacing.lg + HermesSpacing.xs,
+        HermesSpacing.xs,
+        HermesSpacing.lg,
+        HermesSpacing.sm,
+      ),
+      child: _StatusLine(
+        icon: Icons.info_outline,
+        color: theme.colorScheme.onSurfaceVariant,
+        label: context.l10n.surface_stream_failed,
+      ),
+    );
+  }
+}
 
 /// The surface's plain-text fallback. Shown as text: markup in it is never
 /// interpreted.

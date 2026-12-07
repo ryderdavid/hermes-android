@@ -28,6 +28,11 @@ abstract final class SurfaceCapabilityKey {
   /// The `ui_ask` tool: forms that hold the turn (`waiting`, `answered`,
   /// `open_asks`, the `answer` action kind).
   static const ask = 'ui.ask';
+
+  /// The streamed parts of a card the model is still writing
+  /// (`ui.surface.stream`, `ui.surface.stream_abort`). Listed per session,
+  /// only while its provider streams tool arguments.
+  static const stream = 'ui.surface.stream';
 }
 
 /// Renderer ids used in the envelope and in `client.capabilities`.
@@ -51,6 +56,10 @@ abstract final class SurfaceClientCapabilities {
   /// A2UI protocol versions the native renderer draws.
   static const a2uiVersions = ['1.0'];
 
+  /// Optional surface features this build handles, for the `capabilities`
+  /// list inside `surfaces` (section 1). An older gateway ignores the key.
+  static const features = [SurfaceCapabilityKey.stream];
+
   /// The `surfaces` value for `client.capabilities`.
   static Map<String, dynamic> advertisement() => {
     'schema': schema,
@@ -63,6 +72,8 @@ abstract final class SurfaceClientCapabilities {
       CanvasRenderer.id: CanvasRenderer.advertisement(),
     },
     'max_payload_bytes': maxPayloadBytes,
+    // surface-streaming: this build takes the streamed parts of a card.
+    'capabilities': features,
   };
 }
 
@@ -76,9 +87,16 @@ abstract final class SurfaceEventType {
   static const status = 'ui.surface.status';
   static const removed = 'ui.surface.removed';
 
+  /// A provisional part of the pending revision of a card still being
+  /// written (section 3, "Streamed parts"). Not in the replay ring.
+  static const stream = 'ui.surface.stream';
+
+  /// The pending revision's streamed parts are withdrawn.
+  static const streamAbort = 'ui.surface.stream_abort';
+
   /// The types the gateway sends today. The Desktop client routes exactly
   /// these to a chat; none of them is ever part of a `turn.reconcile` page.
-  static const all = {snapshot, patch, status, removed};
+  static const all = {snapshot, patch, status, removed, stream, streamAbort};
 
   static bool isSurfaceEvent(String type) => type.startsWith(prefix);
 }
@@ -560,6 +578,34 @@ sealed class SurfaceEvent {
       case SurfaceEventType.removed:
         if (surfaceId == null || revision == null) break;
         return SurfaceRemovedEvent(surfaceId: surfaceId, revision: revision);
+      // surface-streaming: a part that cannot be read is dropped, never
+      // repaired with a read: the surface may not exist until it commits.
+      case SurfaceEventType.stream:
+        final seq = data['seq'];
+        final messages = _messageList(data['messages']);
+        if (surfaceId == null ||
+            revision == null ||
+            seq is! int ||
+            seq < 0 ||
+            messages == null) {
+          return SurfaceStreamIgnoredEvent(type, surfaceId: surfaceId);
+        }
+        return SurfaceStreamEvent(
+          surfaceId: surfaceId,
+          revision: revision,
+          seq: seq,
+          messages: messages,
+          sizeHint: SurfaceSizeHint.parse(data['size_hint']),
+        );
+      case SurfaceEventType.streamAbort:
+        if (surfaceId == null || revision == null) {
+          return SurfaceStreamIgnoredEvent(type, surfaceId: surfaceId);
+        }
+        return SurfaceStreamAbortEvent(
+          surfaceId: surfaceId,
+          revision: revision,
+          reason: data['reason'] is String ? data['reason'] as String : '',
+        );
     }
     return SurfaceUnknownEvent(type, surfaceId: surfaceId);
   }
@@ -634,6 +680,71 @@ class SurfaceRemovedEvent extends SurfaceEvent {
   @override
   final String surfaceId;
   final int revision;
+}
+
+/// One streamed part of a card the model is still writing (section 3,
+/// "Streamed parts"): whole A2UI messages of the pending [revision], the
+/// committed revision plus one. [seq] orders the parts of one pending
+/// revision from 0. Provisional: never mixed into the committed revision.
+class SurfaceStreamEvent extends SurfaceEvent {
+  const SurfaceStreamEvent({
+    required this.surfaceId,
+    required this.revision,
+    required this.seq,
+    required this.messages,
+    this.sizeHint,
+  });
+  @override
+  final String surfaceId;
+  final int revision;
+  final int seq;
+  final List<Map<String, dynamic>> messages;
+
+  /// Sent again whenever the structure so far changes it.
+  final SurfaceSizeHint? sizeHint;
+}
+
+/// The streamed parts of the pending [revision] are withdrawn.
+class SurfaceStreamAbortEvent extends SurfaceEvent {
+  const SurfaceStreamAbortEvent({
+    required this.surfaceId,
+    required this.revision,
+    required this.reason,
+  });
+  @override
+  final String surfaceId;
+  final int revision;
+
+  /// One of [SurfaceStreamAbortReason]; an unknown one is withdrawn the
+  /// same way.
+  final String reason;
+}
+
+/// A streamed part or abort that could not be read. It is dropped.
+class SurfaceStreamIgnoredEvent extends SurfaceEvent {
+  const SurfaceStreamIgnoredEvent(this.type, {this.surfaceId});
+  final String type;
+  @override
+  final String? surfaceId;
+}
+
+/// `reason` of a `ui.surface.stream_abort` (section 3, "Streamed parts").
+abstract final class SurfaceStreamAbortReason {
+  /// The completed call was refused; the model gets the error.
+  static const invalid = 'invalid';
+
+  /// The call failed.
+  static const error = 'error';
+  static const stopped = 'stopped';
+  static const retried = 'retried';
+
+  /// The call committed under another id or revision; its snapshot follows.
+  static const superseded = 'superseded';
+  static const notDrawn = 'not_drawn';
+
+  /// The card could not be finished: the place it held says so, and the
+  /// model's own text follows (board 4). Any other reason leaves nothing.
+  static bool isFailure(String reason) => reason == invalid || reason == error;
 }
 
 /// A `ui.surface.*` event this build cannot apply.

@@ -84,6 +84,62 @@ class SurfaceEntry {
 
   /// The payload is held and can be drawn.
   bool get hasPayload => _envelope?.hasPayload ?? false;
+
+  // surface-streaming: begin
+  /// A committed revision is known: an envelope, or a history row.
+  bool get hasCommitted => _envelope != null || _row != null;
+
+  /// The pending revision is streaming: parts are drawn provisionally, or
+  /// (after a gap in its parts) the card waits for the commit.
+  bool get streaming => _stream != null;
+
+  /// The pending revision being streamed, while [streaming].
+  int? get pendingRevision => _stream?.revision;
+
+  /// The parts so far include an input, a button or an action.
+  bool get streamHasControls => _stream?.hasControls ?? false;
+
+  /// The provisional view of the pending revision: the streamed parts so
+  /// far as an envelope with status `streaming`. `null` when nothing is
+  /// streaming, nothing drawable has arrived, or a part was missed. Never
+  /// the committed copy: [envelope] stays what was committed.
+  SurfaceEnvelope? get provisional => _stream?.view;
+
+  /// The provisional view that was just withdrawn, while it fades out.
+  SurfaceEnvelope? get withdrawing => _withdrawing;
+
+  /// A card that never committed could not be finished (`invalid` or
+  /// `error`): its place says so, and the model's own text follows.
+  bool get streamFailed => _streamFailed;
+
+  _SurfaceStream? _stream;
+  SurfaceEnvelope? _withdrawing;
+  String? _withdrawReason;
+  bool _streamFailed = false;
+  // surface-streaming: end
+}
+
+/// The provisional parts of one pending revision (surface-streaming SS3):
+/// kept beside the committed revision, never mixed into it.
+class _SurfaceStream {
+  _SurfaceStream(this.revision);
+
+  final int revision;
+
+  /// The `seq` the next part must carry.
+  int nextSeq = 0;
+
+  /// A part was missed or the parts grew past the limits: nothing more of
+  /// this revision is drawn, and the commit (or abort) is waited for.
+  bool broken = false;
+  final List<Map<String, dynamic>> messages = [];
+  int bytes = 0;
+  SurfaceSizeHint? sizeHint;
+
+  /// Whether a part names an input, a button or an action: the card says
+  /// its controls work once it is finished.
+  bool hasControls = false;
+  SurfaceEnvelope? view;
 }
 
 /// One line of the surface log: ids and reasons only, never payloads, form
@@ -223,6 +279,12 @@ class SurfaceStore extends ChangeNotifier {
         _applyStatus(event);
       case SurfaceRemovedEvent():
         _applyRemoved(event);
+      case SurfaceStreamEvent():
+        _applyStream(event);
+      case SurfaceStreamAbortEvent():
+        _applyStreamAbort(event);
+      case SurfaceStreamIgnoredEvent(:final surfaceId):
+        _log('stream_unreadable', surfaceId: surfaceId, reason: event.type);
       case SurfaceUnknownEvent(:final surfaceId):
         _log('unknown_event', surfaceId: surfaceId, reason: event.type);
         if (surfaceId != null) {
@@ -248,14 +310,241 @@ class SurfaceStore extends ChangeNotifier {
         (surface.revision == held.revision &&
             !held.hasPayload &&
             surface.hasPayload);
+    // surface-streaming: the snapshot at the pending revision commits it
+    // and replaces the provisional view (SS3).
+    final committedStream = _endStreamAt(entry, surface.revision);
     if (!replaces) {
       _log('duplicate', surfaceId: surface.surfaceId, reason: 'snapshot');
+      if (committedStream) _notify();
       return;
     }
     _hold(entry, surface);
     entry._statusReason = null;
     _notify();
   }
+
+  // surface-streaming: begin
+  /// Told when a surface that never committed was dropped with its
+  /// streamed parts (a reconnect, a withdrawal): the chat forgets where it
+  /// placed it.
+  void Function(String surfaceId)? onStreamDropped;
+
+  /// Ends the stream and any withdrawal of [entry] at or below [revision]:
+  /// a committed snapshot now stands for it. Returns whether anything
+  /// changed.
+  bool _endStreamAt(SurfaceEntry entry, int revision) {
+    var changed = false;
+    final stream = entry._stream;
+    if (stream != null && stream.revision <= revision) {
+      entry._stream = null;
+      changed = true;
+    }
+    if (entry._withdrawing != null || entry._streamFailed) {
+      entry
+        .._withdrawing = null
+        .._withdrawReason = null
+        .._streamFailed = false;
+      changed = true;
+    }
+    return changed;
+  }
+
+  /// Applies one streamed part (surface-streaming SS3, SS5). A part of a
+  /// revision at or below the committed one is late and dropped; a newer
+  /// pending revision starts again from `seq` 0. A duplicate `seq` is
+  /// dropped. A gap (a part missed, or the first parts missed after a
+  /// reconnect) stops drawing that revision: the card waits for the commit.
+  void _applyStream(SurfaceStreamEvent event) {
+    final committed = _entries[event.surfaceId]?.revision ?? 0;
+    if (event.revision <= committed) {
+      _log('duplicate', surfaceId: event.surfaceId, reason: 'stream');
+      return;
+    }
+    final entry = _entryFor(event.surfaceId);
+    var stream = entry._stream;
+    if (stream != null && event.revision < stream.revision) {
+      _log('duplicate', surfaceId: event.surfaceId, reason: 'stream');
+      return;
+    }
+    if (stream == null || event.revision > stream.revision) {
+      stream = entry._stream = _SurfaceStream(event.revision);
+      entry
+        .._withdrawing = null
+        .._withdrawReason = null
+        .._streamFailed = false
+        .._used = ++_clock;
+      if (event.seq != 0) {
+        _log('gap', surfaceId: event.surfaceId, reason: 'stream_start');
+        stream.broken = true;
+        _notify();
+        return;
+      }
+    }
+    if (stream.broken) return;
+    if (event.seq < stream.nextSeq) {
+      _log('duplicate', surfaceId: event.surfaceId, reason: 'stream');
+      return;
+    }
+    if (event.seq > stream.nextSeq) {
+      _log('gap', surfaceId: event.surfaceId, reason: 'stream');
+      _breakStream(stream);
+      _notify();
+      return;
+    }
+    final added = payloadBytes({'messages': event.messages});
+    if (added == null ||
+        stream.bytes + added > maxPayloadBytes ||
+        stream.messages.length + event.messages.length > maxPatchMessages ||
+        payloadTooDeep(event.messages)) {
+      _log('gap', surfaceId: event.surfaceId, reason: 'stream_over_limit');
+      _breakStream(stream);
+      _notify();
+      return;
+    }
+    stream
+      ..nextSeq = event.seq + 1
+      ..bytes += added
+      ..sizeHint = event.sizeHint ?? stream.sizeHint
+      ..messages.addAll(event.messages)
+      ..hasControls = stream.hasControls || event.messages.any(_namesControl);
+    stream.view = stream.messages.isEmpty ? null : _provisionalView(entry);
+    _notify();
+  }
+
+  static void _breakStream(_SurfaceStream stream) {
+    stream
+      ..broken = true
+      ..messages.clear()
+      ..view = null;
+  }
+
+  /// The streamed parts so far as an envelope: status `streaming`, the
+  /// pending revision, the messages in the order they came. What the
+  /// committed copy says of the surface (its title, its fallback) stands in
+  /// until the commit brings the new one.
+  SurfaceEnvelope _provisionalView(SurfaceEntry entry) {
+    final stream = entry._stream!;
+    final held = entry._envelope;
+    String? catalogId;
+    for (final message in stream.messages) {
+      final create = message['createSurface'];
+      if (create is Map && create['catalogId'] is String) {
+        catalogId = create['catalogId'] as String;
+        break;
+      }
+    }
+    return SurfaceEnvelope(
+      surfaceId: entry.surfaceId,
+      name: held?.name ?? entry._row?.name ?? '',
+      renderer: SurfaceRendererId.a2ui,
+      rendererVersion: held?.renderer == SurfaceRendererId.a2ui
+          ? held!.rendererVersion
+          : SurfaceClientCapabilities.a2uiVersions.first,
+      catalogId: catalogId ?? held?.catalogId,
+      revision: stream.revision,
+      title: entry.title,
+      fallbackText: entry.fallbackText,
+      status: SurfaceStatus.streaming,
+      // The same message objects every time: a renderer that holds the
+      // earlier ones applies only the new tail.
+      payload: {'messages': UnmodifiableListView(List.of(stream.messages))},
+      sizeHint: stream.sizeHint ?? held?.sizeHint,
+    );
+  }
+
+  /// Component types that take input or send something.
+  static const _controlComponents = {
+    'Button',
+    'TextField',
+    'CheckBox',
+    'Slider',
+    'ChoicePicker',
+    'DateTimeInput',
+    'Toggle',
+  };
+
+  /// Whether [message] adds a component that takes input or carries an
+  /// action.
+  static bool _namesControl(Map<String, dynamic> message) {
+    final body = message['updateComponents'];
+    final components = body is Map ? body['components'] : null;
+    if (components is! List) return false;
+    for (final component in components) {
+      if (component is! Map) continue;
+      if (_controlComponents.contains(component['component']) ||
+          component.containsKey('action')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Withdraws the pending revision's parts (surface-streaming SS4). The
+  /// provisional view is kept as [SurfaceEntry.withdrawing] while it fades;
+  /// [finishWithdraw] ends that.
+  void _applyStreamAbort(SurfaceStreamAbortEvent event) {
+    final entry = _entries[event.surfaceId];
+    final stream = entry?._stream;
+    if (entry == null || stream == null || stream.revision != event.revision) {
+      _log('duplicate', surfaceId: event.surfaceId, reason: 'stream_abort');
+      return;
+    }
+    _log('stream_withdrawn', surfaceId: event.surfaceId, reason: event.reason);
+    entry
+      .._stream = null
+      .._withdrawing = stream.view
+      .._withdrawReason = event.reason;
+    if (stream.view == null) {
+      // Nothing was drawn: nothing fades.
+      finishWithdraw(event.surfaceId);
+      return;
+    }
+    _notify();
+  }
+
+  /// The withdrawn view of [surfaceId] has faded out. A surface that has a
+  /// committed revision shows it again. One that never committed shows that
+  /// it could not be finished, after a failure, or is dropped.
+  void finishWithdraw(String surfaceId) {
+    final entry = _entries[surfaceId];
+    if (entry == null || entry._stream != null) return;
+    final reason = entry._withdrawReason;
+    entry
+      .._withdrawing = null
+      .._withdrawReason = null;
+    if (!entry.hasCommitted) {
+      if (reason != null && SurfaceStreamAbortReason.isFailure(reason)) {
+        entry._streamFailed = true;
+      } else if (!entry._streamFailed) {
+        _drop(entry);
+      }
+    }
+    _notify();
+  }
+
+  void _drop(SurfaceEntry entry) {
+    _entries.remove(entry.surfaceId);
+    onStreamDropped?.call(entry.surfaceId);
+  }
+
+  /// Discards every provisional part: the connection was lost, and stream
+  /// parts are not replayed (SS4). A surface that never committed is
+  /// dropped; its snapshot, if it was sent meanwhile, is replayed or read.
+  void discardStreams() {
+    var changed = false;
+    for (final entry in _entries.values.toList()) {
+      if (entry._stream == null && entry._withdrawing == null) continue;
+      changed = true;
+      entry
+        .._stream = null
+        .._withdrawing = null
+        .._withdrawReason = null;
+      if (!entry.hasCommitted && !entry._streamFailed) _drop(entry);
+      _log('stream_discarded', surfaceId: entry.surfaceId);
+    }
+    if (changed) _notify();
+  }
+  // surface-streaming: end
 
   /// The size of [payload] as the contract counts it, or `null` when it is
   /// not JSON.
@@ -347,6 +636,7 @@ class SurfaceStore extends ChangeNotifier {
     for (final entry in idle) {
       if (extra <= 0) break;
       if (entry.status == SurfaceStatus.waiting) continue;
+      if (entry.streaming || entry.withdrawing != null) continue;
       _entries.remove(entry.surfaceId);
       extra--;
       _log('evicted', surfaceId: entry.surfaceId, reason: 'entry');
@@ -637,6 +927,9 @@ class SurfaceStore extends ChangeNotifier {
   /// recently shown others are read now. Any other surface is read when it
   /// is next shown.
   void reseed({String reason = 'reconnect'}) {
+    // surface-streaming: a reconnect discards provisional parts first, so a
+    // surface that never committed is not read (it does not exist yet).
+    discardStreams();
     if (_entries.isEmpty) return;
     _log('reseed', reason: reason);
     final entries = _entries.values.toList()

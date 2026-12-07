@@ -42,6 +42,7 @@ class SurfaceRenderRequest {
     this.onOpenLink,
     this.actionsEnabled = true,
     this.readOnly = false,
+    this.inert = false,
     this.fileRefBuilder,
     this.framed = false,
     this.trustedImageOrigins = const {},
@@ -81,6 +82,12 @@ class SurfaceRenderRequest {
 
   /// Inputs are shown but cannot be changed (an answered or closed form).
   final bool readOnly;
+
+  /// The surface is still streaming (surface-streaming SS8): no button,
+  /// field, slider, toggle or local binding responds, and each control is
+  /// shown and announced in the standard disabled state until the
+  /// committed snapshot arrives.
+  final bool inert;
 
   /// Opens a file reference the owner tapped: its path and kind (`file`,
   /// `image` or `artifact`). `null` when the chat offers no way to.

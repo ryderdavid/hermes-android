@@ -416,6 +416,7 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
     return HermesSurfaceScope(
       actionsEnabled: request.actionsEnabled,
       readOnly: request.readOnly,
+      inert: request.inert,
       framed: request.framed,
       trustedImageOrigins: request.trustedImageOrigins,
       fileRefBuilder: request.fileRefBuilder,
@@ -423,7 +424,15 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       revision: _envelope.revision,
       layouts: request.layouts,
       expanded: widget.expanded,
-      child: A2uiSurface(surface: surface),
+      // surface-streaming SS8: a tap on a card still streaming does nothing.
+      // Each control also shows the disabled state itself.
+      child: IgnorePointer(
+        ignoring: request.inert,
+        child: ExcludeFocus(
+          excluding: request.inert,
+          child: A2uiSurface(surface: surface),
+        ),
+      ),
     );
   }
 }

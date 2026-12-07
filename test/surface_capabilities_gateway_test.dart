@@ -69,6 +69,9 @@ void main() {
           },
         },
         'max_payload_bytes': 262144,
+        // surface-streaming 3.4: inside `surfaces`, where an older gateway
+        // ignores it.
+        'capabilities': ['ui.surface.stream'],
       },
     });
   });

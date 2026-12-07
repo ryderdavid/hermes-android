@@ -3432,6 +3432,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get surface_status_streaming => 'Hermes está dibujando esta tarjeta…';
 
   @override
+  String get surface_stream_drawing => 'Dibujando…';
+
+  @override
+  String get surface_stream_drawing_controls =>
+      'Dibujando… los botones funcionarán cuando la tarjeta esté terminada';
+
+  @override
+  String get surface_stream_arriving => 'Llega una tarjeta';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, tarjeta lista';
+  }
+
+  @override
+  String get surface_stream_failed => 'No se pudo terminar la tarjeta.';
+
+  @override
   String get surface_status_waiting => 'Hermes espera tu respuesta';
 
   @override

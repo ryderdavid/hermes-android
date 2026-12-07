@@ -98,7 +98,15 @@ void main() {
 
     expect(find.byKey(const Key('fake-surface-body')), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(_status(tester), 'Hermes is drawing this card…');
+    // surface-streaming: said in the card's footer, not under it.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('surface-card-frame')),
+        matching: find.text('Drawing…'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('surface-card-status')), findsNothing);
   });
 
   testWidgets('an unsupported renderer shows the fallback card', (

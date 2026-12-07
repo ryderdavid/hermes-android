@@ -88,15 +88,15 @@ void main() {
         reason: reason,
       );
       expect(
-        find.text('Hermes is drawing this card…'),
+        find.text('Drawing…'),
         streaming ? findsOneWidget : findsNothing,
         reason: reason,
       );
       if (streaming) {
-        // A thin line.
+        // A thin line, at the M3 track thickness.
         expect(
           tester.getSize(find.byKey(const Key('surface-card-progress'))).height,
-          2,
+          4,
         );
       }
       expect(tester.takeException(), isNull, reason: reason);

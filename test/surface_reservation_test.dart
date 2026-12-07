@@ -314,10 +314,10 @@ void main() {
           .getSize(find.byKey(const Key('surface-card-frame')))
           .height;
 
-      // Drawn and streaming, the card's frame is as tall plus only the
-      // 2dp progress line.
+      // Drawn and streaming, the card's frame is exactly as tall: the
+      // footer that says it is drawing is there in both (surface-streaming).
       final streamed = await _heightsWhileRowsFillIn(tester, sizeHint: _hint);
-      expect(streamed.first, loadingHeight + 2);
+      expect(streamed.first, loadingHeight);
 
       // No hint: the summary stands in, as before.
       await tester.pumpWidget(loading(null));

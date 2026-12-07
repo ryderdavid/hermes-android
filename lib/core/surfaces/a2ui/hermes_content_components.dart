@@ -196,7 +196,8 @@ Widget buildHermesToggle(
   final binding = props.writable('value');
   final action = props.action('action');
   final scope = HermesSurfaceScope.maybeOf(context);
-  final readOnly = scope?.readOnly ?? false;
+  // A card still streaming takes no input either (surface-streaming SS8).
+  final readOnly = (scope?.readOnly ?? false) || (scope?.inert ?? false);
   final still = hermesReducedMotion(context);
   final ValueChanged<bool>? onChanged = binding == null || readOnly
       ? null

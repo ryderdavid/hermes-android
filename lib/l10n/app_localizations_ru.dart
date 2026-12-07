@@ -3458,6 +3458,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_status_streaming => 'Hermes рисует эту карточку…';
 
   @override
+  String get surface_stream_drawing => 'Рисуется…';
+
+  @override
+  String get surface_stream_drawing_controls =>
+      'Рисуется… кнопки заработают, когда карточка будет готова';
+
+  @override
+  String get surface_stream_arriving => 'Карточка загружается';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, карточка готова';
+  }
+
+  @override
+  String get surface_stream_failed => 'Не удалось завершить карточку.';
+
+  @override
   String get surface_status_waiting => 'Hermes ждёт вашего ответа';
 
   @override

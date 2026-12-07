@@ -3434,6 +3434,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Hermes está desenhando este cartão…';
 
   @override
+  String get surface_stream_drawing => 'A desenhar…';
+
+  @override
+  String get surface_stream_drawing_controls =>
+      'A desenhar… os botões funcionam quando o cartão estiver pronto';
+
+  @override
+  String get surface_stream_arriving => 'Cartão a chegar';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, cartão pronto';
+  }
+
+  @override
+  String get surface_stream_failed => 'Não foi possível concluir o cartão.';
+
+  @override
   String get surface_status_waiting => 'O Hermes está aguardando sua resposta';
 
   @override
@@ -9447,6 +9465,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get surface_status_streaming =>
       'O Hermes está desenhando este cartão…';
+
+  @override
+  String get surface_stream_drawing => 'Desenhando…';
+
+  @override
+  String get surface_stream_drawing_controls =>
+      'Desenhando… os botões funcionam quando o cartão estiver pronto';
+
+  @override
+  String get surface_stream_arriving => 'Cartão chegando';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, cartão pronto';
+  }
+
+  @override
+  String get surface_stream_failed => 'Não foi possível concluir o cartão.';
 
   @override
   String get surface_status_waiting => 'O Hermes está aguardando sua resposta';

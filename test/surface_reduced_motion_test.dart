@@ -74,7 +74,7 @@ void main() {
       expect(bar.value, isNotNull);
     }
     // What it is doing is still said in words.
-    expect(find.text('Hermes is drawing this card…'), findsOneWidget);
+    expect(find.text('Drawing…'), findsOneWidget);
     expect(find.text('Build image'), findsOneWidget);
     // Settles at once: there is nothing to wait for.
     expect(await tester.pumpAndSettle(), 1);

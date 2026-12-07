@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
@@ -130,7 +131,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
        _newRequestId = newRequestId ?? const Uuid().v4 {
     store = SurfaceStore(fetch: gateway?.getSurface)
       ..addListener(_notify)
-      ..addListener(_forgetClosedState);
+      ..addListener(_forgetClosedState)
+      // surface-streaming: a card that never committed was dropped with its
+      // parts; it holds no place in the transcript any more.
+      ..onStreamDropped = _forgetStreamedSurface;
     // canvas: begin
     canvas =
         ChatCanvasBinding(
@@ -358,8 +362,11 @@ class ChatSurfacesBinding extends ChangeNotifier {
     if (!active) return true;
     final event = SurfaceEvent.parse(type, data);
     final surfaceId = event?.surfaceId;
-    // Placed where it arrived, not where the next frame finds the chat.
-    if (event is SurfaceSnapshotEvent &&
+    // Placed where it arrived, not where the next frame finds the chat. A
+    // new card that streams is placed by its first part (pending revision
+    // 1); its snapshot keeps that place.
+    if ((event is SurfaceSnapshotEvent ||
+            (event is SurfaceStreamEvent && event.revision == 1)) &&
         surfaceId != null &&
         store.entry(surfaceId) == null &&
         !_liveAnchors.containsKey(surfaceId)) {
@@ -431,6 +438,46 @@ class ChatSurfacesBinding extends ChangeNotifier {
       _afterApplied.add(callback);
     }
   }
+
+  // surface-streaming: begin
+  void _forgetStreamedSurface(String surfaceId) {
+    _liveAnchors.remove(surfaceId);
+    _toolSurfaces.removeWhere((_, id) => id == surfaceId);
+    _announced.remove(surfaceId);
+  }
+
+  /// The withdrawn provisional view of [surfaceId] has faded out.
+  void finishWithdraw(String surfaceId) => store.finishWithdraw(surfaceId);
+
+  /// What a screen reader was last told of each surface: the pending
+  /// revision it heard is arriving, and whether it heard that it is ready.
+  final Map<String, (int, bool)> _announced = {};
+
+  /// The one announcement due for [entry], if any (surface-streaming SS8,
+  /// board 4): "arriving" once when a pending revision starts to stream,
+  /// "ready" once when that revision commits. Nothing for the parts in
+  /// between, nothing for a card that never streamed, nothing on withdraw.
+  @visibleForTesting
+  String? takeStreamAnnouncement(SurfaceEntry entry, AppLocalizations l10n) {
+    final surfaceId = entry.surfaceId;
+    final pending = entry.pendingRevision;
+    final heard = _announced[surfaceId];
+    if (pending != null) {
+      if (heard?.$1 == pending) return null;
+      _announced[surfaceId] = (pending, false);
+      return l10n.surface_stream_arriving;
+    }
+    final revision = entry.envelope?.revision;
+    // A withdrawn update shows its older committed revision: not ready.
+    if (heard == null || heard.$2 || revision == null) return null;
+    if (revision < heard.$1 || entry.withdrawing != null) return null;
+    _announced[surfaceId] = (heard.$1, true);
+    final title = entry.title.trim();
+    return l10n.surface_stream_ready(
+      title.isEmpty ? l10n.surface_untitled : title,
+    );
+  }
+  // surface-streaming: end
 
   /// canvas: whether [event] is about a canvas surface.
   bool _isCanvasEvent(SurfaceEvent? event) => switch (event) {
@@ -1138,94 +1185,163 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
     });
   }
 
+  /// Tells a screen reader, once, that a card is arriving or ready
+  /// (surface-streaming SS8). Sent after the frame: never during build.
+  void _announce(BuildContext context, SurfaceEntry entry) {
+    final message = widget.binding.takeStreamAnnouncement(entry, context.l10n);
+    if (message == null) return;
+    final view = View.maybeOf(context);
+    final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
+    if (view == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(SemanticsService.sendAnnouncement(view, message, direction));
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final binding = widget.binding;
-    final row = widget.item.row;
     return ListenableBuilder(
       listenable: binding.store,
       builder: (context, _) {
-        final entry = binding.store.entry(widget.item.surfaceId);
         final surfaceId = widget.item.surfaceId;
-        // Until the saved local state has been read, drawing would start
-        // the surface from the gateway's values and overwrite the owner's.
-        if (entry == null || !binding.localStateReady) {
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: binding._cardHeights[surfaceId] ?? 0,
-            ),
-            child: SurfaceCard(
-              surfaceId: surfaceId,
-              sizeHint: entry?.envelope?.sizeHint,
-              title: entry?.title ?? row?.title ?? '',
-              fallbackText: entry?.fallbackText ?? row?.fallbackText ?? '',
-              status: entry?.status ?? row?.status ?? SurfaceStatus.unknown,
-              registry: binding.registry,
-              loading: true,
-            ),
-          );
+        final entry = binding.store.entry(surfaceId);
+        if (entry != null) _announce(context, entry);
+        // surface-streaming: a card that never committed and could not be
+        // finished leaves one line; the model's text follows it.
+        if (entry != null &&
+            entry.streamFailed &&
+            !entry.streaming &&
+            entry.withdrawing == null) {
+          return SurfaceStreamFailedNote(surfaceId: surfaceId);
         }
-        final drawn = entry.envelope?.hasPayload ?? false;
-        if (drawn) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            final height = context.size?.height;
-            if (height != null && height > 0) {
-              binding._cardHeights[surfaceId] = height;
-            }
-          });
-        }
-        final action = binding.actionState(entry.surfaceId);
-        final outcome = action?.outcome;
-        final l10n = context.l10n;
-        // Asked before the card draws, so the dropped state is not applied.
-        final revision = entry.envelope?.revision;
-        final notKept =
-            revision != null &&
-            binding.localState.isLoaded &&
-            binding.localState.localChangeNotKept(entry.surfaceId, revision);
-        return ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: drawn ? 0 : binding._cardHeights[surfaceId] ?? 0,
-          ),
-          child: SurfaceCard.entry(
-            entry: entry,
-            registry: binding.registry,
-            localState: binding.localState,
-            layouts: binding.layouts,
-            onAction: (name, actionContext) => unawaited(
-              binding.sendAction(entry.surfaceId, name, actionContext),
-            ),
-            onOpenLink: binding.openLink,
-            fileRefBuilder: binding.fileRefBuilder,
-            trustedImageOrigins: binding.trustedImageOrigins,
-            busy: action?.busy ?? false,
-            awaitingReply: action?.awaitingReply ?? false,
-            notice: switch (outcome) {
-              null => notKept ? l10n.surface_local_change_not_kept : null,
-              SurfaceActionOutcome.sent => switch (action?.chosen) {
-                final String chosen => l10n.surface_action_chose(chosen),
-                null => l10n.surface_action_sent,
-              },
-              SurfaceActionOutcome.stale => l10n.surface_action_stale,
-              SurfaceActionOutcome.closed => l10n.surface_action_closed,
-              SurfaceActionOutcome.busy => l10n.surface_action_busy,
-              SurfaceActionOutcome.failed => l10n.surface_action_failed,
-            },
-            noticeIsError:
-                outcome == SurfaceActionOutcome.busy ||
-                outcome == SurfaceActionOutcome.failed,
-            onExpand: binding.workspace == null
-                ? null
-                : () => binding.openWorkspace(entry.surfaceId),
-            onRenderFailure: (reason) => binding.store.log(
-              'render_failed',
-              surfaceId: entry.surfaceId,
-              reason: reason,
-            ),
-          ),
+        // Always this shape, so the card keeps its element from streaming
+        // to committed; a withdrawn view fades out in it.
+        return SurfaceWithdrawFade(
+          withdrawing: entry?.withdrawing != null,
+          onWithdrawn: () => binding.finishWithdraw(surfaceId),
+          child: _buildCard(context, entry),
         );
       },
+    );
+  }
+
+  Widget _buildCard(BuildContext context, SurfaceEntry? entry) {
+    final binding = widget.binding;
+    final row = widget.item.row;
+    final surfaceId = widget.item.surfaceId;
+    // surface-streaming: the provisional view of the pending revision
+    // (or the one fading out), drawn into the room its size hint reserves.
+    // Its controls are inert; the committed copy is not touched.
+    final provisional = entry?.withdrawing ?? entry?.provisional;
+    if (entry != null && (provisional != null || entry.streaming)) {
+      return ConstrainedBox(
+        // An update never draws shorter than the card it replaces while it
+        // streams, so nothing below it moves up and back.
+        constraints: BoxConstraints(
+          minHeight: entry.hasCommitted
+              ? binding._cardHeights[surfaceId] ?? 0
+              : 0,
+        ),
+        child: SurfaceCard(
+          surfaceId: surfaceId,
+          title: entry.title,
+          fallbackText: entry.fallbackText,
+          status: SurfaceStatus.streaming,
+          registry: binding.registry,
+          envelope: provisional,
+          // A part was missed: the reserved room waits for the commit.
+          loading: provisional == null,
+          sizeHint: provisional?.sizeHint ?? entry.envelope?.sizeHint,
+          layouts: binding.layouts,
+          onOpenLink: binding.openLink,
+          fileRefBuilder: binding.fileRefBuilder,
+          trustedImageOrigins: binding.trustedImageOrigins,
+          streamHasControls: entry.streamHasControls,
+          onRenderFailure: (reason) => binding.store.log(
+            'render_failed',
+            surfaceId: surfaceId,
+            reason: 'stream:$reason',
+          ),
+        ),
+      );
+    }
+    // Until the saved local state has been read, drawing would start
+    // the surface from the gateway's values and overwrite the owner's.
+    if (entry == null || !binding.localStateReady) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: binding._cardHeights[surfaceId] ?? 0,
+        ),
+        child: SurfaceCard(
+          surfaceId: surfaceId,
+          sizeHint: entry?.envelope?.sizeHint,
+          title: entry?.title ?? row?.title ?? '',
+          fallbackText: entry?.fallbackText ?? row?.fallbackText ?? '',
+          status: entry?.status ?? row?.status ?? SurfaceStatus.unknown,
+          registry: binding.registry,
+          loading: true,
+        ),
+      );
+    }
+    final drawn = entry.envelope?.hasPayload ?? false;
+    if (drawn && !entry.streaming && entry.withdrawing == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final height = context.size?.height;
+        if (height != null && height > 0) {
+          binding._cardHeights[surfaceId] = height;
+        }
+      });
+    }
+    final action = binding.actionState(entry.surfaceId);
+    final outcome = action?.outcome;
+    final l10n = context.l10n;
+    // Asked before the card draws, so the dropped state is not applied.
+    final revision = entry.envelope?.revision;
+    final notKept =
+        revision != null &&
+        binding.localState.isLoaded &&
+        binding.localState.localChangeNotKept(entry.surfaceId, revision);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: drawn ? 0 : binding._cardHeights[surfaceId] ?? 0,
+      ),
+      child: SurfaceCard.entry(
+        entry: entry,
+        registry: binding.registry,
+        localState: binding.localState,
+        layouts: binding.layouts,
+        onAction: (name, actionContext) =>
+            unawaited(binding.sendAction(entry.surfaceId, name, actionContext)),
+        onOpenLink: binding.openLink,
+        fileRefBuilder: binding.fileRefBuilder,
+        trustedImageOrigins: binding.trustedImageOrigins,
+        busy: action?.busy ?? false,
+        awaitingReply: action?.awaitingReply ?? false,
+        notice: switch (outcome) {
+          null => notKept ? l10n.surface_local_change_not_kept : null,
+          SurfaceActionOutcome.sent => switch (action?.chosen) {
+            final String chosen => l10n.surface_action_chose(chosen),
+            null => l10n.surface_action_sent,
+          },
+          SurfaceActionOutcome.stale => l10n.surface_action_stale,
+          SurfaceActionOutcome.closed => l10n.surface_action_closed,
+          SurfaceActionOutcome.busy => l10n.surface_action_busy,
+          SurfaceActionOutcome.failed => l10n.surface_action_failed,
+        },
+        noticeIsError:
+            outcome == SurfaceActionOutcome.busy ||
+            outcome == SurfaceActionOutcome.failed,
+        onExpand: binding.workspace == null
+            ? null
+            : () => binding.openWorkspace(entry.surfaceId),
+        onRenderFailure: (reason) => binding.store.log(
+          'render_failed',
+          surfaceId: entry.surfaceId,
+          reason: reason,
+        ),
+      ),
     );
   }
 }

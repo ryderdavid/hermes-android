@@ -3337,6 +3337,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_status_streaming => 'Hermes가 이 카드를 그리는 중…';
 
   @override
+  String get surface_stream_drawing => '그리는 중…';
+
+  @override
+  String get surface_stream_drawing_controls => '그리는 중… 카드가 완성되면 버튼이 작동합니다';
+
+  @override
+  String get surface_stream_arriving => '카드 도착 중';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, 카드 준비됨';
+  }
+
+  @override
+  String get surface_stream_failed => '카드를 완성하지 못했습니다.';
+
+  @override
   String get surface_status_waiting => 'Hermes가 답변을 기다리고 있습니다';
 
   @override

@@ -3443,6 +3443,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get surface_status_streaming => 'Hermes zeichnet diese Karte…';
 
   @override
+  String get surface_stream_drawing => 'Wird gezeichnet…';
+
+  @override
+  String get surface_stream_drawing_controls =>
+      'Wird gezeichnet… Schaltflächen funktionieren, sobald die Karte fertig ist';
+
+  @override
+  String get surface_stream_arriving => 'Karte kommt';
+
+  @override
+  String surface_stream_ready(Object title) {
+    return '$title, Karte fertig';
+  }
+
+  @override
+  String get surface_stream_failed =>
+      'Die Karte konnte nicht fertiggestellt werden.';
+
+  @override
   String get surface_status_waiting => 'Hermes wartet auf deine Antwort';
 
   @override
