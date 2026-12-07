@@ -410,9 +410,14 @@ not turn it on. Turning it on needs both the switch and a linked key
   threads); they do not inherit route B by default, so long work does not
   spend the Gemini budget. A thread that does run on route B is charged to
   it.
-- The default model for route B is `providers.gemini.default_model`, set
-  by the owner from the provider's catalog; no model is guessed here (see
-  Open Questions).
+- Route B offers the Gemini 4 models: `gemini-4-hydrogen`,
+  `gemini-4-neon` and `gemini-4-carbon` (owner decision 2026-12-07). The
+  default, `providers.gemini.default_model`, is `gemini-4-neon` until the
+  owner changes it in Settings. Whether the Gemini API serves these ids
+  under these names is checked against the API's model list when the key
+  is linked: an id the API does not list is shown as a row that cannot be
+  used yet, with that reason, and no other model is swapped in. Because
+  Antigravity offers the same ids, the ambiguity rule in GR1 applies.
 
 ### GR17. Cards
 
@@ -517,9 +522,9 @@ Checked against
 
 ## Open Questions
 
-- **Route B default model.** Which Gemini API model should orchestrate
-  (the catalog's Pro or Flash model, or a Gemini 4 id if the API offers
-  one)? Owner's choice; the design does not pick one.
+- ~~Route B default model.~~ Decided 2026-12-07: the Gemini 4 models
+  (Hydrogen, Neon, Carbon), default Neon (GR16). Still to check at build
+  time: that the Gemini API lists those ids.
 - **Does the developer credit cover API calls?** The $40 a month is the
   owner's statement. Whether Google applies it to Gemini API usage, and
   on what month boundary, is not checked.

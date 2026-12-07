@@ -117,3 +117,21 @@ its Google endpoint as not local.
 #### Scenario: Locality
 - **WHEN** a chat's runtime resolves to provider `gemini`
 - **THEN** `runtime_is_local` returns false
+
+### Requirement: Route B offers the Gemini 4 models
+Route B SHALL offer `gemini-4-hydrogen`, `gemini-4-neon` and
+`gemini-4-carbon`, with `gemini-4-neon` as the default until the owner
+changes it. When the key is linked, the gateway SHALL check these ids
+against the Gemini API's model list. An id the API does not list SHALL be
+shown as unavailable with that reason, and no other model SHALL be used
+in its place.
+
+#### Scenario: All three listed
+- **WHEN** the owner links a key and the API lists all three ids
+- **THEN** the picker shows Hydrogen, Neon and Carbon under the Gemini
+  API, labelled Metered, with Neon as the default
+
+#### Scenario: An id missing from the API
+- **WHEN** the API does not list `gemini-4-carbon`
+- **THEN** Carbon is shown under the Gemini API as not available, with
+  the reason, and choosing another model is left to the owner
