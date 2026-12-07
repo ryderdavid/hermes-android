@@ -8,6 +8,7 @@ import android.provider.OpenableColumns
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hermesagent.hermes_android.artifactposter.HtmlPosterCapture
 import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
+import com.hermesagent.hermes_android.trustedhost.WebViewProfiles
 import com.hermesagent.hermes_android.trustedhost.WebViewStartUp
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -49,6 +50,8 @@ class MainActivity : FlutterActivity() {
         )
         // Only listens: start-up runs when Dart asks, never at launch (W2).
         WebViewStartUp(this).register(flutterEngine.dartExecutor.binaryMessenger)
+        // Per-tier storage for the plugin's WebViews: the T2 live view (W4).
+        WebViewProfiles(flutterEngine).register()
         // Dart destroys workspace and live HTML WebViews from a level it
         // chooses (lib/core/trusted_host/webview_reclaim.dart, W5).
         memoryChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, memoryChannelName)

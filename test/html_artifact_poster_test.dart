@@ -1,21 +1,26 @@
 // HTML artifacts in the transcript are static posters; the live view runs
 // only when expanded, one at a time (openspec
-// `transcript-placement-and-streaming` tasks 6.1, 6.2, 6.4; rule W1).
+// `transcript-placement-and-streaming` tasks 6.1, 6.2, 6.4, 8.2, 8.4;
+// rules W1, W4, W5).
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/artifact_full_view.dart';
 import 'package:hermes_android/core/artifacts/html_poster.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/trusted_host/trust_tier.dart';
+import 'package:hermes_android/core/trusted_host/webview_profile.dart';
+import 'package:hermes_android/core/trusted_host/webview_reclaim.dart';
 import 'package:hermes_android/core/utils/html_artifact_preview.dart';
 import 'package:hermes_android/core/utils/media_tags.dart';
 import 'package:hermes_android/core/widgets/html_artifact_preview.dart';
 import 'package:hermes_android/core/widgets/media_artifact_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'support/fake_html_posters.dart';
@@ -78,6 +83,21 @@ class _FakeController extends PlatformWebViewController {
   @override
   Future<Object> runJavaScriptReturningResult(String javaScript) async =>
       'null';
+}
+
+/// Records which profile each live view asks for, and how many documents
+/// its WebView had loaded by then.
+class _RecordingProfiles extends WebViewProfiles {
+  final List<(TrustTier, int)> asked = [];
+
+  @override
+  Future<bool> use(WebViewController controller, TrustTier tier) async {
+    asked.add((
+      tier,
+      (controller.platform as _FakeController).loadedHtml.length,
+    ));
+    return true;
+  }
 }
 
 class _FakeNavigationDelegate extends PlatformNavigationDelegate {
@@ -183,10 +203,18 @@ Future<ValueNotifier<ThemeMode>> _pumpTranscript(
 
 void main() {
   late _FakeWebViewPlatform platform;
+  late _RecordingProfiles profiles;
 
   setUp(() {
     platform = _FakeWebViewPlatform();
     WebViewPlatform.instance = platform;
+    profiles = _RecordingProfiles();
+    WebViewProfiles.instance = profiles;
+    WebViewReclaim.instance = WebViewReclaim();
+  });
+  tearDown(() {
+    WebViewReclaim.instance.dispose();
+    WebViewProfiles.instance = WebViewProfiles();
   });
 
   group('posters (6.1)', () {
@@ -533,12 +561,22 @@ void main() {
       expect(find.byKey(const Key('fake-webview')), findsOneWidget);
     });
 
+    /// `MainActivity` forwarding `onTrimMemory` at [level].
+    Future<void> trim(WidgetTester tester, int level) =>
+        tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          WebViewReclaim.defaultChannel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('trimMemory', level),
+          ),
+          (_) {},
+        );
+
     testWidgets('memory pressure destroys the WebView; Refresh reloads it', (
       tester,
     ) async {
       await pump(tester, [live(const Key('a'))]);
       await tester.pumpAndSettle();
-      tester.binding.handleMemoryPressure();
+      await trim(tester, WebViewReclaim.defaultTrimLevel);
       await tester.pumpAndSettle();
       expect(HtmlArtifactPreview.debugLiveCount, 0);
       expect(platform.controllers.single.unloaded, isTrue);
@@ -547,6 +585,57 @@ void main() {
       await tester.pumpAndSettle();
       expect(platform.controllers, hasLength(2));
       expect(HtmlArtifactPreview.debugLiveCount, 1);
+    });
+
+    testWidgets('it follows the canvas trim level, not its own signal (8.2)', (
+      tester,
+    ) async {
+      await pump(tester, [live(const Key('a'))]);
+      await tester.pumpAndSettle();
+      // Flutter's own memory-pressure call and trims below the level keep
+      // the page.
+      tester.binding.handleMemoryPressure();
+      await trim(tester, WebViewReclaim.defaultTrimLevel - 1);
+      await tester.pumpAndSettle();
+      expect(HtmlArtifactPreview.debugLiveCount, 1);
+      expect(platform.controllers.single.unloaded, isFalse);
+      // The canvas's signal destroys it, at once, without a frame.
+      WebViewReclaim.instance.onTrimMemory(WebViewReclaim.defaultTrimLevel);
+      expect(HtmlArtifactPreview.debugLiveCount, 0);
+      expect(platform.controllers.single.unloaded, isTrue);
+    });
+
+    testWidgets('memory pressure while hidden loads afresh on return', (
+      tester,
+    ) async {
+      await pump(tester, [live(const Key('a'))]);
+      await tester.pumpAndSettle();
+      final first = platform.controllers.single;
+      // Hidden comes before paused; the trim can land in between.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await trim(tester, WebViewReclaim.defaultTrimLevel);
+      await tester.pumpAndSettle();
+      expect(HtmlArtifactPreview.debugLiveCount, 0);
+      expect(first.unloaded, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(platform.controllers, hasLength(2));
+      expect(HtmlArtifactPreview.debugLiveCount, 1);
+      expect(find.byKey(const Key('html-artifact-reload')), findsNothing);
+    });
+
+    testWidgets('each live WebView takes the T2 profile before it loads '
+        '(W4, 8.4)', (tester) async {
+      await pump(tester, [live(const Key('a'))]);
+      await tester.pumpAndSettle();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(platform.controllers, hasLength(2));
+      expect(profiles.asked, [(TrustTier.t2, 0), (TrustTier.t2, 0)]);
+      expect(TrustTier.t2.profileName, isNot(TrustTier.t1.profileName));
     });
 
     testWidgets('closing the chat full view destroys its WebView', (
