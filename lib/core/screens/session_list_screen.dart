@@ -1222,8 +1222,12 @@ class _SessionListScreenState extends State<SessionListScreen> {
             ListTile(
               leading: const Icon(Icons.settings),
               title: Text(context.l10n.settings),
-              onTap: () =>
-                  _openScreen(SettingsScreen(connection: widget.connection)),
+              onTap: () => _openScreen(
+                SettingsScreen(
+                  connection: widget.connection,
+                  gateway: _desktopGateway,
+                ),
+              ),
             ),
           ],
         ),

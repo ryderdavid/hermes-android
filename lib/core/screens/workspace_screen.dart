@@ -1724,7 +1724,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       case 'memory':
         _push(MemoryScreen(connection: connection));
       case 'settings':
-        _push(SettingsScreen(connection: connection));
+        _push(SettingsScreen(connection: connection, gateway: _ownedGateway));
       case 'dashboard':
         unawaited(_openDashboard());
     }

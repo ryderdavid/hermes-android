@@ -12,6 +12,7 @@ import '../surfaces/canvas/canvas_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
+import 'mcp_phone_oauth.dart';
 
 typedef DesktopAsyncEventCallback =
     void Function(String mobileSessionId, StreamEvent event);
@@ -624,6 +625,14 @@ class DesktopGatewayClient {
   /// outcome of real calls, so a feature can degrade politely on an older
   /// gateway instead of failing.
   CapabilityRegistry get capabilities => _capabilities;
+
+  McpPhoneOAuth newMcpSignIn(Future<bool> Function(Uri) openBrowser) =>
+      McpPhoneOAuth(() {
+        if (!_dashboard.usesAuthenticatedGateway) {
+          throw McpSignInResult.unsupported;
+        }
+        return _connectControl();
+      }, openBrowser);
 
   /// Opens (or reuses) the gateway socket without binding it to a session.
   Future<WsClient> _connectControl() => _ensureSocket();

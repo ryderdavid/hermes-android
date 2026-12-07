@@ -9,6 +9,44 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get mcpSignInCancelled => 'Sign-in cancelled.';
+
+  @override
+  String get mcpSignIn => 'MCP server sign-in';
+
+  @override
+  String get mcpServerName => 'Configured MCP server name';
+
+  @override
+  String get mcpSignInHint =>
+      'Enter the server name from this gateway profile. Sign-in opens in your browser.';
+
+  @override
+  String get mcpSignInApproved => 'The gateway confirmed sign-in.';
+
+  @override
+  String get mcpSignInExpired => 'Sign-in expired. Start again.';
+
+  @override
+  String get mcpSignInDisconnected =>
+      'Gateway disconnected. Reconnect and start again.';
+
+  @override
+  String get mcpSignInUnsupported =>
+      'This gateway or server does not support phone-local OAuth.';
+
+  @override
+  String get mcpSignInBrowserFailed => 'Could not open the sign-in browser.';
+
+  @override
+  String get mcpSignInFailed =>
+      'Sign-in did not complete. Check the server name and gateway connection, then try again.';
+
+  @override
+  String get mcpSignInWaiting =>
+      'Complete sign-in in your browser, then return here.';
+
+  @override
   String get a_one_off_question_archives_itself_after_72_hours_anything =>
       '일회성 질문입니다. 72시간 후에 자동으로 보관 처리되며, 보관할 가치가 있는 내용은 기억에 유지됩니다.';
 

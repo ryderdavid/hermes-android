@@ -114,6 +114,72 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @mcpSignInCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get mcpSignInCancelled;
+
+  /// No description provided for @mcpSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP server sign-in'**
+  String get mcpSignIn;
+
+  /// No description provided for @mcpServerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured MCP server name'**
+  String get mcpServerName;
+
+  /// No description provided for @mcpSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the server name from this gateway profile. Sign-in opens in your browser.'**
+  String get mcpSignInHint;
+
+  /// No description provided for @mcpSignInApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway confirmed sign-in.'**
+  String get mcpSignInApproved;
+
+  /// No description provided for @mcpSignInExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in expired. Start again.'**
+  String get mcpSignInExpired;
+
+  /// No description provided for @mcpSignInDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway disconnected. Reconnect and start again.'**
+  String get mcpSignInDisconnected;
+
+  /// No description provided for @mcpSignInUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway or server does not support phone-local OAuth.'**
+  String get mcpSignInUnsupported;
+
+  /// No description provided for @mcpSignInBrowserFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the sign-in browser.'**
+  String get mcpSignInBrowserFailed;
+
+  /// No description provided for @mcpSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in did not complete. Check the server name and gateway connection, then try again.'**
+  String get mcpSignInFailed;
+
+  /// No description provided for @mcpSignInWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sign-in in your browser, then return here.'**
+  String get mcpSignInWaiting;
+
   /// No description provided for @a_one_off_question_archives_itself_after_72_hours_anything.
   ///
   /// In en, this message translates to:

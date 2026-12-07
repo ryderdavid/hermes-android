@@ -1,5 +1,6 @@
 // Settings screen for model selection, theme toggle, and app info.
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import '../widgets/surface_inspector_setting_tile.dart';
@@ -14,6 +15,8 @@ import '../services/turn_notification_service.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import 'appearance_screen.dart';
+import '../services/desktop_gateway_client.dart';
+import '../widgets/mcp_sign_in_dialog.dart';
 import '../widgets/config_backup_card.dart';
 import '../widgets/agent_credential_card.dart';
 import '../widgets/settings_group.dart';
@@ -29,7 +32,8 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 
 class SettingsScreen extends StatefulWidget {
   final SavedConnection connection;
-  const SettingsScreen({required this.connection, super.key});
+  final DesktopGatewayClient? gateway;
+  const SettingsScreen({required this.connection, this.gateway, super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -195,6 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onRetry: _loadData,
           ),
           const SizedBox(height: HermesSpacing.xl),
+          if (Platform.isAndroid && widget.gateway != null) _mcpSignInTile(),
           _buildPreferencesGroup(),
           _buildAboutGroup(),
         ],
@@ -211,6 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: HermesSpacing.xl),
         _buildPreferencesGroup(),
 
+        if (Platform.isAndroid && widget.gateway != null) _mcpSignInTile(),
         // ---- Section: Model ----
         SettingsGroup(
           title: context.l10n.profile_default_model,
@@ -270,6 +276,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
     );
   }
+
+  Widget _mcpSignInTile() => ListTile(
+    leading: const Icon(Icons.login),
+    title: Text(context.l10n.mcpSignIn),
+    onTap: () => showDialog<void>(
+      context: context,
+      builder: (_) => McpSignInDialog(
+        createAttempt: () => widget.gateway!.newMcpSignIn(
+          (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+        ),
+      ),
+    ),
+  );
 
   ConfigBackupIo _backupIo() {
     final app = context.findAncestorStateOfType<HermesAppState>()!;

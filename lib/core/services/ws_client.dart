@@ -445,6 +445,12 @@ class WsClient {
     }
   }
 
+  /// Subscribe to the lifetime of this socket generation, without replacing the chat observer.
+  void Function() watchDisconnect(void Function() onClose) {
+    final token = _addConnectionClosedListener(onClose);
+    return () => _removeConnectionClosedListener(token);
+  }
+
   int _addConnectionClosedListener(void Function() callback) {
     final token = _nextConnectionClosedListenerToken++;
     _connectionClosedListeners[token] = _ConnectionClosedListener(

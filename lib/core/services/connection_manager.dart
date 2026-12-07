@@ -1400,6 +1400,9 @@ class DashboardClient {
 
   String get baseUrl => _baseUrl;
 
+  /// OAuth relay must never bootstrap from the open dashboard SPA token.
+  bool get usesAuthenticatedGateway => _proxied || _usesPasswordAuth;
+
   bool get _usesPasswordAuth =>
       (_username?.isNotEmpty ?? false) && (_password?.isNotEmpty ?? false);
 
