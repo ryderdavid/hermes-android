@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_binding.dart';
@@ -16,12 +17,14 @@ import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/surfaces/workspace/surface_workspace.dart';
+import 'package:hermes_android/core/surfaces/workspace/workspace_chat_drawer.dart';
 import 'package:hermes_android/core/trusted_host/trusted_host_controller.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_canvas.dart';
+import '../support/fake_platform_views.dart';
 
 class _Harness {
   _Harness(this.gateway);
@@ -49,6 +52,7 @@ Future<_Harness> _pump(
   FakeCanvasGateway? gateway,
   Size size = const Size(412, 892),
   ThemeData? theme,
+  WorkspaceChatDrawerController? chatDrawer,
 }) async {
   final harness = _Harness(
     gateway ??
@@ -109,6 +113,15 @@ Future<_Harness> _pump(
         locale: const Locale('en'),
         home: SurfaceWorkspaceHost(
           controller: harness.workspace,
+          chatDrawerBuilder: chatDrawer == null
+              ? null
+              : (context, canvas) => WorkspaceChatDrawer(
+                  controller: chatDrawer,
+                  canvas: canvas,
+                  preview: 'Last reply',
+                  transcript: const SizedBox.shrink(),
+                  composer: const SizedBox(height: 72),
+                ),
           child: Scaffold(
             body: Column(
               children: [
@@ -1234,6 +1247,67 @@ void main() {
         const CanvasViewport(x: 120, y: -40, zoom: 1.25),
       );
     });
+
+    // Task 8.1 (W3/P7): the real platform view, not a stand-in, keeps its
+    // native view across the 840dp switch both ways.
+    for (final drawer in [false, true]) {
+      testWidgets('the workspace platform view survives 600dp to 884dp and '
+          'back${drawer ? ' (chat drawer)' : ''}', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final views = FakeAndroidPlatformViews(
+          tester,
+          viewType: PlatformTrustedHostBackend.viewType,
+        );
+        final chatDrawer = drawer ? WorkspaceChatDrawerController() : null;
+        if (chatDrawer != null) addTearDown(chatDrawer.dispose);
+        final harness = await _pump(
+          tester,
+          size: const Size(600, 892),
+          chatDrawer: chatDrawer,
+        );
+        harness.canvas.newController = TrustedHostController.new;
+        await tester.tap(find.byKey(const Key('surface-card-expand')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
+        expect(views.created, hasLength(1));
+        final id = views.created.single;
+        final element = tester.element(find.byType(AndroidView));
+        final state = tester.state(find.byType(AndroidView));
+
+        Future<void> resize(double width) async {
+          tester.view.physicalSize = Size(width, 892);
+          await tester.pumpAndSettle();
+          expect(find.byType(AndroidView), findsOneWidget);
+          expect(
+            identical(tester.element(find.byType(AndroidView)), element),
+            isTrue,
+          );
+          expect(
+            identical(tester.state(find.byType(AndroidView)), state),
+            isTrue,
+          );
+          expect(views.created, [id]);
+          expect(views.disposed, isEmpty);
+        }
+
+        await resize(884);
+        if (!drawer) {
+          expect(find.byKey(const Key('workspace-split')), findsOneWidget);
+        }
+        await resize(600);
+        await resize(884);
+        // Loaded once: the page was never reloaded.
+        expect(
+          views.viewCalls[id]!.where((call) => call.method == 'load'),
+          hasLength(1),
+        );
+
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        expect(views.disposed, [id]);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
 
     testWidgets('a recreated page is given the selection and viewport again', (
       tester,
