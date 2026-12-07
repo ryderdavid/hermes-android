@@ -1182,11 +1182,19 @@ void main() {
         expect(inSurfaceCard(find.text('Plan B')), findsOneWidget);
         expect(inSurfaceCard(find.text('28 GBP / month')), findsOneWidget);
 
-        // The head revision (r2) shows its document in its card.
+        // The head revision (r2) shows its content in its card with no tap.
+        // Since transcript-placement 6.1 (hmy-b9hc.2.5) that content is its
+        // static poster, not a live page (rule W1), as task 4.1 anticipates.
         scroll.jumpTo(scroll.position.maxScrollExtent);
         await tester.pumpAndSettle();
         expect(find.text('Revision 2'), findsOneWidget);
-        expect(find.text('Headline 2').hitTestable(), findsOneWidget);
+        final drawnPoster = find.byWidgetPredicate((w) {
+          final key = w.key;
+          return key is ValueKey<String> &&
+              key.value.startsWith('media-card-poster-') &&
+              !key.value.startsWith('media-card-poster-pending-');
+        });
+        expect(drawnPoster.hitTestable(), findsWidgets);
         expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
       });
 

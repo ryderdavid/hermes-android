@@ -78,19 +78,19 @@ Bead: hmy-b9hc.2.4.
 
 Bead: hmy-b9hc.2.5.
 
-- [ ] 6.1 [app] Replace the inline `WebViewWidget` with a poster widget
+- [x] 6.1 [app] Replace the inline `WebViewWidget` with a poster widget
   and a capture queue (one offscreen WebView at a time, destroyed after
   capture, 3 s timeout). Verify with widget tests: ten HTML cards create
   no WebView after capture; a failed capture shows the file card.
-- [ ] 6.2 [app] Cache posters by content hash, width bucket and
+- [x] 6.2 [app] Cache posters by content hash, width bucket and
   appearance. Verify a reopened chat creates no WebView, and a theme
   switch shows the other poster.
-- [ ] 6.3 [app] Change the CSP to the closed policy and add the WebRTC
+- [x] 6.3 [app] Change the CSP to the closed policy and add the WebRTC
   constructor shim. Verify with tests on the served document: no
   `https:` in any directive, a remote script and a fetch are blocked,
   inline script runs, `RTCPeerConnection` is undefined. Extend the genUI D15
   `knownOpenChannels` test to the T2 preview.
-- [ ] 6.4 [app] Make the fullscreen viewer the only live host, one at a
+- [x] 6.4 [app] Make the fullscreen viewer the only live host, one at a
   time, destroyed on close, Back, background and trim memory. Verify with
   a widget test counting live WebViews.
 
