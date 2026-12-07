@@ -28,6 +28,11 @@ class _Files implements RemoteFilesDataSource {
 const _html = '<html><body><button>Go</button></body></html>';
 const _ref = MediaTagRef(path: '/out/board.html');
 
+/// The inline poster's reserved surface.
+final Finder _poster = find.byKey(
+  const Key('media-card-preview-/out/board.html'),
+);
+
 Future<List<String>> _pump(
   WidgetTester tester, {
   required Size window,
@@ -100,11 +105,11 @@ void main() {
       ('narrow', const Size(300, 900), 220.0, 240.0),
       ('landscape', const Size(900, 400), 332.0, 160.0),
     ]) {
-      testWidgets('$name window sizes the preview and keeps expand', (
+      testWidgets('$name window sizes the poster and keeps expand', (
         tester,
       ) async {
         await _pump(tester, window: window, bubble: bubble);
-        final preview = tester.getSize(find.byKey(const Key('preview-stub')));
+        final preview = tester.getSize(_poster);
         expect(preview.width, bubble);
         expect(preview.height, closeTo(expected, 0.5));
         expect(find.byKey(const Key('media-card-maximize')), findsOneWidget);
@@ -117,10 +122,7 @@ void main() {
         window: const Size(900, 500),
         padding: const EdgeInsets.only(top: 50, bottom: 50),
       );
-      expect(
-        tester.getSize(find.byKey(const Key('preview-stub'))).height,
-        closeTo(160, 0.5),
-      );
+      expect(tester.getSize(_poster).height, closeTo(160, 0.5));
     });
   });
 

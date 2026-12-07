@@ -181,6 +181,10 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// The inline poster of the card for [path] (the transcript holds no live
+/// view, W1).
+Finder _posterOf(String path) => find.byKey(Key('media-card-poster-$path'));
+
 Finder get _footer => find.byKey(const Key('workspace-footer'));
 Finder get _footerField =>
     find.descendant(of: _footer, matching: find.byType(TextField));
@@ -401,7 +405,7 @@ void main() {
       await tester.pump();
       scroll.jumpTo(0);
       await tester.pumpAndSettle();
-      expect(find.text('Headline 1'), findsOneWidget);
+      expect(_posterOf(_path(1)), findsOneWidget);
       voice.emitFinal('soften the headline');
       await tester.pump();
       await tester.tap(find.byTooltip('Send'));
@@ -478,7 +482,7 @@ void main() {
       // expanded comparison covers it and wins.
       scroll.jumpTo(scroll.position.maxScrollExtent);
       await tester.pumpAndSettle();
-      expect(find.text('Headline 1').hitTestable(), findsOneWidget);
+      expect(_posterOf(_path(1)).hitTestable(), findsOneWidget);
       final opened = scroll.position.pixels;
       // Expand without scrolling, so the briefing stays the most visible
       // card underneath the expanded view.
@@ -629,15 +633,15 @@ void main() {
       final scroll = _transcript(tester);
       scroll.jumpTo(0);
       await tester.pumpAndSettle();
-      expect(find.text('Headline 2'), findsNothing);
-      await tester.longPress(find.text('Headline 1'));
+      expect(_posterOf(_path(2)), findsNothing);
+      await tester.longPress(_posterOf(_path(1)));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('media-card-menu-revision-2')), findsOne);
       await tester.tap(find.byKey(const Key('media-card-menu-revision-2')));
       await tester.pumpAndSettle();
       // Scrolled to the r2 card; no full view was opened for it.
       expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
-      expect(find.text('Headline 2').hitTestable(), findsOneWidget);
+      expect(_posterOf(_path(2)).hitTestable(), findsOneWidget);
     });
 
     testWidgets('offline with r1 never downloaded: label, superseded state '
@@ -654,7 +658,7 @@ void main() {
       );
       expect(find.text('Superseded'), findsOneWidget);
       expect(find.text('Revision 1'), findsOneWidget);
-      await tester.longPress(find.text('Headline 2'));
+      await tester.longPress(_posterOf(_path(2)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('media-card-menu-revision-1')));
       await tester.pumpAndSettle();
@@ -848,7 +852,7 @@ void main() {
           _path(1): _html(1),
         },
       );
-      await tester.longPress(find.text('Plain document'));
+      await tester.longPress(_posterOf(plain));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('media-card-menu-open-full-view')),
@@ -868,7 +872,7 @@ void main() {
         containsAll(['Download file', 'Share', 'Open in full view']),
       );
 
-      await tester.longPress(find.text('Headline 1'));
+      await tester.longPress(_posterOf(_path(1)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('media-card-menu-open-full-view')));
       await tester.pumpAndSettle();

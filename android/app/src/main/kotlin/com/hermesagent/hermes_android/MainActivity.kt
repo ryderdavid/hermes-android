@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.hermesagent.hermes_android.artifactposter.HtmlPosterCapture
 import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +19,7 @@ class MainActivity : FlutterActivity() {
     private val shareChannelName = "com.hermesagent.hermes_android/share"
     private val launchChannelName = "com.hermesagent.hermes_android/launch"
     private val keepAliveChannelName = "com.hermesagent.hermes_android/keepalive"
+    private val htmlPosterChannelName = "com.hermesagent.hermes_android/html_poster"
     private val quickChatAction = "com.hermesagent.hermes_android.action.QUICK_CHAT"
     private val maxSharedItems = 10
     private val maxSharedBytes = 64L * 1024L * 1024L
@@ -78,6 +80,9 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        // Static posters of HTML artifacts for the transcript (rule W1).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, htmlPosterChannelName)
+            .setMethodCallHandler(HtmlPosterCapture(this))
     }
 
     override fun onDestroy() {

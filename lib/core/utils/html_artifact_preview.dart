@@ -36,53 +36,87 @@ bool shouldMountPreview({required bool isFinal, required int? byteLength}) {
   return byteLength <= kMaxPreviewBytes;
 }
 
-/// The CSP injected into every previewed artifact document. Mirrors the
-/// desktop's opaque-origin sandboxed iframe: scripts run, but the page can
-/// only load https: subresources (Tailwind/jsDelivr/Google Fonts used by
-/// generated prototypes), cannot post forms, and cannot phone anywhere
-/// except https:. `default-src 'none'` blocks everything else (plugins,
-/// WebRTC, camera/mic via permissions policy is separate).
+/// The CSP injected into every view of an HTML artifact (the offscreen
+/// poster capture, the expanded view and the fullscreen dialog). Artifacts
+/// are tier T2, model-written code with no bridge, so the network is closed
+/// (`transcript-placement-and-streaming` P3): inline script and style run,
+/// images, fonts and media come only from `data:`/`blob:`, and every
+/// network scheme is refused, `https:` included. `webrtc 'block'` is honoured
+/// where the WebView knows it; [kArtifactRemoveWebRtcScript] covers the rest.
 const String kArtifactPreviewCsp =
     "default-src 'none'; "
-    "script-src 'unsafe-inline' https:; "
-    "style-src 'unsafe-inline' https:; "
-    "img-src data: blob: https:; "
-    "font-src data: https:; "
-    "connect-src https:; "
+    "script-src 'unsafe-inline'; "
+    "style-src 'unsafe-inline'; "
+    "img-src data: blob:; "
+    "font-src data:; "
+    "media-src data: blob:; "
+    "connect-src 'none'; "
+    "frame-src 'none'; "
+    "worker-src 'none'; "
     "form-action 'none'; "
     "base-uri 'none'; "
-    "object-src 'none'";
+    "object-src 'none'; "
+    "webrtc 'block'";
+
+/// Removes the WebRTC constructors before any script of the document runs.
+/// No CSP directive stops WebRTC's UDP everywhere (genUI D15), so the
+/// trusted host runs the same script (`TrustedHostWebView.kt`,
+/// `REMOVE_WEBRTC_SCRIPT`). It contains nothing from a document.
+const String kArtifactRemoveWebRtcScript =
+    "(function(){'use strict';var g=globalThis;"
+    "['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel',"
+    "'RTCIceTransport','RTCDtlsTransport','RTCSctpTransport',"
+    "'RTCRtpSender','RTCRtpReceiver','RTCRtpTransceiver',"
+    "'WebTransport','PresentationRequest'].forEach(function(n){"
+    "try{Object.defineProperty(g,n,{value:undefined,writable:false,"
+    "configurable:false,enumerable:false});}catch(e){try{delete g[n];}catch(_){}}"
+    "});})();";
 
 final RegExp _cspMetaPattern = RegExp(
   r'''<meta\s+[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>''',
   caseSensitive: false,
 );
 
-String get _cspMetaTag =>
-    '<meta http-equiv="Content-Security-Policy" content="$kArtifactPreviewCsp">';
+/// What the injection adds: the policy, then the WebRTC removal.
+const String _injectedPrologue =
+    '<meta http-equiv="Content-Security-Policy" content="$kArtifactPreviewCsp">'
+    '<script>$kArtifactRemoveWebRtcScript</script>';
 
-/// Injects the preview CSP into [html], replacing any existing CSP meta tag
-/// (idempotent). Inserted as the first child of `<head>` when present, after
-/// `<html>` otherwise, or at the very start for fragment documents.
+/// The leading part of a document that must stay first: a byte order mark,
+/// whitespace, an XML declaration, comments and doctypes. Comments follow
+/// the tokenizer: `<!-->` and `<!--->` close at once, and `--!>` closes too,
+/// so no markup that would run is ever skipped over.
+final RegExp _leadingProlog = RegExp(
+  r'^\uFEFF?(?:\s+|<\?[^>]*>|<!--(?:-?>|[\s\S]*?--!?>)|<!doctype[^>]*>)*',
+  caseSensitive: false,
+);
+
+/// Serves [html] for an artifact view: drops any CSP meta the document
+/// ships, then puts the preview policy and the WebRTC removal right after
+/// the leading doctype and comments, before every element of the document.
+/// The parser places them in the (possibly implied) `<head>`, so they take
+/// effect before any script of the document, even one written before its
+/// `<head>` tag; a later `<html>` start tag only adds its attributes and a
+/// later `<head>` tag is ignored, so the parsed tree is otherwise the same.
+/// The doctype stays first, so the rendering mode does not change.
+/// Idempotent.
 String injectArtifactCsp(String html) {
-  final stripped = html.replaceAll(_cspMetaPattern, '');
-  final headMatch = RegExp(
-    r'<head[^>]*>',
-    caseSensitive: false,
-  ).firstMatch(stripped);
-  if (headMatch != null) {
-    final at = headMatch.end;
-    return '${stripped.substring(0, at)}$_cspMetaTag${stripped.substring(at)}';
-  }
-  final htmlMatch = RegExp(
-    r'<html[^>]*>',
-    caseSensitive: false,
-  ).firstMatch(stripped);
-  if (htmlMatch != null) {
-    final at = htmlMatch.end;
-    return '${stripped.substring(0, at)}$_cspMetaTag${stripped.substring(at)}';
-  }
-  return '$_cspMetaTag$stripped';
+  final stripped = html
+      .replaceAll(_injectedPrologue, '')
+      .replaceAll(_cspMetaPattern, '');
+  final at = _leadingProlog.matchAsPrefix(stripped)?.end ?? 0;
+  return '${stripped.substring(0, at)}$_injectedPrologue${stripped.substring(at)}';
+}
+
+/// The exact document every view of an artifact loads: [html] with the
+/// app [scheme] stamped when it opted in to host appearance, and the
+/// policy injected.
+String serveArtifactHtml(String html, ArtifactColorScheme scheme) {
+  final target = findArtifactColorSchemeTarget(html);
+  final themed = target == null
+      ? html
+      : applyArtifactColorScheme(html, target, scheme);
+  return injectArtifactCsp(themed);
 }
 
 /// The app appearance mirrored into an adaptive artifact document.
@@ -123,31 +157,6 @@ final RegExp _rootStartTag = RegExp(
 );
 
 const String _htmlNamespace = 'http://www.w3.org/1999/xhtml';
-
-/// Content-flow reports can opt in independently of app appearance. Existing
-/// canvases and documents sized to their viewport keep the bounded preview.
-bool artifactOptsIntoInlineContentHeight(String html) {
-  const name = 'hermes-inline-layout';
-  if (!html.toLowerCase().contains(name)) return false;
-  final source = html.startsWith('\uFEFF') ? html.substring(1) : html;
-  return _headHasMeta(html_parser.parse(source), name, 'content-height');
-}
-
-/// Measure the body rather than the root's viewport-floored scrollHeight so
-/// the card can shrink after a disclosure closes. Return a ratio to account
-/// for layout CSS pixels being scaled to fit the native WebView width.
-const artifactContentHeightScript = '''
-(() => {
-  const body = document.body;
-  const width = window.visualViewport?.width || window.innerWidth;
-  if (!body || !width) return 0;
-  const rect = body.getBoundingClientRect();
-  const after = parseFloat(getComputedStyle(body).marginBottom) || 0;
-  const bottom = rect.top + window.scrollY +
-      Math.max(rect.height, body.scrollHeight) + Math.max(0, after);
-  return bottom / width;
-})()
-''';
 
 /// The host's fixed script that names the element under a point of the
 /// view, for Target mode (placement rule G5). The point is a fraction of

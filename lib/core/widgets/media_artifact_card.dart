@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../artifacts/chat_visual_scope.dart';
 import '../artifacts/design_artifact.dart';
+import '../artifacts/html_poster.dart';
 import '../services/remote_files_client.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/html_artifact_preview.dart';
@@ -55,14 +56,19 @@ class MediaArtifactCard extends StatefulWidget {
   final MediaTagRef ref;
   final RemoteFilesDataSource Function() filesClient;
 
-  /// True when the containing message is final. HTML refs mount their
-  /// sandboxed inline preview only then — a streaming `MEDIA:` path can
-  /// still grow, and mounting early would render a partial document.
+  /// True when the containing message is final. HTML refs show their
+  /// poster only then — a streaming `MEDIA:` path can still grow, and
+  /// capturing early would draw a partial document.
   final bool allowPreview;
 
-  /// Injectable preview pane so widget tests can pump the card without a
-  /// platform WebView. Defaults to [HtmlArtifactPreview].
+  /// Injectable live view so widget tests can open the fullscreen dialog
+  /// without a platform WebView. Defaults to [HtmlArtifactPreview]. The
+  /// transcript itself never shows a live view, only a poster.
   final Widget Function(Uint8List bytes)? previewBuilder;
+
+  /// Test seam for posters; null uses [HtmlPosterService.instance].
+  @visibleForTesting
+  final HtmlPosterService? posterService;
 
   /// Test seam for the share flow; null uses the system share sheet.
   @visibleForTesting
@@ -83,6 +89,7 @@ class MediaArtifactCard extends StatefulWidget {
     required this.filesClient,
     this.allowPreview = false,
     this.previewBuilder,
+    this.posterService,
     this.shareHandler,
     this.userThumbnail = false,
     this.userThumbnailPadded = true,
@@ -97,8 +104,17 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   Future<Uint8List?>? _inFlight;
   String? _error;
   int _downloadGeneration = 0;
-  bool _contentHeightPreview = false;
-  double? _contentAspectRatio;
+
+  /// The poster of the downloaded HTML: which one is shown or asked for,
+  /// its PNG once found, and whether its capture failed (the card then
+  /// shows the plain file card, which still expands to the live view).
+  String? _contentHash;
+  HtmlPosterKey? _posterKey;
+  Uint8List? _poster;
+  bool _posterFailed = false;
+
+  HtmlPosterService get _posters =>
+      widget.posterService ?? HtmlPosterService.instance;
 
   /// Identity from the `MEDIA:` path (design D4), parsed once per path.
   DesignArtifactRef? _pathDesignRef;
@@ -157,8 +173,10 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       _downloadGeneration += 1;
       _bytes = null;
       _meta = null;
-      _contentHeightPreview = false;
-      _contentAspectRatio = null;
+      _contentHash = null;
+      _posterKey = null;
+      _poster = null;
+      _posterFailed = false;
       _inFlight = null;
       _error = null;
       _maybeStartPreviewDownload();
@@ -171,7 +189,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
   }
 
   /// HTML refs download themselves once the message is final, so the
-  /// preview can mount without a tap (bounded by [kMaxPreviewBytes]).
+  /// poster can show without a tap (bounded by [kMaxPreviewBytes]).
   /// Image refs auto-download on final messages too, so the inline
   /// [Image.memory] renders immediately — a download-then-wait card is
   /// worse than no card when the user is watching agent screenshots.
@@ -221,10 +239,6 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       setState(() {
         _bytes = bytes;
         _meta = _pathDesign == null ? null : parseDesignArtifactMeta(bytes);
-        _contentHeightPreview =
-            isPreviewableHtmlRef(widget.ref) &&
-            bytes.length <= kMaxPreviewBytes &&
-            artifactOptsIntoInlineContentHeight(decodeArtifactHtml(bytes));
       });
       return bytes;
     } catch (e) {
@@ -313,12 +327,9 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
         byteLength: _bytes?.length,
       );
 
-  Widget _buildPreview(
-    BuildContext context,
-    Uint8List bytes, {
-    bool fullscreen = false,
-    ValueChanged<double?>? onContentAspectRatio,
-  }) {
+  /// The live view of the dialog below: the only place outside a chat's
+  /// full view where the document runs (P2).
+  Widget _buildLiveView(BuildContext context, Uint8List bytes) {
     final builder =
         widget.previewBuilder ??
         ChatVisualScope.maybeOf(context)?.previewBuilder;
@@ -332,14 +343,13 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       bytes: bytes,
       backgroundColor: Theme.of(context).colorScheme.surface,
       // Fullscreen is the canvas viewport: pinch-zoom/pan enabled there.
-      enableZoom: fullscreen,
-      onContentAspectRatio: onContentAspectRatio,
+      enableZoom: true,
     );
   }
 
-  /// Fullscreen sandboxed preview — the "infinite canvas" viewport for
-  /// canvas-style artifacts. Same sandbox as the in-bubble pane; only the
-  /// zoom setting differs. Dismissed by the close button or system back.
+  /// Fullscreen sandboxed live view — the "infinite canvas" viewport for
+  /// canvas-style artifacts, with the poster's sandbox and policy. Its
+  /// WebView goes when the close button or system back dismisses it.
   Future<void> _showFullscreenPreview() async {
     // In a chat, full view is the chat's workspace with its composer
     // (design D11, R4); the card's own dialog remains for other hosts.
@@ -373,11 +383,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                   top: false,
                   child: KeyedSubtree(
                     key: const Key('media-card-fullscreen-document'),
-                    child: _buildPreview(
-                      dialogContext,
-                      bytes,
-                      fullscreen: true,
-                    ),
+                    child: _buildLiveView(dialogContext, bytes),
                   ),
                 ),
               ),
@@ -649,46 +655,48 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     DesignArtifactRef? design,
   ) {
     final bytes = _bytes;
-    if (bytes != null && _showPreview) {
-      final generation = _downloadGeneration;
+    if (bytes != null && _showPreview && !_posterFailed) {
       return LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final measured = width * (_contentAspectRatio ?? 0);
-
-          // Guard the platform surface against a runaway or viewport-bound
-          // document, without clipping a report that fits the inline budget.
-          final fits =
-              _contentHeightPreview &&
-              measured > 0 &&
-              measured <= 2400 &&
-              measured * MediaQuery.devicePixelRatioOf(context) <= 8190;
+          final height = htmlPreviewHeight(
+            width: width,
+            safeWindowHeight: _safeWindowHeight(context),
+          );
+          final poster = _posterFor(context, bytes, width);
           return _buildChromeless(
             context,
-            surface: SizedBox(
+            // The poster's full height is reserved before it is ready, so
+            // the transcript does not move when it appears.
+            surface: GestureDetector(
               key: Key('media-card-preview-${widget.ref.path}'),
-              height: fits
-                  ? measured.ceilToDouble() + 2
-                  : htmlPreviewHeight(
-                      width: width,
-                      safeWindowHeight: _safeWindowHeight(context),
-                    ),
-              child: _buildPreview(
-                context,
-                bytes,
-                onContentAspectRatio: _contentHeightPreview
-                    ? (ratio) {
-                        if (!mounted ||
-                            _downloadGeneration != generation ||
-                            _contentAspectRatio == ratio) {
-                          return;
-                        }
-                        setState(() => _contentAspectRatio = ratio);
-                      }
-                    : null,
+              onTap: () => unawaited(_showFullscreenPreview()),
+              child: SizedBox(
+                height: height,
+                child: poster != null
+                    ? Image.memory(
+                        poster,
+                        key: Key('media-card-poster-${widget.ref.path}'),
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        gaplessPlayback: true,
+                        width: double.infinity,
+                        height: height,
+                      )
+                    : ColoredBox(
+                        key: Key(
+                          'media-card-poster-pending-${widget.ref.path}',
+                        ),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHigh,
+                        child: const Center(
+                          child: ExpressiveLoadingIndicator(),
+                        ),
+                      ),
               ),
             ),
-            onExpand: fits ? null : () => unawaited(_showFullscreenPreview()),
+            onExpand: () => unawaited(_showFullscreenPreview()),
             caption: _revisionCaption(context, scope, design),
             semanticsLabel: _designSemantics(context, scope, design),
           );
@@ -736,7 +744,60 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     );
   }
 
-  /// A mounted HTML preview or a downloaded image sits in the transcript as
+  /// The poster for this card at [width] in the current appearance, or
+  /// null while it is found or captured. Asking happens after the frame:
+  /// a poster already in memory shows at once, and a failed capture
+  /// switches the card to the plain file card.
+  Uint8List? _posterFor(BuildContext context, Uint8List bytes, double width) {
+    final bucket = posterWidthBucket(width);
+    final key = HtmlPosterKey(
+      contentHash: _contentHash ??= posterContentHash(bytes),
+      width: bucket.round(),
+      pixelRatio: (MediaQuery.devicePixelRatioOf(context) * 100).round(),
+      scheme: ArtifactColorScheme.fromBrightness(Theme.of(context).brightness),
+    );
+    if (key == _posterKey) return _poster;
+    _posterKey = key;
+    final posters = _posters;
+    final cached = posters.peek(key);
+    if (cached != null) return _poster = cached;
+    // A theme switch shows nothing stale: the other poster or the wait.
+    _poster = null;
+    final generation = _downloadGeneration;
+    bool current() =>
+        mounted && _posterKey == key && _downloadGeneration == generation;
+    final safeWindowHeight = _safeWindowHeight(context);
+    final background = Theme.of(context).colorScheme.surface;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!current()) return;
+      unawaited(
+        posters
+            .poster(
+              key,
+              wanted: current,
+              request: () => HtmlPosterRequest(
+                html: serveArtifactHtml(decodeArtifactHtml(bytes), key.scheme),
+                width: bucket,
+                height: htmlPreviewHeight(
+                  width: bucket,
+                  safeWindowHeight: safeWindowHeight,
+                ),
+                background: background,
+              ),
+            )
+            .then((png) {
+              if (!current()) return;
+              setState(() {
+                _poster = png;
+                _posterFailed = png == null;
+              });
+            }),
+      );
+    });
+    return null;
+  }
+
+  /// A poster of an HTML artifact or a downloaded image sits in the transcript as
   /// a rounded surface with an optional floating expand button and no frame;
   /// filename, download and share live in the long-press sheet and the
   /// fullscreen top bar (design D7).
@@ -809,9 +870,9 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     );
   }
 
-  /// The bordered file card: every artifact that is neither a mounted HTML
-  /// preview nor a downloaded image, including both while their bytes are
-  /// not shown yet (streaming, downloading, failed, oversize).
+  /// The bordered file card: every artifact that is neither an HTML poster
+  /// nor a downloaded image, including both while their bytes are not shown
+  /// yet (streaming, downloading, failed, oversize, poster capture failed).
   Widget _buildFileCard(
     BuildContext context, {
     Widget? caption,
@@ -821,6 +882,14 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     final isImage = _isImage;
     final l10n = context.l10n;
     final loading = _inFlight != null;
+    // An HTML artifact whose poster could not be captured still opens live.
+    final expandable = _showPreview && _posterFailed;
+    final download = IconButton(
+      key: Key('media-card-download-${widget.ref.path}'),
+      tooltip: l10n.media_card_download,
+      icon: const Icon(Icons.download_outlined),
+      onPressed: loading ? null : () => unawaited(_saveAndShare()),
+    );
 
     final card = Material(
       // The chat bubble paints its background on a plain Container; without
@@ -855,15 +924,25 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-          trailing: IconButton(
-            key: Key('media-card-download-${widget.ref.path}'),
-            tooltip: l10n.media_card_download,
-            icon: const Icon(Icons.download_outlined),
-            onPressed: loading ? null : () => unawaited(_saveAndShare()),
-          ),
+          trailing: expandable
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    download,
+                    IconButton(
+                      key: const Key('media-card-maximize'),
+                      tooltip: l10n.media_card_maximize,
+                      icon: const Icon(Icons.fullscreen),
+                      onPressed: () => unawaited(_showFullscreenPreview()),
+                    ),
+                  ],
+                )
+              : download,
           onTap: loading
               ? null
-              : (isImage
+              : (expandable
+                    ? () => unawaited(_showFullscreenPreview())
+                    : isImage
                     ? _showImagePreview
                     : () => unawaited(_saveAndShare())),
           // A revision card keeps its actions sheet (revisions, Download,
