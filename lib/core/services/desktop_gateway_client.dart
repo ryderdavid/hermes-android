@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../models/context_window.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_approval.dart';
+import '../models/session_scope.dart';
 import 'capability_registry.dart';
 import 'context_window_tracker.dart';
 import 'connection_manager.dart';
@@ -60,6 +61,10 @@ class DesktopGatewayClient {
   final Map<String, String> _gatewaySessionIds = {};
   final Map<String, String> _storedSessionIds = {};
   final Map<String, String> _workingDirectories = {};
+  final Map<String, SessionScopeDraftIntent> _draftIntents = {};
+  final Map<String, SessionScope> _sessionScopes = {};
+  final Map<String, Map<String, dynamic>> _sessionInfos = {};
+  void Function(String mobileSessionId, SessionScope scope)? _scopeListener;
   final Map<String, GatewayServerRequest> _serverRequests = {};
   final Map<String, WsClient> _serverRequestClients = {};
   final Map<String, String> _serverRequestMobileSessionIds = {};
@@ -250,6 +255,144 @@ class DesktopGatewayClient {
     );
   }
 
+  /// Registers retained draft scope intent for [mobileSessionId] before any
+  /// session-creating RPC can run (model picker, attach, send, or reopen).
+  void registerDraftIntent(
+    String mobileSessionId,
+    SessionScopeDraftIntent intent,
+  ) {
+    _draftIntents[mobileSessionId] = intent;
+    final wd = intent.workingDirectory?.trim();
+    if (wd != null && wd.isNotEmpty) {
+      _workingDirectories[mobileSessionId] = wd;
+    }
+    final bound = intent.boundStoredSessionId?.trim();
+    if (bound != null && bound.isNotEmpty) {
+      _storedSessionIds.putIfAbsent(mobileSessionId, () => bound);
+    }
+  }
+
+  /// The last authoritative [SessionScope] acknowledged by the gateway.
+  SessionScope? scopeFor(String mobileSessionId) =>
+      _sessionScopes[mobileSessionId];
+
+  /// The retained draft scope intent registered for [mobileSessionId], if any.
+  SessionScopeDraftIntent? draftIntentFor(String mobileSessionId) =>
+      _draftIntents[mobileSessionId];
+
+  /// Observes authoritative [SessionScope] updates (create, resume, transition).
+  void setScopeListener(
+    void Function(String mobileSessionId, SessionScope scope)? listener,
+  ) {
+    _scopeListener = listener;
+  }
+
+  static String _normalizePathForCompare(String value) {
+    var trimmed = value.trim();
+    while (trimmed.length > 1 && trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  void _validateBindingAgainstIntent(
+    String mobileSessionId, {
+    required SessionScope? scope,
+    required Map<String, dynamic>? info,
+    String? requestedWorkingDirectory,
+  }) {
+    final intent = _draftIntents[mobileSessionId];
+    final expectedWd =
+        (requestedWorkingDirectory?.trim().isNotEmpty == true
+            ? requestedWorkingDirectory!.trim()
+            : intent?.workingDirectory?.trim()) ??
+        '';
+    final expectedProjectId = intent?.projectId?.trim() ?? '';
+    final expectsProject =
+        (intent?.isProject ?? false) || expectedWd.isNotEmpty;
+    if (!expectsProject) return;
+
+    final infoCwd = info?['cwd']?.toString().trim() ?? '';
+    final infoProject = info?['project'];
+    final infoProjectId = infoProject is Map
+        ? infoProject['id']?.toString().trim() ?? ''
+        : '';
+
+    if (scope != null) {
+      if (intent?.isProject == true && !scope.isProject) {
+        throw SessionScopeMismatchException(
+          message:
+              'Gateway bound session as ${scope.mode} instead of project scope.',
+          expectedProjectId: expectedProjectId.isEmpty
+              ? null
+              : expectedProjectId,
+          expectedWorkingDirectory: expectedWd.isEmpty ? null : expectedWd,
+          actualProjectId: scope.projectId,
+          actualWorkingDirectory: infoCwd.isEmpty ? null : infoCwd,
+          actualScope: scope,
+        );
+      }
+      if (expectedProjectId.isNotEmpty &&
+          scope.projectId != null &&
+          scope.projectId != expectedProjectId) {
+        throw SessionScopeMismatchException(
+          message:
+              'Gateway bound project ${scope.projectId} instead of $expectedProjectId.',
+          expectedProjectId: expectedProjectId,
+          expectedWorkingDirectory: expectedWd.isEmpty ? null : expectedWd,
+          actualProjectId: scope.projectId,
+          actualWorkingDirectory: infoCwd.isEmpty ? null : infoCwd,
+          actualScope: scope,
+        );
+      }
+      if (expectedWd.isNotEmpty && scope.allowedRoots.isNotEmpty) {
+        final normExpected = _normalizePathForCompare(expectedWd);
+        final matchesRoot = scope.allowedRoots.any(
+          (root) => _normalizePathForCompare(root) == normExpected,
+        );
+        if (!matchesRoot) {
+          throw SessionScopeMismatchException(
+            message:
+                'Gateway bound roots ${scope.allowedRoots} instead of $expectedWd.',
+            expectedProjectId: expectedProjectId.isEmpty
+                ? null
+                : expectedProjectId,
+            expectedWorkingDirectory: expectedWd,
+            actualProjectId: scope.projectId,
+            actualWorkingDirectory: infoCwd.isEmpty ? null : infoCwd,
+            actualScope: scope,
+          );
+        }
+      }
+      return;
+    }
+
+    if (expectedProjectId.isNotEmpty &&
+        infoProjectId.isNotEmpty &&
+        infoProjectId != expectedProjectId) {
+      throw SessionScopeMismatchException(
+        message:
+            'Gateway bound project $infoProjectId instead of $expectedProjectId.',
+        expectedProjectId: expectedProjectId,
+        expectedWorkingDirectory: expectedWd.isEmpty ? null : expectedWd,
+        actualProjectId: infoProjectId,
+        actualWorkingDirectory: infoCwd.isEmpty ? null : infoCwd,
+      );
+    }
+    if (expectedWd.isNotEmpty &&
+        infoCwd.isNotEmpty &&
+        _normalizePathForCompare(infoCwd) !=
+            _normalizePathForCompare(expectedWd)) {
+      throw SessionScopeMismatchException(
+        message: 'Gateway bound cwd $infoCwd instead of $expectedWd.',
+        expectedProjectId: expectedProjectId.isEmpty ? null : expectedProjectId,
+        expectedWorkingDirectory: expectedWd,
+        actualProjectId: infoProjectId.isEmpty ? null : infoProjectId,
+        actualWorkingDirectory: infoCwd,
+      );
+    }
+  }
+
   /// Binds [mobileSessionId] on the shared socket. With [createIfMissing]
   /// false the chat must already exist on the gateway: a chat the gateway
   /// does not know throws [_NoLegacyBinding] instead of `session.create`.
@@ -263,11 +406,20 @@ class DesktopGatewayClient {
         requestedWorkingDirectory.isNotEmpty) {
       _workingDirectories[mobileSessionId] = requestedWorkingDirectory;
     }
-    final effectiveWorkingDirectory = _workingDirectories[mobileSessionId];
+    final intent = _draftIntents[mobileSessionId];
+    final effectiveWorkingDirectory =
+        _workingDirectories[mobileSessionId] ??
+        intent?.workingDirectory?.trim();
     final existing = _ws;
     if (existing != null && existing.isConnected) {
       final mappedSessionId = _gatewaySessionIds[mobileSessionId];
       if (mappedSessionId != null) {
+        _validateBindingAgainstIntent(
+          mobileSessionId,
+          scope: _sessionScopes[mobileSessionId],
+          info: _sessionInfos[mobileSessionId],
+          requestedWorkingDirectory: requestedWorkingDirectory,
+        );
         return _DesktopGatewaySession(existing, mappedSessionId);
       }
       final binding = await _resumeOrCreateSingle(
@@ -275,6 +427,12 @@ class DesktopGatewayClient {
         mobileSessionId,
         workingDirectory: effectiveWorkingDirectory,
         createIfMissing: createIfMissing,
+      );
+      _validateBindingAgainstIntent(
+        mobileSessionId,
+        scope: binding.scope ?? SessionScope.tryParse(binding.info?['scope']),
+        info: binding.info,
+        requestedWorkingDirectory: requestedWorkingDirectory,
       );
       _rememberBinding(mobileSessionId, binding, client: existing);
       return _DesktopGatewaySession(existing, binding.runtimeSessionId);
@@ -286,6 +444,12 @@ class DesktopGatewayClient {
       mobileSessionId,
       workingDirectory: effectiveWorkingDirectory,
       createIfMissing: createIfMissing,
+    );
+    _validateBindingAgainstIntent(
+      mobileSessionId,
+      scope: binding.scope ?? SessionScope.tryParse(binding.info?['scope']),
+      info: binding.info,
+      requestedWorkingDirectory: requestedWorkingDirectory,
     );
     _rememberBinding(mobileSessionId, binding, client: client);
     return _DesktopGatewaySession(client, binding.runtimeSessionId);
@@ -491,15 +655,20 @@ class DesktopGatewayClient {
     String? workingDirectory,
     bool createIfMissing = true,
   }) async {
+    final intent = _draftIntents[mobileSessionId];
     final storedSessionId =
-        _storedSessionIds[mobileSessionId] ?? mobileSessionId;
+        _storedSessionIds[mobileSessionId] ??
+        intent?.boundStoredSessionId ??
+        mobileSessionId;
     try {
       final resumed = await client.resumeSessionDetails(storedSessionId);
+      final resolvedStoredId = resumed.storedSessionId ?? storedSessionId;
       return _DesktopGatewayBinding(
         runtimeSessionId: resumed.runtimeSessionId,
-        storedSessionId: storedSessionId,
+        storedSessionId: resolvedStoredId,
         resumed: resumed,
         info: resumed.info,
+        scope: resumed.scope,
       );
     } on JsonRpcError catch (error) {
       if (error.code != 4007 &&
@@ -507,16 +676,42 @@ class DesktopGatewayClient {
         rethrow;
       }
       if (!createIfMissing) throw const _NoLegacyBinding();
+      final effectiveWd =
+          (workingDirectory?.trim().isNotEmpty == true
+              ? workingDirectory!.trim()
+              : intent?.workingDirectory?.trim()) ??
+          '';
+      if (intent != null &&
+          intent.isProject &&
+          intent.enforceScopeContract &&
+          _capabilities.gatewayReadySeen &&
+          !_capabilities.supportsSessionScope) {
+        throw const SessionScopeUnsupportedException(
+          'This Hermes gateway does not support enforced project scope. '
+          'Upgrade the gateway before starting a project chat.',
+        );
+      }
+      final sendScopeFields = _capabilities.supportsSessionScope;
       // New mobile chats do not exist in Hermes yet. Stock Hermes rejects a
       // client-supplied `session_id` on session.create, so retain both gateway-
       // minted identities: runtime for this socket and stored for reconnect.
       final created = await client.createSession(
-        workingDirectory: workingDirectory,
+        workingDirectory: effectiveWd.isNotEmpty ? effectiveWd : null,
+        projectId: sendScopeFields ? intent?.projectId : null,
+        scopeMode: sendScopeFields ? intent?.mode : null,
+        creationMode: sendScopeFields ? intent?.mode : null,
+        cwdExplicit:
+            sendScopeFields &&
+                (intent?.isProject == true || effectiveWd.isNotEmpty)
+            ? true
+            : null,
+        idempotencyKey: sendScopeFields ? intent?.idempotencyKey : null,
       );
       return _DesktopGatewayBinding(
         runtimeSessionId: created.runtimeSessionId,
         storedSessionId: created.storedSessionId,
         info: created.info,
+        scope: created.scope,
       );
     }
   }
@@ -531,6 +726,22 @@ class DesktopGatewayClient {
         _storedSessionIds[mobileSessionId] != binding.storedSessionId;
     _gatewaySessionIds[mobileSessionId] = binding.runtimeSessionId;
     _storedSessionIds[mobileSessionId] = binding.storedSessionId;
+    if (binding.info != null) {
+      _sessionInfos[mobileSessionId] = Map<String, dynamic>.from(binding.info!);
+    }
+    final acknowledgedScope =
+        binding.scope ?? SessionScope.tryParse(binding.info?['scope']);
+    if (acknowledgedScope != null) {
+      _sessionScopes[mobileSessionId] = acknowledgedScope;
+      final existingIntent = _draftIntents[mobileSessionId];
+      if (existingIntent != null) {
+        _draftIntents[mobileSessionId] = existingIntent.copyWith(
+          boundStoredSessionId: binding.storedSessionId,
+          acknowledgedRevision: acknowledgedScope.revision,
+        );
+      }
+      _scopeListener?.call(mobileSessionId, acknowledgedScope);
+    }
     // Learn the thread capabilities before the bound listener runs: it is
     // what seeds the roster and re-applies coordinator mode.
     _capabilities.ingestSessionInfo(binding.info);
@@ -773,14 +984,19 @@ class DesktopGatewayClient {
     required String name,
     required String dataUrl,
   }) async {
-    return _callSessionScoped(
-      sessionId,
-      (gateway) => gateway.client.attachFile(
+    return _callSessionScoped(sessionId, (gateway) {
+      final scope = _capabilities.supportsSessionScope
+          ? _sessionScopes[sessionId]
+          : null;
+      return gateway.client.attachFile(
         sessionId: gateway.sessionId,
         name: name,
         dataUrl: dataUrl,
-      ),
-    );
+        expectedScopeRevision: scope?.revision,
+        expectedProjectId: scope?.isProject == true ? scope?.projectId : null,
+        expectedScopeMode: scope?.mode,
+      );
+    });
   }
 
   Future<void> submitPrompt({
@@ -791,9 +1007,11 @@ class DesktopGatewayClient {
     Map<String, dynamic>? surfaceContext,
     String? clientSendId,
   }) async {
-    await _callSessionScoped(
-      sessionId,
-      (gateway) => gateway.client.submitPrompt(
+    await _callSessionScoped(sessionId, (gateway) {
+      final scope = _capabilities.supportsSessionScope
+          ? _sessionScopes[sessionId]
+          : null;
+      return gateway.client.submitPrompt(
         text,
         sessionId: gateway.sessionId,
         onEvent: onEvent,
@@ -802,8 +1020,11 @@ class DesktopGatewayClient {
         // unknown param, and the message with it.
         surfaceContext: _capabilities.uiCanvasSelection ? surfaceContext : null,
         clientSendId: _capabilities.promptClientSendId ? clientSendId : null,
-      ),
-    );
+        expectedScopeRevision: scope?.revision,
+        expectedProjectId: scope?.isProject == true ? scope?.projectId : null,
+        expectedScopeMode: scope?.mode,
+      );
+    });
   }
 
   /// Receives durable session-scoped events plus terminal turn frames.
@@ -848,14 +1069,47 @@ class DesktopGatewayClient {
         // session.info carries the thread and coordinator capability keys.
         // It only feeds the registry; panes listen to that, not the event.
         _capabilities.ingestSessionInfo(event.data);
-        // It also names the chat's Project after desktop_project or a sidebar
-        // move re-homes it (hmy-s90m). Only that frame reaches the chat, and
-        // only for the session the envelope names.
+        // It also names the chat's Project / authoritative scope after an
+        // authorized switch or sidebar move.
         final gatewaySessionId = event.data['session_id']?.toString() ?? '';
-        if (event.data.containsKey('project') && gatewaySessionId.isNotEmpty) {
+        if (gatewaySessionId.isNotEmpty) {
           final mobileSessionId = _mobileSessionIdFor(gatewaySessionId);
           if (mobileSessionId != null) {
-            _asyncEventListener?.call(mobileSessionId, event);
+            _sessionInfos[mobileSessionId] = Map<String, dynamic>.from(
+              event.data,
+            );
+            final cwd = event.data['cwd']?.toString().trim() ?? '';
+            if (cwd.isNotEmpty) {
+              _workingDirectories[mobileSessionId] = cwd;
+            }
+            final parsedScope = SessionScope.tryParse(event.data['scope']);
+            if (parsedScope != null) {
+              _sessionScopes[mobileSessionId] = parsedScope;
+              final existingIntent = _draftIntents[mobileSessionId];
+              if (existingIntent != null &&
+                  parsedScope.revision >
+                      (existingIntent.acknowledgedRevision ?? 0)) {
+                _draftIntents[mobileSessionId] = SessionScopeDraftIntent(
+                  mode: parsedScope.mode,
+                  projectId: parsedScope.projectId,
+                  projectName: parsedScope.projectName,
+                  workingDirectory: parsedScope.allowedRoots.isNotEmpty
+                      ? parsedScope.allowedRoots.first
+                      : (cwd.isNotEmpty ? cwd : null),
+                  idempotencyKey: existingIntent.idempotencyKey,
+                  enforceScopeContract: existingIntent.enforceScopeContract,
+                  boundStoredSessionId:
+                      _storedSessionIds[mobileSessionId] ??
+                      existingIntent.boundStoredSessionId,
+                  acknowledgedRevision: parsedScope.revision,
+                );
+              }
+              _scopeListener?.call(mobileSessionId, parsedScope);
+            }
+            if (event.data.containsKey('project') ||
+                event.data.containsKey('scope')) {
+              _asyncEventListener?.call(mobileSessionId, event);
+            }
           }
         }
         return;
@@ -1054,6 +1308,7 @@ class DesktopGatewayClient {
       'sudo',
       'secret',
       'agent_credential',
+      'scope_decision',
     };
     if (!supported.contains(request.method)) return false;
 
@@ -1101,6 +1356,14 @@ class DesktopGatewayClient {
       }
       data['questions'] = remainingQuestions;
       _serverClarifyRemaining[requestId] = qids;
+    } else if (request.method == 'scope_decision') {
+      // Preserve the gateway's canonical `request_id` (e.g. `sd_...`) for
+      // `scope.decision.respond` fallback while keeping `server_request_id`
+      // for direct JSON-RPC peer response.
+      final existingReqId = data['request_id']?.toString().trim() ?? '';
+      if (existingReqId.isEmpty) {
+        data['request_id'] = requestId;
+      }
     } else if (request.method != 'approval') {
       // Legacy event models key sensitive prompts by `request_id`; for the
       // peer-to-peer protocol the JSON-RPC id is the response correlation.
@@ -1299,6 +1562,65 @@ class DesktopGatewayClient {
     }
     await client.interruptSession(gatewaySessionId);
     return true;
+  }
+
+  /// Resolves a blocking owner-only `scope_decision` prompt.
+  ///
+  /// Uses the direct peer JSON-RPC response when this client owns the open
+  /// server request, else falls back to the `scope.decision.respond` RPC.
+  Future<Map<String, dynamic>> respondToScopeDecision({
+    required String requestId,
+    required String decision,
+    String? serverRequestId,
+    String? sessionId,
+    int? revision,
+    String? chosenProjectId,
+  }) async {
+    final payload = <String, dynamic>{
+      'request_id': requestId,
+      'decision': decision,
+      'revision': ?revision,
+      if (chosenProjectId != null && chosenProjectId.trim().isNotEmpty)
+        'chosen_project_id': chosenProjectId.trim(),
+    };
+    final effectiveServerReqId = serverRequestId ?? requestId;
+    final serverRequest = _serverRequests[effectiveServerReqId];
+    if (serverRequest?.method == 'scope_decision') {
+      if (!serverRequest!.respond(payload)) {
+        throw StateError('The server request socket is no longer connected');
+      }
+      _forgetServerRequest(effectiveServerReqId);
+      return {'ok': true, 'decision': decision, 'request_id': requestId};
+    }
+    final client = _connectedClient();
+    final gatewaySessionId = sessionId != null
+        ? _gatewaySessionIds[sessionId]
+        : null;
+    final response = await client.send('scope.decision.respond', {
+      ...payload,
+      if (gatewaySessionId != null && gatewaySessionId.isNotEmpty)
+        'session_id': gatewaySessionId,
+    });
+    final error = response['error'];
+    if (error != null) {
+      throw error is Map
+          ? JsonRpcError.fromGateway(
+              'scope.decision.respond',
+              error,
+              fallbackMessage: 'Scope decision failed',
+            )
+          : JsonRpcError('scope.decision.respond', 'Scope decision failed');
+    }
+    final result = response['result'];
+    final resultMap = result is Map
+        ? Map<String, dynamic>.from(result)
+        : <String, dynamic>{'ok': true};
+    final updatedScope = SessionScope.tryParse(resultMap['scope']);
+    if (updatedScope != null && sessionId != null) {
+      _sessionScopes[sessionId] = updatedScope;
+      _scopeListener?.call(sessionId, updatedScope);
+    }
+    return resultMap;
   }
 
   /// Resolves an approval against an exact peer request when available, or
@@ -1525,11 +1847,21 @@ class DesktopGatewayClient {
     String mobileSessionId,
   ) => _contextWindows.watch(mobileSessionId);
 
-  Future<String> getSessionReasoning(String sessionId) {
-    return _callSessionScoped(
-      sessionId,
-      (gateway) => gateway.client.getSessionReasoning(gateway.sessionId),
-    );
+  /// Reads the effective reasoning effort of an already-bound gateway session.
+  ///
+  /// Never calls `session.create` (hmy-v0fk): opening the model picker on an
+  /// unsent draft must not prematurely materialize an unbound gateway session.
+  /// Returns `'medium'` (the profile default fallback) when no session exists yet.
+  Future<String> getSessionReasoning(String sessionId) async {
+    try {
+      return await _callSessionScoped(
+        sessionId,
+        (gateway) => gateway.client.getSessionReasoning(gateway.sessionId),
+        createIfMissing: false,
+      );
+    } on _NoLegacyBinding {
+      return 'medium';
+    }
   }
 
   Future<void> setSessionReasoning({
@@ -1899,6 +2231,10 @@ class DesktopGatewayClient {
     _gatewaySessionIds.clear();
     _storedSessionIds.clear();
     _workingDirectories.clear();
+    _draftIntents.clear();
+    _sessionScopes.clear();
+    _sessionInfos.clear();
+    _scopeListener = null;
     _serverRequests.clear();
     _serverRequestClients.clear();
     _serverRequestMobileSessionIds.clear();
@@ -1961,6 +2297,9 @@ class _DesktopGatewayBinding {
 
   /// The session.info object the bind returned, when the gateway sent one.
   final Map<String, dynamic>? info;
+
+  /// The authoritative project scope the gateway acknowledged, when supported.
+  final SessionScope? scope;
   bool resumeStateDelivered = false;
 
   _DesktopGatewayBinding({
@@ -1968,6 +2307,7 @@ class _DesktopGatewayBinding {
     required this.storedSessionId,
     this.resumed,
     this.info,
+    this.scope,
   });
 }
 

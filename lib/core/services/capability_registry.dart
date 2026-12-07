@@ -58,6 +58,9 @@ class CapabilityRegistry extends ChangeNotifier {
 
   /// A `session.info` was read on this connection.
   bool _sessionInfoSeen = false;
+  bool _gatewayReadySeen = false;
+  int _sessionScopeVersion = 0;
+  List<String> _sessionScopeDecisions = const [];
 
   /// Forgets what every gateway advertised earlier in this run.
   @visibleForTesting
@@ -94,6 +97,23 @@ class CapabilityRegistry extends ChangeNotifier {
   /// The protocol major version from the last accepted `gateway.ready` frame.
   int? get protocolMajor => _protocolMajor;
 
+  /// Whether a `gateway.ready` frame has been observed on this connection.
+  bool get gatewayReadySeen => _gatewayReadySeen;
+
+  /// Version of the `session_scope` contract advertised by `gateway.ready`, or 0.
+  int get sessionScopeVersion => _sessionScopeVersion;
+
+  /// Allowed owner-only scope decisions advertised by `gateway.ready`.
+  List<String> get sessionScopeDecisions => _sessionScopeDecisions;
+
+  /// Whether this exact connection supports enforced `session_scope` v1+.
+  /// Never answered from an earlier connection's memory so a gateway downgrade
+  /// fails closed for project chats.
+  bool get supportsSessionScope =>
+      _sessionScopeVersion >= 1 ||
+      advertises('session_scope') ||
+      advertisesSessionCapabilityOnConnection('session_scope.v1');
+
   /// Reads a `gateway.ready` frame, returning whether it was one.
   ///
   /// A frame of any other type is ignored rather than treated as an empty
@@ -107,6 +127,7 @@ class CapabilityRegistry extends ChangeNotifier {
     final protocol = _stringMap(payload?['protocol']);
     final capabilities = _stringMap(payload?['capabilities']);
 
+    _gatewayReadySeen = true;
     _protocolName = protocol?['name'] is String
         ? protocol!['name'] as String
         : null;
@@ -127,6 +148,19 @@ class CapabilityRegistry extends ChangeNotifier {
         if (value != null) _advertised[entry.key] = value;
       }
     }
+    final scopeMeta =
+        _stringMap(payload?['session_scope']) ?? _advertised['session_scope'];
+    final rawScopeVersion = scopeMeta?['version'];
+    _sessionScopeVersion = rawScopeVersion is int
+        ? rawScopeVersion
+        : int.tryParse(rawScopeVersion?.toString() ?? '') ?? 0;
+    final rawDecisions = scopeMeta?['decisions'];
+    _sessionScopeDecisions = rawDecisions is List
+        ? rawDecisions
+              .map((d) => d?.toString().trim() ?? '')
+              .where((d) => d.isNotEmpty)
+              .toList(growable: false)
+        : const [];
     notifyListeners();
     return true;
   }
@@ -193,6 +227,9 @@ class CapabilityRegistry extends ChangeNotifier {
   void reset() {
     _protocolName = null;
     _protocolMajor = null;
+    _gatewayReadySeen = false;
+    _sessionScopeVersion = 0;
+    _sessionScopeDecisions = const [];
     _advertised.clear();
     _probed.clear();
     _sessionCapabilities.clear();
