@@ -6136,6 +6136,18 @@ abstract class AppLocalizations {
   /// **'Group {name}: {members}'**
   String surface_a11y_diagram_group(Object members, Object name);
 
+  /// No description provided for @surface_diagram_expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand diagram'**
+  String get surface_diagram_expand;
+
+  /// No description provided for @targeting_target_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Target mode'**
+  String get targeting_target_mode;
+
   /// No description provided for @surface_recommended.
   ///
   /// In en, this message translates to:

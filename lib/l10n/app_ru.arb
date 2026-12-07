@@ -946,6 +946,8 @@
   "surface_a11y_diagram_edges": "Связи: {edges}",
   "surface_a11y_diagram_edge": "{from} → {to}",
   "surface_a11y_diagram_group": "Группа {name}: {members}",
+  "surface_diagram_expand": "Развернуть диаграмму",
+  "targeting_target_mode": "Режим выбора цели",
   "surface_recommended": "Рекомендуется",
   "surface_choose": "Выбрать",
   "surface_a11y_choose": "Выбрать: {option}",

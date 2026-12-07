@@ -215,6 +215,30 @@ SurfaceEnvelope diagramSurface({String? direction = 'down'}) =>
       },
     ]);
 
+/// A thirty-node service map: larger than any phone's inline box, so it is
+/// drawn scaled to fit with an expand control (placement rule G1).
+SurfaceEnvelope largeDiagramSurface() =>
+    catalogSurface('s_diagram_large', 'Service map', [
+      a2uiCard('root', 'diagram'),
+      {
+        'id': 'diagram',
+        'component': 'Diagram',
+        'nodes': [
+          for (var index = 0; index < 30; index++)
+            {
+              'id': 'n$index',
+              'label': 'Service $index',
+              if (index % 7 == 0) 'tone': 'info',
+            },
+        ],
+        'edges': [
+          for (var index = 1; index < 30; index++)
+            {'from': 'n${(index - 1) ~/ 3}', 'to': 'n$index'},
+        ],
+        'summary': 'Thirty services; each calls up to three below it.',
+      },
+    ]);
+
 Map<String, dynamic> _event(String name, Map<String, dynamic> context) => {
   'event': {'name': name, 'context': context},
 };

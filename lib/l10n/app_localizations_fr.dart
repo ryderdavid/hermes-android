@@ -3742,6 +3742,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => 'Agrandir le diagramme';
+
+  @override
+  String get targeting_target_mode => 'Mode cible';
+
+  @override
   String get surface_recommended => 'Recommandé';
 
   @override

@@ -3733,6 +3733,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => 'Expandir diagrama';
+
+  @override
+  String get targeting_target_mode => 'Modo de alvo';
+
+  @override
   String get surface_recommended => 'Recomendado';
 
   @override
@@ -9735,6 +9741,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String surface_a11y_diagram_group(Object members, Object name) {
     return 'Grupo $name: $members';
   }
+
+  @override
+  String get surface_diagram_expand => 'Expandir diagrama';
+
+  @override
+  String get targeting_target_mode => 'Modo de alvo';
 
   @override
   String get surface_recommended => 'Recomendado';

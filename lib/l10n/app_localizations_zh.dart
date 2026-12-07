@@ -3588,6 +3588,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => '展开图表';
+
+  @override
+  String get targeting_target_mode => '目标模式';
+
+  @override
   String get surface_recommended => '推荐';
 
   @override
@@ -9406,6 +9412,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String surface_a11y_diagram_group(Object members, Object name) {
     return '分组 $name：$members';
   }
+
+  @override
+  String get surface_diagram_expand => '展开图表';
+
+  @override
+  String get targeting_target_mode => '目标模式';
 
   @override
   String get surface_recommended => '推荐';
