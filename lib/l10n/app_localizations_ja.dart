@@ -3621,6 +3621,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => '図を拡大';
+
+  @override
   String get surface_recommended => 'おすすめ';
 
   @override

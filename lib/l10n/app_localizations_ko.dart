@@ -3623,6 +3623,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => '다이어그램 확대';
+
+  @override
   String get surface_recommended => '추천';
 
   @override

@@ -946,6 +946,7 @@
   "surface_a11y_diagram_edges": "连接：{edges}",
   "surface_a11y_diagram_edge": "{from} 到 {to}",
   "surface_a11y_diagram_group": "分组 {name}：{members}",
+  "surface_diagram_expand": "展开图表",
   "surface_recommended": "推荐",
   "surface_choose": "选择",
   "surface_a11y_choose": "选择 {option}",

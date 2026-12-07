@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import '../../widgets/back_gesture_inset.dart';
 import 'hermes_support.dart';
 
 /// Catalog limits a renderer applies to lists read from the data model.
@@ -199,20 +200,23 @@ class _TableScrollerState extends State<_TableScroller> {
           child: NotificationListener<ScrollUpdateNotification>(
             onNotification: (notification) => _note(notification.metrics),
             child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                key: const Key('surface-table-scroll'),
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: constraints.hasBoundedWidth
-                        ? constraints.maxWidth
-                        : 0,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      end: extents == null ? 0 : HermesSpacing.sm,
+              // A swipe in from the screen edge stays the back gesture (G4).
+              builder: (context, constraints) => BackGestureInset(
+                child: SingleChildScrollView(
+                  key: const Key('surface-table-scroll'),
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: constraints.hasBoundedWidth
+                          ? constraints.maxWidth
+                          : 0,
                     ),
-                    child: widget.table,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        end: extents == null ? 0 : HermesSpacing.sm,
+                      ),
+                      child: widget.table,
+                    ),
                   ),
                 ),
               ),

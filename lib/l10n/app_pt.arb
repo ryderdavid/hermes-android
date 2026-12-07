@@ -946,6 +946,7 @@
   "surface_a11y_diagram_edges": "Ligações: {edges}",
   "surface_a11y_diagram_edge": "{from} para {to}",
   "surface_a11y_diagram_group": "Grupo {name}: {members}",
+  "surface_diagram_expand": "Expandir diagrama",
   "surface_recommended": "Recomendado",
   "surface_choose": "Escolher",
   "surface_a11y_choose": "Escolher {option}",

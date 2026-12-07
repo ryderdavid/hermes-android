@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
@@ -187,8 +188,10 @@ HermesDiagramLayout layoutHermesDiagram({
 
 /// A node-and-arrow diagram from typed nodes, edges and groups. The app
 /// computes the layout. A diagram that fits the card is drawn in place; a
-/// larger one pans inside its own box. Its `summary`, nodes and connections
-/// are its semantics label.
+/// larger one is drawn scaled to fit, with an expand control that opens it
+/// where it pans and zooms. Inline it takes no drag (placement rule G1), so
+/// a drag on it scrolls the chat. Its `summary`, nodes and connections are
+/// its semantics label.
 Widget buildHermesDiagram(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -266,18 +269,20 @@ Widget buildHermesDiagram(
     container: true,
     image: true,
     label: spoken,
-    child: ExcludeSemantics(
-      child: _DiagramView(
-        nodes: nodes,
-        edges: edges,
-        groups: groups,
-        // `null` when the surface does not say: the card's shape decides.
-        down: switch (props.string('direction')) {
-          'right' => false,
-          'down' => true,
-          _ => null,
-        },
-      ),
+    // The drawing is excluded inside: only the expand control is heard
+    // beside the label.
+    child: _DiagramView(
+      nodes: nodes,
+      edges: edges,
+      groups: groups,
+      // `null` when the surface does not say: the card's shape decides.
+      down: switch (props.string('direction')) {
+        'right' => false,
+        'down' => true,
+        _ => null,
+      },
+      title: summary.trim(),
+      spoken: spoken,
     ),
   );
 }
@@ -288,6 +293,8 @@ class _DiagramView extends StatelessWidget {
     required this.edges,
     required this.groups,
     required this.down,
+    required this.title,
+    required this.spoken,
   });
 
   final List<HermesDiagramNode> nodes;
@@ -297,6 +304,11 @@ class _DiagramView extends StatelessWidget {
   /// The flow's direction, or `null` to choose by the card's shape.
   final bool? down;
 
+  /// The expanded view's title (the surface's summary) and its semantics
+  /// label.
+  final String title;
+  final String spoken;
+
   /// From this width a card counts as wide: an undirected diagram then
   /// flows to the right when that fits.
   static const wideCard = 480.0;
@@ -304,8 +316,13 @@ class _DiagramView extends StatelessWidget {
   /// The widest the gap between two layers is stretched to fill the card.
   static const maxLayerGap = 120.0;
 
-  /// The tallest a diagram's own box gets before it pans.
+  /// The tallest a diagram's own box gets before it is scaled down.
   static const maxBoxHeight = 420.0;
+
+  /// The smallest scale an inline diagram is drawn at; below it the part
+  /// that does not fit is clipped and the expanded view shows the rest.
+  /// Deviation: no M3 source; hand-tuned so 14sp labels stay above 8sp.
+  static const minInlineScale = 0.6;
   static const _nodePadding = EdgeInsets.symmetric(
     horizontal: 14,
     vertical: 10,
@@ -358,7 +375,7 @@ class _DiagramView extends StatelessWidget {
         if (this.down == null && width != null) {
           // The surface left the direction open. A wide card takes the
           // flow sideways when that fits; so does any card whose top-down
-          // flow would have to pan while the sideways one would not.
+          // flow would have to shrink while the sideways one would not.
           final sideways = layoutFor(false);
           final sidewaysFits =
               sideways.size.width <= width &&
@@ -394,16 +411,131 @@ class _DiagramView extends StatelessWidget {
     HermesDiagramLayout layout,
     bool down,
   ) {
+    final canvas = ExcludeSemantics(
+      child: _DiagramCanvas(
+        key: const Key('surface-diagram-canvas'),
+        nodes: nodes,
+        edges: edges,
+        groups: groups,
+        layout: layout,
+        down: down,
+      ),
+    );
+    // A sideways flow sits in the middle of what is left of the width.
+    final alignment = down
+        ? AlignmentDirectional.centerStart
+        : AlignmentDirectional.center;
+
+    final fits =
+        (!constraints.hasBoundedWidth ||
+            layout.size.width <= constraints.maxWidth) &&
+        layout.size.height <= maxBoxHeight;
+    if (fits) return Align(alignment: alignment, child: canvas);
+
+    // Larger than the card: drawn scaled to fit, down to a readable floor,
+    // and never panned inline (placement rule G1). A drag on it goes to the
+    // chat; pan and zoom are in the expanded view.
+    final maxWidth = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : layout.size.width;
+    final scale = math.max(
+      minInlineScale,
+      math.min(maxWidth / layout.size.width, maxBoxHeight / layout.size.height),
+    );
+    final shown = Size(
+      math.min(layout.size.width * scale, maxWidth),
+      math.min(layout.size.height * scale, maxBoxHeight),
+    );
+    return Stack(
+      children: [
+        Align(
+          alignment: alignment,
+          child: ClipRect(
+            child: SizedBox.fromSize(
+              key: const Key('surface-diagram-fit'),
+              size: shown,
+              // Clipped at the floor, the middle of the drawing shows:
+              // that is where a top-down flow's first layers are.
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minWidth: 0,
+                minHeight: 0,
+                maxWidth: double.infinity,
+                maxHeight: double.infinity,
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.topCenter,
+                  child: canvas,
+                ),
+              ),
+            ),
+          ),
+        ),
+        // The floating expand button of the poster card (design.md,
+        // Material Expressive conformance): filled tonal, 48dp target,
+        // placed as the media card places its own.
+        PositionedDirectional(
+          top: HermesSpacing.sm,
+          end: HermesSpacing.sm,
+          child: IconButton.filledTonal(
+            key: const Key('surface-diagram-expand'),
+            tooltip: context.l10n.surface_diagram_expand,
+            icon: const Icon(Icons.fullscreen),
+            onPressed: () => _expand(context, layout, down),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Opens the diagram where it pans and zooms, at full size.
+  void _expand(BuildContext context, HermesDiagramLayout layout, bool down) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (context) => _ExpandedDiagram(
+          title: title,
+          spoken: spoken,
+          canvas: _DiagramCanvas(
+            key: const Key('surface-diagram-expanded-canvas'),
+            nodes: nodes,
+            edges: edges,
+            groups: groups,
+            layout: layout,
+            down: down,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The drawing of a laid-out diagram at its own size: groups, edges and
+/// node boxes.
+class _DiagramCanvas extends StatelessWidget {
+  const _DiagramCanvas({
+    required this.nodes,
+    required this.edges,
+    required this.groups,
+    required this.layout,
+    required this.down,
+    super.key,
+  });
+
+  final List<HermesDiagramNode> nodes;
+  final List<HermesDiagramEdge> edges;
+  final List<HermesDiagramGroup> groups;
+  final HermesDiagramLayout layout;
+  final bool down;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final textStyle = theme.textTheme.labelLarge!.copyWith(
       color: scheme.onSurface,
     );
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-
-    final canvas = SizedBox.fromSize(
-      key: const Key('surface-diagram-canvas'),
+    return SizedBox.fromSize(
       size: layout.size,
       child: Stack(
         clipBehavior: Clip.none,
@@ -425,8 +557,8 @@ class _DiagramView extends StatelessWidget {
                 ),
                 labelBackground:
                     theme.cardTheme.color ?? scheme.surfaceContainerLow,
-                direction: direction,
-                scaler: scaler,
+                direction: Directionality.of(context),
+                scaler: MediaQuery.textScalerOf(context),
               ),
             ),
           ),
@@ -438,32 +570,63 @@ class _DiagramView extends StatelessWidget {
         ],
       ),
     );
+  }
+}
 
-    final fits =
-        (!constraints.hasBoundedWidth ||
-            layout.size.width <= constraints.maxWidth) &&
-        layout.size.height <= maxBoxHeight;
-    if (fits) {
-      return Align(
-        // A sideways flow sits in the middle of what is left of the width.
-        alignment: down
-            ? AlignmentDirectional.centerStart
-            : AlignmentDirectional.center,
-        child: canvas,
-      );
-    }
-    // Larger than the card: pan inside a box of its own.
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(HermesRadius.md),
-      child: SizedBox(
-        key: const Key('surface-diagram-pan'),
-        width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
-        height: math.min(layout.size.height, maxBoxHeight),
-        child: InteractiveViewer(
-          constrained: false,
-          scaleEnabled: false,
-          boundaryMargin: const EdgeInsets.all(8),
-          child: canvas,
+/// The expanded view of a diagram: a full-screen dialog where the drawing
+/// pans and zooms (placement rule G1). Closed by its close button or back.
+class _ExpandedDiagram extends StatelessWidget {
+  const _ExpandedDiagram({
+    required this.title,
+    required this.spoken,
+    required this.canvas,
+  });
+
+  final String title;
+  final String spoken;
+  final _DiagramCanvas canvas;
+
+  /// How far the owner may zoom in.
+  static const maxScale = 4.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog.fullscreen(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const CloseButton(),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            const margin = HermesSpacing.lg;
+            final size = canvas.layout.size;
+            // Zooming out stops where the whole diagram is in view.
+            final fit = size.isEmpty
+                ? 1.0
+                : math.min(
+                    (constraints.maxWidth - 2 * margin) / size.width,
+                    (constraints.maxHeight - 2 * margin) / size.height,
+                  );
+            return Semantics(
+              container: true,
+              image: true,
+              label: spoken,
+              child: ExcludeSemantics(
+                child: InteractiveViewer(
+                  key: const Key('surface-diagram-expanded'),
+                  constrained: false,
+                  minScale: math.min(1, math.max(fit, 0.1)),
+                  maxScale: maxScale,
+                  boundaryMargin: const EdgeInsets.all(margin),
+                  child: Padding(
+                    padding: const EdgeInsets.all(margin),
+                    child: canvas,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

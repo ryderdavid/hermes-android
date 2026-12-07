@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../utils/html_artifact_preview.dart';
+import 'targeting_mode.dart';
 
 /// Sandboxed live preview of one HTML artifact.
 ///
@@ -45,6 +47,14 @@ class HtmlArtifactPreview extends StatefulWidget {
   /// channel is exposed: only the result of the host's fixed script is read.
   final ValueChanged<double?>? onContentAspectRatio;
 
+  /// Target mode (placement rule G5): while it is on, a tap on the page
+  /// picks the element under it for [onTarget] instead of reaching the
+  /// page. With [targetByLongPress], a long press picks while it is off.
+  /// Only the expanded view passes them.
+  final ValueListenable<bool>? targeting;
+  final bool targetByLongPress;
+  final ValueChanged<HtmlArtifactTarget>? onTarget;
+
   final WebViewController Function()? controllerFactory;
   final Widget Function(WebViewController controller)? webViewBuilder;
 
@@ -54,6 +64,9 @@ class HtmlArtifactPreview extends StatefulWidget {
     required this.backgroundColor,
     this.enableZoom = false,
     this.onContentAspectRatio,
+    this.targeting,
+    this.targetByLongPress = false,
+    this.onTarget,
     this.controllerFactory,
     this.webViewBuilder,
   });
@@ -205,13 +218,46 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
     }
   }
 
+  /// Asks the page, through the host's fixed script, which element is
+  /// under [position] and hands it to [HtmlArtifactPreview.onTarget].
+  Future<void> _pick(Offset position) async {
+    final size = context.size;
+    final onTarget = widget.onTarget;
+    if (size == null || size.isEmpty || onTarget == null || _loadFailed) {
+      return;
+    }
+    HtmlArtifactTarget? target;
+    try {
+      target = HtmlArtifactTarget.parse(
+        await _controller.runJavaScriptReturningResult(
+          artifactElementAtScript(
+            position.dx / size.width,
+            position.dy / size.height,
+          ),
+        ),
+      );
+    } catch (_) {
+      // No element is picked when the page cannot be asked.
+    }
+    if (mounted && target != null) onTarget(target);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loadFailed) {
       return const SizedBox.shrink();
     }
     final builder = widget.webViewBuilder;
-    if (builder != null) return builder(_controller);
-    return WebViewWidget(controller: _controller);
+    final view = builder != null
+        ? builder(_controller)
+        : WebViewWidget(controller: _controller);
+    final targeting = widget.targeting;
+    if (targeting == null || widget.onTarget == null) return view;
+    return TargetingRegion(
+      mode: targeting,
+      longPress: widget.targetByLongPress,
+      onTarget: (position) => unawaited(_pick(position)),
+      child: view,
+    );
   }
 }

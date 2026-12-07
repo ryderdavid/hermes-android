@@ -1410,6 +1410,7 @@
   "surface_a11y_diagram_edges": "Connections: {edges}",
   "surface_a11y_diagram_edge": "{from} to {to}",
   "surface_a11y_diagram_group": "Group {name}: {members}",
+  "surface_diagram_expand": "Expand diagram",
   "surface_recommended": "Recommended",
   "surface_choose": "Choose",
   "surface_a11y_choose": "Choose {option}",

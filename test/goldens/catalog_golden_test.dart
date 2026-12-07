@@ -30,6 +30,7 @@ final _pages = <String, (Size, List<SurfaceEnvelope> Function())>{
     () => [scatterChartSurface(), pieChartSurface()],
   ),
   'diagram': (goldenPhoneSize, () => [diagramSurface()]),
+  'diagram_large': (goldenPhoneSize, () => [largeDiagramSurface()]),
   'option_compare': (goldenPhoneSize, () => [optionCompareSurface()]),
   'option_compare_wide': (const Size(900, 620), () => [optionCompareSurface()]),
   'decision_card': (goldenPhoneSize, () => [decisionCardSurface()]),

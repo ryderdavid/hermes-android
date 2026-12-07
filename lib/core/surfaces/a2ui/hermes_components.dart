@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import '../../widgets/back_gesture_inset.dart';
 import 'hermes_charts.dart';
 import 'hermes_choice_components.dart';
 import 'hermes_content_components.dart';
@@ -325,28 +326,31 @@ Widget _buildSlider(
         MergeSemantics(
           child: Semantics(
             label: label,
-            child: Slider(
-              key: const Key('surface-slider'),
-              value: value,
-              min: min,
-              max: max,
-              divisions: divisions,
-              semanticFormatterCallback: (moved) => text(snap(moved)),
-              onChanged: binding == null || range <= 0
-                  ? null
-                  : (moved) {
-                      final snapped = snap(moved);
-                      try {
-                        binding.set(
-                          snapped == snapped.roundToDouble() &&
-                                  snapped.abs() < _twoTo53
-                              ? snapped.toInt()
-                              : snapped,
-                        );
-                      } catch (_) {
-                        // The data model refused it: the slider stays put.
-                      }
-                    },
+            // A swipe in from the screen edge stays the back gesture (G4).
+            child: BackGestureInset(
+              child: Slider(
+                key: const Key('surface-slider'),
+                value: value,
+                min: min,
+                max: max,
+                divisions: divisions,
+                semanticFormatterCallback: (moved) => text(snap(moved)),
+                onChanged: binding == null || range <= 0
+                    ? null
+                    : (moved) {
+                        final snapped = snap(moved);
+                        try {
+                          binding.set(
+                            snapped == snapped.roundToDouble() &&
+                                    snapped.abs() < _twoTo53
+                                ? snapped.toInt()
+                                : snapped,
+                          );
+                        } catch (_) {
+                          // The data model refused it: the slider stays put.
+                        }
+                      },
+              ),
             ),
           ),
         ),

@@ -3730,6 +3730,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => 'Ampliar diagrama';
+
+  @override
   String get surface_recommended => 'Recomendado';
 
   @override

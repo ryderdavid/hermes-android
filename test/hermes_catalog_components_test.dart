@@ -506,16 +506,13 @@ void main() {
       expect(top('Plan'), lessThan(top('Build')));
     });
 
-    testWidgets('a diagram larger than the card pans inside its own box', (
-      tester,
-    ) async {
-      final probe = await _pump(
-        tester,
+    // Twelve steps in a row: far wider than a phone's card.
+    SurfaceEnvelope wide({String direction = 'right'}) =>
         catalogSurface('s_big', 'Wide', [
           {
             'id': 'root',
             'component': 'Diagram',
-            'direction': 'right',
+            'direction': direction,
             'nodes': [
               for (var index = 0; index < 12; index++)
                 {'id': 'n$index', 'label': 'Step number $index'},
@@ -526,18 +523,102 @@ void main() {
             ],
             'summary': 'Twelve steps in a row.',
           },
-        ]),
+        ]);
+
+    testWidgets('a diagram larger than the card is drawn scaled to fit with '
+        'an expand control, and never pans inline', (tester) async {
+      final probe = await _pump(tester, wide());
+      _expectDrawn(tester, probe);
+      final fit = find.byKey(const Key('surface-diagram-fit'));
+      expect(fit, findsOneWidget);
+      final frame = tester.getRect(find.byKey(const Key('surface-card-frame')));
+      expect(tester.getRect(fit).right, lessThanOrEqualTo(frame.right));
+      expect(tester.getSize(fit).height, lessThanOrEqualTo(420));
+      // Nothing inline takes a 2D drag (G1).
+      expect(find.byType(InteractiveViewer), findsNothing);
+      expect(find.byKey(const Key('surface-diagram-expand')), findsOneWidget);
+      // A diagram that fits has no expand control.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, diagramSurface());
+      expect(find.byKey(const Key('surface-diagram-expand')), findsNothing);
+    });
+
+    testWidgets('a vertical or diagonal drag on an inline diagram scrolls the '
+        'chat', (tester) async {
+      // Top to bottom, the twelve steps are taller than the inline box,
+      // and the transcript scrolls.
+      final probe = await _pump(
+        tester,
+        wide(direction: 'down'),
+        size: const Size(412, 360),
       );
       _expectDrawn(tester, probe);
-      final pan = find.byKey(const Key('surface-diagram-pan'));
-      expect(pan, findsOneWidget);
-      final frame = tester.getRect(find.byKey(const Key('surface-card-frame')));
-      expect(tester.getRect(pan).right, lessThanOrEqualTo(frame.right));
-      expect(
-        tester.getSize(find.byKey(const Key('surface-diagram-canvas'))).width,
-        greaterThan(tester.getSize(pan).width),
+      final list = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      final fit = find.byKey(const Key('surface-diagram-fit'));
+      expect(list.position.pixels, 0);
+      expect(list.position.maxScrollExtent, greaterThan(120));
+      await tester.dragFrom(
+        tester.getCenter(fit),
+        const Offset(0, -120),
+        touchSlopY: 0,
       );
-      expect(tester.getSize(pan).height, lessThanOrEqualTo(420));
+      await tester.pumpAndSettle();
+      final afterVertical = list.position.pixels;
+      expect(afterVertical, greaterThan(60));
+
+      await tester.dragFrom(
+        tester.getCenter(fit) + const Offset(0, 40),
+        const Offset(-80, 80),
+      );
+      await tester.pumpAndSettle();
+      expect(list.position.pixels, lessThan(afterVertical - 30));
+      _expectDrawn(tester, probe);
+    });
+
+    testWidgets('the expanded diagram pans and zooms', (tester) async {
+      final handle = tester.ensureSemantics();
+      final probe = await _pump(tester, wide());
+      _expectDrawn(tester, probe);
+      await tester.tap(find.byKey(const Key('surface-diagram-expand')));
+      await tester.pumpAndSettle();
+      final viewer = find.byKey(const Key('surface-diagram-expanded'));
+      expect(viewer, findsOneWidget);
+      // The expanded view is read like the inline one.
+      expect(
+        _spoken(tester, 'Twelve steps in a row'),
+        contains('Step number 0 to Step number 1'),
+      );
+      final widget = tester.widget<InteractiveViewer>(viewer);
+      expect(widget.panEnabled, isTrue);
+      expect(widget.scaleEnabled, isTrue);
+      expect(widget.maxScale, greaterThan(1));
+
+      final canvas = find.byKey(const Key('surface-diagram-expanded-canvas'));
+      final before = tester.getTopLeft(canvas);
+      await tester.drag(viewer, const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(canvas).dx, lessThan(before.dx - 100));
+
+      // A pinch zooms in.
+      final widthBefore = tester.getRect(canvas).width;
+      final center = tester.getCenter(viewer);
+      final first = await tester.startGesture(center - const Offset(20, 0));
+      final second = await tester.startGesture(center + const Offset(20, 0));
+      await tester.pump();
+      for (var step = 1; step <= 5; step++) {
+        await first.moveTo(center - Offset(20.0 + step * 20, 0));
+        await second.moveTo(center + Offset(20.0 + step * 20, 0));
+        await tester.pump();
+      }
+      await first.up();
+      await second.up();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(canvas).width, greaterThan(widthBefore * 1.5));
+
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+      expect(viewer, findsNothing);
+      handle.dispose();
     });
 
     testWidgets('over the node limit, or with a dangling edge, the fallback', (

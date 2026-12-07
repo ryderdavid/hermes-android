@@ -3756,6 +3756,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get surface_diagram_expand => 'Развернуть диаграмму';
+
+  @override
   String get surface_recommended => 'Рекомендуется';
 
   @override
