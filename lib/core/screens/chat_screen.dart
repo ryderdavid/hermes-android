@@ -8310,6 +8310,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           fullScreenFooterBuilder: _buildFullViewFooter,
           chatDrawerBuilder: _buildCanvasDrawer,
           onChatDrawerBack: _onCanvasDrawerBack,
+          // A closed canvas's page waits here for its 60 s grace (W3).
+          parkedBuilder: _surfaces.t1Hosts.buildParked,
           // Thread marks in the transcript get icons the way the chat's does.
           child: _withChatIcons(context, _buildChat(context)),
         ),

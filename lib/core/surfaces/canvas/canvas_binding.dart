@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../services/ws_client.dart' show JsonRpcError;
+import '../../trusted_host/t1_host_pool.dart';
 import '../../trusted_host/trusted_host_controller.dart';
 import '../../trusted_host/trusted_host_messages.dart';
 import '../surface_store.dart';
@@ -210,6 +211,10 @@ class ChatCanvasBinding extends ChangeNotifier {
 
   /// Makes the controller of one open document. Tests pass a fake backend.
   TrustedHostController Function() newController;
+
+  /// The chat's shared T1 host page (placement rule W3). Without one each
+  /// workspace has its own page, destroyed when it closes.
+  T1HostPool? hostPool;
 
   /// Makes the display copy of a stored image that fits one bridge message.
   Future<String?> Function(Uint8List bytes) displayCopy;
@@ -634,7 +639,8 @@ class CanvasSession extends ChangeNotifier {
 
   // ── The page ────────────────────────────────────────────────────────
 
-  /// The workspace created [controller] for this canvas. [context] gives
+  /// The workspace shows this canvas in [controller]'s page (new, or kept
+  /// from an earlier workspace). [context] gives
   /// the workspace's context for native navigation.
   void attach(
     TrustedHostController controller, {
@@ -654,6 +660,15 @@ class CanvasSession extends ChangeNotifier {
     _pageChanges = controller.changes..addListener(_onPageFailed);
     // Not during the build that created the workspace.
     scheduleMicrotask(_publishSelection);
+    // A page kept from an earlier workspace (W3) will not say `ready`
+    // again: it is given this document now.
+    if (controller.ready) {
+      scheduleMicrotask(() {
+        if (identical(_page, controller) && !_pageReady && !_disposed) {
+          _sendInit();
+        }
+      });
+    }
     _watch();
   }
 

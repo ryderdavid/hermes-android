@@ -16,6 +16,7 @@ import '../utils/chat_display_items.dart';
 import '../widgets/surface_card.dart';
 import 'a2ui/hermes_catalog.dart' show hermesLinkTarget;
 import 'a2ui/hermes_image.dart' show hermesOriginOf;
+import '../trusted_host/t1_host_pool.dart';
 import 'canvas/canvas_binding.dart';
 import 'canvas/canvas_chrome.dart';
 import 'canvas/canvas_surface_renderer.dart' show CanvasTitleActions;
@@ -145,7 +146,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
           )
           ..factsSheet = showCanvasFactsSheet
           ..confirmOpenRef = confirmCanvasOpenRef
-          ..shareImage = shareCanvasPng;
+          ..shareImage = shareCanvasPng
+          ..hostPool = t1Hosts;
     // canvas: end
     gateway?.supportChanges?.addListener(_onSupportChanged);
     surfacesEnabled.addListener(_onSupportChanged);
@@ -164,6 +166,13 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// canvas: the chat's canvases (documents open in the workspace, their
   /// unsaved edits, the selection). The chat screen attaches its gateway.
   late final ChatCanvasBinding canvas;
+
+  /// The chat's one T1 host page, shared by its T1 workspaces and kept for
+  /// a minute after one closes (placement rule W3). The workspace host
+  /// builds its parked slot ([T1HostPool.buildParked]).
+  late final T1HostPool t1Hosts = T1HostPool(
+    create: () => canvas.newController(),
+  );
 
   /// What the owner typed or picked on each surface.
   final SurfaceLocalStateStore localState;
@@ -1072,6 +1081,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
     _disposed = true;
     _followUp.reset();
     canvas.dispose(); // canvas: unwatch, and release every open document.
+    t1Hosts.dispose();
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);
     _gateway?.supportChanges?.removeListener(_onSupportChanged);

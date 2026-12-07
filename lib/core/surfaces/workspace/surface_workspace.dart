@@ -101,6 +101,7 @@ class SurfaceWorkspaceHost extends StatefulWidget {
     this.fullScreenFooterBuilder,
     this.chatDrawerBuilder,
     this.onChatDrawerBack,
+    this.parkedBuilder,
     super.key,
   });
 
@@ -122,6 +123,13 @@ class SurfaceWorkspaceHost extends StatefulWidget {
   /// keyboard hidden, a dialog closed or the drawer collapsed); otherwise
   /// the workspace closes.
   final bool Function()? onChatDrawerBack;
+
+  /// Built beside the chat while no workspace is open, for something to
+  /// keep offstage: a closed workspace's page waiting out its grace
+  /// (`T1HostPool.buildParked`, placement rule W3). Opening a workspace
+  /// stops building it, in the same frame, so the workspace can take back
+  /// what it keeps.
+  final WidgetBuilder? parkedBuilder;
 
   /// Whether [workspace] is shown with the chat drawer by this host.
   bool drawsChatDrawer(SurfaceWorkspace? workspace) =>
@@ -166,7 +174,17 @@ class _SurfaceWorkspaceHostState extends State<SurfaceWorkspaceHost> {
     final controller = widget.controller;
     final workspace = controller.current;
     final chat = KeyedSubtree(key: _chatKey, child: widget.child);
-    if (workspace == null) return chat;
+    if (workspace == null) {
+      final parked = widget.parkedBuilder;
+      if (parked == null) return chat;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          chat,
+          Builder(builder: parked),
+        ],
+      );
+    }
 
     final content = KeyedSubtree(
       key: controller.contentKey,

@@ -20,9 +20,11 @@ import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/surfaces/workspace/surface_workspace.dart';
 import 'package:hermes_android/core/surfaces/workspace/workspace_chat_drawer.dart';
+import 'package:hermes_android/core/trusted_host/t1_host_pool.dart';
 import 'package:hermes_android/core/trusted_host/trusted_host_controller.dart';
 import 'package:hermes_android/core/trusted_host/webview_reclaim.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
+import 'package:hermes_android/core/widgets/trusted_host_view.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,6 +58,7 @@ Future<_Harness> _pump(
   Size size = const Size(412, 892),
   ThemeData? theme,
   WorkspaceChatDrawerController? chatDrawer,
+  bool parked = false,
 }) async {
   final harness = _Harness(
     gateway ??
@@ -116,6 +119,8 @@ Future<_Harness> _pump(
         locale: const Locale('en'),
         home: SurfaceWorkspaceHost(
           controller: harness.workspace,
+          // As the chat screen does: a closed canvas's page waits here.
+          parkedBuilder: parked ? binding.t1Hosts.buildParked : null,
           chatDrawerBuilder: chatDrawer == null
               ? null
               : (context, canvas) => WorkspaceChatDrawer(
@@ -1487,6 +1492,191 @@ void main() {
       await tester.pumpAndSettle();
       expect(harness.page.disposed, isTrue);
       expect(harness.gateway.watching, isEmpty);
+    });
+
+    // Task 8.4 (W3/P9): one T1 page, kept for 60 s after its workspace
+    // closes, then destroyed; destroyed at once on background or trim.
+    group('the T1 page kept for the grace', () {
+      testWidgets('reopening within 60 s shows the same native page with no '
+          'load, given the document again', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final views = FakeAndroidPlatformViews(
+          tester,
+          viewType: PlatformTrustedHostBackend.viewType,
+        );
+        final harness = await _pump(tester, parked: true);
+        harness.canvas.newController = TrustedHostController.new;
+        await tester.tap(find.byKey(const Key('surface-card-expand')));
+        await tester.pumpAndSettle();
+        final id = views.created.single;
+        final state = tester.state(find.byType(AndroidView));
+        final channel = tester
+            .widget<TrustedHostView>(find.byType(TrustedHostView))
+            .controller
+            .channelId;
+
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        expect(find.byType(CanvasWorkspaceView), findsNothing);
+        expect(views.disposed, isEmpty, reason: 'kept for the grace');
+        expect(harness.binding.t1Hosts.keeping, isTrue);
+        // Kept offstage: not drawn and not reachable.
+        expect(find.byType(AndroidView), findsNothing);
+        expect(find.byType(AndroidView, skipOffstage: false), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 59));
+        await tester.tap(find.byKey(const Key('surface-card-expand')));
+        await tester.pumpAndSettle();
+        expect(views.created, [id], reason: 'no new native view');
+        expect(views.disposed, isEmpty);
+        expect(
+          identical(tester.state(find.byType(AndroidView)), state),
+          isTrue,
+        );
+        expect(
+          views.viewCalls[id]!.where((call) => call.method == 'load'),
+          hasLength(1),
+          reason: 'no page load',
+        );
+        final controller = tester
+            .widget<TrustedHostView>(find.byType(TrustedHostView))
+            .controller;
+        expect(controller.channelId, channel);
+
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        await tester.pump(T1HostPool.defaultGrace);
+        await tester.pumpAndSettle();
+        expect(views.disposed, [id]);
+        expect(find.byType(TrustedHostView, skipOffstage: false), findsNothing);
+        debugDefaultTargetPlatformOverride = null;
+      });
+
+      testWidgets('a kept page that said ready gets init at once on reopen', (
+        tester,
+      ) async {
+        final harness = await _pump(tester, parked: true);
+        await _open(tester, harness);
+        final page = harness.page;
+        expect(page.of('init'), hasLength(1));
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 30));
+
+        await tester.tap(find.byKey(const Key('surface-card-expand')));
+        await tester.pumpAndSettle();
+        expect(harness.pages, [page]);
+        expect(page.disposed, isFalse);
+        expect(page.of('init'), hasLength(2));
+        expect(harness.session.pageReady, isTrue);
+        // Edits flow as before.
+        page.say('ops', {
+          'local_seq': 1,
+          'base_revision': 4,
+          'ops': [_move('n_fix', 300)],
+        });
+        await tester.pumpAndSettle();
+        expect(harness.gateway.paramsOf(CanvasRpc.apply), hasLength(1));
+      });
+
+      testWidgets('after 60 s the page is destroyed, no WebView is alive, and '
+          'reopening loads a fresh one', (tester) async {
+        final harness = await _pump(tester, parked: true);
+        await _open(tester, harness);
+        final first = harness.page;
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 60));
+        await tester.pump();
+        expect(first.disposed, isTrue);
+        expect(harness.binding.t1Hosts.hasLivePage, isFalse);
+        expect(find.byType(TrustedHostView, skipOffstage: false), findsNothing);
+
+        await _open(tester, harness);
+        expect(harness.pages, hasLength(2));
+        expect(harness.page.of('init'), hasLength(1));
+      });
+
+      testWidgets('background during the grace destroys the page at once', (
+        tester,
+      ) async {
+        final harness = await _pump(tester, parked: true);
+        await _open(tester, harness);
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 5));
+        expect(harness.page.disposed, isFalse);
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        // No frame in the background: destroyed without one.
+        expect(harness.page.disposed, isTrue);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TrustedHostView, skipOffstage: false), findsNothing);
+        await _open(tester, harness);
+        expect(harness.pages, hasLength(2));
+      });
+
+      testWidgets('trim memory at the level during the grace destroys it', (
+        tester,
+      ) async {
+        final harness = await _pump(tester, parked: true);
+        await _open(tester, harness);
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          WebViewReclaim.defaultChannel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('trimMemory', WebViewReclaim.defaultTrimLevel),
+          ),
+          (_) {},
+        );
+        expect(harness.page.disposed, isTrue);
+        await tester.pumpAndSettle();
+        expect(harness.binding.t1Hosts.hasLivePage, isFalse);
+      });
+
+      testWidgets('another kind of workspace never takes the kept page: it '
+          'is destroyed and the other gets its own view', (tester) async {
+        final harness = await _pump(tester, parked: true);
+        await _open(tester, harness);
+        final canvasPage = harness.page;
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        // Stands in for an HTML artifact's T2 view.
+        harness.workspace.open(
+          SurfaceWorkspace(
+            id: 'html',
+            title: 'Report',
+            builder: (_) => const SizedBox(key: Key('t2-view')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('t2-view')), findsOneWidget);
+        expect(find.byType(TrustedHostView, skipOffstage: false), findsNothing);
+        expect(canvasPage.disposed, isTrue);
+        expect(harness.binding.t1Hosts.hasLivePage, isFalse);
+        expect(harness.pages, [canvasPage]);
+      });
+
+      testWidgets('leaving the chat during the grace destroys the page', (
+        tester,
+      ) async {
+        final harness = await _pump(tester, parked: true);
+        await _open(tester, harness);
+        harness.workspace.close();
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        expect(harness.page.disposed, isTrue);
+      });
     });
 
     testWidgets('a hint from the agent is forwarded and kept', (tester) async {
