@@ -4581,4 +4581,10 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get kanban_board_close_details => 'Close details';
+
+  @override
+  String get kanban_board_lane_no_cards => 'No cards';
 }

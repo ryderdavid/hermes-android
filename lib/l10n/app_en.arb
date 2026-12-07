@@ -1655,5 +1655,9 @@
   "kanban_board_ago_hours": "{count, plural, one{{count} hour ago} other{{count} hours ago}}",
   "@kanban_board_ago_hours": {"placeholders": {"count": {"type": "int"}}},
   "kanban_board_ago_days": "{count, plural, one{{count} day ago} other{{count} days ago}}",
-  "@kanban_board_ago_days": {"placeholders": {"count": {"type": "int"}}}
+  "@kanban_board_ago_days": {"placeholders": {"count": {"type": "int"}}},
+  "kanban_board_close_details": "Close details",
+  "@kanban_board_close_details": {"description": "Tooltip and TalkBack label for closing a Kanban card's detail sheet on the wide status-column board."},
+  "kanban_board_lane_no_cards": "No cards",
+  "@kanban_board_lane_no_cards": {"description": "Shown inside an empty status column of the wide Kanban board."}
 }

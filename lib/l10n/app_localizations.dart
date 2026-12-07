@@ -7485,6 +7485,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} day ago} other{{count} days ago}}'**
   String kanban_board_ago_days(int count);
+
+  /// Tooltip and TalkBack label for closing a Kanban card's detail sheet on the wide status-column board.
+  ///
+  /// In en, this message translates to:
+  /// **'Close details'**
+  String get kanban_board_close_details;
+
+  /// Shown inside an empty status column of the wide Kanban board.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards'**
+  String get kanban_board_lane_no_cards;
 }
 
 class _AppLocalizationsDelegate

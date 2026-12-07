@@ -43,20 +43,162 @@ import '../widgets/surface_card.dart';
   return (listWidth: listWidth, gap: 0);
 }
 
+/// A run of lanes between a window edge and a separating hinge (or the
+/// other edge), in the board body's coordinates. [padLeft] and [padRight]
+/// keep cards off the edges and off the fold.
+typedef KanbanLaneRegion = ({
+  double left,
+  double width,
+  double padLeft,
+  double padRight,
+  int lanes,
+});
+
+/// The status-column board: lanes split into regions so none straddles a
+/// separating hinge, and where a card's details open.
+class KanbanColumnLayout {
+  const KanbanColumnLayout({
+    required this.regions,
+    required this.laneWidth,
+    required this.sheetLeft,
+    required this.sheetWidth,
+  });
+
+  /// Left to right.
+  final List<KanbanLaneRegion> regions;
+
+  /// The narrowest lane's width.
+  final double laneWidth;
+
+  /// The detail sheet's band: one side of a separating hinge, or a band
+  /// at the right edge.
+  final double sheetLeft;
+  final double sheetWidth;
+
+  static const double outerPad = HermesSpacing.lg;
+  static const double hingePad = HermesSpacing.sm;
+  static const double laneGap = HermesSpacing.md;
+}
+
+/// Status columns for an unfolded landscape window, or `null` to keep the
+/// list (or list-detail) layout.
+///
+/// Columns need a landscape [size] at least [minHeight] tall, two or more
+/// lanes, and every lane at least [minLaneWidth] wide. A separating hinge
+/// (or half-open fold) splits the lanes into the two sides, and the detail
+/// sheet takes one whole side; a flat fold obstructs nothing. A hinge
+/// across the lanes, or one that leaves a side too narrow, falls back.
+/// [size] and [features] are in the same coordinates.
+KanbanColumnLayout? kanbanColumnLayout(
+  Size size,
+  List<DisplayFeature> features, {
+  required int laneCount,
+  double minLaneWidth = 184,
+  double minHeight = 480,
+  double minSheetWidth = 320,
+}) {
+  final width = size.width;
+  if (laneCount < 2) return null;
+  if (width <= size.height || size.height < minHeight) return null;
+  const outer = KanbanColumnLayout.outerPad;
+  const gap = KanbanColumnLayout.laneGap;
+  double laneWidth(double span, int lanes) =>
+      (span - (lanes - 1) * gap) / lanes;
+
+  for (final feature in features) {
+    final bounds = feature.bounds;
+    final separating =
+        feature.type == DisplayFeatureType.hinge ||
+        (feature.type == DisplayFeatureType.fold &&
+            feature.state == DisplayFeatureState.postureHalfOpened);
+    if (!separating) continue;
+    final vertical = bounds.height >= bounds.width;
+    if (!vertical) {
+      // Across the lanes: every lane would be cut by it.
+      if (bounds.top > 0 && bounds.bottom < size.height) return null;
+      continue;
+    }
+    if (bounds.left <= 0 || bounds.right >= width) continue;
+    const hinge = KanbanColumnLayout.hingePad;
+    final leftSpan = bounds.left - outer - hinge;
+    final rightSpan = width - bounds.right - hinge - outer;
+    int? bestLeft;
+    var best = 0.0;
+    for (var left = 1; left < laneCount; left++) {
+      final narrowest = [
+        laneWidth(leftSpan, left),
+        laneWidth(rightSpan, laneCount - left),
+      ].reduce((a, b) => a < b ? a : b);
+      if (narrowest > best) {
+        best = narrowest;
+        bestLeft = left;
+      }
+    }
+    if (bestLeft == null || best < minLaneWidth) return null;
+    final rightWidth = width - bounds.right;
+    final sheetOnRight = rightWidth >= minSheetWidth;
+    if (!sheetOnRight && bounds.left < minSheetWidth) return null;
+    return KanbanColumnLayout(
+      regions: [
+        (
+          left: 0,
+          width: bounds.left,
+          padLeft: outer,
+          padRight: hinge,
+          lanes: bestLeft,
+        ),
+        (
+          left: bounds.right,
+          width: rightWidth,
+          padLeft: hinge,
+          padRight: outer,
+          lanes: laneCount - bestLeft,
+        ),
+      ],
+      laneWidth: best,
+      sheetLeft: sheetOnRight ? bounds.right : 0,
+      sheetWidth: sheetOnRight ? rightWidth : bounds.left,
+    );
+  }
+
+  final lane = laneWidth(width - 2 * outer, laneCount);
+  if (lane < minLaneWidth) return null;
+  final sheetWidth = (width * 0.45).clamp(minSheetWidth, 480.0);
+  return KanbanColumnLayout(
+    regions: [
+      (
+        left: 0,
+        width: width,
+        padLeft: outer,
+        padRight: outer,
+        lanes: laneCount,
+      ),
+    ],
+    laneWidth: lane,
+    sheetLeft: width - sheetWidth,
+    sheetWidth: sheetWidth,
+  );
+}
+
 /// The Hermes Kanban execution board: every card on the board, filtered by
 /// lane, with a selected card's details. Read only.
 ///
 /// On a cover screen it is one column of lane-filtered cards; tapping one
 /// replaces the list with its details and Back returns to the list. When
-/// the window is wide enough it becomes list-detail, side by side. The
-/// selected card and lane live in this state, so they survive folding,
-/// resizing and Back.
+/// the window is wide enough it becomes list-detail, side by side. An
+/// unfolded landscape window with room for readable lanes shows the
+/// filter's lanes as status columns instead; a card's details open in a
+/// side sheet that Back closes. The selected card and lane live in this
+/// state, so they survive folding, rotating, resizing and Back.
 class KanbanBoardScreen extends StatefulWidget {
   const KanbanBoardScreen({required this.source, super.key});
 
   final KanbanBoardSource source;
 
   static const listKey = Key('kanban-board-list');
+  static const columnsKey = Key('kanban-board-columns');
+  static const detailSheetKey = Key('kanban-board-detail-sheet');
+  static const closeDetailKey = Key('kanban-board-close-detail');
   static const detailKey = Key('kanban-board-detail');
   static const previewBannerKey = Key('kanban-board-preview-banner');
   static const summaryKey = Key('kanban-board-summary');
@@ -71,6 +213,8 @@ class KanbanBoardScreen extends StatefulWidget {
   static Key laneKey(KanbanLaneFilter lane) =>
       ValueKey<String>('kanban-board-lane-${lane.name}');
   static Key cardKey(String id) => ValueKey<String>('kanban-board-card-$id');
+  static Key boardLaneKey(KanbanBoardLane lane) =>
+      ValueKey<String>('kanban-board-column-${lane.id}');
 
   @override
   State<KanbanBoardScreen> createState() => _KanbanBoardScreenState();
@@ -134,29 +278,68 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final split = kanbanPaneSplit(
-          constraints.maxWidth,
-          MediaQuery.displayFeaturesOf(context),
-        );
+        final features = MediaQuery.displayFeaturesOf(context);
+        final lanes = _lane.boardLanes;
+        final columns = _columnLayout(context, constraints, features, lanes);
+        final split = columns == null
+            ? kanbanPaneSplit(constraints.maxWidth, features)
+            : null;
         final selected = _board?.taskById(_selectedId);
-        final detailOnly = split == null && selected != null;
+        final detailOnly = columns == null && split == null && selected != null;
+        final sheetOpen = columns != null && selected != null;
+        final backCloses = detailOnly || sheetOpen;
         return PopScope(
-          // One pane showing a card: Back returns to the list first.
-          canPop: !detailOnly,
+          // One pane showing a card, or the column board's detail sheet:
+          // Back returns to the cards first.
+          canPop: !backCloses,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && detailOnly) _clearSelection();
+            if (!didPop && backCloses) _clearSelection();
           },
           child: Scaffold(
             appBar: _appBar(context, detailOnly: detailOnly),
             body: SafeArea(
               top: false,
-              child: split == null
+              child: columns != null
+                  ? _columnBoard(context, columns, lanes, selected)
+                  : split == null
                   ? _singlePane(context, selected)
                   : _twoPane(context, split, selected),
             ),
           ),
         );
       },
+    );
+  }
+
+  /// Status columns when the window is an unfolded landscape one with room
+  /// for every lane of the current filter at a readable width. Larger text
+  /// asks for wider lanes, so it falls back to list-detail sooner. Display
+  /// features are moved into the body's coordinates (inside side insets).
+  KanbanColumnLayout? _columnLayout(
+    BuildContext context,
+    BoxConstraints constraints,
+    List<DisplayFeature> features,
+    List<KanbanBoardLane> lanes,
+  ) {
+    final insets = MediaQuery.paddingOf(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final shift = Offset(-insets.left, 0);
+    return kanbanColumnLayout(
+      Size(
+        constraints.maxWidth - insets.left - insets.right,
+        constraints.maxHeight,
+      ),
+      [
+        for (final feature in features)
+          DisplayFeature(
+            bounds: feature.bounds.shift(shift),
+            type: feature.type,
+            state: feature.state,
+          ),
+      ],
+      laneCount: lanes.length,
+      minLaneWidth: 184 * (textScale < 1 ? 1 : textScale),
+      minHeight: 560,
     );
   }
 
@@ -270,6 +453,154 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
     );
   }
 
+  // ── Column board ───────────────────────────────────────────────────────
+
+  Widget _columnBoard(
+    BuildContext context,
+    KanbanColumnLayout layout,
+    List<KanbanBoardLane> lanes,
+    KanbanBoardTask? selected,
+  ) {
+    final l10n = context.l10n;
+    final board = _board;
+    final Widget body;
+    if (board == null) {
+      body = ListView(
+        padding: const EdgeInsets.symmetric(horizontal: HermesSpacing.lg),
+        children: [_stateFor(context)],
+      );
+    } else if (board.tasks.isEmpty) {
+      body = ListView(
+        padding: const EdgeInsets.symmetric(horizontal: HermesSpacing.lg),
+        children: [
+          EmptyState(
+            key: KanbanBoardScreen.emptyKey,
+            icon: Icons.view_kanban_outlined,
+            title: l10n.kanban_board_empty_title,
+            message: l10n.kanban_board_empty_body,
+          ),
+        ],
+      );
+    } else {
+      body = _laneRegions(context, layout, lanes, board);
+    }
+    final reduceMotion = _reduceMotion(context);
+    final sheet = selected == null
+        ? const SizedBox.shrink(key: ValueKey('kanban-sheet-closed'))
+        : _DetailSheetLayer(
+            key: const ValueKey('kanban-sheet-open'),
+            left: layout.sheetLeft,
+            width: layout.sheetWidth,
+            onClose: _clearSelection,
+            child: _detailScroll(
+              context,
+              selected,
+              trailing: IconButton(
+                key: KanbanBoardScreen.closeDetailKey,
+                tooltip: l10n.kanban_board_close_details,
+                onPressed: _clearSelection,
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          );
+    return Stack(
+      children: [
+        Column(
+          key: KanbanBoardScreen.columnsKey,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HermesSpacing.lg,
+                HermesSpacing.sm,
+                HermesSpacing.lg,
+                0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_synthetic) const _PreviewBanner(),
+                  if (board != null && board.tasks.isNotEmpty)
+                    _LaneFilters(
+                      board: board,
+                      selected: _lane,
+                      onSelected: _pickLane,
+                    ),
+                ],
+              ),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+        Positioned.fill(
+          child: reduceMotion
+              ? sheet
+              : AnimatedSwitcher(
+                  duration: HermesMotion.standard,
+                  switchInCurve: HermesMotion.curve,
+                  switchOutCurve: HermesMotion.curve,
+                  transitionBuilder: (child, animation) =>
+                      FadeTransition(opacity: animation, child: child),
+                  child: sheet,
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// The lanes, region by region: no lane crosses a separating hinge.
+  Widget _laneRegions(
+    BuildContext context,
+    KanbanColumnLayout layout,
+    List<KanbanBoardLane> lanes,
+    KanbanBoardSnapshot board,
+  ) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Reading order: in right-to-left text the first lane sits rightmost.
+    final regions = rtl ? layout.regions.reversed.toList() : layout.regions;
+    final slices = <(KanbanLaneRegion, List<KanbanBoardLane>)>[];
+    var next = 0;
+    for (final region in regions) {
+      slices.add((region, lanes.sublist(next, next + region.lanes)));
+      next += region.lanes;
+    }
+    return Stack(
+      children: [
+        for (final (region, regionLanes) in slices)
+          Positioned(
+            left: region.left,
+            width: region.width,
+            top: 0,
+            bottom: 0,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: region.padLeft,
+                right: region.padRight,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, lane) in regionLanes.indexed) ...[
+                    if (i > 0)
+                      const SizedBox(width: KanbanColumnLayout.laneGap),
+                    Expanded(
+                      child: _BoardLane(
+                        key: KanbanBoardScreen.boardLaneKey(lane),
+                        lane: lane,
+                        tasks: lane.tasks(board),
+                        selectedId: _selectedId,
+                        onSelect: _select,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   // ── List pane ──────────────────────────────────────────────────────────
 
   Widget _listPane(BuildContext context, {required bool split}) {
@@ -351,7 +682,11 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
     }
     return [
       for (final (column, tasks) in sections) ...[
-        _SectionHeader(column: column, count: tasks.length),
+        _SectionHeader(
+          icon: kanbanColumnIcon(column),
+          label: kanbanColumnLabel(context, column),
+          count: tasks.length,
+        ),
         for (final task in tasks)
           Padding(
             padding: const EdgeInsets.only(bottom: HermesSpacing.sm),
@@ -368,7 +703,11 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
 
   // ── Detail pane ────────────────────────────────────────────────────────
 
-  Widget _detailScroll(BuildContext context, KanbanBoardTask task) {
+  Widget _detailScroll(
+    BuildContext context,
+    KanbanBoardTask task, {
+    Widget? trailing,
+  }) {
     return SelectionArea(
       child: ListView(
         key: KanbanBoardScreen.detailKey,
@@ -384,6 +723,7 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
             synthetic: _synthetic,
             boardName: _board?.boardName,
             readAt: _board?.readAt,
+            trailing: trailing,
           ),
         ],
       ),
@@ -723,30 +1063,36 @@ class _LaneFilters extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.column, required this.count});
+  const _SectionHeader({
+    required this.icon,
+    required this.label,
+    required this.count,
+    this.padding = const EdgeInsets.fromLTRB(
+      HermesSpacing.xs,
+      HermesSpacing.lg,
+      HermesSpacing.xs,
+      HermesSpacing.sm,
+    ),
+  });
 
-  final KanbanColumn column;
+  final IconData icon;
+  final String label;
   final int count;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     final tokens = HermesTokens.of(context);
     final text = Theme.of(context).textTheme;
-    final label = kanbanColumnLabel(context, column);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        HermesSpacing.xs,
-        HermesSpacing.lg,
-        HermesSpacing.xs,
-        HermesSpacing.sm,
-      ),
+      padding: padding,
       child: Semantics(
         header: true,
         label: context.l10n.kanban_board_lane_count(label, count),
         excludeSemantics: true,
         child: Row(
           children: [
-            Icon(kanbanColumnIcon(column), size: 18, color: tokens.muted),
+            Icon(icon, size: 18, color: tokens.muted),
             const SizedBox(width: HermesSpacing.sm),
             Flexible(
               child: Text(
@@ -766,8 +1112,173 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+/// One status column of the wide board: its header and its cards, which
+/// scroll on their own. An empty lane keeps its place and says so.
+class _BoardLane extends StatelessWidget {
+  const _BoardLane({
+    required this.lane,
+    required this.tasks,
+    required this.selectedId,
+    required this.onSelect,
+    super.key,
+  });
+
+  final KanbanBoardLane lane;
+  final List<KanbanBoardTask> tasks;
+  final String? selectedId;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final group = lane.group;
+    final column = lane.columns.first;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SectionHeader(
+            icon: group == null
+                ? kanbanColumnIcon(column)
+                : kanbanLaneIcon(group),
+            label: group == null
+                ? kanbanColumnLabel(context, column)
+                : kanbanLaneLabel(context, group),
+            count: tasks.length,
+            padding: const EdgeInsets.fromLTRB(
+              HermesSpacing.xs,
+              HermesSpacing.md,
+              HermesSpacing.xs,
+              HermesSpacing.sm,
+            ),
+          ),
+          Expanded(
+            child: tasks.isEmpty
+                ? const _EmptyLane()
+                : ListView.separated(
+                    padding: const EdgeInsets.only(bottom: HermesSpacing.xxl),
+                    itemCount: tasks.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: HermesSpacing.sm),
+                    itemBuilder: (context, index) {
+                      final task = tasks[index];
+                      return KanbanBoardCardTile(
+                        key: KanbanBoardScreen.cardKey(task.id),
+                        task: task,
+                        selected: task.id == selectedId,
+                        onTap: () => onSelect(task.id),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyLane extends StatelessWidget {
+  const _EmptyLane();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = HermesTokens.of(context);
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 72),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(HermesSpacing.md),
+        decoration: ShapeDecoration(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(HermesRadius.lgPlus),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+        ),
+        child: Text(
+          context.l10n.kanban_board_lane_no_cards,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: tokens.muted),
+        ),
+      ),
+    );
+  }
+}
+
+/// The column board's detail sheet: a scrim over the lanes, and the card's
+/// details on the same rounded tonal panel as the list-detail pane, inside
+/// the band from [left] to [left] + [width]. The scrim, the close button
+/// and Back close it; while it is open the lanes beneath take no taps and
+/// drop out of TalkBack.
+class _DetailSheetLayer extends StatelessWidget {
+  const _DetailSheetLayer({
+    required this.left,
+    required this.width,
+    required this.onClose,
+    required this.child,
+    super.key,
+  });
+
+  final double left;
+  final double width;
+  final VoidCallback onClose;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // At the right edge the outer margin is on the right; on the left side
+    // of a hinge it is on the left. The hinge side keeps the smaller gap.
+    final atLeftEdge = left <= 0;
+    final padLeft = atLeftEdge
+        ? KanbanColumnLayout.outerPad
+        : KanbanColumnLayout.hingePad;
+    final padRight = atLeftEdge
+        ? KanbanColumnLayout.hingePad
+        : KanbanColumnLayout.outerPad;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ModalBarrier(
+            color: scheme.scrim.withValues(alpha: 0.32),
+            onDismiss: onClose,
+            semanticsLabel: context.l10n.kanban_board_close_details,
+          ),
+        ),
+        Positioned(
+          key: KanbanBoardScreen.detailSheetKey,
+          left: left + padLeft,
+          width: width - padLeft - padRight,
+          top: HermesSpacing.sm,
+          bottom: HermesSpacing.lg,
+          child: Material(
+            color: scheme.surfaceContainerLow,
+            elevation: 1,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(
+                Radius.circular(HermesRadius.xlPlus),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// One card in the list: its column mark, title, exact state and owner.
 /// Blocked and unassigned cards say so in words with their own icons.
+///
+/// Narrower than [stackBelow] (a status column on a Fold-class screen),
+/// the mark and its status and owner lines sit above a full-width title,
+/// with the same shape, color and type.
 class KanbanBoardCardTile extends StatelessWidget {
   const KanbanBoardCardTile({
     required this.task,
@@ -778,9 +1289,13 @@ class KanbanBoardCardTile extends StatelessWidget {
 
   final KanbanBoardTask task;
 
-  /// Shown as the open card in list-detail; never set on a single pane.
+  /// Shown as the open card in list-detail or the column board; never set
+  /// on a single pane.
   final bool selected;
   final VoidCallback onTap;
+
+  /// The card width below which its parts stack.
+  static const double stackBelow = 248;
 
   @override
   Widget build(BuildContext context) {
@@ -834,57 +1349,121 @@ class KanbanBoardCardTile extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 72),
               child: Padding(
                 padding: const EdgeInsets.all(HermesSpacing.md),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KanbanColumnMark(task.column),
-                    const SizedBox(width: HermesSpacing.md),
-                    Expanded(
-                      child: Column(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final stacked =
+                        constraints.maxWidth <
+                        stackBelow - 2 * HermesSpacing.md;
+                    final title = Text(
+                      task.title,
+                      maxLines: stacked ? 3 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium?.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    );
+                    final statusItem = _MetaItem(
+                      icon: kanbanColumnIcon(task.column),
+                      label: status,
+                      color: muted,
+                      strong: blocked,
+                    );
+                    final ownerItem = _MetaItem(
+                      icon: task.isAssigned
+                          ? Icons.person_outline_rounded
+                          : Icons.person_off_outlined,
+                      label: owner,
+                      color: muted,
+                    );
+                    final summaryText = summary == null
+                        ? null
+                        : Text(
+                            summary,
+                            maxLines: (blocked ? 2 : 1) + (stacked ? 1 : 0),
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(color: muted),
+                          );
+                    if (!stacked) {
+                      return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            task.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.titleMedium?.copyWith(
-                              color: ink,
-                              fontWeight: FontWeight.w600,
+                          KanbanColumnMark(task.column),
+                          const SizedBox(width: HermesSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                title,
+                                const SizedBox(height: HermesSpacing.xs),
+                                Wrap(
+                                  spacing: HermesSpacing.md,
+                                  runSpacing: 2,
+                                  children: [statusItem, ownerItem],
+                                ),
+                                if (summaryText != null) ...[
+                                  const SizedBox(height: HermesSpacing.xs),
+                                  summaryText,
+                                ],
+                              ],
                             ),
                           ),
-                          const SizedBox(height: HermesSpacing.xs),
-                          Wrap(
-                            spacing: HermesSpacing.md,
-                            runSpacing: 2,
-                            children: [
+                        ],
+                      );
+                    }
+                    // Like the detail header: the column beside the mark
+                    // (which already shows its glyph), then the title, then
+                    // a block reason on its own full-width line so it is
+                    // never cut short. TalkBack still hears the title first.
+                    final reason = blocked
+                        ? kanbanBlockLabel(context, task.blockKind)
+                        : null;
+                    return Semantics(
+                      label: [title.data!, status, owner, ?summary].join('\n'),
+                      child: ExcludeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                KanbanColumnMark(task.column),
+                                const SizedBox(width: HermesSpacing.md),
+                                Expanded(
+                                  child: _MetaItem(
+                                    icon: null,
+                                    label: kanbanColumnLabel(
+                                      context,
+                                      task.column,
+                                    ),
+                                    color: muted,
+                                    strong: blocked,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: HermesSpacing.sm),
+                            title,
+                            const SizedBox(height: HermesSpacing.xs),
+                            if (reason != null) ...[
                               _MetaItem(
                                 icon: kanbanColumnIcon(task.column),
-                                label: status,
+                                label: reason,
                                 color: muted,
-                                strong: blocked,
+                                strong: true,
+                                maxLines: 2,
                               ),
-                              _MetaItem(
-                                icon: task.isAssigned
-                                    ? Icons.person_outline_rounded
-                                    : Icons.person_off_outlined,
-                                label: owner,
-                                color: muted,
-                              ),
+                              const SizedBox(height: 2),
                             ],
-                          ),
-                          if (summary != null) ...[
-                            const SizedBox(height: HermesSpacing.xs),
-                            Text(
-                              summary,
-                              maxLines: blocked ? 2 : 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall?.copyWith(color: muted),
-                            ),
+                            ownerItem,
+                            if (summaryText != null) ...[
+                              const SizedBox(height: HermesSpacing.xs),
+                              summaryText,
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -901,12 +1480,15 @@ class _MetaItem extends StatelessWidget {
     required this.label,
     required this.color,
     this.strong = false,
+    this.maxLines = 1,
   });
 
-  final IconData icon;
+  /// `null` beside the card's own mark, which already shows the glyph.
+  final IconData? icon;
   final String label;
   final Color color;
   final bool strong;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -914,16 +1496,26 @@ class _MetaItem extends StatelessWidget {
       color: color,
       fontWeight: strong ? FontWeight.w700 : null,
     );
+    final wraps = maxLines > 1;
     return Row(
       mainAxisSize: MainAxisSize.min,
+      // A label that may wrap keeps its glyph on the first line.
+      crossAxisAlignment: wraps
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 14, color: color),
-        const SizedBox(width: HermesSpacing.xs),
+        if (icon case final glyph?) ...[
+          Padding(
+            padding: EdgeInsets.only(top: wraps ? 1 : 0),
+            child: Icon(glyph, size: 14, color: color),
+          ),
+          const SizedBox(width: HermesSpacing.xs),
+        ],
         Flexible(
           child: Text(
             label,
             style: style,
-            maxLines: 1,
+            maxLines: maxLines,
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -940,6 +1532,7 @@ class KanbanBoardCardDetail extends StatelessWidget {
     required this.synthetic,
     this.boardName,
     this.readAt,
+    this.trailing,
     super.key,
   });
 
@@ -950,6 +1543,11 @@ class KanbanBoardCardDetail extends StatelessWidget {
   /// The board read's clock; times are shown relative to it.
   final DateTime? readAt;
 
+  /// An action at the end of the status row, such as the side sheet's
+  /// close button. Its 48dp target overhangs the content edge so the glyph,
+  /// not the target, lines up with the text.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -958,6 +1556,9 @@ class KanbanBoardCardDetail extends StatelessWidget {
     final blocked = task.column == KanbanColumn.blocked;
     final blockLabel = kanbanBlockLabel(context, task.blockKind);
     final status = kanbanColumnLabel(context, task.column);
+    final overhang = Directionality.of(context) == TextDirection.rtl
+        ? -HermesSpacing.md
+        : HermesSpacing.md;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -983,6 +1584,8 @@ class KanbanBoardCardDetail extends StatelessWidget {
                 ],
               ),
             ),
+            if (trailing case final action?)
+              Transform.translate(offset: Offset(overhang, 0), child: action),
           ],
         ),
         const SizedBox(height: HermesSpacing.lg),
