@@ -147,21 +147,21 @@ Bead: hmy-b9hc.4.2.
 
 Bead: hmy-b9hc.4.3.
 
-- [ ] 4.1 Poster card in the transcript: the poster strip fetched by
+- [x] 4.1 Poster card in the transcript: the poster strip fetched by
   reference, title, height reserved from the poster aspect, no WebView, no
   2D gesture; text fallback and Open Studio when posters are missing.
   Verify with widget tests (no `WebViewWidget` or `TrustedHostView` in the
   chat list; scroll passes through; fallback state) and goldens light and
   dark.
-- [ ] 4.2 Open the live Studio in the workspace host (full screen below
+- [x] 4.2 Open the live Studio in the workspace host (full screen below
   840dp, split at 840dp and wider) in the stable slot from
   `transcript-placement-and-streaming`. Verify with widget tests at both
   widths and a width change that keeps the Studio controller.
-- [ ] 4.3 Studio chrome: pack, width and state `ConnectedButtonGroup`s,
+- [x] 4.3 Studio chrome: pack, width and state `ConnectedButtonGroup`s,
   Comment toggle `IconButton`, revision and patch `AssistChip`, lint
   findings sheet. Verify with widget tests and goldens; 48dp targets;
   TalkBack labels and states.
-- [ ] 4.4 Comment mode (design.md MS7): a tap picks the nearest
+- [x] 4.4 Comment mode (design.md MS7): a tap picks the nearest
   `data-mid`; the comment box (bottom sheet below 840dp, anchored card at
   840dp and wider) with the "Send now" checkbox remembered on the device;
   the tray with Review and Send; one `prompt.submit` per send with the
@@ -171,20 +171,20 @@ Bead: hmy-b9hc.4.3.
   three and sends them as one message in order; 21 disables Send; Comment
   mode off picks nothing; folded width comments without closing the
   Studio.
-- [ ] 4.5 New strings in every `lib/l10n/app_*.arb`, `flutter gen-l10n`.
+- [x] 4.5 New strings in every `lib/l10n/app_*.arb`, `flutter gen-l10n`.
   Verify `flutter analyze` and `tools/check_no_hardcoded_colors.sh`.
-- [ ] 4.6 Waive action in the lint findings sheet (design.md MS3b,
+- [x] 4.6 Waive action in the lint findings sheet (design.md MS3b,
   conformance table): "Waive for this mock", a reason dialog that requires
   1–200 characters, `ui.mock.waive`, and the inspector list of waived rules
   with their reasons and a remove action. Verify with widget tests (empty
   reason blocked; message sent; list and removal) and goldens light and
   dark.
-- [ ] 4.7 Target platforms in the Studio chrome (design.md MS4a,
+- [x] 4.7 Target platforms in the Studio chrome (design.md MS4a,
   conformance table): one segment per target, "More platforms" menu, the
   single-target chip, and keeping an added platform. Verify with widget
   tests for one, two and four targets, and goldens at 360dp with 200%
   text.
-- [ ] 4.8 Pins and drafts (design.md MS7): the page draws numbered pins
+- [x] 4.8 Pins and drafts (design.md MS7): the page draws numbered pins
   from the app's `pins` message; unsent comments kept on the device by
   surface id across closing, folding and restart, dropped with the mock;
   done pins from `resolved` with the detail (comment, reply, Reopen);
