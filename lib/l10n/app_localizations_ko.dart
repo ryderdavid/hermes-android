@@ -3653,6 +3653,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_a11y_interval => '구간 포함';
 
   @override
+  String surface_chart_table_note(String reason) {
+    return '표로 표시: $reason';
+  }
+
+  @override
+  String get surface_chart_table_x => '항목';
+
+  @override
+  String get surface_chart_table_value => '값';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '원형 차트에 $count개 조각은 너무 많습니다';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x => 'x 값에 숫자와 텍스트가 섞여 있습니다';
+
+  @override
+  String get surface_chart_unfit_values => '일부 값이 숫자가 아닙니다';
+
+  @override
+  String get surface_chart_unfit_points => '차트가 그릴 수 있는 점보다 많습니다';
+
+  @override
+  String get surface_chart_unfit_failed => '차트를 그릴 수 없습니다';
+
+  @override
   String get kanban_board_summary_as_of_fixture => '샘플';
 
   @override

@@ -3765,6 +3765,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_a11y_interval => 'com intervalo';
 
   @override
+  String surface_chart_table_note(String reason) {
+    return 'Mostrado como tabela: $reason';
+  }
+
+  @override
+  String get surface_chart_table_x => 'Item';
+
+  @override
+  String get surface_chart_table_value => 'Valor';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '$count fatias são demais para um gráfico circular';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x =>
+      'os valores x misturam números e texto';
+
+  @override
+  String get surface_chart_unfit_values => 'alguns valores não são números';
+
+  @override
+  String get surface_chart_unfit_points =>
+      'tem mais pontos do que um gráfico consegue desenhar';
+
+  @override
+  String get surface_chart_unfit_failed =>
+      'não foi possível desenhar o gráfico';
+
+  @override
   String get kanban_board_summary_as_of_fixture => 'amostra';
 
   @override
@@ -9825,6 +9856,37 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_a11y_interval => 'com intervalo';
+
+  @override
+  String surface_chart_table_note(String reason) {
+    return 'Mostrado como tabela: $reason';
+  }
+
+  @override
+  String get surface_chart_table_x => 'Item';
+
+  @override
+  String get surface_chart_table_value => 'Valor';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '$count fatias são demais para um gráfico de pizza';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x =>
+      'os valores x misturam números e texto';
+
+  @override
+  String get surface_chart_unfit_values => 'alguns valores não são números';
+
+  @override
+  String get surface_chart_unfit_points =>
+      'tem mais pontos do que um gráfico consegue desenhar';
+
+  @override
+  String get surface_chart_unfit_failed =>
+      'não foi possível desenhar o gráfico';
 
   @override
   String get kanban_board_summary_as_of_fixture => 'amostra';

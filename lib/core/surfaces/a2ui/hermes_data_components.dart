@@ -46,15 +46,28 @@ Widget buildHermesTable(
   ComponentNode<ComponentImplementation> node,
   ComponentProps props,
   ChildWidgetBuilder buildChild,
-) {
-  final theme = Theme.of(context);
-  final l10n = context.l10n;
-  final columns = hermesObjects(
+) => hermesTable(
+  context,
+  columns: hermesObjects(
     props['columns'],
     limit: HermesLimits.tableColumns,
-  ).where((column) => column['key'] is String).toList();
-  final rows = hermesObjects(props['rows'], limit: HermesLimits.tableRows);
-  final caption = hermesText(props['caption']);
+  ).where((column) => column['key'] is String).toList(),
+  rows: hermesObjects(props['rows'], limit: HermesLimits.tableRows),
+  caption: hermesText(props['caption']),
+);
+
+/// A catalog `Table` from columns and rows already read: each column a map
+/// with `key`, `label` and optional `align` and `format`, each row a map
+/// from column key to value. A `Chart` that cannot be drawn is shown this
+/// way too.
+Widget hermesTable(
+  BuildContext context, {
+  required List<Map<String, Object?>> columns,
+  required List<Map<String, Object?>> rows,
+  String? caption,
+}) {
+  final theme = Theme.of(context);
+  final l10n = context.l10n;
   if (columns.isEmpty) return const SizedBox.shrink();
   final number = NumberFormat.decimalPattern(
     Localizations.maybeLocaleOf(context)?.toLanguageTag(),

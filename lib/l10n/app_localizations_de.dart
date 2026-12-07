@@ -3780,6 +3780,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get surface_a11y_interval => 'mit Intervall';
 
   @override
+  String surface_chart_table_note(String reason) {
+    return 'Als Tabelle gezeigt: $reason';
+  }
+
+  @override
+  String get surface_chart_table_x => 'Eintrag';
+
+  @override
+  String get surface_chart_table_value => 'Wert';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '$count Segmente sind zu viele für ein Kreisdiagramm';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x =>
+      'die x-Werte mischen Zahlen und Text';
+
+  @override
+  String get surface_chart_unfit_values => 'einige Werte sind keine Zahlen';
+
+  @override
+  String get surface_chart_unfit_points =>
+      'mehr Punkte, als ein Diagramm zeichnen kann';
+
+  @override
+  String get surface_chart_unfit_failed =>
+      'das Diagramm konnte nicht gezeichnet werden';
+
+  @override
   String get kanban_board_summary_as_of_fixture => 'Beispiel';
 
   @override
