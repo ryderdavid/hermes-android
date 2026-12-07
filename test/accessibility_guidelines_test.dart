@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/cron_screen.dart';
@@ -15,12 +17,15 @@ import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:hermes_android/main.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/composer_harness.dart';
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/catalog_payloads.dart';
+import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/fixture_gateway.dart';
 
@@ -72,6 +77,113 @@ Future<void> _pump(WidgetTester tester, ThemeData theme, Widget home) async {
   );
   await tester.pumpAndSettle();
 }
+
+/// A phone-sized view (412dp wide, tall enough for the longest surface).
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(412 * 3, 2400 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _pumpSurface(
+  WidgetTester tester,
+  ThemeData theme,
+  SurfaceEnvelope envelope, {
+  bool settle = true,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: theme,
+      home: Scaffold(
+        body: ListView(
+          children: [a2uiSurfaceCard(envelope, probe: A2uiProbe())],
+        ),
+      ),
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+/// A basic-catalog `Modal`: a button that opens a sheet with details.
+SurfaceEnvelope _modalSurface() => catalogSurface(
+  's_modal',
+  'Backup',
+  [
+    a2uiCard('root', 'col'),
+    a2uiColumn('col', ['summary', 'modal']),
+    a2uiText('summary', 'Nightly vault backup'),
+    {
+      'id': 'modal',
+      'component': 'Modal',
+      'trigger': 'open',
+      'content': 'details',
+    },
+    a2uiButton('open', 'open_label', {
+      'event': {'name': 'details', 'context': <String, dynamic>{}},
+    }, variant: 'borderless'),
+    a2uiText('open_label', 'Show details'),
+    a2uiText('details', 'Runs at 02:30 and keeps 7 days.'),
+  ],
+  actions: const ['details'],
+);
+
+/// The chat history for one turn that drew the A2UI surface
+/// [a2uiSurfaceId] between two replies.
+http.Client _surfaceHistory() => MockClient((request) async {
+  if (!request.url.path.endsWith('/messages')) {
+    return http.Response(
+      '{}',
+      200,
+      headers: {'content-type': 'application/json'},
+    );
+  }
+  return http.Response(
+    jsonEncode({
+      'data': [
+        {'id': 1, 'role': 'user', 'content': 'How is the homelab?'},
+        {
+          'id': 2,
+          'role': 'assistant',
+          'content': 'Checking it now.',
+          'tool_calls': [
+            {
+              'id': 'call_1',
+              'type': 'function',
+              'function': {'name': 'ui_render', 'arguments': '{}'},
+            },
+          ],
+        },
+        {
+          'id': 3,
+          'role': 'tool',
+          'tool_call_id': 'call_1',
+          'tool_name': 'ui_render',
+          'content': 'Surface homelab shown.',
+          'display_kind': 'ui_surface',
+          'display_metadata': {
+            'surface_id': a2uiSurfaceId,
+            'name': 'homelab',
+            'renderer': 'a2ui',
+            'revision': 3,
+            'title': 'Homelab',
+            'status': 'ready',
+            'fallback_text': 'CPU 23%, memory 41 GB.',
+          },
+        },
+        {'id': 4, 'role': 'assistant', 'content': 'All healthy.'},
+      ],
+    }),
+    200,
+    headers: {'content-type': 'application/json'},
+  );
+});
 
 void main() {
   setUp(() {
@@ -261,8 +373,9 @@ void main() {
     });
   }
 
-  // UI surfaces, drawn by the real renderer: a metrics card, a form, a chart
-  // and an option comparison. Tap targets of 48dp, labelled targets and
+  // UI surfaces, drawn by the real renderer on a 412dp phone: every
+  // component of the Hermes catalog, a form held back by a check and an
+  // answered (read-only) form. Tap targets of 48dp, labelled targets and
   // text contrast, in every scheme.
   final surfaces = <String, SurfaceEnvelope Function()>{
     'metrics card': () => a2uiEnvelope(a2uiMetricsCard(), title: 'Homelab'),
@@ -278,33 +391,134 @@ void main() {
       actions: const ['not_now', 'submit_backup'],
       status: SurfaceStatus.waiting,
     ),
+    'answered form': () => a2uiEnvelope(
+      a2uiForm(name: 'Nightly'),
+      title: 'Nightly vault backup',
+      actions: const ['not_now', 'submit_backup'],
+      status: SurfaceStatus.answered,
+    ),
     'chart': lineChartSurface,
+    'bar chart': barChartSurface,
+    'scatter chart': scatterChartSurface,
     'pie chart': pieChartSurface,
+    'sparkline': sparklineSurface,
+    'bar list': barListSurface,
+    'diagram': diagramSurface,
+    'diagram too large to show inline': largeDiagramSurface,
     'option comparison': optionCompareSurface,
     'decision card': decisionCardSurface,
     'data': tableSurface,
     'content and toggle': contentSurface,
+    'inputs': inputsSurface,
+    'tabs': tabsSurface,
+    'modal': _modalSurface,
   };
   for (final MapEntry(key: name, value: theme) in _schemes.entries) {
     for (final MapEntry(key: surfaceName, value: build) in surfaces.entries) {
       testWidgets('surface: $surfaceName meets Android guidelines ($name)', (
         tester,
       ) async {
+        _phone(tester);
         final handle = tester.ensureSemantics();
-        await _pump(
-          tester,
-          theme,
-          Scaffold(
-            body: ListView(
-              children: [a2uiSurfaceCard(build(), probe: A2uiProbe())],
-            ),
-          ),
-        );
+        await _pumpSurface(tester, theme, build());
         expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
         await _expectGuidelines(tester);
         handle.dispose();
       });
     }
+
+    testWidgets('surface: a card still being drawn meets Android guidelines '
+        '($name)', (tester) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      await _pumpSurface(
+        tester,
+        theme,
+        a2uiEnvelope(
+          a2uiMetricsCard(),
+          title: 'Homelab',
+          status: SurfaceStatus.streaming,
+        ),
+        // The progress line runs while it streams: the tree never settles.
+        settle: false,
+      );
+      expect(find.byKey(const Key('surface-card-progress')), findsOneWidget);
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('surface: an expanded diagram meets Android guidelines '
+        '($name)', (tester) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      await _pumpSurface(tester, theme, largeDiagramSurface());
+      await tester.tap(find.byKey(const Key('surface-diagram-expand')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('surface-diagram-expanded')), findsOneWidget);
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('surface: an open modal meets Android guidelines ($name)', (
+      tester,
+    ) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      await _pumpSurface(tester, theme, _modalSurface());
+      await tester.tap(find.text('Show details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Runs at 02:30 and keeps 7 days.'), findsOneWidget);
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('surface: a card in the loaded chat meets Android guidelines '
+        '($name)', (tester) async {
+      surfacesEnabled.value = true;
+      addTearDown(() => surfacesEnabled.value = false);
+      final handle = tester.ensureSemantics();
+      final gateway = FakeSurfacesGateway()
+        ..surfaces[a2uiSurfaceId] = a2uiEnvelope(
+          a2uiMetricsCard(),
+          title: 'Homelab',
+          revision: 3,
+        );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: theme,
+          home: ChatScreen(
+            connection: _fixture,
+            session: const Session(
+              id: 'surface-chat',
+              title: 'Homelab',
+              model: 'gpt-oss-20b',
+              source: 'api_server',
+              messageCount: 4,
+              isActive: true,
+              preview: '',
+              startedAt: 1,
+            ),
+            testApiClient: ApiClient(
+              baseUrl: 'http://fixture.example',
+              apiKey: 'fixture-key',
+              httpClient: _surfaceHistory(),
+            ),
+            testVoiceComposerAdapter: FakeVoiceComposerAdapter(),
+            testSurfacesGateway: gateway,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('surface-card-$a2uiSurfaceId')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+      await _expectGuidelines(tester);
+      handle.dispose();
+    });
   }
 
   testWidgets('composer actions have TalkBack labels', (tester) async {
