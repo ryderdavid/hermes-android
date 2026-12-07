@@ -85,7 +85,8 @@ inside the content.
 The chat list SHALL hold no live WebView. HTML and other web-rendered
 content SHALL appear inline as a static poster and go live only when
 expanded. At most one live HTML preview SHALL exist at a time, and only
-while it is on screen. An idle chat list SHALL have zero live WebViews.
+while it is on screen. An idle chat list SHALL have zero live WebViews
+once any closed workspace's 60-second grace (W3) has ended.
 
 #### Scenario: Scroll past ten HTML artifacts
 - **WHEN** the owner scrolls a chat with ten HTML artifacts
@@ -113,14 +114,23 @@ creation.
 - **THEN** no WebView start-up runs
 
 ### Requirement: W3 Reuse within a tier, never across tiers
-T1 renderers (canvas, mock, Vega-Lite) SHALL share one warm Hermes host
-page instance that routes by renderer. A T2 preview SHALL never reuse a
+T1 renderers (canvas, mock, Vega-Lite) SHALL share one Hermes host page
+instance that routes by renderer. When the workspace closes, that
+instance SHALL stay alive for at most 60 seconds and then be destroyed;
+backgrounding the app or trim memory SHALL destroy it at once. A T2
+preview SHALL never reuse a
 T1 instance, and a T1 instance SHALL never load T2 content. A T3 view
 SHALL always get a fresh instance and a full teardown.
 
-#### Scenario: Canvas then mock
-- **WHEN** the owner closes a canvas and opens a mock
-- **THEN** the same warm T1 host instance renders the mock
+#### Scenario: Canvas then mock within a minute
+- **WHEN** the owner closes a canvas and opens a mock within 60 seconds
+- **THEN** the same T1 host instance renders the mock, with no page load
+
+#### Scenario: Reopen after the grace
+- **WHEN** the owner reopens a workspace more than 60 seconds after
+  closing it
+- **THEN** a fresh T1 host instance loads, and no WebView was alive in
+  between
 
 #### Scenario: HTML artifact after a canvas
 - **WHEN** the owner closes a canvas and expands an HTML artifact

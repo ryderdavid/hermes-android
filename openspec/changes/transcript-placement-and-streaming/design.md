@@ -151,8 +151,13 @@ expanded surface id and the displayed revision referent (from
 
 ### P9. One warm T1 host, separate profiles
 
-The T1 host page routes by renderer (canvas, mock, Vega-Lite) and keeps
-one warm instance. T2 previews use their own WebView. T3 always gets a
+The T1 host page routes by renderer (canvas, mock, Vega-Lite). There is
+no long-lived warm instance (owner decision 2026-12-07): when a T1
+workspace closes, its host page stays alive for a 60-second grace, so
+closing and reopening within a minute shows the page at once (about
+0.7 s saved per reopen on the test tablet, for about 65 MB held during
+the grace). After the grace it is destroyed. Backgrounding or trim memory
+(W5) destroys it at once, grace or not. T2 previews use their own WebView. T3 always gets a
 fresh instance. Where `WebViewFeature.MULTI_PROFILE` is supported, each
 tier has its own profile. The delete-on-load-and-teardown step stays.
 

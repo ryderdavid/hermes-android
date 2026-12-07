@@ -126,9 +126,13 @@ Bead: hmy-b9hc.2.7.
   expanded surface and the displayed revision. Re-apply local edits only
   when the revision matches, else show the one-line note. Verify with
   restoration tests.
-- [ ] 8.4 [app] One warm T1 host routed by renderer; T2 and T3 separate;
-  per-tier WebView profiles where supported. Verify with unit tests of
-  the host pool.
+- [ ] 8.4 [app] One T1 host routed by renderer, kept alive for a
+  60-second grace after its workspace closes, then destroyed; destroyed at
+  once on background or trim; T2 and T3 separate; per-tier WebView
+  profiles where supported (done in hmy-b9hc.2.7 and 2.12). Verify with
+  tests: reopen within 60 s reuses the instance with no load; after 60 s a
+  fresh instance loads; background during the grace destroys it; zero
+  live WebViews after the grace.
 - [x] 8.5 [app] New strings (capture failed, local change not kept) in
   every `lib/l10n/app_*.arb`, then `flutter gen-l10n`.
 
@@ -141,7 +145,7 @@ Bead: hmy-b9hc.2.8.
   skeletons, loading indicator and transitions, before any device build.
 - [ ] 9.2 [app] `flutter analyze`, full `flutter test`, goldens for the
   poster and skeleton states, `tools/check_no_hardcoded_colors.sh`.
-- [ ] 9.3 On the Fold8: zero live WebViews with the chat idle; reader
+- [ ] 9.3 On the Fold8: zero live WebViews with the chat idle (after the 60 s grace); reader
   displacement 0px while a card streams; unfold and fold keep the canvas
   without a reload; background and return reload the canvas with the
   same viewport; W6 budgets (workspace open under 300 ms warm, under
