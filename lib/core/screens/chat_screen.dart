@@ -65,7 +65,7 @@ import '../widgets/chat_title_block.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_model_sheet.dart';
-import '../widgets/measure_size.dart';
+import '../widgets/floating_composer.dart';
 import '../utils/model_picker_filter.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/canvas/canvas_binding.dart';
@@ -5766,25 +5766,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             onPressed: _goToEnd,
                           ),
                         ),
-                      Positioned(
+                      FloatingComposerLayer(
                         key: const ValueKey<String>('chat-composer-layer'),
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: MeasureSize(
-                          onChange: _onComposerOverlaySize,
-                          child: Column(
-                            key: const Key('chat-composer-overlay'),
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // canvas: what is selected in the open canvas.
-                              CanvasSelectionChip(binding: _surfaces.canvas),
-                              _buildInputBar(
-                                availableHeight: viewport.maxHeight,
-                              ),
-                            ],
-                          ),
+                        onSizeChanged: _onComposerOverlaySize,
+                        child: Column(
+                          key: const Key('chat-composer-overlay'),
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // canvas: what is selected in the open canvas.
+                            CanvasSelectionChip(binding: _surfaces.canvas),
+                            _buildInputBar(availableHeight: viewport.maxHeight),
+                          ],
                         ),
                       ),
                     ],

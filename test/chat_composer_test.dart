@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/composer_harness.dart';
@@ -67,6 +68,35 @@ void main() {
     expect(decoration.borderRadius, BorderRadius.circular(28));
     expect(decoration.color, scheme.surfaceContainerLow);
     expect(decoration.boxShadow, isNotEmpty);
+  });
+
+  testWidgets('the composer is built from the shared floating primitives', (
+    tester,
+  ) async {
+    // The thread view's steer / follow-up input reuses these (hmy-3hi).
+    await _pump(tester, ComposerHost());
+    final bar = find.byKey(const Key('chat-input-bar'));
+    expect(tester.widget(bar), isA<FloatingComposerCard>());
+    for (final type in const [
+      ComposerFieldLayout,
+      ComposerTextField,
+      ComposerSendButton,
+    ]) {
+      expect(
+        find.descendant(of: _card, matching: find.byType(type)),
+        findsOneWidget,
+        reason: '$type',
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byType(ComposerTextField),
+        matching: find.byKey(const Key('chat-message-composer')),
+      ),
+      findsOneWidget,
+    );
+    expect(ChatComposer.cardRadius, FloatingComposerCard.cardRadius);
+    expect(ChatComposer.controlSize, FloatingComposerCard.controlSize);
   });
 
   testWidgets('field spans the card; controls share one row below it', (
