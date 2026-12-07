@@ -11,6 +11,7 @@ import '../utils/chat_display_items.dart';
 import '../utils/thread_transcript.dart';
 import '../widgets/activity_detail_sheet.dart';
 import '../widgets/activity_row.dart';
+import '../widgets/floating_composer.dart';
 import '../widgets/thread_state.dart';
 import '../widgets/thread_steer_bar.dart';
 import '../widgets/turn_fold.dart';
@@ -72,6 +73,11 @@ class _ThreadScreenState extends State<ThreadScreen>
     with WidgetsBindingObserver {
   late final ThreadViewController _view;
   final TurnFoldPins _foldPins = TurnFoldPins();
+  final ScrollController _transcriptScroll = ScrollController();
+
+  /// Measured height of the floating steer / follow-up input; the
+  /// transcript pads its end by it so the last row scrolls clear of it.
+  double _composerOverlayHeight = 0;
 
   @override
   void initState() {
@@ -95,7 +101,29 @@ class _ThreadScreenState extends State<ThreadScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _view.dispose();
+    _transcriptScroll.dispose();
     super.dispose();
+  }
+
+  /// The floating input changed height (a status line, a longer draft, the
+  /// keyboard toggling the safe-area inset). The transcript's end padding
+  /// follows it; a transcript at its end stays at its end.
+  void _onComposerOverlaySize(Size size) {
+    if (!mounted) return;
+    if ((size.height - _composerOverlayHeight).abs() < 0.5) return;
+    final position = _transcriptScroll.hasClients
+        ? _transcriptScroll.position
+        : null;
+    final atEnd =
+        position != null && position.maxScrollExtent - position.pixels <= 24;
+    setState(() => _composerOverlayHeight = size.height);
+    if (atEnd) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_transcriptScroll.hasClients) return;
+        final position = _transcriptScroll.position;
+        _transcriptScroll.jumpTo(position.maxScrollExtent);
+      });
+    }
   }
 
   @override
@@ -178,11 +206,31 @@ class _ThreadScreenState extends State<ThreadScreen>
                 ),
               ),
       ),
-      body: Column(
-        children: [
-          Expanded(child: _buildTranscript(context, thread)),
-          ThreadSteerBar(controller: widget.threads, threadId: widget.threadId),
-        ],
+      // The steer / follow-up input floats over the transcript like the
+      // chat composer; the transcript pads its end by the input's measured
+      // height. Both layers are keyed, so a layer added later cannot slide
+      // into the input's slot and rebuild it (dropping focus and keyboard).
+      body: LayoutBuilder(
+        builder: (context, viewport) => Stack(
+          children: [
+            Positioned.fill(
+              key: const ValueKey<String>('thread-transcript-layer'),
+              child: _buildTranscript(context, thread),
+            ),
+            FloatingComposerLayer(
+              key: const ValueKey<String>('thread-composer-layer'),
+              onSizeChanged: _onComposerOverlaySize,
+              child: KeyedSubtree(
+                key: const Key('thread-composer-overlay'),
+                child: ThreadSteerBar(
+                  controller: widget.threads,
+                  threadId: widget.threadId,
+                  availableHeight: viewport.maxHeight,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -211,7 +259,8 @@ class _ThreadScreenState extends State<ThreadScreen>
 
     return ListView(
       key: const Key('thread-transcript'),
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      controller: _transcriptScroll,
+      padding: EdgeInsets.only(top: 8, bottom: 8 + _composerOverlayHeight),
       children: [
         if (task != null)
           Card(

@@ -5,23 +5,30 @@ import '../models/agent_thread.dart';
 import '../services/agent_threads_controller.dart';
 import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
+import 'floating_composer.dart';
 
-/// The bar at the foot of a thread view.
+/// The input at the foot of a thread view.
 ///
 /// While the thread runs it steers (text only, delivered at the thread's
 /// next step) and stops that thread. Once the thread has finished, and the
 /// gateway can continue threads, the same field sends a follow-up. It is its
 /// own control, not a mode of the chat composer: no attachments, voice or
-/// model picker.
+/// model picker. It is drawn with the chat composer's floating card, field
+/// and controls (`floating_composer.dart`), and floats over the transcript
+/// the same way (hmy-3hi).
 class ThreadSteerBar extends StatefulWidget {
   const ThreadSteerBar({
     required this.controller,
     required this.threadId,
+    required this.availableHeight,
     super.key,
   });
 
   final AgentThreadsController controller;
   final String threadId;
+
+  /// Height the scaffold leaves for the transcript and this input together.
+  final double availableHeight;
 
   @override
   State<ThreadSteerBar> createState() => _ThreadSteerBarState();
@@ -153,7 +160,6 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final tokens = HermesTokens.of(context);
     final thread = _controller.thread(widget.threadId);
     if (thread == null) return const SizedBox.shrink();
@@ -209,20 +215,26 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
     final showField = live || canContinue || (!queued && hasText);
     if (!showField && status == null) return const SizedBox.shrink();
 
-    return Material(
+    final maxHeight = FloatingComposerCard.maxHeightFor(widget.availableHeight);
+    // Landscape with the keyboard up: one row (field, Stop, Send), as in the
+    // chat composer.
+    final compact = showField && FloatingComposerCard.isCompact(maxHeight);
+
+    return FloatingComposerCard(
       key: const Key('thread-steer-bar'),
-      color: scheme.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (status != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      cardKey: const Key('thread-steer-card'),
+      maxHeight: maxHeight,
+      compact: compact,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (status != null)
+            Flexible(
+              key: const ValueKey<String>('thread-steer-status-slot'),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(12, 8, 12, showField ? 0 : 8),
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
@@ -234,56 +246,54 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
                     ),
                   ),
                 ),
-              if (showField)
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('thread-steer-field'),
-                        controller: _text,
-                        enabled: fieldEnabled && !_busy,
-                        minLines: 1,
-                        maxLines: 4,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          hintText: live
-                              ? l10n.thread_steer_hint
-                              : l10n.thread_follow_up_hint,
-                          prefixIcon: Icon(
-                            live ? Icons.alt_route : Icons.reply,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (live)
-                      IconButton.filled(
-                        key: const Key('thread-steer-send'),
-                        onPressed: fieldEnabled && hasText && !_busy
-                            ? _steer
-                            : null,
-                        icon: const Icon(Icons.arrow_upward),
-                        tooltip: l10n.thread_steer_send,
-                      )
-                    else if (canContinue)
-                      IconButton.filled(
-                        key: const Key('thread-continue-send'),
-                        onPressed: hasText && !_busy ? _continue : null,
-                        icon: const Icon(Icons.arrow_upward),
-                        tooltip: l10n.thread_follow_up_send,
-                      ),
-                    if (live && support.steer)
-                      IconButton.filledTonal(
-                        key: const Key('thread-stop'),
-                        onPressed: _busy ? null : _stop,
-                        icon: const Icon(Icons.stop),
-                        tooltip: l10n.threads_stop_tooltip,
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
+              ),
+            ),
+          if (showField)
+            ComposerFieldLayout(
+              key: const ValueKey<String>('thread-steer-field-layout'),
+              slotKey: const ValueKey<String>('thread-steer-field-slot'),
+              compact: compact,
+              field: ComposerTextField(
+                textFieldKey: const Key('thread-steer-field'),
+                controller: _text,
+                hintText: live
+                    ? l10n.thread_steer_hint
+                    : l10n.thread_follow_up_hint,
+                semanticsLabel: l10n.message,
+                availableHeight: widget.availableHeight,
+                enabled: fieldEnabled && !_busy,
+                minHeight: compact ? 48 : FloatingComposerCard.fieldMinHeight,
+              ),
+              trailing: [
+                if (live && support.steer) ...[
+                  ComposerIconButton(
+                    buttonKey: const Key('thread-stop'),
+                    icon: Icons.stop_rounded,
+                    onPressed: _busy ? null : _stop,
+                    semanticsLabel: l10n.threads_stop_tooltip,
+                    tooltip: l10n.threads_stop_tooltip,
+                  ),
+                  const SizedBox(width: 2),
+                ],
+                if (live)
+                  ComposerSendButton(
+                    buttonKey: const Key('thread-steer-send'),
+                    textController: _text,
+                    onSend: fieldEnabled && hasText && !_busy ? _steer : null,
+                    sendLabel: l10n.thread_steer_send,
+                    sendTooltip: l10n.thread_steer_send,
+                  )
+                else if (canContinue)
+                  ComposerSendButton(
+                    buttonKey: const Key('thread-continue-send'),
+                    textController: _text,
+                    onSend: hasText && !_busy ? _continue : null,
+                    sendLabel: l10n.thread_follow_up_send,
+                    sendTooltip: l10n.thread_follow_up_send,
+                  ),
+              ],
+            ),
+        ],
       ),
     );
   }
