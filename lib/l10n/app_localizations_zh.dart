@@ -3728,6 +3728,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get surface_frames_previous => '上一步';
+
+  @override
+  String get surface_frames_next => '下一步';
+
+  @override
+  String surface_frames_position(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String surface_a11y_frames_step(int current, int total, String note) {
+    return '第 $current 步，共 $total 步：$note';
+  }
+
+  @override
+  String get surface_frames_list => '全部步骤';
+
+  @override
+  String surface_frames_list_item(int index, String note) {
+    return '$index. $note';
+  }
+
+  @override
   String get surface_recommended => '推荐';
 
   @override
@@ -9685,6 +9709,30 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String label,
   ) {
     return '$index. $from，对自身：$label';
+  }
+
+  @override
+  String get surface_frames_previous => '上一步';
+
+  @override
+  String get surface_frames_next => '下一步';
+
+  @override
+  String surface_frames_position(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String surface_a11y_frames_step(int current, int total, String note) {
+    return '第 $current 步，共 $total 步：$note';
+  }
+
+  @override
+  String get surface_frames_list => '全部步骤';
+
+  @override
+  String surface_frames_list_item(int index, String note) {
+    return '$index. $note';
   }
 
   @override

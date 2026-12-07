@@ -3764,6 +3764,30 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get surface_frames_previous => '이전 단계';
+
+  @override
+  String get surface_frames_next => '다음 단계';
+
+  @override
+  String surface_frames_position(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String surface_a11y_frames_step(int current, int total, String note) {
+    return '$total단계 중 $current단계: $note';
+  }
+
+  @override
+  String get surface_frames_list => '모든 단계';
+
+  @override
+  String surface_frames_list_item(int index, String note) {
+    return '$index. $note';
+  }
+
+  @override
   String get surface_recommended => '추천';
 
   @override

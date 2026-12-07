@@ -7,6 +7,7 @@ library;
 
 import 'hermes_data_components.dart' show HermesLimits;
 import 'hermes_sequence.dart' show HermesSequenceLimits;
+import 'hermes_walkthrough.dart' show HermesFrameLimits;
 
 final _identifier = RegExp(r'^[a-z][a-z0-9_]{0,47}$');
 const _tones = {'neutral', 'ok', 'warn', 'bad', 'info'};
@@ -32,6 +33,17 @@ bool _unique(Iterable<Object?> values) {
 
 Iterable<Map<Object?, Object?>> _maps(Object? list) =>
     list is List ? list.whereType<Map<Object?, Object?>>() : const [];
+
+/// Whether a walkthrough frame in [frames] highlights an id not in [known].
+bool _danglingFrame(List<Object?> frames, Set<Object?> known) {
+  for (final frame in _maps(frames)) {
+    final highlight = frame['highlight'];
+    if (highlight is! List || highlight.any((id) => !known.contains(id))) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /// The rule [component] breaks, as a short code for the log, or `null` when
 /// it is within the catalog. Components the Hermes catalog did not add are
@@ -104,13 +116,16 @@ String? hermesComponentProblem(Map<Object?, Object?> component) {
       final nodes = component['nodes'];
       final edges = component['edges'] ?? const <Object?>[];
       final groups = component['groups'] ?? const <Object?>[];
+      final frames = component['frames'] ?? const <Object?>[];
       if (nodes is! List ||
           nodes.isEmpty ||
           nodes.length > HermesLimits.diagramNodes ||
           edges is! List ||
           edges.length > HermesLimits.diagramEdges ||
           groups is! List ||
-          groups.length > HermesLimits.diagramGroups) {
+          groups.length > HermesLimits.diagramGroups ||
+          frames is! List ||
+          frames.length > HermesFrameLimits.frames) {
         return 'limit';
       }
       if (!_enum(component['direction'], const {'down', 'right'})) {
@@ -143,6 +158,8 @@ String? hermesComponentProblem(Map<Object?, Object?> component) {
           if (!grouped.add(member)) return 'duplicate_id';
         }
       }
+      // A walkthrough frame of a Diagram names its nodes (design C3-D6).
+      if (_danglingFrame(frames, known)) return 'dangling_reference';
     case 'Sequence':
       final actors = component['actors'];
       final messages = component['messages'];
@@ -154,7 +171,7 @@ String? hermesComponentProblem(Map<Object?, Object?> component) {
           messages.isEmpty ||
           messages.length > HermesSequenceLimits.messages ||
           frames is! List ||
-          frames.length > 12) {
+          frames.length > HermesFrameLimits.frames) {
         return 'limit';
       }
       final actorIds = [for (final actor in _maps(actors)) actor['id']];
@@ -184,13 +201,8 @@ String? hermesComponentProblem(Map<Object?, Object?> component) {
           return 'enum';
         }
       }
-      final highlightable = {...known, ...messageIds};
-      for (final frame in _maps(frames)) {
-        final highlight = frame['highlight'];
-        if (highlight is! List ||
-            highlight.any((id) => !highlightable.contains(id))) {
-          return 'dangling_reference';
-        }
+      if (_danglingFrame(frames, {...known, ...messageIds})) {
+        return 'dangling_reference';
       }
     case 'OptionCompare':
       final options = component['options'];

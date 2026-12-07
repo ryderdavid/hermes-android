@@ -3,11 +3,13 @@ import 'dart:math' as math;
 
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'hermes_support.dart';
+import 'hermes_walkthrough.dart';
 
 /// The catalog's limits on a `Sequence` (catalog 1.1, design C3-D7).
 abstract final class HermesSequenceLimits {
@@ -51,13 +53,20 @@ class HermesSequenceActor {
 }
 
 /// One message: a row, between the columns of [from] and [to] (indexes
-/// into the actors).
+/// into the actors). Its optional [id] is what a walkthrough frame names.
 class HermesSequenceMessage {
-  const HermesSequenceMessage(this.from, this.to, this.label, this.kind);
+  const HermesSequenceMessage(
+    this.from,
+    this.to,
+    this.label,
+    this.kind, {
+    this.id,
+  });
   final int from;
   final int to;
   final String label;
   final HermesSequenceKind kind;
+  final String? id;
 }
 
 /// A sequence diagram: actors as columns with lifelines, messages as rows
@@ -65,9 +74,9 @@ class HermesSequenceMessage {
 /// inline. On a phone a sequence of more than four actors shows the first
 /// four and a hint; the expanded view shows every column in full and
 /// scrolls sideways. The screen reader hears the summary, the actors, then
-/// each message in order.
-///
-/// Walkthrough `frames` are not drawn here (hmy-b9hc.3.4).
+/// each message in order. Walkthrough `frames` add a stepper under it that
+/// highlights each frame's actors and messages and dims the rest (design
+/// C3-D6).
 Widget buildHermesSequence(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -105,6 +114,7 @@ Widget buildHermesSequence(
                     HermesSequenceKind.self => HermesSequenceKind.sync,
                     final kind => kind,
                   },
+            id: item['id'] is String ? item['id']! as String : null,
           ),
   ];
   final summary = (props.string('summary') ?? '').trim();
@@ -117,7 +127,7 @@ Widget buildHermesSequence(
     for (final (position, message) in messages.indexed)
       _spokenMessage(context, position + 1, actors, message),
   ];
-  return Semantics(
+  Widget drawing(ValueListenable<HermesFrameFocus>? focus) => Semantics(
     container: true,
     label: summary,
     explicitChildNodes: true,
@@ -127,7 +137,20 @@ Widget buildHermesSequence(
       title: summary,
       spokenActors: spokenActors,
       spokenMessages: spokenMessages,
+      focus: focus,
     ),
+  );
+
+  final frames = hermesFrames(props['frames'], {
+    ...index.keys,
+    for (final message in messages) ?message.id,
+  });
+  if (frames.isEmpty) return drawing(null);
+  return HermesWalkthrough(
+    key: NodeKey(node.instanceId),
+    frames: frames,
+    ids: {...index.keys, for (final message in messages) ?message.id},
+    builder: (context, focus) => drawing(focus),
   );
 }
 
@@ -175,6 +198,7 @@ class _SequenceView extends StatelessWidget {
     required this.title,
     required this.spokenActors,
     required this.spokenMessages,
+    this.focus,
   });
 
   final List<HermesSequenceActor> actors;
@@ -184,6 +208,9 @@ class _SequenceView extends StatelessWidget {
   final String title;
   final String spokenActors;
   final List<String> spokenMessages;
+
+  /// What the walkthrough highlights; `null` without frames.
+  final ValueListenable<HermesFrameFocus>? focus;
 
   /// A column's width in the expanded view, at least.
   static const expandedColumn = 120.0;
@@ -208,7 +235,7 @@ class _SequenceView extends StatelessWidget {
           actors: actors.length,
           visible: visible,
         );
-        final grid = _SequenceGrid(
+        _SequenceGrid gridAt(HermesFrameFocus focus) => _SequenceGrid(
           key: const Key('surface-sequence-grid'),
           actors: actors,
           messages: messages,
@@ -216,8 +243,17 @@ class _SequenceView extends StatelessWidget {
           maxLines: 2,
           spokenActors: spokenActors,
           spokenMessages: spokenMessages,
+          focus: focus,
         );
-        if (hidden == 0 && !grid.clamps(context)) return grid;
+        final measured = gridAt(HermesFrameFocus.none);
+        final focus = this.focus;
+        final grid = focus == null
+            ? measured
+            : ListenableBuilder(
+                listenable: focus,
+                builder: (context, _) => gridAt(focus.value),
+              );
+        if (hidden == 0 && !measured.clamps(context)) return grid;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -300,6 +336,8 @@ class _SequenceView extends StatelessWidget {
                         maxLines: null,
                         spokenActors: spokenActors,
                         spokenMessages: spokenMessages,
+                        // The frame shown when it was opened.
+                        focus: focus?.value ?? HermesFrameFocus.none,
                       ),
                     ),
                   ),
@@ -378,6 +416,7 @@ class _SequenceGrid extends StatelessWidget {
     required this.maxLines,
     required this.spokenActors,
     required this.spokenMessages,
+    this.focus = HermesFrameFocus.none,
     super.key,
   });
 
@@ -389,6 +428,24 @@ class _SequenceGrid extends StatelessWidget {
   final int? maxLines;
   final String spokenActors;
   final List<String> spokenMessages;
+
+  /// What the walkthrough highlights (a `primary` outline on
+  /// `primaryContainer`) and dims (design.md, Material Expressive
+  /// conformance).
+  final HermesFrameFocus focus;
+
+  /// A `primary` outline drawn over a highlighted part, so it does not
+  /// move its text.
+  static Decoration? _outline(ColorScheme scheme, double highlight, double r) =>
+      highlight == 0
+      ? null
+      : BoxDecoration(
+          border: Border.all(
+            color: scheme.primary.withValues(alpha: highlight),
+            width: 1.5,
+          ),
+          borderRadius: BorderRadius.circular(r),
+        );
 
   TextStyle _labelStyle(ThemeData theme) =>
       theme.textTheme.bodySmall!.copyWith(color: theme.colorScheme.onSurface);
@@ -435,6 +492,17 @@ class _SequenceGrid extends StatelessWidget {
     final lifelines = [
       for (var index = 0; index < geometry.visible; index++) geometry.x(index),
     ];
+    Color arrowFor(HermesSequenceMessage? message) {
+      if (message == null) return scheme.onSurfaceVariant;
+      final amount = focus.highlight(message.id);
+      final color = Color.lerp(
+        scheme.onSurfaceVariant,
+        scheme.primary,
+        amount,
+      )!;
+      return color.withValues(alpha: color.a * focus.opacityOf(amount));
+    }
+
     HermesSequenceRowPainter painter([HermesSequenceMessage? message]) =>
         HermesSequenceRowPainter(
           lifelines: lifelines,
@@ -444,7 +512,7 @@ class _SequenceGrid extends StatelessWidget {
           to: message == null ? 0 : geometry.x(message.to),
           arrowZone: _Metrics.arrowZone,
           lifeline: scheme.outlineVariant,
-          arrow: scheme.onSurfaceVariant,
+          arrow: arrowFor(message),
           textDirection: Directionality.of(context),
         );
     final headerStyle = _headerStyle(theme);
@@ -472,19 +540,21 @@ class _SequenceGrid extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                             horizontal: _Metrics.headerInset,
                           ),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainer,
-                              borderRadius: BorderRadius.circular(
-                                HermesRadius.sm,
-                              ),
-                            ),
-                            child: Padding(
+                          child: _header(
+                            scheme,
+                            focus.highlight(actor.id),
+                            Padding(
                               padding: _Metrics.headerPadding,
                               child: Center(
                                 child: Text(
                                   actor.label,
-                                  style: headerStyle,
+                                  style: headerStyle.copyWith(
+                                    color: Color.lerp(
+                                      headerStyle.color,
+                                      scheme.onPrimaryContainer,
+                                      focus.highlight(actor.id),
+                                    ),
+                                  ),
                                   maxLines: maxLines,
                                   overflow: maxLines == null
                                       ? null
@@ -513,7 +583,7 @@ class _SequenceGrid extends StatelessWidget {
               child: ExcludeSemantics(
                 child: CustomPaint(
                   painter: painter(message),
-                  child: _label(message, labelStyle, backing),
+                  child: _label(message, labelStyle, backing, scheme),
                 ),
               ),
             ),
@@ -526,8 +596,36 @@ class _SequenceGrid extends StatelessWidget {
     );
   }
 
-  Widget _label(HermesSequenceMessage message, TextStyle style, Color backing) {
+  /// An actor's heading box, highlighted by [highlight] and dimmed when a
+  /// frame passes it by.
+  Widget _header(ColorScheme scheme, double highlight, Widget child) => Opacity(
+    opacity: focus.opacityOf(highlight),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration:
+          _outline(scheme, highlight, HermesRadius.sm) ?? const BoxDecoration(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.lerp(
+            scheme.surfaceContainer,
+            scheme.primaryContainer,
+            highlight,
+          ),
+          borderRadius: BorderRadius.circular(HermesRadius.sm),
+        ),
+        child: child,
+      ),
+    ),
+  );
+
+  Widget _label(
+    HermesSequenceMessage message,
+    TextStyle style,
+    Color backing,
+    ColorScheme scheme,
+  ) {
     final (start, end) = geometry.labelSpan(message);
+    final highlight = focus.highlight(message.id);
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: start,
@@ -536,19 +634,34 @@ class _SequenceGrid extends StatelessWidget {
         bottom: _Metrics.arrowZone + _Metrics.labelGap,
       ),
       child: Center(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: backing,
-            borderRadius: BorderRadius.circular(HermesSpacing.xs),
-          ),
-          child: Padding(
-            padding: _Metrics.labelPadding,
-            child: Text(
-              message.label,
-              style: style,
-              maxLines: maxLines,
-              overflow: maxLines == null ? null : TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
+        child: Opacity(
+          opacity: focus.opacityOf(highlight),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration:
+                _outline(scheme, highlight, HermesSpacing.xs) ??
+                const BoxDecoration(),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color.lerp(backing, scheme.primaryContainer, highlight),
+                borderRadius: BorderRadius.circular(HermesSpacing.xs),
+              ),
+              child: Padding(
+                padding: _Metrics.labelPadding,
+                child: Text(
+                  message.label,
+                  style: style.copyWith(
+                    color: Color.lerp(
+                      style.color,
+                      scheme.onPrimaryContainer,
+                      highlight,
+                    ),
+                  ),
+                  maxLines: maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
           ),
         ),

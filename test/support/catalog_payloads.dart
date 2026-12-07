@@ -311,6 +311,10 @@ SurfaceEnvelope diagramSurface({String? direction = 'down'}) =>
       },
     ]);
 
+/// The gateway's Diagram with five walkthrough frames (catalog 1.1).
+SurfaceEnvelope framesDiagramSurface() =>
+    gatewayRender('valid_diagram_frames_v1_1');
+
 /// A thirty-node service map: larger than any phone's inline box, so it is
 /// drawn scaled to fit with an expand control (placement rule G1).
 SurfaceEnvelope largeDiagramSurface() =>

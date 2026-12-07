@@ -3762,6 +3762,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get surface_frames_previous => '前のステップ';
+
+  @override
+  String get surface_frames_next => '次のステップ';
+
+  @override
+  String surface_frames_position(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String surface_a11y_frames_step(int current, int total, String note) {
+    return 'ステップ $current/$total: $note';
+  }
+
+  @override
+  String get surface_frames_list => 'すべてのステップ';
+
+  @override
+  String surface_frames_list_item(int index, String note) {
+    return '$index. $note';
+  }
+
+  @override
   String get surface_recommended => 'おすすめ';
 
   @override

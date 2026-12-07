@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -11,6 +12,7 @@ import '../surface_layout_memory.dart';
 import 'hermes_data_components.dart' show HermesLimits;
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
+import 'hermes_walkthrough.dart';
 
 /// One node of a diagram, as the payload names it.
 class HermesDiagramNode {
@@ -455,7 +457,8 @@ HermesDiagramLayout _place(
 /// larger one is drawn scaled to fit, with an expand control that opens it
 /// where it pans and zooms. Inline it takes no drag (placement rule G1), so
 /// a drag on it scrolls the chat. Its `summary`, nodes and connections are
-/// its semantics label.
+/// its semantics label. Walkthrough `frames` add a stepper under it that
+/// highlights each frame's nodes and dims the rest (design C3-D6).
 Widget buildHermesDiagram(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -529,7 +532,7 @@ Widget buildHermesDiagram(
         ),
   ].join('. ');
 
-  return Semantics(
+  Widget drawing(ValueListenable<HermesFrameFocus>? focus) => Semantics(
     container: true,
     image: true,
     label: spoken,
@@ -552,7 +555,17 @@ Widget buildHermesDiagram(
       // Catalog v1 does not admit the property yet, so until the catalog
       // carries it a payload cannot set it.
       relayout: props['relayout'] == true,
+      focus: focus,
     ),
+  );
+
+  final frames = hermesFrames(props['frames'], known);
+  if (frames.isEmpty) return drawing(null);
+  return HermesWalkthrough(
+    key: NodeKey(node.instanceId),
+    frames: frames,
+    ids: known,
+    builder: (context, focus) => drawing(focus),
   );
 }
 
@@ -601,6 +614,7 @@ class _DiagramView extends StatelessWidget {
     required this.spoken,
     this.kept,
     this.relayout = false,
+    this.focus,
   });
 
   final List<HermesDiagramNode> nodes;
@@ -621,6 +635,9 @@ class _DiagramView extends StatelessWidget {
 
   /// This revision asks to be laid out from scratch ("tidy up").
   final bool relayout;
+
+  /// What the walkthrough highlights; `null` without frames.
+  final ValueListenable<HermesFrameFocus>? focus;
 
   /// From this width a card counts as wide: an undirected diagram then
   /// flows to the right when that fits.
@@ -728,15 +745,24 @@ class _DiagramView extends StatelessWidget {
     HermesDiagramLayout layout,
     bool down,
   ) {
+    _DiagramCanvas draw(HermesFrameFocus focus) => _DiagramCanvas(
+      key: const Key('surface-diagram-canvas'),
+      nodes: nodes,
+      edges: edges,
+      groups: groups,
+      layout: layout,
+      down: down,
+      focus: focus,
+    );
+    final focus = this.focus;
     final canvas = ExcludeSemantics(
-      child: _DiagramCanvas(
-        key: const Key('surface-diagram-canvas'),
-        nodes: nodes,
-        edges: edges,
-        groups: groups,
-        layout: layout,
-        down: down,
-      ),
+      child: focus == null
+          ? draw(HermesFrameFocus.none)
+          // Only the drawing follows a highlight change, not the layout.
+          : ListenableBuilder(
+              listenable: focus,
+              builder: (context, _) => draw(focus.value),
+            ),
     );
     // A sideways flow sits in the middle of what is left of the width.
     final alignment = down
@@ -824,6 +850,8 @@ class _DiagramView extends StatelessWidget {
             groups: groups,
             layout: layout,
             down: down,
+            // The frame shown when it was opened.
+            focus: focus?.value ?? HermesFrameFocus.none,
           ),
         ),
       ),
@@ -840,6 +868,7 @@ class _DiagramCanvas extends StatelessWidget {
     required this.groups,
     required this.layout,
     required this.down,
+    this.focus = HermesFrameFocus.none,
     super.key,
   });
 
@@ -848,6 +877,9 @@ class _DiagramCanvas extends StatelessWidget {
   final List<HermesDiagramGroup> groups;
   final HermesDiagramLayout layout;
   final bool down;
+
+  /// What the walkthrough highlights and dims.
+  final HermesFrameFocus focus;
 
   @override
   Widget build(BuildContext context) {
@@ -880,13 +912,23 @@ class _DiagramCanvas extends StatelessWidget {
                     theme.cardTheme.color ?? scheme.surfaceContainerLow,
                 direction: Directionality.of(context),
                 scaler: MediaQuery.textScalerOf(context),
+                focus: focus,
+                highlightColor: scheme.primary,
               ),
             ),
           ),
           for (final node in nodes)
             Positioned.fromRect(
+              key: Key('surface-diagram-node-${node.id}'),
               rect: layout.nodes[node.id]!,
-              child: _NodeBox(node: node, style: textStyle),
+              child: Opacity(
+                opacity: focus.opacity(node.id),
+                child: _NodeBox(
+                  node: node,
+                  style: textStyle,
+                  highlight: focus.highlight(node.id),
+                ),
+              ),
             ),
         ],
       ),
@@ -955,20 +997,40 @@ class _ExpandedDiagram extends StatelessWidget {
 }
 
 class _NodeBox extends StatelessWidget {
-  const _NodeBox({required this.node, required this.style});
+  const _NodeBox({required this.node, required this.style, this.highlight = 0});
   final HermesDiagramNode node;
   final TextStyle style;
 
+  /// How highlighted a walkthrough frame has it, 0 to 1: a `primary`
+  /// outline on `primaryContainer` (design.md, Material Expressive
+  /// conformance).
+  final double highlight;
+
   @override
   Widget build(BuildContext context) {
-    final fill = node.tone.fill(context);
-    final border = node.tone.accent(context);
+    final scheme = Theme.of(context).colorScheme;
+    final fill = Color.lerp(
+      node.tone.fill(context),
+      scheme.primaryContainer,
+      highlight,
+    )!;
+    final border = Color.lerp(
+      node.tone.accent(context),
+      scheme.primary,
+      highlight,
+    )!;
     final label = Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Text(
           node.label,
-          style: style,
+          style: style.copyWith(
+            color: Color.lerp(
+              style.color,
+              scheme.onPrimaryContainer,
+              highlight,
+            ),
+          ),
           maxLines: 3,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
@@ -977,14 +1039,18 @@ class _NodeBox extends StatelessWidget {
     );
     if (node.shape == 'diamond') {
       return CustomPaint(
-        painter: _DiamondPainter(fill: fill, border: border),
+        painter: _DiamondPainter(
+          fill: fill,
+          border: border,
+          width: 1.5 + highlight / 2,
+        ),
         child: label,
       );
     }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: fill,
-        border: Border.all(color: border, width: 1.5),
+        border: Border.all(color: border, width: 1.5 + highlight / 2),
         borderRadius: BorderRadius.circular(
           node.shape == 'pill' ? 999 : HermesRadius.sm,
         ),
@@ -995,9 +1061,14 @@ class _NodeBox extends StatelessWidget {
 }
 
 class _DiamondPainter extends CustomPainter {
-  const _DiamondPainter({required this.fill, required this.border});
+  const _DiamondPainter({
+    required this.fill,
+    required this.border,
+    this.width = 1.5,
+  });
   final Color fill;
   final Color border;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1014,13 +1085,15 @@ class _DiamondPainter extends CustomPainter {
         Paint()
           ..color = border
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
+          ..strokeWidth = width,
       );
   }
 
   @override
   bool shouldRepaint(_DiamondPainter oldDelegate) =>
-      oldDelegate.fill != fill || oldDelegate.border != border;
+      oldDelegate.fill != fill ||
+      oldDelegate.border != border ||
+      oldDelegate.width != width;
 }
 
 class _DiagramPainter extends CustomPainter {
@@ -1036,6 +1109,8 @@ class _DiagramPainter extends CustomPainter {
     required this.labelBackground,
     required this.direction,
     required this.scaler,
+    this.focus = HermesFrameFocus.none,
+    this.highlightColor,
   });
 
   final HermesDiagramLayout layout;
@@ -1050,6 +1125,11 @@ class _DiagramPainter extends CustomPainter {
   final TextDirection direction;
   final TextScaler scaler;
 
+  /// A walkthrough frame highlights an edge between two nodes it
+  /// highlights and dims the others.
+  final HermesFrameFocus focus;
+  final Color? highlightColor;
+
   /// Where the line from [inside] toward [toward] leaves [rect].
   static Offset _edgeOf(Rect rect, Offset toward) {
     final center = rect.center;
@@ -1062,13 +1142,23 @@ class _DiagramPainter extends CustomPainter {
     return Offset(center.dx + dx * scale, center.dy + dy * scale);
   }
 
-  TextPainter _text(String text, double maxWidth) => TextPainter(
-    text: TextSpan(text: text, style: labelStyle),
-    textDirection: direction,
-    textScaler: scaler,
-    maxLines: 1,
-    ellipsis: '…',
-  )..layout(maxWidth: maxWidth);
+  TextPainter _text(String text, double maxWidth, [double opacity = 1]) =>
+      TextPainter(
+        text: TextSpan(
+          text: text,
+          style: opacity == 1
+              ? labelStyle
+              : labelStyle.copyWith(
+                  color: labelStyle.color?.withValues(
+                    alpha: labelStyle.color!.a * opacity,
+                  ),
+                ),
+        ),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: maxWidth);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1090,14 +1180,21 @@ class _DiagramPainter extends CustomPainter {
         ..dispose();
     }
 
-    final stroke = Paint()
-      ..color = edgeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
     for (final edge in edges) {
       final from = layout.nodes[edge.from];
       final to = layout.nodes[edge.to];
       if (from == null || to == null) continue;
+      final amount = math.min(
+        focus.highlight(edge.from),
+        focus.highlight(edge.to),
+      );
+      final opacity = focus.opacityOf(amount);
+      final full = Color.lerp(edgeColor, highlightColor ?? edgeColor, amount)!;
+      final color = full.withValues(alpha: full.a * opacity);
+      final stroke = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5;
       final start = _edgeOf(from, to.center);
       final end = _edgeOf(to, from.center);
       canvas.drawLine(start, end, stroke);
@@ -1116,11 +1213,11 @@ class _DiagramPainter extends CustomPainter {
             end.dy - length * math.sin(angle + spread),
           )
           ..close();
-        canvas.drawPath(head, Paint()..color = edgeColor);
+        canvas.drawPath(head, Paint()..color = color);
       }
       final text = edge.label;
       if (text != null) {
-        final label = _text(text, 120);
+        final label = _text(text, 120, opacity);
         final middle = Offset((start.dx + end.dx) / 2, (start.dy + end.dy) / 2);
         final box = Rect.fromCenter(
           center: middle,
@@ -1143,5 +1240,7 @@ class _DiagramPainter extends CustomPainter {
       oldDelegate.layout != layout ||
       oldDelegate.edgeColor != edgeColor ||
       oldDelegate.groupFill != groupFill ||
-      oldDelegate.labelBackground != labelBackground;
+      oldDelegate.labelBackground != labelBackground ||
+      oldDelegate.focus != focus ||
+      oldDelegate.highlightColor != highlightColor;
 }
