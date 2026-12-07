@@ -112,6 +112,16 @@ which logs the WebView version; the Fold8 run is still to do
 (`needs-device-check`). The Studio uses the adopted sheet, rule by rule,
 with per-element `setProperty` as the fallback.
 
+Android tablet (not the Fold8), 2026-12-07: passed. Amazon Fire tablet,
+model KFONWI, Android 9, Amazon WebView 138.0.7204.244 (user agent
+`... Android 9; KFONWI ... wv ... Chrome/138.0.7204.244 ...`). The spike
+test passed with every check as on desktop: constructed sheet
+`replaceSync` and `insertRule`, per-element `setProperty`, the pack link
+and its variables applied; `style` attribute, `<style>` element and
+`innerHTML` (TypeError) refused; markup text stayed text. All 7
+`TrustedHostWebViewTest` tests passed on that tablet, with the CSP
+unchanged. The Fold8 run is still to do.
+
 Result: model markup never executes, the existing CSP and the genUI D15 analysis
 stay valid, and the mock is a T1 surface (data from the agent, code from
 Hermes).
