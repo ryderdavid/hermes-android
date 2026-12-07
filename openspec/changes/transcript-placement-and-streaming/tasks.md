@@ -107,9 +107,10 @@ Bead: hmy-b9hc.2.6.
 - [ ] 7.3 [app] Inset horizontal drag targets by
   `MediaQuery.systemGestureInsets`. Verify with a widget test at a
   screen edge.
-- [ ] 7.4 [app] Provide the Target-mode hook (toggle or long-press) that
-  `mock-studio` and the expanded HTML view use. Verify a tap with Target
-  off reaches the content and with Target on selects instead.
+- [ ] 7.4 [app] Provide the targeting-mode hook (toggle or long-press)
+  that `mock-studio` (as Comment mode) and the expanded HTML view (as
+  Target mode) use. Verify a tap with the mode off reaches the content
+  and with it on picks the element instead.
 
 ## 8. App: workspace survival, restoration and memory (W3–W5, P7–P9)
 

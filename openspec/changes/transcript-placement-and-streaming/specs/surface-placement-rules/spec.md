@@ -68,17 +68,18 @@ back gesture.
 ### Requirement: G5 Targeting is a mode, not a tap
 Where a surface's own controls answer taps (a mock in MockStudio, an
 HTML document in the expanded view), choosing an element to point the
-agent at SHALL be a separate mode: a Target toggle or a long-press. A
-plain tap SHALL keep its meaning inside the content.
+agent at SHALL be a separate mode: Comment mode in MockStudio, a Target
+toggle or a long-press elsewhere. A plain tap SHALL keep its meaning
+inside the content.
 
 #### Scenario: Tap a mock button
-- **WHEN** Target mode is off and the owner taps a button in a mock
+- **WHEN** Comment mode is off and the owner taps a button in a mock
 - **THEN** the mock's own button behaviour runs and nothing is selected
 
-#### Scenario: Target an element
-- **WHEN** Target mode is on and the owner taps the same button
-- **THEN** the element is selected for the next message and the button's
-  own behaviour does not run
+#### Scenario: Comment on an element
+- **WHEN** Comment mode is on and the owner taps the same button
+- **THEN** a comment box opens for that element and the button's own
+  behaviour does not run
 
 ### Requirement: W1 No live WebViews in the chat list
 The chat list SHALL hold no live WebView. HTML and other web-rendered
