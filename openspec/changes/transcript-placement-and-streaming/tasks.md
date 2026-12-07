@@ -122,7 +122,7 @@ Bead: hmy-b9hc.2.7.
   workspace and live HTML WebViews on trim memory and on pause; reload
   from gateway document and controller state. Verify with a lifecycle
   test.
-- [ ] 8.3 [app] Add `RestorationScope` for the scroll anchor, the
+- [x] 8.3 [app] Add `RestorationScope` for the scroll anchor, the
   expanded surface and the displayed revision. Re-apply local edits only
   when the revision matches, else show the one-line note. Verify with
   restoration tests.
