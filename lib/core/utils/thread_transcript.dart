@@ -54,6 +54,8 @@ class ThreadTranscript {
     String? task;
     for (final message in messages) {
       if (message['role'] != 'user' || isToolResultMessage(message)) continue;
+      // A finished process is the gateway's report, never the task.
+      if (isProcessCompleteRow(message)) continue;
       final text = messageContentToText(message['content']).trim();
       if (text.isEmpty) continue;
       message[taskMarker] = true;

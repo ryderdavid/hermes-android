@@ -3777,4 +3777,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => 'Processus en arrière-plan';
+
+  @override
+  String get process_complete_fallback => 'Processus en arrière-plan terminé';
+
+  @override
+  String get process_complete_report => 'Rapport envoyé à Hermes';
+
+  @override
+  String get process_complete_report_empty =>
+      'Aucun texte de rapport n\'a été enregistré';
 }

@@ -3793,4 +3793,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => 'Фоновый процесс';
+
+  @override
+  String get process_complete_fallback => 'Фоновый процесс завершён';
+
+  @override
+  String get process_complete_report => 'Отчёт, отправленный Hermes';
+
+  @override
+  String get process_complete_report_empty => 'Текст отчёта не сохранён';
 }

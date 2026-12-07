@@ -3314,6 +3314,55 @@ void main() {
         },
       );
 
+      test('a finished background process status reaches the chat; other '
+          'status lines stay with their turn', () async {
+        final client = buildClient();
+        addTearDown(client.close);
+
+        await client.ensureSession(
+          'mobile-project',
+          workingDirectory: '/srv/projects/hermes-android',
+        );
+        await expectSoon(
+          () => fixture.openSockets.length == 1,
+          reason: 'first WebSocket connection',
+        );
+        final events = <StreamEvent>[];
+        client.setAsyncEventListener((mobileSessionId, event) {
+          expect(mobileSessionId, 'mobile-project');
+          events.add(event);
+        });
+
+        void push(String type, Map<String, dynamic> payload) =>
+            fixture.safeAdd(fixture.openSockets.single, {
+              'jsonrpc': '2.0',
+              'method': 'event',
+              'params': {
+                'type': type,
+                'session_id': 'runtime-project',
+                'payload': payload,
+              },
+            });
+        push('status.update', {'kind': 'thinking', 'text': 'Thinking…'});
+        push('status.update', {
+          'kind': 'process',
+          'text': 'Background Process Finished: flutter test',
+        });
+        push('message.complete', {'text': 'done'});
+        await expectSoon(
+          () => events.any((event) => event.type == 'message.complete'),
+          reason: 'async delivery',
+        );
+
+        expect(
+          [
+            for (final event in events)
+              '${event.type}:${event.data['kind'] ?? ''}',
+          ],
+          ['status.update:process', 'message.complete:'],
+        );
+      });
+
       test(
         'a retained resume failure emits one terminal async event',
         () async {

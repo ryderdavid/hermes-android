@@ -1330,5 +1330,9 @@
   "no_models_match_query": "No models match “{query}”",
   "no_models_match_filters": "No models match these filters",
   "clear_filters": "Clear filters",
-  "recent_and_default": "Recent & default"
+  "recent_and_default": "Recent & default",
+  "process_complete_kind": "Background process",
+  "process_complete_fallback": "Background process finished",
+  "process_complete_report": "Report sent to Hermes",
+  "process_complete_report_empty": "No report text was stored"
 }

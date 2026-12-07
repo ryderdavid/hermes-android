@@ -3656,4 +3656,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => 'バックグラウンドプロセス';
+
+  @override
+  String get process_complete_fallback => 'バックグラウンドプロセスが終了しました';
+
+  @override
+  String get process_complete_report => 'Hermes に送信されたレポート';
+
+  @override
+  String get process_complete_report_empty => 'レポートのテキストは保存されていません';
 }

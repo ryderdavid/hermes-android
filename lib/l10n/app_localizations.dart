@@ -6207,6 +6207,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent & default'**
   String get recent_and_default;
+
+  /// No description provided for @process_complete_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Background process'**
+  String get process_complete_kind;
+
+  /// No description provided for @process_complete_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Background process finished'**
+  String get process_complete_fallback;
+
+  /// No description provided for @process_complete_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent to Hermes'**
+  String get process_complete_report;
+
+  /// No description provided for @process_complete_report_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No report text was stored'**
+  String get process_complete_report_empty;
 }
 
 class _AppLocalizationsDelegate

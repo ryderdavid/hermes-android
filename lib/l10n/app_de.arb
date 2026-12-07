@@ -963,5 +963,9 @@
   "folder_picker_empty_title": "Keine Ordner hier",
   "folder_picker_empty_message": "Dieser Ordner hat keine Unterordner. Du kannst ihn trotzdem verwenden.",
   "folder_picker_error_title": "Ordner konnten nicht geladen werden",
-  "project_created_folder_not_attached": "Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: {error}"
+  "project_created_folder_not_attached": "Projekt erstellt, aber der Ordner konnte nicht verknüpft werden: {error}",
+  "process_complete_kind": "Hintergrundprozess",
+  "process_complete_fallback": "Hintergrundprozess beendet",
+  "process_complete_report": "An Hermes gesendeter Bericht",
+  "process_complete_report_empty": "Es wurde kein Berichtstext gespeichert"
 }

@@ -153,6 +153,19 @@ String _reasoningEffortLabel(BuildContext context, String effort) {
 
 enum _ResponseTransport { none, rest, desktop }
 
+/// The gateway's report of a finished background process: none expected,
+/// its status line seen (`reported`), or the turn that wakes the agent with
+/// it begun outside a turn of the chat's own (`started`).
+enum _ProcessWake { none, reported, started }
+
+/// How far the chat's own turn has got on the gateway, read from the order
+/// of the session's frames: none seen yet (`idle`), its `message.start` seen
+/// (`started`), its terminal frame seen (`ended`), or another turn started
+/// after that (`passed`). The gateway runs one turn of a session at a time,
+/// so a turn that starts after `ended` is another turn, even while the chat
+/// is still settling its own.
+enum _OwnTurnWire { idle, started, ended, passed }
+
 @visibleForTesting
 typedef TestRemotePromptSubmit =
     Future<void> Function({
@@ -415,6 +428,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final SurfaceWorkspaceController _workspace = SurfaceWorkspaceController();
   late final Listenable _threadsChanges;
   Timer? _threadHistoryRefreshTimer;
+  bool _threadHistoryRefreshOwed = false;
+
+  /// Where the turn the gateway starts to report a finished background
+  /// process is. When it ends the history is read once, so the stored row
+  /// and the agent's reply appear without reopening the chat.
+  _ProcessWake _processWake = _ProcessWake.none;
+
+  /// The own turn's place on the wire (see [_OwnTurnWire]), for the submit
+  /// of [_ownTurnWireGeneration]; a new submit starts again at `idle`.
+  _OwnTurnWire _ownTurnWire = _OwnTurnWire.idle;
+  int _ownTurnWireGeneration = -1;
+
+  /// The `turn_id`s the own turn's `message.start` carried, so a replayed
+  /// copy of it is never taken for another turn's start.
+  final Set<String> _ownTurnIds = {};
   final Map<String, GatewayNotification> _gatewayNotifications = {};
   final Map<String, Timer> _notificationTimers = {};
   late final List<GatewayNotice> _gatewayNotices;
@@ -1057,15 +1085,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// A thread finished or sent a message, so the gateway starts a parent
   /// turn this chat did not submit. Read the history once the chat is idle
   /// so the turn's card and the coordinator's reply appear.
-  void _scheduleThreadHistoryRefresh() {
+  ///
+  /// [keepWhileBusy]: the read is owed even when a turn of the chat's own
+  /// is still settling when it falls due (a process wake that ran right
+  /// after it); it is then kept for when that turn has settled.
+  void _scheduleThreadHistoryRefresh({bool keepWhileBusy = false}) {
+    if (keepWhileBusy) _threadHistoryRefreshOwed = true;
     _threadHistoryRefreshTimer?.cancel();
     _threadHistoryRefreshTimer = Timer(const Duration(seconds: 2), () {
-      if (!mounted ||
-          _sending ||
-          _streaming ||
-          _loading ||
-          _pendingReattachResync) {
-        // A turn of the chat's own refreshes the history when it settles.
+      final owed = _threadHistoryRefreshOwed;
+      _threadHistoryRefreshOwed = false;
+      if (!mounted) return;
+      if (_sending || _streaming || _loading || _pendingReattachResync) {
+        // A turn of the chat's own refreshes the history when it settles,
+        // unless it was over before the read became due: then the read
+        // waits for it to settle.
+        if (owed) _deferHistoryRefresh();
         return;
       }
       unawaited(_fetchMessages());
@@ -1412,26 +1447,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _exportConversation() async {
-    final buffer = StringBuffer('# $_sessionTitle\n\n');
-    for (final message in _messages) {
-      final role = message['role']?.toString();
-      if (role != 'user' && role != 'assistant' && role != 'agent') continue;
-      final content = stripToolResultText(
-        messageContentToText(message['content']),
-      ).trim();
-      if (content.isEmpty) continue;
-      buffer
-        ..writeln(
-          role == 'user'
-              ? context.l10n.you_heading
-              : context.l10n.hermes_heading,
-        )
-        ..writeln()
-        ..writeln(content)
-        ..writeln();
-    }
+    final l10n = context.l10n;
+    final text = conversationExportText(
+      title: _sessionTitle,
+      messages: _messages,
+      youHeading: l10n.you_heading,
+      hermesHeading: l10n.hermes_heading,
+      processFallback: l10n.process_complete_fallback,
+    );
     await SharePlus.instance.share(
-      ShareParams(subject: _sessionTitle, text: buffer.toString().trim()),
+      ShareParams(subject: _sessionTitle, text: text),
     );
   }
 
@@ -1821,6 +1846,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (item is ChatActivityGroupItem) return 'activity:${item.id}';
     if (item is ChatSurfaceItem) return 'surface:${item.id}';
     if (item is GatewayNotice) return 'notice:${item.identity}';
+    if (item is ChatProcessCompleteItem) return item.id;
     final id = chatBubbleMessage(item)?['id'];
     return id == null ? null : 'message:$id';
   }
@@ -4090,6 +4116,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   void _handleDesktopGatewayEvent(StreamEvent event, int responseGeneration) {
     if (!mounted || responseGeneration != _responseGeneration) return;
+    // The async copy of a frame usually comes first; this keeps the own
+    // turn's place when it did not.
+    _noteOwnTurnFrame(event);
     final reasoning = GatewayReasoningUpdate.fromGatewayEvent(
       event.type,
       event.data,
@@ -4330,6 +4359,56 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool get _ownTurnRunning =>
       _sending || _streaming || _pendingReattachResync || _recoveringTurn;
 
+  /// Whether [event], a `message.start` or terminal frame of this chat's
+  /// session, belongs to the chat's own turn, and notes where that turn is.
+  ///
+  /// The gateway sends its own turn's terminal frame and may start the next
+  /// turn (the wake for a finished process) right away, while the chat is
+  /// still settling its own. So "the own turn is running" alone would take
+  /// that next turn's frames for its own. A start that carries a `turn_id`
+  /// the own turn's start carried is a copy of it; otherwise frame order
+  /// decides, which also holds for gateways that send no ids.
+  bool _noteOwnTurnFrame(StreamEvent event) {
+    final type = event.type;
+    final isStart = type == 'message.start';
+    if (!isStart && type != 'message.complete' && type != 'turn.end') {
+      return _ownTurnRunning;
+    }
+    final turnId = switch (event.data['turn_id']) {
+      final String id when id.isNotEmpty => id,
+      _ => event.turnId,
+    };
+    if (isStart && turnId != null && _ownTurnIds.contains(turnId)) {
+      return true;
+    }
+    if (!_ownTurnRunning) return false;
+    if (_ownTurnWireGeneration != _responseGeneration) {
+      _ownTurnWireGeneration = _responseGeneration;
+      _ownTurnWire = _OwnTurnWire.idle;
+      _ownTurnIds.clear();
+    }
+    switch (_ownTurnWire) {
+      case _OwnTurnWire.idle:
+        if (isStart) {
+          _ownTurnWire = _OwnTurnWire.started;
+          if (turnId != null) _ownTurnIds.add(turnId);
+          return true;
+        }
+        // Before the own turn starts, a terminal frame ends the turn that
+        // was already running when it was sent: the wake, if one started.
+        return _processWake != _ProcessWake.started;
+      case _OwnTurnWire.started:
+        if (!isStart) _ownTurnWire = _OwnTurnWire.ended;
+        return true;
+      case _OwnTurnWire.ended:
+        if (!isStart) return true;
+        _ownTurnWire = _OwnTurnWire.passed;
+        return false;
+      case _OwnTurnWire.passed:
+        return false;
+    }
+  }
+
   void _handleDesktopAsyncEvent(String mobileSessionId, StreamEvent event) {
     if (!mounted || mobileSessionId != widget.session.id) return;
     const interactiveTypes = {
@@ -4344,11 +4423,37 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _handleDesktopGatewayEvent(event, _responseGeneration);
       return;
     }
-    // A turn the gateway started for a thread report or message ends
-    // without a submit of this chat's to refresh the history afterwards.
-    if ((event.type == 'message.complete' || event.type == 'turn.end') &&
-        _threads.threads.hasThreads) {
-      _scheduleThreadHistoryRefresh();
+    // A background process ended. The gateway wakes the agent with its
+    // report in a turn of its own once the session is idle; that turn's end
+    // is read below. The status line itself is transient: the stored row is
+    // the transcript entry.
+    if (DesktopGatewayClient.isProcessStatusEvent(event.type, event.data)) {
+      if (_processWake == _ProcessWake.none) {
+        _processWake = _ProcessWake.reported;
+      }
+      return;
+    }
+    // Only a turn that starts outside one of the chat's own can be the
+    // wake: the async copies of an own turn's frames never count. The
+    // gateway starts the wake as soon as its own turn's terminal frame is
+    // out, which can be before the chat has settled that turn, so a start
+    // after it counts too.
+    final ownTurnFrame = _noteOwnTurnFrame(event);
+    if (event.type == 'message.start' &&
+        _processWake == _ProcessWake.reported &&
+        !ownTurnFrame) {
+      _processWake = _ProcessWake.started;
+    }
+    // A turn the gateway started for a thread report or message, or to
+    // report a finished process, ends without a submit of this chat's to
+    // refresh the history afterwards. A turn of the chat's own refreshes
+    // when it settles, so its terminal frames do not count here.
+    if (event.type == 'message.complete' || event.type == 'turn.end') {
+      final processWake = _processWake == _ProcessWake.started && !ownTurnFrame;
+      if (processWake) _processWake = _ProcessWake.none;
+      if (processWake || _threads.threads.hasThreads) {
+        _scheduleThreadHistoryRefresh(keepWhileBusy: processWake);
+      }
     }
     // The reply to a surface action runs in a turn the gateway started.
     final followUp = _surfaces.applyFollowUpEvent(
@@ -5986,6 +6091,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               );
             }
+            if (item is ChatProcessCompleteItem) {
+              return ProcessCompleteRow(
+                key: ValueKey<String>(item.id),
+                item: item,
+              );
+            }
             final threadItem = _threads.buildItem(
               context,
               item,
@@ -6017,6 +6128,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 (msg['_display_content'] as String?) ??
                 stripToolResultText(messageContentToText(msg['content']));
             final isUser = role == 'user';
+            // Regenerate resends the user's prompt; a reply to a turn the
+            // gateway started (a finished process, a thread report) has
+            // none, so it offers no Regenerate.
+            final retryPrompt = isUser
+                ? ''
+                : (msg['_retry_prompt']?.toString() ?? '');
 
             return MessageBubble(
               content: content,
@@ -6037,9 +6154,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   ? null
                   : () => _readAssistantText(content, announce: true),
               onEdit: isUser ? () => _editAndResend(content) : null,
-              onRetry: isUser
+              onRetry: retryPrompt.trim().isEmpty
                   ? null
-                  : () => _retryPrompt(msg['_retry_prompt']?.toString() ?? ''),
+                  : () => _retryPrompt(retryPrompt),
             );
           },
         ),

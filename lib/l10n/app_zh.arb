@@ -963,5 +963,9 @@
   "folder_picker_empty_title": "这里没有文件夹",
   "folder_picker_empty_message": "此文件夹没有子文件夹,仍可直接使用。",
   "folder_picker_error_title": "无法加载文件夹",
-  "project_created_folder_not_attached": "项目已创建,但无法关联文件夹:{error}"
+  "project_created_folder_not_attached": "项目已创建,但无法关联文件夹:{error}",
+  "process_complete_kind": "后台进程",
+  "process_complete_fallback": "后台进程已结束",
+  "process_complete_report": "发送给 Hermes 的报告",
+  "process_complete_report_empty": "未保存报告文本"
 }

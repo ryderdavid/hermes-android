@@ -963,5 +963,9 @@
   "folder_picker_empty_title": "フォルダがありません",
   "folder_picker_empty_message": "このフォルダにはサブフォルダがありません。このまま使うこともできます。",
   "folder_picker_error_title": "フォルダを読み込めませんでした",
-  "project_created_folder_not_attached": "プロジェクトは作成されましたが、フォルダを関連付けられませんでした: {error}"
+  "project_created_folder_not_attached": "プロジェクトは作成されましたが、フォルダを関連付けられませんでした: {error}",
+  "process_complete_kind": "バックグラウンドプロセス",
+  "process_complete_fallback": "バックグラウンドプロセスが終了しました",
+  "process_complete_report": "Hermes に送信されたレポート",
+  "process_complete_report_empty": "レポートのテキストは保存されていません"
 }

@@ -3739,4 +3739,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => 'Background process';
+
+  @override
+  String get process_complete_fallback => 'Background process finished';
+
+  @override
+  String get process_complete_report => 'Report sent to Hermes';
+
+  @override
+  String get process_complete_report_empty => 'No report text was stored';
 }

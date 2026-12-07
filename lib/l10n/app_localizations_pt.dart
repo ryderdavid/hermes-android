@@ -3768,6 +3768,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => 'Processo em segundo plano';
+
+  @override
+  String get process_complete_fallback => 'Processo em segundo plano concluído';
+
+  @override
+  String get process_complete_report => 'Relatório enviado ao Hermes';
+
+  @override
+  String get process_complete_report_empty =>
+      'Nenhum texto de relatório foi armazenado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7361,4 +7374,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String project_created_folder_not_attached(Object error) {
     return 'Projeto criado, mas não foi possível vincular a pasta: $error';
   }
+
+  @override
+  String get process_complete_kind => 'Processo em segundo plano';
+
+  @override
+  String get process_complete_fallback => 'Processo em segundo plano concluído';
+
+  @override
+  String get process_complete_report => 'Relatório enviado ao Hermes';
+
+  @override
+  String get process_complete_report_empty =>
+      'Nenhum texto de relatório foi armazenado';
 }

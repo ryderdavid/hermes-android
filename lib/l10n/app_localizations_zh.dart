@@ -3623,6 +3623,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => '后台进程';
+
+  @override
+  String get process_complete_fallback => '后台进程已结束';
+
+  @override
+  String get process_complete_report => '发送给 Hermes 的报告';
+
+  @override
+  String get process_complete_report_empty => '未保存报告文本';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7070,4 +7082,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String project_created_folder_not_attached(Object error) {
     return '项目已创建,但无法关联文件夹:$error';
   }
+
+  @override
+  String get process_complete_kind => '后台进程';
+
+  @override
+  String get process_complete_fallback => '后台进程已结束';
+
+  @override
+  String get process_complete_report => '发送给 Hermes 的报告';
+
+  @override
+  String get process_complete_report_empty => '未保存报告文本';
 }

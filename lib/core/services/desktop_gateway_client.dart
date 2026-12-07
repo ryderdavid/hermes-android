@@ -114,6 +114,14 @@ class DesktopGatewayClient {
     ...CanvasEventType.all,
   };
 
+  /// The status line the gateway sends when a background process it watched
+  /// has ended (`status.update` with `kind: "process"`). It comes before
+  /// the turn the gateway starts to wake the agent with the report, a turn
+  /// the chat did not submit, so it is the chat's cue to read the history
+  /// once that turn ends. Other `status.update`s stay with their turn.
+  static bool isProcessStatusEvent(String type, Map<String, dynamic> data) =>
+      type == 'status.update' && data['kind'] == 'process';
+
   DesktopGatewayClient._({
     required this._connectionId,
     required this._baseUrl,
@@ -750,7 +758,8 @@ class DesktopGatewayClient {
       // A ui.surface.* type this build does not know still reaches the chat,
       // which repairs the surface with a read.
       if (!_asyncEventTypes.contains(event.type) &&
-          !SurfaceEventType.isSurfaceEvent(event.type)) {
+          !SurfaceEventType.isSurfaceEvent(event.type) &&
+          !isProcessStatusEvent(event.type, event.data)) {
         return;
       }
       var deliveredEvent = event;

@@ -963,5 +963,9 @@
   "folder_picker_empty_title": "Здесь нет папок",
   "folder_picker_empty_message": "В этой папке нет вложенных папок. Её всё равно можно использовать.",
   "folder_picker_error_title": "Не удалось загрузить папки",
-  "project_created_folder_not_attached": "Проект создан, но папку не удалось привязать: {error}"
+  "project_created_folder_not_attached": "Проект создан, но папку не удалось привязать: {error}",
+  "process_complete_kind": "Фоновый процесс",
+  "process_complete_fallback": "Фоновый процесс завершён",
+  "process_complete_report": "Отчёт, отправленный Hermes",
+  "process_complete_report_empty": "Текст отчёта не сохранён"
 }

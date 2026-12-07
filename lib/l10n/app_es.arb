@@ -963,5 +963,9 @@
   "folder_picker_empty_title": "No hay carpetas aquí",
   "folder_picker_empty_message": "Esta carpeta no tiene subcarpetas. Puedes usarla igualmente.",
   "folder_picker_error_title": "No se pudieron cargar las carpetas",
-  "project_created_folder_not_attached": "Proyecto creado, pero no se pudo vincular la carpeta: {error}"
+  "project_created_folder_not_attached": "Proyecto creado, pero no se pudo vincular la carpeta: {error}",
+  "process_complete_kind": "Proceso en segundo plano",
+  "process_complete_fallback": "Proceso en segundo plano finalizado",
+  "process_complete_report": "Informe enviado a Hermes",
+  "process_complete_report_empty": "No se guardó ningún texto del informe"
 }

@@ -963,5 +963,9 @@
   "folder_picker_empty_title": "Não há pastas aqui",
   "folder_picker_empty_message": "Esta pasta não tem subpastas. Pode usá-la na mesma.",
   "folder_picker_error_title": "Não foi possível carregar as pastas",
-  "project_created_folder_not_attached": "Projeto criado, mas não foi possível associar a pasta: {error}"
+  "project_created_folder_not_attached": "Projeto criado, mas não foi possível associar a pasta: {error}",
+  "process_complete_kind": "Processo em segundo plano",
+  "process_complete_fallback": "Processo em segundo plano concluído",
+  "process_complete_report": "Relatório enviado ao Hermes",
+  "process_complete_report_empty": "Nenhum texto de relatório foi armazenado"
 }

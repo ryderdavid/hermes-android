@@ -3657,4 +3657,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recent_and_default => 'Recent & default';
+
+  @override
+  String get process_complete_kind => '백그라운드 프로세스';
+
+  @override
+  String get process_complete_fallback => '백그라운드 프로세스 완료';
+
+  @override
+  String get process_complete_report => 'Hermes에 보낸 보고서';
+
+  @override
+  String get process_complete_report_empty => '저장된 보고서 텍스트가 없습니다';
 }
