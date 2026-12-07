@@ -6,6 +6,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../l10n/l10n.dart';
 import '../services/remote_files_client.dart';
+import '../theme/hermes_theme.dart';
 import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import '../widgets/html_artifact_preview.dart';
@@ -178,6 +179,9 @@ class FullViewReply extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final theme = Theme.of(context);
+        // Deviation (no M3 source): a hand-chosen bound so the reply never
+        // hides the composer or the whole document (R11); recorded in
+        // surface-guardrails-and-baseline design.md.
         final maxHeight = MediaQuery.sizeOf(context).height * 0.3;
         return Semantics(
           key: const Key('full-view-reply'),
@@ -188,7 +192,15 @@ class FullViewReply extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                // Sides: the M3 compact window margin (16dp, layout /
+                // window size classes). Top and bottom: a recorded
+                // deviation (surface-guardrails-and-baseline design.md).
+                padding: const EdgeInsets.fromLTRB(
+                  HermesSpacing.lg,
+                  HermesSpacing.md,
+                  HermesSpacing.lg,
+                  HermesSpacing.sm,
+                ),
                 child: MarkdownBody(
                   data: text,
                   selectable: false,

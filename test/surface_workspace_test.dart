@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/surfaces/workspace/surface_workspace.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/surface_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
@@ -106,7 +107,9 @@ void main() {
       required SurfaceRenderer renderer,
       VoidCallback? onExpand,
       SurfaceStatus status = SurfaceStatus.ready,
+      ThemeData? theme,
     }) => MaterialApp(
+      theme: theme,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -132,6 +135,27 @@ void main() {
       expect(find.text('Expand'), findsOneWidget);
       await tester.tap(expand);
       expect(opened, 1);
+    });
+
+    testWidgets('its icon takes the M3 text button icon size, 18dp', (
+      tester,
+    ) async {
+      // hmy-b9hc.1.4: the size comes from the button (TextButtonTokens
+      // IconSize), not from the call site, under the app theme.
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(
+          card(
+            renderer: DemoWorkspaceRenderer(),
+            onExpand: () {},
+            theme: hermesTheme(brightness),
+          ),
+        );
+        final icon = find.descendant(
+          of: expand,
+          matching: find.byIcon(Icons.open_in_full),
+        );
+        expect(tester.getSize(icon), const Size.square(18));
+      }
     });
 
     testWidgets('not shown for a renderer without one', (tester) async {
