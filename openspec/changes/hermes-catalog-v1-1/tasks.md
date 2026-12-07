@@ -57,7 +57,7 @@ Bead: hmy-b9hc.3.1.
 
 Bead: hmy-b9hc.3.2.
 
-- [ ] 3.1 [app] Replace `_SummaryOnly` as the first fallback with a `Table`
+- [x] 3.1 [app] Replace `_SummaryOnly` as the first fallback with a `Table`
   built from the series (x column plus one per series, 200-row cap) and a
   one-line reason; keep summary-only when no table can be formed. Verify
   with widget tests for a 20-slice pie, mixed x types and a renderer that
@@ -95,7 +95,7 @@ Bead: hermes-agent-dc5.7 (6.1, gateway) and hmy-b9hc.3.5 (6.2, app).
 - [x] 6.1 [gateway] Add `Sequence` (2–8 actors, 1–40 messages,
   `sync|async|reply|self`, frames, required summary) and its reference
   checks. Verify with fixtures.
-- [ ] 6.2 [app] New `lib/core/surfaces/a2ui/hermes_sequence.dart`: grid
+- [x] 6.2 [app] New `lib/core/surfaces/a2ui/hermes_sequence.dart`: grid
   layout, lifelines, arrow styles, two-line label clamp inline, 4-column
   inline limit under 600dp with hint, all columns in the expanded view.
   Verify with widget tests and goldens `sequence_*` at 360dp, 412dp and
