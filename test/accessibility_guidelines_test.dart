@@ -406,6 +406,7 @@ void main() {
     'bar list': barListSurface,
     'diagram': diagramSurface,
     'diagram too large to show inline': largeDiagramSurface,
+    'diagram with walkthrough frames': framesDiagramSurface,
     'sequence': handshakeSequenceSurface,
     'sequence wider than a phone': wideSequenceSurface,
     'option comparison': optionCompareSurface,

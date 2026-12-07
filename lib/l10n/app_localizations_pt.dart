@@ -3884,6 +3884,30 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get surface_frames_previous => 'Passo anterior';
+
+  @override
+  String get surface_frames_next => 'Passo seguinte';
+
+  @override
+  String surface_frames_position(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String surface_a11y_frames_step(int current, int total, String note) {
+    return 'Passo $current de $total: $note';
+  }
+
+  @override
+  String get surface_frames_list => 'Todos os passos';
+
+  @override
+  String surface_frames_list_item(int index, String note) {
+    return '$index. $note';
+  }
+
+  @override
   String get surface_recommended => 'Recomendado';
 
   @override
@@ -10036,6 +10060,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String label,
   ) {
     return '$index. $from, para si mesmo: $label';
+  }
+
+  @override
+  String get surface_frames_previous => 'Etapa anterior';
+
+  @override
+  String get surface_frames_next => 'Próxima etapa';
+
+  @override
+  String surface_frames_position(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String surface_a11y_frames_step(int current, int total, String note) {
+    return 'Etapa $current de $total: $note';
+  }
+
+  @override
+  String get surface_frames_list => 'Todas as etapas';
+
+  @override
+  String surface_frames_list_item(int index, String note) {
+    return '$index. $note';
   }
 
   @override

@@ -6353,6 +6353,42 @@ abstract class AppLocalizations {
     String label,
   );
 
+  /// Tooltip of the button under a Diagram or Sequence walkthrough that shows the previous step (hermes-catalog-v1-1 C3-D6).
+  ///
+  /// In en, this message translates to:
+  /// **'Previous step'**
+  String get surface_frames_previous;
+
+  /// Tooltip of the button under a Diagram or Sequence walkthrough that shows the next step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get surface_frames_next;
+
+  /// The walkthrough step shown, as position over count, e.g. "2 / 5".
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String surface_frames_position(int current, int total);
+
+  /// Screen reader, announced when a walkthrough step changes: its position, the step count and its note.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}: {note}'**
+  String surface_a11y_frames_step(int current, int total, String note);
+
+  /// Heading of the numbered list of every walkthrough note, shown under reduced motion or with a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'All steps'**
+  String get surface_frames_list;
+
+  /// One line of the numbered list of walkthrough notes.
+  ///
+  /// In en, this message translates to:
+  /// **'{index}. {note}'**
+  String surface_frames_list_item(int index, String note);
+
   /// No description provided for @surface_recommended.
   ///
   /// In en, this message translates to:

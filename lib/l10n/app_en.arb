@@ -1563,6 +1563,57 @@
       }
     }
   },
+  "surface_frames_previous": "Previous step",
+  "@surface_frames_previous": {
+    "description": "Tooltip of the button under a Diagram or Sequence walkthrough that shows the previous step (hermes-catalog-v1-1 C3-D6)."
+  },
+  "surface_frames_next": "Next step",
+  "@surface_frames_next": {
+    "description": "Tooltip of the button under a Diagram or Sequence walkthrough that shows the next step."
+  },
+  "surface_frames_position": "{current} / {total}",
+  "@surface_frames_position": {
+    "description": "The walkthrough step shown, as position over count, e.g. \"2 / 5\".",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "surface_a11y_frames_step": "Step {current} of {total}: {note}",
+  "@surface_a11y_frames_step": {
+    "description": "Screen reader, announced when a walkthrough step changes: its position, the step count and its note.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_frames_list": "All steps",
+  "@surface_frames_list": {
+    "description": "Heading of the numbered list of every walkthrough note, shown under reduced motion or with a screen reader."
+  },
+  "surface_frames_list_item": "{index}. {note}",
+  "@surface_frames_list_item": {
+    "description": "One line of the numbered list of walkthrough notes.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "surface_recommended": "Recommended",
   "surface_choose": "Choose",
   "surface_a11y_choose": "Choose {option}",
