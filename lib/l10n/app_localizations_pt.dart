@@ -3662,6 +3662,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A tela não pode ser mostrada neste dispositivo.';
 
   @override
+  String get mock_studio_unavailable =>
+      'O Studio não pode ser mostrado neste dispositivo. A maqueta está descrita abaixo.';
+
+  @override
   String canvas_selection_chip(Object label) {
     return 'Sobre: $label';
   }
@@ -9811,6 +9815,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get canvas_unavailable =>
       'A tela não pode ser mostrada neste dispositivo.';
+
+  @override
+  String get mock_studio_unavailable =>
+      'O Studio não pode ser exibido neste dispositivo. O mockup está descrito abaixo.';
 
   @override
   String canvas_selection_chip(Object label) {

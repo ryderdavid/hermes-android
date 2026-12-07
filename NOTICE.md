@@ -38,6 +38,12 @@ icons), used under the ISC License:
 > ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 > IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
+The MockStudio token packs (`assets/mock_studio/packs/*.css`, built in
+`web/mock_studio`) inline icon glyphs as `data:` URLs: Material Symbols
+Rounded (Copyright Google LLC, Apache License 2.0) for `android-m3e`, and
+Lucide icons (ISC License, above) for `ios-26`, `macos-26` and `web-saas`.
+The licence texts ship as `assets/mock_studio/THIRD_PARTY_LICENSES.md`.
+
 ## Bundled fonts
 
 Native UI text uses Google Sans Flex

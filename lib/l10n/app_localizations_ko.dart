@@ -3550,6 +3550,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get canvas_unavailable => '이 기기에서는 캔버스를 표시할 수 없습니다.';
 
   @override
+  String get mock_studio_unavailable =>
+      '이 기기에서는 Studio를 표시할 수 없습니다. 목업 설명은 아래에 있습니다.';
+
+  @override
   String canvas_selection_chip(Object label) {
     return '대상: $label';
   }

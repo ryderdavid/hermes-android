@@ -95,6 +95,23 @@ Why this and not a `srcdoc` frame or `innerHTML`:
   anything else is built. If neither works, the change stops and comes
   back for a decision; it does not loosen the CSP.
 
+Spike result (task 3.1, 2026-12-07): both CSSOM paths work under the
+exact header CSP, unchanged. In a closed shadow root the page built the
+tree with element APIs; a constructed `CSSStyleSheet` adopted by the
+shadow root applied (`replaceSync`, and `insertRule` with each declaration
+set through the rule's `style.setProperty`); per-element
+`style.setProperty` applied; a bundled pack stylesheet linked inside the
+shadow root applied and its `--pk-*` variables reached the constructed
+rules. A `style` attribute, a `<style>` element and `innerHTML` stayed
+refused, and a markup string in a text node stayed text. Measured in
+Chromium 143.0.7499.4 (Playwright, page served with the header from
+`TrustedHostWebView.RESPONSE_CSP`; `web/mock_studio/scripts/spike-desktop.mjs`).
+The same checks run on the device as
+`TrustedHostWebViewTest.cssomSpikeBuildsAndStylesUnderTheResponseCsp`,
+which logs the WebView version; the Fold8 run is still to do
+(`needs-device-check`). The Studio uses the adopted sheet, rule by rule,
+with per-element `setProperty` as the fallback.
+
 Result: model markup never executes, the existing CSP and the genUI D15 analysis
 stay valid, and the mock is a T1 surface (data from the agent, code from
 Hermes).

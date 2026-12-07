@@ -105,3 +105,7 @@ flutter:
     - NOTICE.md
     # The canvas page, loaded only by TrustedHostView (built in web/canvas).
     - assets/canvas/
+    # The MockStudio page and packs, loaded only by TrustedHostView (built in
+    # web/mock_studio; the gateway's poster worker loads a copy).
+    - assets/mock_studio/
+    - assets/mock_studio/packs/

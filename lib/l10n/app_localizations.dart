@@ -6034,6 +6034,12 @@ abstract class AppLocalizations {
   /// **'The canvas can\'t be shown on this device.'**
   String get canvas_unavailable;
 
+  /// Shown in the workspace when the MockStudio page cannot be loaded on this device; the mock's text fallback follows.
+  ///
+  /// In en, this message translates to:
+  /// **'The Studio can\'t be shown on this device. The mock is described below.'**
+  String get mock_studio_unavailable;
+
   /// No description provided for @canvas_selection_chip.
   ///
   /// In en, this message translates to:

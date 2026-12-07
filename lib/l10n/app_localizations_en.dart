@@ -3631,6 +3631,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvas_unavailable => 'The canvas can\'t be shown on this device.';
 
   @override
+  String get mock_studio_unavailable =>
+      'The Studio can\'t be shown on this device. The mock is described below.';
+
+  @override
   String canvas_selection_chip(Object label) {
     return 'About: $label';
   }

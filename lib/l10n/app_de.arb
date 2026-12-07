@@ -929,6 +929,7 @@
   "canvas_share": "Als Bild teilen",
   "canvas_add_image": "Bild hinzufügen",
   "canvas_unavailable": "Das Canvas kann auf diesem Gerät nicht angezeigt werden.",
+  "mock_studio_unavailable": "Das Studio kann auf diesem Gerät nicht angezeigt werden. Das Mock-up ist unten beschrieben.",
   "canvas_selection_chip": "Zu: {label}",
   "canvas_selection_chip_more": "Zu: {label}, +{count}",
   "canvas_selection_clear": "Canvas-Auswahl entfernen",

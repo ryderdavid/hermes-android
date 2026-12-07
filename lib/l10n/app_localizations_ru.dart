@@ -3685,6 +3685,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get canvas_unavailable => 'Холст нельзя показать на этом устройстве.';
 
   @override
+  String get mock_studio_unavailable =>
+      'Studio нельзя показать на этом устройстве. Макет описан ниже.';
+
+  @override
   String canvas_selection_chip(Object label) {
     return 'О: $label';
   }

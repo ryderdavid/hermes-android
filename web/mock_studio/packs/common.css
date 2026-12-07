@@ -1,0 +1,124 @@
+/* ---- Shared by every pack (web/mock_studio/packs/common.css) ----
+   Scope: everything hangs off .pk-root (the Studio's screen element, or the
+   body of a standalone export) inside :where(), so pack rules carry the
+   specificity of their own class alone and the mock's own rules win ties.
+   States (design MS5): [data-state] content shows only in its state; loading
+   is derived from the populated content when the page sets
+   [data-derived-loading]. */
+:where(.pk-root) {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--pk-surface);
+  color: var(--pk-on-surface);
+  font: var(--pk-type-body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+:where(.pk-root) *,
+:where(.pk-root) *::before,
+:where(.pk-root) *::after {
+  box-sizing: border-box;
+}
+:where(.pk-root) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, fieldset) {
+  margin: 0;
+}
+:where(.pk-root) :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+:where(.pk-root) :where(h1) {
+  font: var(--pk-type-headline);
+}
+:where(.pk-root) :where(h2) {
+  font: var(--pk-type-title-large);
+}
+:where(.pk-root) :where(h3, h4, h5, h6) {
+  font: var(--pk-type-title);
+}
+:where(.pk-root) :where(small, figcaption, time) {
+  font: var(--pk-type-label);
+}
+:where(.pk-root) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(.pk-root) :where(a) {
+  color: var(--pk-primary);
+  text-decoration: none;
+}
+:where(.pk-root) :where(svg) {
+  display: block;
+  max-width: 100%;
+}
+:where(.pk-root) > :where(main) {
+  flex: 1 0 auto;
+}
+
+/* States */
+:where(.pk-root[data-state="populated"]) :where([data-state]:not([data-state="populated"])),
+:where(.pk-root[data-state="loading"]) :where([data-state]:not([data-state="loading"])),
+:where(.pk-root[data-state="empty"]) :where([data-state]:not([data-state="empty"])),
+:where(.pk-root[data-state="error"]) :where([data-state]:not([data-state="error"])) {
+  display: none !important;
+}
+:where(.pk-root[data-derived-loading]) [data-pk-skeleton] {
+  color: transparent !important;
+  background-color: var(--pk-skeleton) !important;
+  border-radius: var(--pk-radius-xs);
+  border-color: transparent !important;
+}
+:where(.pk-root[data-derived-loading]) [data-state="populated"] :where(svg *) {
+  fill: var(--pk-skeleton) !important;
+  stroke: var(--pk-skeleton) !important;
+}
+:where(.pk-root[data-derived-loading]) [data-state="populated"] .pk-icon {
+  background-color: var(--pk-skeleton) !important;
+}
+
+/* Icons: <i class="pk-icon" data-icon="name">, drawn by the pack's glyph map. */
+:where(.pk-root) .pk-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--pk-icon-size);
+  height: var(--pk-icon-size);
+  font-style: normal;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask: var(--pk-glyph) center / contain no-repeat;
+  mask: var(--pk-glyph) center / contain no-repeat;
+}
+
+/* Status colour helpers */
+:where(.pk-root) .pk-status-info { color: var(--pk-status-info); }
+:where(.pk-root) .pk-status-success { color: var(--pk-status-success); }
+:where(.pk-root) .pk-status-warning { color: var(--pk-status-warning); }
+:where(.pk-root) .pk-status-error { color: var(--pk-status-error); }
+
+/* List-detail: two panes side by side at expanded width, stacked otherwise. */
+:where(.pk-root) .pk-list-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pk-space-4);
+}
+:where(.pk-root[data-width-class="expanded"]) .pk-list-detail {
+  flex-direction: row;
+  align-items: flex-start;
+}
+:where(.pk-root[data-width-class="expanded"]) .pk-list-detail > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+:where(.pk-root[data-width-class="expanded"]) .pk-list-detail > :first-child {
+  flex: 0 0 var(--pk-list-pane-width);
+}
+
+/* Touch-target helper: extends a control's hit area to the pack floor
+   without changing its drawn size. */
+:where(.pk-root) :where(.pk-chip, .pk-icon-button, .pk-nav-item) {
+  position: relative;
+}

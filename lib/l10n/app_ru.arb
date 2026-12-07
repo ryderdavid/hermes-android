@@ -929,6 +929,7 @@
   "canvas_share": "Поделиться как изображением",
   "canvas_add_image": "Добавить изображение",
   "canvas_unavailable": "Холст нельзя показать на этом устройстве.",
+  "mock_studio_unavailable": "Studio нельзя показать на этом устройстве. Макет описан ниже.",
   "canvas_selection_chip": "О: {label}",
   "canvas_selection_chip_more": "О: {label}, +{count}",
   "canvas_selection_clear": "Снять выделение на холсте",

@@ -47,10 +47,16 @@ abstract class TrustedHostBackend {
 /// Create one per open workspace and keep it above anything that rebuilds on
 /// a layout change. [dispose] tears the native view down.
 class TrustedHostController {
-  TrustedHostController({TrustedHostBackend? backend, String? channelId})
-    : backend = backend ?? PlatformTrustedHostBackend(),
-      channelId = channelId ?? newChannelId() {
-    _validator = TrustedHostMessageValidator(channelId: this.channelId);
+  TrustedHostController({
+    TrustedHostBackend? backend,
+    String? channelId,
+    this.protocol = const CanvasPageProtocol(),
+  }) : backend = backend ?? PlatformTrustedHostBackend(),
+       channelId = channelId ?? newChannelId() {
+    _validator = TrustedHostMessageValidator(
+      channelId: this.channelId,
+      protocol: protocol,
+    );
     _rawSub = this.backend.rawMessages.listen(_onRaw);
     _dropSub = this.backend.nativeDrops.listen(
       (_) => _validator.noteNativeDrop(),
@@ -63,6 +69,10 @@ class TrustedHostController {
   }
 
   final TrustedHostBackend backend;
+
+  /// The message types the page may send, and their fields. The native view
+  /// is given the same type list.
+  final TrustedHostPageProtocol protocol;
 
   // Not disposed with the controller: a view may still be listening when
   // the controller goes, and has to learn that it went.
@@ -127,7 +137,7 @@ class TrustedHostController {
       ok = await backend.load(
         assetPath: assetPath,
         channelId: channelId,
-        allowedTypes: TrustedHostMessageValidator.pageTypes,
+        allowedTypes: protocol.pageTypes,
         query: Map.of(queryParameters)..remove('channel'),
       );
     } catch (_) {

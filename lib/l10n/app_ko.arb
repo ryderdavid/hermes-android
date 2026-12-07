@@ -929,6 +929,7 @@
   "canvas_share": "이미지로 공유",
   "canvas_add_image": "이미지 추가",
   "canvas_unavailable": "이 기기에서는 캔버스를 표시할 수 없습니다.",
+  "mock_studio_unavailable": "이 기기에서는 Studio를 표시할 수 없습니다. 목업 설명은 아래에 있습니다.",
   "canvas_selection_chip": "대상: {label}",
   "canvas_selection_chip_more": "대상: {label}, +{count}",
   "canvas_selection_clear": "캔버스 선택 해제",

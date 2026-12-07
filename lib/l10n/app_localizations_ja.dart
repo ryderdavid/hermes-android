@@ -3548,6 +3548,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get canvas_unavailable => 'このデバイスではキャンバスを表示できません。';
 
   @override
+  String get mock_studio_unavailable => 'このデバイスではStudioを表示できません。モックの説明は下にあります。';
+
+  @override
   String canvas_selection_chip(Object label) {
     return '対象: $label';
   }
