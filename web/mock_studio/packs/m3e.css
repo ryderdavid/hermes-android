@@ -1,0 +1,322 @@
+/* android-m3e: Android, Material 3 Expressive.
+   Sources (checked 2026-12-07): Material 3 baseline colour scheme and type
+   scale (m3.material.io/styles/color/static/baseline,
+   m3.material.io/styles/typography/type-scale-tokens); M3 Expressive shape
+   scale, flexible navigation bar (64dp), navigation rail (96dp collapsed,
+   expanded rail with labels), FAB 56dp at 16dp corners, segmented lists
+   (m3.material.io/components, May 2025 Expressive update); 48dp touch
+   targets (m3.material.io/foundations/designing/structure). Fonts: the
+   system sans (Roboto on Android); packs load no font. */
+:where(.pk-root[data-pack="android-m3e"], .pk-root:not([data-pack])) {
+  --pk-font: Roboto, "Google Sans Flex", system-ui, sans-serif;
+  --pk-type-display: 400 36px/44px var(--pk-font);
+  --pk-type-headline: 400 24px/32px var(--pk-font);
+  --pk-type-title-large: 400 22px/28px var(--pk-font);
+  --pk-type-title: 500 16px/24px var(--pk-font);
+  --pk-type-body-large: 400 16px/24px var(--pk-font);
+  --pk-type-body: 400 16px/24px var(--pk-font);
+  --pk-type-body-small: 400 14px/20px var(--pk-font);
+  --pk-type-label: 500 14px/20px var(--pk-font);
+  --pk-type-caption: 500 12px/16px var(--pk-font);
+
+  --pk-primary: #6750a4;
+  --pk-on-primary: #ffffff;
+  --pk-primary-container: #eaddff;
+  --pk-on-primary-container: #4f378b;
+  --pk-secondary-container: #e8def8;
+  --pk-on-secondary-container: #4a4458;
+  --pk-surface: #fef7ff;
+  --pk-on-surface: #1d1b20;
+  --pk-on-surface-variant: #49454f;
+  --pk-surface-container-lowest: #ffffff;
+  --pk-surface-container-low: #f7f2fa;
+  --pk-surface-container: #f3edf7;
+  --pk-surface-container-high: #ece6f0;
+  --pk-surface-container-highest: #e6e0e9;
+  --pk-outline: #79747e;
+  --pk-outline-variant: #cac4d0;
+  --pk-error-container: #f9dedc;
+  --pk-status-info: #0b57d0;
+  --pk-status-success: #146c2e;
+  --pk-status-warning: #8c5000;
+  --pk-status-error: #b3261e;
+  --pk-skeleton: #e6e0e9;
+  --pk-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --pk-shadow-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --pk-shadow-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+
+  --pk-radius-xs: 4px;
+  --pk-radius-sm: 8px;
+  --pk-radius-md: 12px;
+  --pk-radius-lg: 16px;
+  --pk-radius-xl: 28px;
+  --pk-radius-full: 9999px;
+  --pk-space-1: 4px;
+  --pk-space-2: 8px;
+  --pk-space-3: 12px;
+  --pk-space-4: 16px;
+  --pk-space-5: 20px;
+  --pk-space-6: 24px;
+  --pk-space-7: 32px;
+  --pk-space-8: 40px;
+  --pk-icon-size: 24px;
+  --pk-floor: 48px;
+  --pk-nav-height: 64px;
+  --pk-rail-width: 96px;
+  --pk-rail-expanded-width: 220px;
+  --pk-list-pane-width: 360px;
+}
+:where(.pk-root[data-pack="android-m3e"][data-theme="dark"]) {
+  --pk-primary: #d0bcff;
+  --pk-on-primary: #381e72;
+  --pk-primary-container: #4f378b;
+  --pk-on-primary-container: #eaddff;
+  --pk-secondary-container: #4a4458;
+  --pk-on-secondary-container: #e8def8;
+  --pk-surface: #141218;
+  --pk-on-surface: #e6e0e9;
+  --pk-on-surface-variant: #cac4d0;
+  --pk-surface-container-lowest: #0f0d13;
+  --pk-surface-container-low: #1d1b20;
+  --pk-surface-container: #211f26;
+  --pk-surface-container-high: #2b2930;
+  --pk-surface-container-highest: #36343b;
+  --pk-outline: #938f99;
+  --pk-outline-variant: #49454f;
+  --pk-error-container: #8c1d18;
+  --pk-status-info: #a8c7fa;
+  --pk-status-success: #6dd58c;
+  --pk-status-warning: #ffb95c;
+  --pk-status-error: #f2b8b5;
+  --pk-skeleton: #36343b;
+}
+
+/* Chrome: top app bar 64dp */
+:where(.pk-root[data-pack="android-m3e"]) .pk-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pk-space-1);
+  min-height: 64px;
+  padding: var(--pk-space-2) var(--pk-space-1) var(--pk-space-2) var(--pk-space-4);
+  background-color: var(--pk-surface);
+  color: var(--pk-on-surface);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-chrome :where(h1) {
+  flex: 1;
+  font: var(--pk-type-title-large);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pk-radius-full);
+  background: transparent;
+  color: var(--pk-on-surface-variant);
+}
+
+/* Buttons: round, 40dp drawn, 48dp target */
+:where(.pk-root[data-pack="android-m3e"]) .pk-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pk-space-2);
+  min-height: 40px;
+  padding: 0 var(--pk-space-6);
+  border: 0;
+  border-radius: var(--pk-radius-full);
+  background-color: var(--pk-primary);
+  color: var(--pk-on-primary);
+  font: var(--pk-type-label);
+}
+:where(.pk-root[data-pack="android-m3e"]) :where(.pk-button, .pk-chip)::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-button .pk-icon {
+  --pk-icon-size: 20px;
+}
+
+/* Chips: 32dp drawn, 48dp target, selected tonal */
+:where(.pk-root[data-pack="android-m3e"]) .pk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pk-space-2);
+  min-height: 32px;
+  padding: 0 var(--pk-space-4);
+  border: 1px solid var(--pk-outline-variant);
+  border-radius: var(--pk-radius-sm);
+  background: transparent;
+  color: var(--pk-on-surface-variant);
+  font: var(--pk-type-label);
+  white-space: nowrap;
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-chip::after {
+  inset: -8px 0;
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-chip:where([aria-pressed="true"], [aria-selected="true"], [aria-current]) {
+  border-color: transparent;
+  background-color: var(--pk-secondary-container);
+  color: var(--pk-on-secondary-container);
+}
+
+/* Lists: segmented (2dp gaps, large outer corners) */
+:where(.pk-root[data-pack="android-m3e"]) .pk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-row {
+  min-height: 56px;
+  padding: var(--pk-space-2) var(--pk-space-4);
+  gap: var(--pk-space-4);
+  border-radius: var(--pk-radius-xs);
+  background-color: var(--pk-surface-container);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-row:first-child {
+  border-top-left-radius: var(--pk-radius-lg);
+  border-top-right-radius: var(--pk-radius-lg);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-row:last-child {
+  border-bottom-left-radius: var(--pk-radius-lg);
+  border-bottom-right-radius: var(--pk-radius-lg);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-card {
+  padding: var(--pk-space-4);
+  border-radius: var(--pk-radius-md);
+  background-color: var(--pk-surface-container-low);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-metric {
+  padding: var(--pk-space-3) var(--pk-space-4);
+  border-radius: var(--pk-radius-lg);
+  background-color: var(--pk-surface-container-high);
+}
+
+/* FAB: 56dp, 16dp corners, tonal */
+:where(.pk-root[data-pack="android-m3e"]) .pk-fab {
+  position: sticky;
+  bottom: calc(var(--pk-nav-height) + var(--pk-space-4));
+  order: 80;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 var(--pk-space-4) var(--pk-space-4) 0;
+  border: 0;
+  border-radius: var(--pk-radius-lg);
+  background-color: var(--pk-primary-container);
+  color: var(--pk-on-primary-container);
+  box-shadow: var(--pk-shadow-3);
+  z-index: 2;
+}
+
+/* Navigation: compact = navigation bar at the foot */
+:where(.pk-root[data-pack="android-m3e"]) > .pk-nav {
+  order: 90;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-around;
+  min-height: var(--pk-nav-height);
+  padding: 0 var(--pk-space-2);
+  background-color: var(--pk-surface-container);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-nav-item {
+  isolation: isolate;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pk-space-1);
+  min-width: 48px;
+  min-height: var(--pk-floor);
+  padding: 6px 0 var(--pk-space-2);
+  color: var(--pk-on-surface-variant);
+  font: var(--pk-type-caption);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-nav-item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 6px;
+  left: 50%;
+  width: 56px;
+  height: 32px;
+  transform: translateX(-50%);
+  border-radius: var(--pk-radius-full);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-nav-item .pk-icon {
+  margin-top: 4px;
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-nav-item:where([aria-current]) {
+  color: var(--pk-on-surface);
+}
+:where(.pk-root[data-pack="android-m3e"]) .pk-nav-item:where([aria-current])::before {
+  background-color: var(--pk-secondary-container);
+}
+
+/* Medium: collapsed navigation rail; expanded: expanded rail with labels */
+:where(.pk-root[data-pack="android-m3e"]:is([data-width-class="medium"], [data-width-class="expanded"])) {
+  padding-left: var(--pk-rail-width);
+}
+:where(.pk-root[data-pack="android-m3e"][data-width-class="expanded"]) {
+  padding-left: var(--pk-rail-expanded-width);
+}
+:where(.pk-root[data-pack="android-m3e"]:is([data-width-class="medium"], [data-width-class="expanded"])) > .pk-nav {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pk-rail-width);
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--pk-space-3);
+  padding: var(--pk-space-6) 0;
+  background-color: var(--pk-surface);
+}
+:where(.pk-root[data-pack="android-m3e"][data-width-class="expanded"]) > .pk-nav {
+  width: var(--pk-rail-expanded-width);
+  padding: var(--pk-space-6) var(--pk-space-3);
+  gap: 0;
+}
+:where(.pk-root[data-pack="android-m3e"]:is([data-width-class="medium"], [data-width-class="expanded"]):has(> .pk-fab)) > .pk-nav {
+  padding-top: 104px;
+}
+:where(.pk-root[data-pack="android-m3e"]:is([data-width-class="medium"], [data-width-class="expanded"])) .pk-nav-item {
+  flex: none;
+}
+:where(.pk-root[data-pack="android-m3e"][data-width-class="expanded"]) .pk-nav-item {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--pk-space-3);
+  min-height: 56px;
+  padding: 0 var(--pk-space-4);
+  font: var(--pk-type-label);
+}
+:where(.pk-root[data-pack="android-m3e"][data-width-class="expanded"]) .pk-nav-item::before {
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+}
+:where(.pk-root[data-pack="android-m3e"][data-width-class="expanded"]) .pk-nav-item .pk-icon {
+  margin-top: 0;
+}
+:where(.pk-root[data-pack="android-m3e"]:is([data-width-class="medium"], [data-width-class="expanded"])) > .pk-fab {
+  position: absolute;
+  top: var(--pk-space-6);
+  left: 20px;
+  bottom: auto;
+  margin: 0;
+  z-index: 4;
+}

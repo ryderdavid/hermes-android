@@ -1,0 +1,1832 @@
+{
+ "_comment": "Node tree and rule list of test/fixtures/mock_studio/crafted/astro_sequencer_hud.* as the gateway's ui_surfaces/mock.py parse_fragment returns them (generated, do not edit).",
+ "tree": [
+  {
+   "tag": "header",
+   "attrs": {
+    "class": "pk-chrome pk-toolbar",
+    "data-mid": "toolbar"
+   },
+   "children": [
+    {
+     "tag": "h1",
+     "attrs": {
+      "class": "hud-title",
+      "data-mid": "title"
+     },
+     "children": [
+      "M31 Andromeda, session 3"
+     ]
+    },
+    " ",
+    {
+     "tag": "span",
+     "attrs": {
+      "class": "pk-chip seq-state",
+      "data-mid": "seq_state"
+     },
+     "children": [
+      "Sequence running"
+     ]
+    },
+    " ",
+    {
+     "tag": "button",
+     "attrs": {
+      "class": "pk-button",
+      "data-mid": "pause_sequence"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "pause",
+        "data-mid": "pause_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "pause_label"
+       },
+       "children": [
+        "Pause"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "button",
+     "attrs": {
+      "class": "pk-button",
+      "data-mid": "abort_sequence"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "abort_label"
+       },
+       "children": [
+        "Abort"
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  },
+  {
+   "tag": "nav",
+   "attrs": {
+    "class": "pk-nav",
+    "aria-label": "Sequencer",
+    "data-mid": "nav"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#imaging",
+      "aria-current": "page",
+      "data-mid": "nav_imaging"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "camera",
+        "data-mid": "nav_imaging_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_imaging_label"
+       },
+       "children": [
+        "Imaging"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#guiding",
+      "data-mid": "nav_guiding"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "target",
+        "data-mid": "nav_guiding_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_guiding_label"
+       },
+       "children": [
+        "Guiding"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#mount",
+      "data-mid": "nav_mount"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "telescope",
+        "data-mid": "nav_mount_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_mount_label"
+       },
+       "children": [
+        "Mount"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#log",
+      "data-mid": "nav_log"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "list",
+        "data-mid": "nav_log_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_log_label"
+       },
+       "children": [
+        "Log"
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  },
+  {
+   "tag": "main",
+   "attrs": {
+    "class": "hud",
+    "data-mid": "hud"
+   },
+   "children": [
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "hud-card frame-card",
+      "data-state": "populated",
+      "data-mid": "frame_card"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "frame_heading"
+       },
+       "children": [
+        "Current frame"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "class": "frame-line",
+        "data-mid": "frame_line"
+       },
+       "children": [
+        "Light 47 of 120 · Ha 7nm · 300 s at gain 100"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "class": "frame-detail",
+        "data-mid": "frame_detail"
+       },
+       "children": [
+        "Autofocus runs before the next filter change: the sensor cooled 1.8 °C since the last run at 21:52."
+       ]
+      },
+      " ",
+      {
+       "tag": "div",
+       "attrs": {
+        "class": "exposure-track",
+        "role": "progressbar",
+        "aria-label": "Exposure",
+        "aria-valuenow": "212",
+        "aria-valuemin": "0",
+        "aria-valuemax": "300",
+        "data-mid": "exposure_track"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "exposure-fill",
+          "data-mid": "exposure_fill"
+         },
+         "children": []
+        }
+       ]
+      },
+      " ",
+      {
+       "tag": "span",
+       "attrs": {
+        "class": "exposure-time",
+        "data-mid": "exposure_time"
+       },
+       "children": [
+        "212 s of 300 s"
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "figure",
+     "attrs": {
+      "class": "hud-card histogram",
+      "data-state": "populated",
+      "data-mid": "histogram"
+     },
+     "children": [
+      {
+       "tag": "figcaption",
+       "attrs": {
+        "data-mid": "histogram_caption"
+       },
+       "children": [
+        "Histogram of the last light (ADU, stretched)"
+       ]
+      },
+      " ",
+      {
+       "tag": "svg",
+       "attrs": {
+        "class": "histogram-plot",
+        "viewBox": "0 0 256 80",
+        "role": "img",
+        "aria-label": "Histogram with the sky peak near 18 percent of full scale",
+        "data-mid": "histogram_svg"
+       },
+       "children": [
+        {
+         "tag": "g",
+         "attrs": {
+          "class": "hist-bars",
+          "data-mid": "histogram_bars"
+         },
+         "children": [
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "0",
+            "y": "78",
+            "width": "7",
+            "height": "2",
+            "data-mid": "bin_01"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "8",
+            "y": "77",
+            "width": "7",
+            "height": "3",
+            "data-mid": "bin_02"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "16",
+            "y": "73",
+            "width": "7",
+            "height": "7",
+            "data-mid": "bin_03"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "24",
+            "y": "59",
+            "width": "7",
+            "height": "21",
+            "data-mid": "bin_04"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "32",
+            "y": "34",
+            "width": "7",
+            "height": "46",
+            "data-mid": "bin_05"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "40",
+            "y": "9",
+            "width": "7",
+            "height": "71",
+            "data-mid": "bin_06"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "48",
+            "y": "7",
+            "width": "7",
+            "height": "73",
+            "data-mid": "bin_07"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "56",
+            "y": "28",
+            "width": "7",
+            "height": "52",
+            "data-mid": "bin_08"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "64",
+            "y": "54",
+            "width": "7",
+            "height": "26",
+            "data-mid": "bin_09"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "72",
+            "y": "68",
+            "width": "7",
+            "height": "12",
+            "data-mid": "bin_10"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "80",
+            "y": "73",
+            "width": "7",
+            "height": "7",
+            "data-mid": "bin_11"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "88",
+            "y": "73",
+            "width": "7",
+            "height": "7",
+            "data-mid": "bin_12"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "96",
+            "y": "73",
+            "width": "7",
+            "height": "7",
+            "data-mid": "bin_13"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "104",
+            "y": "72",
+            "width": "7",
+            "height": "8",
+            "data-mid": "bin_14"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "112",
+            "y": "72",
+            "width": "7",
+            "height": "8",
+            "data-mid": "bin_15"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "120",
+            "y": "72",
+            "width": "7",
+            "height": "8",
+            "data-mid": "bin_16"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "128",
+            "y": "72",
+            "width": "7",
+            "height": "8",
+            "data-mid": "bin_17"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "136",
+            "y": "72",
+            "width": "7",
+            "height": "8",
+            "data-mid": "bin_18"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "144",
+            "y": "72",
+            "width": "7",
+            "height": "8",
+            "data-mid": "bin_19"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "152",
+            "y": "73",
+            "width": "7",
+            "height": "7",
+            "data-mid": "bin_20"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "160",
+            "y": "73",
+            "width": "7",
+            "height": "7",
+            "data-mid": "bin_21"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "168",
+            "y": "74",
+            "width": "7",
+            "height": "6",
+            "data-mid": "bin_22"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "176",
+            "y": "74",
+            "width": "7",
+            "height": "6",
+            "data-mid": "bin_23"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "184",
+            "y": "75",
+            "width": "7",
+            "height": "5",
+            "data-mid": "bin_24"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "192",
+            "y": "75",
+            "width": "7",
+            "height": "5",
+            "data-mid": "bin_25"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "200",
+            "y": "76",
+            "width": "7",
+            "height": "4",
+            "data-mid": "bin_26"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "208",
+            "y": "76",
+            "width": "7",
+            "height": "4",
+            "data-mid": "bin_27"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "216",
+            "y": "77",
+            "width": "7",
+            "height": "3",
+            "data-mid": "bin_28"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "224",
+            "y": "77",
+            "width": "7",
+            "height": "3",
+            "data-mid": "bin_29"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "232",
+            "y": "77",
+            "width": "7",
+            "height": "3",
+            "data-mid": "bin_30"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "240",
+            "y": "77",
+            "width": "7",
+            "height": "3",
+            "data-mid": "bin_31"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " ",
+          {
+           "tag": "rect",
+           "attrs": {
+            "class": "hist-bar",
+            "x": "248",
+            "y": "78",
+            "width": "7",
+            "height": "2",
+            "data-mid": "bin_32"
+           },
+           "children": [],
+           "ns": "svg"
+          },
+          " "
+         ],
+         "ns": "svg"
+        },
+        " ",
+        {
+         "tag": "line",
+         "attrs": {
+          "class": "hist-median",
+          "x1": "47",
+          "y1": "0",
+          "x2": "47",
+          "y2": "80",
+          "data-mid": "histogram_median"
+         },
+         "children": [],
+         "ns": "svg"
+        },
+        " "
+       ],
+       "ns": "svg"
+      },
+      " ",
+      {
+       "tag": "div",
+       "attrs": {
+        "class": "hist-stats",
+        "data-mid": "histogram_stats"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "data-mid": "stat_median"
+         },
+         "children": [
+          "Median 1,812"
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "data-mid": "stat_hfr"
+         },
+         "children": [
+          "HFR 2.14 px"
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "data-mid": "stat_stars"
+         },
+         "children": [
+          "Stars 1,406"
+         ]
+        },
+        " "
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "hud-card meridian",
+      "data-state": "populated",
+      "data-mid": "meridian"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "meridian_heading"
+       },
+       "children": [
+        "Meridian flip"
+       ]
+      },
+      " ",
+      {
+       "tag": "svg",
+       "attrs": {
+        "class": "meridian-dial",
+        "viewBox": "0 0 120 70",
+        "role": "img",
+        "aria-label": "Hour angle minus 1 hour 42 minutes",
+        "data-mid": "meridian_svg"
+       },
+       "children": [
+        {
+         "tag": "path",
+         "attrs": {
+          "class": "dial-arc",
+          "d": "M 10 60 A 50 50 0 0 1 110 60",
+          "data-mid": "meridian_arc"
+         },
+         "children": [],
+         "ns": "svg"
+        },
+        " ",
+        {
+         "tag": "line",
+         "attrs": {
+          "class": "dial-meridian",
+          "x1": "60",
+          "y1": "4",
+          "x2": "60",
+          "y2": "18",
+          "data-mid": "meridian_tick"
+         },
+         "children": [],
+         "ns": "svg"
+        },
+        " ",
+        {
+         "tag": "line",
+         "attrs": {
+          "class": "dial-needle",
+          "x1": "60",
+          "y1": "60",
+          "x2": "31",
+          "y2": "20",
+          "data-mid": "meridian_needle"
+         },
+         "children": [],
+         "ns": "svg"
+        },
+        " "
+       ],
+       "ns": "svg"
+      },
+      " ",
+      {
+       "tag": "div",
+       "attrs": {
+        "class": "pk-metric",
+        "data-threshold": "flip pauses guiding 5 min before",
+        "data-mid": "flip_countdown"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "metric-value",
+          "data-mid": "flip_countdown_value"
+         },
+         "children": [
+          "01:42:18"
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "metric-label",
+          "data-mid": "flip_countdown_label"
+         },
+         "children": [
+          "until the flip at ",
+          {
+           "tag": "time",
+           "attrs": {
+            "datetime": "2026-12-07T23:58:00",
+            "data-mid": "flip_at"
+           },
+           "children": [
+            "23:58"
+           ]
+          }
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "tag": "div",
+       "attrs": {
+        "class": "pk-metric",
+        "data-window": "last 10 min",
+        "data-mid": "guiding_rms"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "metric-value",
+          "data-mid": "guiding_rms_value"
+         },
+         "children": [
+          "0.62″"
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "metric-label",
+          "data-mid": "guiding_rms_label"
+         },
+         "children": [
+          "total RMS, last 10 min"
+         ]
+        },
+        " "
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "hud-card filter-wheel",
+      "data-state": "populated",
+      "data-mid": "filter_wheel"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "filter_heading"
+       },
+       "children": [
+        "Filter wheel"
+       ]
+      },
+      " ",
+      {
+       "tag": "ul",
+       "attrs": {
+        "class": "slots",
+        "data-mid": "filter_slots"
+       },
+       "children": [
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot",
+          "data-mid": "slot_1"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_1_pos"
+           },
+           "children": [
+            "1"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_1_name"
+           },
+           "children": [
+            "L"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_1_offset"
+           },
+           "children": [
+            "offset 0"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot",
+          "data-mid": "slot_2"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_2_pos"
+           },
+           "children": [
+            "2"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_2_name"
+           },
+           "children": [
+            "R"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_2_offset"
+           },
+           "children": [
+            "offset +12"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot",
+          "data-mid": "slot_3"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_3_pos"
+           },
+           "children": [
+            "3"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_3_name"
+           },
+           "children": [
+            "G"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_3_offset"
+           },
+           "children": [
+            "offset +8"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot",
+          "data-mid": "slot_4"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_4_pos"
+           },
+           "children": [
+            "4"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_4_name"
+           },
+           "children": [
+            "B"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_4_offset"
+           },
+           "children": [
+            "offset +15"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot slot-active",
+          "aria-current": "true",
+          "data-mid": "slot_5"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_5_pos"
+           },
+           "children": [
+            "5"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_5_name"
+           },
+           "children": [
+            "H-alpha 7nm"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_5_offset"
+           },
+           "children": [
+            "offset +41"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot",
+          "data-mid": "slot_6"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_6_pos"
+           },
+           "children": [
+            "6"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_6_name"
+           },
+           "children": [
+            "OIII 7nm"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_6_offset"
+           },
+           "children": [
+            "offset +37"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot",
+          "data-mid": "slot_7"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_7_pos"
+           },
+           "children": [
+            "7"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-mid": "slot_7_name"
+           },
+           "children": [
+            "SII 7nm"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_7_offset"
+           },
+           "children": [
+            "offset +44"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "tag": "li",
+         "attrs": {
+          "class": "pk-row slot slot-empty",
+          "data-mid": "slot_8"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-pos",
+            "data-mid": "slot_8_pos"
+           },
+           "children": [
+            "8"
+           ]
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-name",
+            "data-optional": "",
+            "data-mid": "slot_8_name"
+           },
+           "children": []
+          },
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "slot-offset",
+            "data-mid": "slot_8_offset"
+           },
+           "children": [
+            "no filter"
+           ]
+          }
+         ]
+        },
+        " "
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "hud-card",
+      "data-state": "loading",
+      "data-mid": "loading"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "loading_heading"
+       },
+       "children": [
+        "Connecting"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "data-mid": "loading_body"
+       },
+       "children": [
+        "Waiting for the camera, mount and filter wheel drivers."
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "hud-card",
+      "data-state": "empty",
+      "data-mid": "empty"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "empty_heading"
+       },
+       "children": [
+        "No sequence loaded"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "data-mid": "empty_body"
+       },
+       "children": [
+        "Open a target from the planner to start imaging tonight."
+       ]
+      },
+      " ",
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-button",
+        "data-mid": "empty_open_planner"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "data-mid": "empty_open_planner_label"
+         },
+         "children": [
+          "Open planner"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "hud-card hud-error",
+      "data-state": "error",
+      "data-mid": "error"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "error_heading"
+       },
+       "children": [
+        "Camera stopped responding"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "data-mid": "error_body"
+       },
+       "children": [
+        "No frame since ",
+        {
+         "tag": "time",
+         "attrs": {
+          "datetime": "2026-12-07T22:41:00",
+          "data-mid": "error_time"
+         },
+         "children": [
+          "22:41"
+         ]
+        },
+        " during light 47. The sequence is paused; the mount keeps tracking."
+       ]
+      },
+      " ",
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-button",
+        "data-mid": "error_reconnect"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "data-mid": "error_reconnect_label"
+         },
+         "children": [
+          "Reconnect camera"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "selector": ".pk-chrome",
+   "declarations": [
+    [
+     "backdrop-filter",
+     "blur(24px) saturate(1.4)"
+    ]
+   ]
+  },
+  {
+   "selector": ".pk-toolbar",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "align-items",
+     "center"
+    ],
+    [
+     "gap",
+     "var(--pk-space-2)"
+    ]
+   ]
+  },
+  {
+   "selector": ".hud-title",
+   "declarations": [
+    [
+     "flex",
+     "1"
+    ],
+    [
+     "font",
+     "var(--pk-type-headline)"
+    ]
+   ]
+  },
+  {
+   "selector": ".hud",
+   "declarations": [
+    [
+     "display",
+     "grid"
+    ],
+    [
+     "grid-template-columns",
+     "repeat(auto-fit, minmax(240px, 1fr))"
+    ],
+    [
+     "gap",
+     "var(--pk-space-3)"
+    ],
+    [
+     "padding",
+     "var(--pk-space-4)"
+    ]
+   ]
+  },
+  {
+   "selector": ".hud-card",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "flex-direction",
+     "column"
+    ],
+    [
+     "gap",
+     "var(--pk-space-2)"
+    ],
+    [
+     "padding",
+     "var(--pk-space-3)"
+    ],
+    [
+     "border",
+     "1px solid var(--pk-outline-variant)"
+    ],
+    [
+     "border-radius",
+     "var(--pk-radius-md)"
+    ],
+    [
+     "background-color",
+     "var(--pk-surface-container)"
+    ]
+   ]
+  },
+  {
+   "selector": ".frame-line, .exposure-time, .metric-value, .slot-pos",
+   "declarations": [
+    [
+     "font-variant-numeric",
+     "tabular-nums"
+    ]
+   ]
+  },
+  {
+   "selector": ".frame-detail",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ]
+   ]
+  },
+  {
+   "selector": ".exposure-track",
+   "declarations": [
+    [
+     "display",
+     "block"
+    ],
+    [
+     "height",
+     "6px"
+    ],
+    [
+     "border-radius",
+     "var(--pk-radius-full)"
+    ],
+    [
+     "background-color",
+     "var(--pk-surface-container-highest)"
+    ]
+   ]
+  },
+  {
+   "selector": ".exposure-fill",
+   "declarations": [
+    [
+     "display",
+     "block"
+    ],
+    [
+     "width",
+     "71%"
+    ],
+    [
+     "height",
+     "6px"
+    ],
+    [
+     "border-radius",
+     "var(--pk-radius-full)"
+    ],
+    [
+     "background-color",
+     "#e0892f"
+    ]
+   ]
+  },
+  {
+   "selector": ".histogram-plot, .meridian-dial",
+   "declarations": [
+    [
+     "width",
+     "100%"
+    ],
+    [
+     "height",
+     "auto"
+    ]
+   ]
+  },
+  {
+   "selector": ".hist-bar",
+   "declarations": [
+    [
+     "fill",
+     "var(--pk-primary)"
+    ]
+   ]
+  },
+  {
+   "selector": ".hist-median",
+   "declarations": [
+    [
+     "stroke",
+     "#f0a54f"
+    ],
+    [
+     "stroke-width",
+     "1.5"
+    ],
+    [
+     "stroke-dasharray",
+     "3 2"
+    ]
+   ]
+  },
+  {
+   "selector": ".hist-stats",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "justify-content",
+     "space-between"
+    ],
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ]
+   ]
+  },
+  {
+   "selector": ".dial-arc",
+   "declarations": [
+    [
+     "fill",
+     "none"
+    ],
+    [
+     "stroke",
+     "var(--pk-outline)"
+    ],
+    [
+     "stroke-width",
+     "4"
+    ]
+   ]
+  },
+  {
+   "selector": ".dial-meridian",
+   "declarations": [
+    [
+     "stroke",
+     "var(--pk-status-warning)"
+    ],
+    [
+     "stroke-width",
+     "2"
+    ]
+   ]
+  },
+  {
+   "selector": ".dial-needle",
+   "declarations": [
+    [
+     "stroke",
+     "var(--pk-primary)"
+    ],
+    [
+     "stroke-width",
+     "3"
+    ],
+    [
+     "stroke-linecap",
+     "round"
+    ]
+   ]
+  },
+  {
+   "selector": ".metric-value",
+   "declarations": [
+    [
+     "font",
+     "var(--pk-type-title-large)"
+    ]
+   ]
+  },
+  {
+   "selector": ".metric-label",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ]
+   ]
+  },
+  {
+   "selector": ".slots",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "flex-direction",
+     "column"
+    ]
+   ]
+  },
+  {
+   "selector": ".slot",
+   "declarations": [
+    [
+     "display",
+     "grid"
+    ],
+    [
+     "grid-template-columns",
+     "2em 1fr auto"
+    ],
+    [
+     "align-items",
+     "center"
+    ],
+    [
+     "gap",
+     "var(--pk-space-2)"
+    ]
+   ]
+  },
+  {
+   "selector": ".slot-active",
+   "declarations": [
+    [
+     "background-color",
+     "var(--pk-secondary-container)"
+    ],
+    [
+     "color",
+     "var(--pk-on-secondary-container)"
+    ]
+   ]
+  },
+  {
+   "selector": ".slot-empty .slot-offset",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ]
+   ]
+  },
+  {
+   "selector": ".hud-error",
+   "declarations": [
+    [
+     "border-color",
+     "var(--pk-status-error)"
+    ]
+   ]
+  }
+ ]
+}

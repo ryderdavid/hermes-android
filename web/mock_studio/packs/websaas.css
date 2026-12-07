@@ -1,0 +1,255 @@
+/* web-saas: a desktop-first web app in the common SaaS idiom.
+   There is no single platform spec. Sources (checked 2026-12-07): WCAG 2.2
+   2.5.8 Target Size (Minimum) for the 24px minimum, raised to the 28px
+   floor of design MS3; the Tailwind CSS v4 zinc and blue palettes for the
+   neutrals and accent (tailwindcss.com/docs/colors); conventions shared by
+   Linear, Vercel and GitHub: 14px body, 28-32px pointer controls, a left
+   sidebar (icons only at medium width) and a top bar, 1px borders, almost
+   no shadow. Icons: Lucide (ISC). Fonts: the system sans. */
+:where(.pk-root[data-pack="web-saas"]) {
+  --pk-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pk-type-display: 600 30px/36px var(--pk-font);
+  --pk-type-headline: 600 20px/28px var(--pk-font);
+  --pk-type-title-large: 600 16px/24px var(--pk-font);
+  --pk-type-title: 600 14px/20px var(--pk-font);
+  --pk-type-body-large: 400 15px/22px var(--pk-font);
+  --pk-type-body: 400 14px/20px var(--pk-font);
+  --pk-type-body-small: 400 13px/18px var(--pk-font);
+  --pk-type-label: 500 13px/18px var(--pk-font);
+  --pk-type-caption: 500 12px/16px var(--pk-font);
+
+  --pk-primary: #2563eb;
+  --pk-on-primary: #ffffff;
+  --pk-primary-container: #dbeafe;
+  --pk-on-primary-container: #1e40af;
+  --pk-secondary-container: #f4f4f5;
+  --pk-on-secondary-container: #18181b;
+  --pk-surface: #ffffff;
+  --pk-on-surface: #18181b;
+  --pk-on-surface-variant: #71717a;
+  --pk-surface-container-lowest: #ffffff;
+  --pk-surface-container-low: #fafafa;
+  --pk-surface-container: #f4f4f5;
+  --pk-surface-container-high: #e4e4e7;
+  --pk-surface-container-highest: #d4d4d8;
+  --pk-outline: #d4d4d8;
+  --pk-outline-variant: #e4e4e7;
+  --pk-error-container: #fee2e2;
+  --pk-status-info: #2563eb;
+  --pk-status-success: #16a34a;
+  --pk-status-warning: #d97706;
+  --pk-status-error: #dc2626;
+  --pk-skeleton: #e4e4e7;
+  --pk-shadow-1: 0 1px 2px rgb(0 0 0 / 0.05);
+  --pk-shadow-2: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --pk-shadow-3: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  --pk-radius-xs: 4px;
+  --pk-radius-sm: 6px;
+  --pk-radius-md: 8px;
+  --pk-radius-lg: 12px;
+  --pk-radius-xl: 16px;
+  --pk-radius-full: 9999px;
+  --pk-space-1: 4px;
+  --pk-space-2: 8px;
+  --pk-space-3: 12px;
+  --pk-space-4: 16px;
+  --pk-space-5: 20px;
+  --pk-space-6: 24px;
+  --pk-space-7: 32px;
+  --pk-space-8: 40px;
+  --pk-icon-size: 16px;
+  --pk-floor: 28px;
+  --pk-nav-height: 44px;
+  --pk-rail-width: 240px;
+  --pk-list-pane-width: 320px;
+}
+:where(.pk-root[data-pack="web-saas"][data-theme="dark"]) {
+  --pk-primary: #3b82f6;
+  --pk-primary-container: #172554;
+  --pk-on-primary-container: #bfdbfe;
+  --pk-secondary-container: #27272a;
+  --pk-on-secondary-container: #fafafa;
+  --pk-surface: #09090b;
+  --pk-on-surface: #fafafa;
+  --pk-on-surface-variant: #a1a1aa;
+  --pk-surface-container-lowest: #000000;
+  --pk-surface-container-low: #111113;
+  --pk-surface-container: #18181b;
+  --pk-surface-container-high: #27272a;
+  --pk-surface-container-highest: #3f3f46;
+  --pk-outline: #3f3f46;
+  --pk-outline-variant: #27272a;
+  --pk-error-container: #450a0a;
+  --pk-status-info: #60a5fa;
+  --pk-status-success: #4ade80;
+  --pk-status-warning: #fbbf24;
+  --pk-status-error: #f87171;
+  --pk-skeleton: #27272a;
+}
+
+/* Top bar */
+:where(.pk-root[data-pack="web-saas"]) .pk-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pk-space-2);
+  min-height: 56px;
+  padding: 0 var(--pk-space-4);
+  border-bottom: 1px solid var(--pk-outline-variant);
+  background-color: var(--pk-surface);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-chrome :where(h1) {
+  flex: 1;
+  font: var(--pk-type-title-large);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--pk-outline-variant);
+  border-radius: var(--pk-radius-sm);
+  background: transparent;
+  color: var(--pk-on-surface-variant);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pk-space-2);
+  min-height: 32px;
+  padding: 0 var(--pk-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--pk-radius-sm);
+  background-color: var(--pk-primary);
+  box-shadow: var(--pk-shadow-1);
+  color: var(--pk-on-primary);
+  font: var(--pk-type-label);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-chrome .pk-button {
+  border-color: var(--pk-outline);
+  background-color: var(--pk-surface);
+  color: var(--pk-on-surface);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pk-space-1);
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--pk-outline);
+  border-radius: var(--pk-radius-full);
+  background: transparent;
+  color: var(--pk-on-surface-variant);
+  font: var(--pk-type-caption);
+  white-space: nowrap;
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-chip:where([aria-pressed="true"], [aria-selected="true"], [aria-current]) {
+  border-color: transparent;
+  background-color: var(--pk-primary-container);
+  color: var(--pk-on-primary-container);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--pk-outline-variant);
+  border-radius: var(--pk-radius-md);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-row {
+  min-height: 44px;
+  padding: 10px var(--pk-space-4);
+  gap: var(--pk-space-3);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-row + .pk-row {
+  border-top: 1px solid var(--pk-outline-variant);
+}
+:where(.pk-root[data-pack="web-saas"]) :where(.pk-card, .pk-metric) {
+  padding: var(--pk-space-3) var(--pk-space-4);
+  border: 1px solid var(--pk-outline-variant);
+  border-radius: var(--pk-radius-md);
+  background-color: var(--pk-surface);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-fab {
+  position: sticky;
+  bottom: var(--pk-space-5);
+  order: 80;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 var(--pk-space-5) var(--pk-space-5) 0;
+  border: 0;
+  border-radius: var(--pk-radius-md);
+  background-color: var(--pk-primary);
+  color: var(--pk-on-primary);
+  box-shadow: var(--pk-shadow-3);
+  z-index: 2;
+}
+
+/* Compact: tabs under the top bar */
+:where(.pk-root[data-pack="web-saas"]) > .pk-nav {
+  display: flex;
+  gap: var(--pk-space-1);
+  overflow-x: auto;
+  min-height: var(--pk-nav-height);
+  padding: 0 var(--pk-space-3);
+  border-bottom: 1px solid var(--pk-outline-variant);
+  background-color: var(--pk-surface);
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pk-space-2);
+  min-height: var(--pk-nav-height);
+  padding: 0 var(--pk-space-2);
+  border-bottom: 2px solid transparent;
+  color: var(--pk-on-surface-variant);
+  font: var(--pk-type-label);
+  white-space: nowrap;
+}
+:where(.pk-root[data-pack="web-saas"]) .pk-nav-item:where([aria-current]) {
+  border-bottom-color: var(--pk-on-surface);
+  color: var(--pk-on-surface);
+}
+
+/* Medium: icon sidebar; expanded: sidebar with labels */
+:where(.pk-root[data-pack="web-saas"]:is([data-width-class="medium"], [data-width-class="expanded"])) {
+  padding-left: var(--pk-rail-width);
+}
+:where(.pk-root[data-pack="web-saas"][data-width-class="medium"]) {
+  --pk-rail-width: 64px;
+}
+:where(.pk-root[data-pack="web-saas"]:is([data-width-class="medium"], [data-width-class="expanded"])) > .pk-nav {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pk-rail-width);
+  flex-direction: column;
+  gap: 2px;
+  overflow: visible;
+  padding: var(--pk-space-3);
+  border-bottom: 0;
+  border-right: 1px solid var(--pk-outline-variant);
+  background-color: var(--pk-surface-container-low);
+}
+:where(.pk-root[data-pack="web-saas"]:is([data-width-class="medium"], [data-width-class="expanded"])) .pk-nav-item {
+  min-height: 32px;
+  padding: 0 var(--pk-space-2);
+  border-bottom: 0;
+  border-radius: var(--pk-radius-sm);
+}
+:where(.pk-root[data-pack="web-saas"][data-width-class="medium"]) .pk-nav-item {
+  justify-content: center;
+  font-size: 0;
+}
+:where(.pk-root[data-pack="web-saas"]:is([data-width-class="medium"], [data-width-class="expanded"])) .pk-nav-item:where([aria-current]) {
+  background-color: var(--pk-secondary-container);
+}

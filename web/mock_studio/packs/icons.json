@@ -1,0 +1,270 @@
+{
+ "_comment": "The icon names a mock may use in <i class=\"pk-icon\" data-icon=\"name\">: Material Symbols names. android-m3e draws Material Symbols Rounded (Apache-2.0; 'material' names the glyph when it differs); ios-26, macos-26 and web-saas draw Lucide (ISC) at the pack's stroke width. An unknown name draws the 'fallback' glyph.",
+ "fallback": {
+  "material": "circle",
+  "lucide": "circle"
+ },
+ "icons": {
+  "add": {
+   "lucide": "plus"
+  },
+  "arrow_back": {
+   "lucide": "arrow-left"
+  },
+  "arrow_forward": {
+   "lucide": "arrow-right"
+  },
+  "check": {
+   "lucide": "check"
+  },
+  "check_circle": {
+   "lucide": "circle-check"
+  },
+  "close": {
+   "lucide": "x"
+  },
+  "chat": {
+   "lucide": "message-circle"
+  },
+  "forum": {
+   "lucide": "messages-square"
+  },
+  "search": {
+   "lucide": "search"
+  },
+  "settings": {
+   "lucide": "settings"
+  },
+  "menu": {
+   "lucide": "menu"
+  },
+  "more_vert": {
+   "lucide": "ellipsis-vertical"
+  },
+  "more_horiz": {
+   "lucide": "ellipsis"
+  },
+  "home": {
+   "lucide": "house"
+  },
+  "account_circle": {
+   "lucide": "circle-user"
+  },
+  "person": {
+   "lucide": "user"
+  },
+  "group": {
+   "lucide": "users"
+  },
+  "notifications": {
+   "lucide": "bell"
+  },
+  "star": {
+   "lucide": "star"
+  },
+  "favorite": {
+   "lucide": "heart"
+  },
+  "share": {
+   "lucide": "share-2"
+  },
+  "edit": {
+   "lucide": "pencil"
+  },
+  "delete": {
+   "lucide": "trash-2"
+  },
+  "refresh": {
+   "lucide": "refresh-cw"
+  },
+  "sync": {
+   "lucide": "refresh-cw"
+  },
+  "hourglass": {
+   "lucide": "hourglass"
+  },
+  "schedule": {
+   "lucide": "clock"
+  },
+  "calendar_today": {
+   "lucide": "calendar"
+  },
+  "error": {
+   "lucide": "circle-alert"
+  },
+  "warning": {
+   "lucide": "triangle-alert"
+  },
+  "info": {
+   "lucide": "info"
+  },
+  "cloud_off": {
+   "lucide": "cloud-off"
+  },
+  "cloud": {
+   "lucide": "cloud"
+  },
+  "folder": {
+   "lucide": "folder"
+  },
+  "description": {
+   "lucide": "file-text"
+  },
+  "attach_file": {
+   "lucide": "paperclip"
+  },
+  "image": {
+   "lucide": "image"
+  },
+  "photo_camera": {
+   "lucide": "camera"
+  },
+  "camera": {
+   "lucide": "aperture"
+  },
+  "mic": {
+   "lucide": "mic"
+  },
+  "send": {
+   "lucide": "send"
+  },
+  "filter_list": {
+   "lucide": "list-filter"
+  },
+  "sort": {
+   "lucide": "arrow-up-down"
+  },
+  "list": {
+   "lucide": "list"
+  },
+  "grid_view": {
+   "lucide": "layout-grid"
+  },
+  "account_tree": {
+   "lucide": "git-branch"
+  },
+  "checklist": {
+   "lucide": "list-checks"
+  },
+  "lock": {
+   "lucide": "lock"
+  },
+  "visibility": {
+   "lucide": "eye"
+  },
+  "download": {
+   "lucide": "download"
+  },
+  "upload": {
+   "lucide": "upload"
+  },
+  "play_arrow": {
+   "lucide": "play"
+  },
+  "pause": {
+   "lucide": "pause"
+  },
+  "stop": {
+   "lucide": "square"
+  },
+  "target": {
+   "lucide": "target"
+  },
+  "telescope": {
+   "lucide": "telescope",
+   "material": "travel_explore"
+  },
+  "my_location": {
+   "lucide": "locate"
+  },
+  "tune": {
+   "lucide": "sliders-horizontal"
+  },
+  "bolt": {
+   "lucide": "zap"
+  },
+  "bar_chart": {
+   "lucide": "chart-column"
+  },
+  "timeline": {
+   "lucide": "chart-line"
+  },
+  "expand_more": {
+   "lucide": "chevron-down",
+   "material": "keyboard_arrow_down"
+  },
+  "chevron_right": {
+   "lucide": "chevron-right"
+  },
+  "open_in_new": {
+   "lucide": "external-link"
+  },
+  "link": {
+   "lucide": "link"
+  },
+  "mail": {
+   "lucide": "mail"
+  },
+  "call": {
+   "lucide": "phone",
+   "material": "call"
+  },
+  "location_on": {
+   "lucide": "map-pin"
+  },
+  "map": {
+   "lucide": "map"
+  },
+  "shopping_cart": {
+   "lucide": "shopping-cart"
+  },
+  "credit_card": {
+   "lucide": "credit-card"
+  },
+  "bookmark": {
+   "lucide": "bookmark"
+  },
+  "label": {
+   "lucide": "tag"
+  },
+  "flag": {
+   "lucide": "flag"
+  },
+  "history": {
+   "lucide": "history"
+  },
+  "help": {
+   "lucide": "circle-help"
+  },
+  "logout": {
+   "lucide": "log-out"
+  },
+  "dark_mode": {
+   "lucide": "moon"
+  },
+  "wifi": {
+   "lucide": "wifi"
+  },
+  "battery_full": {
+   "lucide": "battery-full"
+  },
+  "terminal": {
+   "lucide": "terminal"
+  },
+  "code": {
+   "lucide": "code"
+  },
+  "bug_report": {
+   "lucide": "bug"
+  },
+  "inbox": {
+   "lucide": "inbox"
+  },
+  "archive": {
+   "lucide": "archive"
+  },
+  "draft": {
+   "lucide": "file-pen-line"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "_comment": "The four bundled packs (design MS4). version is the pack's own version; the build appends a hash of the built file, so a changed pack always gets a new poster cache key.",
+  "android-m3e": { "file": "m3e.css", "version": "1", "label": "Android", "floor": 48, "icons": "material", "stroke": 0 },
+  "ios-26": { "file": "ios26.css", "version": "1", "label": "iOS", "floor": 44, "icons": "lucide", "stroke": 1.75 },
+  "macos-26": { "file": "macos26.css", "version": "1", "label": "macOS", "floor": 22, "icons": "lucide", "stroke": 1.5 },
+  "web-saas": { "file": "websaas.css", "version": "1", "label": "Web", "floor": 28, "icons": "lucide", "stroke": 2 }
+}

@@ -1,0 +1,5 @@
+/* Stands in for a bundled MockStudio pack in the 3.1 spike. */
+.spike-pack {
+  --pk-spike: rgb(22, 23, 24);
+  color: rgb(19, 20, 21);
+}

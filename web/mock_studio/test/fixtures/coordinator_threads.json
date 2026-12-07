@@ -1,0 +1,1086 @@
+{
+ "_comment": "Node tree and rule list of test/fixtures/mock_studio/crafted/coordinator_threads.* as the gateway's ui_surfaces/mock.py parse_fragment returns them (generated, do not edit).",
+ "tree": [
+  {
+   "tag": "header",
+   "attrs": {
+    "class": "pk-chrome pk-top-bar",
+    "data-mid": "topbar"
+   },
+   "children": [
+    {
+     "tag": "h1",
+     "attrs": {
+      "class": "screen-title",
+      "data-mid": "title"
+     },
+     "children": [
+      "Coordinator threads"
+     ]
+    },
+    " ",
+    {
+     "tag": "button",
+     "attrs": {
+      "class": "pk-icon-button",
+      "aria-label": "Search threads",
+      "data-mid": "search_button"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "search",
+        "data-mid": "search_icon"
+       },
+       "children": []
+      }
+     ]
+    },
+    " "
+   ]
+  },
+  {
+   "tag": "nav",
+   "attrs": {
+    "class": "pk-nav",
+    "aria-label": "Primary",
+    "data-mid": "nav"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#chats",
+      "data-mid": "nav_chats"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "chat",
+        "data-mid": "nav_chats_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_chats_label"
+       },
+       "children": [
+        "Chats"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#threads",
+      "aria-current": "page",
+      "data-mid": "nav_threads"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "account_tree",
+        "data-mid": "nav_threads_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_threads_label"
+       },
+       "children": [
+        "Threads"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#beads",
+      "data-mid": "nav_beads"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "checklist",
+        "data-mid": "nav_beads_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_beads_label"
+       },
+       "children": [
+        "Beads"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "tag": "a",
+     "attrs": {
+      "class": "pk-nav-item",
+      "href": "#settings",
+      "data-mid": "nav_settings"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "settings",
+        "data-mid": "nav_settings_icon"
+       },
+       "children": []
+      },
+      {
+       "tag": "span",
+       "attrs": {
+        "data-mid": "nav_settings_label"
+       },
+       "children": [
+        "Settings"
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  },
+  {
+   "tag": "main",
+   "attrs": {
+    "class": "threads",
+    "data-mid": "content"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "attrs": {
+      "class": "filters",
+      "role": "group",
+      "aria-label": "Filter threads",
+      "data-mid": "filters"
+     },
+     "children": [
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-chip",
+        "aria-pressed": "true",
+        "data-mid": "filter_running"
+       },
+       "children": [
+        "Running 3"
+       ]
+      },
+      " ",
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-chip",
+        "aria-pressed": "false",
+        "data-mid": "filter_waiting"
+       },
+       "children": [
+        "Waiting 1"
+       ]
+      },
+      " ",
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-chip",
+        "aria-pressed": "false",
+        "data-mid": "filter_done"
+       },
+       "children": [
+        "Done today 6"
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "div",
+     "attrs": {
+      "class": "pk-metric",
+      "data-window": "last 60 min",
+      "data-mid": "tokens_hour"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "attrs": {
+        "class": "metric-value",
+        "data-mid": "tokens_hour_value"
+       },
+       "children": [
+        "182k"
+       ]
+      },
+      " ",
+      {
+       "tag": "span",
+       "attrs": {
+        "class": "metric-label",
+        "data-mid": "tokens_hour_label"
+       },
+       "children": [
+        "tokens across threads, last hour"
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "ul",
+     "attrs": {
+      "class": "pk-list",
+      "data-state": "populated",
+      "data-mid": "thread_list"
+     },
+     "children": [
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row",
+        "data-mid": "row_1"
+       },
+       "children": [
+        {
+         "tag": "i",
+         "attrs": {
+          "class": "pk-icon status-running",
+          "data-icon": "sync",
+          "data-mid": "row_1_icon"
+         },
+         "children": []
+        },
+        " ",
+        {
+         "tag": "div",
+         "attrs": {
+          "class": "row-text",
+          "data-mid": "row_1_text"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-title",
+            "data-mid": "row_1_title"
+           },
+           "children": [
+            "Fix the model picker on the Fold8 cover screen"
+           ]
+          },
+          " ",
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-sub",
+            "data-mid": "row_1_sub"
+           },
+           "children": [
+            "terminal: flutter test test/model_picker_test.dart --plain-name \"cover screen keeps the selection\""
+           ]
+          },
+          " "
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "pk-chip status-running",
+          "data-mid": "row_1_status"
+         },
+         "children": [
+          "Running"
+         ]
+        },
+        " ",
+        {
+         "tag": "time",
+         "attrs": {
+          "datetime": "2026-12-07T21:14:00",
+          "data-mid": "row_1_time"
+         },
+         "children": [
+          "21:14"
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row",
+        "data-mid": "row_2"
+       },
+       "children": [
+        {
+         "tag": "i",
+         "attrs": {
+          "class": "pk-icon status-waiting",
+          "data-icon": "hourglass",
+          "data-mid": "row_2_icon"
+         },
+         "children": []
+        },
+        " ",
+        {
+         "tag": "div",
+         "attrs": {
+          "class": "row-text",
+          "data-mid": "row_2_text"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-title",
+            "data-mid": "row_2_title"
+           },
+           "children": [
+            "Ship the canvas size hint"
+           ]
+          },
+          " ",
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-sub",
+            "data-mid": "row_2_sub"
+           },
+           "children": [
+            "Waiting for review on bead hermes-agent-dc5.5"
+           ]
+          },
+          " "
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "pk-chip status-waiting",
+          "data-mid": "row_2_status"
+         },
+         "children": [
+          "Waiting"
+         ]
+        },
+        " ",
+        {
+         "tag": "time",
+         "attrs": {
+          "datetime": "2026-12-07T20:52:00",
+          "data-mid": "row_2_time"
+         },
+         "children": [
+          "20:52"
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row",
+        "data-mid": "row_3"
+       },
+       "children": [
+        {
+         "tag": "i",
+         "attrs": {
+          "class": "pk-icon status-done",
+          "data-icon": "check_circle",
+          "data-mid": "row_3_icon"
+         },
+         "children": []
+        },
+        " ",
+        {
+         "tag": "div",
+         "attrs": {
+          "class": "row-text",
+          "data-mid": "row_3_text"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-title",
+            "data-mid": "row_3_title"
+           },
+           "children": [
+            "December budget review"
+           ]
+          },
+          " ",
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-sub",
+            "data-optional": "",
+            "data-mid": "row_3_sub"
+           },
+           "children": []
+          },
+          " "
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "pk-chip status-done",
+          "data-mid": "row_3_status"
+         },
+         "children": [
+          "Done"
+         ]
+        },
+        " ",
+        {
+         "tag": "time",
+         "attrs": {
+          "datetime": "2026-12-07T19:40:00",
+          "data-mid": "row_3_time"
+         },
+         "children": [
+          "19:40"
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row",
+        "data-mid": "row_4"
+       },
+       "children": [
+        {
+         "tag": "i",
+         "attrs": {
+          "class": "pk-icon status-error",
+          "data-icon": "error",
+          "data-mid": "row_4_icon"
+         },
+         "children": []
+        },
+        " ",
+        {
+         "tag": "div",
+         "attrs": {
+          "class": "row-text",
+          "data-mid": "row_4_text"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-title",
+            "data-mid": "row_4_title"
+           },
+           "children": [
+            "Rotate the Tailscale auth key"
+           ]
+          },
+          " ",
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-sub",
+            "data-mid": "row_4_sub"
+           },
+           "children": [
+            "Failed: the admin console asked for a passkey"
+           ]
+          },
+          " "
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "pk-chip status-error",
+          "data-mid": "row_4_status"
+         },
+         "children": [
+          "Failed"
+         ]
+        },
+        " ",
+        {
+         "tag": "time",
+         "attrs": {
+          "datetime": "2026-12-07T19:07:00",
+          "data-mid": "row_4_time"
+         },
+         "children": [
+          "19:07"
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row",
+        "data-mid": "row_5"
+       },
+       "children": [
+        {
+         "tag": "i",
+         "attrs": {
+          "class": "pk-icon status-running",
+          "data-icon": "sync",
+          "data-mid": "row_5_icon"
+         },
+         "children": []
+        },
+        " ",
+        {
+         "tag": "div",
+         "attrs": {
+          "class": "row-text",
+          "data-mid": "row_5_text"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-title",
+            "data-mid": "row_5_title"
+           },
+           "children": [
+            "Draft release notes for 0.9.4"
+           ]
+          },
+          " ",
+          {
+           "tag": "span",
+           "attrs": {
+            "class": "row-sub",
+            "data-mid": "row_5_sub"
+           },
+           "children": [
+            "Reading 23 merged pull requests"
+           ]
+          },
+          " "
+         ]
+        },
+        " ",
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "pk-chip status-running",
+          "data-mid": "row_5_status"
+         },
+         "children": [
+          "Running"
+         ]
+        },
+        " ",
+        {
+         "tag": "time",
+         "attrs": {
+          "datetime": "2026-12-07T18:31:00",
+          "data-mid": "row_5_time"
+         },
+         "children": [
+          "18:31"
+         ]
+        },
+        " "
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "ul",
+     "attrs": {
+      "class": "pk-list",
+      "data-state": "loading",
+      "aria-label": "Loading threads",
+      "data-mid": "thread_list_loading"
+     },
+     "children": [
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row skeleton",
+        "data-mid": "skeleton_1"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "skeleton-bar",
+          "data-mid": "skeleton_1_bar"
+         },
+         "children": []
+        }
+       ]
+      },
+      " ",
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row skeleton",
+        "data-mid": "skeleton_2"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "skeleton-bar",
+          "data-mid": "skeleton_2_bar"
+         },
+         "children": []
+        }
+       ]
+      },
+      " ",
+      {
+       "tag": "li",
+       "attrs": {
+        "class": "pk-row skeleton",
+        "data-mid": "skeleton_3"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "attrs": {
+          "class": "skeleton-bar",
+          "data-mid": "skeleton_3_bar"
+         },
+         "children": []
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "state-panel",
+      "data-state": "empty",
+      "data-mid": "empty"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon",
+        "data-icon": "forum",
+        "data-mid": "empty_icon"
+       },
+       "children": []
+      },
+      " ",
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "empty_title"
+       },
+       "children": [
+        "No threads yet"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "data-mid": "empty_body"
+       },
+       "children": [
+        "Start one from a chat with /thread, or ask the coordinator to split the work."
+       ]
+      },
+      " ",
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-button",
+        "data-mid": "empty_action"
+       },
+       "children": [
+        "New thread"
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "tag": "section",
+     "attrs": {
+      "class": "state-panel",
+      "data-state": "error",
+      "data-mid": "error"
+     },
+     "children": [
+      {
+       "tag": "i",
+       "attrs": {
+        "class": "pk-icon status-error",
+        "data-icon": "cloud_off",
+        "data-mid": "error_icon"
+       },
+       "children": []
+      },
+      " ",
+      {
+       "tag": "h2",
+       "attrs": {
+        "data-mid": "error_title"
+       },
+       "children": [
+        "Threads did not load"
+       ]
+      },
+      " ",
+      {
+       "tag": "p",
+       "attrs": {
+        "data-mid": "error_body"
+       },
+       "children": [
+        "The gateway stopped answering at 21:16. Last good refresh 21:09."
+       ]
+      },
+      " ",
+      {
+       "tag": "button",
+       "attrs": {
+        "class": "pk-button",
+        "data-mid": "error_retry"
+       },
+       "children": [
+        "Retry"
+       ]
+      },
+      " "
+     ]
+    },
+    " "
+   ]
+  },
+  {
+   "tag": "button",
+   "attrs": {
+    "class": "pk-fab",
+    "aria-label": "New thread",
+    "data-mid": "new_thread_fab"
+   },
+   "children": [
+    {
+     "tag": "i",
+     "attrs": {
+      "class": "pk-icon",
+      "data-icon": "add",
+      "data-mid": "new_thread_fab_icon"
+     },
+     "children": []
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "selector": ".threads",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "flex-direction",
+     "column"
+    ],
+    [
+     "gap",
+     "var(--pk-space-3)"
+    ],
+    [
+     "padding",
+     "var(--pk-space-4)"
+    ]
+   ]
+  },
+  {
+   "selector": ".filters",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "flex-wrap",
+     "wrap"
+    ],
+    [
+     "gap",
+     "var(--pk-space-2)"
+    ]
+   ]
+  },
+  {
+   "selector": ".pk-metric",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "align-items",
+     "baseline"
+    ],
+    [
+     "gap",
+     "var(--pk-space-2)"
+    ]
+   ]
+  },
+  {
+   "selector": ".metric-value",
+   "declarations": [
+    [
+     "font",
+     "var(--pk-type-title-large)"
+    ],
+    [
+     "font-variant-numeric",
+     "tabular-nums"
+    ]
+   ]
+  },
+  {
+   "selector": ".metric-label",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ]
+   ]
+  },
+  {
+   "selector": ".pk-row",
+   "declarations": [
+    [
+     "display",
+     "grid"
+    ],
+    [
+     "grid-template-columns",
+     "auto 1fr auto auto"
+    ],
+    [
+     "align-items",
+     "center"
+    ],
+    [
+     "gap",
+     "var(--pk-space-3)"
+    ]
+   ]
+  },
+  {
+   "selector": ".row-text",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "flex-direction",
+     "column"
+    ],
+    [
+     "min-width",
+     "0"
+    ]
+   ]
+  },
+  {
+   "selector": ".row-title",
+   "declarations": [
+    [
+     "font",
+     "var(--pk-type-body-large)"
+    ]
+   ]
+  },
+  {
+   "selector": ".row-sub",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ],
+    [
+     "overflow",
+     "hidden"
+    ],
+    [
+     "text-overflow",
+     "ellipsis"
+    ],
+    [
+     "white-space",
+     "nowrap"
+    ]
+   ]
+  },
+  {
+   "selector": "time",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-on-surface-variant)"
+    ],
+    [
+     "font-variant-numeric",
+     "tabular-nums"
+    ]
+   ]
+  },
+  {
+   "selector": ".status-running",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-status-info)"
+    ]
+   ]
+  },
+  {
+   "selector": ".status-waiting",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-status-warning)"
+    ]
+   ]
+  },
+  {
+   "selector": ".status-done",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-status-success)"
+    ]
+   ]
+  },
+  {
+   "selector": ".status-error",
+   "declarations": [
+    [
+     "color",
+     "var(--pk-status-error)"
+    ]
+   ]
+  },
+  {
+   "selector": ".screen-title",
+   "declarations": [
+    [
+     "color",
+     "#2f6db5"
+    ]
+   ]
+  },
+  {
+   "selector": ".skeleton-bar",
+   "declarations": [
+    [
+     "display",
+     "block"
+    ],
+    [
+     "width",
+     "70%"
+    ],
+    [
+     "height",
+     "12px"
+    ],
+    [
+     "border-radius",
+     "var(--pk-radius-full)"
+    ],
+    [
+     "background-color",
+     "var(--pk-surface-container-highest)"
+    ]
+   ]
+  },
+  {
+   "selector": ".state-panel",
+   "declarations": [
+    [
+     "display",
+     "flex"
+    ],
+    [
+     "flex-direction",
+     "column"
+    ],
+    [
+     "align-items",
+     "flex-start"
+    ],
+    [
+     "gap",
+     "var(--pk-space-2)"
+    ],
+    [
+     "padding",
+     "var(--pk-space-6) var(--pk-space-4)"
+    ]
+   ]
+  }
+ ]
+}

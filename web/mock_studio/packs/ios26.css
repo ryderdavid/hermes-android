@@ -1,0 +1,313 @@
+/* ios-26: iPhone and iPad, iOS 26 (Liquid Glass).
+   Sources (checked 2026-12-07): Apple Human Interface Guidelines,
+   developer.apple.com/design/human-interface-guidelines: "Color" (system
+   colours and grouped backgrounds, light and dark), "Typography" (Dynamic
+   Type sizes at Large: Large Title 34/41, Title 2 22/28, Headline 17/22
+   semibold, Body 17/22, Subheadline 15/20, Footnote 13/18, Caption 12/16),
+   "Layout" (16pt margins, 44x44pt targets), "Tab bars" (floating tab bar
+   on iPhone; top tab bar or sidebar on iPad), "Materials" (Liquid Glass on
+   controls and navigation only, never on content). Corner radius of inset
+   grouped sections (26pt) is measured from iOS 26 screenshots: a guess, not
+   a published value. SF Symbols may not be bundled; icons are Lucide line
+   icons at a weight close to SF Symbols Regular. Fonts: the system sans. */
+:where(.pk-root[data-pack="ios-26"]) {
+  --pk-font: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --pk-type-display: 700 34px/41px var(--pk-font);
+  --pk-type-headline: 700 34px/41px var(--pk-font);
+  --pk-type-title-large: 700 22px/28px var(--pk-font);
+  --pk-type-title: 600 17px/22px var(--pk-font);
+  --pk-type-body-large: 400 17px/22px var(--pk-font);
+  --pk-type-body: 400 17px/22px var(--pk-font);
+  --pk-type-body-small: 400 15px/20px var(--pk-font);
+  --pk-type-label: 400 13px/18px var(--pk-font);
+  --pk-type-caption: 500 10px/12px var(--pk-font);
+
+  --pk-primary: #007aff;
+  --pk-on-primary: #ffffff;
+  --pk-primary-container: rgb(0 122 255 / 0.15);
+  --pk-on-primary-container: #007aff;
+  --pk-secondary-container: rgb(0 122 255 / 0.12);
+  --pk-on-secondary-container: #007aff;
+  --pk-surface: #f2f2f7;
+  --pk-on-surface: #000000;
+  --pk-on-surface-variant: rgb(60 60 67 / 0.6);
+  --pk-surface-container-lowest: #ffffff;
+  --pk-surface-container-low: #ffffff;
+  --pk-surface-container: #ffffff;
+  --pk-surface-container-high: #e5e5ea;
+  --pk-surface-container-highest: #d1d1d6;
+  --pk-outline: #c6c6c8;
+  --pk-outline-variant: rgb(60 60 67 / 0.29);
+  --pk-error-container: rgb(255 59 48 / 0.15);
+  --pk-status-info: #007aff;
+  --pk-status-success: #34c759;
+  --pk-status-warning: #ff9500;
+  --pk-status-error: #ff3b30;
+  --pk-skeleton: #e5e5ea;
+  --pk-glass: rgb(255 255 255 / 0.62);
+  --pk-glass-border: rgb(255 255 255 / 0.7);
+  --pk-fill: rgb(118 118 128 / 0.12);
+  --pk-shadow-1: 0 1px 3px rgb(0 0 0 / 0.08);
+  --pk-shadow-2: 0 4px 16px rgb(0 0 0 / 0.1);
+  --pk-shadow-3: 0 8px 32px rgb(0 0 0 / 0.14);
+
+  --pk-radius-xs: 6px;
+  --pk-radius-sm: 10px;
+  --pk-radius-md: 14px;
+  --pk-radius-lg: 20px;
+  --pk-radius-xl: 26px;
+  --pk-radius-full: 9999px;
+  --pk-space-1: 4px;
+  --pk-space-2: 8px;
+  --pk-space-3: 12px;
+  --pk-space-4: 16px;
+  --pk-space-5: 20px;
+  --pk-space-6: 24px;
+  --pk-space-7: 32px;
+  --pk-space-8: 40px;
+  --pk-icon-size: 22px;
+  --pk-floor: 44px;
+  --pk-nav-height: 62px;
+  --pk-rail-width: 300px;
+  --pk-list-pane-width: 360px;
+}
+:where(.pk-root[data-pack="ios-26"][data-theme="dark"]) {
+  --pk-primary: #0a84ff;
+  --pk-primary-container: rgb(10 132 255 / 0.22);
+  --pk-on-primary-container: #0a84ff;
+  --pk-secondary-container: rgb(10 132 255 / 0.2);
+  --pk-on-secondary-container: #0a84ff;
+  --pk-surface: #000000;
+  --pk-on-surface: #ffffff;
+  --pk-on-surface-variant: rgb(235 235 245 / 0.6);
+  --pk-surface-container-lowest: #000000;
+  --pk-surface-container-low: #1c1c1e;
+  --pk-surface-container: #1c1c1e;
+  --pk-surface-container-high: #2c2c2e;
+  --pk-surface-container-highest: #3a3a3c;
+  --pk-outline: #38383a;
+  --pk-outline-variant: rgb(84 84 88 / 0.65);
+  --pk-error-container: rgb(255 69 58 / 0.22);
+  --pk-status-info: #0a84ff;
+  --pk-status-success: #30d158;
+  --pk-status-warning: #ff9f0a;
+  --pk-status-error: #ff453a;
+  --pk-skeleton: #2c2c2e;
+  --pk-glass: rgb(40 40 44 / 0.6);
+  --pk-glass-border: rgb(255 255 255 / 0.12);
+  --pk-fill: rgb(118 118 128 / 0.24);
+}
+
+/* Chrome: navigation bar with glass buttons, large title below */
+:where(.pk-root[data-pack="ios-26"]) .pk-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--pk-space-2);
+  padding: var(--pk-space-2) var(--pk-space-4) var(--pk-space-2);
+  background-color: var(--pk-surface);
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-chrome :where(h1) {
+  order: 10;
+  flex: 1 0 100%;
+  margin-top: var(--pk-space-1);
+  font: var(--pk-type-headline);
+}
+
+:where(.pk-root[data-pack="ios-26"]) .pk-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pk-radius-full);
+  background-color: var(--pk-fill);
+  color: var(--pk-primary);
+}
+
+/* Buttons: capsules, 44pt */
+:where(.pk-root[data-pack="ios-26"]) .pk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pk-space-2);
+  min-height: 44px;
+  padding: 0 var(--pk-space-5);
+  border: 0;
+  border-radius: var(--pk-radius-full);
+  background-color: var(--pk-primary);
+  color: var(--pk-on-primary);
+  font: 600 17px/22px var(--pk-font);
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pk-space-1);
+  min-height: 32px;
+  padding: 0 var(--pk-space-3);
+  border: 0;
+  border-radius: var(--pk-radius-full);
+  background-color: var(--pk-fill);
+  color: var(--pk-on-surface);
+  font: 500 15px/20px var(--pk-font);
+  white-space: nowrap;
+}
+:where(.pk-root[data-pack="ios-26"]) :where(.pk-chip)::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-chip:where([aria-pressed="true"], [aria-selected="true"], [aria-current]) {
+  background-color: var(--pk-primary);
+  color: var(--pk-on-primary);
+}
+
+:where(.pk-root[data-pack="ios-26"]) :is(.pk-glass, .pk-chrome .pk-icon-button, .pk-chrome .pk-button, .pk-chrome .pk-chip) {
+  background-color: var(--pk-glass);
+  border: 0.5px solid var(--pk-glass-border);
+  box-shadow: var(--pk-shadow-2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  color: var(--pk-on-surface);
+}
+
+/* Inset grouped lists */
+:where(.pk-root[data-pack="ios-26"]) .pk-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--pk-radius-xl);
+  background-color: var(--pk-surface-container);
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-row {
+  min-height: 44px;
+  padding: 11px var(--pk-space-4);
+  gap: var(--pk-space-3);
+  background-color: var(--pk-surface-container);
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-row + .pk-row {
+  box-shadow: inset var(--pk-space-4) 0.5px 0 0 var(--pk-surface-container), inset 0 0.5px 0 0 var(--pk-outline-variant);
+}
+:where(.pk-root[data-pack="ios-26"]) :where(.pk-card, .pk-metric) {
+  padding: var(--pk-space-3) var(--pk-space-4);
+  border-radius: var(--pk-radius-xl);
+  background-color: var(--pk-surface-container);
+}
+
+/* The floating action maps to a glass circle beside the tab bar */
+:where(.pk-root[data-pack="ios-26"]) .pk-fab {
+  position: sticky;
+  bottom: calc(var(--pk-nav-height) + var(--pk-space-6));
+  order: 80;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  margin: 0 var(--pk-space-5) var(--pk-space-4) 0;
+  border: 0;
+  border-radius: var(--pk-radius-full);
+  background-color: var(--pk-primary);
+  color: var(--pk-on-primary);
+  box-shadow: var(--pk-shadow-3);
+  z-index: 2;
+}
+
+/* Navigation: compact = floating glass tab bar */
+:where(.pk-root[data-pack="ios-26"]) > .pk-nav {
+  order: 90;
+  position: sticky;
+  bottom: var(--pk-space-5);
+  z-index: 3;
+  display: flex;
+  align-self: center;
+  justify-content: space-around;
+  width: calc(100% - 2 * var(--pk-space-5));
+  min-height: var(--pk-nav-height);
+  margin: 0 var(--pk-space-5) var(--pk-space-5);
+  padding: var(--pk-space-1);
+  border: 0.5px solid var(--pk-glass-border);
+  border-radius: var(--pk-radius-full);
+  background-color: var(--pk-glass);
+  box-shadow: var(--pk-shadow-3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-nav-item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--pk-floor);
+  border-radius: var(--pk-radius-full);
+  color: var(--pk-on-surface);
+  font: var(--pk-type-caption);
+}
+:where(.pk-root[data-pack="ios-26"]) .pk-nav-item:where([aria-current]) {
+  background-color: var(--pk-fill);
+  color: var(--pk-primary);
+}
+
+/* Medium (iPad, narrow): tab bar floats at the top, text labels */
+:where(.pk-root[data-pack="ios-26"][data-width-class="medium"]) > .pk-nav {
+  order: -1;
+  top: var(--pk-space-2);
+  bottom: auto;
+  width: auto;
+  min-height: 44px;
+  margin: var(--pk-space-2) auto 0;
+  gap: var(--pk-space-1);
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="medium"]) .pk-nav-item {
+  flex: none;
+  padding: 0 var(--pk-space-4);
+  font: 600 15px/20px var(--pk-font);
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="medium"]) .pk-nav-item .pk-icon {
+  display: none;
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="medium"]) .pk-fab {
+  bottom: var(--pk-space-6);
+}
+
+/* Expanded (iPad): floating glass sidebar */
+:where(.pk-root[data-pack="ios-26"][data-width-class="expanded"]) {
+  padding-left: calc(var(--pk-rail-width) + var(--pk-space-2));
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="expanded"]) > .pk-nav {
+  position: absolute;
+  inset: var(--pk-space-2) auto var(--pk-space-2) var(--pk-space-2);
+  width: var(--pk-rail-width);
+  min-height: 0;
+  margin: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: var(--pk-space-4) var(--pk-space-3);
+  border-radius: var(--pk-radius-xl);
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="expanded"]) .pk-nav-item {
+  flex: none;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--pk-space-3);
+  padding: 0 var(--pk-space-3);
+  border-radius: var(--pk-radius-sm);
+  font: var(--pk-type-body);
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="expanded"]) .pk-nav-item:where([aria-current]) {
+  background-color: var(--pk-primary);
+  color: var(--pk-on-primary);
+}
+:where(.pk-root[data-pack="ios-26"][data-width-class="expanded"]) .pk-fab {
+  bottom: var(--pk-space-6);
+}
