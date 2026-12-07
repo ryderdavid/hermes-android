@@ -23,6 +23,11 @@ are listed in `review.md` as review decisions, not as decisions.
   decision, a comparison or a relationship, and is always paired with text.
   A durable artifact is created only when the owner asks for a durable
   output.
+- **Visuals readable in place (owner confirmed).** A visual reply shows
+  its content in the transcript without a tap. Rich chat cards and
+  visualizations are native A2UI surfaces, rendered inline and in the
+  expanded (full) view. The dedicated, editable `canvas` renderer stays
+  React Flow; tldraw is a possible future change only.
 - **Durable design artifacts on the Mac.** Requested durable outputs are
   produced through the Open Design MCP on the owner's Mac. Each has a
   stable project, artifact and revision reference fixed by a gateway
@@ -32,13 +37,26 @@ are listed in `review.md` as review decisions, not as decisions.
 - **Delivery as standalone HTML.** The phone receives each revision as one
   self-contained HTML file through the existing `MEDIA:` path and shows it
   in the existing sandboxed preview card (no host bridge, injected CSP,
-  fullscreen via the existing Expand). No new renderer, tab, header or
+  full view via the existing Expand). No new renderer, tab, header or
   composer control. No tldraw.
+- **Full view is a working view (owner confirmed, R4, R8, R10, R11).**
+  Full view of an artifact or an expanded native surface keeps the
+  existing composer, so the owner speaks or types while looking at the
+  visual and never closes full view to speak; Send keeps full view open.
+  It is the same composer widget, not a new control. The reply appears
+  above the composer only once it is available, as the actual readable
+  reply, not a teaser, and the exchange stays one conversation in the
+  transcript. The visible subject is fixed when typing or dictation
+  begins (an expanded comparison, never a briefing hidden behind it).
+  Back returns the chat to where it was, with the draft and focus kept
+  as appropriate.
 - **Conversational revision (confirmed first-prototype path).** While a
   briefing is displayed, the owner says (existing composer dictation) or
   types "soften the headline". The request binds to the displayed revision
-  without a tap. A new revision is created and delivered; the original
-  stays intact and reachable. The agent asks only when the target is
+  without a tap. A new revision changing only what was asked is created
+  and delivered, and in full view it replaces the displayed document in
+  place; the original stays intact and reachable. The agent asks only
+  when the target is
   ambiguous. The displayed revision is only a referent: thanks, questions
   and unrelated messages create no revision. A change aimed at an older
   revision while a newer one exists is treated as ambiguous, so newer
@@ -49,12 +67,28 @@ are listed in `review.md` as review decisions, not as decisions.
   references in the transcript, so it holds after restart and offline
   without downloading older files.
 - **Out of scope:** tap-to-target section feedback (not approved; open
-  scope in `review.md`), any new voice system, tldraw, new app chrome,
-  installing or configuring Open Design, and gateway production changes.
-- **Release gates** (all required before any device release): realistic
-  phone-width light and dark mock review approved by the owner; large
-  text, TalkBack and reduced motion; stale actions and history; on-device
-  export compatibility, which is **not yet proven**.
+  scope in `review.md`), any new voice system, tldraw (possible later,
+  not in this change), replacing React Flow in the dedicated canvas, new
+  app chrome, installing or configuring Open Design, and gateway
+  production changes.
+- **Reviewer suggestions not yet approved** (from the Claude Design and
+  ChatGPT reviews): a visible referent label or contextual composer
+  placeholder (R9), collapsing superseded previews and card action or
+  caption limits (R7), the full-view host (R12), and network isolation
+  for standalone artifacts (R14). Each is an open item in `review.md`,
+  not a decision. The mocks' visual fidelity is not approved.
+- **UI handoff is separate from durable delivery (owner confirmed,
+  R13).** App UI work proceeds on fixture revision files and does not
+  wait for proof that Open Design can create, revise and export
+  standalone HTML. Durable briefing delivery is gated on that proof
+  separately.
+- **Release gates:** before any device release, realistic phone-width
+  light and dark mock review approved by the owner (G1); large text,
+  TalkBack and reduced motion, plus fold/unfold and the keyboard in full
+  view (G2); stale actions and history (G3). Before durable briefing
+  delivery, in addition: on-device export compatibility (G4) and Open
+  Design create/revise/standalone export with the helper and the
+  end-to-end flow (G5), both **not yet proven**.
 
 No **BREAKING** changes. A client or gateway without these pieces sees
 ordinary text and ordinary HTML file cards.
@@ -64,12 +98,15 @@ ordinary text and ordinary HTML file cards.
 ### New Capabilities
 
 - `visual-reply-selection`: how a reply's form is chosen (text, native
-  surface, durable artifact), the text pairing rule, and the no-new-chrome
-  rule.
+  surface, durable artifact), the text pairing rule, visible-without-tap
+  content, native surfaces inline and expanded, the React Flow canvas
+  boundary, and the no-new-chrome rule.
 - `design-artifacts`: durable, revisable artifacts produced on the Mac:
   stable references, standalone sandboxed delivery, conversational
-  revision bound to the displayed revision, preserved history, failure
-  behaviour, accessibility and export.
+  revision bound to the referent snapshotted at input start (including
+  from full view with the existing composer, readable replies, in-place
+  update and Back), preserved history, failure behaviour, accessibility
+  and device conditions, and export.
 
 ### Modified Capabilities
 
@@ -86,8 +123,14 @@ design.md, Archive order.
   `lib/core/utils/html_artifact_preview.dart` (read the artifact reference
   from the document head, alongside the existing `hermes-color-scheme`
   opt-in), `lib/core/screens/chat_screen.dart` (track the displayed
-  revision; attach it as labelled context to the next turn), l10n keys in
-  every `lib/l10n/app_*.arb`, tests under `test/`.
+  subject and snapshot it at input start; attach it as labelled context
+  to the sent turn), the full
+  view (`media_artifact_card.dart` `_showFullscreenPreview`, today a
+  `Dialog.fullscreen` with no composer, and/or
+  `lib/core/surfaces/workspace/surface_workspace.dart`; which one is an
+  apply-time choice, R12) so it hosts the existing composer, reply text
+  and in-place swap and restores the chat on Back, l10n keys in every
+  `lib/l10n/app_*.arb`, tests under `test/`.
 - **Gateway** (`~/Code/hermes-agent` fork, cross-repo): prompt guidance
   for reply form selection, referent handling and older-revision
   questions; a new `design_artifact_export` tool with durable

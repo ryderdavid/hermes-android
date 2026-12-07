@@ -1,16 +1,24 @@
 # Tasks
 
-Planning only until the owner starts apply. Groups 2 onward wait on the
-review decisions they name in `review.md`.
+Planning only until the owner starts apply. UI work (groups 2, 4, 5, 6)
+uses fixture revision files that follow design D4 and does not wait for
+R1 or the Open Design proof (task 1.2) (owner decision R13). Durable
+briefing delivery (tasks 3.3, 3.4 live runs, 7.1, 7.2) waits on R1 and
+task 1.2 (gate G5). Still-open items (R1–R3, R5–R7, R9, R12 host, R14)
+are not approved; no task builds them until the owner decides.
 
 ## 1. Review decisions and prerequisites
 
-- [ ] 1.1 Get owner answers to R1–R7 in `review.md` and record each with
-  its date. Verify with `review.md` showing no item under "Open" without
-  an answer or an explicit deferral.
+- [ ] 1.1 Get owner answers to the items still under "Open" in
+  `review.md` (R1–R3, R5–R7, R9, R12, R14; R4, R8, R10, R11, R13 and the
+  R12 device scenarios are settled) and record each with its date.
+  Verify with `review.md` showing no item under "Open" without an answer
+  or an explicit deferral, and the design, spec and tasks updated for
+  each approved suggestion before it is built.
 - [ ] 1.2 With the owner's chosen Open Design (R1) already set up by the
   owner, confirm read-only that its MCP can create a project, write a
-  file, capture and list revisions, and export standalone HTML. Also
+  file, capture and list revisions, revise, and export standalone HTML
+  (gate G5; does not block UI work). Also
   probe non-head revision (D10): with r1 and r2 present, can a revision
   be created from r1, and if not, can r1's content be captured as a new
   revision? Record what number Open Design's own list gives the result.
@@ -26,11 +34,22 @@ review decisions they name in `review.md`.
 
 - [ ] 2.1 Draw HTML mocks at 360dp and 412dp width, light and dark, of
   the acceptance flow: text reply, timeline surface, briefing r1 card,
-  r2 card with r1 superseded, actions sheet with siblings, fullscreen.
-  Use the app's real tokens and the existing card. Verify with files
-  under `docs/mockups/visual-replies/` and screenshots of every state.
-- [ ] 2.2 Owner review of the mocks, including R7. Verify with the
-  approved version recorded in `review.md`.
+  r2 card with r1 superseded, actions sheet with siblings, full view
+  with the existing composer (idle and dictating), expanded native
+  surface with the composer, an older revision in full view with the
+  agent's question shown above the composer, full view after send with
+  no reply yet (nothing above the composer) and with a full reply text,
+  r1 swapped in place to r2 in full view, the transcript after Back at
+  its earlier place with the draft kept, keyboard open in full view,
+  and the largest font scale. Inline states show content with no tap.
+  Use the app's real tokens and the existing card; artifacts are fixture
+  files, no Open Design needed. The received Claude Design and ChatGPT
+  mocks may be reused as inputs; their visual fidelity is not approved.
+  Verify with files under `docs/mockups/visual-replies/` and screenshots
+  of every state.
+- [ ] 2.2 Owner review of the mocks, including R7, R9 and the size and
+  styling of the full-view reply area. Verify with the approved version
+  recorded in `review.md`.
 
 ## 3. Gateway reply-form and revision guidance (cross-repo)
 
@@ -38,14 +57,17 @@ review decisions they name in `review.md`.
   surface-for-decisions and artifact-on-request rules. Verify with prompt
   fixture tests covering the slip, timeline, briefing and simple-fact
   cases.
-- [ ] 3.2 Add guidance that `[viewing artifact]` context is a referent
-  (D5): the agent first decides whether the message is a change request;
-  only then is the displayed revision the target, with the only artifact
-  used otherwise and a question when several exist. Verify with fixtures:
-  displayed head → revision; "thanks" → no revision; question about the
-  artifact → answer, no revision; unrelated question → no revision and no
-  mention of the artifact; single artifact none displayed → revision;
-  two artifacts none displayed → asks.
+- [ ] 3.2 Add guidance that `[viewing artifact]` and `[viewing surface]`
+  context is a referent (D5): the agent first decides whether the
+  message is a change request; only then is the displayed revision the
+  target, with the only artifact used otherwise and a question when
+  several exist; a change revises only what was asked. Verify with
+  fixtures: displayed head → revision; "thanks" → no revision; question
+  about the artifact → answer, no revision; unrelated question → no
+  revision and no mention of the artifact; single artifact none
+  displayed → revision; two artifacts none displayed → asks; a
+  `[viewing surface]` referent with a briefing in the chat → no briefing
+  revision.
 - [ ] 3.3 Add the `design_artifact_export` tool (D9, proposed
   `tools/design_artifact_export.py`) and its durable storage root (D3),
   confirmed against the fork's `HERMES_HOME` layout and outside every
@@ -82,23 +104,71 @@ review decisions they name in `review.md`.
 - [ ] 4.4 New strings in every `lib/l10n/app_*.arb`. Verify with
   `flutter gen-l10n`, `flutter analyze` and
   `tools/check_no_hardcoded_colors.sh`.
+- [ ] 4.5 Inline content with no tap (D12): native surfaces and the head
+  artifact card show their content in the transcript without expand.
+  Verify with widget tests that pump a comparison surface and a head
+  revision card and find their content with no tap.
 
 ## 5. App: displayed revision and conversational revision
 
-- [ ] 5.1 Track the displayed revision (fullscreen first, then most
-  visible card). Verify with widget tests that scroll between two
-  revisions and open fullscreen.
-- [ ] 5.2 Attach the labelled `[viewing artifact]` context to the next
-  typed or dictated message, references only. Verify with a test on the
-  submitted payload and that no artifact content is included.
+- [ ] 5.1 Track the visible subject (full view first, then most visible
+  card or surface; covered content never counts) and snapshot it when a
+  draft begins by typing or dictation (D5, R8). Verify with widget tests:
+  scroll between two revisions; open full view; start dictation on r2
+  then scroll to r1 → referent r2; a new revision arrives mid-draft →
+  referent unchanged; native comparison expanded over a briefing →
+  referent is the comparison, briefing not attached; draft cleared →
+  next draft takes a new snapshot.
+- [ ] 5.2 Attach the labelled `[viewing artifact]` or `[viewing surface]`
+  context (the snapshot) to the sent message, references only. Verify
+  with a test on the submitted payload and that no artifact or surface
+  content is included.
+- [ ] 5.3 Show the existing composer in artifact full view (D11, R4),
+  replacing the composer-less fullscreen dialog behaviour; the host
+  choice (dialog or `SurfaceWorkspaceHost`) follows R12. Sending does
+  not close full view; the reply appears above the composer only once
+  available (R11). Verify with widget tests: the composer in full view
+  is the chat's composer (same controls, golden against the chat
+  composer); a message sent there carries the full-view revision as the
+  referent; full view stays open after send; before reply text arrives
+  nothing is shown above the composer; the full reply text (not a
+  teaser) is shown once it arrives; message and reply appear once each
+  in the transcript, in order; a "thanks" or question sent there has the
+  same payload shape as one sent from the transcript (referent only, no
+  change-request marker) and leaves the document unchanged, so D5's
+  negative fixtures still apply.
+- [ ] 5.4 Native A2UI surfaces open in the expanded view with the same
+  composer and full-view behaviour (D13); the `canvas` renderer (React
+  Flow) is unchanged. Verify with a widget test that expands an inline
+  comparison, finds its content with no further tap and the composer,
+  sends a question (view stays open, referent is the comparison, answer
+  above the composer), and closes back to the transcript, and with the
+  existing canvas tests passing unchanged.
+- [ ] 5.5 In-place edit in full view (D14): a change request whose
+  referent is the revision in full view swaps full view to the new
+  revision when it arrives. Verify with widget tests on fixture
+  revisions: r1 in full view + new r2 → r2 shown in place, r1 card
+  unchanged and superseded after Back; question or thanks → no swap;
+  owner closed full view before r2 arrived → no swap, r2 card in the
+  transcript; r1 in full view with r2 present → the agent's question is
+  shown and nothing swaps until a revision is created; r3 based on r1 →
+  swaps in place.
+- [ ] 5.6 Back restores the chat (D11, R10). Verify with widget tests:
+  open full view from mid-transcript, press system Back and the close →
+  same scroll position; draft and snapshot kept; composer keeps focus if
+  it had it, otherwise accessibility focus returns to the opening card or
+  surface.
 
-## 6. Accessibility, motion and stale state (gates G2, G3)
+## 6. Accessibility, motion, device conditions and stale state (gates G2, G3)
 
 - [ ] 6.1 TalkBack labels for title, revision and superseded state;
-  200% font scale without clipping; no animation under reduced motion.
-  Verify with additions to `test/accessibility_guidelines_test.dart` and
+  200% font scale without clipping; no animation under reduced motion;
+  in full view, document, reply text, composer and close are each
+  reachable and announced. Verify with additions to
+  `test/accessibility_guidelines_test.dart` and
   `test/surface_reduced_motion_test.dart` passing, plus a TalkBack pass on
-  a real phone recorded in the task log.
+  a real phone (including full view with the composer) recorded in the
+  task log.
 - [ ] 6.2 Stale actions and history: a stale surface action shows a
   visible refusal; superseded cards stay correct after history reload,
   reconnect and app restart. Verify with widget tests (including restart
@@ -106,19 +176,32 @@ review decisions they name in `review.md`.
   state and siblings still correct; an unfetchable file shows the
   unavailable state with its own revision number) and a device check of
   the same offline restart.
+- [ ] 6.3 Full-view device conditions on a real foldable phone with
+  fixture revisions (no Open Design needed): fold and unfold with a
+  draft in progress (same revision, draft and snapshot kept); keyboard
+  open (composer visible, document and reply reachable by scrolling);
+  TalkBack order across document, reply, composer and close; largest
+  font scale with no clipping; Back restores the chat. Verify with
+  widget tests for the keyboard inset and fold resize, plus screenshots
+  and a TalkBack pass recorded in the task log.
 
 ## 7. Acceptance flow and release gates
 
-- [ ] 7.1 Run on a real phone against the staging gateway: project slip
+- [ ] 7.1 Gate G5 (needs task 1.2 and 3.3). Run on a real phone against
+  the staging gateway: project slip
   (text) → hypothetical timeline (surface) → one-page briefing (r1) →
-  "soften the headline" spoken and typed (r2, r1 intact). Verify with a
-  screen recording under `docs/mockups/visual-replies/` and Open Design's
-  revision list showing r1 unchanged.
+  "soften the headline" spoken and typed (r2, r1 intact), once from the
+  transcript and once from full view without closing it (r2 swaps in
+  place, reply readable above the composer). Verify with a screen
+  recording under `docs/mockups/visual-replies/`, Open Design's revision
+  list showing r1 unchanged, and r2 differing from r1 only in the
+  headline.
 - [ ] 7.2 Gate G4, export: share r1 and r2 to Chrome and Files on the
   phone and open them offline. Verify with screenshots. Until done, the
   release notes state export is not proven on device.
-- [ ] 7.3 Confirm gates G1–G4 are met before any device release. Verify
-  with each gate's evidence linked in `review.md`.
+- [ ] 7.3 Confirm G1–G3 before any device release, and G4–G5 in addition
+  before durable briefing delivery is enabled. Verify with each gate's
+  evidence linked in `review.md`.
 
 ## Workflow follow-up
 

@@ -34,6 +34,11 @@ numbers drift; the apply phase re-reads.
   `Dialog.fullscreen` with its own toolbar (`:630`) and **no composer**.
   The actions sheet (`_showActionsSheet`, `:325`, opened by long press at
   `:484`/`:529`) holds Download and Share.
+- Surface workspace: `SurfaceWorkspaceHost`
+  (`lib/core/surfaces/workspace/surface_workspace.dart`) shows a surface
+  large: below 840dp window width it covers the whole host with a close
+  button; at or above it, chat and workspace sit side by side. It keeps
+  the workspace subtree across fold, unfold and rotation.
 - Composer dictation exists (`chat-composer` spec: voice dictation is
   preserved behaviour). No new voice system is needed.
 - Open tasks in `generative-ui-and-interactive-artifacts`: 6.2 (React
@@ -82,14 +87,21 @@ Which one is meant is review decision R1. Nothing was installed.
   enforced by the absence of new app chrome.
 - Durable artifacts that reuse the existing HTML preview and share flow.
 - Conversational revision that needs no tap, with history never lost.
+- Full view as a working view: the same composer, readable replies, and
+  edits that update the open document in place, with Back returning to
+  the same place in the chat.
 - Deterministic export: identity, standalone and size checks are code in
   one named gateway helper, not prompt behaviour (D9).
+- UI work that does not wait for the Open Design proof; durable briefing
+  delivery gated on its own (D15).
 
 **Non-Goals:**
 
 - Tap-to-target section feedback (open scope, R2).
 - A new surface renderer, a new WebView class, or any host bridge into
   artifact HTML.
+- Replacing React Flow in the dedicated `canvas` renderer; tldraw (may be
+  considered later, out of scope here).
 - Editing artifacts on the phone.
 - Installing or configuring Open Design; production gateway changes.
 
@@ -167,14 +179,29 @@ Head meta alone would require the app to fetch or cache every revision
 file to derive history; the path does not, and gateway `display_metadata`
 would not. The transport choice stays R3.
 
-### D5. "Displayed revision" is a referent, not a revision instruction
+### D5. The visible subject is a referent, fixed when input begins
 
-The app tracks one displayed revision per chat: the revision open in
-fullscreen; otherwise the artifact card most visible in the transcript
-viewport; otherwise none. When the owner sends a message, the app adds a
-short labelled context line (same pattern as the existing
-`[surface action]` follow-up header) naming that project, artifact,
-revision number and whether it is the head.
+The app tracks one visible subject per chat, in this order: the artifact
+revision or native surface open in full view (expanded view); otherwise
+the artifact card or native surface most visible in the transcript
+viewport; otherwise none. Anything covered by full view is not visible
+and is never the subject: with a native comparison expanded over a
+briefing, the subject is the comparison and the briefing is not
+attached. "Displayed revision" below means the subject when it is an
+artifact revision.
+
+Snapshot (owner decision R8): the subject is captured when the owner
+begins a draft, at the first typed character or when dictation starts,
+and is held until that draft is sent or cleared. Scrolling, opening or
+closing full view, or a newly arrived revision during input does not
+change it. A draft started with nothing visible carries no referent.
+
+When the owner sends, the app adds a short labelled context line (same
+pattern as the existing `[surface action]` follow-up header) naming the
+snapshotted subject: for an artifact, project, artifact, revision number
+and whether it is the head (`[viewing artifact]`); for a native surface,
+its surface id and revision (`[viewing surface]`). A native-surface
+referent never causes an artifact revision.
 
 The line says what is on screen. It does not say the owner wants a
 change. The agent first decides from the message alone whether it is a
@@ -194,10 +221,10 @@ change request:
 This is the most common message after a delivery, so the negative cases
 have their own fixtures (task 3.2).
 
-Fullscreen has no composer today. Default: the owner closes fullscreen
-(back) and speaks or types; the last fullscreen revision stays the
-displayed one for that message. Putting the composer over fullscreen, as
-OpenAI's guidelines do, is new chrome and is R4.
+Full view keeps the existing composer (owner decision R4, D11). While a
+revision or surface is open in full view it is the visible subject, and a
+message typed or dictated there carries it as the referent. The owner
+never closes full view to speak.
 
 ### D6. History and head are derived in the app from paths
 
@@ -231,7 +258,8 @@ entry.
 Artifacts stay in the no-bridge preview. Section targeting through
 Open Design pinned comments (`od_get_comments` in the OpenDesign tool
 list) would need a channel from the HTML to the app and is out of scope
-with R2.
+with R2. The dedicated `canvas` renderer stays React Flow (owner
+decision); tldraw may be considered later in a separate change.
 
 ### D9. Gateway export helper `design_artifact_export`
 
@@ -288,11 +316,105 @@ Task 1.2 records which branch the chosen Open Design supports and what
 number its own revision list gives the new revision; Hermes `N` stays the
 helper's monotonic number either way.
 
+### D11. Full view keeps the composer, shows replies, and Back returns
+
+Full view of an artifact revision, and the expanded view of a native
+surface (D13), show the chat's existing composer: the same widget with
+its existing dictation and send, not a second composer or a new control.
+The owner can type or dictate while looking at the visual. Sending does
+not close full view. The no-new-chrome rule still holds: full view adds
+no control beyond the existing composer and the existing close; the
+reply text below is content, not a control.
+
+**Replies (owner decision R11).** After a send from full view, the reply
+appears above the composer only once reply text is available; until
+then nothing is added (no empty strip, no placeholder). It is the actual
+reply text, readable in full view (scrollable within its area when
+long), not a teaser, summary or "new reply" chip. This includes the
+answer to a question about the visual and the agent's older-revision
+question (D10). The message and its reply are one conversation: each
+appears once in the transcript, in order, exactly as if sent from the
+chat, with no separate thread. A question, thanks or unrelated message
+never edits the document. The reply area must not hide the composer or
+the whole document; its size and styling are reviewed at G1.
+
+**Back (owner decision R10).** System Back or the existing close leaves
+full view and returns the transcript to the scroll position it had when
+full view opened. The composer keeps its draft (text typed or dictated
+so far) and the draft's referent snapshot (D5). Focus is restored as
+appropriate: if the composer had focus in full view it keeps it;
+otherwise accessibility focus returns to the card or surface that opened
+full view.
+
+**Device conditions (owner-approved test scenarios).** Fold and unfold
+keep full view open on the same revision with the draft and snapshot
+intact. With the on-screen keyboard up, the composer stays visible and
+the document and any reply stay reachable by scrolling. TalkBack reaches
+and announces the document, the reply, the composer and the close; at
+the largest font scale none is clipped. Which host provides this (the
+existing dialog or `SurfaceWorkspaceHost`) stays R12, an apply-time
+choice; either must pass these scenarios.
+
+Still open (`review.md`): a visible referent label or contextual
+placeholder (R9).
+
+### D12. Visual content is visible without a tap (owner decision)
+
+A native surface shows its content inline in the transcript. The head
+revision of an artifact shows its document preview inline in the
+existing card. Expand and full view are optional ways to see more; no
+content is hidden behind a tap that the inline view cannot show at all.
+How superseded revisions are presented (collapsed row or preview) stays
+R7.
+
+### D13. Native A2UI inline and expanded; canvas stays React Flow
+
+Rich chat cards and visualizations are native A2UI surfaces from the
+existing Hermes catalog (owner decision). Each renders inline in the
+transcript and can be opened in the expanded view, which keeps the
+composer, its replies and Back behaviour (D11); in both its content is
+visible without a tap (D12). No new catalog component is added (R5
+stays open). The dedicated, editable `canvas` renderer remains React
+Flow and is not changed; tldraw is a possible future change only.
+
+### D14. A requested edit updates full view in place (owner decision)
+
+When a change request sent with an artifact revision as the referent
+produces a new revision, and full view is still showing that revision
+when the new one arrives, full view switches in place to the new
+revision, which becomes the visible subject for the next draft. The new
+revision changes only what the request targets; the rest of the
+document stays as it was. Earlier revisions are never changed: their
+files are immutable (D3) and their transcript cards stay unchanged and
+superseded (D6), reachable after Back through the transcript and the
+card's actions sheet. In the transcript the new revision arrives as a
+new card in the reply, as in D3; transcript cards are not swapped.
+
+Older-version safeguards still come first: if the referent is not the
+head, D10 asks before anything is created, and its question appears as
+the reply in full view (D11). A revision created after the owner's
+answer (for example r3 based on r1) then replaces the view in place.
+Questions, thanks and unrelated messages create no revision, so the view
+does not change. If the owner left full view or opened another subject
+before the revision arrived, nothing is swapped.
+
+### D15. UI handoff and durable delivery are gated separately
+
+(Owner decision R13.) The UI work (mocks, groups 4–6) uses fixture
+revision files that follow D4's path and meta rules, so it does not wait
+for R1 or for proof that Open Design can create, revise and export
+standalone HTML (task 1.2). Durable briefing delivery, meaning the agent
+creating and revising real briefings through Open Design and the
+helper, stays behind gate G5 (tasks 1.2, 3.3, 7.1) and export gate G4
+(task 7.2). Until both pass, a request for a durable briefing is
+answered in text.
+
 ## Architecture
 
 ```
 owner (types or dictates) ──► composer ──► prompt.submit
-                                   + [viewing artifact] referent (D5)
+                                   + referent snapshotted at input start
+                                     ([viewing artifact] / [viewing surface], D5)
 gateway agent ──► change request? (D5)  no ─► ordinary reply
               ──► non-head target? ask (D10)
               ──► Open Design MCP (Mac): create / revise / capture revision
@@ -302,7 +424,8 @@ gateway agent ──► change request? (D5)  no ─► ordinary reply
               ──► reply text + MEDIA:<path>
 app ──► MediaArtifactCard ──► HtmlArtifactPreview (sandbox unchanged)
      ├─ parses MEDIA path ─► revision label, head/superseded, siblings
-     └─ reads hermes-artifact meta (when loaded) ─► title, parent, cross-check
+     ├─ reads hermes-artifact meta (when loaded) ─► title, parent, cross-check
+     └─ full view: same composer, reply above it, in-place swap (D11, D14)
 ```
 
 ## Security considerations
@@ -320,9 +443,18 @@ app ──► MediaArtifactCard ──► HtmlArtifactPreview (sandbox unchanged
 - Unit: path parsing (valid, non-matching, traversal attempts), meta
   parsing (valid, missing, malformed, oversized, injected markup,
   disagreeing with path), grouping and head/superseded logic,
-  displayed-revision tracking.
+  visible-subject tracking and the input-start snapshot.
 - Widget: revision label, superseded state, actions-sheet siblings,
-  TalkBack labels, 200% text scale, reduced motion, light and dark.
+  TalkBack labels, 200% text scale, reduced motion, light and dark;
+  full view and expanded native surface show the existing composer;
+  sending from full view keeps it open; reply appears above the composer
+  only when available, as full text, and once in the transcript; edit
+  swaps full view in place while questions and thanks do not; Back
+  restores scroll, draft and focus; snapshot holds through scrolling and
+  new revisions; expanded comparison over a briefing is the referent;
+  inline content renders with no tap.
+- Device conditions in full view: fold and unfold, on-screen keyboard,
+  TalkBack and largest font scale (tasks 6.1, 6.3).
 - Restart and offline: after app restart with only the transcript (older
   revision files never downloaded, network off), cards still show
   revision, head/superseded and siblings; a missing file shows the
@@ -334,8 +466,9 @@ app ──► MediaArtifactCard ──► HtmlArtifactPreview (sandbox unchanged
   and bad-id exports; accepts a self-contained one; refuses overwrite;
   numbering survives a gateway restart (manifest reload); a failed export
   leaves no file or manifest entry.
-- Device (release gates): acceptance flow on a real phone, export into
-  Chrome and Files, and history after app restart offline.
+- Device (release gates): UI pass with fixture revisions on a real
+  phone (G2); durable acceptance flow with Open Design (G5), export into
+  Chrome and Files (G4), and history after app restart offline (G3).
 
 ## Archive order
 
@@ -348,7 +481,8 @@ depends at runtime on `generative-ui-and-interactive-artifacts`
 ## Risks / Trade-offs
 
 - [Open Design product unconfirmed; one candidate documents read-only
-  MCP] → R1 and task 1.2 before any build work.
+  MCP] → R1 and task 1.2 before any durable delivery work (G5); UI work
+  proceeds on fixtures (D15).
 - [Backend revisions are linear; revising r1 after r2 could drop r2's
   changes] → D10 asks first, records `parent_n`, states it in the reply;
   task 1.2 probes non-head support.
@@ -361,8 +495,19 @@ depends at runtime on `generative-ui-and-interactive-artifacts`
   directories, never auto-pruned (D3).
 - [Older revision file not on the phone after restart] → history derived
   from paths, not bytes (D4, D6).
-- [Viewport-based "displayed" guess is wrong] → reply states which
-  revision it used; fullscreen takes priority; ambiguity asks.
+- [Viewport-based "visible" guess is wrong] → reply states which
+  revision it used; full view takes priority; covered items never count;
+  snapshot at input start; ambiguity asks.
+- [Composer, reply or keyboard covers the document in full view] → reply
+  area bounded and scrollable, sized at G1; device scenarios (fold,
+  keyboard, TalkBack, large text) in G2.
+- [In-place swap hides the revision the owner was reading] → swap only
+  for the owner's own change request, earlier revisions unchanged and
+  reachable from the transcript; no swap after the owner moved on.
+- [A revision arrives during a new draft, so the snapshot names a
+  now-superseded revision] → D10 asks before creating anything.
+- [Collapsing superseded previews conflicts with visible-without-tap] →
+  R7 decided by the owner at G1; the head always shows content inline.
 - [Revisions made in another chat or on the Mac are not listed] →
   accepted for v1; listed in R3 alternatives.
 - [Export on device unproven] → release gate, not assumed.
@@ -370,7 +515,8 @@ depends at runtime on `generative-ui-and-interactive-artifacts`
 ## Migration Plan
 
 App reads an optional path pattern and meta tag; old files render as
-before. Gateway changes are prompt guidance plus the new
+before. App UI ships and is tested on fixture revisions (D15). Gateway
+changes are prompt guidance plus the new
 `design_artifact_export` tool and its storage directory, on the fork's
 feature branch and an isolated staging home. No wire method changes.
 Rollback: revert the branch; files already written stay readable as

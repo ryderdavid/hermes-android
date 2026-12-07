@@ -99,7 +99,113 @@ is not the head, the newer-changes rule below SHALL apply first.
 
 #### Scenario: Revise headline
 - **WHEN** revision 1 of a briefing is displayed and the owner says "soften the headline"
-- **THEN** a revision 2 is created from revision 1 with a softened headline and delivered as a new card
+- **THEN** a revision 2 is created from revision 1 with a softened headline and the rest of the document unchanged, and delivered as a new card
+
+### Requirement: The referent is fixed when input begins
+The app SHALL capture the visible subject (the artifact revision or
+native surface open in full view; otherwise the one most visible in the
+transcript; otherwise none) when the owner begins a draft by typing or
+starting dictation, and SHALL attach that snapshot, references only, to
+the message when it is sent. Scrolling, opening or closing full view, or
+a newly arrived revision while the draft is in progress SHALL NOT change
+the snapshot. Content covered by full view SHALL NOT be the referent.
+
+#### Scenario: Scroll during dictation
+- **WHEN** the owner starts dictating while revision 2 is the most visible card, then scrolls so revision 1 is most visible before sending
+- **THEN** the message carries revision 2 as its referent
+
+#### Scenario: Expanded comparison over a briefing
+- **WHEN** a native comparison is open in full view over a chat whose most visible card is a briefing, and the owner starts typing "drop the third option"
+- **THEN** the message carries the comparison as its referent, the briefing is not attached, and no briefing revision is created
+
+### Requirement: Full view keeps the existing composer
+While an artifact revision is open in full view, the chat's existing
+composer SHALL be available there with its existing typing and dictation.
+The owner SHALL NOT need to close full view to type or speak. The
+revision open in full view SHALL be the displayed revision for a message
+sent from it, and sending SHALL NOT close full view.
+
+#### Scenario: Dictate in full view
+- **WHEN** revision 1 (the head) is open in full view and the owner dictates "soften the headline" with the composer shown there
+- **THEN** the request binds to revision 1 without closing full view or tapping a target, revision 2 is created, and full view stays open
+
+#### Scenario: Thanks in full view
+- **WHEN** revision 1 is open in full view and the owner types "thanks" with the composer shown there
+- **THEN** no revision is created, full view stays open, and the document shown does not change
+
+#### Scenario: Older revision in full view
+- **WHEN** revision 1 is open in full view while revision 2 exists and the owner says "soften the headline"
+- **THEN** the newer-changes rule applies: the agent says revision 2 is the latest, asks which base to use, and creates nothing until answered, and the question is readable in full view
+
+### Requirement: Replies are readable in full view
+After the owner sends from full view, the reply text SHALL appear above
+the composer in full view only once it is available, with nothing added
+before then. It SHALL be the actual reply text, readable in full, not a
+teaser, summary or notice of a new reply. The message and its reply
+SHALL each appear once in the transcript, in order, as part of the same
+conversation. A question, thanks or unrelated message SHALL NOT edit the
+document shown.
+
+#### Scenario: Waiting for the reply
+- **WHEN** the owner has sent a message from full view and no reply text has arrived yet
+- **THEN** nothing is shown above the composer for it: no empty strip and no placeholder
+
+#### Scenario: Question answered in full view
+- **WHEN** revision 1 is open in full view and the owner asks "what does it say about the Q3 budget?"
+- **THEN** the full answer text appears above the composer in full view, no revision is created, and the document shown does not change
+
+#### Scenario: One conversation in the transcript
+- **WHEN** the owner leaves full view after asking a question there
+- **THEN** the transcript shows that question and its reply once each, in order with the rest of the chat, and no separate thread exists
+
+### Requirement: A requested edit updates full view in place
+When a change request whose referent is the revision open in full view
+produces a new revision, and full view still shows that revision when it
+arrives, full view SHALL switch in place to the new revision. The new
+revision SHALL change only what the request targets. Earlier revisions
+SHALL stay unchanged and reachable from their transcript cards, and the
+newer-changes rule SHALL apply before anything is created from a
+revision that is not the head.
+
+#### Scenario: Edit swaps in place
+- **WHEN** revision 1 (the head) is open in full view and the owner says "soften the headline"
+- **THEN** full view shows revision 2 in place with only the headline changed, and after Back the revision 1 card is unchanged and marked superseded
+
+#### Scenario: Older revision chosen as base
+- **WHEN** revision 1 is open in full view while revision 2 exists, the owner asks for a change, and answers "start from revision 1"
+- **THEN** revision 3 is created from revision 1, full view shows revision 3 in place, and revision 2 stays viewable as superseded
+
+#### Scenario: Owner left before the revision arrived
+- **WHEN** the owner closes full view before the requested revision arrives
+- **THEN** the new revision arrives as a card in the transcript and nothing else changes
+
+### Requirement: Back restores the chat
+Leaving full view with system Back or the existing close SHALL return the
+transcript to the scroll position it had when full view opened, SHALL
+keep the composer's draft and its referent snapshot, and SHALL restore
+focus to the composer if it had focus in full view, otherwise to the card
+or surface that opened full view.
+
+#### Scenario: Back with a draft
+- **WHEN** the owner opens revision 2 from mid-transcript, types part of a message in full view, and presses Back
+- **THEN** the transcript is at the same place as before, the draft is unchanged, and the composer keeps focus
+
+#### Scenario: Back with no draft
+- **WHEN** the owner opens revision 2 from its card, sends nothing, and presses Back
+- **THEN** the transcript is at the same place as before and accessibility focus is on the revision 2 card
+
+### Requirement: Full view holds up under device conditions
+Full view with the composer SHALL remain usable across fold and unfold,
+with the on-screen keyboard open, with TalkBack on, and at the largest
+font scale.
+
+#### Scenario: Fold or unfold in full view
+- **WHEN** the device is folded or unfolded while a revision is open in full view with a draft in progress
+- **THEN** full view stays open on the same revision, and the draft and its referent snapshot are unchanged
+
+#### Scenario: Keyboard open in full view
+- **WHEN** the on-screen keyboard opens while a revision and a reply are shown in full view
+- **THEN** the composer stays visible above the keyboard and the document and reply remain reachable by scrolling
 
 ### Requirement: The displayed revision is a referent, not a change request
 The displayed-revision context SHALL only tell the agent what is on
@@ -219,6 +325,10 @@ animation when reduced motion is on.
 #### Scenario: TalkBack on a superseded card
 - **WHEN** TalkBack focuses a superseded revision card
 - **THEN** it announces the artifact title, the revision number and that it is superseded
+
+#### Scenario: Full view with composer
+- **WHEN** TalkBack is on, or the font scale is at its largest, and a revision is open in full view
+- **THEN** the document, any reply text, the composer and the close control are each reachable and announced, and none is clipped
 
 #### Scenario: Large text
 - **WHEN** the system font scale is at its largest
