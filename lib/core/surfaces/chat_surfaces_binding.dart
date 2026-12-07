@@ -625,9 +625,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
           : VisibleSubjectRegistration(
               key: ValueKey<String>('subject:${item.id}'),
               registry: registry,
+              // The bare surface id and the revision held, as the gateway
+              // reads the block; [ChatSurfaceItem.id] is only the list key.
               referent: () {
-                final entry = store.entry(item.id);
-                return SurfaceReferent(item.id, revision: entry?.revision);
+                final entry = store.entry(item.surfaceId);
+                return SurfaceReferent(
+                  item.surfaceId,
+                  revision: entry?.revision,
+                );
               },
               child: card,
             ),

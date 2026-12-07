@@ -3,6 +3,7 @@
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/artifacts/chat_visual_scope.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
 import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -47,6 +48,7 @@ Future<ChatSurfacesBinding> _pump(
   FakeSurfacesGateway gateway, {
   ChatSurfaceItem item = const ChatSurfaceItem(surfaceId: a2uiSurfaceId),
   String scope = 'binding-test',
+  VisibleSubjectRegistry? subjects,
 }) async {
   final binding = ChatSurfacesBinding(
     gateway: gateway,
@@ -56,7 +58,7 @@ Future<ChatSurfacesBinding> _pump(
       debounce: const Duration(milliseconds: 10),
     ),
     newRequestId: () => 'req-${gateway.actions.length + 1}',
-  );
+  )..subjectRegistry = subjects;
   addTearDown(binding.dispose);
   await tester.pumpWidget(
     testAppWithL10n(
@@ -416,6 +418,29 @@ void main() {
       complete('call_h', {'surface_id': 's_z'}),
     );
     expect(binding.surfaceToolCalls.containsKey('call_h'), isFalse);
+  });
+
+  // hmy-b9hc.2.9: the draft context names the bare surface id, not the
+  // list key, and the revision on screen.
+  testWidgets('the draft context names the surface id and its revision', (
+    tester,
+  ) async {
+    final subjects = VisibleSubjectRegistry();
+    final binding = await _pump(
+      tester,
+      FakeSurfacesGateway(),
+      subjects: subjects,
+    );
+    binding.applyEvent(SurfaceEventType.snapshot, {
+      'surface': _wire(_surface(revision: 2)),
+    });
+    await tester.pumpAndSettle();
+
+    final referent = subjects.mostVisible(const Rect.fromLTWH(0, 0, 800, 600));
+    expect(
+      referent?.contextBlock,
+      '[viewing surface]\nsurface: $a2uiSurfaceId\nrevision: 2',
+    );
   });
 
   testWidgets('an unknown item kind is not the binding\'s to draw', (
