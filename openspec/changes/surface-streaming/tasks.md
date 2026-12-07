@@ -56,19 +56,19 @@ Bead: hermes-agent-dc5.20.
 
 Bead: hmy-b9hc.15.1 (3.1-3.5) and hmy-b9hc.15.2 (3.6, device).
 
-- [ ] 3.1 [app] Parse `ui.surface.stream` and `ui.surface.stream_abort`
+- [x] 3.1 [app] Parse `ui.surface.stream` and `ui.surface.stream_abort`
   in `surface_wire.dart`; keep provisional parts beside the committed
   revision in `chat_surfaces_binding.dart`. Verify with unit tests for
   ordering, duplicates and a reconnect mid-stream.
-- [ ] 3.2 [app] Draw provisional parts into reserved space, once per
+- [x] 3.2 [app] Draw provisional parts into reserved space, once per
   frame, with one-line clamps and reader anchoring; replace with the
   committed snapshot; withdraw with a spring fade (none under reduced
   motion). Verify with widget tests and goldens for streaming, commit and
   withdraw.
-- [ ] 3.3 [app] Inert controls while streaming; one announcement on
+- [x] 3.3 [app] Inert controls while streaming; one announcement on
   arrival and one on ready. Verify with widget tests and a semantics test.
-- [ ] 3.4 [app] Advertise `ui.surface.stream`.
-- [ ] 3.5 Material Expressive conformance check of the provisional card,
+- [x] 3.4 [app] Advertise `ui.surface.stream`.
+- [x] 3.5 Material Expressive conformance check of the provisional card,
   hint, disabled state and withdraw against
   `openspec/specs/material-expressive-design`, before any device build.
 - [ ] 3.6 [app] `needs-device-check`: on the Fold8, a long comparison card
