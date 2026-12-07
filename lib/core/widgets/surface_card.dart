@@ -201,6 +201,18 @@ class _SurfaceCardState extends State<SurfaceCard> {
     return _withinLimit;
   }
 
+  @override
+  void didUpdateWidget(SurfaceCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A failure belongs to its surface: another surface drawn in this place
+    // gets its own try, even at the same revision number.
+    if (oldWidget.surfaceId != widget.surfaceId) {
+      _failedRevision = null;
+      _failedStreamPayload = null;
+      _failureCode = null;
+    }
+  }
+
   SurfaceRenderer? get _renderer {
     final envelope = widget.envelope;
     if (envelope == null) return null;

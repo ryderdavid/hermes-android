@@ -21,6 +21,7 @@ Future<void> _pump(
   SurfaceActionCallback? onAction,
   String? notice,
   bool noticeIsError = false,
+  String surfaceId = fakeSurfaceId,
 }) {
   return tester.pumpWidget(
     testAppWithL10n(
@@ -29,7 +30,7 @@ Future<void> _pump(
           children: [
             const Text('before the surface'),
             SurfaceCard(
-              surfaceId: fakeSurfaceId,
+              surfaceId: surfaceId,
               title: 'Option comparison',
               fallbackText: fallbackText,
               status: status ?? envelope?.status ?? SurfaceStatus.ready,
@@ -189,6 +190,28 @@ void main() {
     await _pump(
       tester,
       envelope: fakeEnvelope(revision: 2),
+      renderer: renderer,
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('fake-surface-body')), findsOneWidget);
+    expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
+  });
+
+  // hmy-b9hc.2.13: a failure belongs to its surface, not to the place in
+  // the tree.
+  testWidgets('another surface in the same place is drawn, not the first '
+      'one\'s fallback', (tester) async {
+    final renderer = FakeSurfaceRenderer(mode: FakeRenderMode.reportFailure);
+    await _pump(tester, envelope: fakeEnvelope(), renderer: renderer);
+    await tester.pump();
+    expect(find.byKey(const Key('surface-card-fallback')), findsOneWidget);
+
+    // The same revision number, a different surface.
+    renderer.mode = FakeRenderMode.draw;
+    await _pump(
+      tester,
+      surfaceId: 's_other',
+      envelope: fakeEnvelope(surfaceId: 's_other'),
       renderer: renderer,
     );
     await tester.pump();
