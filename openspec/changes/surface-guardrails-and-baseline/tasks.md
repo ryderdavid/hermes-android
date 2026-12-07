@@ -42,25 +42,25 @@ because it is their "before" number.
 
 Bead: hermes-agent-dc5.2.
 
-- [ ] 1.1 [gateway] Add `local` to `ProviderProfile` (`providers/base.py`),
+- [x] 1.1 [gateway] Add `local` to `ProviderProfile` (`providers/base.py`),
   set it for `lmstudio` and local Ollama, and add the base-URL test for
   `custom` providers (loopback, link-local, RFC 1918, `100.64.0.0/10`)
   with a config override (GB-D3). Verify with unit tests for each class,
   including an override that marks a private-address provider not local.
-- [ ] 1.2 [gateway] Pass the resolved runtime into
+- [x] 1.2 [gateway] Pass the resolved runtime into
   `_surface_session_toolsets` (`tui_gateway/methods_surfaces.py`) and
   leave out the surface and canvas toolsets for a local provider (GB-D4).
   Verify with tests: a viewer that advertised surfaces plus an LM Studio
   runtime gives no surface tools and no surface guidance in the prompt;
   the same viewer with a cloud runtime gives them as before.
-- [ ] 1.3 [gateway] Refuse surface and canvas writes from a turn served by
+- [x] 1.3 [gateway] Refuse surface and canvas writes from a turn served by
   a local provider (`ui_surfaces/service.py`,
   `ui_surfaces/canvas_service.py`), return the refusal as the tool
   result, and store the turn with a `text_only` mark. Verify with a test
   that builds an agent on a cloud provider, switches it to a local
   fallback, calls `ui_render`, and finds no surface, a refusal result and
   the mark.
-- [ ] 1.4 [gateway] Document the rule in `docs/ui-surfaces.md` §1 ("When
+- [x] 1.4 [gateway] Document the rule in `docs/ui-surfaces.md` §1 ("When
   the agent gets the tools") and the `text_only` field in §6 History.
   Verify the gating table names local providers.
 
@@ -68,7 +68,7 @@ Bead: hermes-agent-dc5.2.
 
 Bead: hermes-agent-dc5.3 (2.1, gateway) and hmy-b9hc.1.2 (2.2-2.4, app).
 
-- [ ] 2.1 [gateway] Add a "Trust tiers" section to `docs/ui-surfaces.md`
+- [x] 2.1 [gateway] Add a "Trust tiers" section to `docs/ui-surfaces.md`
   with the GB-D1 table, the bridge invariant, the GB-D2 placement table,
   and every current renderer with its tier (`a2ui` T0, `canvas` T1,
   `MEDIA:` HTML T2). Verify each renderer in the contract is listed once.

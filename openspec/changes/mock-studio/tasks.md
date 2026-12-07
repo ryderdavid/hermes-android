@@ -202,7 +202,7 @@ Bead: hmy-b9hc.4.3.
 
 Bead: hermes-agent-dc5.11.
 
-- [ ] 5.1 Shared fixtures in both repos: crafted "Coordinator Threads"
+- [x] 5.1 Shared fixtures in both repos: crafted "Coordinator Threads"
   fragment (list/table archetype), crafted "Astro Sequencer HUD" fragment
   (non-CRUD: histogram, meridian countdown, filter-wheel slots), the
   generic-slop fragment, one fixture per lint rule, a hostile fragment for
