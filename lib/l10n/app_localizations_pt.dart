@@ -3479,6 +3479,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_action_sent => 'Enviado ao Hermes';
 
   @override
+  String get surface_local_change_not_kept =>
+      'A sua alteração anterior não foi mantida. O cartão mudou entretanto.';
+
+  @override
+  String get artifact_poster_capture_failed =>
+      'Não foi possível criar uma pré-visualização desta página.';
+
+  @override
   String get surface_a11y_status_ok => 'OK';
 
   @override
@@ -9484,6 +9492,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_action_sent => 'Enviado ao Hermes';
+
+  @override
+  String get surface_local_change_not_kept =>
+      'Sua alteração anterior não foi mantida. O cartão mudou desde então.';
+
+  @override
+  String get artifact_poster_capture_failed =>
+      'Não foi possível criar uma prévia desta página.';
 
   @override
   String get surface_a11y_status_ok => 'OK';

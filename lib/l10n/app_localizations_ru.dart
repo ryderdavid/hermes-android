@@ -3503,6 +3503,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_action_sent => 'Отправлено Hermes';
 
   @override
+  String get surface_local_change_not_kept =>
+      'Ваше прежнее изменение не сохранено. С тех пор карточка изменилась.';
+
+  @override
+  String get artifact_poster_capture_failed =>
+      'Не удалось создать предпросмотр этой страницы.';
+
+  @override
   String get surface_a11y_status_ok => 'ОК';
 
   @override

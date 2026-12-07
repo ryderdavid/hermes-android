@@ -3374,6 +3374,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_action_sent => 'Hermes に送信しました';
 
   @override
+  String get surface_local_change_not_kept =>
+      '以前の変更は保持されませんでした。その後カードが更新されています。';
+
+  @override
+  String get artifact_poster_capture_failed => 'このページのプレビューを作成できませんでした。';
+
+  @override
   String get surface_a11y_status_ok => 'OK';
 
   @override

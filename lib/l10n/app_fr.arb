@@ -877,6 +877,8 @@
   "surface_action_stale": "Cette carte a changé. La dernière version est affichée.",
   "surface_action_closed": "Cette carte n’accepte plus d’actions.",
   "surface_action_sent": "Envoyé à Hermes",
+  "surface_local_change_not_kept": "Votre modification précédente n'a pas été conservée. La carte a changé depuis.",
+  "artifact_poster_capture_failed": "Impossible de créer un aperçu de cette page.",
   "surface_a11y_status_ok": "OK",
   "surface_a11y_status_warning": "Avertissement",
   "surface_a11y_status_error": "Erreur",

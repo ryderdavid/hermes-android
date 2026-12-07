@@ -1341,6 +1341,14 @@
   "surface_action_stale": "This card changed. Showing the latest version.",
   "surface_action_closed": "This card no longer takes actions.",
   "surface_action_sent": "Sent to Hermes",
+  "surface_local_change_not_kept": "Your earlier change wasn't kept. The card has changed since.",
+  "@surface_local_change_not_kept": {
+    "description": "One line on a card whose local edits from before the app was recreated were dropped because the agent sent a newer revision (transcript-placement-and-streaming 8.3)."
+  },
+  "artifact_poster_capture_failed": "Couldn't make a preview of this page.",
+  "@artifact_poster_capture_failed": {
+    "description": "Shown on an HTML artifact card when its static poster could not be captured; expanding still opens the live view (transcript-placement-and-streaming P1, 8.5)."
+  },
   "surface_a11y_status_ok": "OK",
   "surface_a11y_status_warning": "Warning",
   "surface_a11y_status_error": "Error",

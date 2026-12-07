@@ -3376,6 +3376,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_action_sent => 'Hermes에 보냈습니다';
 
   @override
+  String get surface_local_change_not_kept =>
+      '이전 변경 사항은 유지되지 않았습니다. 그 사이 카드가 바뀌었습니다.';
+
+  @override
+  String get artifact_poster_capture_failed => '이 페이지의 미리보기를 만들 수 없습니다.';
+
+  @override
   String get surface_a11y_status_ok => '정상';
 
   @override

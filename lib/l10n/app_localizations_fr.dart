@@ -3488,6 +3488,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get surface_action_sent => 'Envoyé à Hermes';
 
   @override
+  String get surface_local_change_not_kept =>
+      'Votre modification précédente n\'a pas été conservée. La carte a changé depuis.';
+
+  @override
+  String get artifact_poster_capture_failed =>
+      'Impossible de créer un aperçu de cette page.';
+
+  @override
   String get surface_a11y_status_ok => 'OK';
 
   @override

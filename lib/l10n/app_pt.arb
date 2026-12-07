@@ -877,6 +877,8 @@
   "surface_action_stale": "Este cartão mudou. Mostrando a versão mais recente.",
   "surface_action_closed": "Este cartão não aceita mais ações.",
   "surface_action_sent": "Enviado ao Hermes",
+  "surface_local_change_not_kept": "A sua alteração anterior não foi mantida. O cartão mudou entretanto.",
+  "artifact_poster_capture_failed": "Não foi possível criar uma pré-visualização desta página.",
   "surface_a11y_status_ok": "OK",
   "surface_a11y_status_warning": "Aviso",
   "surface_a11y_status_error": "Erro",

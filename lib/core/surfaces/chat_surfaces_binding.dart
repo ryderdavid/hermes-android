@@ -1178,6 +1178,12 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
         final action = binding.actionState(entry.surfaceId);
         final outcome = action?.outcome;
         final l10n = context.l10n;
+        // Asked before the card draws, so the dropped state is not applied.
+        final revision = entry.envelope?.revision;
+        final notKept =
+            revision != null &&
+            binding.localState.isLoaded &&
+            binding.localState.localChangeNotKept(entry.surfaceId, revision);
         return ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: drawn ? 0 : binding._cardHeights[surfaceId] ?? 0,
@@ -1196,7 +1202,7 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
             busy: action?.busy ?? false,
             awaitingReply: action?.awaitingReply ?? false,
             notice: switch (outcome) {
-              null => null,
+              null => notKept ? l10n.surface_local_change_not_kept : null,
               SurfaceActionOutcome.sent => switch (action?.chosen) {
                 final String chosen => l10n.surface_action_chose(chosen),
                 null => l10n.surface_action_sent,

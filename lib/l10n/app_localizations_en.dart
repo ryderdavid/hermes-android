@@ -3451,6 +3451,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_action_sent => 'Sent to Hermes';
 
   @override
+  String get surface_local_change_not_kept =>
+      'Your earlier change wasn\'t kept. The card has changed since.';
+
+  @override
+  String get artifact_poster_capture_failed =>
+      'Couldn\'t make a preview of this page.';
+
+  @override
   String get surface_a11y_status_ok => 'OK';
 
   @override
