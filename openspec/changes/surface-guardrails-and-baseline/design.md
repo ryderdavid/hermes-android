@@ -189,12 +189,20 @@ the owner's order.
 
 | Provider / model | Form | Pass@1 validation | Repair turns (mean) | Time to first control (median) | Decision |
 |---|---|---|---|---|---|
-| 1. Claude Opus 5.5 / Sonnet 5.5 | Direct JSON | | | | default |
-| 1. Claude Opus 5.5 / Sonnet 5.5 | Express | | | | |
-| 2. Codex gpt-6.2-sol | Direct JSON | | | | default |
-| 2. Codex gpt-6.2-sol | Express | | | | |
+| 1. Claude Opus 5.5 / Sonnet 5.5 | Direct JSON | 16/20 (80%) | 0.25 | 6.9 s | default (stays) |
+| 1. Claude Opus 5.5 / Sonnet 5.5 | Express | 14/20 (70%) | 0.40 | 6.1 s | no clear win: lower Pass@1 |
+| 2. Codex gpt-6.2-sol | Direct JSON | 7/10 (70%) | 0.30 | 12.8 s | default (stays until the owner sets the threshold) |
+| 2. Codex gpt-6.2-sol | Express | 9/10 (90%) | 0.10 | 10.0 s | 22% faster: a clear win only if the proposed 20% line is adopted; not applied |
 | 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Direct JSON | | | | default |
 | 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Express | | | | |
+
+Measured 2026-12-07 (hermes-agent-dc5.1): harness `evals/surface_payload_form/`
+in hermes-agent, 10 cards, one run per card per form, streaming off, gateway
+validation in-process (the practice staging service cannot serve surface turns),
+short prompt with only `ui_render`. Runs and ids: `evals/surface_payload_form/RESULTS.md`.
+Opus alone would pass the rule (34% faster, same Pass@1); Sonnet would not.
+Most refusals in both forms were catalog facts missing from `A2UI_GUIDE`, not
+the form. Express payloads were 25–45% smaller.
 
 | Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
 |---|---|---|---|---|

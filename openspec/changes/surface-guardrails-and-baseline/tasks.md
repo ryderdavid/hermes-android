@@ -21,7 +21,7 @@ because it is their "before" number.
   cannot draw cards until `surface-mcp-bridge` gives its chat sessions the
   surface tools, so it is run there (that change's task 2.1). Recorded in
   design.md, Step 0 results.
-- [ ] 0.2 [gateway] S0a: a small harness under `evals/` with 8 to 10
+- [x] 0.2 [gateway] S0a: a small harness under `evals/` with 8 to 10
   fixture cards (at least comparison, decision, status, timeline,
   calculator, form, chart, diagram) run once per card per form (Direct
   JSON, A2UI Express) against the staging gateway (genUI D18), providers
