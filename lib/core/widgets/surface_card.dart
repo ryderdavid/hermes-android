@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../l10n/l10n.dart';
 import '../surfaces/surface_follow_up.dart' show surfaceActionLabel;
+import '../surfaces/surface_layout_memory.dart';
 import '../surfaces/surface_renderer.dart';
 import '../surfaces/surface_store.dart';
 import '../surfaces/surface_wire.dart';
@@ -56,6 +57,7 @@ class SurfaceCard extends StatefulWidget {
     this.failure,
     this.onAction,
     this.localState,
+    this.layouts,
     this.onOpenLink,
     this.notice,
     this.noticeIsError = false,
@@ -76,6 +78,7 @@ class SurfaceCard extends StatefulWidget {
     required this.registry,
     this.onAction,
     this.localState,
+    this.layouts,
     this.onOpenLink,
     this.notice,
     this.noticeIsError = false,
@@ -108,6 +111,9 @@ class SurfaceCard extends StatefulWidget {
   final SurfaceLoadFailure? failure;
   final SurfaceActionCallback? onAction;
   final SurfaceLocalState? localState;
+
+  /// Where the surface's parts were placed in earlier revisions.
+  final SurfaceLayoutMemory? layouts;
   final void Function(Uri url)? onOpenLink;
 
   /// Opens a file a surface refers to. `null`: a reference only displays.
@@ -303,6 +309,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
             // A closed surface is a record: nothing typed into it is saved
             // or restored.
             localState: closed ? null : widget.localState,
+            layouts: widget.layouts,
             onOpenLink: widget.onOpenLink,
             fileRefBuilder: widget.fileRefBuilder,
             trustedImageOrigins: widget.trustedImageOrigins,

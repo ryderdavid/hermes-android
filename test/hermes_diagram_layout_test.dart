@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_diagram.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_support.dart';
+import 'package:hermes_android/core/surfaces/surface_layout_memory.dart';
+import 'package:hermes_android/core/surfaces/surface_wire.dart';
+
+import 'support/a2ui_harness.dart';
+import 'support/a2ui_payloads.dart';
 
 /// Layout stability across revisions (openspec `hermes-catalog-v1-1`,
 /// design C3-D5, tasks 4.1 and 4.2).
@@ -202,6 +207,95 @@ void main() {
         _moved(first, _layout(within, previous: first).placement),
         isEmpty,
       );
+    });
+  });
+
+  group('kept per surface', () {
+    test('a revision is laid out from the last earlier one, every time', () {
+      final memory = SurfaceLayoutMemory();
+      expect(memory.basis<String>('s', 'd', 1), isNull);
+      memory.remember('s', 'd', 1, placement: 'one', basis: null);
+      // Drawn again at revision 1: still from scratch.
+      expect(memory.basis<String>('s', 'd', 1), isNull);
+      expect(memory.basis<String>('s', 'd', 2), 'one');
+      memory.remember('s', 'd', 2, placement: 'two', basis: 'one');
+      expect(memory.basis<String>('s', 'd', 2), 'one');
+      expect(memory.basis<String>('s', 'd', 3), 'two');
+      // An older revision neither reads nor overwrites the newer one.
+      expect(memory.basis<String>('s', 'd', 1), isNull);
+      memory.remember('s', 'd', 1, placement: 'old', basis: null);
+      expect(memory.basis<String>('s', 'd', 3), 'two');
+      expect(memory.basis<String>('s', 'other', 3), isNull);
+      expect(memory.basis<String>('t', 'd', 3), isNull);
+    });
+
+    test('the least recently drawn surfaces are dropped first', () {
+      final memory = SurfaceLayoutMemory(maxSurfaces: 2);
+      memory
+        ..remember('a', 'd', 1, placement: 'a', basis: null)
+        ..remember('b', 'd', 1, placement: 'b', basis: null);
+      expect(memory.basis<String>('a', 'd', 2), 'a');
+      memory.remember('c', 'd', 1, placement: 'c', basis: null);
+      expect(memory.basis<String>('a', 'd', 2), 'a');
+      expect(memory.basis<String>('b', 'd', 2), isNull);
+      memory.remove('a');
+      expect(memory.basis<String>('a', 'd', 2), isNull);
+    });
+
+    SurfaceEnvelope revision(int revision, _Graph graph) => a2uiEnvelope(
+      a2uiMessages([
+        a2uiCard('root', 'diagram'),
+        {
+          'id': 'diagram',
+          'component': 'Diagram',
+          'nodes': [
+            for (final id in graph.ids) {'id': id, 'label': id},
+          ],
+          'edges': [
+            for (final (from, to) in graph.edges) {'from': from, 'to': to},
+          ],
+          'summary': 'A flow of ${graph.ids.length} steps.',
+          'direction': 'down',
+        },
+      ], surfaceId: 's_flow'),
+      surfaceId: 's_flow',
+      revision: revision,
+      title: 'Flow',
+    );
+
+    testWidgets('a new revision of a drawn diagram keeps its nodes', (
+      tester,
+    ) async {
+      final memory = SurfaceLayoutMemory();
+      final added = (
+        ids: [..._twenty.ids, 'x'],
+        edges: [..._twenty.edges, ('n0', 'x'), ('x', 'n5')],
+      );
+      var probe = await pumpA2ui(tester, revision(1, _twenty), layouts: memory);
+      expect(probe.failures, isEmpty);
+      final first = memory.basis<Map<String, HermesDiagramSlot>>(
+        's_flow',
+        'diagram',
+        2,
+      )!;
+      expect(first, _layout(_twenty).placement);
+
+      probe = await pumpA2ui(tester, revision(2, added), layouts: memory);
+      expect(probe.failures, isEmpty);
+      final second = memory.basis<Map<String, HermesDiagramSlot>>(
+        's_flow',
+        'diagram',
+        3,
+      )!;
+      expect(second.keys, contains('x'));
+      expect(_moved(first, second), isEmpty);
+      // What is drawn follows the kept order: n4, n5 and n6 share a layer.
+      double left(String id) => tester.getCenter(find.text(id)).dx;
+      final drawn = ['n4', 'n5', 'n6']
+        ..sort((a, b) => left(a).compareTo(left(b)));
+      final kept = ['n4', 'n5', 'n6']
+        ..sort((a, b) => second[a]!.order.compareTo(second[b]!.order));
+      expect(drawn, kept);
     });
   });
 }

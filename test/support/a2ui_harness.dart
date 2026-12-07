@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/a2ui_surface_renderer.dart';
+import 'package:hermes_android/core/surfaces/surface_layout_memory.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/widgets/surface_card.dart';
@@ -20,6 +21,7 @@ Widget a2uiSurfaceCard(
   SurfaceEnvelope envelope, {
   A2uiProbe? probe,
   SurfaceLocalState? localState,
+  SurfaceLayoutMemory? layouts,
   SurfaceRendererRegistry? registry,
   int? maxPayloadBytes,
   Key? key,
@@ -32,6 +34,7 @@ Widget a2uiSurfaceCard(
   registry: registry ?? SurfaceRendererRegistry([A2uiSurfaceRenderer()]),
   envelope: envelope,
   localState: localState,
+  layouts: layouts,
   onAction: probe == null
       ? null
       : (action, context) => probe.actions.add((action, context)),
@@ -45,6 +48,7 @@ Future<A2uiProbe> pumpA2ui(
   SurfaceEnvelope envelope, {
   A2uiProbe? probe,
   SurfaceLocalState? localState,
+  SurfaceLayoutMemory? layouts,
   SurfaceRendererRegistry? registry,
   int? maxPayloadBytes,
 }) async {
@@ -59,6 +63,7 @@ Future<A2uiProbe> pumpA2ui(
               envelope,
               probe: result,
               localState: localState,
+              layouts: layouts,
               registry: registry,
               maxPayloadBytes: maxPayloadBytes,
             ),

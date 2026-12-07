@@ -19,6 +19,7 @@ import 'canvas/canvas_chrome.dart';
 import 'canvas/canvas_surface_renderer.dart' show CanvasTitleActions;
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
 import 'surface_follow_up.dart';
+import 'surface_layout_memory.dart';
 import 'surface_local_state_store.dart';
 import 'surface_renderer.dart';
 import 'surface_renderers.dart';
@@ -162,6 +163,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// What the owner typed or picked on each surface.
   final SurfaceLocalStateStore localState;
 
+  /// Where each surface's diagram nodes were placed, so a new revision
+  /// keeps them (design C3-D5).
+  final SurfaceLayoutMemory layouts = SurfaceLayoutMemory();
+
   /// Where a surface opens when the owner expands it. Set by the screen
   /// that hosts the workspace; `null` means Expand is not offered.
   SurfaceWorkspaceController? workspace;
@@ -199,6 +204,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
           status == SurfaceStatus.answered ||
           status == SurfaceStatus.removed ||
           status == SurfaceStatus.error;
+      if (status == SurfaceStatus.removed) layouts.remove(surfaceId);
       if (closed) {
         if (_stateDropped.add(surfaceId)) {
           localState
@@ -561,6 +567,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
                             sendAction(surfaceId, name, actionContext),
                           ),
                     localState: localState,
+                    layouts: layouts,
                     onOpenLink: openLink,
                     fileRefBuilder: fileRefBuilder,
                     trustedImageOrigins: trustedImageOrigins,
@@ -1084,6 +1091,7 @@ class _SurfaceCardHostState extends State<SurfaceCardHost> {
             entry: entry,
             registry: binding.registry,
             localState: binding.localState,
+            layouts: binding.layouts,
             onAction: (name, actionContext) => unawaited(
               binding.sendAction(entry.surfaceId, name, actionContext),
             ),

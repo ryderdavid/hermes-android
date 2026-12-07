@@ -410,6 +410,9 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
       framed: request.framed,
       trustedImageOrigins: request.trustedImageOrigins,
       fileRefBuilder: request.fileRefBuilder,
+      surfaceId: _envelope.surfaceId,
+      revision: _envelope.revision,
+      layouts: request.layouts,
       child: A2uiSurface(surface: surface),
     );
   }

@@ -7,8 +7,10 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import '../surface_layout_memory.dart';
 import 'hermes_data_components.dart' show HermesLimits;
 import 'hermes_support.dart';
+import 'hermes_surface_scope.dart';
 
 /// One node of a diagram, as the payload names it.
 class HermesDiagramNode {
@@ -545,7 +547,47 @@ Widget buildHermesDiagram(
       },
       title: summary.trim(),
       spoken: spoken,
+      kept: _KeptLayout.of(context, node),
+      // The owner asked for a tidy diagram: this revision starts afresh.
+      // Catalog v1 does not admit the property yet, so until the catalog
+      // carries it a payload cannot set it.
+      relayout: props['relayout'] == true,
     ),
+  );
+}
+
+/// Where a diagram's nodes were in the surface's earlier revision, and
+/// where to note where they are now (design C3-D5).
+class _KeptLayout {
+  const _KeptLayout(this.memory, this.surfaceId, this.part, this.revision);
+  final SurfaceLayoutMemory memory;
+  final String surfaceId;
+  final String part;
+  final int revision;
+
+  static _KeptLayout? of(
+    BuildContext context,
+    ComponentNode<ComponentImplementation> node,
+  ) {
+    final scope = HermesSurfaceScope.maybeOf(context);
+    final memory = scope?.layouts;
+    final surfaceId = scope?.surfaceId;
+    if (memory == null || surfaceId == null) return null;
+    return _KeptLayout(memory, surfaceId, node.instanceId, scope!.revision);
+  }
+
+  Map<String, HermesDiagramSlot>? get basis =>
+      memory.basis<Map<String, HermesDiagramSlot>>(surfaceId, part, revision);
+
+  void remember(
+    Map<String, HermesDiagramSlot> placement,
+    Map<String, HermesDiagramSlot>? basis,
+  ) => memory.remember(
+    surfaceId,
+    part,
+    revision,
+    placement: placement,
+    basis: basis,
   );
 }
 
@@ -557,6 +599,8 @@ class _DiagramView extends StatelessWidget {
     required this.down,
     required this.title,
     required this.spoken,
+    this.kept,
+    this.relayout = false,
   });
 
   final List<HermesDiagramNode> nodes;
@@ -570,6 +614,13 @@ class _DiagramView extends StatelessWidget {
   /// label.
   final String title;
   final String spoken;
+
+  /// Where the nodes were in the surface's last revision. `null`: laid out
+  /// from scratch.
+  final _KeptLayout? kept;
+
+  /// This revision asks to be laid out from scratch ("tidy up").
+  final bool relayout;
 
   /// From this width a card counts as wide: an undirected diagram then
   /// flows to the right when that fits.
@@ -619,6 +670,7 @@ class _DiagramView extends StatelessWidget {
       );
       painter.dispose();
     }
+    final previous = kept?.basis;
     HermesDiagramLayout layoutFor(bool down, {double layerGap = 40}) =>
         layoutHermesDiagram(
           nodes: nodes,
@@ -627,6 +679,8 @@ class _DiagramView extends StatelessWidget {
           sizes: sizes,
           down: down,
           layerGap: layerGap,
+          previous: previous,
+          relayout: relayout,
         );
 
     return LayoutBuilder(
@@ -662,6 +716,7 @@ class _DiagramView extends StatelessWidget {
             if (wider.size.width <= width) layout = wider;
           }
         }
+        kept?.remember(layout.placement, previous);
         return _box(context, constraints, layout, down);
       },
     );
