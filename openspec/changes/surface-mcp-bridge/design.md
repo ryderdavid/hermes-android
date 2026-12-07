@@ -34,7 +34,8 @@ Checked on 2026-12-06 against the live gateway checkout
 **Non-Goals**
 
 - Streaming cards from ACP routes (protocol limit).
-- A direct Gemini API or OpenRouter route (open option, below).
+- A direct Gemini API or OpenRouter route (specified separately in
+  `gemini-chat-routes`, route B).
 - Giving agy any Hermes tool beyond the surface tools in this change.
 
 ## Decisions
@@ -95,6 +96,16 @@ withhold the bridge. If a later ACP agent runs a local model, the same
 rule applies and the bridge is not offered. Every surface drawn through
 the bridge keeps its renderer's trust tier.
 
+### MB8. On by default for every ACP agent
+
+Owner decision 2026-12-06. Every ACP agent Hermes starts a session for,
+not only Antigravity, is offered the bridge by default, under the same
+conditions as Antigravity: a viewer advertised surfaces (MB1) and the
+model is not local (MB7). The gateway decides from the ACP transport,
+never from the agent's name, so a newly added ACP agent gets the card
+tools without a code change. There is no per-agent switch in this change;
+if an agent misuses the tools, a per-agent off switch can be added later.
+
 ## Material Expressive conformance
 
 No new UI. Cards drawn through the bridge use the existing renderers and
@@ -111,9 +122,8 @@ the transcript's existing tool rows. No deviations.
 
 ## Open Questions
 
-- A direct Gemini API or OpenRouter provider for chat would put Gemini in
-  Hermes' own loop with token-level streaming and native tools, and would
-  let Step 0 measure Gemini without ACP in between. It needs its own key or
-  account. Owner's call; not part of this change.
-- Whether other ACP agents (beyond Antigravity) should get the bridge by
-  default or per agent.
+- ~~A direct Gemini API or OpenRouter provider for chat.~~ Decided
+  2026-12-06: the owner wants a direct Gemini API route. It is specified
+  in `gemini-chat-routes` (route B), not in this change.
+- ~~Whether other ACP agents get the bridge by default or per agent.~~
+  Decided 2026-12-06: on by default for every ACP agent (MB8).

@@ -90,6 +90,19 @@ with the timeout shorter than the agent's MCP call timeout.
 - **WHEN** a `ui_ask` form from Gemini is not answered in time
 - **THEN** the tool returns "not answered" before agy's MCP call times out
 
+### Requirement: Every ACP agent gets the bridge by default
+The bridge SHALL be offered by default to every ACP agent session Hermes
+starts, not only Antigravity, under the same conditions: a viewer
+advertised surfaces and the model is not local. The gateway SHALL decide
+from the ACP transport and SHALL NOT keep a list of agent names that may
+use it.
+
+#### Scenario: A second ACP agent
+- **WHEN** the owner chats through an ACP agent other than Antigravity,
+  on a cloud model, with the app attached
+- **THEN** the agent's session lists the Hermes surface tools without
+  any per-agent setting
+
 ### Requirement: Local-model sessions do not get the bridge
 The bridge SHALL NOT be offered to an ACP session whose model is local
 under the guardrail of `surface-guardrails-and-baseline`.
