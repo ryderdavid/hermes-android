@@ -1,0 +1,588 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/segmented_list.dart';
+import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/services/agent_threads_controller.dart';
+import 'package:hermes_android/core/services/thread_wire.dart';
+import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/hermes_components.dart';
+import 'package:hermes_android/core/widgets/thread_cards.dart';
+import 'package:hermes_android/core/widgets/thread_markdown.dart';
+
+/// The finished worker report from the bug screenshot: a paragraph, a bold
+/// lead-in with inline code, and a bulleted list with bold labels.
+const _screenshotReport =
+    'The local hmy-p9q fix handles the repeat report: in tests and code, a '
+    'row stored as `role=user` with `display_kind=process_complete` (like row '
+    '35119) shows as a neutral one-line status row, not a "You" bubble with '
+    'the raw output. It hasn\'t been released or installed, so the phone will '
+    'keep showing the bubble until it ships.\n'
+    '\n'
+    '**Checks run** (worktree `hermes-android-hmy-p9q`, branch '
+    '`fix/hmy-p9q-process-complete-bubble`, base 1d7632a, still '
+    'uncommitted):\n'
+    '- **Focused tests:** `chat_display_items_test`, '
+    '`chat_process_complete_test`, `thread_screen_test` and '
+    '`connection_manager_test`, 229 tests, all passed.\n'
+    '- **`flutter analyze`:** no issues.\n'
+    '- **`openspec validate background-process-rows --strict`:** passes. '
+    'Tasks 1.1–4.2 are ticked; 4.3 (commit, release, install, check on the '
+    'phone) is left.';
+
+const _goal = 'Verify existing hmy-p9q local Android fix';
+
+ThreadReportEntry _entry({String? summary, String? subagentId = 'w1'}) =>
+    ThreadReportEntry(
+      subagentId: subagentId,
+      goal: _goal,
+      status: 'completed',
+      toolCount: 17,
+      durationSeconds: 87,
+      summary: summary,
+    );
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget card, {
+  double width = 412,
+  double textScale = 1,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 1600);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: hermesTheme(Brightness.light),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: Scaffold(body: ListView(children: [card])),
+    ),
+  );
+  await tester.pump();
+}
+
+/// Everything the card paints as text, one string per text widget.
+List<String> _texts(WidgetTester tester, Finder card) => [
+  for (final text in tester.widgetList<Text>(
+    find.descendant(of: card, matching: find.byType(Text)),
+  ))
+    text.data ?? text.textSpan?.toPlainText() ?? '',
+];
+
+/// The rendered paragraphs of [card] (not the icons, which are RichText too).
+List<RichText> _paragraphs(WidgetTester tester, Finder card) => [
+  for (final rich in tester.widgetList<RichText>(
+    find.descendant(of: card, matching: find.byType(RichText)),
+  ))
+    if (rich.text.toPlainText().trim().length > 1) rich,
+];
+
+/// The effective style of the first leaf span whose text contains [needle].
+TextStyle? _styleOf(WidgetTester tester, Finder card, String needle) {
+  TextStyle? found;
+  void visit(InlineSpan span, TextStyle? inherited) {
+    if (found != null || span is! TextSpan) return;
+    final style = inherited?.merge(span.style) ?? span.style;
+    if ((span.text ?? '').contains(needle)) {
+      found = style;
+      return;
+    }
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      visit(child, style);
+    }
+  }
+
+  for (final rich in _paragraphs(tester, card)) {
+    visit(rich.text, null);
+  }
+  return found;
+}
+
+void _expectNoRawMarkdown(List<String> texts) {
+  final all = texts.join('\n');
+  expect(all, isNot(contains('**')), reason: all);
+  expect(all, isNot(contains('`')), reason: all);
+  for (final line in all.split('\n')) {
+    expect(line.trimLeft().startsWith('- '), isFalse, reason: line);
+  }
+}
+
+void main() {
+  final reportCard = find.byType(ThreadReportCard);
+
+  group('ThreadReportCard summary renders Markdown', () {
+    testWidgets('the screenshot report shows styled text, not raw syntax', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: _screenshotReport)],
+          ),
+          onOpenThread: (_) {},
+          onContinue: (_) {},
+        ),
+      );
+
+      final texts = _texts(tester, reportCard);
+      _expectNoRawMarkdown(texts);
+      // Title, metadata and actions keep their wording.
+      expect(find.text(_goal), findsOneWidget);
+      expect(find.text('17\u00a0tools · 1m\u00a027s'), findsOneWidget);
+      expect(find.text('Open thread'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+
+      // Bold, inline code and list bullets are styled, not printed.
+      final context = tester.element(reportCard);
+      final theme = Theme.of(context);
+      expect(
+        _styleOf(tester, reportCard, 'Checks run')?.fontWeight,
+        FontWeight.bold,
+      );
+      expect(
+        _styleOf(tester, reportCard, 'Focused tests:')?.fontWeight,
+        FontWeight.bold,
+      );
+      final code = _styleOf(tester, reportCard, 'chat_display_items_test');
+      expect(code?.fontFamily, 'monospace');
+      expect(code?.backgroundColor, theme.colorScheme.surfaceContainerHighest);
+      expect(
+        find.descendant(of: reportCard, matching: find.text('•')),
+        findsNWidgets(3),
+      );
+      // The prose keeps the card's body size and colour.
+      final prose = _styleOf(tester, reportCard, 'The local hmy-p9q fix');
+      expect(prose?.fontSize, theme.textTheme.bodyMedium?.fontSize);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the summary stays selectable', (tester) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: _screenshotReport)],
+          ),
+        ),
+      );
+
+      final paragraphs = _paragraphs(tester, find.byType(ThreadMarkdown));
+      expect(
+        paragraphs.where((p) => p.text.toPlainText().contains('Checks run')),
+        isNotEmpty,
+      );
+      for (final paragraph in paragraphs) {
+        expect(
+          paragraph.selectionRegistrar,
+          isNotNull,
+          reason: paragraph.text.toPlainText(),
+        );
+      }
+      expect(
+        find.ancestor(
+          of: find.byType(ThreadMarkdown),
+          matching: find.byType(SelectionArea),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('remote images are not fetched; links do nothing on tap', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [
+              _entry(
+                summary:
+                    '![build badge](https://example.com/pixel.png)\n\n'
+                    'See [the log](https://example.com/log) for details.',
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(of: reportCard, matching: find.byType(Image)),
+        findsNothing,
+      );
+      expect(find.textContaining('build badge'), findsOneWidget);
+      final texts = _texts(tester, reportCard).join('\n');
+      expect(texts, contains('See the log for details.'));
+      expect(texts, isNot(contains('](')));
+      final link = _styleOf(tester, reportCard, 'the log');
+      final theme = Theme.of(tester.element(reportCard));
+      expect(link?.color, theme.colorScheme.primary);
+
+      await tester.tap(find.textContaining('See the log'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ThreadReportCard), findsOneWidget);
+    });
+
+    testWidgets('an empty summary keeps the muted fallback', (tester) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(entries: [_entry()]),
+          onOpenThread: (_) {},
+        ),
+      );
+
+      final l10n = AppLocalizations.of(tester.element(reportCard))!;
+      final fallback = tester.widget<Text>(
+        find.text(l10n.thread_report_no_summary),
+      );
+      expect(
+        fallback.style?.color,
+        HermesTokens.of(tester.element(reportCard)).muted,
+      );
+      expect(find.text(_goal), findsOneWidget);
+      expect(find.text('Open thread'), findsOneWidget);
+    });
+
+    final long = [
+      _screenshotReport,
+      '',
+      for (var i = 1; i <= 40; i++)
+        '- **Step $i:** ran `check_$i` and it **passed** with no issues.',
+    ].join('\n');
+
+    for (final (name, width, scale) in [
+      ('normal', 412.0, 1.0),
+      ('narrow', 320.0, 1.0),
+      ('large text', 412.0, 2.0),
+      ('narrow large text', 320.0, 2.0),
+    ]) {
+      testWidgets('a long report is bounded and still clean at $name', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          ThreadReportCard(
+            report: ThreadReportAnnotation(entries: [_entry(summary: long)]),
+            onOpenThread: (_) {},
+            onContinue: (_) {},
+          ),
+          width: width,
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+
+        final summary = find.byKey(const Key('thread-report-summary'));
+        expect(summary, findsOneWidget);
+        final context = tester.element(summary);
+        final body = Theme.of(context).textTheme.bodyMedium!;
+        final line =
+            TextScaler.linear(scale).scale(body.fontSize!) * body.height!;
+        final height = tester.getSize(summary).height;
+        expect(height, lessThanOrEqualTo(16 * line + 0.5));
+        expect(height, greaterThan(10 * line));
+        final box = tester.renderObject<RenderThreadMarkdownBound>(summary);
+        expect(box.overflows, isTrue);
+
+        // Parsing happens before the bound, so nothing raw leaks at the cut.
+        _expectNoRawMarkdown(_texts(tester, reportCard));
+        // The actions sit below the bounded summary, inside the card.
+        final cardRect = tester.getRect(reportCard);
+        final summaryRect = tester.getRect(summary);
+        for (final label in ['Open thread', 'Continue']) {
+          final rect = tester.getRect(find.text(label));
+          expect(rect.top, greaterThanOrEqualTo(summaryRect.bottom));
+          expect(rect.bottom, lessThanOrEqualTo(cardRect.bottom));
+        }
+      });
+    }
+
+    testWidgets('a short summary is not faded or clipped', (tester) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: 'Done: **2** files, `ok`.')],
+          ),
+        ),
+      );
+      final summary = find.byKey(const Key('thread-report-summary'));
+      final box = tester.renderObject<RenderThreadMarkdownBound>(summary);
+      expect(box.overflows, isFalse);
+      expect(_texts(tester, reportCard), contains('Done: 2 files, ok.'));
+    });
+  });
+
+  group('ThreadReportCard is a native Hermes card', () {
+    Color fillOf(WidgetTester tester, Finder hermesCard) => tester
+        .widget<Material>(
+          find
+              .descendant(of: hermesCard, matching: find.byType(Material))
+              .first,
+        )
+        .color!;
+
+    testWidgets('one report is one HermesCard with outcome chip, metrics, '
+        'Markdown summary and actions', (tester) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: _screenshotReport)],
+          ),
+          onOpenThread: (_) {},
+          onContinue: (_) {},
+        ),
+      );
+
+      final hermesCard = find.descendant(
+        of: reportCard,
+        matching: find.byType(HermesCard),
+      );
+      expect(hermesCard, findsOneWidget);
+      // Not the stock Card, and not grouped when alone.
+      expect(
+        find.descendant(of: reportCard, matching: find.byType(Card)),
+        findsNothing,
+      );
+      expect(find.byType(SegmentedListGroup), findsNothing);
+
+      final scheme = Theme.of(tester.element(reportCard)).colorScheme;
+      expect(fillOf(tester, hermesCard), scheme.surfaceContainerLow);
+
+      // Header: goal, outcome chip, metrics; then summary; then actions.
+      final chip = find.descendant(
+        of: hermesCard,
+        matching: find.byType(StatusChip),
+      );
+      expect(chip, findsOneWidget);
+      expect(tester.widget<StatusChip>(chip).status, HermesStatus.completed);
+      expect(tester.widget<StatusChip>(chip).label, 'Done');
+      final title = tester.getRect(
+        find.byKey(const Key('thread-report-title')),
+      );
+      final meta = tester.getRect(find.byKey(const Key('thread-report-meta')));
+      final summary = tester.getRect(
+        find.byKey(const Key('thread-report-summary')),
+      );
+      final open = tester.getRect(find.byKey(const Key('thread-report-open')));
+      final card = tester.getRect(hermesCard);
+      expect(tester.getRect(chip).left, greaterThan(title.right - 1));
+      expect(meta.top, greaterThanOrEqualTo(title.bottom));
+      expect(summary.top, greaterThan(meta.bottom));
+      expect(open.top, greaterThanOrEqualTo(summary.bottom));
+      expect(card.contains(open.center), isTrue);
+      // The card spans the chat width less the 16dp margins.
+      expect(card.left, 16);
+      expect(card.width, 412 - 32);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the header reads as one sentence to a screen reader', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(entries: [_entry(summary: 'Done.')]),
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('$_goal · finished, 17 tools · 1m 27s'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('Open thread and Continue are 48dp targets that address the '
+        'entry', (tester) async {
+      final handle = tester.ensureSemantics();
+      final opened = <String?>[];
+      final continued = <String?>[];
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: _screenshotReport)],
+          ),
+          onOpenThread: (entry) => opened.add(entry.subagentId),
+          onContinue: (entry) => continued.add(entry.subagentId),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('thread-report-open')));
+      await tester.tap(find.byKey(const Key('thread-report-continue')));
+      expect(opened, ['w1']);
+      expect(continued, ['w1']);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('a thread without an id offers no actions', (tester) async {
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [_entry(summary: 'Done.', subagentId: null)],
+          ),
+          onOpenThread: (_) {},
+          onContinue: (_) {},
+        ),
+      );
+      expect(find.byType(TextButton), findsNothing);
+      expect(find.byType(HermesCard), findsOneWidget);
+    });
+
+    testWidgets('a failed thread tints its card and says Failed', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [
+              ThreadReportEntry(
+                goal: 'Check CI matrix',
+                status: 'error',
+                toolCount: 3,
+                durationSeconds: 61,
+                summary: '`gh` is not installed on the runner.',
+              ),
+            ],
+          ),
+        ),
+      );
+      final hermesCard = find.byType(HermesCard);
+      final context = tester.element(reportCard);
+      final scheme = Theme.of(context).colorScheme;
+      final tokens = HermesTokens.of(context);
+      expect(tester.widget<HermesCard>(hermesCard).status, HermesStatus.failed);
+      expect(
+        fillOf(tester, hermesCard),
+        Color.alphaBlend(
+          tokens.danger.withValues(alpha: 0.12),
+          scheme.surfaceContainerLow,
+        ),
+      );
+      final chip = tester.widget<StatusChip>(find.byType(StatusChip));
+      expect((chip.status, chip.label), (HermesStatus.failed, 'Failed'));
+      _expectNoRawMarkdown(_texts(tester, reportCard));
+    });
+
+    testWidgets('a report of several threads is a segmented group of cards', (
+      tester,
+    ) async {
+      final opened = <String?>[];
+      await _pump(
+        tester,
+        ThreadReportCard(
+          report: ThreadReportAnnotation(
+            entries: [
+              _entry(summary: _screenshotReport),
+              const ThreadReportEntry(
+                subagentId: 'w2',
+                goal: 'Draft release notes',
+                status: 'interrupted',
+                toolCount: 4,
+                durationSeconds: 12,
+                summary: 'Stopped before **publishing**.',
+              ),
+            ],
+          ),
+          onOpenThread: (entry) => opened.add(entry.subagentId),
+        ),
+      );
+
+      expect(find.byType(SegmentedListGroup), findsOneWidget);
+      final cards = find.byType(HermesCard);
+      expect(cards, findsNWidgets(2));
+      final first = tester.getRect(cards.at(0));
+      final second = tester.getRect(cards.at(1));
+      expect(second.top - first.bottom, closeTo(2, 0.01));
+      expect(
+        tester
+            .widgetList<StatusChip>(find.byType(StatusChip))
+            .map((chip) => chip.label),
+        ['Done', 'Stopped'],
+      );
+      await tester.tap(
+        find.descendant(of: cards.at(1), matching: find.text('Open thread')),
+      );
+      expect(opened, ['w2']);
+      _expectNoRawMarkdown(_texts(tester, reportCard));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ThreadMessageCard text renders Markdown', () {
+    final messageCard = find.byType(ThreadMessageCard);
+
+    testWidgets('an update shows bold and code styled', (tester) async {
+      await _pump(
+        tester,
+        ThreadMessageCard(
+          message: const ThreadMessageAnnotation(
+            messageId: 'm1',
+            kind: ThreadMessageKind.update,
+            subagentId: 'ci',
+            goal: 'Fix CI',
+            text: '2 of 5 jobs **fail** on `API 35`:\n- golden drift\n- lint',
+          ),
+          onOpenThread: () {},
+        ),
+      );
+
+      _expectNoRawMarkdown(_texts(tester, messageCard));
+      expect(
+        _styleOf(tester, messageCard, 'fail')?.fontWeight,
+        FontWeight.bold,
+      );
+      expect(_styleOf(tester, messageCard, 'API 35')?.fontFamily, 'monospace');
+      expect(find.text('Open thread'), findsOneWidget);
+    });
+
+    testWidgets('an open question keeps its container foreground', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ThreadMessageCard(
+          message: const ThreadMessageAnnotation(
+            messageId: 'm2',
+            kind: ThreadMessageKind.question,
+            subagentId: 'lic',
+            goal: 'Check licences',
+            questionId: 'q1',
+            text: 'Drop **pdfx_core** from the release?',
+          ),
+          question: const ThreadQuestionRecord(
+            subagentId: 'lic',
+            state: ThreadQuestionState.pending,
+          ),
+          onReply: (_) {},
+        ),
+      );
+
+      _expectNoRawMarkdown(_texts(tester, messageCard));
+      final scheme = Theme.of(tester.element(messageCard)).colorScheme;
+      expect(
+        _styleOf(tester, messageCard, 'Drop ')?.color,
+        scheme.onTertiaryContainer,
+      );
+      expect(
+        _styleOf(tester, messageCard, 'pdfx_core')?.fontWeight,
+        FontWeight.bold,
+      );
+    });
+  });
+}

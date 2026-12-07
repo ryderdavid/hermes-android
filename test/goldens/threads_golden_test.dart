@@ -370,10 +370,11 @@ void main() {
                     toolCount: 12,
                     durationSeconds: 240,
                     summary:
-                        'Drafted docs/releases/v3.2.0-you.1.md: 9 user-facing '
-                        'changes grouped under Chat, Settings and '
-                        'Notifications. Two items need a screenshot before '
-                        'publishing.',
+                        'Drafted `docs/releases/v3.2.0-you.1.md`: **9 '
+                        'user-facing changes** grouped under Chat, Settings '
+                        'and Notifications.\n'
+                        '- **Needs screenshots:** 2 items before publishing.\n'
+                        '- **Checks:** `flutter analyze` is clean.',
                   ),
                 ],
               ),

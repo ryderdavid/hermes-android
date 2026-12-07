@@ -6,6 +6,7 @@ import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/thread_wire.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/widgets/gateway_insight_card.dart';
+import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/threads_sheet.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
@@ -265,7 +266,23 @@ void main() {
       await pumpThreadChat(tester, messages: history());
 
       expect(find.byType(ThreadReportCard), findsOneWidget);
-      expect(find.text('Draft release notes · finished'), findsOneWidget);
+      // The report is the app's native card, outside any chat bubble.
+      expect(
+        find.descendant(
+          of: find.byType(ThreadReportCard),
+          matching: find.byType(HermesCard),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: find.byType(ThreadReportCard),
+          matching: find.byType(MessageBubble),
+        ),
+        findsNothing,
+      );
+      expect(find.text('Draft release notes'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
       expect(
         find.text('Drafted docs/releases/v3.2.0-you.1.md.'),
         findsOneWidget,
