@@ -1444,6 +1444,97 @@
   "surface_a11y_diagram_edge": "{from} to {to}",
   "surface_a11y_diagram_group": "Group {name}: {members}",
   "surface_diagram_expand": "Expand diagram",
+  "surface_sequence_more_actors": "{count, plural, one{{count} more actor} other{{count} more actors}}",
+  "@surface_sequence_more_actors": {
+    "description": "Under a Sequence on a phone that shows only its first four actors: how many more the expanded view shows (hermes-catalog-v1-1 C3-D7).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surface_sequence_expand": "Show all actors",
+  "@surface_sequence_expand": {
+    "description": "Tooltip of the button that opens a Sequence with every actor and full labels."
+  },
+  "surface_a11y_sequence_actors": "Actors: {actors}",
+  "@surface_a11y_sequence_actors": {
+    "description": "Screen reader: the actors of a Sequence, in order, comma-separated.",
+    "placeholders": {
+      "actors": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_a11y_sequence_message": "{index}. {from} to {to}: {label}",
+  "@surface_a11y_sequence_message": {
+    "description": "Screen reader: one Sequence message that waits for an answer. index is its position.",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_a11y_sequence_message_async": "{index}. {from} to {to}, without waiting: {label}",
+  "@surface_a11y_sequence_message_async": {
+    "description": "Screen reader: one Sequence message sent without waiting.",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_a11y_sequence_message_reply": "{index}. {from} replies to {to}: {label}",
+  "@surface_a11y_sequence_message_reply": {
+    "description": "Screen reader: one Sequence message that answers an earlier one.",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_a11y_sequence_message_self": "{index}. {from}, to itself: {label}",
+  "@surface_a11y_sequence_message_self": {
+    "description": "Screen reader: one Sequence message an actor sends to itself.",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "surface_recommended": "Recommended",
   "surface_choose": "Choose",
   "surface_a11y_choose": "Choose {option}",

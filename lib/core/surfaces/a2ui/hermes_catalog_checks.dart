@@ -6,6 +6,7 @@
 library;
 
 import 'hermes_data_components.dart' show HermesLimits;
+import 'hermes_sequence.dart' show HermesSequenceLimits;
 
 final _identifier = RegExp(r'^[a-z][a-z0-9_]{0,47}$');
 const _tones = {'neutral', 'ok', 'warn', 'bad', 'info'};
@@ -140,6 +141,55 @@ String? hermesComponentProblem(Map<Object?, Object?> component) {
         for (final member in members) {
           if (!known.contains(member)) return 'dangling_reference';
           if (!grouped.add(member)) return 'duplicate_id';
+        }
+      }
+    case 'Sequence':
+      final actors = component['actors'];
+      final messages = component['messages'];
+      final frames = component['frames'] ?? const <Object?>[];
+      if (actors is! List ||
+          actors.length < 2 ||
+          actors.length > HermesSequenceLimits.actors ||
+          messages is! List ||
+          messages.isEmpty ||
+          messages.length > HermesSequenceLimits.messages ||
+          frames is! List ||
+          frames.length > 12) {
+        return 'limit';
+      }
+      final actorIds = [for (final actor in _maps(actors)) actor['id']];
+      final messageIds = [
+        for (final message in _maps(messages))
+          if (message.containsKey('id')) message['id'],
+      ];
+      if ([
+            ...actorIds,
+            ...messageIds,
+          ].any((id) => id is! String || !_identifier.hasMatch(id)) ||
+          !_unique([...actorIds, ...messageIds])) {
+        return 'duplicate_id';
+      }
+      final known = actorIds.toSet();
+      for (final message in _maps(messages)) {
+        final kind = message['kind'] ?? 'sync';
+        if (!_enum(kind, const {'sync', 'async', 'reply', 'self'})) {
+          return 'enum';
+        }
+        if (!known.contains(message['from']) ||
+            !known.contains(message['to'])) {
+          return 'dangling_reference';
+        }
+        // A message to oneself is a `self` loop, and only that.
+        if ((message['from'] == message['to']) != (kind == 'self')) {
+          return 'enum';
+        }
+      }
+      final highlightable = {...known, ...messageIds};
+      for (final frame in _maps(frames)) {
+        final highlight = frame['highlight'];
+        if (highlight is! List ||
+            highlight.any((id) => !highlightable.contains(id))) {
+          return 'dangling_reference';
         }
       }
     case 'OptionCompare':

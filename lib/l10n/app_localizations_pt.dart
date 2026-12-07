@@ -3791,6 +3791,64 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_diagram_expand => 'Expandir diagrama';
 
   @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mais $count atores',
+      one: 'mais $count ator',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => 'Mostrar todos os atores';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return 'Atores: $actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from para $to: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from para $to, sem esperar: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from responde a $to: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $from, para si mesmo: $label';
+  }
+
+  @override
   String get surface_recommended => 'Recomendado';
 
   @override
@@ -9851,6 +9909,64 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_diagram_expand => 'Expandir diagrama';
+
+  @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mais $count atores',
+      one: 'mais $count ator',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => 'Mostrar todos os atores';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return 'Atores: $actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from para $to: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from para $to, sem esperar: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from responde a $to: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $from, para si mesmo: $label';
+  }
 
   @override
   String get surface_recommended => 'Recomendado';

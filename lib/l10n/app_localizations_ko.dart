@@ -3679,6 +3679,63 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_diagram_expand => '다이어그램 확대';
 
   @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '액터 $count개 더',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => '모든 액터 보기';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return '액터: $actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from에서 $to(으)로: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from에서 $to(으)로, 기다리지 않음: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from이(가) $to에 응답: $label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $from, 자기 자신에게: $label';
+  }
+
+  @override
   String get surface_recommended => '추천';
 
   @override

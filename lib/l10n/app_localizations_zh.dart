@@ -3643,6 +3643,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_diagram_expand => '展开图表';
 
   @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个参与者',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => '显示所有参与者';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return '参与者：$actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from 到 $to：$label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from 到 $to，无需等待：$label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from 回复 $to：$label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $from，对自身：$label';
+  }
+
+  @override
   String get surface_recommended => '推荐';
 
   @override
@@ -9516,6 +9573,63 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_diagram_expand => '展开图表';
+
+  @override
+  String surface_sequence_more_actors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个参与者',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_sequence_expand => '显示所有参与者';
+
+  @override
+  String surface_a11y_sequence_actors(String actors) {
+    return '参与者：$actors';
+  }
+
+  @override
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from 到 $to：$label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from 到 $to，无需等待：$label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  ) {
+    return '$index. $from 回复 $to：$label';
+  }
+
+  @override
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  ) {
+    return '$index. $from，对自身：$label';
+  }
 
   @override
   String get surface_recommended => '推荐';

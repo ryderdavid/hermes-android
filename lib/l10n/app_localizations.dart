@@ -6238,6 +6238,67 @@ abstract class AppLocalizations {
   /// **'Expand diagram'**
   String get surface_diagram_expand;
 
+  /// Under a Sequence on a phone that shows only its first four actors: how many more the expanded view shows (hermes-catalog-v1-1 C3-D7).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} more actor} other{{count} more actors}}'**
+  String surface_sequence_more_actors(int count);
+
+  /// Tooltip of the button that opens a Sequence with every actor and full labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all actors'**
+  String get surface_sequence_expand;
+
+  /// Screen reader: the actors of a Sequence, in order, comma-separated.
+  ///
+  /// In en, this message translates to:
+  /// **'Actors: {actors}'**
+  String surface_a11y_sequence_actors(String actors);
+
+  /// Screen reader: one Sequence message that waits for an answer. index is its position.
+  ///
+  /// In en, this message translates to:
+  /// **'{index}. {from} to {to}: {label}'**
+  String surface_a11y_sequence_message(
+    String index,
+    String from,
+    String to,
+    String label,
+  );
+
+  /// Screen reader: one Sequence message sent without waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{index}. {from} to {to}, without waiting: {label}'**
+  String surface_a11y_sequence_message_async(
+    String index,
+    String from,
+    String to,
+    String label,
+  );
+
+  /// Screen reader: one Sequence message that answers an earlier one.
+  ///
+  /// In en, this message translates to:
+  /// **'{index}. {from} replies to {to}: {label}'**
+  String surface_a11y_sequence_message_reply(
+    String index,
+    String from,
+    String to,
+    String label,
+  );
+
+  /// Screen reader: one Sequence message an actor sends to itself.
+  ///
+  /// In en, this message translates to:
+  /// **'{index}. {from}, to itself: {label}'**
+  String surface_a11y_sequence_message_self(
+    String index,
+    String from,
+    String label,
+  );
+
   /// No description provided for @surface_recommended.
   ///
   /// In en, this message translates to:
