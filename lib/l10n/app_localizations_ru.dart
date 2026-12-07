@@ -3788,6 +3788,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_a11y_interval => 'с интервалом';
 
   @override
+  String surface_chart_table_note(String reason) {
+    return 'Показано в виде таблицы: $reason';
+  }
+
+  @override
+  String get surface_chart_table_x => 'Элемент';
+
+  @override
+  String get surface_chart_table_value => 'Значение';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '$count секторов — слишком много для круговой диаграммы';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x =>
+      'значения x смешивают числа и текст';
+
+  @override
+  String get surface_chart_unfit_values =>
+      'некоторые значения не являются числами';
+
+  @override
+  String get surface_chart_unfit_points =>
+      'больше точек, чем может отобразить диаграмма';
+
+  @override
+  String get surface_chart_unfit_failed => 'не удалось нарисовать диаграмму';
+
+  @override
   String get kanban_board_summary_as_of_fixture => 'пример';
 
   @override

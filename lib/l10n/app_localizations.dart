@@ -6202,6 +6202,54 @@ abstract class AppLocalizations {
   /// **'with an interval'**
   String get surface_a11y_interval;
 
+  /// One line under a chart drawn as a table because it could not be drawn as a chart. reason is one of the surface_chart_unfit_* strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as a table: {reason}'**
+  String surface_chart_table_note(String reason);
+
+  /// No description provided for @surface_chart_table_x.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get surface_chart_table_x;
+
+  /// No description provided for @surface_chart_table_value.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get surface_chart_table_value;
+
+  /// Why a pie chart is shown as a table. count is above 12.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} slices are more than a pie can show'**
+  String surface_chart_unfit_slices(int count);
+
+  /// No description provided for @surface_chart_unfit_mixed_x.
+  ///
+  /// In en, this message translates to:
+  /// **'its x values mix numbers and text'**
+  String get surface_chart_unfit_mixed_x;
+
+  /// No description provided for @surface_chart_unfit_values.
+  ///
+  /// In en, this message translates to:
+  /// **'some values are not numbers'**
+  String get surface_chart_unfit_values;
+
+  /// No description provided for @surface_chart_unfit_points.
+  ///
+  /// In en, this message translates to:
+  /// **'it has more points than a chart can draw'**
+  String get surface_chart_unfit_points;
+
+  /// No description provided for @surface_chart_unfit_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'the chart could not be drawn'**
+  String get surface_chart_unfit_failed;
+
   /// No description provided for @kanban_board_summary_as_of_fixture.
   ///
   /// In en, this message translates to:

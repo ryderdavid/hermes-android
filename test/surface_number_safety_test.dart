@@ -120,37 +120,38 @@ void main() {
 
     for (final kind in ['line', 'bar', 'scatter', 'pie']) {
       for (final y in ['NaN', '1e30', '1e308', '-1e308', 'Infinity']) {
-        testWidgets(
-          '$kind with y "$y" from the data model shows its summary',
-          (tester) async {
-            final probe = await _pump(
-              tester,
-              _chart(
-                kind,
-                a2uiPath('/series'),
-                data: {
-                  'series': [
-                    {
-                      'name': 's',
-                      'points': [
-                        {'x': 0, 'y': 1},
-                        {'x': 1, 'y': y},
-                      ],
-                    },
-                  ],
-                },
-              ),
-            );
-            expect(probe.failures, isEmpty);
-            expect(
-              find.byKey(const Key('surface-chart-summary')),
-              findsOneWidget,
-            );
-            expect(find.byKey(Key('surface-chart-$kind')), findsNothing);
-            expect(tester.takeException(), isNull);
-          },
-          timeout: _quick,
-        );
+        testWidgets('$kind with y "$y" from the data model shows a table', (
+          tester,
+        ) async {
+          final probe = await _pump(
+            tester,
+            _chart(
+              kind,
+              a2uiPath('/series'),
+              data: {
+                'series': [
+                  {
+                    'name': 's',
+                    'points': [
+                      {'x': 0, 'y': 1},
+                      {'x': 1, 'y': y},
+                    ],
+                  },
+                ],
+              },
+            ),
+          );
+          expect(probe.failures, isEmpty);
+          // Fails closed to a table of the values, as written (C3-D4).
+          expect(find.byKey(const Key('surface-chart-table')), findsOneWidget);
+          expect(
+            find.text('Shown as a table: some values are not numbers'),
+            findsOneWidget,
+          );
+          expect(find.text(y), findsOneWidget);
+          expect(find.byKey(Key('surface-chart-$kind')), findsNothing);
+          expect(tester.takeException(), isNull);
+        }, timeout: _quick);
       }
     }
 
@@ -176,7 +177,7 @@ void main() {
           ]),
         );
         expect(probe.failures, isEmpty);
-        expect(find.byKey(const Key('surface-chart-summary')), findsOneWidget);
+        expect(find.byKey(const Key('surface-chart-table')), findsOneWidget);
         expect(find.byType(LineChart), findsNothing);
       },
       timeout: _quick,
@@ -242,11 +243,7 @@ void main() {
               'component': 'Sparkline',
               'values': a2uiPath('/values'),
             },
-            {
-              'id': 'bars',
-              'component': 'BarList',
-              'items': a2uiPath('/items'),
-            },
+            {'id': 'bars', 'component': 'BarList', 'items': a2uiPath('/items')},
             {
               'id': 'progress',
               'component': 'Progress',

@@ -3617,6 +3617,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_a11y_interval => '含区间';
 
   @override
+  String surface_chart_table_note(String reason) {
+    return '以表格显示：$reason';
+  }
+
+  @override
+  String get surface_chart_table_x => '项目';
+
+  @override
+  String get surface_chart_table_value => '数值';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '$count 个扇区超出饼图可显示的数量';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x => 'x 值混合了数字和文本';
+
+  @override
+  String get surface_chart_unfit_values => '部分值不是数字';
+
+  @override
+  String get surface_chart_unfit_points => '点数超出图表可绘制的上限';
+
+  @override
+  String get surface_chart_unfit_failed => '无法绘制图表';
+
+  @override
   String get kanban_board_summary_as_of_fixture => '示例';
 
   @override
@@ -9490,6 +9518,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_a11y_interval => '含区间';
+
+  @override
+  String surface_chart_table_note(String reason) {
+    return '以表格显示：$reason';
+  }
+
+  @override
+  String get surface_chart_table_x => '项目';
+
+  @override
+  String get surface_chart_table_value => '数值';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '$count 个扇区超出饼图可显示的数量';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x => 'x 值混合了数字和文本';
+
+  @override
+  String get surface_chart_unfit_values => '部分值不是数字';
+
+  @override
+  String get surface_chart_unfit_points => '点数超出图表可绘制的上限';
+
+  @override
+  String get surface_chart_unfit_failed => '无法绘制图表';
 
   @override
   String get kanban_board_summary_as_of_fixture => '示例';

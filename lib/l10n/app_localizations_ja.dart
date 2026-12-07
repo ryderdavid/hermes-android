@@ -3651,6 +3651,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_a11y_interval => '区間あり';
 
   @override
+  String surface_chart_table_note(String reason) {
+    return '表として表示: $reason';
+  }
+
+  @override
+  String get surface_chart_table_x => '項目';
+
+  @override
+  String get surface_chart_table_value => '値';
+
+  @override
+  String surface_chart_unfit_slices(int count) {
+    return '円グラフには$count個の区分は多すぎます';
+  }
+
+  @override
+  String get surface_chart_unfit_mixed_x => 'x の値に数値と文字列が混在しています';
+
+  @override
+  String get surface_chart_unfit_values => '数値でない値があります';
+
+  @override
+  String get surface_chart_unfit_points => 'グラフに描ける点の数を超えています';
+
+  @override
+  String get surface_chart_unfit_failed => 'グラフを描画できませんでした';
+
+  @override
   String get kanban_board_summary_as_of_fixture => 'サンプル';
 
   @override

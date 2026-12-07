@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
-import 'hermes_data_components.dart' show HermesLimits;
+import 'hermes_data_components.dart' show HermesLimits, hermesTable;
 import 'hermes_provenance.dart';
 import 'hermes_support.dart';
 
@@ -117,6 +117,127 @@ HermesInterval? _interval(Map<String, Object?> point) {
   return (lo: lo, hi: hi);
 }
 
+/// Why a chart is shown as a table instead (design C3-D4).
+enum HermesChartUnfit {
+  /// A pie with more slices than [HermesLimits.pieSlices].
+  slices,
+
+  /// A series with more points than [HermesLimits.chartPoints].
+  points,
+
+  /// A line or scatter whose x values are numbers and text at once.
+  mixedX,
+
+  /// A value that is not a number a chart can be given.
+  notNumbers,
+
+  /// The chart could not be drawn.
+  failed,
+}
+
+/// Why the `series` of a chart of [kind] cannot be drawn by that kind, or
+/// `null` when they can. [invalid] is [hermesChartInput]'s verdict on the
+/// values. The gateway refuses the same shapes at write time; this is the
+/// backstop for stored and data-bound charts.
+({HermesChartUnfit why, int count})? hermesChartUnfit(
+  Object? raw, {
+  required String kind,
+  required bool invalid,
+}) {
+  final pie = kind == 'pie';
+  var numbers = false;
+  var texts = false;
+  for (final item in hermesObjects(
+    raw,
+    limit: pie ? 1 : HermesLimits.chartSeries,
+  )) {
+    final points = hermesObjects(
+      item['points'],
+      limit: HermesLimits.chartPoints + 1,
+    );
+    if (pie && points.length > HermesLimits.pieSlices) {
+      return (why: HermesChartUnfit.slices, count: points.length);
+    }
+    if (points.length > HermesLimits.chartPoints) {
+      return (why: HermesChartUnfit.points, count: points.length);
+    }
+    for (final point in points) {
+      switch (point['x']) {
+        case num _:
+          numbers = true;
+        case String _:
+          texts = true;
+      }
+    }
+  }
+  // Bars put every x on a category axis; only line and scatter need one kind.
+  if (numbers && texts && !pie && kind != 'bar') {
+    return (why: HermesChartUnfit.mixedX, count: 0);
+  }
+  if (invalid) return (why: HermesChartUnfit.notNumbers, count: 0);
+  return null;
+}
+
+/// A chart's values as the columns and rows of a catalog `Table`: the x
+/// column, then one per series, one row per x in first-seen order, at most
+/// [HermesLimits.tableRows] rows. A series with two points at one x gets a
+/// second row there. A value that is not a usable number is shown as
+/// written. `null` when no point has an x a row can be keyed by.
+({List<Map<String, Object?>> columns, List<Map<String, Object?>> rows})?
+hermesChartTable(
+  Object? raw, {
+  required bool pie,
+  required String xHeading,
+  required String valueHeading,
+}) {
+  final series = hermesObjects(raw, limit: pie ? 1 : HermesLimits.chartSeries);
+  final rows = <String, Map<String, Object?>>{};
+  for (final (index, item) in series.indexed) {
+    final seen = <String, int>{};
+    for (final point in hermesObjects(
+      item['points'],
+      limit: HermesLimits.chartPoints,
+    )) {
+      final x = point['x'];
+      if (x is! num && x is! String) continue;
+      final text = _xText(x as Object);
+      // The nth point of this series at x goes in the nth row for x.
+      final nth = seen[text] = (seen[text] ?? 0) + 1;
+      final key = '$nth $text';
+      if (!rows.containsKey(key)) {
+        if (rows.length >= HermesLimits.tableRows) continue;
+        rows[key] = {'x': x};
+      }
+      rows[key]!['s$index'] = switch (hermesPlain(point['y'])) {
+        final num n => hermesSafeNumber(n) ?? hermesNumberText(n),
+        final String written => written,
+        _ => null,
+      };
+    }
+  }
+  if (rows.isEmpty) return null;
+  return (
+    columns: [
+      {'key': 'x', 'label': xHeading},
+      for (final (index, item) in series.indexed)
+        {
+          'key': 's$index',
+          'label': switch ('${item['name'] ?? ''}'.trim()) {
+            '' => valueHeading,
+            final name => name,
+          },
+          'format': 'number',
+        },
+    ],
+    rows: rows.values.toList(growable: false),
+  );
+}
+
+/// Stands in for the chart package in tests: called as each chart is
+/// drawn, and made to throw to prove a failed drawing falls back.
+@visibleForTesting
+void Function()? debugHermesChartDraw;
+
 /// The lowest and highest of an axis, widened so that the span is never
 /// zero and never so small beside the values that a step along it would
 /// vanish in a double, and the step between labels: about one [steps]th of
@@ -211,8 +332,10 @@ String hermesChartDescription(
 
 /// A line, bar, scatter or pie chart. Colours come from the colour scheme;
 /// the payload names a kind and gives numbers, nothing else. Its `summary`
-/// and every value are exposed as the chart's semantics label, and the
-/// summary is what is shown if the drawing fails.
+/// and every value are exposed as the chart's semantics label. Data its
+/// kind cannot draw, or a drawing that fails, is shown as a table of the
+/// same values with a note giving the reason; the summary alone only when
+/// no table can be formed either (design C3-D4).
 Widget buildHermesChart(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -236,20 +359,55 @@ Widget buildHermesChart(
     hermesChartDescription(context.l10n, summary, series),
     note.spokenLabel(context),
   ].join('. ');
-  final drawable = !input.invalid && series.any((one) => one.points.isNotEmpty);
+  final xLabel = hermesText(props['xLabel']);
+  final yLabel = hermesText(props['yLabel']);
 
-  Widget chart;
-  try {
-    chart = !drawable
-        ? _SummaryOnly(summary)
-        : _HermesChart(
-            kind: kind,
-            series: series,
-            xLabel: hermesText(props['xLabel']),
-            yLabel: hermesText(props['yLabel']),
-          );
-  } catch (_) {
+  // Read only when the chart cannot be drawn.
+  Widget fallback(HermesChartUnfit why, [int count = 0]) {
+    final l10n = context.l10n;
+    final table = hermesChartTable(
+      props['series'],
+      pie: kind == 'pie',
+      xHeading: xLabel ?? l10n.surface_chart_table_x,
+      valueHeading: yLabel ?? l10n.surface_chart_table_value,
+    );
+    if (table == null) return _SummaryOnly(summary);
+    final reason = switch (why) {
+      HermesChartUnfit.slices => l10n.surface_chart_unfit_slices(count),
+      HermesChartUnfit.points => l10n.surface_chart_unfit_points,
+      HermesChartUnfit.mixedX => l10n.surface_chart_unfit_mixed_x,
+      HermesChartUnfit.notNumbers => l10n.surface_chart_unfit_values,
+      HermesChartUnfit.failed => l10n.surface_chart_unfit_failed,
+    };
+    return KeyedSubtree(
+      key: const Key('surface-chart-table'),
+      child: hermesTable(
+        context,
+        columns: table.columns,
+        rows: table.rows,
+        caption: l10n.surface_chart_table_note(reason),
+      ),
+    );
+  }
+
+  final unfit = hermesChartUnfit(
+    props['series'],
+    kind: kind,
+    invalid: input.invalid,
+  );
+  final Widget chart;
+  if (unfit != null) {
+    chart = fallback(unfit.why, unfit.count);
+  } else if (!series.any((one) => one.points.isNotEmpty)) {
     chart = _SummaryOnly(summary);
+  } else {
+    chart = _HermesChart(
+      kind: kind,
+      series: series,
+      xLabel: xLabel,
+      yLabel: yLabel,
+      onFailure: () => fallback(HermesChartUnfit.failed),
+    );
   }
   return Semantics(
     container: true,
@@ -288,6 +446,7 @@ class _HermesChart extends StatelessWidget {
   const _HermesChart({
     required this.kind,
     required this.series,
+    required this.onFailure,
     this.xLabel,
     this.yLabel,
   });
@@ -297,8 +456,20 @@ class _HermesChart extends StatelessWidget {
   final String? xLabel;
   final String? yLabel;
 
+  /// What is shown instead when drawing throws.
+  final Widget Function() onFailure;
+
   @override
   Widget build(BuildContext context) {
+    try {
+      debugHermesChartDraw?.call();
+      return _draw(context);
+    } catch (_) {
+      return onFailure();
+    }
+  }
+
+  Widget _draw(BuildContext context) {
     final colors = hermesSeriesColors(context);
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -694,56 +865,63 @@ class _HermesChart extends StatelessWidget {
     final y = _yAxis(fromZero: true, values: totals.expand((list) => list));
     return LayoutBuilder(
       builder: (context, constraints) {
-        final slot =
-            (constraints.maxWidth - 48) /
-            math.max(1, labels.length) /
-            math.max(1, series.length);
-        final width = (slot * 0.6).clamp(2.0, 28.0);
-        return BarChart(
-          BarChartData(
-            minY: y.low,
-            maxY: y.high,
-            gridData: _grid(context, y.interval),
-            borderData: _noBorder,
-            titlesData: _titles(
-              context,
-              yInterval: y.interval,
-              categories: labels,
-            ),
-            barTouchData: const BarTouchData(enabled: false),
-            barGroups: [
-              for (var position = 0; position < labels.length; position++)
-                BarChartGroupData(
-                  x: position,
-                  barsSpace: 2,
-                  barRods: [
-                    for (var index = 0; index < series.length; index++)
-                      BarChartRodData(
-                        toY: totals[index][position],
-                        // An estimate is a pale bar with a dashed outline.
-                        color: series[index].isEstimate
-                            ? colors[index % colors.length].withValues(
-                                alpha: bandOpacity,
-                              )
-                            : colors[index % colors.length],
-                        borderSide: series[index].isEstimate
-                            ? BorderSide(
-                                color: colors[index % colors.length],
-                                width: 1.5,
-                              )
-                            : null,
-                        borderDashArray: series[index].isEstimate ? dash : null,
-                        width: width,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(3),
+        try {
+          final slot =
+              (constraints.maxWidth - 48) /
+              math.max(1, labels.length) /
+              math.max(1, series.length);
+          final width = (slot * 0.6).clamp(2.0, 28.0);
+          return BarChart(
+            BarChartData(
+              minY: y.low,
+              maxY: y.high,
+              gridData: _grid(context, y.interval),
+              borderData: _noBorder,
+              titlesData: _titles(
+                context,
+                yInterval: y.interval,
+                categories: labels,
+              ),
+              barTouchData: const BarTouchData(enabled: false),
+              barGroups: [
+                for (var position = 0; position < labels.length; position++)
+                  BarChartGroupData(
+                    x: position,
+                    barsSpace: 2,
+                    barRods: [
+                      for (var index = 0; index < series.length; index++)
+                        BarChartRodData(
+                          toY: totals[index][position],
+                          // An estimate is a pale bar with a dashed outline.
+                          color: series[index].isEstimate
+                              ? colors[index % colors.length].withValues(
+                                  alpha: bandOpacity,
+                                )
+                              : colors[index % colors.length],
+                          borderSide: series[index].isEstimate
+                              ? BorderSide(
+                                  color: colors[index % colors.length],
+                                  width: 1.5,
+                                )
+                              : null,
+                          borderDashArray: series[index].isEstimate
+                              ? dash
+                              : null,
+                          width: width,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(3),
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-          duration: _still,
-        );
+                    ],
+                  ),
+              ],
+            ),
+            duration: _still,
+          );
+        } catch (_) {
+          // Built at layout, after [build] has returned.
+          return onFailure();
+        }
       },
     );
   }

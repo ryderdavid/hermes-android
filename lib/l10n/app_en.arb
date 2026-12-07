@@ -1438,6 +1438,30 @@
     }
   },
   "surface_a11y_interval": "with an interval",
+  "surface_chart_table_note": "Shown as a table: {reason}",
+  "@surface_chart_table_note": {
+    "description": "One line under a chart drawn as a table because it could not be drawn as a chart. reason is one of the surface_chart_unfit_* strings.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_chart_table_x": "Item",
+  "surface_chart_table_value": "Value",
+  "surface_chart_unfit_slices": "{count} slices are more than a pie can show",
+  "@surface_chart_unfit_slices": {
+    "description": "Why a pie chart is shown as a table. count is above 12.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surface_chart_unfit_mixed_x": "its x values mix numbers and text",
+  "surface_chart_unfit_values": "some values are not numbers",
+  "surface_chart_unfit_points": "it has more points than a chart can draw",
+  "surface_chart_unfit_failed": "the chart could not be drawn",
   "kanban_board_summary_as_of_fixture": "sample",
   "surface_a11y_diagram_nodes": "Nodes: {nodes}",
   "surface_a11y_diagram_edges": "Connections: {edges}",

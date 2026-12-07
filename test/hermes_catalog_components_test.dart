@@ -184,7 +184,7 @@ void main() {
       }
     });
 
-    testWidgets('a bound series over the limit is cut, not refused', (
+    testWidgets('a bound series over the limit is a table, not refused', (
       tester,
     ) async {
       final probe = await _pump(
@@ -214,8 +214,17 @@ void main() {
         ),
       );
       _expectDrawn(tester, probe);
-      final data = tester.widget<LineChart>(find.byType(LineChart)).data;
-      expect(data.lineBarsData.single.spots, hasLength(500));
+      // More points than a chart draws: the values as a table of at most
+      // 200 rows (C3-D4). x and y are equal, so a kept row shows its number
+      // twice.
+      expect(find.byType(LineChart), findsNothing);
+      expect(find.byKey(const Key('surface-chart-table')), findsOneWidget);
+      expect(
+        find.text('Shown as a table: it has more points than a chart can draw'),
+        findsOneWidget,
+      );
+      expect(find.text('199'), findsNWidgets(2));
+      expect(find.text('200'), findsNothing);
     });
   });
 
