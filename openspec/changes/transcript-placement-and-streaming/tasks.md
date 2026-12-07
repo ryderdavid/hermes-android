@@ -29,7 +29,7 @@ Bead: hmy-b9hc.2.2.
   time, renderer memory per WebView, idle WebView count) are recorded in
   `surface-guardrails-and-baseline/design.md`. Use them to set the
   trim-memory level in P7.
-- [ ] 2.2 [app] Pin `androidx.webkit` 1.17.x in
+- [x] 2.2 [app] Pin `androidx.webkit` 1.17.x in
   `android/app/build.gradle.kts`. Call `WebViewCompat.startUpWebView`
   when the first workspace-capable surface becomes visible, with a
   fallback where unsupported. Verify with a unit test of the trigger and
