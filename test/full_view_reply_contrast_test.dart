@@ -1,7 +1,7 @@
-// Text contrast of the full-view reply (hmy-b9hc.1.4): the Material
-// Expressive 4.5:1 text floor under hermesTheme, light and dark, blue seed
-// and Hermes gold, with and without pure black. Values are recorded in
-// surface-guardrails-and-baseline design.md.
+// Text contrast of the full-view reply (hmy-b9hc.1.4, hmy-b9hc.17): the
+// Material Expressive 4.5:1 text floor under hermesTheme, light and dark,
+// blue seed and Hermes gold, with and without pure black. Values are
+// recorded in surface-guardrails-and-baseline design.md.
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +11,53 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'goldens/golden_harness.dart' show goldenMatrix;
 
+const _reply =
+    '# Plan\n\nThe `deploy` step is [next](https://example.com).\n\n'
+    '> Quoted note.';
+
+/// The colour [needle] is painted in, as rendered: the span styles from the
+/// root of the [RichText] down to the span holding it, merged.
+Color? _renderedColor(WidgetTester tester, String needle) {
+  final rich = tester.widget<RichText>(
+    find.byWidgetPredicate(
+      (w) => w is RichText && w.text.toPlainText().contains(needle),
+    ),
+  );
+  Color? found;
+  void visit(InlineSpan span, TextStyle? inherited) {
+    final style = inherited?.merge(span.style) ?? span.style;
+    if (span is TextSpan) {
+      if (span.text?.contains(needle) ?? false) found ??= style?.color;
+      for (final child in span.children ?? const <InlineSpan>[]) {
+        visit(child, style);
+      }
+    }
+  }
+
+  visit(rich.text, null);
+  return found;
+}
+
+/// What [needle] sits on: the nearest filled box above its text inside the
+/// reply, else the reply's own surface.
+Color _backdropOf(WidgetTester tester, String needle, Color surface) {
+  final text = find.byWidgetPredicate(
+    (w) => w is RichText && w.text.toPlainText().contains(needle),
+  );
+  for (final box in tester.widgetList<DecoratedBox>(
+    find.ancestor(of: text, matching: find.byType(DecoratedBox)),
+  )) {
+    final fill = switch (box.decoration) {
+      BoxDecoration(:final color?) => color,
+      _ => null,
+    };
+    if (fill != null) return fill;
+  }
+  return surface;
+}
+
 void main() {
-  testWidgets('prose, headings and inline code meet 4.5:1 on the reply', (
+  testWidgets('prose, headings, code, links and quotes meet 4.5:1', (
     tester,
   ) async {
     for (final variant in goldenMatrix) {
@@ -23,11 +68,7 @@ void main() {
           theme: variant.theme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: FullViewReply(
-              reply: ValueNotifier('# Plan\n\nThe `deploy` step is next.'),
-            ),
-          ),
+          home: Scaffold(body: FullViewReply(reply: ValueNotifier(_reply))),
         ),
       );
       final onSurface = Theme.of(
@@ -60,9 +101,19 @@ void main() {
           reason: '${variant.name} $name',
         );
       }
-      // Not asserted, recorded as found: links (flutter_markdown's
-      // Colors.blue) measure 2.83:1 in light, and block quotes (onSurface on
-      // Colors.blue.shade100) 1.08:1 in dark. See design.md.
+      // Links and quotes as rendered: flutter_markdown merges a quote's
+      // paragraph style over the sheet's blockquote style, and fills the
+      // quote with blockquoteDecoration.
+      for (final (name, needle) in [('a', 'next'), ('blockquote', 'Quoted')]) {
+        expect(
+          contrastRatio(
+            _renderedColor(tester, needle) ?? onSurface,
+            _backdropOf(tester, needle, background),
+          ),
+          greaterThanOrEqualTo(4.5),
+          reason: '${variant.name} $name',
+        );
+      }
     }
   });
 }

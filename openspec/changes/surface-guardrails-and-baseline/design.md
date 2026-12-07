@@ -279,21 +279,37 @@ Resolution of hmy-b9hc.1.4 (2026-12-07):
   due for review at G1.
 - Text contrast of `FullViewReply` (`test/full_view_reply_contrast_test.dart`,
   the golden matrix: light, dark and pure black; blue seed and Hermes gold).
-  Background `surfaceContainerLow`; the text uses
-  `MarkdownStyleSheet.fromTheme`.
+  Background `surfaceContainerLow`. Measured first with
+  `MarkdownStyleSheet.fromTheme` (hmy-b9hc.1.4): links (`Colors.blue`)
+  2.83:1 in light and block quotes (`onSurface` on `Colors.blue.shade100`)
+  1.08:1 in dark failed the floor.
+
+Resolution of hmy-b9hc.17 (2026-12-07):
+
+- `FullViewReply` now uses `fullViewReplyStyleSheet`: `fromTheme` for type
+  and spacing, every colour from a scheme role, following
+  `threadMarkdownStyleSheet`. Links `primary`; inline code and code blocks
+  on `surfaceContainerHighest` (as chat messages); block quotes unfilled,
+  marked by a 3dp `primary` rule with a 12dp inset; table border and
+  horizontal rule `outlineVariant`, the rule at the M3 divider's 1dp
+  (was flutter_markdown's 5dp); checkbox `primary`. Links and quotes are
+  measured as rendered, against what they sit on (flutter_markdown paints
+  a quote's text in its paragraph style, so it is `onSurface`).
 
   | Text | Light (blue / gold) | Dark and black (blue / gold) | Floor 4.5:1 |
   |---|---|---|---|
   | Prose (`bodyMedium`, `onSurface`) | 15.56 / 15.56 | 13.33 / 13.25 | meets |
   | Headings | 15.56 / 15.56 | 13.33 / 13.25 | meets |
-  | Inline code | 15.56 / 15.56 | 13.33 / 13.25 | meets |
-  | Links (`Colors.blue`, from flutter_markdown) | 2.83 / 2.83 | 5.50 / 5.49 | fails in light |
-  | Block quote (`onSurface` on `Colors.blue.shade100`) | 12.24 / 12.21 | 1.09 / 1.08 | fails in dark |
+  | Inline code (`onSurface` on `surfaceContainerHighest`) | 13.33 / 13.25 | 9.52 / 9.57 | meets |
+  | Links (`primary`) | 5.84 / 5.86 | 10.07 / 10.09 | meets |
+  | Block quote (`onSurface`, no fill) | 15.56 / 15.56 | 13.33 / 13.25 | meets |
 
-  Links and block quotes are found, not fixed here: they need the reply to
-  use a style sheet built from colour roles (as
-  `threadMarkdownStyleSheet` in `thread_markdown.dart` is), which changes
-  how the reply looks. Reported for its own bead.
+- Deviation: answer receipt icon (`Icons.touch_app_outlined`, 18dp,
+  `surface_card.dart`). M3 has no component for a static answer receipt,
+  so no value applies directly. Reason: 18dp is the M3 size for an icon
+  beside a single label line (button and chip icons, `ButtonTokens` /
+  `AssistChipTokens` icon size 18dp), which is what the receipt row is;
+  unchanged.
 
 ## Risks / Trade-offs
 
