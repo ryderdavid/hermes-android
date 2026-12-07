@@ -35,22 +35,22 @@ Bead: hermes-agent-dc5.6.
 
 Bead: hmy-b9hc.3.1.
 
-- [ ] 2.1 [app] Copy the gateway JSON byte-for-byte to
+- [x] 2.1 [app] Copy the gateway JSON byte-for-byte to
   `lib/core/surfaces/a2ui/hermes_v1.json`, regenerate
   `hermes_catalog_v1.g.dart`, advertise both catalog ids in
   `surface_wire.dart`, and accept either id in `a2ui_surface_renderer.dart`.
   Verify with a hash test that matches the gateway's recorded hash and with
   a v1 fixture that still renders.
-- [ ] 2.2 [app] `hermes_charts.dart`: dashed strokes and legend suffix for
+- [x] 2.2 [app] `hermes_charts.dart`: dashed strokes and legend suffix for
   estimated and illustrative series; interval bands; footer chip with unit,
   time (locale and zone) and provenance word; "Source not stated" for v1.
   Verify with widget tests and goldens `chart_provenance_*` (light, dark,
   dynamic colour).
-- [ ] 2.3 [app] Footer chip on `Metric` and `Sparkline`. Verify with widget
+- [x] 2.3 [app] Footer chip on `Metric` and `Sparkline`. Verify with widget
   tests and goldens.
-- [ ] 2.4 [app] Screen-reader summary names estimated or illustrative series
+- [x] 2.4 [app] Screen-reader summary names estimated or illustrative series
   and the interval level. Verify with a semantics test.
-- [ ] 2.5 [app] Strings in every `lib/l10n/app_*.arb`; `flutter gen-l10n`.
+- [x] 2.5 [app] Strings in every `lib/l10n/app_*.arb`; `flutter gen-l10n`.
   Verify `flutter analyze` and `tools/check_no_hardcoded_colors.sh`.
 
 ## 3. Fail closed to a table — app
