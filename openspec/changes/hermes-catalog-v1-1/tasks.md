@@ -105,7 +105,7 @@ Bead: hermes-agent-dc5.7 (6.1, gateway) and hmy-b9hc.3.5 (6.2, app).
 
 Bead: hermes-agent-dc5.8 (7.1, 7.5, gateway) and hmy-b9hc.3.6 (7.2-7.4, app).
 
-- [ ] 7.1 [gateway] Raise the Diagram schema caps to 200 nodes and 400
+- [x] 7.1 [gateway] Raise the Diagram schema caps to 200 nodes and 400
   edges in v1.1. Verify with fixtures at 41 and 200 nodes.
 - [ ] 7.2 [app] Poster card above 40 nodes; "Open in canvas" creates or
   reuses a linked canvas through `ui.canvas.create`. Verify with widget
@@ -118,7 +118,7 @@ Bead: hermes-agent-dc5.8 (7.1, 7.5, gateway) and hmy-b9hc.3.6 (7.2-7.4, app).
   in the trusted page; render a Hermes-wrapped spec with no `eval`; static
   preview inline, live view in the workspace. Verify with a Playwright test
   under the page CSP and a widget test for the inline preview.
-- [ ] 7.5 [gateway] Accept Vega-Lite specs with inlined data only; refuse
+- [x] 7.5 [gateway] Accept Vega-Lite specs with inlined data only; refuse
   `data.url` and handlers reaching outside the view. Verify with fixtures.
 
 ## 8. Guidance — gateway
