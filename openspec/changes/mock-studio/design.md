@@ -288,6 +288,10 @@ to the title bar therefore shows in every state at once.
 | `move` `{mid, parent_mid, index}` | reorder |
 | `set_css` `{css}` | replace the model stylesheet (it is small) |
 
+`mock_edit` also takes an optional `resolves: [{n, reply}]` that closes
+owner comments (MS7). `ops` may be empty when `resolves` is not; that
+closes comments without making a new revision.
+
 Every inserted subtree goes through S1–S3, and the whole result goes
 through the 13 lint rules. The batch is atomic. It is applied through the
 existing store's compare-and-set (`expected_revision`). A stale
@@ -326,6 +330,9 @@ chip; the chat composer still takes ordinary messages.
   dropped when the mock is deleted.
 - **What is sent.** One `prompt.submit` per send. `text` is the owner's
   words: the optional note, then one line per comment, "n. comment".
+  Numbers run per mock across sends and are never reused, so a number
+  names one comment for the life of the mock. The gateway records each
+  sent comment's number on the mock as open.
   `surface_context` is the C9b context for the mock plus
   `comments: [{n, element_id, label}]`, at most 20, within the existing
   C9b limits (`MAX_SELECTED` 20, `MAX_LABEL_CHARS` 200). `selection.py`
@@ -337,12 +344,28 @@ chip; the chat composer still takes ordinary messages.
   mock that has vanished drops the context and still sends the message.
   Sending while a turn runs follows the app's normal rule for a message
   sent mid-turn.
-- **After a revision.** The `ui.surface` event for a mock revision carries
-  `changed_mids` and `removed_mids` (the ids the revision's operations
-  touched or deleted). A sent pin on a changed element shows "updated"; a
-  comment on a removed element moves to the tray marked "part removed".
-  The owner clears a pin with its check action, or with "Clear updated"
-  in the tray. Pins never change the mock themselves.
+- **The model closes what it addressed** (owner decision 2026-12-07,
+  following how Claude handles artifact comments). Its `mock_edit` lists
+  `resolves: [{n, reply}]`, one entry per comment it acted on or
+  answered, each with a one-line reply (1 to 200 characters). A change to
+  a part does not close its comment; only a `resolves` entry does. The
+  gateway accepts only numbers that are open comments on this mock and
+  refuses the whole call otherwise, naming the open numbers. The
+  `ui.surface` event then carries `resolved: [{n, reply}]`, and the pin
+  shows "done" with a check. Tapping it shows the owner's comment, the
+  reply and Reopen. The reply is model text: shown as plain text, it
+  grants nothing.
+- **Open comments stay open.** A sent comment the model did not list keeps
+  its outlined pin, so nothing quietly disappears. Review lists open and
+  done comments separately, and "Hide done pins" hides the checks on the
+  mock.
+- **Reopen** puts the comment back in the tray as unsent with its text.
+  Sending it gives it the next number, and its line reads
+  "n. (reopens m) comment".
+- **Removed parts.** The `ui.surface` event also carries `removed_mids`.
+  An open comment whose element was removed moves to the tray marked
+  "part removed", where the owner can delete it or send it without a
+  part. Pins never change the mock themselves.
 - **Without pointing.** The Review sheet has "Comment on a part…", a list
   of the mock's labelled parts, so a TalkBack user can comment without
   hitting a point inside the WebView.
@@ -408,7 +431,7 @@ app: transcript poster card  --tap-->  workspace: TrustedHostView
                                                            |
 prompt.submit{text: "1. ...", surface_context{mock, comments}} <--+
 gateway: "[surface selection] ... untrusted input" + owner's text
-model --mock_edit{base_revision, ops}--> gateway (same path)
+model --mock_edit{base_revision, ops, resolves}--> gateway (same path)
 ```
 
 ## Risks / Trade-offs
@@ -444,8 +467,9 @@ the point. The Studio **chrome** around it follows
 | State switcher | `ConnectedButtonGroup` | as above | Populated, Loading, Empty, Error |
 | Comment toggle | toggle `IconButton` with the comment icon | on: `primary`/`onPrimary`; off: `onSurfaceVariant` | 48dp, `HermesSprings.effectsFast` colour change |
 | Comment box | `ModalBottomSheet` below 840dp, anchored `Card` at 840dp and wider; `TextField`, `Checkbox` labelled "Send now", `TextButton` Cancel, `FilledButton` "Add" or "Send" | `surfaceContainerHigh`, `HermesRadius.xl`, `bodyLarge` field, `labelLarge` buttons | sheet docks above the keyboard; header is the part's label |
-| Pin (in page) | page CSS | numbered 24px disc in the app's `primary`/`onPrimary`, passed in as CSS variables; 48dp hit area | unsent filled, sent outlined, updated with a check |
-| Comment tray | `Surface` bar at the foot of the Studio with `TextButton` Review and `FilledButton` Send | `surfaceContainerHigh`, `labelLarge` | "3 comments"; shows "Clear updated" after a revision |
+| Pin (in page) | page CSS | numbered 24px disc in the app's `primary`/`onPrimary`, passed in as CSS variables; 48dp hit area | unsent filled, sent and open outlined, done with a check |
+| Comment tray | `Surface` bar at the foot of the Studio with `TextButton` Review and `FilledButton` Send | `surfaceContainerHigh`, `labelLarge` | "3 comments"; after a revision, "2 done · 1 open" with Review |
+| Done pin detail | same sheet or card as the comment box: the owner's comment, the reply in `bodyMedium`, `TextButton` Reopen | `surfaceContainerHigh`, `HermesRadius.xl` | reply shown as plain text |
 | Review sheet | `ModalBottomSheet` of `ListTile` rows with edit and delete `IconButton`s, a note `TextField`, and a "Comment on a part…" row | `surfaceContainer`, `bodyMedium` | the TalkBack path to comment without pointing |
 | Revision and patch chip | `AssistChip` | `surfaceContainerHigh`, `labelMedium` | "r4 · 264 B" |
 | Lint findings (inspector) | `ListTile` rows in a bottom sheet | `error`/`onErrorContainer` for failures, `bodyMedium` | only shown if a revision was refused in this turn |

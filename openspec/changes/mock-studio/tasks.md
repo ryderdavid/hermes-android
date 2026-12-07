@@ -100,10 +100,17 @@ Bead: hermes-agent-dc5.10.
   projects: Android-only Flutter fork with unused `ios/` and `macos/`;
   SwiftPM app with iOS and macOS; a Vite web app; an empty folder (all
   four); a model `targets` that adds a platform is refused.
-- [ ] 2.13 Add `changed_mids` and `removed_mids` to the `ui.surface` event
-  for a mock revision: the ids the revision's operations touched or
-  deleted (design.md MS7). Verify with tests: a `replace` op, a `remove`
-  op, a full re-render (every id changed, missing ids removed).
+- [ ] 2.13 Comment closing (design.md MS6, MS7): record each sent comment
+  number on the mock as open (numbers per mock, never reused);
+  `mock_edit.resolves [{n, reply}]` (reply 1 to 200 characters), with
+  empty `ops` allowed when `resolves` is set (no new revision); refuse
+  numbers that are not open, naming the open ones; `resolved` and
+  `removed_mids` on the `ui.surface` event; guidance tells the model to
+  close only what it acted on or answered. Verify with tests: two
+  closed with an edit; one closed with empty ops (revision unchanged); an
+  unknown number refused and nothing applied; a changed part with no
+  `resolves` stays open; a `remove` op lists the id in `removed_mids`; a
+  reopened comment arrives under a new number.
 
 ## 3. App: Studio page and token packs (hermes-android)
 
@@ -180,10 +187,13 @@ Bead: hmy-b9hc.4.3.
 - [ ] 4.8 Pins and drafts (design.md MS7): the page draws numbered pins
   from the app's `pins` message; unsent comments kept on the device by
   surface id across closing, folding and restart, dropped with the mock;
-  "updated" and "part removed" from `changed_mids` and `removed_mids`;
-  "Clear updated"; the Review sheet with edit, delete, the batch note and
+  done pins from `resolved` with the detail (comment, reply, Reopen);
+  "part removed" from `removed_mids`; "Hide done pins"; Reopen sending
+  under the next number with "(reopens m)"; the Review sheet with open
+  and done lists, edit, delete, the batch note and
   "Comment on a part…". Verify with widget tests (drafts survive a
-  restart; a changed id marks its pin; a removed id moves its comment to
+  restart; a `resolved` entry marks its pin done and Reopen returns it to
+  the tray; a removed id moves its comment to
   the tray; TalkBack comments from the parts list) and page unit tests
   that pins follow a width-class change.
 
@@ -211,7 +221,8 @@ Bead: hmy-b9hc.4.4.
 - [ ] 6.3 `needs-device-check`: on the Fold8, render the HUD fixture, switch
   packs, states and width classes, comment on the filter card with "Send
   now" off, add a second comment, send both from the tray, see a
-  patch-sized edit apply in place and both pins show "updated"; folded,
+  patch-sized edit apply in place and both pins show done with the
+  model's replies; reopen one and send it again; folded,
   comment and send without leaving the Studio; unfold and confirm the
   Studio sits beside the chat; scroll past poster cards with no WebView
   alive (W1).
