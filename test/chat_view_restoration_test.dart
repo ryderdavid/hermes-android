@@ -143,6 +143,8 @@ void main() {
     expect(first.restoration.currentState!.displayedRevision, 2);
 
     await tester.restartAndRestore();
+    // The transcript's end is laid out first, then the anchor is applied.
+    await tester.pumpAndSettle();
     final second = _ChatState.current!;
     expect(identical(first, second), isFalse);
     // No document was kept: nothing opens until the gateway returns it.
