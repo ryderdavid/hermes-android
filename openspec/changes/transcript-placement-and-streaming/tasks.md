@@ -16,7 +16,7 @@ Bead: hmy-b9hc.2.1.
   `docs/mockups/genui/`. Emulator evidence already exists at
   `docs/mockups/genui/evidence/C_touch_6_2_emulator.mp4`.
   `needs-device-check`.
-- [ ] 1.2 [app] (was genUI 11.7) Add surfaces to
+- [x] 1.2 [app] (was genUI 11.7) Add surfaces to
   `test/accessibility_guidelines_test.dart` and honour reduced motion.
   Verify the guideline tests pass and a reduced-motion test shows no
   animation.

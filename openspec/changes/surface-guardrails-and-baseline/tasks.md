@@ -89,19 +89,19 @@ Bead: hermes-agent-dc5.3 (2.1, gateway) and hmy-b9hc.1.2 (2.2-2.4, app).
 
 Bead: hermes-agent-dc5.4.
 
-- [ ] 3.1 [gateway] Moved from `contextual-visual-replies` 3.1: extend
+- [x] 3.1 [gateway] Moved from `contextual-visual-replies` 3.1: extend
   the `ui_surfaces` prompt section with the text-first,
   surface-for-decisions and artifact-on-request rules. Verify with prompt
   fixture tests covering the slip, timeline, briefing and simple-fact
   cases.
-- [ ] 3.2 [gateway] Add the escalation block from the blueprint's
+- [x] 3.2 [gateway] Add the escalation block from the blueprint's
   guidance delta to `ui_surfaces/guidance.py` (answer first, levels 0–5,
   update in place under the same `name`) and the mock-versus-artifact
   split, chosen from the tool list like the existing sections. Verify
   with fixtures: a direct question gives no surface; a what-if gives text
   first, then a card; a request to fix one value updates the existing
   card; a UI mock request without mock tools gives text.
-- [ ] 3.3 [gateway] Add the per-provider payload-form table to gateway
+- [x] 3.3 [gateway] Add the per-provider payload-form table to gateway
   config, default Direct JSON, and the matching line in the guidance
   (GB-D5). Ships with every provider on Direct JSON; does not wait for
   0.2. Verify with tests: an unmeasured provider is asked
