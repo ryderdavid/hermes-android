@@ -288,4 +288,55 @@ void main() {
     expect(find.text('unavailable'), findsOneWidget);
     controller2.dispose();
   });
+
+  group('placement rule G3', () {
+    testWidgets('a trusted host inside a Scrollable fails an assertion', (
+      tester,
+    ) async {
+      final controller = TrustedHostController(
+        backend: FakeTrustedHostBackend(),
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView(
+            children: [
+              SizedBox(
+                height: 300,
+                child: TrustedHostView(controller: controller),
+              ),
+            ],
+          ),
+        ),
+      );
+      final error = tester.takeException();
+      expect(error, isA<FlutterError>());
+      final message = (error as FlutterError).toStringDeep();
+      expect(message, contains('TrustedHostView'));
+      expect(message, contains('G3'));
+    });
+
+    testWidgets('a trusted host outside any list builds its view', (
+      tester,
+    ) async {
+      final controller = TrustedHostController(
+        backend: FakeTrustedHostBackend(),
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            children: [
+              const Text('chrome'),
+              Expanded(child: TrustedHostView(controller: controller)),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('fake-native-view')), findsOneWidget);
+    });
+  });
 }
