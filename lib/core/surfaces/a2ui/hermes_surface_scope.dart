@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../surface_layout_memory.dart';
 import '../surface_renderer.dart' show SurfaceFileRefBuilder;
 
 /// What the card around an A2UI surface tells the Hermes components inside
@@ -14,6 +15,9 @@ class HermesSurfaceScope extends InheritedWidget {
     this.framed = false,
     this.trustedImageOrigins = const {},
     this.fileRefBuilder,
+    this.surfaceId,
+    this.revision = 0,
+    this.layouts,
     super.key,
   });
 
@@ -36,6 +40,14 @@ class HermesSurfaceScope extends InheritedWidget {
   /// Opens a file a `FileRef` names. `null` when the chat offers no way to.
   final SurfaceFileRefBuilder? fileRefBuilder;
 
+  /// The surface drawn, and its revision: what [layouts] keys on.
+  final String? surfaceId;
+  final int revision;
+
+  /// Where this surface's parts were placed in earlier revisions. `null`
+  /// when nothing is kept: each draw is laid out from scratch.
+  final SurfaceLayoutMemory? layouts;
+
   static HermesSurfaceScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HermesSurfaceScope>();
 
@@ -52,5 +64,8 @@ class HermesSurfaceScope extends InheritedWidget {
       readOnly != oldWidget.readOnly ||
       framed != oldWidget.framed ||
       !setEquals(trustedImageOrigins, oldWidget.trustedImageOrigins) ||
-      fileRefBuilder != oldWidget.fileRefBuilder;
+      fileRefBuilder != oldWidget.fileRefBuilder ||
+      surfaceId != oldWidget.surfaceId ||
+      revision != oldWidget.revision ||
+      layouts != oldWidget.layouts;
 }

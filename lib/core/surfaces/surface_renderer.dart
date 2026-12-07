@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'surface_layout_memory.dart';
 import 'surface_wire.dart';
 
 /// An action the owner took on a surface: its name as the payload defines
@@ -37,6 +38,7 @@ class SurfaceRenderRequest {
     required this.onFailure,
     this.onAction,
     this.localState,
+    this.layouts,
     this.onOpenLink,
     this.actionsEnabled = true,
     this.readOnly = false,
@@ -56,6 +58,10 @@ class SurfaceRenderRequest {
   final SurfaceActionCallback? onAction;
 
   final SurfaceLocalState? localState;
+
+  /// Where the surface's parts were placed in earlier revisions, for a
+  /// renderer that keeps them in place (a diagram's nodes).
+  final SurfaceLayoutMemory? layouts;
 
   /// Opens a web link the owner tapped. `null` when links are not offered.
   final void Function(Uri url)? onOpenLink;

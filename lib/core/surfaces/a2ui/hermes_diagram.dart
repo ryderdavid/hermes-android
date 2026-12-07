@@ -7,8 +7,10 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import '../surface_layout_memory.dart';
 import 'hermes_data_components.dart' show HermesLimits;
 import 'hermes_support.dart';
+import 'hermes_surface_scope.dart';
 
 /// One node of a diagram, as the payload names it.
 class HermesDiagramNode {
@@ -34,24 +36,46 @@ class HermesDiagramGroup {
   final List<String> members;
 }
 
+/// Where a node sits in a laid-out diagram: its layer along the flow and its
+/// slot across it. A surface keeps these from one revision to the next so a
+/// new revision does not reshuffle what the owner was looking at (design
+/// C3-D5).
+typedef HermesDiagramSlot = ({int layer, int order});
+
 /// Where the app put everything. A payload has no coordinates.
 class HermesDiagramLayout {
-  const HermesDiagramLayout(this.size, this.nodes, this.groups);
+  const HermesDiagramLayout(
+    this.size,
+    this.nodes,
+    this.groups, {
+    this.placement = const {},
+  });
   final Size size;
   final Map<String, Rect> nodes;
   final Map<String, Rect> groups;
+
+  /// Each node's layer and slot, for the next revision to keep.
+  final Map<String, HermesDiagramSlot> placement;
 }
 
 /// A layered layout: each node sits one layer after its furthest
 /// predecessor, layers run along the flow (`down` or `right`), and the nodes
 /// of a layer are ordered by where their predecessors are. An edge that
 /// closes a cycle does not move anything.
+///
+/// With a [previous] placement (the last revision of the same surface) the
+/// nodes it names keep their layer and their order within it, and only new
+/// nodes are placed and swept (design C3-D5). A layout from scratch is made
+/// instead when the revision asks for one ([relayout], "tidy up") or when
+/// the kept positions would break the diagram's bounds.
 HermesDiagramLayout layoutHermesDiagram({
   required List<HermesDiagramNode> nodes,
   required List<HermesDiagramEdge> edges,
   required List<HermesDiagramGroup> groups,
   required Map<String, Size> sizes,
   required bool down,
+  Map<String, HermesDiagramSlot>? previous,
+  bool relayout = false,
   double gap = 20,
   double layerGap = 40,
   double groupPad = 12,
@@ -66,6 +90,30 @@ HermesDiagramLayout layoutHermesDiagram({
       successors[edge.from]!.add(edge.to);
     }
   }
+  final rows =
+      (previous == null || relayout
+          ? null
+          : _keptLayers(ids, successors, previous)) ??
+      _freshLayers(ids, successors, edges, groups);
+  return _place(
+    rows,
+    groups: groups,
+    sizes: sizes,
+    down: down,
+    gap: gap,
+    layerGap: layerGap,
+    groupPad: groupPad,
+    groupHeader: groupHeader,
+  );
+}
+
+/// The layers from scratch, each in its order across the flow.
+List<List<String>> _freshLayers(
+  List<String> ids,
+  Map<String, List<String>> successors,
+  List<HermesDiagramEdge> edges,
+  List<HermesDiagramGroup> groups,
+) {
   // Longest path from a source, ignoring edges back into the current path.
   final layer = <String, int>{};
   final onPath = <String>{};
@@ -127,22 +175,230 @@ HermesDiagramLayout layoutHermesDiagram({
       position[id] = slot.toDouble();
     }
   }
+  return [for (final index in order) layers[index]!];
+}
 
+/// The layers with the [previous] revision's nodes where they were, or
+/// `null` when nothing can be kept or keeping would break the bounds.
+///
+/// A kept node stays in its layer unless a new edge from a node at or below
+/// it, one that closes no cycle, forces it lower; it then moves and is
+/// placed like a new node. New nodes take the layer after their furthest
+/// predecessor and a slot by the barycenter of their neighbours; sweeps
+/// reorder only them. Layers emptied by removed nodes close up, which moves
+/// nothing relative to anything else.
+List<List<String>>? _keptLayers(
+  List<String> ids,
+  Map<String, List<String>> successors,
+  Map<String, HermesDiagramSlot> previous,
+) {
+  final kept = [
+    for (final id in ids)
+      if (previous.containsKey(id)) id,
+  ];
+  if (kept.isEmpty) return null;
+  // The layers the kept nodes were in, with the removed nodes' gaps closed.
+  final oldLayers = {for (final id in kept) previous[id]!.layer}.toList()
+    ..sort();
+  final floor = {
+    for (final id in kept) id: oldLayers.indexOf(previous[id]!.layer),
+  };
+  final index = {for (final (i, id) in ids.indexed) id: i};
+  // Kept nodes first, as they were laid out; new nodes in payload order.
+  int byRank(String a, String b) {
+    final slotA = previous[a];
+    final slotB = previous[b];
+    if (slotA != null && slotB != null) {
+      final byLayer = floor[a]!.compareTo(floor[b]!);
+      if (byLayer != 0) return byLayer;
+      final byOrder = slotA.order.compareTo(slotB.order);
+      if (byOrder != 0) return byOrder;
+    } else if (slotA != null || slotB != null) {
+      return slotA != null ? -1 : 1;
+    }
+    return index[a]!.compareTo(index[b]!);
+  }
+
+  bool reaches(String from, String to, (String, String) without) {
+    final seen = {from};
+    final queue = [from];
+    while (queue.isNotEmpty) {
+      final id = queue.removeLast();
+      for (final next in successors[id]!) {
+        if ((id, next) == without) continue;
+        if (next == to) return true;
+        if (seen.add(next)) queue.add(next);
+      }
+    }
+    return false;
+  }
+
+  // Edges that count for layering. An edge between kept nodes that points
+  // up (or along a layer) and closes a cycle is a return arc, as in a
+  // layout from scratch; so is any edge a depth-first walk in rank order
+  // finds back into its own path.
+  final forward = <String, List<String>>{for (final id in ids) id: []};
+  final ignored = <(String, String)>{};
+  for (final from in kept) {
+    for (final to in successors[from]!) {
+      if (floor.containsKey(to) &&
+          floor[to]! <= floor[from]! &&
+          reaches(to, from, (from, to))) {
+        ignored.add((from, to));
+      }
+    }
+  }
+  final state = <String, int>{}; // 1: on the walk's path, 2: done.
+  void walk(String id) {
+    state[id] = 1;
+    for (final next in [...successors[id]!]..sort(byRank)) {
+      if (ignored.contains((id, next))) continue;
+      if (state[next] == 1) continue;
+      forward[id]!.add(next);
+      if (state[next] == null) walk(next);
+    }
+    state[id] = 2;
+  }
+
+  final ranked = [...ids]..sort(byRank);
+  for (final id in ranked) {
+    if (state[id] == null) walk(id);
+  }
+
+  // Longest path over what is kept: each node at least where it was, and
+  // after its furthest predecessor.
+  final pending = {for (final id in ids) id: 0};
+  for (final list in forward.values) {
+    for (final to in list) {
+      pending[to] = pending[to]! + 1;
+    }
+  }
+  final layer = <String, int>{for (final id in ids) id: floor[id] ?? 0};
+  final ready = [
+    for (final id in ranked)
+      if (pending[id] == 0) id,
+  ];
+  while (ready.isNotEmpty) {
+    final id = ready.removeAt(0);
+    for (final next in forward[id]!) {
+      layer[next] = math.max(layer[next]!, layer[id]! + 1);
+      pending[next] = pending[next]! - 1;
+      if (pending[next] == 0) ready.add(next);
+    }
+  }
+  // Close the gaps left by nodes that moved away.
+  final used = layer.values.toSet().toList()..sort();
+  for (final id in ids) {
+    layer[id] = used.indexOf(layer[id]!);
+  }
+  // Kept positions that would break the bounds: start again.
+  if (ids.length > HermesLimits.diagramNodes ||
+      used.length > HermesLimits.diagramNodes) {
+    return null;
+  }
+
+  // A kept node that moved is placed like a new one.
+  final anchored = {
+    for (final id in kept)
+      if (layer[id] == used.indexOf(floor[id]!)) id,
+  };
+  final rows = [for (final _ in used) <String>[]];
+  for (final id in ranked) {
+    if (anchored.contains(id)) rows[layer[id]!].add(id);
+  }
+  final position = <String, double>{
+    for (final row in rows)
+      for (final (slot, id) in row.indexed) id: slot.toDouble(),
+  };
+  final neighbours = <String, Set<String>>{for (final id in ids) id: {}};
+  for (final MapEntry(key: from, value: list) in successors.entries) {
+    for (final to in list) {
+      neighbours[from]!.add(to);
+      neighbours[to]!.add(from);
+    }
+  }
+  final free = [
+    for (final id in ids)
+      if (!anchored.contains(id)) id,
+  ];
+
+  // Puts the layer's free nodes back among its kept ones, by the barycenter
+  // of their placed neighbours; the kept ones keep their order.
+  void insert(int at) {
+    final row = rows[at];
+    final loose = [
+      for (final id in free)
+        if (layer[id] == at) id,
+    ];
+    if (loose.isEmpty) return;
+    row.removeWhere(loose.contains);
+    final centre = <String, double>{};
+    for (final id in loose) {
+      final known = [for (final other in neighbours[id]!) ?position[other]];
+      centre[id] = known.isEmpty
+          ? double.infinity
+          : known.reduce((a, b) => a + b) / known.length;
+    }
+    loose.sort((a, b) {
+      final byCentre = centre[a]!.compareTo(centre[b]!);
+      return byCentre != 0 ? byCentre : index[a]!.compareTo(index[b]!);
+    });
+    final merged = <String>[];
+    var next = 0;
+    for (final (slot, id) in row.indexed) {
+      while (next < loose.length && centre[loose[next]]! < slot) {
+        merged.add(loose[next++]);
+      }
+      merged.add(id);
+    }
+    merged.addAll(loose.skip(next));
+    rows[at] = merged;
+    for (final (slot, id) in merged.indexed) {
+      position[id] = slot.toDouble();
+    }
+  }
+
+  // Each free node is placed once top to bottom, then swept up and down.
+  final count = rows.length;
+  for (var at = 0; at < count; at++) {
+    insert(at);
+  }
+  for (var sweep = 0; sweep < 2; sweep++) {
+    for (var at = count - 1; at >= 0; at--) {
+      insert(at);
+    }
+    for (var at = 0; at < count; at++) {
+      insert(at);
+    }
+  }
+  return rows;
+}
+
+/// Coordinates for [rows], each a layer in its order across the flow.
+HermesDiagramLayout _place(
+  List<List<String>> rows, {
+  required List<HermesDiagramGroup> groups,
+  required Map<String, Size> sizes,
+  required bool down,
+  required double gap,
+  required double layerGap,
+  required double groupPad,
+  required double groupHeader,
+}) {
   // Along the flow: `main`. Across it: `cross`.
   double mainOf(Size size) => down ? size.height : size.width;
   double crossOf(Size size) => down ? size.width : size.height;
   final inset = groups.isEmpty ? 4.0 : groupPad + 4;
   final lead = groups.isEmpty ? 4.0 : groupPad + groupHeader;
   final crossExtents = [
-    for (final index in order)
-      layers[index]!.fold(0.0, (sum, id) => sum + crossOf(sizes[id]!)) +
-          gap * (layers[index]!.length - 1),
+    for (final row in rows)
+      row.fold(0.0, (sum, id) => sum + crossOf(sizes[id]!)) +
+          gap * (row.length - 1),
   ];
   final widest = crossExtents.fold(0.0, math.max);
   final rects = <String, Rect>{};
   var mainCursor = down ? lead : inset;
-  for (final (slot, index) in order.indexed) {
-    final row = layers[index]!;
+  for (final (slot, row) in rows.indexed) {
     final thickness = row.map((id) => mainOf(sizes[id]!)).fold(0.0, math.max);
     var crossCursor = (down ? inset : lead) + (widest - crossExtents[slot]) / 2;
     for (final id in row) {
@@ -183,7 +439,15 @@ HermesDiagramLayout layoutHermesDiagram({
       math.max(size.height, rect.bottom + 4),
     );
   }
-  return HermesDiagramLayout(size, rects, groupRects);
+  return HermesDiagramLayout(
+    size,
+    rects,
+    groupRects,
+    placement: {
+      for (final (layer, row) in rows.indexed)
+        for (final (order, id) in row.indexed) id: (layer: layer, order: order),
+    },
+  );
 }
 
 /// A node-and-arrow diagram from typed nodes, edges and groups. The app
@@ -283,7 +547,47 @@ Widget buildHermesDiagram(
       },
       title: summary.trim(),
       spoken: spoken,
+      kept: _KeptLayout.of(context, node),
+      // The owner asked for a tidy diagram: this revision starts afresh.
+      // Catalog v1 does not admit the property yet, so until the catalog
+      // carries it a payload cannot set it.
+      relayout: props['relayout'] == true,
     ),
+  );
+}
+
+/// Where a diagram's nodes were in the surface's earlier revision, and
+/// where to note where they are now (design C3-D5).
+class _KeptLayout {
+  const _KeptLayout(this.memory, this.surfaceId, this.part, this.revision);
+  final SurfaceLayoutMemory memory;
+  final String surfaceId;
+  final String part;
+  final int revision;
+
+  static _KeptLayout? of(
+    BuildContext context,
+    ComponentNode<ComponentImplementation> node,
+  ) {
+    final scope = HermesSurfaceScope.maybeOf(context);
+    final memory = scope?.layouts;
+    final surfaceId = scope?.surfaceId;
+    if (memory == null || surfaceId == null) return null;
+    return _KeptLayout(memory, surfaceId, node.instanceId, scope!.revision);
+  }
+
+  Map<String, HermesDiagramSlot>? get basis =>
+      memory.basis<Map<String, HermesDiagramSlot>>(surfaceId, part, revision);
+
+  void remember(
+    Map<String, HermesDiagramSlot> placement,
+    Map<String, HermesDiagramSlot>? basis,
+  ) => memory.remember(
+    surfaceId,
+    part,
+    revision,
+    placement: placement,
+    basis: basis,
   );
 }
 
@@ -295,6 +599,8 @@ class _DiagramView extends StatelessWidget {
     required this.down,
     required this.title,
     required this.spoken,
+    this.kept,
+    this.relayout = false,
   });
 
   final List<HermesDiagramNode> nodes;
@@ -308,6 +614,13 @@ class _DiagramView extends StatelessWidget {
   /// label.
   final String title;
   final String spoken;
+
+  /// Where the nodes were in the surface's last revision. `null`: laid out
+  /// from scratch.
+  final _KeptLayout? kept;
+
+  /// This revision asks to be laid out from scratch ("tidy up").
+  final bool relayout;
 
   /// From this width a card counts as wide: an undirected diagram then
   /// flows to the right when that fits.
@@ -357,6 +670,7 @@ class _DiagramView extends StatelessWidget {
       );
       painter.dispose();
     }
+    final previous = kept?.basis;
     HermesDiagramLayout layoutFor(bool down, {double layerGap = 40}) =>
         layoutHermesDiagram(
           nodes: nodes,
@@ -365,6 +679,8 @@ class _DiagramView extends StatelessWidget {
           sizes: sizes,
           down: down,
           layerGap: layerGap,
+          previous: previous,
+          relayout: relayout,
         );
 
     return LayoutBuilder(
@@ -400,6 +716,7 @@ class _DiagramView extends StatelessWidget {
             if (wider.size.width <= width) layout = wider;
           }
         }
+        kept?.remember(layout.placement, previous);
         return _box(context, constraints, layout, down);
       },
     );
