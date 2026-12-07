@@ -204,6 +204,22 @@ Opus alone would pass the rule (34% faster, same Pass@1); Sonnet would not.
 Most refusals in both forms were catalog facts missing from `A2UI_GUIDE`, not
 the form. Express payloads were 25–45% smaller.
 
+With streaming on (hermes-agent-dc5.21, 2026-12-07; same 10 cards, one run
+per card per form; Direct JSON arm in the streamable order; guide now carries
+the catalog facts behind most earlier refusals):
+
+| Provider / model | Form | Pass@1 | Repair turns (mean) | First lasting control (median) | First streamed part (median) | Accepted surface (median) | Decision |
+|---|---|---|---|---|---|---|---|
+| 1. Claude Opus 5.5 / Sonnet 5.5 | Direct JSON | 17/20 (85%) | 0.25 | 4.6 s | 4.3 s | 7.9 s | default (stays until the owner decides) |
+| 1. Claude Opus 5.5 / Sonnet 5.5 | Express | 18/20 (90%) | 0.10 | 3.8 s | 3.5 s | 5.4 s | wins on fewer repairs under either 20% reading; margin thin |
+| 2. Codex gpt-6.2-sol | Direct JSON | 9/10 (90%) | 0.10 | 4.7 s | 4.6 s | 10.0 s | default (stays until the owner decides) |
+| 2. Codex gpt-6.2-sol | Express | 10/10 (100%) | 0.00 | 4.3 s | 4.3 s | 7.8 s | wins on fewer repairs (one card) under either reading; margin thin |
+
+Streaming roughly halves time to first control in both forms. Per-model
+results reversed from the streaming-off run, so a second pass is advised
+before changing `ui_surfaces.payload_forms`. Runs: hermes-agent
+`evals/surface_payload_form/RESULTS-streaming.md`.
+
 | Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
 |---|---|---|---|---|
 | Tap to first workspace frame | 300 ms warm, 800 ms cold | | | |
