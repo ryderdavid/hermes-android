@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/l10n.dart';
+import '../../expressive/spring_widgets.dart';
 import '../../services/remote_files_client.dart';
 import '../../theme/hermes_theme.dart';
 import '../../utils/media_tags.dart';
@@ -123,6 +124,7 @@ Future<void> showCanvasFactsSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: reducedMotionRouteStyle(context),
     showDragHandle: true,
     builder: (context) {
       final theme = Theme.of(context);
@@ -213,6 +215,7 @@ Future<void> showCanvasArtifactSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: reducedMotionRouteStyle(context),
     showDragHandle: true,
     isScrollControlled: true,
     // The file card only: nothing is downloaded or previewed until the
@@ -246,6 +249,7 @@ Future<bool> confirmCanvasOpenRef(
 }) async {
   final agreed = await showDialog<bool>(
     context: context,
+    animationStyle: reducedMotionRouteStyle(context),
     builder: (context) {
       final theme = Theme.of(context);
       final tokens = HermesTokens.of(context);
@@ -298,6 +302,7 @@ Future<bool> confirmCanvasOpenRef(
 Future<String?> askCanvasTitle(BuildContext context) async {
   final title = await showDialog<String>(
     context: context,
+    animationStyle: reducedMotionRouteStyle(context),
     builder: (_) => const _CanvasTitleDialog(),
   );
   final trimmed = title?.trim() ?? '';

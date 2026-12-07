@@ -548,10 +548,11 @@ class _SurfaceCardState extends State<SurfaceCard> {
                                     TextButton.icon(
                                       key: const Key('surface-card-expand'),
                                       onPressed: widget.onExpand,
-                                      icon: const Icon(
-                                        Icons.open_in_full,
-                                        size: 18,
-                                      ),
+                                      // Sized by the button: the M3 text
+                                      // button icon is 18dp (Flutter's
+                                      // generated _TextButtonDefaultsM3
+                                      // iconSize; TextButtonTokens.IconSize).
+                                      icon: const Icon(Icons.open_in_full),
                                       label: Text(l10n.surface_expand),
                                     ),
                                 ],

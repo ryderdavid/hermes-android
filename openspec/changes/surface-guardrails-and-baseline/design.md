@@ -256,6 +256,45 @@ inline surface, expand `TextButton.icon`, full view (`Scaffold`, `AppBar`, close
 hmy-b9hc.1.4: `FullViewReply` padding and height cap, and the expand icon size, have no
 cited source; text contrast under `hermesTheme` not yet measured.
 
+Resolution of hmy-b9hc.1.4 (2026-12-07):
+
+- Expand icon size 18 (`surface_card.dart`): cited and moved off the call
+  site. The icon now takes its size from `TextButton`, whose M3 default is
+  18dp (Flutter's generated `_TextButtonDefaultsM3.iconSize`, from the M3
+  token `TextButtonTokens.IconSize`); `hermesTheme` does not override it.
+  Same pixels; `test/surface_workspace_test.dart` checks 18 × 18 under
+  `hermesTheme` light and dark.
+- `FullViewReply` side padding 16 (`artifact_full_view.dart`): cited, the M3
+  compact window margin (16dp, layout / window size classes), written as
+  `HermesSpacing.lg`.
+- Deviation: `FullViewReply` top padding 12 and bottom 8 (`HermesSpacing.md`,
+  `.sm`). M3 has no component for a reply strip above a composer, so no
+  value applies. Reason: carried over from `contextual-visual-replies`,
+  where it was hand-tuned; the smaller bottom keeps the reply close to the
+  composer it sits on. Its size and styling are due for review at G1 (R11).
+- Deviation: `FullViewReply` height cap of 0.3 × screen height. No M3
+  source. Reason: R11 says the reply must not hide the composer or the
+  whole document; 0.3 is a hand-chosen bound that leaves the document
+  visible with the composer below, and the reply scrolls inside it. Also
+  due for review at G1.
+- Text contrast of `FullViewReply` (`test/full_view_reply_contrast_test.dart`,
+  the golden matrix: light, dark and pure black; blue seed and Hermes gold).
+  Background `surfaceContainerLow`; the text uses
+  `MarkdownStyleSheet.fromTheme`.
+
+  | Text | Light (blue / gold) | Dark and black (blue / gold) | Floor 4.5:1 |
+  |---|---|---|---|
+  | Prose (`bodyMedium`, `onSurface`) | 15.56 / 15.56 | 13.33 / 13.25 | meets |
+  | Headings | 15.56 / 15.56 | 13.33 / 13.25 | meets |
+  | Inline code | 15.56 / 15.56 | 13.33 / 13.25 | meets |
+  | Links (`Colors.blue`, from flutter_markdown) | 2.83 / 2.83 | 5.50 / 5.49 | fails in light |
+  | Block quote (`onSurface` on `Colors.blue.shade100`) | 12.24 / 12.21 | 1.09 / 1.08 | fails in dark |
+
+  Links and block quotes are found, not fixed here: they need the reply to
+  use a style sheet built from colour roles (as
+  `threadMarkdownStyleSheet` in `thread_markdown.dart` is), which changes
+  how the reply looks. Reported for its own bead.
+
 ## Risks / Trade-offs
 
 - **A custom provider on a LAN host that is really a cloud proxy** would
