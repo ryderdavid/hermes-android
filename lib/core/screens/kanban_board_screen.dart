@@ -1893,6 +1893,7 @@ class _KanbanBoardSummaryModuleState extends State<KanbanBoardSummaryModule> {
       title: l10n.kanban_board_summary_title,
       caption: caption,
       columnLabel: (column) => kanbanColumnLabel(context, column),
+      asOf: board.isLive ? null : l10n.kanban_board_summary_as_of_fixture,
     );
     return SurfaceCard(
       key: KanbanBoardScreen.summaryKey,

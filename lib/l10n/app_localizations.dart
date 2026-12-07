@@ -6154,6 +6154,54 @@ abstract class AppLocalizations {
   /// **'Values: {values}'**
   String surface_a11y_values(Object values);
 
+  /// No description provided for @surface_source_not_stated.
+  ///
+  /// In en, this message translates to:
+  /// **'Source not stated'**
+  String get surface_source_not_stated;
+
+  /// No description provided for @surface_provenance_estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'estimate'**
+  String get surface_provenance_estimate;
+
+  /// No description provided for @surface_provenance_illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'illustration'**
+  String get surface_provenance_illustration;
+
+  /// No description provided for @surface_a11y_estimated.
+  ///
+  /// In en, this message translates to:
+  /// **'estimated'**
+  String get surface_a11y_estimated;
+
+  /// No description provided for @surface_a11y_illustrative.
+  ///
+  /// In en, this message translates to:
+  /// **'illustrative'**
+  String get surface_a11y_illustrative;
+
+  /// Read after a chart series whose values carry a confidence interval. level is a percentage, e.g. 90%.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} interval'**
+  String surface_a11y_interval_level(String level);
+
+  /// No description provided for @surface_a11y_interval.
+  ///
+  /// In en, this message translates to:
+  /// **'with an interval'**
+  String get surface_a11y_interval;
+
+  /// No description provided for @kanban_board_summary_as_of_fixture.
+  ///
+  /// In en, this message translates to:
+  /// **'sample'**
+  String get kanban_board_summary_as_of_fixture;
+
   /// No description provided for @surface_a11y_diagram_nodes.
   ///
   /// In en, this message translates to:

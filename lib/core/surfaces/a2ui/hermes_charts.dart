@@ -9,15 +9,41 @@ import 'package:intl/intl.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'hermes_data_components.dart' show HermesLimits;
+import 'hermes_provenance.dart';
 import 'hermes_support.dart';
+
+/// A point's interval (catalog 1.1): the range its true value lies in.
+typedef HermesInterval = ({double lo, double hi});
 
 /// One series of a chart, as read from the payload.
 class HermesChartSeries {
-  const HermesChartSeries(this.name, this.points);
+  const HermesChartSeries(
+    this.name,
+    this.points, {
+    this.provenance,
+    this.level,
+    this.intervals = const [],
+  });
   final String name;
 
   /// `x` is a number or a category label.
   final List<({Object x, double y})> points;
+
+  /// The series' provenance, the chart's unless the series overrides it;
+  /// `null` for a chart written under catalog version 1.
+  final HermesProvenance? provenance;
+
+  /// The confidence level of [intervals], e.g. 0.9.
+  final double? level;
+
+  /// One entry per point of [points], `null` where a point has none. Empty
+  /// when no point has one, and always empty on illustrative data.
+  final List<HermesInterval?> intervals;
+
+  /// Drawn dashed and marked in the legend.
+  bool get isEstimate => provenance?.isEstimate ?? false;
+
+  bool get hasIntervals => intervals.any((one) => one != null);
 }
 
 /// The series of a `Chart`'s `series` property, within the catalog limits:
@@ -29,9 +55,14 @@ List<HermesChartSeries> hermesChartSeries(Object? raw, {required bool pie}) =>
 /// its `x` or `y` is not a number a chart can be given (not finite, beyond
 /// [hermesNumberBound], or text that is not a number where `y` goes). A
 /// chart with a refused point is not drawn: its summary is shown instead.
+///
+/// [provenance] is the chart's; a series may override it. Intervals with
+/// `lo` above `hi`, and any on illustrative data, are not drawn (the gateway
+/// refuses both).
 ({List<HermesChartSeries> series, bool invalid}) hermesChartInput(
   Object? raw, {
   required bool pie,
+  HermesProvenance? provenance,
 }) {
   final series = <HermesChartSeries>[];
   var invalid = false;
@@ -39,7 +70,10 @@ List<HermesChartSeries> hermesChartSeries(Object? raw, {required bool pie}) =>
     raw,
     limit: pie ? 1 : HermesLimits.chartSeries,
   )) {
+    final own =
+        HermesProvenance.parse(hermesPlain(item['provenance'])) ?? provenance;
     final points = <({Object x, double y})>[];
+    final intervals = <HermesInterval?>[];
     for (final point in hermesObjects(
       item['points'],
       limit: pie ? HermesLimits.pieSlices : HermesLimits.chartPoints,
@@ -56,10 +90,31 @@ List<HermesChartSeries> hermesChartSeries(Object? raw, {required bool pie}) =>
         continue;
       }
       points.add((x: x is num ? x.toDouble() : x as Object, y: y));
+      intervals.add(
+        own == HermesProvenance.illustrative ? null : _interval(point),
+      );
     }
-    series.add(HermesChartSeries('${item['name'] ?? ''}', points));
+    final level = hermesNumber(item['level']);
+    series.add(
+      HermesChartSeries(
+        '${item['name'] ?? ''}',
+        points,
+        provenance: own,
+        level: level != null && level > 0 && level < 1 ? level : null,
+        intervals: intervals.any((one) => one != null) ? intervals : const [],
+      ),
+    );
   }
   return (series: series, invalid: invalid);
+}
+
+HermesInterval? _interval(Map<String, Object?> point) {
+  final raw = hermesPlain(point['interval']);
+  if (raw is! Map) return null;
+  final lo = hermesNumber(raw['lo']);
+  final hi = hermesNumber(raw['hi']);
+  if (lo == null || hi == null || lo > hi) return null;
+  return (lo: lo, hi: hi);
 }
 
 /// The lowest and highest of an axis, widened so that the span is never
@@ -112,8 +167,23 @@ double hermesNiceStep(double raw) {
 
 String _xText(Object x) => x is num ? hermesNumberText(x) : '$x';
 
+/// How a series' numbers are qualified for a screen reader: "estimated,
+/// 90% interval". Empty for a measured series without intervals.
+String hermesSeriesQualifier(AppLocalizations l10n, HermesChartSeries one) {
+  final level = one.level;
+  return [
+    if (one.isEstimate) one.provenance!.spoken(l10n),
+    if (one.hasIntervals)
+      level == null
+          ? l10n.surface_a11y_interval
+          : l10n.surface_a11y_interval_level(
+              NumberFormat.percentPattern(l10n.localeName).format(level),
+            ),
+  ].join(', ');
+}
+
 /// What a screen reader is told about a chart: its summary, then each
-/// series with its values.
+/// series with how its numbers are qualified and its values.
 String hermesChartDescription(
   AppLocalizations l10n,
   String summary,
@@ -124,7 +194,12 @@ String hermesChartDescription(
     if (summary.trim().isNotEmpty) summary.trim(),
     for (final one in series)
       [
-        if (one.name.isNotEmpty) '${one.name}: ',
+        if (one.name.isNotEmpty) one.name,
+        if (hermesSeriesQualifier(l10n, one) case final qualifier
+            when qualifier.isNotEmpty)
+          ' ($qualifier)',
+        if (one.name.isNotEmpty || hermesSeriesQualifier(l10n, one).isNotEmpty)
+          ': ',
         [
           for (final point in one.points.take(most))
             '${_xText(point.x)} ${hermesNumberText(point.y)}',
@@ -146,10 +221,21 @@ Widget buildHermesChart(
 ) {
   final theme = Theme.of(context);
   final kind = props.string('kind') ?? 'line';
-  final input = hermesChartInput(props['series'], pie: kind == 'pie');
+  final input = hermesChartInput(
+    props['series'],
+    pie: kind == 'pie',
+    provenance: HermesProvenance.parse(props.string('provenance')),
+  );
   final series = input.series;
   final summary = props.string('summary') ?? '';
-  final spoken = hermesChartDescription(context.l10n, summary, series);
+  final note = HermesSourceNote.of(
+    props,
+    series: [for (final one in series) one.provenance],
+  );
+  final spoken = [
+    hermesChartDescription(context.l10n, summary, series),
+    note.spokenLabel(context),
+  ].join('. ');
   final drawable = !input.invalid && series.any((one) => one.points.isNotEmpty);
 
   Widget chart;
@@ -172,7 +258,15 @@ Widget buildHermesChart(
     child: ExcludeSemantics(
       child: DefaultTextStyle.merge(
         style: theme.textTheme.labelSmall,
-        child: chart,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            chart,
+            const SizedBox(height: HermesSpacing.sm),
+            HermesSourceChip(note),
+          ],
+        ),
       ),
     ),
   );
@@ -206,18 +300,25 @@ class _HermesChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = hermesSeriesColors(context);
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
     final legend = kind == 'pie'
         ? [
             for (final (index, point) in series.first.points.indexed)
               (
                 hermesSliceColor(context, index),
                 '${_xText(point.x)}  ${hermesNumberText(point.y)}',
+                null,
               ),
           ]
         : [
             if (series.length > 1)
               for (final (index, one) in series.indexed)
-                (colors[index % colors.length], one.name),
+                (
+                  colors[index % colors.length],
+                  one.name,
+                  one.isEstimate ? one.provenance!.word(l10n) : null,
+                ),
           ];
     return Column(
       key: Key('surface-chart-$kind'),
@@ -240,7 +341,7 @@ class _HermesChart extends StatelessWidget {
               spacing: HermesSpacing.md,
               runSpacing: HermesSpacing.xs,
               children: [
-                for (final (color, text) in legend)
+                for (final (color, text, suffix) in legend)
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -254,9 +355,21 @@ class _HermesChart extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Flexible(
-                        child: Text(
-                          text,
-                          style: Theme.of(context).textTheme.labelMedium,
+                        child: Text.rich(
+                          TextSpan(
+                            text: text,
+                            children: [
+                              // An estimate or illustration says so.
+                              if (suffix != null)
+                                TextSpan(
+                                  text: ' $suffix',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          style: theme.textTheme.labelMedium,
                         ),
                       ),
                     ],
@@ -271,6 +384,13 @@ class _HermesChart extends StatelessWidget {
   // Charts never animate: a value that follows a slider is drawn at once,
   // and nothing moves when the system asks for reduced motion.
   static const _still = Duration.zero;
+
+  /// The stroke of an estimated or illustrative series: 6dp on, 4dp off
+  /// (design C3-D3; M3 has no dashed-line token).
+  static const dash = [6, 4];
+
+  /// The opacity of an interval band over its series colour (C3-D3).
+  static const bandOpacity = 0.2;
 
   /// The category labels of the x axis in first-seen order with the
   /// position of each, or `null` when every x is a number. At most
@@ -434,8 +554,30 @@ class _HermesChart extends StatelessWidget {
 
   Widget _line(BuildContext context, List<Color> colors) {
     final categories = _categories();
-    final y = _yAxis();
+    final y = _yAxis(
+      values: [
+        for (final one in series) ...[
+          for (final point in one.points) point.y,
+          for (final interval in one.intervals)
+            if (interval != null) ...[interval.lo, interval.hi],
+        ],
+      ],
+    );
     final x = categories == null ? _xAxis() : null;
+    // Each interval band is filled between two hidden lines, its lows and
+    // its highs, listed after the visible lines and drawn beneath them.
+    List<FlSpot> bound(HermesChartSeries one, bool high) => [
+      for (final (index, point) in one.points.indexed)
+        if (_x(point.x, categories) case final double at)
+          if (one.intervals[index] case final interval?)
+            FlSpot(at, high ? interval.hi : interval.lo)
+          else
+            FlSpot.nullSpot,
+    ];
+    final banded = [
+      for (final (index, one) in series.indexed)
+        if (one.hasIntervals) index,
+    ];
     return LineChart(
       LineChartData(
         minY: y.low,
@@ -461,7 +603,26 @@ class _HermesChart extends StatelessWidget {
               ],
               color: colors[index % colors.length],
               barWidth: 2,
+              dashArray: one.isEstimate ? dash : null,
               dotData: FlDotData(show: one.points.length <= 12),
+            ),
+          for (final index in banded)
+            for (final high in const [false, true])
+              LineChartBarData(
+                show: false,
+                spots: bound(series[index], high),
+                barWidth: 0,
+                dotData: const FlDotData(show: false),
+              ),
+        ],
+        betweenBarsData: [
+          for (final (order, index) in banded.indexed)
+            BetweenBarsData(
+              fromIndex: series.length + order * 2,
+              toIndex: series.length + order * 2 + 1,
+              color: colors[index % colors.length].withValues(
+                alpha: bandOpacity,
+              ),
             ),
         ],
       ),
@@ -495,9 +656,14 @@ class _HermesChart extends StatelessWidget {
                 ScatterSpot(
                   at,
                   point.y,
+                  // An estimate is a ring, the scatter form of a dashed line.
                   dotPainter: FlDotCirclePainter(
-                    color: colors[index % colors.length],
-                    radius: 4,
+                    color: one.isEstimate
+                        ? colors[index % colors.length].withValues(alpha: 0)
+                        : colors[index % colors.length],
+                    radius: one.isEstimate ? 3.25 : 4,
+                    strokeColor: colors[index % colors.length],
+                    strokeWidth: one.isEstimate ? 1.5 : 0,
                   ),
                 ),
         ],
@@ -554,7 +720,19 @@ class _HermesChart extends StatelessWidget {
                     for (var index = 0; index < series.length; index++)
                       BarChartRodData(
                         toY: totals[index][position],
-                        color: colors[index % colors.length],
+                        // An estimate is a pale bar with a dashed outline.
+                        color: series[index].isEstimate
+                            ? colors[index % colors.length].withValues(
+                                alpha: bandOpacity,
+                              )
+                            : colors[index % colors.length],
+                        borderSide: series[index].isEstimate
+                            ? BorderSide(
+                                color: colors[index % colors.length],
+                                width: 1.5,
+                              )
+                            : null,
+                        borderDashArray: series[index].isEstimate ? dash : null,
                         width: width,
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(3),

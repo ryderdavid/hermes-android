@@ -3762,6 +3762,32 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get surface_source_not_stated => 'Источник не указан';
+
+  @override
+  String get surface_provenance_estimate => 'оценка';
+
+  @override
+  String get surface_provenance_illustration => 'иллюстрация';
+
+  @override
+  String get surface_a11y_estimated => 'оценочные';
+
+  @override
+  String get surface_a11y_illustrative => 'иллюстративные';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return 'интервал $level';
+  }
+
+  @override
+  String get surface_a11y_interval => 'с интервалом';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => 'пример';
+
+  @override
   String surface_a11y_diagram_nodes(Object nodes) {
     return 'Узлы: $nodes';
   }
