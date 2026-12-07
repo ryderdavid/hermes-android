@@ -20,7 +20,7 @@ Bead: hermes-agent-dc5.19.
 
 Bead: hermes-agent-dc5.20.
 
-- [ ] 2.0 [gateway] Claude route (task 1.1 finding): patch the
+- [x] 2.0 [gateway] Claude route (task 1.1 finding): patch the
   `claude-subscription-directsdk-experimental` plugin (`directsdk.py`) to
   yield OpenAI `tool_calls` delta chunks from `content_block_start`
   (tool_use) and `input_json_delta` (now dropped), with the
@@ -29,7 +29,7 @@ Bead: hermes-agent-dc5.20.
   carry it as a recorded local patch and offer it upstream. Verify with a
   unit test over a recorded Claude Code stream that the accumulator sees
   the same arguments once.
-- [ ] 2.1 [gateway] Argument listener on the accumulators
+- [x] 2.1 [gateway] Argument listener on the accumulators
   (`agent/chat_completion_helpers_tool_calls.py`, relay
   `input_json_delta`) and on the Codex assembler
   (`_CodexResponseAssembler`, which does not use the shared accumulator),
@@ -37,18 +37,18 @@ Bead: hermes-agent-dc5.20.
   forwards the `source` string and records `name` and `fallback_text`
   (SS2). Verify with unit tests over fragmented argument streams,
   including `source` before `name`.
-- [ ] 2.2 [gateway] Feed the SDK `open_stream` (both forms, the SDK's
+- [x] 2.2 [gateway] Feed the SDK `open_stream` (both forms, the SDK's
   default progressive keys) and send `ui.surface.stream` parts with
   pending revision, sequence and `size_hint`, batched at most every 50 ms
   (SS1, SS3, SS5). Verify that no part contains partial JSON and that
   parts arrive in SDK order.
-- [ ] 2.3 [gateway] Commit with the normal snapshot at the pending
+- [x] 2.3 [gateway] Commit with the normal snapshot at the pending
   revision; send `ui.surface.stream_abort` on validation failure, tool
   error, stop or disconnect (SS3, SS4). Verify with tests for each case
   and that history holds only committed revisions.
-- [ ] 2.4 [gateway] Capability `ui.surface.stream` both ways; fallback to
+- [x] 2.4 [gateway] Capability `ui.surface.stream` both ways; fallback to
   the single snapshot (SS6). Verify an older viewer sees no stream events.
-- [ ] 2.5 [gateway] Guidance: write `name` and `fallback_text` before
+- [x] 2.5 [gateway] Guidance: write `name` and `fallback_text` before
   `source`. Update `docs/ui-surfaces.md`: `status: streaming` is now
   produced, the two events, history rules.
 
