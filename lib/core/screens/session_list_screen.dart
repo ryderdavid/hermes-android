@@ -18,7 +18,7 @@ import '../services/session_search_client.dart';
 import '../services/session_search_preferences.dart';
 import '../services/ws_client.dart';
 import '../widgets/session_name_dialog.dart';
-import 'chat_screen.dart';
+import 'restorable_routes.dart';
 import 'settings_screen.dart';
 import 'memory_screen.dart';
 import 'spaces_screen.dart';
@@ -993,17 +993,13 @@ class _SessionListScreenState extends State<SessionListScreen> {
   }
 
   Future<void> _openSession(Session session) async {
-    await Navigator.push<void>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            widget.testSessionScreenBuilder?.call(session) ??
-            ChatScreen(
-              connection: widget.connection,
-              session: session,
-              turnApplicationController: widget.turnApplicationController,
-            ),
-      ),
+    final testBuilder = widget.testSessionScreenBuilder;
+    await pushRestorableChat(
+      Navigator.of(context),
+      connection: widget.connection,
+      session: session,
+      turnApplicationController: widget.turnApplicationController,
+      builder: testBuilder == null ? null : (_) => testBuilder(session),
     );
     if (!mounted) return;
     final query = _searchController.text.trim();

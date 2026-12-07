@@ -25,7 +25,7 @@ import 'core/services/local_chat_pin_store.dart';
 import 'core/services/notification_prefs.dart';
 import 'core/services/text_size_preference.dart';
 import 'core/services/turn_notification_service.dart';
-import 'core/screens/chat_screen.dart';
+import 'core/screens/restorable_routes.dart';
 import 'core/screens/workspace_screen.dart';
 import 'core/theme/hermes_theme.dart';
 import 'core/utils/responsive.dart';
@@ -591,9 +591,13 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
       final workspaceRouteName =
           'notification-workspace:${connection.id}:${sessionId ?? ''}';
       if (_routeTracker.containsNamed(workspaceRouteName)) return;
-      _navigatorKey.currentState?.push(
-        MaterialPageRoute(
-          settings: RouteSettings(name: workspaceRouteName),
+      final navigator = _navigatorKey.currentState;
+      if (navigator == null) return;
+      unawaited(
+        pushRestorableWorkspace(
+          navigator,
+          connection: connection,
+          routeName: workspaceRouteName,
           builder: (_) => WorkspaceScreen(
             connection: connection,
             turnApplicationController: _turnApplicationController,
@@ -607,14 +611,16 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     // itself is a route above the chat, so consult the whole stack.
     final chatRouteName = 'notification-chat:${connection.id}:${session.id}';
     if (_routeTracker.containsNamed(chatRouteName)) return;
-    _navigatorKey.currentState?.push(
-      MaterialPageRoute(
-        settings: RouteSettings(name: chatRouteName),
-        builder: (_) => ChatScreen(
-          connection: connection,
-          session: session!,
-          turnApplicationController: _turnApplicationController,
-        ),
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    unawaited(
+      pushRestorableChat(
+        navigator,
+        connection: connection,
+        session: session,
+        turnApplicationController: _turnApplicationController,
+        routeName: chatRouteName,
+        overHome: true,
       ),
     );
   }
@@ -650,6 +656,9 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     return MaterialApp(
       navigatorKey: _navigatorKey,
       navigatorObservers: [_routeTracker],
+      // Restores the route stack after the system ends the process, so an
+      // open chat comes back with its view state (restorable_routes.dart).
+      restorationScopeId: 'hermes',
       onGenerateTitle: (context) => context.l10n.hermes_agent,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: preferredSupportedLocales(),
@@ -677,7 +686,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
         final preference = HermesApp.getTextSizePreference(
           widget.connManager.prefs,
         );
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        final region = AnnotatedRegion<SystemUiOverlayStyle>(
           // A bottom inset means Flutter draws behind the navigation bar.
           value: hermesSystemUiStyle(
             Theme.of(context).colorScheme,
@@ -694,6 +703,11 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
               child: child!,
             ),
           ),
+        );
+        return RestorableRoutesScope(
+          connections: widget.connManager.getConnections,
+          turnApplicationController: _turnApplicationController,
+          child: region,
         );
       },
       home: HomeScreen(
@@ -953,9 +967,10 @@ class HomeScreenState extends State<HomeScreen> {
     final initialQuickChat =
         widget.launchIntents?.takePendingQuickChat() == true &&
         sharedPayload == null;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
+    unawaited(
+      pushRestorableWorkspace(
+        Navigator.of(context),
+        connection: conn,
         builder: (_) => WorkspaceScreen(
           connection: conn,
           turnApplicationController: widget.turnApplicationController,

@@ -15,7 +15,7 @@ import '../services/app_notices.dart';
 import '../services/connection_manager.dart';
 import '../services/gateway_turn_application_controller.dart';
 import '../utils/relative_time.dart';
-import 'chat_screen.dart';
+import 'restorable_routes.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
@@ -252,13 +252,12 @@ class _CronScreenState extends State<CronScreen> {
   /// (`cron_{job_id}_{timestamp}`), so the regular ChatScreen resume path
   /// shows the full transcript — same as the desktop's run-pill click.
   void _openRun(Session run) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ChatScreen(
-          connection: widget.connection,
-          session: run,
-          turnApplicationController: widget.turnApplicationController,
-        ),
+    unawaited(
+      pushRestorableChat(
+        Navigator.of(context),
+        connection: widget.connection,
+        session: run,
+        turnApplicationController: widget.turnApplicationController,
       ),
     );
   }
