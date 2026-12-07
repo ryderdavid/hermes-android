@@ -223,6 +223,13 @@ is the text-only mark on a transcript row:
 The moved tasks (cvr 4.5, 5.4) keep the components and tokens recorded in
 `contextual-visual-replies` design.md; this change does not alter them.
 
+Conformance check of task 4.1–4.2 (2026-12-07, hmy-b9hc.1.3): no new UI; the
+inline surface, expand `TextButton.icon`, full view (`Scaffold`, `AppBar`, close
+`IconButton`) and the reused chat composer use roles only, meet 48dp and labels
+(guideline-tested), and appear without animation. Gaps in existing UI, filed as
+hmy-b9hc.1.4: `FullViewReply` padding and height cap, and the expand icon size, have no
+cited source; text contrast under `hermesTheme` not yet measured.
+
 ## Risks / Trade-offs
 
 - **A custom provider on a LAN host that is really a cloud proxy** would

@@ -112,14 +112,14 @@ Bead: hermes-agent-dc5.4.
 
 Bead: hmy-b9hc.1.3.
 
-- [ ] 4.1 [app] Moved from `contextual-visual-replies` 4.5: inline
+- [x] 4.1 [app] Moved from `contextual-visual-replies` 4.5: inline
   content with no tap (cvr D12): native surfaces and the head artifact
   card show their content in the transcript without expand. Verify with
   widget tests that pump a comparison surface and a head revision card
   and find their content with no tap. (After
   `transcript-placement-and-streaming`, the head card's content is its
   poster.)
-- [ ] 4.2 [app] Moved from `contextual-visual-replies` 5.4, needs cvr 5.3
+- [x] 4.2 [app] Moved from `contextual-visual-replies` 5.4, needs cvr 5.3
   (composer in artifact full view): native A2UI surfaces open in the
   expanded view with the same composer and full-view behaviour (cvr D13);
   the `canvas` renderer (React Flow) is unchanged. Verify with a widget
@@ -128,7 +128,7 @@ Bead: hmy-b9hc.1.3.
   referent is the comparison, answer above the composer), and closes back
   to the transcript, and with the existing canvas tests passing
   unchanged.
-- [ ] 4.3 [app] Material Expressive conformance check of 4.1 and 4.2
+- [x] 4.3 [app] Material Expressive conformance check of 4.1 and 4.2
   before any device build.
 
 ## 5. Gates
