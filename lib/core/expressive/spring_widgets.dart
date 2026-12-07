@@ -34,6 +34,13 @@ void springTo(
 bool _reducedMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
+/// The route animation for a dialog or sheet opened from [context]: none
+/// under reduced motion (the system Remove animations setting), otherwise
+/// the route's default. Pass it as `animationStyle` or
+/// `sheetAnimationStyle`.
+AnimationStyle? reducedMotionRouteStyle(BuildContext context) =>
+    _reducedMotion(context) ? AnimationStyle.noAnimation : null;
+
 /// Builds with a double that follows [value] on [spring].
 ///
 /// A spatial spring may overshoot the target; callers lerp their own

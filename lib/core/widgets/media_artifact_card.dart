@@ -18,6 +18,7 @@ import '../utils/media_tags.dart';
 import 'html_artifact_preview.dart';
 import 'user_image_thumbnail.dart';
 import '../expressive/loading.dart';
+import '../expressive/spring_widgets.dart';
 
 /// Download a gateway path and hand it to the system share sheet. Shared by
 /// [MediaArtifactCard] and inline `media-artifact://` markdown links.
@@ -363,6 +364,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     final l10n = context.l10n;
     await showDialog<void>(
       context: context,
+      animationStyle: reducedMotionRouteStyle(context),
       builder: (dialogContext) {
         final scheme = Theme.of(dialogContext).colorScheme;
         return Dialog.fullscreen(
@@ -1146,6 +1148,7 @@ Future<void> showRasterImageViewer(
 }) {
   return showDialog<void>(
     context: context,
+    animationStyle: reducedMotionRouteStyle(context),
     builder: (dialogContext) => Dialog.fullscreen(
       // A media viewer stays black in every theme, like Photos.
       backgroundColor: Colors.black, // allow-hardcoded-color
@@ -1193,6 +1196,7 @@ Future<MediaSheetAction?> showMediaActionsSheet(
   final l10n = context.l10n;
   return showModalBottomSheet<MediaSheetAction>(
     context: context,
+    sheetAnimationStyle: reducedMotionRouteStyle(context),
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
       // A revision list can be taller than the sheet on short or large
