@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../l10n/l10n.dart';
-import '../../theme/hermes_theme.dart';
 import '../../trusted_host/trusted_host_controller.dart';
 import '../../trusted_host/webview_start_up.dart';
-import '../../widgets/trusted_host_view.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import 'mock_binding.dart';
 import 'mock_poster_card.dart';
-import 'mock_studio_protocol.dart';
-import 'mock_studio_session.dart';
+import 'mock_studio_view.dart';
 import 'mock_wire.dart';
 
-String _hex(Color color) =>
-    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+export 'mock_studio_view.dart' show MockStudioView, MockStudioViewState;
 
 /// Draws renderer `mock` surfaces (openspec `mock-studio`).
 ///
@@ -91,118 +86,8 @@ class MockSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
       key: ValueKey<String>('mock-studio:${request.envelope.surfaceId}'),
       envelope: request.envelope,
       payload: payload,
+      binding: MockScope.maybeOf(context),
       newController: newController,
-    );
-  }
-}
-
-/// The live Studio of one mock. It owns the page's controller for exactly as
-/// long as it is in the tree: created here, released when the workspace
-/// closes or the chat is left.
-class MockStudioView extends StatefulWidget {
-  const MockStudioView({
-    required this.envelope,
-    required this.payload,
-    this.newController,
-    super.key,
-  });
-
-  final SurfaceEnvelope envelope;
-  final MockPayload payload;
-  final TrustedHostController Function()? newController;
-
-  @override
-  State<MockStudioView> createState() => MockStudioViewState();
-}
-
-class MockStudioViewState extends State<MockStudioView> {
-  late final MockStudioSession session;
-
-  @override
-  void initState() {
-    super.initState();
-    final controller =
-        widget.newController?.call() ??
-        TrustedHostController(protocol: const MockStudioPageProtocol());
-    session = MockStudioSession(
-      controller: controller,
-      surfaceId: widget.envelope.surfaceId,
-      payload: widget.payload,
-      revision: widget.envelope.revision,
-      view: MockView(pack: widget.payload.pack),
-    );
-    session.start();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final scheme = Theme.of(context).colorScheme;
-    session.setAppearance(
-      accent: {
-        'primary': _hex(scheme.primary),
-        'on_primary': _hex(scheme.onPrimary),
-      },
-      reducedMotion: MediaQuery.disableAnimationsOf(context),
-    );
-    session.setView(
-      session.view.copyWith(dark: scheme.brightness == Brightness.dark),
-    );
-  }
-
-  @override
-  void didUpdateWidget(MockStudioView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    session.update(widget.payload, widget.envelope.revision);
-  }
-
-  @override
-  void dispose() {
-    session.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth.isFinite) {
-          session.setView(
-            session.view.copyWith(
-              widthClass: MockWidthClass.forWidth(constraints.maxWidth),
-            ),
-          );
-        }
-        return TrustedHostView(
-          controller: session.controller,
-          unavailable: _Unavailable(fallback: widget.envelope.fallbackText),
-        );
-      },
-    );
-  }
-}
-
-class _Unavailable extends StatelessWidget {
-  const _Unavailable({required this.fallback});
-
-  final String fallback;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      key: const Key('mock-studio-unavailable'),
-      padding: const EdgeInsets.all(HermesSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(context.l10n.mock_studio_unavailable),
-          ),
-          const SizedBox(height: HermesSpacing.md),
-          Text(fallback, style: Theme.of(context).textTheme.bodyMedium),
-        ],
-      ),
     );
   }
 }

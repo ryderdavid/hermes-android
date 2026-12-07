@@ -42,12 +42,13 @@ class MockPin {
   Map<String, dynamic> toWire() => {'n': n, 'mid': mid, 'status': status};
 }
 
-/// One live Studio page for one mock: loads the page, sends the mock and
-/// the view, and receives parts and picks. Messages from the page that name
-/// another surface are dropped. [dispose] releases the WebView.
+/// One live Studio page for one mock: sends the mock, the view, Comment
+/// mode and the pins, and receives parts and picks. The page itself is the
+/// chat's T1 host page, attached while the Studio is open ([attach]) and
+/// handed back when it closes ([detach]); the session never destroys it.
+/// Messages from the page that name another surface are dropped.
 class MockStudioSession extends ChangeNotifier {
   MockStudioSession({
-    required this.controller,
     required this.surfaceId,
     required MockPayload payload,
     required int revision,
@@ -58,15 +59,17 @@ class MockStudioSession extends ChangeNotifier {
     _view = view;
   }
 
-  final TrustedHostController controller;
   final String surfaceId;
   late MockPayload _payload;
   late int _revision;
   late MockView _view;
   Map<String, String> _accent = const {};
   bool _reducedMotion = false;
+  bool _commentMode = false;
+  List<MockPin> _pins = const [];
   bool _ready = false;
   bool _disposed = false;
+  TrustedHostController? _controller;
   StreamSubscription<TrustedHostMessage>? _sub;
   final StreamController<MockPick> _picks = StreamController.broadcast();
 
@@ -86,15 +89,29 @@ class MockStudioSession extends ChangeNotifier {
   Stream<MockPick> get picks => _picks.stream;
 
   MockView get view => _view;
+  int get revision => _revision;
   bool get ready => _ready;
+  bool get commentMode => _commentMode;
+  TrustedHostController? get controller => _controller;
 
-  /// Loads the page. `false` when the device cannot host it.
-  Future<bool> start() {
+  /// Starts talking to [controller]'s page. A page kept from an earlier
+  /// Studio has said `ready` already and gets this mock at once.
+  void attach(TrustedHostController controller) {
+    detach();
+    _controller = controller;
     _sub = controller.messages.listen(_onMessage);
-    return controller.load(
-      mockStudioPageAsset,
-      channelId: controller.channelId,
-    );
+    if (controller.ready) {
+      _ready = true;
+      _sendAll();
+    }
+  }
+
+  /// Stops talking to the page; it stays the pool's.
+  void detach() {
+    unawaited(_sub?.cancel());
+    _sub = null;
+    _controller = null;
+    _ready = false;
   }
 
   void _onMessage(TrustedHostMessage message) {
@@ -109,7 +126,8 @@ class MockStudioSession extends ChangeNotifier {
     switch (message.type) {
       case 'ready':
         _ready = true;
-        _sendRender();
+        _sendAll();
+        notifyListeners();
       case 'rendered':
         if (message.fields['revision'] != _revision) return;
         _parts = [
@@ -118,6 +136,8 @@ class MockStudioSession extends ChangeNotifier {
         ];
         notifyListeners();
       case 'pick':
+        // Only in Comment mode; with it off nothing is picked.
+        if (!_commentMode) return;
         final box = message.fields['box'] as Map;
         _picks.add(
           MockPick(
@@ -163,17 +183,35 @@ class MockStudioSession extends ChangeNotifier {
     _send({'type': 'view', ...view.toWire()});
   }
 
-  void setCommentMode(bool on) => _send({'type': 'comment_mode', 'on': on});
+  void setCommentMode(bool on) {
+    if (on == _commentMode) return;
+    _commentMode = on;
+    _send({'type': 'comment_mode', 'on': on});
+    notifyListeners();
+  }
 
   void select(String? mid) => _send({'type': 'select', 'mid': mid});
 
-  void setPins(List<MockPin> pins) => _send({
+  void setPins(List<MockPin> pins) {
+    _pins = pins;
+    _sendPins();
+  }
+
+  void _sendPins() => _send({
     'type': 'pins',
-    'pins': [for (final p in pins) p.toWire()],
+    'pins': [for (final p in _pins) p.toWire()],
   });
 
+  /// Everything the page shows, after `ready` or on attaching a kept page.
+  void _sendAll() {
+    _sendRender();
+    _send({'type': 'comment_mode', 'on': _commentMode});
+    _sendPins();
+  }
+
   void _sendRender() {
-    if (!_ready || _disposed) return;
+    final controller = _controller;
+    if (!_ready || _disposed || controller == null) return;
     unawaited(
       controller.send({
         'type': 'render',
@@ -189,7 +227,8 @@ class MockStudioSession extends ChangeNotifier {
   }
 
   void _send(Map<String, dynamic> message) {
-    if (!_ready || _disposed) return;
+    final controller = _controller;
+    if (!_ready || _disposed || controller == null) return;
     unawaited(controller.send({...message, 'surface_id': surfaceId}));
   }
 
@@ -197,9 +236,8 @@ class MockStudioSession extends ChangeNotifier {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    unawaited(_sub?.cancel());
+    detach();
     unawaited(_picks.close());
-    controller.dispose();
     super.dispose();
   }
 }

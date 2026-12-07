@@ -117,23 +117,31 @@ void main() {
   group('MockStudioSession', () {
     late FakeStudioPage page;
     late MockStudioSession session;
+    late TrustedHostController controller;
 
     setUp(() async {
       page = FakeStudioPage();
+      controller = TrustedHostController(
+        backend: page,
+        protocol: const MockStudioPageProtocol(),
+      );
       session = MockStudioSession(
-        controller: TrustedHostController(
-          backend: page,
-          protocol: const MockStudioPageProtocol(),
-        ),
         surfaceId: 's_1',
         payload: MockPayload.parse(threadsPayload())!,
         revision: 3,
         view: const MockView(pack: 'android-m3e'),
       );
-      await session.start();
+      await controller.load(
+        mockStudioPageAsset,
+        channelId: controller.channelId,
+      );
+      session.attach(controller);
     });
 
-    tearDown(() => session.dispose());
+    tearDown(() {
+      session.dispose();
+      controller.dispose();
+    });
 
     test('sends the mock once the page is ready, then views', () async {
       session.setView(const MockView(pack: 'ios-26'));
@@ -168,6 +176,7 @@ void main() {
     test('keeps parts of the current revision and relays picks', () async {
       final picks = <MockPick>[];
       session.picks.listen(picks.add);
+      session.setCommentMode(true);
       page.ready();
       page.say('rendered', {..._valid['rendered']!, 'revision': 2});
       await pumpEventQueue();
@@ -178,6 +187,35 @@ void main() {
       expect(session.parts.single.mid, 'row_2');
       expect(picks.single.mid, 'row_2');
       expect(picks.single.box.height, 72);
+    });
+
+    test('with Comment mode off nothing is picked', () async {
+      final picks = <MockPick>[];
+      session.picks.listen(picks.add);
+      page.ready();
+      page.say('pick', _valid['pick']!);
+      await pumpEventQueue();
+      expect(picks, isEmpty);
+      expect(page.of('comment_mode').single['on'], isFalse);
+    });
+
+    test('a kept page that said ready gets the mock on attach', () async {
+      page.ready();
+      await pumpEventQueue();
+      session.detach();
+      final next = MockStudioSession(
+        surfaceId: 's_2',
+        payload: MockPayload.parse(threadsPayload())!,
+        revision: 1,
+        view: const MockView(pack: 'android-m3e'),
+      )..setPins(const [MockPin(1, 'row_2', 'unsent')]);
+      next.attach(controller);
+      await pumpEventQueue();
+      expect(page.of('render').last['surface_id'], 's_2');
+      expect(page.of('pins').last['pins'], [
+        {'n': 1, 'mid': 'row_2', 'status': 'unsent'},
+      ]);
+      next.dispose();
     });
 
     test('a new revision is sent as a new render', () async {
