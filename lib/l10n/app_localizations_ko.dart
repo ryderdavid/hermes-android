@@ -3627,6 +3627,32 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get surface_source_not_stated => '출처 미기재';
+
+  @override
+  String get surface_provenance_estimate => '추정';
+
+  @override
+  String get surface_provenance_illustration => '예시';
+
+  @override
+  String get surface_a11y_estimated => '추정치';
+
+  @override
+  String get surface_a11y_illustrative => '예시용';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return '$level 구간';
+  }
+
+  @override
+  String get surface_a11y_interval => '구간 포함';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => '샘플';
+
+  @override
   String surface_a11y_diagram_nodes(Object nodes) {
     return '노드: $nodes';
   }

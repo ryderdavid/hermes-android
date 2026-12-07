@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../widgets/back_gesture_inset.dart';
+import 'hermes_provenance.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 
@@ -393,6 +394,7 @@ Widget buildHermesSparkline(
   final label = hermesText(props['label']);
   final latest = hermesText(props['latest']);
   final muted = theme.colorScheme.onSurfaceVariant;
+  final note = HermesSourceNote.of(props);
   final spoken = [
     ?label,
     if (latest != null) l10n.surface_a11y_latest(latest),
@@ -405,6 +407,7 @@ Widget buildHermesSparkline(
       ),
     if (values.isNotEmpty)
       l10n.surface_a11y_values(_spokenValues(values.map(hermesNumberText))),
+    note.spokenLabel(context),
   ].join('. ');
   return Semantics(
     container: true,
@@ -442,6 +445,8 @@ Widget buildHermesSparkline(
               ),
             ),
           ),
+          const SizedBox(height: HermesSpacing.sm),
+          HermesSourceChip(note),
         ],
       ),
     ),

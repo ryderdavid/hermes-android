@@ -33,7 +33,7 @@ void main() {
 const String hermesCatalogV1Sha256 =
     '${sha256.convert(bytes)}';
 
-/// The Hermes A2UI catalog document, v1, exactly as the gateway publishes it.
+/// The Hermes A2UI catalog document, exactly as the gateway publishes it.
 const String hermesCatalogV1Json = r\'\'\'
 $text\'\'\';
 ''');

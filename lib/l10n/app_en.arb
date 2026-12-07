@@ -1419,6 +1419,22 @@
   "surface_a11y_latest": "latest {value}",
   "surface_a11y_range": "{count} values from {low} to {high}",
   "surface_a11y_values": "Values: {values}",
+  "surface_source_not_stated": "Source not stated",
+  "surface_provenance_estimate": "estimate",
+  "surface_provenance_illustration": "illustration",
+  "surface_a11y_estimated": "estimated",
+  "surface_a11y_illustrative": "illustrative",
+  "surface_a11y_interval_level": "{level} interval",
+  "@surface_a11y_interval_level": {
+    "description": "Read after a chart series whose values carry a confidence interval. level is a percentage, e.g. 90%.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "surface_a11y_interval": "with an interval",
+  "kanban_board_summary_as_of_fixture": "sample",
   "surface_a11y_diagram_nodes": "Nodes: {nodes}",
   "surface_a11y_diagram_edges": "Connections: {edges}",
   "surface_a11y_diagram_edge": "{from} to {to}",

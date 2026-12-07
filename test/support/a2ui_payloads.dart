@@ -2,12 +2,16 @@ import 'package:hermes_android/core/surfaces/surface_wire.dart';
 
 /// A2UI v1.0 payload builders for tests: wire JSON exactly as the gateway
 /// would put it in an envelope's `payload.messages`.
+///
+/// The builders write Hermes catalog version 1 components (no `provenance`,
+/// `unit` or `as_of`), so they name catalog version 1 unless told otherwise;
+/// a test of a version 1.1 component passes `catalogId: hermesCatalogId`.
 const a2uiSurfaceId = 's_9f2c41a07b3e';
 
 List<Map<String, dynamic>> a2uiMessages(
   List<Map<String, dynamic>> components, {
   String surfaceId = a2uiSurfaceId,
-  String catalogId = hermesCatalogId,
+  String catalogId = hermesCatalogV1Id,
   Map<String, dynamic>? data,
 }) => [
   {
@@ -33,7 +37,7 @@ SurfaceEnvelope a2uiEnvelope(
   String fallbackText = 'Three options; B is cheapest. (as of 14:02)',
   SurfaceStatus status = SurfaceStatus.ready,
   List<String> actions = const [],
-  String? catalogId = hermesCatalogId,
+  String? catalogId = hermesCatalogV1Id,
   String rendererVersion = '1.0',
 }) => SurfaceEnvelope(
   surfaceId: surfaceId,

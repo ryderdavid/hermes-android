@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "s_kanban_integration_checkpoints",
-      "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1/catalog.json"
+      "catalogId": "https://github.com/ryderdavid/hermes-agent/a2ui/catalogs/hermes/v1.1/catalog.json"
     }
   },
   {

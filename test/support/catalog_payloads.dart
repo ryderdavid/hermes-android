@@ -23,13 +23,109 @@ SurfaceEnvelope catalogSurface(
   Map<String, dynamic>? data,
   List<String> actions = const [],
   SurfaceStatus status = SurfaceStatus.ready,
+  String catalogId = hermesCatalogV1Id,
 }) => a2uiEnvelope(
-  a2uiMessages(components, surfaceId: id, data: data),
+  a2uiMessages(components, surfaceId: id, data: data, catalogId: catalogId),
   surfaceId: id,
   title: title,
   actions: actions,
   status: status,
+  catalogId: catalogId,
 );
+
+/// One catalog 1.1 component as a whole surface.
+SurfaceEnvelope honestSurface(
+  String id,
+  String title,
+  List<Map<String, dynamic>> components,
+) => catalogSurface(id, title, components, catalogId: hermesCatalogId);
+
+/// The honesty fields catalog 1.1 requires on `Chart`, `Metric` and
+/// `Sparkline`. The time is a label, so a golden does not depend on the
+/// machine's time zone.
+Map<String, dynamic> honesty(
+  String provenance, {
+  String unit = 'USD',
+  String asOf = 'model, 2026-12',
+}) => {'provenance': provenance, 'unit': unit, 'as_of': asOf};
+
+/// Measured cost for three months and an estimated forecast for three more,
+/// each forecast point with its 90% interval.
+SurfaceEnvelope forecastChartSurface() => honestSurface('s_forecast', 'Cost', [
+  a2uiCard('root', 'chart'),
+  {
+    ...chartComponent(
+      'chart',
+      'line',
+      [
+        chartSeries('Actual', [(1, 40), (2, 44), (3, 51)]),
+        {
+          ...chartSeries('Forecast', [(3, 51), (4, 55), (5, 59), (6, 63)]),
+          'provenance': 'estimated',
+          'level': 0.9,
+          'points': [
+            {
+              'x': 3,
+              'y': 51,
+              'interval': {'lo': 51, 'hi': 51},
+            },
+            {
+              'x': 4,
+              'y': 55,
+              'interval': {'lo': 51, 'hi': 59},
+            },
+            {
+              'x': 5,
+              'y': 59,
+              'interval': {'lo': 53, 'hi': 65},
+            },
+            {
+              'x': 6,
+              'y': 63,
+              'interval': {'lo': 55, 'hi': 71},
+            },
+          ],
+        },
+      ],
+      summary: 'Cost rose to 51; the forecast reaches about 63 by month 6.',
+      xLabel: 'Month',
+      yLabel: 'Cost',
+    ),
+    ...honesty('measured'),
+  },
+]);
+
+/// A bar chart of made-up numbers: every bar is an illustration.
+SurfaceEnvelope illustrativeBarSurface() =>
+    honestSurface('s_illustrative', 'Example split', [
+      a2uiCard('root', 'chart'),
+      {
+        ...chartComponent('chart', 'bar', [
+          chartSeries('Plan A', [('Q1', 30), ('Q2', 45), ('Q3', 40)]),
+          chartSeries('Plan B', [('Q1', 20), ('Q2', 35), ('Q3', 50)]),
+        ], summary: 'An example only: plan B overtakes plan A in Q3.'),
+        ...honesty('illustrative', unit: 'count', asOf: 'example'),
+      },
+    ]);
+
+/// A measured metric and an estimated sparkline, both under catalog 1.1.
+SurfaceEnvelope honestMetricsSurface() => honestSurface('s_honest', 'Spend', [
+  a2uiCard('root', 'col'),
+  a2uiColumn('col', ['metric', 'spark']),
+  {
+    ...a2uiMetric('metric', 'Monthly cost', r'$1,240', delta: '-8%'),
+    'trend': 'down',
+    ...honesty('measured', asOf: 'invoice, Nov 2026'),
+  },
+  {
+    'id': 'spark',
+    'component': 'Sparkline',
+    'values': [212, 198, 240, 251, 230],
+    'label': 'p95 latency',
+    'latest': '230 ms',
+    ...honesty('estimated', unit: 'ms', asOf: 'sampled, last hour'),
+  },
+]);
 
 Map<String, dynamic> chartComponent(
   String id,

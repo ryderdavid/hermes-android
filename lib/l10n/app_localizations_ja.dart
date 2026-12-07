@@ -3625,6 +3625,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get surface_source_not_stated => '出典不明';
+
+  @override
+  String get surface_provenance_estimate => '推定';
+
+  @override
+  String get surface_provenance_illustration => '例示';
+
+  @override
+  String get surface_a11y_estimated => '推定値';
+
+  @override
+  String get surface_a11y_illustrative => '例示用';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return '$level区間';
+  }
+
+  @override
+  String get surface_a11y_interval => '区間あり';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => 'サンプル';
+
+  @override
   String surface_a11y_diagram_nodes(Object nodes) {
     return 'ノード: $nodes';
   }

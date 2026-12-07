@@ -42,7 +42,14 @@ void main() {
     final advertised =
         SurfaceClientCapabilities.advertisement()['renderers'] as Map;
     expect(advertised.keys, ['a2ui', 'canvas']);
-    expect((advertised['a2ui'] as Map)['catalogs'], [hermesCatalog.id]);
+    // Catalog 1.1 first, then version 1 (openspec `hermes-catalog-v1-1`).
+    expect((advertised['a2ui'] as Map)['catalogs'], [
+      for (final catalog in A2uiSurfaceRenderer().catalogs) catalog.id,
+    ]);
+    expect((advertised['a2ui'] as Map)['catalogs'], [
+      hermesCatalogId,
+      hermesCatalogV1Id,
+    ]);
   });
 
   testWidgets('a valid payload is drawn', (tester) async {
@@ -119,9 +126,10 @@ void main() {
   testWidgets('a component that throws while building shows the fallback', (
     tester,
   ) async {
-    final throwing = hermesCatalog.copyWith(
+    // The payload below names catalog version 1.
+    final throwing = hermesCatalogV1.copyWith(
       components: [
-        for (final component in hermesCatalog.components.values)
+        for (final component in hermesCatalogV1.components.values)
           if (component.name == 'Text')
             ComponentImplementation(
               name: component.name,

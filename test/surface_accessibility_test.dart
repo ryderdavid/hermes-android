@@ -147,8 +147,8 @@ void main() {
       a2uiSurfaceCard(a2uiEnvelope(_dashboard())),
     );
 
-    expect(find.bySemanticsLabel('CPU: 23%, +4.2% up'), findsOneWidget);
-    expect(find.bySemanticsLabel('Memory: 41 GB, as of 14:02'), findsOneWidget);
+    expect(find.bySemanticsLabel('CPU: 23%, +4.2% up, Source not stated'), findsOneWidget);
+    expect(find.bySemanticsLabel('Memory: 41 GB, as of 14:02, Source not stated'), findsOneWidget);
     expect(find.bySemanticsLabel('Tests, OK'), findsOneWidget);
     expect(find.bySemanticsLabel('Lint, Warning, 3 warnings'), findsOneWidget);
     expect(find.bySemanticsLabel('Deploy, Error'), findsOneWidget);

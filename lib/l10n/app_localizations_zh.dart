@@ -3591,6 +3591,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get surface_source_not_stated => '未注明来源';
+
+  @override
+  String get surface_provenance_estimate => '估计';
+
+  @override
+  String get surface_provenance_illustration => '示意';
+
+  @override
+  String get surface_a11y_estimated => '估计值';
+
+  @override
+  String get surface_a11y_illustrative => '示意性';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return '$level 区间';
+  }
+
+  @override
+  String get surface_a11y_interval => '含区间';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => '示例';
+
+  @override
   String surface_a11y_diagram_nodes(Object nodes) {
     return '节点：$nodes';
   }
@@ -9435,6 +9461,32 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String surface_a11y_values(Object values) {
     return '数值：$values';
   }
+
+  @override
+  String get surface_source_not_stated => '未注明来源';
+
+  @override
+  String get surface_provenance_estimate => '估计';
+
+  @override
+  String get surface_provenance_illustration => '示意';
+
+  @override
+  String get surface_a11y_estimated => '估计值';
+
+  @override
+  String get surface_a11y_illustrative => '示意性';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return '$level 区间';
+  }
+
+  @override
+  String get surface_a11y_interval => '含区间';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => '示例';
 
   @override
   String surface_a11y_diagram_nodes(Object nodes) {

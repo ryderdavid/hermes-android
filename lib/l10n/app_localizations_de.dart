@@ -3753,6 +3753,32 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get surface_source_not_stated => 'Quelle nicht angegeben';
+
+  @override
+  String get surface_provenance_estimate => 'Schätzung';
+
+  @override
+  String get surface_provenance_illustration => 'Illustration';
+
+  @override
+  String get surface_a11y_estimated => 'geschätzt';
+
+  @override
+  String get surface_a11y_illustrative => 'illustrativ';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return '$level-Intervall';
+  }
+
+  @override
+  String get surface_a11y_interval => 'mit Intervall';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => 'Beispiel';
+
+  @override
   String surface_a11y_diagram_nodes(Object nodes) {
     return 'Knoten: $nodes';
   }

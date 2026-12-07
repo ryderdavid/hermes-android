@@ -30,7 +30,7 @@ Map<String, dynamic> _envelope({required bool answered, bool payload = true}) =>
       'name': 'backup_form',
       'renderer': 'a2ui',
       'renderer_version': '1.0',
-      'catalog_id': hermesCatalogId,
+      'catalog_id': hermesCatalogV1Id,
       'revision': answered ? 2 : 1,
       'title': 'Backup job',
       'fallback_text': 'A form about the backup job.',

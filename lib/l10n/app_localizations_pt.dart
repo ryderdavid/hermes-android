@@ -3739,6 +3739,32 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get surface_source_not_stated => 'Fonte não informada';
+
+  @override
+  String get surface_provenance_estimate => 'estimativa';
+
+  @override
+  String get surface_provenance_illustration => 'ilustração';
+
+  @override
+  String get surface_a11y_estimated => 'estimado';
+
+  @override
+  String get surface_a11y_illustrative => 'ilustrativo';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return 'intervalo de $level';
+  }
+
+  @override
+  String get surface_a11y_interval => 'com intervalo';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => 'amostra';
+
+  @override
   String surface_a11y_diagram_nodes(Object nodes) {
     return 'Nós: $nodes';
   }
@@ -9770,6 +9796,32 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String surface_a11y_values(Object values) {
     return 'Valores: $values';
   }
+
+  @override
+  String get surface_source_not_stated => 'Fonte não informada';
+
+  @override
+  String get surface_provenance_estimate => 'estimativa';
+
+  @override
+  String get surface_provenance_illustration => 'ilustração';
+
+  @override
+  String get surface_a11y_estimated => 'estimado';
+
+  @override
+  String get surface_a11y_illustrative => 'ilustrativo';
+
+  @override
+  String surface_a11y_interval_level(String level) {
+    return 'intervalo de $level';
+  }
+
+  @override
+  String get surface_a11y_interval => 'com intervalo';
+
+  @override
+  String get kanban_board_summary_as_of_fixture => 'amostra';
 
   @override
   String surface_a11y_diagram_nodes(Object nodes) {

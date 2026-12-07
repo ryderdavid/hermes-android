@@ -14,6 +14,7 @@ import 'hermes_content_components.dart';
 import 'hermes_data_components.dart';
 import 'hermes_diagram.dart';
 import 'hermes_image.dart';
+import 'hermes_provenance.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 import '../../expressive/loading.dart';
@@ -655,7 +656,7 @@ class _PagedListState extends State<_PagedList> {
 }
 
 /// One headline number with its label: label, value, optional delta with a
-/// direction arrow, optional caption.
+/// direction arrow, optional caption, and the source chip (catalog 1.1).
 Widget _buildMetric(
   BuildContext context,
   ComponentNode<ComponentImplementation> node,
@@ -675,10 +676,12 @@ Widget _buildMetric(
     'flat' => (Icons.arrow_forward, l10n.surface_a11y_trend_flat),
     _ => (null, null),
   };
+  final note = HermesSourceNote.of(props);
   final spoken = [
     '$label: $value',
     if (delta != null || trendWord != null) [?delta, ?trendWord].join(' '),
     ?caption,
+    note.spokenLabel(context),
   ].join(', ');
   return Semantics(
     container: true,
@@ -736,6 +739,8 @@ Widget _buildMetric(
                 ),
               ),
             ],
+            const SizedBox(height: HermesSpacing.sm),
+            HermesSourceChip(note),
           ],
         ),
       ),
