@@ -93,6 +93,9 @@ jobs:
       - name: No hardcoded colors
         run: tools/check_no_hardcoded_colors.sh
 
+      - name: Icons only through HermesIcons
+        run: tools/check_no_material_icons.sh
+
       - name: Run tests
         id: test
         continue-on-error: true
