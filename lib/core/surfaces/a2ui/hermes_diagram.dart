@@ -806,7 +806,9 @@ class _DiagramView extends StatelessWidget {
       math.min(layout.size.width * scale, maxWidth),
       math.min(layout.size.height * scale, maxBoxHeight),
     );
-    return Stack(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Align(
           alignment: alignment,
@@ -831,12 +833,12 @@ class _DiagramView extends StatelessWidget {
             ),
           ),
         ),
-        // The floating expand button of the poster card (design.md,
-        // Material Expressive conformance): filled tonal, 48dp target,
-        // placed as the media card places its own.
-        PositionedDirectional(
-          top: HermesSpacing.sm,
-          end: HermesSpacing.sm,
+        // The expand button: filled tonal, 48dp target, in its own row
+        // under the drawing at the end, as the Sequence's is. Floated over
+        // the drawing it covered nodes (hmy-b9hc.3.11).
+        const SizedBox(height: HermesSpacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
           child: IconButton.filledTonal(
             key: const Key('surface-diagram-expand'),
             tooltip: context.l10n.surface_diagram_expand,

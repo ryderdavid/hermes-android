@@ -452,7 +452,35 @@ class _SequenceGrid extends StatelessWidget {
   TextStyle _headerStyle(ThemeData theme) =>
       theme.textTheme.titleSmall!.copyWith(color: theme.colorScheme.onSurface);
 
-  /// Whether a label or heading is cut at [maxLines].
+  /// The text width inside an actor's heading box.
+  double get _headerWidth =>
+      geometry.column -
+      2 * _Metrics.headerInset -
+      _Metrics.headerPadding.horizontal;
+
+  /// Whether [text] wraps only where a line may break (between words, or
+  /// between CJK characters) within [width]: its widest unbreakable run
+  /// fits. When not, a heading is one ellipsized line instead of a word
+  /// broken mid-way (hmy-b9hc.3.11); the full name is in the semantics.
+  static bool _wordsFit(
+    String text,
+    TextStyle style,
+    double width,
+    TextScaler scaler,
+    TextDirection direction,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+    )..layout();
+    final fits = painter.minIntrinsicWidth <= math.max(0, width);
+    painter.dispose();
+    return fits;
+  }
+
+  /// Whether a label or heading is cut at [maxLines], or a heading is
+  /// ellipsized because a word of it does not fit.
   bool clamps(BuildContext context) {
     final theme = Theme.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -469,12 +497,13 @@ class _SequenceGrid extends StatelessWidget {
       return exceeded;
     }
 
-    final headerWidth =
-        geometry.column -
-        2 * _Metrics.headerInset -
-        _Metrics.headerPadding.horizontal;
+    final headerWidth = _headerWidth;
     for (final actor in actors.take(geometry.visible)) {
-      if (cut(actor.label, _headerStyle(theme), headerWidth)) return true;
+      final style = _headerStyle(theme);
+      if (!_wordsFit(actor.label, style, headerWidth, scaler, direction) ||
+          cut(actor.label, style, headerWidth)) {
+        return true;
+      }
     }
     for (final message in messages) {
       final (start, end) = geometry.labelSpan(message);
@@ -516,6 +545,13 @@ class _SequenceGrid extends StatelessWidget {
         );
     final headerStyle = _headerStyle(theme);
     final labelStyle = _labelStyle(theme);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    // Per heading: whether it may wrap, or must be one ellipsized line.
+    final wraps = [
+      for (final actor in actors.take(geometry.visible))
+        _wordsFit(actor.label, headerStyle, _headerWidth, scaler, direction),
+    ];
     // The card's own colour, as behind a diagram's edge labels.
     final backing = theme.cardTheme.color ?? scheme.surfaceContainerLow;
 
@@ -532,7 +568,8 @@ class _SequenceGrid extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final actor in actors.take(geometry.visible))
+                    for (final (index, actor)
+                        in actors.take(geometry.visible).indexed)
                       SizedBox(
                         width: geometry.column,
                         child: Padding(
@@ -554,8 +591,9 @@ class _SequenceGrid extends StatelessWidget {
                                       focus.highlight(actor.id),
                                     ),
                                   ),
-                                  maxLines: maxLines,
-                                  overflow: maxLines == null
+                                  maxLines: wraps[index] ? maxLines : 1,
+                                  softWrap: wraps[index],
+                                  overflow: maxLines == null && wraps[index]
                                       ? null
                                       : TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
