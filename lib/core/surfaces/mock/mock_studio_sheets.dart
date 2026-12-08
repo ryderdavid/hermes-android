@@ -110,6 +110,8 @@ class _MockCommentBoxState extends State<MockCommentBox> {
 }
 
 /// Wraps sheet content in the sheet's padding, above the keyboard.
+/// Deviation (design.md conformance): M3 gives no sheet content padding;
+/// 24dp sides is the M3 dialog's content padding.
 Widget mockSheetBody(BuildContext context, Widget child) => Padding(
   padding: EdgeInsets.fromLTRB(
     HermesSpacing.xl,
@@ -122,6 +124,8 @@ Widget mockSheetBody(BuildContext context, Widget child) => Padding(
 
 /// The bar at the foot of the Studio while comments exist (design MS7):
 /// "3 comments" (or "2 done · 1 open" after a revision), Review and Send.
+/// Deviation (design.md conformance): no M3 component fits; a custom bar
+/// from roles and the type scale.
 class MockCommentTray extends StatelessWidget {
   const MockCommentTray({
     required this.comments,
@@ -229,6 +233,13 @@ abstract class MockReviewActions {
   void commentOnPart();
 }
 
+/// Review rows use `bodyMedium` titles, not the M3 list headline's
+/// `bodyLarge` (deviation, design.md conformance), to keep a batch short.
+///
+/// The Review sheet's side margin for its rows: the sheet's 24dp, as its
+/// headings, note field and switch rows use, so every row lines up.
+const _reviewRowPadding = EdgeInsets.symmetric(horizontal: HermesSpacing.xl);
+
 /// The Review sheet (design MS7): unsent comments to edit or delete, the
 /// batch note, open and done comments, "Show done pins" and "Comment on a
 /// part…", the TalkBack path to comment without pointing.
@@ -291,6 +302,7 @@ class MockReviewSheet extends StatelessWidget {
               for (final d in drafts)
                 ListTile(
                   key: Key('mock-review-draft-${d.id}'),
+                  contentPadding: _reviewRowPadding,
                   title: Text(
                     l10n.mock_pin_label(
                       comments.draftNumber(d),
@@ -341,6 +353,7 @@ class MockReviewSheet extends StatelessWidget {
               for (final c in open)
                 ListTile(
                   key: Key('mock-review-open-${c.n}'),
+                  contentPadding: _reviewRowPadding,
                   title: Text(
                     l10n.mock_pin_label(c.n, label(c.mid, c.label)),
                     style: theme.textTheme.bodyMedium,
@@ -353,6 +366,7 @@ class MockReviewSheet extends StatelessWidget {
               for (final c in done)
                 ListTile(
                   key: Key('mock-review-done-${c.n}'),
+                  contentPadding: _reviewRowPadding,
                   leading: const Icon(Icons.check_circle_outline),
                   title: Text(
                     l10n.mock_pin_label(c.n, label(c.mid, c.label)),
@@ -363,9 +377,7 @@ class MockReviewSheet extends StatelessWidget {
                 ),
               SwitchListTile(
                 key: const Key('mock-show-done-pins'),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: HermesSpacing.xl,
-                ),
+                contentPadding: _reviewRowPadding,
                 title: Text(l10n.mock_show_done_pins),
                 value: comments.showDone,
                 onChanged: (v) => comments.showDone = v,
@@ -374,9 +386,7 @@ class MockReviewSheet extends StatelessWidget {
             const Divider(),
             ListTile(
               key: const Key('mock-comment-on-part'),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: HermesSpacing.xl,
-              ),
+              contentPadding: _reviewRowPadding,
               leading: const Icon(Icons.list_alt),
               title: Text(l10n.mock_comment_on_part),
               onTap: actions.commentOnPart,
@@ -547,12 +557,8 @@ class MockInspector extends StatelessWidget {
             ),
         ],
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            HermesSpacing.xl,
-            HermesSpacing.md,
-            HermesSpacing.xl,
-            0,
-          ),
+          // The sheet body already sets the side margins.
+          padding: const EdgeInsets.only(top: HermesSpacing.md),
           child: Text(
             l10n.mock_waivers_title,
             style: theme.textTheme.titleSmall,

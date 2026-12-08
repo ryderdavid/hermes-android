@@ -63,6 +63,8 @@ class MockStudioChrome extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
+      // Deviation (design.md conformance): 12dp, not the 16dp compact
+      // margin, so the four-segment state group fits one row at 412dp.
       padding: const EdgeInsets.fromLTRB(
         HermesSpacing.md,
         HermesSpacing.sm,
@@ -130,6 +132,8 @@ class MockStudioChrome extends StatelessWidget {
             ),
           ),
           MockCommentToggle(on: commentMode, onChanged: onCommentMode),
+          // ActionChip is Flutter's M3 assist chip. Deviation (design.md
+          // conformance): filled and labelMedium, as the planned table says.
           ActionChip(
             key: const Key('mock-revision-chip'),
             label: Text(
@@ -233,13 +237,16 @@ class MockStudioChrome extends StatelessWidget {
   }
 
   /// A group wider than the row (360dp at 200% text) scrolls sideways in
-  /// its row instead of cutting labels off.
+  /// its row instead of cutting labels off. Deviation (design.md
+  /// conformance): the plan was a menu fallback; hmy-b9hc.4.9.
   static Widget _fit(Widget group) =>
       SingleChildScrollView(scrollDirection: Axis.horizontal, child: group);
 }
 
 /// The Comment mode toggle (design MS7): a 48dp toggle icon button, filled
 /// in `primary` when on. TalkBack reads "Comment" and whether it is on.
+/// Deviation (design.md conformance): standard style when off, filled when
+/// on, so the mode that changes what a tap does is seen at a glance.
 class MockCommentToggle extends StatelessWidget {
   const MockCommentToggle({
     required this.on,

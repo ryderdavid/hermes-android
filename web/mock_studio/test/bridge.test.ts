@@ -101,7 +101,7 @@ describe('Bridge', () => {
     const xFor: Record<string, number> = { compact: 100, medium: 300, expanded: 600 };
     studio.boxOf = (element: Element) =>
       (element as HTMLElement).dataset.mid === 'row_2'
-        ? { x: xFor[studio.screen.getAttribute('data-width-class') ?? 'compact'], y: 40, w: 200, h: 56 }
+        ? { x: xFor[studio.screen.getAttribute('data-width-class') ?? 'compact'] ?? 0, y: 40, w: 200, h: 56 }
         : { x: 0, y: 0, w: 0, h: 0 };
     deliver({ type: 'pins', surface_id: 's_1', pins: [{ n: 1, mid: 'row_2', status: 'unsent' }] });
     const pin = () => document.querySelector('.mock-pin') as HTMLElement;
