@@ -8,6 +8,7 @@ import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
 import 'kanban_thread_row.dart';
 import 'thread_tray.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Opens the "All" sheet: every thread of the chat, slot usage, stop, stop
 /// all, earlier threads, and the gateway-wide pause.
@@ -194,7 +195,7 @@ class _ThreadsSheetState extends State<ThreadsSheet> {
           ? IconButton(
               key: ValueKey<String>('thread-stop-${thread.id}'),
               onPressed: _busy ? null : () => _stop(thread),
-              icon: const Icon(Icons.stop_circle_outlined),
+              icon: const Icon(HermesIcons.stopCircle),
               tooltip: l10n.threads_stop_tooltip,
             )
           : null;
@@ -307,11 +308,11 @@ class _ThreadsSheetState extends State<ThreadsSheet> {
             ListTile(
               key: const Key('threads-earlier'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.history),
+              leading: const Icon(HermesIcons.history),
               title: Text(l10n.threads_earlier),
               subtitle: Text(l10n.threads_earlier_count(earlier.length)),
               trailing: Icon(
-                _showEarlier ? Icons.expand_less : Icons.expand_more,
+                _showEarlier ? HermesIcons.expandLess : HermesIcons.expandMore,
               ),
               onTap: () => setState(() => _showEarlier = !_showEarlier),
             ),
@@ -326,7 +327,9 @@ class _ThreadsSheetState extends State<ThreadsSheet> {
                   ? null
                   : () =>
                         _run(() => _controller.setPaused(!_controller.paused)),
-              icon: Icon(_controller.paused ? Icons.play_arrow : Icons.pause),
+              icon: Icon(
+                _controller.paused ? HermesIcons.playArrow : HermesIcons.pause,
+              ),
               label: Text(
                 _controller.paused
                     ? l10n.threads_resume_new

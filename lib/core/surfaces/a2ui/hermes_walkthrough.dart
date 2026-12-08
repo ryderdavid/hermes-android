@@ -7,6 +7,7 @@ import '../../expressive/springs.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'hermes_support.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The catalog's limits on walkthrough `frames` (catalog 1.1, design C3-D6).
 abstract final class HermesFrameLimits {
@@ -263,7 +264,7 @@ class _Stepper extends StatelessWidget {
               IconButton(
                 key: const Key('surface-frames-previous'),
                 tooltip: l10n.surface_frames_previous,
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(HermesIcons.chevronLeft),
                 onPressed: first ? null : onPrevious,
               ),
               // Announced when it changes: the position and the note.
@@ -288,7 +289,7 @@ class _Stepper extends StatelessWidget {
               IconButton(
                 key: const Key('surface-frames-next'),
                 tooltip: l10n.surface_frames_next,
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(HermesIcons.chevronRight),
                 onPressed: last ? null : onNext,
               ),
             ],

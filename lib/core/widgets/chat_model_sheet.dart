@@ -12,6 +12,7 @@ import '../utils/model_routes.dart';
 import 'context_window_ring.dart';
 import 'measure_size.dart';
 import 'route_labels.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// What the model sheet returns on Apply.
 @immutable
@@ -526,7 +527,7 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
               Flexible(child: text),
               const SizedBox(width: 4),
               Icon(
-                expanded ? Icons.expand_less : Icons.chevron_right,
+                expanded ? HermesIcons.expandLess : HermesIcons.chevronRight,
                 size: 18,
                 color: scheme.primary,
               ),
@@ -562,12 +563,12 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
               maxHeight: searchHeight,
             ),
             hintText: l10n.search_models_count(view.totalCount),
-            leading: Icon(Icons.search, color: scheme.onSurfaceVariant),
+            leading: Icon(HermesIcons.search, color: scheme.onSurfaceVariant),
             trailing: [
               if (_query.text.isNotEmpty)
                 IconButton(
                   tooltip: l10n.clear_search,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(HermesIcons.close),
                   onPressed: _clearQuery,
                 ),
             ],
@@ -782,7 +783,9 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
                         ),
                       ),
                       Icon(
-                        open ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                        open
+                            ? HermesIcons.arrowDropUp
+                            : HermesIcons.arrowDropDown,
                         size: 20,
                       ),
                     ],
@@ -851,7 +854,7 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.search_off,
+              HermesIcons.searchOff,
               size: 32,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1013,9 +1016,9 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
                   ),
                   const SizedBox(width: 8),
                   if (selected)
-                    Icon(Icons.check, color: scheme.primary)
+                    Icon(HermesIcons.check, color: scheme.primary)
                   else if (!available)
-                    Icon(Icons.block, color: scheme.onSurfaceVariant),
+                    Icon(HermesIcons.block, color: scheme.onSurfaceVariant),
                 ],
               ),
             ),

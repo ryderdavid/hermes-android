@@ -13,6 +13,7 @@ import 'context_window_ring.dart';
 import 'floating_composer.dart';
 import 'reply_quote_view.dart';
 import 'voice_composer_controls.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The chat message input: a floating card detached from the screen edges.
 ///
@@ -372,7 +373,7 @@ class _ChatComposerState extends State<ChatComposer> {
   ];
 
   Widget _buildAttachButton(BuildContext context) => ComposerIconButton(
-    icon: Icons.add,
+    icon: HermesIcons.add,
     onPressed: widget.onAttach,
     semanticsLabel: context.l10n.add_attachment,
     tooltip: context.l10n.attach_image_or_file,
@@ -457,7 +458,7 @@ class _ChatComposerState extends State<ChatComposer> {
                         ),
                       ),
                       const SizedBox(width: 2),
-                      Icon(Icons.arrow_drop_down, size: 20, color: muted),
+                      Icon(HermesIcons.arrowDropDown, size: 20, color: muted),
                     ],
                   ),
                 ),
@@ -473,7 +474,7 @@ class _ChatComposerState extends State<ChatComposer> {
   /// turn and leaves the draft and widget.attachments alone.
   Widget _buildStopButton(BuildContext context) => IconButton.filledTonal(
     key: ChatComposer.stopKey,
-    icon: const Icon(Icons.stop_rounded),
+    icon: const Icon(HermesIcons.stopFill),
     onPressed: widget.onStop,
     tooltip: context.l10n.stop_response,
     style: composerControlStyle(

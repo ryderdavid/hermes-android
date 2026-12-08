@@ -19,6 +19,7 @@ import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 class SpaceMigrationPreview extends StatefulWidget {
   final SpaceMigrationPlan plan;
   final VoidCallback? onDismiss;
@@ -82,7 +83,7 @@ class _SpaceMigrationPreviewState extends State<SpaceMigrationPreview> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           EmptyState(
-            icon: Icons.swap_horiz_rounded,
+            icon: HermesIcons.swapHoriz,
             title: context.l10n.nothing_to_migrate,
             message:
                 context.l10n.no_local_spaces_were_found_for_this_connection_so_projects,
@@ -181,7 +182,7 @@ class _SpaceMigrationPreviewState extends State<SpaceMigrationPreview> {
                       dimension: 18,
                       child: ExpressiveLoadingIndicator(contained: false),
                     )
-                  : const Icon(Icons.swap_horiz_rounded),
+                  : const Icon(HermesIcons.swapHoriz),
               label: Text(
                 _migrating ? context.l10n.migrating : context.l10n.migrate,
               ),

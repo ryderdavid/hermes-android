@@ -6,6 +6,7 @@ import 'package:hermes_android/core/widgets/approval_code_view.dart';
 
 import 'support/approval_code_corpus.dart';
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _pythonCommand =
     "\n  python3 - <<'PY'\n${pythonMockOriginal}PY\necho done  \n\n";
@@ -107,7 +108,7 @@ void main() {
     expect(formatted, contains('counts[\n'));
     expect(formatted, contains('writer.writerow([\n'));
     // The card offers no soft-wrap control.
-    expect(find.byIcon(Icons.wrap_text_rounded), findsNothing);
+    expect(find.byIcon(HermesIcons.wrapText), findsNothing);
 
     await tester.tap(find.text('Original'));
     await tester.pumpAndSettle();

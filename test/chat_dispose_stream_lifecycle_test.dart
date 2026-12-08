@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   setUp(() {
@@ -209,7 +210,7 @@ Future<void> _sendPrompt(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField).first, text);
   await tester.pump();
   final sendButton = tester.widget<IconButton>(
-    find.widgetWithIcon(IconButton, Icons.send),
+    find.widgetWithIcon(IconButton, HermesIcons.sendFill),
   );
   sendButton.onPressed!();
   await tester.pump();

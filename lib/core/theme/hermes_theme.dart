@@ -13,6 +13,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'hermes_icons.dart';
+
 /// Seed colors for schemes that are not taken from the device wallpaper.
 abstract final class HermesSeeds {
   /// Used when the device offers no dynamic palette (Android 11 and older,
@@ -566,6 +568,14 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       tokens.onSurface,
       tokens.muted,
     ),
+    // Back, close and drawer buttons Flutter draws itself use the app's
+    // icon set too (openspec phosphor-icons D6).
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (context) => const Icon(HermesIcons.arrowBack),
+      closeButtonIconBuilder: (context) => const Icon(HermesIcons.close),
+      drawerButtonIconBuilder: (context) => const Icon(HermesIcons.menu),
+      endDrawerButtonIconBuilder: (context) => const Icon(HermesIcons.menu),
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       foregroundColor: scheme.onSurface,
@@ -606,6 +616,7 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
+      selectedIcon: const Icon(HermesIcons.check),
       style: SegmentedButton.styleFrom(
         minimumSize: buttonMinimumSize,
         tapTargetSize: MaterialTapTargetSize.padded,
@@ -654,7 +665,9 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
     switchTheme: SwitchThemeData(
       thumbIcon: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? const Icon(Icons.check)
+            // Bold: the M3 thumb icon is 16 dp, below the 18 dp line where
+            // regular Phosphor stops reading (openspec phosphor-icons D3).
+            ? const Icon(HermesIcons.checkBold)
             : null,
       ),
     ),

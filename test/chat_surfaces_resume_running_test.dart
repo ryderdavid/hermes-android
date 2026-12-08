@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_thread_gateway.dart';
 import 'support/fake_voice_composer_adapter.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _sessionId = 'stored-ask';
 const _cardKey = Key('surface-card-$a2uiSurfaceId');
@@ -144,7 +145,7 @@ void main() {
     }
 
     bool shown(Finder finder) => finder.evaluate().isNotEmpty;
-    final stop = find.byIcon(Icons.stop_rounded);
+    final stop = find.byIcon(HermesIcons.stopFill);
 
     // The form is back, and the turn found running offers Stop.
     await settle(() => shown(find.text('Not now')) && shown(stop));
@@ -189,7 +190,7 @@ void main() {
     expect(find.textContaining('Thanks, noted.'), findsOneWidget);
     await settle(() => !shown(stop));
     expect(stop, findsNothing, reason: 'the turn ended');
-    expect(find.byIcon(Icons.send), findsWidgets);
+    expect(find.byIcon(HermesIcons.sendFill), findsWidgets);
 
     // The history read that follows keeps the reply.
     await tester.pump(const Duration(seconds: 3));

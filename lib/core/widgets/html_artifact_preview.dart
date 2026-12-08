@@ -13,6 +13,7 @@ import '../trusted_host/webview_profile.dart';
 import '../trusted_host/webview_reclaim.dart';
 import '../utils/html_artifact_preview.dart';
 import 'targeting_mode.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Sandboxed live view of one HTML artifact: the expanded view and the
 /// fullscreen dialog. The transcript shows a static poster instead
@@ -309,7 +310,7 @@ class _HtmlArtifactPreviewState extends State<HtmlArtifactPreview> {
                 child: IconButton.filledTonal(
                   key: const Key('html-artifact-reload'),
                   tooltip: context.l10n.refresh,
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(HermesIcons.refresh),
                   onPressed: _goLive,
                 ),
               )

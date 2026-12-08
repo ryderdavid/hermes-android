@@ -11,6 +11,7 @@ import 'package:hermes_android/core/services/turn_notification_service.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 GatewayApprovalRequest _request(String id, {String? description}) =>
     GatewayApprovalRequest.fromEventData({
@@ -236,7 +237,7 @@ void main() {
       expect(pill, findsOneWidget);
       expect(find.text('Approval waiting'), findsOneWidget);
       expect(find.text('in Deploy staging · git push'), findsOneWidget);
-      expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+      expect(find.byIcon(HermesIcons.shield), findsOneWidget);
       expect(find.byKey(ApprovalNoticeHost.reviewKey), findsOneWidget);
       expect(find.byKey(ApprovalNoticeHost.dismissKey), findsOneWidget);
       final rect = tester.getRect(pill);
@@ -511,7 +512,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hermes is asking'), findsOneWidget);
       expect(find.text('in Flights · Which flight?'), findsOneWidget);
-      expect(find.byIcon(Icons.help_outline_rounded), findsOneWidget);
+      expect(find.byIcon(HermesIcons.help), findsOneWidget);
       await tester.tap(find.byKey(ApprovalNoticeHost.reviewKey));
       await tester.pumpAndSettle();
       expect(opened, 1);
@@ -534,7 +535,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hermes needs a secret'), findsOneWidget);
       expect(find.text('in Mail · FASTMAIL_TOKEN'), findsOneWidget);
-      expect(find.byIcon(Icons.key_outlined), findsOneWidget);
+      expect(find.byIcon(HermesIcons.key), findsOneWidget);
     });
 
     testWidgets('no pill while the asking chat is in front', (tester) async {

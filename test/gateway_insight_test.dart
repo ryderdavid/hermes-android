@@ -6,6 +6,7 @@ import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/gateway_insight_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   group('GatewayReasoningUpdate', () {
@@ -310,11 +311,8 @@ void main() {
     final reviewIcons = tester.widgetList<Icon>(
       find.descendant(of: reviewRow, matching: find.byType(Icon)),
     );
-    expect(reviewIcons.map((icon) => icon.icon), [Icons.fact_check_rounded]);
-    expect(
-      gatewayNoticeIcon(GatewayNoticeKind.review),
-      Icons.fact_check_rounded,
-    );
+    expect(reviewIcons.map((icon) => icon.icon), [HermesIcons.factCheck]);
+    expect(gatewayNoticeIcon(GatewayNoticeKind.review), HermesIcons.factCheck);
 
     // Accessibility: one button node read without the emoji. A review sits
     // among a turn's tool rows, so it is the same compact 40dp target as a
@@ -351,7 +349,7 @@ void main() {
             find.descendant(of: backgroundRow, matching: find.byType(Icon)),
           )
           .map((icon) => icon.icon),
-      [Icons.task_alt_outlined],
+      [HermesIcons.taskAlt],
     );
 
     // The detail sheet uses the same icon and the same display text.
@@ -381,7 +379,7 @@ void main() {
             find.descendant(of: sheet, matching: find.byType(Icon)),
           )
           .map((icon) => icon.icon),
-      [Icons.fact_check_rounded],
+      [HermesIcons.factCheck],
     );
     expect(
       find.descendant(of: sheet, matching: find.byType(SelectionArea)),

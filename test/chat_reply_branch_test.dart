@@ -26,6 +26,7 @@ import 'package:hermes_android/core/widgets/reply_footer.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/inert_turn_application_session.dart';
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _fixtureKey = 'fixture-key';
 
@@ -385,7 +386,7 @@ void main() {
       final copy = tester.getRect(
         find.descendant(
           of: reply,
-          matching: find.byIcon(Icons.content_copy_rounded),
+          matching: find.byIcon(HermesIcons.contentCopy),
         ),
       );
       final target = tester.getRect(

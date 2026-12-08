@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // Chat-launched Kanban cards in the existing Threads surfaces (hmy-sjz.4):
 // rows with a Kanban badge, real status and update; a running card counts
@@ -350,7 +351,7 @@ void main() {
       expect(gateway.calls, contains('kanbanTranscript default/t_run|2'));
       expect(find.byType(ThreadSteerBar), findsNothing);
       expect(find.byType(TextField), findsNothing);
-      expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+      expect(find.byIcon(HermesIcons.stopCircle), findsNothing);
       // Run history starts collapsed, newest run first once opened.
       expect(find.text('Run 1 · Interrupted'), findsNothing);
       await tester.tap(find.text('Run history'));

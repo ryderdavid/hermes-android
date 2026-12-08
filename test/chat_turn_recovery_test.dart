@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _clientTurnId = '123e4567-e89b-42d3-a456-426614174000';
 const _turnId = 'server-turn';
@@ -618,7 +619,7 @@ void main() {
     await _pumpChat(tester, turnSession: session);
 
     final sendButton = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.send),
+      find.widgetWithIcon(IconButton, HermesIcons.sendFill),
     );
     expect(find.bySemanticsLabel('Recovering Hermes…'), findsOneWidget);
     expect(sendButton.onPressed, isNull);
@@ -632,7 +633,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+          )
           .onPressed,
       isNotNull,
     );
@@ -671,7 +674,9 @@ void main() {
     );
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+          )
           .onPressed,
       isNotNull,
     );
@@ -1029,7 +1034,9 @@ void main() {
         );
         expect(
           tester
-              .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+              .widget<IconButton>(
+                find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+              )
               .onPressed,
           isNull,
         );

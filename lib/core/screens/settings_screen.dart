@@ -31,6 +31,7 @@ import '../widgets/update_available_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class SettingsScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -173,7 +174,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(HermesIcons.refresh),
             onPressed: _loading ? null : _loadData,
             tooltip: context.l10n.refresh,
           ),
@@ -355,7 +356,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Row(
                       children: [
                         Icon(
-                          Icons.smart_toy,
+                          HermesIcons.smartToy,
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 8),
@@ -450,7 +451,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: _applyModel,
-                icon: const Icon(Icons.check),
+                icon: const Icon(HermesIcons.check),
                 label: Text(context.l10n.set_profile_default),
               ),
             ),
@@ -466,10 +467,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListTile(
       key: const Key('settings-gemini'),
       minTileHeight: 72,
-      leading: const TonalIcon(Icons.auto_awesome_outlined),
+      leading: const TonalIcon(HermesIcons.autoAwesome),
       title: Text(context.l10n.gemini_settings_title),
       subtitle: Text(context.l10n.gemini_settings_summary),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(HermesIcons.chevronRight),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => GeminiSettingsScreen(
@@ -502,10 +503,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ListTile(
           key: const Key('settings-appearance'),
           minTileHeight: 72,
-          leading: const TonalIcon(Icons.palette_outlined),
+          leading: const TonalIcon(HermesIcons.palette),
           title: Text(context.l10n.appearance),
           subtitle: Text(context.l10n.appearance_summary),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(HermesIcons.chevronRight),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => AppearanceScreen(
@@ -667,7 +668,7 @@ class _AboutCardState extends State<_AboutCard> {
                       height: 18,
                       child: ExpressiveLoadingIndicator(contained: false),
                     )
-                  : const Icon(Icons.refresh),
+                  : const Icon(HermesIcons.refresh),
               onTap: _checking ? null : _checkForUpdates,
             ),
             SwitchListTile(
@@ -678,12 +679,12 @@ class _AboutCardState extends State<_AboutCard> {
             ),
             const Divider(height: 24),
             _RepositoryLink(
-              icon: Icons.palette_outlined,
+              icon: HermesIcons.palette,
               title: context.l10n.fork_repository_on_github,
               url: AppUpdateService.forkRepositoryUrl,
             ),
             _RepositoryLink(
-              icon: Icons.call_split,
+              icon: HermesIcons.callSplit,
               title: context.l10n.upstream_project,
               url: AppUpdateService.upstreamRepositoryUrl,
             ),
@@ -713,7 +714,7 @@ class _RepositoryLink extends StatelessWidget {
       leading: Icon(icon),
       title: Text(title),
       subtitle: Text(url.replaceFirst('https://', '')),
-      trailing: const Icon(Icons.open_in_new),
+      trailing: const Icon(HermesIcons.openInNew),
       onTap: () =>
           launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
     );
@@ -758,7 +759,7 @@ class _MessageMetadataToggleState extends State<_MessageMetadataToggle> {
         title: Text(context.l10n.show_message_metadata),
         subtitle: Text(context.l10n.show_message_metadata_description),
         secondary: TonalIcon(
-          Icons.bug_report_outlined,
+          HermesIcons.bugReport,
           tone: (
             Theme.of(context).colorScheme.secondaryContainer,
             Theme.of(context).colorScheme.onSecondaryContainer,
@@ -1083,7 +1084,7 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
         child: Column(
           children: [
             SwitchListTile(
-              secondary: const Icon(Icons.notifications_outlined),
+              secondary: const Icon(HermesIcons.notifications),
               title: Text(context.l10n.enable_notifications),
               subtitle: Text(context.l10n.enable_notifications_description),
               value: prefs.enabled,
@@ -1114,7 +1115,7 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
             ),
             const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.send_outlined),
+              leading: const Icon(HermesIcons.send),
               title: Text(context.l10n.send_test_notification),
               onTap: () => unawaited(_sendTest()),
             ),
@@ -1122,7 +1123,7 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
               const Divider(height: 1),
               ListTile(
                 leading: Icon(
-                  Icons.warning_amber_outlined,
+                  HermesIcons.warningAmber,
                   color: Theme.of(context).colorScheme.error,
                 ),
                 title: Text(context.l10n.notifications_permission_denied),

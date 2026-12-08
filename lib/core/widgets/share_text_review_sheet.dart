@@ -5,14 +5,15 @@ import '../theme/hermes_theme.dart';
 import '../utils/new_chat_options.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 enum ShareFavoriteAction {
-  useAsIs(Icons.edit_note_rounded),
-  summarize(Icons.summarize_rounded),
-  explain(Icons.lightbulb_outline_rounded),
-  research(Icons.travel_explore_rounded),
-  extractTasks(Icons.task_alt_rounded),
-  remember(Icons.memory_rounded),
-  fillFromDocument(Icons.description_outlined);
+  useAsIs(HermesIcons.editNote),
+  summarize(HermesIcons.summarize),
+  explain(HermesIcons.lightbulb),
+  research(HermesIcons.travelExplore),
+  extractTasks(HermesIcons.taskAlt),
+  remember(HermesIcons.memory),
+  fillFromDocument(HermesIcons.description);
 
   final IconData icon;
   const ShareFavoriteAction(this.icon);
@@ -135,8 +136,8 @@ class _ShareTextReviewSheetState extends State<ShareTextReviewSheet> {
                           dense: true,
                           leading: Icon(
                             file.isImage
-                                ? Icons.image_outlined
-                                : Icons.insert_drive_file_outlined,
+                                ? HermesIcons.image
+                                : HermesIcons.insertDriveFile,
                           ),
                           title: Text(
                             file.name,
@@ -214,7 +215,7 @@ class _ShareTextReviewSheetState extends State<ShareTextReviewSheet> {
                   onPressed: () => Navigator.of(
                     context,
                   ).pop(ShareTextDecision(action: _action, mode: _mode)),
-                  icon: const Icon(Icons.arrow_forward_rounded),
+                  icon: const Icon(HermesIcons.arrowForward),
                   label: Text(context.l10n.continue_label),
                 ),
               ],

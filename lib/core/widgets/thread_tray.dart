@@ -10,6 +10,7 @@ import 'floating_composer.dart';
 import 'thread_cards.dart';
 import 'thread_state.dart';
 import 'turn_fold.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// How urgent a thread's state is, most urgent first (thread-composer-tray
 /// D1): needs you, failed, running, waiting, then finished. Everything that
@@ -199,14 +200,11 @@ class ThreadMark extends StatelessWidget {
     final glyph = !badge
         ? null
         : switch (thread.state) {
-            AgentThreadState.done => (Icons.check_rounded, scheme.primary),
-            AgentThreadState.failed => (
-              Icons.priority_high_rounded,
-              scheme.error,
-            ),
-            AgentThreadState.stopped => (Icons.stop_rounded, tokens.muted),
+            AgentThreadState.done => (HermesIcons.check, scheme.primary),
+            AgentThreadState.failed => (HermesIcons.priorityHigh, scheme.error),
+            AgentThreadState.stopped => (HermesIcons.stopFill, tokens.muted),
             AgentThreadState.needsYou => (
-              Icons.question_mark_rounded,
+              HermesIcons.questionMark,
               tokens.warning,
             ),
             _ => null,
@@ -224,7 +222,7 @@ class ThreadMark extends StatelessWidget {
             // No title yet: nothing to label; the shape holds a glyph.
             title: thread.title ?? '',
             letterStyle: MarkStyle.unassigned,
-            letterIcon: Icons.call_split,
+            letterIcon: HermesIcons.callSplit,
             size: size,
             colors: thread.state == AgentThreadState.running
                 ? HermesProgressRoles.runningMark(scheme, on: on, ink: ink)
@@ -459,7 +457,7 @@ class ThreadMarker extends StatelessWidget {
                 ThreadAnswerButton(onPressed: answer)
               else if (onOpen != null)
                 Icon(
-                  Icons.chevron_right,
+                  HermesIcons.chevronRight,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
             ],
@@ -533,7 +531,7 @@ class ThreadCompactRow extends StatelessWidget {
         ),
       ),
       _ when onOpen != null => Icon(
-        Icons.chevron_right,
+        HermesIcons.chevronRight,
         color: scheme.onSurfaceVariant,
       ),
       _ => null,
@@ -667,7 +665,7 @@ class _ThreadGroupMarkerState extends State<ThreadGroupMarker> {
                       ),
                       const SizedBox(width: 8),
                       Icon(
-                        _open ? Icons.expand_less : Icons.expand_more,
+                        _open ? HermesIcons.expandLess : HermesIcons.expandMore,
                         color: scheme.onSurfaceVariant,
                       ),
                     ],
@@ -803,7 +801,7 @@ class _AnswerSheetState extends State<_AnswerSheet> {
               hintText: l10n.thread_reply_hint,
               suffixIcon: IconButton(
                 tooltip: l10n.thread_reply_send,
-                icon: const Icon(Icons.send_rounded),
+                icon: const Icon(HermesIcons.sendFill),
                 onPressed: () => _send(_field.text),
               ),
             ),
@@ -1245,7 +1243,9 @@ class ThreadComposerPill extends StatelessWidget {
                             )
                           else
                             Icon(
-                              open ? Icons.expand_more : Icons.expand_less,
+                              open
+                                  ? HermesIcons.expandMore
+                                  : HermesIcons.expandLess,
                               color: ink,
                             ),
                         ],
@@ -1481,7 +1481,7 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
                               ),
                             ),
                             Icon(
-                              Icons.expand_more,
+                              HermesIcons.expandMore,
                               color: scheme.onSurfaceVariant,
                             ),
                           ],
@@ -1590,7 +1590,7 @@ class _ThreadComposerTrayState extends State<ThreadComposerTray> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.schedule_rounded,
+                                    HermesIcons.schedule,
                                     size: 18,
                                     color: scheme.onSurfaceVariant,
                                   ),

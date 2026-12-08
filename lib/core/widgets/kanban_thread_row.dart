@@ -5,6 +5,7 @@ import '../models/agent_thread.dart';
 import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
 import 'thread_state.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // Rows of a chat-launched Kanban card in the existing Threads surfaces
 // (hmy-sjz.4, approved mock kanban-in-chat-threads-v1): a small Kanban
@@ -64,10 +65,10 @@ class KanbanStateIcon extends StatelessWidget {
       // A board state, not a question for the user: muted, not the warning
       // help mark of a thread that needs you.
       KanbanThreadStatus.blocked => ExcludeSemantics(
-        child: Icon(Icons.block, size: size + 2, color: muted),
+        child: Icon(HermesIcons.block, size: size + 2, color: muted),
       ),
       KanbanThreadStatus.review => ExcludeSemantics(
-        child: Icon(Icons.rate_review_outlined, size: size + 2, color: muted),
+        child: Icon(HermesIcons.rateReview, size: size + 2, color: muted),
       ),
     };
   }
@@ -142,7 +143,7 @@ class KanbanThreadTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(HermesIcons.chevronRight),
       onTap: onTap,
     );
   }

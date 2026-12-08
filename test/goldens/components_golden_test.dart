@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Every button type the app uses, at rest and disabled, so the M3 sizing
 /// (40dp tall, fully rounded) is visible side by side.
@@ -25,7 +26,7 @@ class _ButtonGallery extends StatelessWidget {
             ElevatedButton(onPressed: () {}, child: const Text('Elevated')),
             FilledButton.icon(
               onPressed: () {},
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(HermesIcons.refresh),
               label: const Text('Retry'),
             ),
             const FilledButton(onPressed: null, child: Text('Disabled')),
@@ -55,28 +56,30 @@ class _ComponentGallery extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Components'),
-        actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.search))],
+        actions: [
+          IconButton(onPressed: () {}, icon: const Icon(HermesIcons.search)),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {},
-        child: const Icon(Icons.add),
+        child: const Icon(HermesIcons.add),
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           const ListTile(
-            leading: Icon(Icons.wifi),
+            leading: Icon(HermesIcons.wifi),
             title: Text('Connection'),
             subtitle: Text('Miniserver · 8642'),
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.notifications_outlined),
+            secondary: const Icon(HermesIcons.notifications),
             title: const Text('Notifications'),
             value: true,
             onChanged: (_) {},
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.terminal),
+            secondary: const Icon(HermesIcons.terminal),
             title: const Text('Verbose mode'),
             value: false,
             onChanged: (_) {},
@@ -88,7 +91,7 @@ class _ComponentGallery extends StatelessWidget {
               runSpacing: 8,
               children: [
                 ActionChip(
-                  avatar: const Icon(Icons.auto_awesome, size: 18),
+                  avatar: const Icon(HermesIcons.autoAwesome, size: 18),
                   label: const Text('Model'),
                   onPressed: () {},
                 ),
@@ -192,11 +195,11 @@ void main() {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ListTile(
-                        leading: Icon(Icons.edit_outlined),
+                        leading: Icon(HermesIcons.edit),
                         title: Text('Rename'),
                       ),
                       ListTile(
-                        leading: Icon(Icons.push_pin_outlined),
+                        leading: Icon(HermesIcons.pushPin),
                         title: Text('Pin'),
                       ),
                       SizedBox(height: 16),

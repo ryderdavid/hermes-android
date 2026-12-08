@@ -5,6 +5,7 @@ import '../models/connection_card_record.dart';
 import '../models/gateway_connection_request.dart';
 import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The phone's `manage_connections` card, drawn inline in the transcript
 /// right after the tool call that opened it (hmy-7ps).
@@ -101,7 +102,7 @@ class GatewayConnectionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.extension_outlined, color: scheme.primary),
+                  Icon(HermesIcons.extension, color: scheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -204,7 +205,7 @@ class GatewayConnectionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (approved) ...[
-            Icon(Icons.check_rounded, size: 18, color: tokens.success),
+            Icon(HermesIcons.check, size: 18, color: tokens.success),
             const SizedBox(width: 4),
           ],
           Flexible(

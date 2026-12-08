@@ -8,6 +8,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   setUp(() {
@@ -83,7 +84,7 @@ void main() {
     chat.emit('status.update', {'kind': 'compressing'});
     await tester.pump();
     expect(indicator, findsOneWidget);
-    expect(find.byIcon(Icons.auto_stories_outlined), findsOneWidget);
+    expect(find.byIcon(HermesIcons.autoStories), findsOneWidget);
     expect(find.byKey(ComposerTextField.foldedPreviewKey), findsOneWidget);
     expect(tester.getSize(composer), idleSize);
     chat.emit('status.update', {'kind': 'status', 'text': 'ready'});

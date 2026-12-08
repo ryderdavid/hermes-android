@@ -50,6 +50,7 @@ import 'hermes_components.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'approval_notice.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Reads one project's chats. Mirrors `ProjectsRepository.projectSessions` so
 /// the screen can be driven by a fake in tests without a gateway.
@@ -78,11 +79,11 @@ const kProjectFolderPathKey = Key('project-detail-folder-path');
 /// more value plus one more case in that switch; nothing else indexes the
 /// destinations by position.
 enum ProjectDestination {
-  chats(Icons.forum_outlined, Icons.forum),
-  overview(Icons.dashboard_outlined, Icons.dashboard),
-  files(Icons.folder_outlined, Icons.folder),
-  assets(Icons.photo_library_outlined, Icons.photo_library),
-  activity(Icons.timeline_outlined, Icons.timeline);
+  chats(HermesIcons.forum, HermesIcons.forumFill),
+  overview(HermesIcons.dashboard, HermesIcons.dashboardFill),
+  files(HermesIcons.folder, HermesIcons.folderFill),
+  assets(HermesIcons.photoLibrary, HermesIcons.photoLibraryFill),
+  activity(HermesIcons.timeline, HermesIcons.timelineFill);
 
   const ProjectDestination(this.icon, this.selectedIcon);
 
@@ -358,7 +359,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 padding: EdgeInsets.zero,
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.inbox_outlined),
+                    leading: const Icon(HermesIcons.inbox),
                     title: Text(context.l10n.unassigned),
                     onTap: () => Navigator.pop(
                       context,
@@ -371,7 +372,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   for (final project in widget.projects)
                     if (!project.archived && project.id != widget.projectId)
                       ListTile(
-                        leading: const Icon(Icons.folder_outlined),
+                        leading: const Icon(HermesIcons.folder),
                         title: Text(project.name),
                         onTap: () => Navigator.pop(
                           context,
@@ -639,7 +640,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   await widget.onNewChat?.call();
                   if (mounted) await _load(refresh: true);
                 },
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(HermesIcons.add),
                 label: Text(context.l10n.new_chat_2),
               )
             : null,
@@ -677,7 +678,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           // Home and in the Projects pane.
           ShapeMark(
             style: MarkStyle.forKey(_projectName),
-            icon: Icons.folder_rounded,
+            icon: HermesIcons.folder,
             size: 32,
           ),
           const SizedBox(width: HermesSpacing.md),
@@ -696,7 +697,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           IconButton(
             key: const Key('project-open-board'),
             tooltip: context.l10n.project_board_entry,
-            icon: const Icon(Icons.view_kanban_outlined),
+            icon: const Icon(HermesIcons.viewKanban),
             onPressed: widget.onOpenBoard,
           ),
         if (hasActions)
@@ -710,6 +711,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             )
           else
             PopupMenuButton<String>(
+              icon: const Icon(HermesIcons.moreVert),
               tooltip: context.l10n.project_actions,
               onSelected: (action) {
                 switch (action) {
@@ -738,7 +740,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.delete_outline,
+                          HermesIcons.delete,
                           color: Theme.of(context).colorScheme.error,
                         ),
                         const SizedBox(width: HermesSpacing.sm),
@@ -905,15 +907,15 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     tooltip: searchLabel,
                     isSelected: _searchOpen,
                     onPressed: _searchOpen ? _closeSearch : _openSearch,
-                    icon: const Icon(Icons.search),
-                    selectedIcon: const Icon(Icons.close),
+                    icon: const Icon(HermesIcons.search),
+                    selectedIcon: const Icon(HermesIcons.close),
                   ),
                   IconButton.filledTonal(
                     key: kProjectFilterButtonKey,
                     tooltip: context.l10n.project_filter_chats,
                     isSelected: filtering,
                     onPressed: _chooseFilter,
-                    icon: const Icon(Icons.tune),
+                    icon: const Icon(HermesIcons.tune),
                   ),
                 ],
               ],
@@ -936,11 +938,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     onChanged: _onSearchChanged,
                     hintText: context.l10n.search_chats,
                     textInputAction: TextInputAction.search,
-                    leading: const Icon(Icons.search),
+                    leading: const Icon(HermesIcons.search),
                     trailing: [
                       if (querying)
                         IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(HermesIcons.close),
                           tooltip: context.l10n.clear_search,
                           onPressed: _clearSearch,
                         ),
@@ -964,7 +966,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(
-                icon: Icons.forum_outlined,
+                icon: HermesIcons.forum,
                 title: context.l10n.no_chats_yet,
                 message: context
                     .l10n
@@ -978,7 +980,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(
-                icon: Icons.search_off,
+                icon: HermesIcons.searchOff,
                 title: context.l10n.no_matches,
                 message: context.l10n.no_chats_in_this_project_match(
                   _searchQuery.trim(),
@@ -995,7 +997,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(
-                icon: Icons.filter_list_off,
+                icon: HermesIcons.filterListOff,
                 title: context.l10n.project_no_filtered_chats,
                 message: context.l10n.project_no_filtered_chats_message,
                 actionLabel: context.l10n.project_filter_chats,
@@ -1135,7 +1137,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           _DestinationHeader(title: context.l10n.files),
           if (!root.hasAnyPath)
             EmptyState(
-              icon: Icons.folder_open_outlined,
+              icon: HermesIcons.folderOpen,
               title: context.l10n.no_folders_yet,
               message: context
                   .l10n
@@ -1176,7 +1178,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     SegmentedTile(
                       key: Key('project-folder-${child.id}'),
                       leading: TonalIcon(
-                        child.isLane ? Icons.call_split : Icons.folder_outlined,
+                        child.isLane
+                            ? HermesIcons.callSplit
+                            : HermesIcons.folder,
                       ),
                       title: child.label,
                       subtitle: child.path,
@@ -1184,7 +1188,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                       minHeight: 64,
                       trailing: child.children.isEmpty
                           ? null
-                          : Icon(Icons.chevron_right, color: tokens.muted),
+                          : Icon(HermesIcons.chevronRight, color: tokens.muted),
                       onTap: () => setState(
                         () => _folderTrail = [
                           for (final node in chain.skip(1)) node.id,
@@ -1200,7 +1204,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               // only the end of what the gateway reported. The breadcrumb
               // above stays the way back.
               EmptyState(
-                icon: Icons.folder_outlined,
+                icon: HermesIcons.folder,
                 title: context.l10n.project_no_reported_subfolders,
                 message: context.l10n.project_no_reported_subfolders_message,
               ),
@@ -1251,7 +1255,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           _DestinationHeader(title: context.l10n.activity),
           if (sessions.isEmpty)
             EmptyState(
-              icon: Icons.bolt_outlined,
+              icon: HermesIcons.bolt,
               title: context.l10n.no_activity_yet,
               message: context
                   .l10n
@@ -1375,7 +1379,7 @@ class _FilterNote extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(Icons.filter_list, size: 18, color: scheme.onSurfaceVariant),
+        Icon(HermesIcons.filterList, size: 18, color: scheme.onSurfaceVariant),
         const SizedBox(width: HermesSpacing.sm),
         Expanded(
           child: Text(
@@ -1435,11 +1439,7 @@ class _ChatCountSummary extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              Icons.forum_outlined,
-              size: 28,
-              color: scheme.onPrimaryContainer,
-            ),
+            Icon(HermesIcons.forum, size: 28, color: scheme.onPrimaryContainer),
           ],
         ),
       ),
@@ -1522,7 +1522,7 @@ class _Breadcrumbs extends StatelessWidget {
           if (i > 0)
             ExcludeSemantics(
               child: Icon(
-                Icons.chevron_right,
+                HermesIcons.chevronRight,
                 size: 16,
                 color: scheme.onSurfaceVariant,
               ),
@@ -1687,7 +1687,7 @@ class _OfflineNotice extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(pad, HermesSpacing.md, pad, 0),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_outlined, size: 16, color: tokens.warning),
+          Icon(HermesIcons.cloudOff, size: 16, color: tokens.warning),
           const SizedBox(width: HermesSpacing.sm),
           Expanded(
             child: Text(
@@ -1754,9 +1754,9 @@ class _SessionCard extends StatelessWidget {
               title: session.title,
               letterStyle: MarkStyle.forKey(projectName),
               letterIcon: session.pinned
-                  ? Icons.push_pin_outlined
-                  : Icons.chat_bubble_outline,
-              badge: session.pinned ? Icons.push_pin_outlined : null,
+                  ? HermesIcons.pushPin
+                  : HermesIcons.chatBubble,
+              badge: session.pinned ? HermesIcons.pushPin : null,
               size: 44,
               busy: session.isActive,
             ),
@@ -1819,7 +1819,7 @@ class _SessionCard extends StatelessWidget {
               key: Key('move-session-${session.id}'),
               tooltip: context.l10n.move_conversation,
               onPressed: onMove,
-              icon: const Icon(Icons.drive_file_move_outline, size: 20),
+              icon: const Icon(HermesIcons.driveFileMove, size: 20),
             ),
           ],
         ],
@@ -1849,7 +1849,7 @@ class _RepoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.folder_outlined, size: 18, color: tokens.muted),
+              Icon(HermesIcons.folder, size: 18, color: tokens.muted),
               const SizedBox(width: HermesSpacing.sm),
               Expanded(
                 child: Text(
@@ -1867,7 +1867,7 @@ class _RepoCard extends StatelessWidget {
               ),
               if (onTap != null) ...[
                 const SizedBox(width: HermesSpacing.xs),
-                Icon(Icons.chevron_right, size: 18, color: tokens.muted),
+                Icon(HermesIcons.chevronRight, size: 18, color: tokens.muted),
               ],
             ],
           ),

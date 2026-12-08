@@ -30,6 +30,7 @@ import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../chat_icons/chat_mark.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Reads the sessions Home ranks. Injectable so the pane can be tested — and
 /// later re-pointed at a cache — without reaching for a transport.
@@ -228,7 +229,7 @@ class HomePaneState extends State<HomePane> {
                 top: MediaQuery.sizeOf(context).height * 0.12,
               ),
               child: EmptyState(
-                icon: Icons.check_circle_outline,
+                icon: HermesIcons.checkCircle,
                 title: context.l10n.nothing_needs_you,
                 message: context
                     .l10n
@@ -341,7 +342,7 @@ class _NeedsYouCard extends StatelessWidget {
                             ),
                           ),
                           child: Icon(
-                            Icons.front_hand_outlined,
+                            HermesIcons.frontHand,
                             size: 18,
                             color: scheme.onTertiary,
                           ),
@@ -437,7 +438,7 @@ class _OfflineBanner extends StatelessWidget {
         padding: const EdgeInsets.all(HermesSpacing.md),
         child: Row(
           children: [
-            Icon(Icons.cloud_off_outlined, size: 18, color: tokens.muted),
+            Icon(HermesIcons.cloudOff, size: 18, color: tokens.muted),
             const SizedBox(width: HermesSpacing.sm),
             Expanded(
               child: Text(

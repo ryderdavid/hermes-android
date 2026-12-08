@@ -150,6 +150,7 @@ import '../chat_icons/chat_icon_store.dart';
 import '../chat_icons/chat_mark.dart';
 import '../../main.dart';
 import 'restorable_routes.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The user's bubble sits on the scheme's primary container with its paired
 /// on-color, so it follows the active palette and keeps the contrast Material
@@ -4338,7 +4339,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(HermesIcons.photoLibrary),
               title: Text(
                 _desktopGateway == null
                     ? context.l10n.choose_image
@@ -4350,7 +4351,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(HermesIcons.photoCamera),
               title: Text(context.l10n.take_photo),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -4358,7 +4359,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.cloud_outlined),
+              leading: const Icon(HermesIcons.cloud),
               title: Text(context.l10n.browse_server_files),
               subtitle: Text(context.l10n.insert_a_remote_file_reference),
               onTap: () {
@@ -4368,7 +4369,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
             if (_desktopGateway != null)
               ListTile(
-                leading: const Icon(Icons.description_outlined),
+                leading: const Icon(HermesIcons.description),
                 title: Text(context.l10n.choose_files),
                 subtitle: Text(
                   context.l10n.documents_archives_audio_video_or_data,
@@ -8411,7 +8412,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             : MarkStyle.forKey(project),
         letterLabel: project ?? _sessionTitle,
         letterIcon: project == null || project.isEmpty
-            ? Icons.chat_bubble_outline
+            ? HermesIcons.chatBubble
             : null,
         size: 40,
         busy: busy,
@@ -8527,6 +8528,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         title: _buildAppBarTitle(context),
         actions: [
           PopupMenuButton<String>(
+            icon: const Icon(HermesIcons.moreVert),
             tooltip: context.l10n.chat_actions,
             onSelected: (action) {
               if (action == 'spoken') _toggleVoiceReply();
@@ -8556,7 +8558,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   key: const Key('chat-menu-threads'),
                   value: 'threads',
                   child: ListTile(
-                    leading: const Icon(Icons.call_split),
+                    leading: const Icon(HermesIcons.callSplit),
                     title: Text(context.l10n.threads_title),
                   ),
                 ),
@@ -8568,7 +8570,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   key: const Key('chat-menu-new-canvas'),
                   value: 'new_canvas',
                   child: ListTile(
-                    leading: const Icon(Icons.draw_outlined),
+                    leading: const Icon(HermesIcons.draw),
                     title: Text(context.l10n.canvas_new),
                   ),
                 ),
@@ -8576,7 +8578,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 value: 'rename',
                 enabled: _canRename,
                 child: ListTile(
-                  leading: Icon(Icons.edit_outlined),
+                  leading: Icon(HermesIcons.edit),
                   title: Text(context.l10n.rename),
                 ),
               ),
@@ -8584,14 +8586,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 value: 'refresh',
                 enabled: !_pendingReattachResync,
                 child: ListTile(
-                  leading: Icon(Icons.refresh),
+                  leading: Icon(HermesIcons.refresh),
                   title: Text(context.l10n.refresh),
                 ),
               ),
               PopupMenuItem(
                 value: 'export',
                 child: ListTile(
-                  leading: Icon(Icons.ios_share_outlined),
+                  leading: Icon(HermesIcons.iosShare),
                   title: Text(context.l10n.export_share),
                 ),
               ),
@@ -8736,7 +8738,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     };
     return MaterialBanner(
       backgroundColor: color.withValues(alpha: 0.12),
-      leading: Icon(Icons.notifications_outlined, color: color),
+      leading: Icon(HermesIcons.notifications, color: color),
       content: SelectionArea(child: Text(notification.text)),
       actions: [
         TextButton(
@@ -9773,7 +9775,7 @@ class MessageBubble extends StatelessWidget {
                 sheetContext,
                 label: context.l10n.copy_message,
                 tooltip: context.l10n.copy_message,
-                icon: Icons.copy_outlined,
+                icon: HermesIcons.copy,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_copyMessage(context));
@@ -9784,7 +9786,7 @@ class MessageBubble extends StatelessWidget {
                   sheetContext,
                   label: context.l10n.read_aloud,
                   tooltip: context.l10n.read_aloud,
-                  icon: Icons.volume_up_outlined,
+                  icon: HermesIcons.volumeUp,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     unawaited(onReadAloud!());
@@ -9795,7 +9797,7 @@ class MessageBubble extends StatelessWidget {
                   sheetContext,
                   label: context.l10n.edit_and_resend,
                   tooltip: context.l10n.edit_and_resend,
-                  icon: Icons.edit_outlined,
+                  icon: HermesIcons.edit,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     onEdit!();
@@ -9806,7 +9808,7 @@ class MessageBubble extends StatelessWidget {
                   sheetContext,
                   label: context.l10n.regenerate_response,
                   tooltip: context.l10n.regenerate_response,
-                  icon: Icons.refresh,
+                  icon: HermesIcons.refresh,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     unawaited(onRetry!());

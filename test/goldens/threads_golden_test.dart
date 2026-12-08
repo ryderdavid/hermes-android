@@ -23,6 +23,7 @@ import 'package:hermes_android/core/widgets/threads_sheet.dart';
 import '../support/composer_harness.dart';
 import '../support/fake_threads_gateway.dart';
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The coordinator-threads surfaces, drawn with the real widgets over the
 /// same chat chrome `ChatScreen` builds. Thread data and the clock are fixed.
@@ -153,7 +154,7 @@ PreferredSizeWidget _chatBar(
       IconButton(
         key: const Key('golden-threads-menu'),
         onPressed: openSheet,
-        icon: const Icon(Icons.more_vert),
+        icon: const Icon(HermesIcons.moreVert),
       ),
     ],
   );

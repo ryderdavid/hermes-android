@@ -9,6 +9,7 @@ import '../theme/hermes_theme.dart';
 import '../widgets/project_board_parts.dart';
 import '../widgets/project_issue_view.dart';
 import 'project_execution_screen.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Which issues the board lists.
 enum BoardFilter { open, ready, blocked, done }
@@ -168,7 +169,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen>
                       child: row == null
                           ? Center(
                               child: Icon(
-                                Icons.view_kanban_outlined,
+                                HermesIcons.viewKanban,
                                 size: 48,
                                 color: scheme.outlineVariant,
                               ),
@@ -359,7 +360,7 @@ class _BoardList extends StatelessWidget {
         return [
           SliverToBoxAdapter(
             child: BoardStatePanel(
-              icon: Icons.info_outline_rounded,
+              icon: HermesIcons.info,
               title: l10n.project_board_unsupported_title,
               body: l10n.project_board_unsupported_body,
             ),
@@ -369,7 +370,7 @@ class _BoardList extends StatelessWidget {
         return [
           SliverToBoxAdapter(
             child: BoardStatePanel(
-              icon: Icons.notes_rounded,
+              icon: HermesIcons.notes,
               title: l10n.project_board_no_beads_title,
               body: l10n.project_board_no_beads_body,
             ),
@@ -379,7 +380,7 @@ class _BoardList extends StatelessWidget {
         return [
           SliverToBoxAdapter(
             child: BoardStatePanel(
-              icon: Icons.error_outline_rounded,
+              icon: HermesIcons.error,
               title: l10n.project_board_failed_title,
               body: board.error,
               onRetry: board.refresh,
@@ -443,7 +444,7 @@ class _BoardList extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(
-                            Icons.sync_problem_rounded,
+                            HermesIcons.syncProblem,
                             size: 20,
                             color: scheme.onSurfaceVariant,
                           ),

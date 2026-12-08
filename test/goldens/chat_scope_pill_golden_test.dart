@@ -6,6 +6,7 @@ import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The chat app bar with the scope pill on line two (openspec
 /// chat-header-scope-pill): Quick chat, a bound project, and a project
@@ -38,7 +39,7 @@ class _Bar extends StatelessWidget {
                     ? MarkStyle.unassigned
                     : MarkStyle.forKey(project),
                 letterLabel: project ?? title,
-                letterIcon: project == null ? Icons.chat_bubble_outline : null,
+                letterIcon: project == null ? HermesIcons.chatBubble : null,
                 size: 40,
               ),
               const SizedBox(width: 12),
@@ -55,7 +56,10 @@ class _Bar extends StatelessWidget {
             ],
           ),
           actions: [
-            IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(HermesIcons.moreVert),
+            ),
           ],
         ),
       ),

@@ -14,6 +14,7 @@ import '../services/server_folder_source.dart';
 import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
 import 'approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Opens the picker and resolves to the chosen absolute path, or `null` when
 /// the user backed out.
@@ -137,7 +138,8 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
       child: Row(
         children: [
           for (var i = 0; i < crumbs.length; i++) ...[
-            if (i > 0) Icon(Icons.chevron_right, size: 16, color: tokens.muted),
+            if (i > 0)
+              Icon(HermesIcons.chevronRight, size: 16, color: tokens.muted),
             if (i == crumbs.length - 1)
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -177,7 +179,7 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
     if (listing.directories.isEmpty) {
       return Center(
         child: EmptyState(
-          icon: Icons.folder_open_outlined,
+          icon: HermesIcons.folderOpen,
           title: context.l10n.folder_picker_empty_title,
           message: context.l10n.folder_picker_empty_message,
         ),
@@ -201,12 +203,12 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
             child: Row(
               children: [
                 Icon(
-                  Icons.folder_outlined,
+                  HermesIcons.folder,
                   color: HermesTokens.of(context).accent,
                 ),
                 const SizedBox(width: HermesSpacing.md),
                 Expanded(child: Text(entry.name)),
-                const Icon(Icons.chevron_right),
+                const Icon(HermesIcons.chevronRight),
               ],
             ),
           );
@@ -226,7 +228,7 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Navigator.maybePop(context),
-          icon: const Icon(Icons.close),
+          icon: const Icon(HermesIcons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         ),
         title: Text(context.l10n.folder_picker_title),
@@ -248,7 +250,7 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
                         onPressed: ready && parent != null
                             ? () => unawaited(_open(parent))
                             : null,
-                        icon: const Icon(Icons.arrow_upward),
+                        icon: const Icon(HermesIcons.arrowUpward),
                         tooltip: context.l10n.folder_picker_up,
                       ),
                       Expanded(child: _breadcrumbs(listing)),
@@ -280,7 +282,7 @@ class _ServerFolderPickerState extends State<ServerFolderPicker> {
                 onPressed: ready
                     ? () => Navigator.pop(context, listing.path)
                     : null,
-                icon: const Icon(Icons.check),
+                icon: const Icon(HermesIcons.check),
                 label: Text(context.l10n.folder_picker_use_this),
               ),
             ],

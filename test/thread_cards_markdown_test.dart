@@ -7,6 +7,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_tray.dart';
 import 'package:hermes_android/core/widgets/thread_markdown.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The finished worker report from the bug screenshot: a paragraph, a bold
 /// lead-in with inline code, and a bulleted list with bold labels.
@@ -452,7 +453,7 @@ void main() {
       );
       expect(find.text('2 thread reports · 1 done, 1 failed'), findsOneWidget);
       final scheme = Theme.of(tester.element(reportCard)).colorScheme;
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(HermesIcons.error), findsOneWidget);
       final fill = tester
           .widget<Material>(
             find.descendant(of: reportCard, matching: find.byType(Material)),

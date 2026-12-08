@@ -19,6 +19,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _filed = Session(
   id: 'stored-filed',
@@ -270,7 +271,7 @@ void main() {
       expect(
         find.descendant(
           of: _row(chat.title),
-          matching: find.byIcon(Icons.push_pin),
+          matching: find.byIcon(HermesIcons.pushPinFill),
         ),
         findsOneWidget,
       );

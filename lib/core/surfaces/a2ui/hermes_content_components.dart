@@ -9,6 +9,7 @@ import '../../widgets/markdown_code_block.dart';
 import 'hermes_data_components.dart' show HermesLimits;
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A small tag. Its tone is a mark and a tint; the words stay in the
 /// surface's text colour, so they read in every theme.
@@ -118,9 +119,9 @@ Widget buildHermesFileRef(
 
   final name = label ?? path.split(RegExp(r'[/\\]')).last;
   final icon = switch (kind) {
-    'image' => Icons.image_outlined,
-    'artifact' => Icons.widgets_outlined,
-    _ => Icons.insert_drive_file_outlined,
+    'image' => HermesIcons.image,
+    'artifact' => HermesIcons.widgets,
+    _ => HermesIcons.insertDriveFile,
   };
   return Semantics(
     container: true,

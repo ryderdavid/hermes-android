@@ -5,6 +5,7 @@ import '../models/gateway_clarify.dart';
 import '../models/inline_request.dart';
 import '../theme/hermes_theme.dart';
 import 'inline_request_card.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A clarify question drawn inline in the transcript, directly below the
 /// turn that asked (hmy-v3iy). It replaces the modal "Hermes needs your
@@ -130,11 +131,11 @@ class _GatewayClarifyCardState extends State<GatewayClarifyCard>
     final suggested = request.recommendedIndex == index;
     final glyph = request.multiSelect
         ? (selected
-              ? Icons.check_box_rounded
-              : Icons.check_box_outline_blank_rounded)
+              ? HermesIcons.checkBoxFill
+              : HermesIcons.checkBoxOutlineBlank)
         : (selected
-              ? Icons.radio_button_checked_rounded
-              : Icons.radio_button_off_rounded);
+              ? HermesIcons.radioButtonCheckedFill
+              : HermesIcons.radioButtonOff);
     return Semantics(
       key: GatewayClarifyCard.choiceKey(index),
       selected: selected,
@@ -210,7 +211,7 @@ class _GatewayClarifyCardState extends State<GatewayClarifyCard>
       InlineRequestPhase.answered => (
         widget.answer ?? '',
         InlineOutcomeTone.positive,
-        Icons.check_rounded,
+        HermesIcons.check,
       ),
       InlineRequestPhase.skipped => (
         l10n.inline_ask_skipped,
@@ -250,7 +251,7 @@ class _GatewayClarifyCardState extends State<GatewayClarifyCard>
 
     final children = <Widget>[
       InlineRequestHeader(
-        icon: Icons.help_outline_rounded,
+        icon: HermesIcons.help,
         eyebrow: l10n.inline_ask_eyebrow,
         title: request.question,
         titleKey: GatewayClarifyCard.questionKey,

@@ -26,6 +26,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/inert_turn_application_session.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _sessionId = 'connection-card-session';
 const _deadline = 2000000000.0; // 2033-05-18
@@ -320,7 +321,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(_outcomeKey),
-        matching: find.byIcon(Icons.check_rounded),
+        matching: find.byIcon(HermesIcons.check),
       ),
       findsOneWidget,
     );
@@ -363,7 +364,7 @@ void main() {
       GatewayConnectionRequest.answerFor('open-design', approve: false),
     );
     expect(find.text('Declined'), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.byIcon(HermesIcons.check), findsNothing);
     expect(find.byKey(_declineKey).hitTestable(), findsNothing);
     expect(_cardRect(tester), before);
     hook.handler!(

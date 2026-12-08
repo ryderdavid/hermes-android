@@ -7,6 +7,7 @@ import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/thread_worker_identity.dart';
 import 'thread_state.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // The attached worker page's compact header and its "Task from the
 // coordinator" disclosure (hmy-cjq0, approved mock
@@ -264,9 +265,7 @@ class ThreadWorkerTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                worker == null
-                    ? Icons.fork_right_rounded
-                    : Icons.smart_toy_outlined,
+                worker == null ? HermesIcons.forkRight : HermesIcons.smartToy,
                 key: worker == null ? branchKey : workerIconKey,
                 size: iconSize,
                 color: scheme.onSurfaceVariant,
@@ -436,7 +435,7 @@ class ThreadTaskDisclosure extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.assignment_outlined,
+                  HermesIcons.assignment,
                   size: _iconSize,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -456,7 +455,11 @@ class ThreadTaskDisclosure extends StatelessWidget {
                 AnimatedRotation(
                   turns: expanded ? 0.5 : 0,
                   duration: motion,
-                  child: Icon(Icons.expand_more, size: 18, color: tokens.muted),
+                  child: Icon(
+                    HermesIcons.expandMore,
+                    size: 18,
+                    color: tokens.muted,
+                  ),
                 ),
               ],
             ),
@@ -506,7 +509,7 @@ class ThreadTaskDisclosure extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.fiber_manual_record,
+                        HermesIcons.fiberManualRecordFill,
                         size: 10,
                         color: tokens.success,
                       ),

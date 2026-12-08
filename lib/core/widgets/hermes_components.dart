@@ -11,6 +11,7 @@ import '../expressive/segmented_list.dart';
 import '../theme/hermes_theme.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 /// Default wording for each semantic status, phrased for a person, not a state
 /// machine: a blocked turn is something that "needs you".
 String defaultStatusLabel(BuildContext context, HermesStatus status) {
@@ -280,7 +281,7 @@ class ErrorState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            _informational ? Icons.info_outline : Icons.error_outline_rounded,
+            _informational ? HermesIcons.info : HermesIcons.error,
             size: 48,
             color: color,
           ),
@@ -300,7 +301,7 @@ class ErrorState extends StatelessWidget {
             const SizedBox(height: HermesSpacing.xl),
             FilledButton.tonalIcon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(HermesIcons.refresh),
               label: Text(context.l10n.retry),
             ),
           ],
@@ -330,7 +331,7 @@ class InlineErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.error_outline, color: scheme.onErrorContainer, size: 18),
+          Icon(HermesIcons.error, color: scheme.onErrorContainer, size: 18),
           const SizedBox(width: HermesSpacing.sm),
           Expanded(
             child: Text(

@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/inert_turn_application_session.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Map<String, dynamic> _row(String title) => {
   'id': 'chat-id',
@@ -199,7 +200,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
         await tester.pumpAndSettle();
         final refreshList = tester
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.refresh))
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, HermesIcons.refresh),
+            )
             .onPressed!;
         final refreshSearch = tester
             .widget<RefreshIndicator>(find.byType(RefreshIndicator))

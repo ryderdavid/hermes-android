@@ -389,6 +389,92 @@ void main() {
       }
     });
 
+    // Owner decision (openspec phosphor-icons): Phosphor glyphs, regular
+    // when unselected, fill on the selected destination; Chats is the round
+    // chat-circle. Asserted against the Phosphor code points themselves
+    // (phosphor_flutter 2.1.0), not the HermesIcons names, so a mapping slip
+    // fails here.
+    const regular = <HermesDestination, IconData>{
+      HermesDestination.home: IconData(0xe2c2, fontFamily: 'PhosphorRegular'),
+      HermesDestination.chats: IconData(0xe168, fontFamily: 'PhosphorRegular'),
+      HermesDestination.projects: IconData(
+        0xe24a,
+        fontFamily: 'PhosphorRegular',
+      ),
+      HermesDestination.activity: IconData(
+        0xe2de,
+        fontFamily: 'PhosphorRegular',
+      ),
+      HermesDestination.more: IconData(0xe1fe, fontFamily: 'PhosphorRegular'),
+    };
+    // house, chat-circle, folder, lightning, dots-three.
+    const fill = <HermesDestination, IconData>{
+      HermesDestination.home: IconData(0xe2c2, fontFamily: 'PhosphorFill'),
+      HermesDestination.chats: IconData(0xe168, fontFamily: 'PhosphorFill'),
+      HermesDestination.projects: IconData(0xe24a, fontFamily: 'PhosphorFill'),
+      HermesDestination.activity: IconData(0xe2de, fontFamily: 'PhosphorFill'),
+      HermesDestination.more: IconData(0xe1fe, fontFamily: 'PhosphorFill'),
+    };
+
+    void expectNavGlyphs(
+      WidgetTester tester,
+      Finder bar,
+      HermesDestination selected,
+    ) {
+      final shown = tester
+          .widgetList<Icon>(
+            find.descendant(of: bar, matching: find.byType(Icon)),
+          )
+          .map((icon) => icon.icon)
+          .toSet();
+      for (final destination in HermesDestination.values) {
+        final expected = destination == selected
+            ? fill[destination]!
+            : regular[destination]!;
+        final other = destination == selected
+            ? regular[destination]!
+            : fill[destination]!;
+        expect(shown, contains(expected), reason: destination.name);
+        expect(shown, isNot(contains(other)), reason: destination.name);
+      }
+    }
+
+    testWidgets('nav glyphs are Phosphor, fill on the selected destination', (
+      tester,
+    ) async {
+      await _pumpShell(tester);
+      final bar = find.byType(NavigationBar);
+      expectNavGlyphs(tester, bar, HermesDestination.home);
+
+      await tester.tap(find.text(HermesDestination.chats.label(l10n)));
+      await tester.pumpAndSettle();
+      expectNavGlyphs(tester, bar, HermesDestination.chats);
+    });
+
+    testWidgets('the rail shows the same glyphs and weights', (tester) async {
+      await _pumpShell(
+        tester,
+        size: const Size(900, 720),
+        initial: HermesDestination.projects,
+      );
+      expectNavGlyphs(
+        tester,
+        find.byType(NavigationRail),
+        HermesDestination.projects,
+      );
+    });
+
+    testWidgets('TalkBack labels are the destination names, unchanged', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpShell(tester, locale: const Locale('en'));
+      for (final label in ['Home', 'Chats', 'Projects', 'Activity', 'More']) {
+        expect(find.bySemanticsLabel(RegExp('^$label')), findsOneWidget);
+      }
+      handle.dispose();
+    });
+
     testWidgets('a floating action button never covers the navigation bar', (
       tester,
     ) async {

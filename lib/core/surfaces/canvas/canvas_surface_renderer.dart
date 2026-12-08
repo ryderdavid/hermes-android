@@ -17,6 +17,7 @@ import 'canvas_binding.dart';
 import 'canvas_document.dart';
 import 'canvas_preview.dart';
 import 'canvas_wire.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The bundled page the workspace hosts.
 const canvasPageAsset = 'assets/canvas/index.html';
@@ -370,14 +371,14 @@ class CanvasTitleActions extends StatelessWidget {
             if (hasSelection)
               IconButton(
                 key: const Key('canvas-ask-selection'),
-                icon: const Icon(Icons.chat_bubble_outline),
+                icon: const Icon(HermesIcons.chatBubble),
                 tooltip: l10n.canvas_ask_selection,
                 onPressed: () => binding.askAboutSelection(surfaceId),
               ),
             if (binding.pickImage != null)
               IconButton(
                 key: const Key('canvas-add-image'),
-                icon: const Icon(Icons.add_photo_alternate_outlined),
+                icon: const Icon(HermesIcons.addPhotoAlternate),
                 tooltip: l10n.canvas_add_image,
                 onPressed: readOnly || !session.pageReady
                     ? null
@@ -385,7 +386,7 @@ class CanvasTitleActions extends StatelessWidget {
               ),
             IconButton(
               key: const Key('canvas-share'),
-              icon: const Icon(Icons.ios_share),
+              icon: const Icon(HermesIcons.iosShare),
               tooltip: l10n.canvas_share,
               onPressed: session.pageReady ? session.exportAndShare : null,
             ),
@@ -434,7 +435,7 @@ class _Unavailable extends StatelessWidget {
             FilledButton.icon(
               key: const Key('canvas-reload'),
               onPressed: onReload,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(HermesIcons.refresh),
               label: Text(l10n.canvas_reload),
             ),
           ],
@@ -531,7 +532,7 @@ class _CanvasChrome extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        readOnly ? Icons.lock_outline : Icons.edit_outlined,
+                        readOnly ? HermesIcons.lock : HermesIcons.edit,
                         size: 18,
                         color: chipText,
                       ),
@@ -600,7 +601,7 @@ class _CanvasChrome extends StatelessWidget {
                         ),
                         IconButton(
                           key: const Key('canvas-note-dismiss'),
-                          icon: const Icon(Icons.close, size: 18),
+                          icon: const Icon(HermesIcons.close, size: 18),
                           color: noteIsError
                               ? scheme.onErrorContainer
                               : scheme.onSecondaryContainer,

@@ -11,6 +11,7 @@ import '../widgets/approval_notice.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/route_labels.dart';
 import '../widgets/settings_group.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Settings → Model → Gemini (openspec gemini-chat-routes GR20,
 /// gemini-route-settings): Antigravity on the subscription and the metered
@@ -202,7 +203,7 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
         for (final (value, label) in options)
           ListTile(
             title: Text(label),
-            trailing: value == selected ? const Icon(Icons.check) : null,
+            trailing: value == selected ? const Icon(HermesIcons.check) : null,
             onTap: () => Navigator.of(context).pop(value),
           ),
       ],
@@ -216,7 +217,7 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
       appBar: AppBar(
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(HermesIcons.refresh),
             onPressed: _loading ? null : _load,
             tooltip: l10n.refresh,
           ),
@@ -265,7 +266,7 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
         ? (
             l10n.gemini_status_not_installed,
             l10n.gemini_install_instruction,
-            Icons.download_outlined,
+            HermesIcons.download,
             (scheme.errorContainer, scheme.onErrorContainer),
           )
         : route.signedIn == false
@@ -275,20 +276,20 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
             route.error != null && route.error!.contains('API key')
                 ? route.error!
                 : l10n.gemini_sign_in_instruction,
-            Icons.login,
+            HermesIcons.login,
             (scheme.errorContainer, scheme.onErrorContainer),
           )
         : route.signedIn == true
         ? (
             l10n.gemini_status_ready,
             route.version == null ? null : 'agy ${route.version}',
-            Icons.check_circle_outline,
+            HermesIcons.checkCircle,
             (scheme.primaryContainer, scheme.onPrimaryContainer),
           )
         : (
             l10n.gemini_status_unknown,
             l10n.gemini_status_unknown_detail,
-            Icons.help_outline,
+            HermesIcons.help,
             (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
           );
     final defaultLabel = route.defaultModel.isEmpty
@@ -306,10 +307,10 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
           subtitle: instruction == null ? null : Text(instruction),
         ),
         ListTile(
-          leading: const TonalIcon(Icons.smart_toy_outlined),
+          leading: const TonalIcon(HermesIcons.smartToy),
           title: Text(l10n.gemini_default_model),
           subtitle: Text(defaultLabel),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(HermesIcons.chevronRight),
           enabled: !_saving && route.models.isNotEmpty,
           onTap: () async {
             final picked = await _pickOne(l10n.gemini_default_model, [
@@ -323,10 +324,10 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
           },
         ),
         ListTile(
-          leading: const TonalIcon(Icons.timer_outlined),
+          leading: const TonalIcon(HermesIcons.timer),
           title: Text(l10n.gemini_idle_timeout),
           subtitle: Text(l10n.gemini_minutes(minutes)),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(HermesIcons.chevronRight),
           enabled: !_saving,
           onTap: () async {
             const choices = [10, 30, 60, 120, 240];
@@ -393,10 +394,10 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
         ),
         _buildKeyRef(context, route),
         ListTile(
-          leading: const TonalIcon(Icons.smart_toy_outlined),
+          leading: const TonalIcon(HermesIcons.smartToy),
           title: Text(l10n.gemini_default_model),
           subtitle: Text(route.defaultModel),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(HermesIcons.chevronRight),
           enabled: !_saving && route.models.isNotEmpty,
           onTap: () async {
             final picked = await _pickOne(l10n.gemini_default_model, [
@@ -501,7 +502,7 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
             if (test.ok)
               Row(
                 children: [
-                  Icon(Icons.check_circle_outline, color: scheme.primary),
+                  Icon(HermesIcons.checkCircle, color: scheme.primary),
                   const SizedBox(width: HermesSpacing.sm),
                   Expanded(
                     child: Text(

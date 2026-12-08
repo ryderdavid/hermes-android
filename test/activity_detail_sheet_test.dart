@@ -9,6 +9,7 @@ import 'package:hermes_android/core/widgets/markdown_code_block.dart';
 
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 ChatActivityStep _step(
   GatewayToolActivity activity, [
@@ -225,7 +226,7 @@ void main() {
         ),
       );
       expect(find.text('Failed after 400 ms'), findsOneWidget);
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(HermesIcons.error), findsOneWidget);
       expect(find.text('Details'), findsOneWidget);
       expect(_codeBlocks(tester), ['exit code 1']);
     });

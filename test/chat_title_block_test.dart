@@ -10,6 +10,7 @@ import 'package:hermes_android/core/widgets/thread_state.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/animation_settle.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Widget _app({
   required Widget home,
@@ -112,7 +113,10 @@ Future<void> _pumpBar(
               ],
             ),
             actions: [
-              IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(HermesIcons.moreVert),
+              ),
             ],
           ),
         ),
@@ -195,7 +199,7 @@ void main() {
       // The project is a pill (chat-header-scope-pill), no folder glyph.
       final pill = tester.getRect(find.byKey(ChatScopePill.pillKey));
       expect(pill.left, lessThan(project.left));
-      expect(find.byIcon(Icons.folder_outlined), findsNothing);
+      expect(find.byIcon(HermesIcons.folder), findsNothing);
       if (connection == HeaderConnection.normal) {
         expect(find.byKey(const Key('chat-title-status')), findsNothing);
       } else {
@@ -226,7 +230,7 @@ void main() {
         moreOrLessEquals(project.center.dy, epsilon: 2),
       );
       // No hub glyph, no words, no separators, no denominator.
-      expect(find.byIcon(Icons.hub_outlined), findsNothing);
+      expect(find.byIcon(HermesIcons.hub), findsNothing);
       expect(find.textContaining('thread'), findsNothing);
       expect(find.textContaining('need you'), findsNothing);
       expect(
@@ -278,11 +282,11 @@ void main() {
     Icon icon(String kind) => tester.widget<Icon>(
       find.descendant(of: _icon(kind), matching: find.byType(Icon)),
     );
-    expect(icon('needs-you').icon, Icons.help_outline);
+    expect(icon('needs-you').icon, HermesIcons.help);
     expect(icon('needs-you').color, tokens.warning);
-    expect(icon('failed').icon, Icons.error_outline);
+    expect(icon('failed').icon, HermesIcons.error);
     expect(icon('failed').color, tokens.danger);
-    expect(icon('finished').icon, Icons.check_circle_outline);
+    expect(icon('finished').icon, HermesIcons.checkCircle);
     expect(icon('finished').color, tokens.success);
     // Counts are neutral text.
     for (final kind in _kinds) {
@@ -504,7 +508,7 @@ void main() {
     );
     expect(label.data, 'Unassigned');
     expect(find.byKey(ChatScopePill.pillKey), findsOneWidget);
-    expect(find.byIcon(Icons.folder_outlined), findsNothing);
+    expect(find.byIcon(HermesIcons.folder), findsNothing);
     expect(find.textContaining('•'), findsNothing);
     expect(tester.takeException(), isNull);
   });

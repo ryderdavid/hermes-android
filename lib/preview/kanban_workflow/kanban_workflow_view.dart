@@ -18,6 +18,7 @@ import '../../core/widgets/hermes_components.dart';
 import '../../core/widgets/surface_card.dart';
 import 'kanban_workflow_a2ui.dart';
 import 'kanban_workflow_models.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Where the graph pane ends and the detail pane starts, or `null` for one
 /// column. A separating hinge (or half-open fold) becomes the gap; a flat
@@ -380,13 +381,13 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
           key: KanbanWorkflowScreen.refreshKey,
           tooltip: l10n.kanban_board_refresh,
           onPressed: _loading ? null : _refresh,
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(HermesIcons.refresh),
         ),
         IconButton(
           key: KanbanWorkflowScreen.boardKey,
           tooltip: l10n.kanban_workflow_back_to_board,
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.view_kanban_outlined),
+          icon: const Icon(HermesIcons.viewKanban),
         ),
       ],
       bottom: _loading && _board != null && !_reduceMotion(context)
@@ -536,9 +537,7 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
             TextButton.icon(
               key: KanbanWorkflowScreen.toggleListKey,
               onPressed: () => setState(() => _preferList = !_preferList),
-              icon: Icon(
-                useList ? Icons.account_tree_outlined : Icons.list_rounded,
-              ),
+              icon: Icon(useList ? HermesIcons.accountTree : HermesIcons.list),
               label: Text(
                 useList
                     ? l10n.kanban_workflow_show_graph
@@ -645,7 +644,7 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
         _ensureDetails();
       },
       icon: Icon(
-        _showEarlier ? Icons.unfold_less_rounded : Icons.unfold_more_rounded,
+        _showEarlier ? HermesIcons.unfoldLess : HermesIcons.unfoldMore,
       ),
       label: Text(
         _showEarlier
@@ -665,7 +664,7 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
     if (error is KanbanTaskNotFound) {
       return EmptyState(
         key: key,
-        icon: Icons.search_off_rounded,
+        icon: HermesIcons.searchOff,
         title: l10n.kanban_workflow_card_not_found_title,
         message: l10n.kanban_workflow_card_not_found_body,
       );
@@ -790,12 +789,12 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
         else
           _InfoLine(
             key: KanbanWorkflowScreen.noBeadsKey,
-            icon: Icons.link_off_rounded,
+            icon: HermesIcons.linkOff,
             text: context.l10n.kanban_workflow_no_beads_link,
           ),
         if (detail.fromChat)
           _InfoLine(
-            icon: Icons.forum_outlined,
+            icon: HermesIcons.forum,
             text: context.l10n.kanban_workflow_chat_origin,
           ),
         if (includeRelations) ...[
@@ -892,7 +891,7 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _GroupHeader(
-          icon: Icons.call_merge_rounded,
+          icon: HermesIcons.callMerge,
           label: l10n.kanban_workflow_waiting_on,
           count: graph.prerequisites.length,
         ),
@@ -930,7 +929,7 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
               ),
         ],
         _GroupHeader(
-          icon: Icons.call_split_rounded,
+          icon: HermesIcons.callSplit,
           label: l10n.kanban_workflow_unlocks,
           count: graph.dependents.length,
         ),
@@ -948,7 +947,7 @@ class _KanbanWorkflowScreenState extends State<KanbanWorkflowScreen> {
           ),
         if (graph.peers.isNotEmpty) ...[
           _GroupHeader(
-            icon: Icons.view_week_outlined,
+            icon: HermesIcons.viewWeek,
             label: l10n.kanban_workflow_in_parallel,
             count: graph.peers.length,
           ),
@@ -1020,19 +1019,18 @@ String kanbanRunOutcomeLabel(BuildContext context, KanbanRunOutcome outcome) {
 }
 
 IconData _outcomeIcon(KanbanRunOutcome outcome) => switch (outcome) {
-  KanbanRunOutcome.running => Icons.sync_rounded,
-  KanbanRunOutcome.completed => Icons.check_circle_outline_rounded,
-  KanbanRunOutcome.blocked => Icons.block_rounded,
-  KanbanRunOutcome.crashed ||
-  KanbanRunOutcome.spawnFailed => Icons.error_outline_rounded,
-  KanbanRunOutcome.timedOut => Icons.timer_off_outlined,
-  KanbanRunOutcome.reclaimed => Icons.undo_rounded,
-  KanbanRunOutcome.gaveUp => Icons.do_not_disturb_on_outlined,
-  KanbanRunOutcome.stale => Icons.hourglass_disabled_outlined,
-  KanbanRunOutcome.reviewRequested => Icons.rate_review_outlined,
-  KanbanRunOutcome.changesRequested => Icons.edit_note_rounded,
-  KanbanRunOutcome.scheduled => Icons.schedule_rounded,
-  KanbanRunOutcome.unknown => Icons.help_outline_rounded,
+  KanbanRunOutcome.running => HermesIcons.sync,
+  KanbanRunOutcome.completed => HermesIcons.checkCircle,
+  KanbanRunOutcome.blocked => HermesIcons.block,
+  KanbanRunOutcome.crashed || KanbanRunOutcome.spawnFailed => HermesIcons.error,
+  KanbanRunOutcome.timedOut => HermesIcons.timerOff,
+  KanbanRunOutcome.reclaimed => HermesIcons.undo,
+  KanbanRunOutcome.gaveUp => HermesIcons.doNotDisturbOn,
+  KanbanRunOutcome.stale => HermesIcons.hourglassDisabled,
+  KanbanRunOutcome.reviewRequested => HermesIcons.rateReview,
+  KanbanRunOutcome.changesRequested => HermesIcons.editNote,
+  KanbanRunOutcome.scheduled => HermesIcons.schedule,
+  KanbanRunOutcome.unknown => HermesIcons.help,
 };
 
 String kanbanEvidenceLabel(
@@ -1081,14 +1079,14 @@ String kanbanEvidenceShortLabel(
 }
 
 IconData _evidenceIcon(KanbanEvidenceState state) => switch (state) {
-  KanbanEvidenceState.reported => Icons.task_alt_rounded,
-  KanbanEvidenceState.incomplete => Icons.rule_rounded,
-  KanbanEvidenceState.checksFailed => Icons.cancel_outlined,
-  KanbanEvidenceState.baseMismatch => Icons.compare_arrows_rounded,
-  KanbanEvidenceState.archivedNoHandoff => Icons.inventory_2_outlined,
-  KanbanEvidenceState.noHandoff => Icons.do_not_disturb_on_outlined,
-  KanbanEvidenceState.notYet => Icons.hourglass_empty_rounded,
-  KanbanEvidenceState.unknown => Icons.help_outline_rounded,
+  KanbanEvidenceState.reported => HermesIcons.taskAlt,
+  KanbanEvidenceState.incomplete => HermesIcons.rule,
+  KanbanEvidenceState.checksFailed => HermesIcons.cancel,
+  KanbanEvidenceState.baseMismatch => HermesIcons.compareArrows,
+  KanbanEvidenceState.archivedNoHandoff => HermesIcons.inventory2,
+  KanbanEvidenceState.noHandoff => HermesIcons.doNotDisturbOn,
+  KanbanEvidenceState.notYet => HermesIcons.hourglassEmpty,
+  KanbanEvidenceState.unknown => HermesIcons.help,
 };
 
 String _fieldLabel(AppLocalizations l10n, KanbanEvidenceField field) =>
@@ -1126,8 +1124,8 @@ class KanbanCardStateMark extends StatelessWidget {
     return ShapeMark(
       style: const MarkStyle(ExpressiveShape.pentagon, MarkTone.secondary),
       icon: state == KanbanCardState.archived
-          ? Icons.inventory_2_outlined
-          : Icons.help_outline_rounded,
+          ? HermesIcons.inventory2
+          : HermesIcons.help,
       size: size,
       iconScale: 0.5,
       colors: (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
@@ -1160,7 +1158,7 @@ class _SyntheticNote extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.science_outlined,
+                HermesIcons.science,
                 size: 18,
                 color: scheme.onTertiaryContainer,
               ),
@@ -1204,7 +1202,7 @@ class _StaleNote extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.cloud_off_rounded, size: 18, color: scheme.onSurface),
+              Icon(HermesIcons.cloudOff, size: 18, color: scheme.onSurface),
               const SizedBox(width: HermesSpacing.sm),
               Expanded(
                 child: Text(
@@ -1562,7 +1560,7 @@ class _DisclosureRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  open ? HermesIcons.expandLess : HermesIcons.expandMore,
                   color: tokens.muted,
                 ),
               ],
@@ -1698,13 +1696,13 @@ class _LinkTile extends StatelessWidget {
                         IconButton(
                           tooltip: l10n.kanban_workflow_retry_card,
                           onPressed: onRetry,
-                          icon: const Icon(Icons.refresh_rounded),
+                          icon: const Icon(HermesIcons.refresh),
                         )
                       else
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Icon(
-                            Icons.chevron_right_rounded,
+                            HermesIcons.chevronRight,
                             color: tokens.muted,
                           ),
                         ),
@@ -1835,46 +1833,46 @@ class _ReadinessCard extends StatelessWidget {
       String? body,
     ) = switch (readiness.kind) {
       KanbanReadinessKind.intakeHold => (
-        Icons.pan_tool_outlined,
+        HermesIcons.panTool,
         l10n.kanban_workflow_ready_intake_hold,
         l10n.kanban_workflow_ready_intake_hold_body,
       ),
       KanbanReadinessKind.waiting => (
-        Icons.hourglass_top_rounded,
+        HermesIcons.hourglassTop,
         l10n.kanban_workflow_ready_waiting(readiness.openParents.length),
         readiness.openParents
             .map((p) => '${p.title} (${statusOf(p)})')
             .join('\n'),
       ),
       KanbanReadinessKind.todo => (
-        Icons.radio_button_unchecked_rounded,
+        HermesIcons.radioButtonUnchecked,
         l10n.kanban_workflow_ready_todo,
         null,
       ),
       KanbanReadinessKind.readyUnclaimed => (
-        Icons.play_arrow_rounded,
+        HermesIcons.playArrow,
         l10n.kanban_workflow_ready_unclaimed,
         l10n.kanban_workflow_ready_unclaimed_body,
       ),
       KanbanReadinessKind.readyPaused => (
-        Icons.pause_circle_outline_rounded,
+        HermesIcons.pauseCircle,
         l10n.kanban_workflow_ready_paused,
         readiness.pauseEvent == 'rate_limited'
             ? l10n.kanban_workflow_pause_rate_limited
             : l10n.kanban_workflow_pause_spawn_failed,
       ),
       KanbanReadinessKind.scheduled => (
-        Icons.schedule_rounded,
+        HermesIcons.schedule,
         kanbanColumnLabel(context, KanbanColumn.scheduled),
         null,
       ),
       KanbanReadinessKind.triage => (
-        Icons.filter_list_rounded,
+        HermesIcons.filterList,
         l10n.kanban_workflow_ready_triage,
         null,
       ),
       KanbanReadinessKind.running => (
-        Icons.sync_rounded,
+        HermesIcons.sync,
         run == null
             ? kanbanColumnLabel(context, KanbanColumn.running)
             : l10n.kanban_workflow_ready_running(attempt, run.id),
@@ -1883,7 +1881,7 @@ class _ReadinessCard extends StatelessWidget {
             : l10n.kanban_workflow_ran_as(run!.profile!),
       ),
       KanbanReadinessKind.blocked => (
-        Icons.block_rounded,
+        HermesIcons.block,
         [
           kanbanColumnLabel(context, KanbanColumn.blocked),
           ?kanbanBlockLabel(context, readiness.blockKind),
@@ -1891,27 +1889,27 @@ class _ReadinessCard extends StatelessWidget {
         detail.task.lastFailureError,
       ),
       KanbanReadinessKind.review => (
-        Icons.rate_review_outlined,
+        HermesIcons.rateReview,
         kanbanColumnLabel(context, KanbanColumn.review),
         null,
       ),
       KanbanReadinessKind.changesRequested => (
-        Icons.edit_note_rounded,
+        HermesIcons.editNote,
         l10n.kanban_workflow_ready_changes,
         null,
       ),
       KanbanReadinessKind.done => (
-        Icons.check_rounded,
+        HermesIcons.check,
         kanbanColumnLabel(context, KanbanColumn.done),
         integration ? l10n.kanban_workflow_done_not_accepted : null,
       ),
       KanbanReadinessKind.archived => (
-        Icons.inventory_2_outlined,
+        HermesIcons.inventory2,
         l10n.kanban_workflow_state_archived,
         l10n.kanban_workflow_archived_body,
       ),
       KanbanReadinessKind.unknown => (
-        Icons.help_outline_rounded,
+        HermesIcons.help,
         l10n.kanban_workflow_state_unknown,
         null,
       ),
@@ -1988,7 +1986,7 @@ class _BatchBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _Block(
-      icon: Icons.link_rounded,
+      icon: HermesIcons.link,
       title: l10n.kanban_workflow_batch_title,
       tag: l10n.kanban_workflow_tag_fixture_proposed,
       children: [
@@ -2012,15 +2010,15 @@ class _BatchBlock extends StatelessWidget {
         _Fact(
           label: l10n.kanban_workflow_batch_link,
           icon: lane.linkVerified
-              ? Icons.check_rounded
-              : Icons.priority_high_rounded,
+              ? HermesIcons.check
+              : HermesIcons.priorityHigh,
           value: lane.linkVerified
               ? l10n.kanban_workflow_batch_link_verified
               : l10n.kanban_workflow_batch_link_missing,
         ),
         for (final note in batch.recovery) ...[
           const SizedBox(height: HermesSpacing.xs),
-          _InfoLine(icon: Icons.restore_rounded, text: note),
+          _InfoLine(icon: HermesIcons.restore, text: note),
         ],
       ],
     );
@@ -2046,7 +2044,7 @@ class _AttemptsBlock extends StatelessWidget {
     final l10n = context.l10n;
     final runs = detail.runs;
     return _Block(
-      icon: Icons.history_rounded,
+      icon: HermesIcons.history,
       title: l10n.kanban_workflow_attempts(runs.length),
       children: [
         if (runs.isEmpty)
@@ -2136,7 +2134,7 @@ class _AttemptRow extends StatelessWidget {
         ),
         _Fact(
           label: l10n.kanban_workflow_writes,
-          icon: Icons.edit_off_outlined,
+          icon: HermesIcons.editOff,
           value: check.wrote == false
               ? l10n.kanban_workflow_no_write
               : l10n.kanban_workflow_write_unknown,
@@ -2204,8 +2202,8 @@ class _AttemptRow extends StatelessWidget {
                       if (rows.isNotEmpty)
                         Icon(
                           open
-                              ? Icons.expand_less_rounded
-                              : Icons.expand_more_rounded,
+                              ? HermesIcons.expandLess
+                              : HermesIcons.expandMore,
                           color: tokens.muted,
                         ),
                     ],
@@ -2269,7 +2267,7 @@ class _EvidenceFields extends StatelessWidget {
         if (evidence.checks.isEmpty)
           _Fact(
             label: l10n.kanban_workflow_field_checks,
-            icon: Icons.priority_high_rounded,
+            icon: HermesIcons.priorityHigh,
             value: l10n.kanban_workflow_not_reported,
           )
         else
@@ -2291,15 +2289,15 @@ class _CheckFact extends StatelessWidget {
     final l10n = context.l10n;
     final (icon, outcome) = switch (check.result) {
       KanbanCheckResult.passed => (
-        Icons.check_rounded,
+        HermesIcons.check,
         l10n.kanban_workflow_check_passed,
       ),
       KanbanCheckResult.failed => (
-        Icons.close_rounded,
+        HermesIcons.close,
         l10n.kanban_workflow_check_failed,
       ),
       KanbanCheckResult.unknown => (
-        Icons.help_outline_rounded,
+        HermesIcons.help,
         l10n.kanban_workflow_check_unknown,
       ),
     };
@@ -2319,7 +2317,7 @@ class _HandoffBlock extends StatelessWidget {
     final run = detail.latestCompletedRun;
     final evidence = run?.handoff;
     return _Block(
-      icon: Icons.fact_check_outlined,
+      icon: HermesIcons.factCheck,
       title: l10n.kanban_workflow_handoff_title,
       tag: evidence == null ? null : l10n.kanban_workflow_tag_fixture_proposed,
       children: [
@@ -2419,7 +2417,7 @@ class _IntegrationBlock extends StatelessWidget {
     );
 
     return _Block(
-      icon: Icons.merge_rounded,
+      icon: HermesIcons.merge,
       title: l10n.kanban_workflow_integration_title,
       tag: l10n.kanban_workflow_tag_fixture_proposed,
       children: [
@@ -2470,8 +2468,8 @@ class _IntegrationBlock extends StatelessWidget {
             value: observed,
             mono: true,
             icon: record!.destinationMoved
-                ? Icons.priority_high_rounded
-                : Icons.check_rounded,
+                ? HermesIcons.priorityHigh
+                : HermesIcons.check,
           ),
         if (record?.landedSha case final landed?)
           _Fact(
@@ -2502,7 +2500,7 @@ class _IntegrationBlock extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.lock_outline_rounded, size: 16, color: tokens.muted),
+            Icon(HermesIcons.lock, size: 16, color: tokens.muted),
             const SizedBox(width: HermesSpacing.sm),
             Expanded(
               child: Text(
@@ -3226,7 +3224,7 @@ class KanbanWorkflowEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _Block(
-      icon: Icons.account_tree_outlined,
+      icon: HermesIcons.accountTree,
       title: l10n.kanban_workflow_title,
       children: [
         Text(
@@ -3240,7 +3238,7 @@ class KanbanWorkflowEntry extends StatelessWidget {
             key: openKey,
             onPressed: onOpen,
             style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-            icon: const Icon(Icons.account_tree_outlined),
+            icon: const Icon(HermesIcons.accountTree),
             label: Text(l10n.kanban_workflow_open),
           ),
         ),

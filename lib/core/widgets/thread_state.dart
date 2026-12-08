@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../models/agent_thread.dart';
 import '../theme/hermes_theme.dart';
 import 'turn_fold.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The state mark of a thread: a spinner while it runs, an icon otherwise.
 ///
@@ -29,11 +30,11 @@ class ThreadStateIcon extends StatelessWidget {
     final tokens = HermesTokens.of(context);
     final (icon, color) = switch (state) {
       AgentThreadState.running => (null, null),
-      AgentThreadState.needsYou => (Icons.help_outline, tokens.warning),
-      AgentThreadState.done => (Icons.check_circle_outline, tokens.success),
-      AgentThreadState.failed => (Icons.error_outline, tokens.danger),
-      AgentThreadState.stopped => (Icons.stop_circle_outlined, tokens.muted),
-      AgentThreadState.queued => (Icons.schedule, tokens.muted),
+      AgentThreadState.needsYou => (HermesIcons.help, tokens.warning),
+      AgentThreadState.done => (HermesIcons.checkCircle, tokens.success),
+      AgentThreadState.failed => (HermesIcons.error, tokens.danger),
+      AgentThreadState.stopped => (HermesIcons.stopCircle, tokens.muted),
+      AgentThreadState.queued => (HermesIcons.schedule, tokens.muted),
     };
     return ExcludeSemantics(
       child: SizedBox.square(

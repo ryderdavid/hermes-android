@@ -16,6 +16,7 @@ import '../widgets/session_name_dialog.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../chat_icons/chat_mark.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const kWorkspaceSessionSearchKey = Key('workspace-session-search');
 
@@ -747,14 +748,14 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
               contentPadding: const EdgeInsets.symmetric(vertical: 16),
               prefixIcon: const Padding(
                 padding: EdgeInsetsDirectional.only(start: 8),
-                child: Icon(Icons.search),
+                child: Icon(HermesIcons.search),
               ),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
                       tooltip: context.l10n.clear_search,
                       onPressed: () => setState(() => _query = ''),
-                      icon: const Icon(Icons.clear),
+                      icon: const Icon(HermesIcons.clear),
                     ),
             ),
             onChanged: (value) => setState(() => _query = value),
@@ -861,14 +862,14 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
                   ? MarkStyle.unassigned
                   : MarkStyle.forKey(projectLabel),
               letterIcon: locallyPinned
-                  ? Icons.push_pin
+                  ? HermesIcons.pushPinFill
                   : session.pinned
-                  ? Icons.push_pin_outlined
-                  : Icons.chat_bubble_outline,
+                  ? HermesIcons.pushPin
+                  : HermesIcons.chatBubble,
               badge: locallyPinned
-                  ? Icons.push_pin
+                  ? HermesIcons.pushPinFill
                   : session.pinned
-                  ? Icons.push_pin_outlined
+                  ? HermesIcons.pushPin
                   : null,
               size: 44,
               busy: session.isActive,
@@ -916,14 +917,11 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
                           : context.l10n.status_done,
                     ),
                     if (projectLabel != null)
-                      _MetaChip(
-                        label: projectLabel,
-                        icon: Icons.folder_outlined,
-                      )
+                      _MetaChip(label: projectLabel, icon: HermesIcons.folder)
                     else if (data.projectsKnown)
                       _MetaChip(
                         label: context.l10n.unassigned,
-                        icon: Icons.inbox_outlined,
+                        icon: HermesIcons.inbox,
                       ),
                     Text(
                       _relativeTime(_now, session.lastActive),
@@ -947,7 +945,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
                         ? context.l10n.move_to_project
                         : context.l10n.promote_to_project,
                     onPressed: () => unawaited(_promote(session)),
-                    icon: const Icon(Icons.drive_file_move_outline),
+                    icon: const Icon(HermesIcons.driveFileMove),
                   ),
           if (_renaming.contains(session.id) ||
               (!showPromote && _promoting.contains(session.id)))
@@ -959,6 +957,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
               widget.onRename != null ||
               widget.onPromote != null)
             PopupMenuButton<String>(
+              icon: const Icon(HermesIcons.moreVert),
               tooltip: context.l10n.chat_actions,
               onSelected: (action) {
                 switch (action) {
@@ -1002,15 +1001,15 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
   IconData get _emptyIcon {
     if (widget.embedded) {
       return switch (_filter) {
-        WorkspaceChatsFilter.unassigned => Icons.inbox_outlined,
-        WorkspaceChatsFilter.archived => Icons.archive_outlined,
-        WorkspaceChatsFilter.recent => Icons.history_outlined,
-        WorkspaceChatsFilter.all => Icons.search_off,
+        WorkspaceChatsFilter.unassigned => HermesIcons.inbox,
+        WorkspaceChatsFilter.archived => HermesIcons.archive,
+        WorkspaceChatsFilter.recent => HermesIcons.history,
+        WorkspaceChatsFilter.all => HermesIcons.searchOff,
       };
     }
     return widget.view == WorkspaceSessionView.unassigned
-        ? Icons.inbox_outlined
-        : Icons.search_off;
+        ? HermesIcons.inbox
+        : HermesIcons.searchOff;
   }
 
   String get _emptyMessage {

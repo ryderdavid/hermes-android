@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/gateway_insight.dart';
 import '../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A Hermes self-improvement review in the chat transcript (hmy-ksqj.7,
 /// approved mock `improvement-row-v1`): one tinted line, `Improvement:` and
@@ -33,7 +34,7 @@ class ImprovementBubble extends StatelessWidget {
   final VoidCallback onToggle;
 
   /// The leading glyph: Material's sparkles, the mock's improvement mark.
-  static const IconData icon = Icons.auto_awesome_outlined;
+  static const IconData icon = HermesIcons.autoAwesome;
 
   /// The tappable line's minimum height (a full touch target).
   static const double lineMinHeight = 48;
@@ -111,7 +112,11 @@ class ImprovementBubble extends StatelessWidget {
                   duration: reduceMotion
                       ? Duration.zero
                       : const Duration(milliseconds: 150),
-                  child: Icon(Icons.expand_more, size: 18, color: tokens.muted),
+                  child: Icon(
+                    HermesIcons.expandMore,
+                    size: 18,
+                    color: tokens.muted,
+                  ),
                 ),
               ],
             ),

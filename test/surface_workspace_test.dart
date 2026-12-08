@@ -10,6 +10,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_surfaces.dart';
 import 'support/workspace_demo.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A chat stand-in with state of its own.
 class _Chat extends StatefulWidget {
@@ -152,7 +153,7 @@ void main() {
         );
         final icon = find.descendant(
           of: expand,
-          matching: find.byIcon(Icons.open_in_full),
+          matching: find.byIcon(HermesIcons.openInFull),
         );
         expect(tester.getSize(icon), const Size.square(18));
       }

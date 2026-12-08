@@ -5,6 +5,7 @@ import '../../theme/hermes_theme.dart';
 import 'mock_comments.dart';
 import 'mock_studio_session.dart' show MockPart;
 import 'mock_wire.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The comment box (design MS7): the part's label, a text field (1 to 1000
 /// characters) and the "Send now" checkbox; the confirm button reads "Send"
@@ -322,13 +323,13 @@ class MockReviewSheet extends StatelessWidget {
                     children: [
                       IconButton(
                         tooltip: l10n.mock_edit_comment,
-                        icon: const Icon(Icons.edit_outlined),
+                        icon: const Icon(HermesIcons.edit),
                         onPressed: () => actions.edit(d),
                       ),
                       IconButton(
                         key: Key('mock-review-delete-${d.id}'),
                         tooltip: l10n.mock_delete_comment,
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(HermesIcons.delete),
                         onPressed: () => actions.delete(d),
                       ),
                     ],
@@ -367,7 +368,7 @@ class MockReviewSheet extends StatelessWidget {
                 ListTile(
                   key: Key('mock-review-done-${c.n}'),
                   contentPadding: _reviewRowPadding,
-                  leading: const Icon(Icons.check_circle_outline),
+                  leading: const Icon(HermesIcons.checkCircle),
                   title: Text(
                     l10n.mock_pin_label(c.n, label(c.mid, c.label)),
                     style: theme.textTheme.bodyMedium,
@@ -387,7 +388,7 @@ class MockReviewSheet extends StatelessWidget {
             ListTile(
               key: const Key('mock-comment-on-part'),
               contentPadding: _reviewRowPadding,
-              leading: const Icon(Icons.list_alt),
+              leading: const Icon(HermesIcons.listAlt),
               title: Text(l10n.mock_comment_on_part),
               onTap: actions.commentOnPart,
             ),
@@ -540,7 +541,7 @@ class MockInspector extends StatelessWidget {
             ListTile(
               key: Key('mock-finding-${f.rule}'),
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.error_outline, color: scheme.error),
+              leading: Icon(HermesIcons.error, color: scheme.error),
               title: Text(f.rule),
               subtitle: Text(
                 [f.text, if (f.mids.isNotEmpty) f.mids.join(', ')].join('\n'),
@@ -580,7 +581,7 @@ class MockInspector extends StatelessWidget {
                 : IconButton(
                     key: Key('mock-unwaive-${w.rule}'),
                     tooltip: l10n.mock_waiver_remove,
-                    icon: const Icon(Icons.remove_circle_outline),
+                    icon: const Icon(HermesIcons.removeCircle),
                     onPressed: () => onUnwaive!(w),
                   ),
           ),

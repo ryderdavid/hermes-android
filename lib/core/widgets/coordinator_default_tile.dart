@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../services/coordinator_mode_store.dart';
 import '../expressive/expressive.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The Settings switch for "New chats use coordinator mode".
 ///
@@ -39,7 +40,7 @@ class _CoordinatorDefaultTileState extends State<CoordinatorDefaultTile> {
       valueListenable: coordinatorNewChatsDefault,
       builder: (context, enabled, _) => SwitchListTile(
         key: const Key('settings-coordinator-default'),
-        secondary: const TonalIcon(Icons.hub_outlined),
+        secondary: const TonalIcon(HermesIcons.hub),
         title: Text(context.l10n.coordinator_default_new_chats),
         subtitle: Text(context.l10n.coordinator_default_new_chats_subtitle),
         value: enabled,

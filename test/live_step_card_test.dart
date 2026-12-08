@@ -13,6 +13,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One live card per step (hmy-gz1l.1).
 void main() {
@@ -500,7 +501,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('No progress for 2 min'), findsOneWidget);
       expect(find.text('1 of 2 · 2:01'), findsOneWidget);
-      expect(find.byIcon(Icons.hourglass_bottom_rounded), findsOneWidget);
+      expect(find.byIcon(HermesIcons.hourglassBottom), findsOneWidget);
 
       final next = call(
         'c',

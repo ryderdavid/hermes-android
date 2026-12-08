@@ -9,6 +9,7 @@ import '../../widgets/surface_card.dart' show surfaceCardMaxWidth;
 import 'mock_binding.dart';
 import 'mock_studio_sheets.dart';
 import 'mock_wire.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A first render the lint rules refused, drawn at its `mock_render` call
 /// (design MS3b, "A refused first render"): the mock's title, the failing
@@ -68,7 +69,7 @@ class MockRefusalCard extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.error_outline, color: scheme.error),
+                          Icon(HermesIcons.error, color: scheme.error),
                           const SizedBox(width: HermesSpacing.sm),
                           Expanded(
                             child: Text(
@@ -89,7 +90,7 @@ class MockRefusalCard extends StatelessWidget {
                             : () => _openInspector(context, render),
                         icon: Badge.count(
                           count: render.failures.length,
-                          child: const Icon(Icons.rule),
+                          child: const Icon(HermesIcons.rule),
                         ),
                         label: Text(l10n.mock_findings_open),
                       ),

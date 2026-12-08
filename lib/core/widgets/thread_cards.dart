@@ -12,6 +12,7 @@ import 'thread_markdown.dart';
 import 'thread_state.dart';
 import 'thread_tray.dart';
 import 'turn_fold.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _cardMargin = EdgeInsets.symmetric(horizontal: 16, vertical: 4);
 
@@ -47,7 +48,7 @@ class ThreadsStartedCard extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    Icons.call_split,
+                    HermesIcons.callSplit,
                     size: 18,
                     color: theme.colorScheme.primary,
                   ),
@@ -135,13 +136,10 @@ class StartedThreadRow extends StatelessWidget {
     final line = _line(context);
     final tokens = HermesTokens.of(context);
     final badge = switch (thread.state) {
-      AgentThreadState.done => (Icons.check_rounded, scheme.primary),
-      AgentThreadState.failed => (Icons.priority_high_rounded, scheme.error),
-      AgentThreadState.stopped => (Icons.stop_rounded, tokens.muted),
-      AgentThreadState.needsYou => (
-        Icons.question_mark_rounded,
-        tokens.warning,
-      ),
+      AgentThreadState.done => (HermesIcons.check, scheme.primary),
+      AgentThreadState.failed => (HermesIcons.priorityHigh, scheme.error),
+      AgentThreadState.stopped => (HermesIcons.stopFill, tokens.muted),
+      AgentThreadState.needsYou => (HermesIcons.questionMark, tokens.warning),
       _ => null,
     };
     final meta = threadMetaLine(context, thread, now: now);
@@ -173,7 +171,7 @@ class StartedThreadRow extends StatelessWidget {
                         // a glyph.
                         title: thread.title ?? '',
                         letterStyle: MarkStyle.unassigned,
-                        letterIcon: Icons.call_split,
+                        letterIcon: HermesIcons.callSplit,
                         size: 40,
                         // A shape that turns like the loading indicator
                         // takes its colour, so it shows on the tray
@@ -258,7 +256,7 @@ class StartedThreadRow extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Icon(
-                    Icons.chevron_right,
+                    HermesIcons.chevronRight,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -402,10 +400,10 @@ class _ThreadReportCardState extends State<ThreadReportCard> {
     final stopped = outcomes.where((o) => o == _Outcome.stopped).length;
     final done = outcomes.length - failed - stopped;
     final (icon, iconColor) = failed > 0
-        ? (Icons.error_outline, scheme.error)
+        ? (HermesIcons.error, scheme.error)
         : done == 0
-        ? (Icons.stop_circle_outlined, tokens.muted)
-        : (Icons.check_circle_outline, scheme.primary);
+        ? (HermesIcons.stopCircle, tokens.muted)
+        : (HermesIcons.checkCircle, scheme.primary);
     final String title;
     if (_single) {
       title = threadGoalLabel(context, entries.single.goal);
@@ -449,7 +447,7 @@ class _ThreadReportCardState extends State<ThreadReportCard> {
       duration: still ? Duration.zero : const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
       child: Icon(
-        Icons.expand_more,
+        HermesIcons.expandMore,
         size: size,
         color: scheme.onSurfaceVariant,
       ),
@@ -659,15 +657,11 @@ class _ReportRow extends StatelessWidget {
     final mark = switch (outcome) {
       _Outcome.done => null,
       _Outcome.stopped => Icon(
-        Icons.stop_circle_outlined,
+        HermesIcons.stopCircle,
         size: 18,
         color: tokens.muted,
       ),
-      _Outcome.failed => Icon(
-        Icons.error_outline,
-        size: 18,
-        color: scheme.error,
-      ),
+      _Outcome.failed => Icon(HermesIcons.error, size: 18, color: scheme.error),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -933,7 +927,7 @@ class _ReportSummaryState extends State<_ReportSummary> {
                     ),
                   ),
                   icon: Icon(
-                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    _expanded ? HermesIcons.expandLess : HermesIcons.expandMore,
                     size: 18,
                   ),
                   label: Text(label),
@@ -1037,7 +1031,7 @@ class ThreadMessageCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  isQuestion ? Icons.help_outline : Icons.campaign_outlined,
+                  isQuestion ? HermesIcons.help : HermesIcons.campaign,
                   size: 18,
                   color: foreground ?? scheme.primary,
                 ),
@@ -1209,7 +1203,7 @@ class _ThreadInlineReplyFieldState extends State<ThreadInlineReplyField> {
             key: ThreadInlineReplyField.sendKey,
             tooltip: widget.sendLabel,
             onPressed: ready ? _send : null,
-            icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+            icon: const Icon(HermesIcons.arrowForward, size: 20),
           ),
         ),
       ),
@@ -1237,7 +1231,7 @@ class ThreadRepliedLine extends StatelessWidget {
           chipKey: chipKey,
           text: context.l10n.thread_replied_at(inlineDecidedAt(context, at)),
           tone: InlineOutcomeTone.positive,
-          icon: Icons.check_rounded,
+          icon: HermesIcons.check,
         ),
         if (text.trim().isNotEmpty) ...[
           const SizedBox(height: 6),

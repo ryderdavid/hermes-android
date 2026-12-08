@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/chat_density_preference.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 String _densityLabel(AppLocalizations l10n, ChatDensity density) {
   return switch (density) {
@@ -159,7 +160,7 @@ class _ChatDensitySettingsCardState extends State<ChatDensitySettingsCard> {
         onTap: _showPicker,
         child: ExcludeSemantics(
           child: ListTile(
-            leading: const Icon(Icons.view_agenda_outlined),
+            leading: const Icon(HermesIcons.viewAgenda),
             title: Text(context.l10n.chat_density),
             subtitle: Text(
               context.l10n.chat_density_label_description(
@@ -167,7 +168,7 @@ class _ChatDensitySettingsCardState extends State<ChatDensitySettingsCard> {
                 _densityLabel(context.l10n, _density),
               ),
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(HermesIcons.chevronRight),
             onTap: _showPicker,
           ),
         ),
