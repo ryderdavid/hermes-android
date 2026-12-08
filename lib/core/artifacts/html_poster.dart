@@ -140,9 +140,21 @@ abstract interface class HtmlPosterCapturer {
   Future<Uint8List?> capture(HtmlPosterRequest request);
 }
 
+/// How often a capture the native side answers `busy` is asked again.
+const int kPosterBusyAttempts = 15;
+
+/// The wait between `busy` replies: at most 4.5 s of waiting in all,
+/// inside the service's guard.
+const Duration kPosterBusyRetryDelay = Duration(milliseconds: 300);
+
 /// The Android capture (`HtmlPosterCapture.kt`).
 class PlatformHtmlPosterCapturer implements HtmlPosterCapturer {
-  const PlatformHtmlPosterCapturer();
+  const PlatformHtmlPosterCapturer({
+    this.busyRetryDelay = kPosterBusyRetryDelay,
+  });
+
+  /// The wait between `busy` replies; tests shorten it.
+  final Duration busyRetryDelay;
 
   static const _channel = MethodChannel(
     'com.hermesagent.hermes_android/html_poster',
@@ -152,8 +164,18 @@ class PlatformHtmlPosterCapturer implements HtmlPosterCapturer {
   Future<Uint8List?> capture(HtmlPosterRequest request) async {
     final page = request.trustedPage;
     try {
-      if (page != null) return await _captureTrusted(request, page);
-      return await _channel.invokeMethod<Uint8List>('capture', {
+      if (page != null) {
+        return await _invokeWhileBusy('captureTrusted', {
+          'assetPath': page.assetPath,
+          'allowedTypes': page.allowedTypes,
+          'message': jsonEncode(page.message),
+          'width': request.width,
+          'height': request.height,
+          'background': request.background.toARGB32(),
+          'timeoutMs': kTrustedPosterCaptureTimeout.inMilliseconds,
+        });
+      }
+      return await _invokeWhileBusy('capture', {
         'html': request.html,
         'width': request.width,
         'height': request.height,
@@ -165,32 +187,22 @@ class PlatformHtmlPosterCapturer implements HtmlPosterCapturer {
       return null;
     }
   }
-}
 
-extension on PlatformHtmlPosterCapturer {
   /// The native side draws one page at a time, and a mock's poster strip
   /// (`captureStudio`) holds it outside this service's queue: a `busy`
-  /// reply is asked again shortly, as the strip's own capture does.
-  Future<Uint8List?> _captureTrusted(
-    HtmlPosterRequest request,
-    TrustedPosterPage page,
+  /// reply is asked again shortly, as the strip's own capture does. Any
+  /// other refusal, or `busy` past [kPosterBusyAttempts], fails the
+  /// capture.
+  Future<Uint8List?> _invokeWhileBusy(
+    String method,
+    Map<String, Object?> arguments,
   ) async {
-    // At most 4.5 s of waiting, inside the service's guard.
-    for (var attempt = 0; attempt < 15; attempt++) {
+    for (var attempt = 0; attempt < kPosterBusyAttempts; attempt++) {
       try {
-        return await PlatformHtmlPosterCapturer._channel
-            .invokeMethod<Uint8List>('captureTrusted', {
-              'assetPath': page.assetPath,
-              'allowedTypes': page.allowedTypes,
-              'message': jsonEncode(page.message),
-              'width': request.width,
-              'height': request.height,
-              'background': request.background.toARGB32(),
-              'timeoutMs': kTrustedPosterCaptureTimeout.inMilliseconds,
-            });
+        return await _channel.invokeMethod<Uint8List>(method, arguments);
       } on PlatformException catch (e) {
         if (e.code != 'busy') return null;
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(busyRetryDelay);
       }
     }
     return null;
