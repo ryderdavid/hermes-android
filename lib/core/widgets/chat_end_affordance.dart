@@ -6,6 +6,7 @@ import 'package:flutter/physics.dart';
 import '../expressive/springs.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Accessible floating action that returns a chat to its current end.
 ///
@@ -54,7 +55,7 @@ class ChatEndAffordance extends StatelessWidget {
         key: buttonKey,
         heroTag: null,
         onPressed: onPressed,
-        icon: const Icon(Icons.arrow_downward_rounded),
+        icon: const Icon(HermesIcons.arrowDownward),
         // The button's width follows its label on the kit's shape spring
         // ("Latest" → "1 new"), not in one jump.
         label: AnimatedSize(

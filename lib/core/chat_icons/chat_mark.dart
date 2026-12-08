@@ -5,6 +5,7 @@ import 'chat_icon_labeller.dart';
 import 'chat_icon_settings.dart';
 import 'chat_icon_store.dart';
 import 'chat_topics.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Hands a connection's chat icon labels, and the labeller that fills them,
 /// to every [ChatMark] below it.
@@ -49,7 +50,7 @@ MarkStyle chatMarkStyle(String sessionId, {bool mixedShapes = true}) {
 }
 
 /// The glyph a topic mark holds while it has no topic icon.
-const IconData chatMarkPlaceholderIcon = Icons.chat_bubble_outline_rounded;
+const IconData chatMarkPlaceholderIcon = HermesIcons.chatBubble;
 
 /// The placeholder glyph's key, for tests.
 const Key chatMarkPlaceholderKey = ValueKey<String>('chat-mark-placeholder');

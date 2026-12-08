@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../utils/reply_quote.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A quoted Hermes reply: a tonal bubble with a classic straight bar inset
 /// inside it (not on its outer edge), a "Replying to Hermes" label and a
@@ -133,7 +134,7 @@ class ReplyQuoteView extends StatelessWidget {
                         fixedSize: const Size.square(48),
                         foregroundColor: fg,
                       ),
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(HermesIcons.close),
                     ),
                   ),
               ],

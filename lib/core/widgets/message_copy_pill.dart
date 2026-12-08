@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../expressive/menu.dart';
 import '../l10n/l10n.dart';
 import '../utils/copy_feedback.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The Copy pill on the user's own message bubbles (hmy-35tl).
 ///
@@ -122,7 +123,7 @@ class _MessageCopyPillRoute extends PopupRoute<void> {
               child: ExpressiveMenuSurface(
                 key: MessageCopyPill.pillKey,
                 child: MenuItemButton(
-                  leadingIcon: const Icon(Icons.content_copy_rounded),
+                  leadingIcon: const Icon(HermesIcons.contentCopy),
                   style: MenuItemButton.styleFrom(
                     padding: const EdgeInsetsDirectional.only(
                       start: 16,

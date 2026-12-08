@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../expressive/loading.dart';
 import '../services/model_progress.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// "Loading Gemma 4 26B · 42%" or "Reading your message" in the reply's own
 /// spot before its first token (hmy-zl8d), over a Material 3 Expressive wavy
@@ -83,8 +84,8 @@ class ModelProgressLine extends StatelessWidget {
                     ),
                     child: Icon(
                       progress.phase == ModelProgressPhase.load
-                          ? Icons.memory_rounded
-                          : Icons.notes_rounded,
+                          ? HermesIcons.memory
+                          : HermesIcons.notes,
                       size: 16,
                       color: scheme.primary,
                     ),
@@ -186,7 +187,7 @@ class ModelTimingLine extends StatelessWidget {
       padding: EdgeInsetsDirectional.fromSTEB(inset, 2, inset, 4),
       child: Row(
         children: [
-          Icon(Icons.schedule_rounded, size: 14, color: color),
+          Icon(HermesIcons.schedule, size: 14, color: color),
           const SizedBox(width: 6),
           Flexible(
             child: Text(

@@ -5,6 +5,7 @@ import '../models/gateway_approval.dart';
 import '../theme/hermes_theme.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 typedef ApprovalResponder = Future<void> Function(GatewayApprovalChoice choice);
 
@@ -100,10 +101,10 @@ class _GatewayApprovalDialogState extends State<GatewayApprovalDialog> {
 
   IconData _iconFor(GatewayApprovalChoice choice) {
     return switch (choice) {
-      GatewayApprovalChoice.once => Icons.play_arrow_rounded,
-      GatewayApprovalChoice.session => Icons.timer_outlined,
-      GatewayApprovalChoice.always => Icons.verified_user_outlined,
-      GatewayApprovalChoice.deny => Icons.block_rounded,
+      GatewayApprovalChoice.once => HermesIcons.playArrow,
+      GatewayApprovalChoice.session => HermesIcons.timer,
+      GatewayApprovalChoice.always => HermesIcons.verifiedUser,
+      GatewayApprovalChoice.deny => HermesIcons.block,
     };
   }
 
@@ -152,7 +153,7 @@ class _GatewayApprovalDialogState extends State<GatewayApprovalDialog> {
                           ),
                         ),
                         child: Icon(
-                          Icons.gpp_maybe_outlined,
+                          HermesIcons.gppMaybe,
                           color: scheme.onTertiaryContainer,
                         ),
                       ),
@@ -180,7 +181,7 @@ class _GatewayApprovalDialogState extends State<GatewayApprovalDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.call_split,
+                        HermesIcons.callSplit,
                         size: 20,
                         color: scheme.onSurfaceVariant,
                       ),

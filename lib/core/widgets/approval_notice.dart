@@ -6,6 +6,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import '../services/app_notices.dart';
 import '../services/approval_notice.dart';
 import 'hermes_shell.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The app root's part of the app-wide notice: every toast (hmy-r4d6) and
 /// the "Approval waiting" pill (hmy-jd3k), which also says "Hermes is
@@ -434,9 +435,9 @@ class _ToastPill extends StatelessWidget {
       AppToastKind.error => (scheme.errorContainer, scheme.onErrorContainer),
     };
     final icon = switch (toast.kind) {
-      AppToastKind.success => Icons.check_rounded,
+      AppToastKind.success => HermesIcons.check,
       AppToastKind.info => null,
-      AppToastKind.error => Icons.error_outline_rounded,
+      AppToastKind.error => HermesIcons.error,
     };
     final action = toast.action;
     final trailing = action != null || toast.hasDismiss;
@@ -558,7 +559,7 @@ class _PillDismissButton extends StatelessWidget {
     child: IconButton(
       onPressed: onPressed,
       color: ink,
-      icon: const Icon(Icons.close_rounded, size: 20),
+      icon: const Icon(HermesIcons.close, size: 20),
     ),
   );
 }
@@ -591,9 +592,9 @@ class _ApprovalNoticePill extends StatelessWidget {
             ApprovalNoticeKind.secret => l10n.inline_secret_eyebrow,
           };
     final icon = switch (kind) {
-      ApprovalNoticeKind.approval => Icons.shield_outlined,
-      ApprovalNoticeKind.question => Icons.help_outline_rounded,
-      ApprovalNoticeKind.secret => Icons.key_outlined,
+      ApprovalNoticeKind.approval => HermesIcons.shield,
+      ApprovalNoticeKind.question => HermesIcons.help,
+      ApprovalNoticeKind.secret => HermesIcons.key,
     };
     final where = [
       if (state.chatTitle case final String chat when chat.trim().isNotEmpty)

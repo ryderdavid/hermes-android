@@ -8,6 +8,7 @@ import '../services/biometric_gate.dart';
 import '../services/connection_manager.dart' show SavedConnection;
 import '../expressive/expressive.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Settings card for the stored agent SUDO password: save, enable automatic
 /// answers, review the audit trail, or clear. The password itself is never
@@ -391,7 +392,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
         children: [
           ListTile(
             leading: TonalIcon(
-              Icons.lock_outline,
+              HermesIcons.lock,
               tone: (scheme.secondaryContainer, scheme.onSecondaryContainer),
             ),
             title: Text(l10n.agent_sudo_credential_title),
@@ -403,7 +404,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
           ),
           SwitchListTile(
             secondary: TonalIcon(
-              Icons.bolt_outlined,
+              HermesIcons.bolt,
               tone: (scheme.tertiaryContainer, scheme.onTertiaryContainer),
             ),
             title: Text(l10n.agent_sudo_auto_answer),
@@ -413,7 +414,7 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
           ),
           SwitchListTile(
             secondary: TonalIcon(
-              Icons.download_outlined,
+              HermesIcons.download,
               tone: (scheme.errorContainer, scheme.onErrorContainer),
             ),
             title: Text(l10n.agent_sudo_fetch),
@@ -422,20 +423,20 @@ class _AgentCredentialCardState extends State<AgentCredentialCard> {
             onChanged: _onFetchChanged,
           ),
           ListTile(
-            leading: const Icon(Icons.key_outlined),
+            leading: const Icon(HermesIcons.key),
             title: Text(l10n.agent_sudo_save),
             onTap: _openSaveForm,
           ),
           if (_form == _CredentialForm.save) _saveForm(context),
           ListTile(
-            leading: const Icon(Icons.delete_outline),
+            leading: const Icon(HermesIcons.delete),
             title: Text(l10n.agent_sudo_clear),
             enabled: _saved,
             onTap: _clear,
           ),
           if (_form == _CredentialForm.clearConfirm) _clearConfirm(context),
           ExpansionTile(
-            leading: const Icon(Icons.history),
+            leading: const Icon(HermesIcons.history),
             title: Text(l10n.agent_sudo_audit_title),
             children: _audit.isEmpty
                 ? [

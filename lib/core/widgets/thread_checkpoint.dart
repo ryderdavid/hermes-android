@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/thread_display_items.dart';
 import 'thread_markdown.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// An update or question a worker sent its parent chat, in the worker
 /// transcript: the worker's own words as prose, ahead of the compact tool
@@ -49,9 +50,7 @@ class ThreadCheckpointCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    item.question
-                        ? Icons.help_outline_rounded
-                        : Icons.campaign_outlined,
+                    item.question ? HermesIcons.help : HermesIcons.campaign,
                     size: 20,
                     color: item.question ? tokens.warning : scheme.primary,
                   ),
@@ -68,11 +67,7 @@ class ThreadCheckpointCard extends StatelessWidget {
                     key: detailsKey,
                     tooltip: l10n.activity_show_details,
                     onPressed: onShowDetails,
-                    icon: Icon(
-                      Icons.info_outline_rounded,
-                      size: 20,
-                      color: tokens.muted,
-                    ),
+                    icon: Icon(HermesIcons.info, size: 20, color: tokens.muted),
                   ),
                 ],
               ),

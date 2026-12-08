@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/chat_header.dart';
 import 'thread_state.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class ChatTitleBlock extends StatelessWidget {
   const ChatTitleBlock({
@@ -139,17 +140,17 @@ class ChatTitleBlock extends StatelessWidget {
           ),
         ),
         ThreadSummaryKind.needsYou => Icon(
-          Icons.help_outline,
+          HermesIcons.help,
           size: counterIconSize,
           color: tokens.warning,
         ),
         ThreadSummaryKind.failed => Icon(
-          Icons.error_outline,
+          HermesIcons.error,
           size: counterIconSize,
           color: tokens.danger,
         ),
         ThreadSummaryKind.finished => Icon(
-          Icons.check_circle_outline,
+          HermesIcons.checkCircle,
           size: counterIconSize,
           color: tokens.success,
         ),
@@ -268,7 +269,7 @@ class ChatTitleBlock extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.folder_outlined,
+              HermesIcons.folder,
               key: const Key('chat-title-project-icon'),
               size: projectIconSize,
               color: scheme.onSurfaceVariant,
@@ -296,7 +297,7 @@ class ChatTitleBlock extends StatelessWidget {
           turns: expanded ? 0.5 : 0,
           duration: const Duration(milliseconds: 200),
           child: Icon(
-            Icons.arrow_drop_down,
+            HermesIcons.arrowDropDown,
             key: const Key('chat-thread-summary-caret'),
             size: caretSize,
             color: scheme.onSurfaceVariant,

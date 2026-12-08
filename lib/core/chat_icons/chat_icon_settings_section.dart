@@ -8,6 +8,7 @@ import '../widgets/settings_group.dart';
 import 'chat_icon_settings.dart';
 import 'chat_icon_store.dart';
 import 'chat_topics.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Appearance → Chat icons: a row of sample marks, Letter / On device /
 /// By Hermes, Mixed shapes, and in By Hermes mode the relabel row and what
@@ -122,7 +123,7 @@ class ChatIconSettingsSection extends StatelessWidget {
             if (mode.showsTopics)
               SwitchListTile(
                 key: const Key('chat-icons-mixed-shapes'),
-                secondary: const TonalIcon(Icons.category_rounded),
+                secondary: const TonalIcon(HermesIcons.category),
                 title: Text(l10n.chat_icons_mixed_shapes),
                 subtitle: Text(l10n.chat_icons_mixed_shapes_description),
                 value: settings.mixedShapes,
@@ -135,7 +136,7 @@ class ChatIconSettingsSection extends StatelessWidget {
                 builder: (context, _) => ListTile(
                   key: const Key('chat-icons-relabel'),
                   minTileHeight: 72,
-                  leading: const TonalIcon(Icons.auto_awesome_rounded),
+                  leading: const TonalIcon(HermesIcons.autoAwesome),
                   title: Text(l10n.chat_icons_relabel),
                   subtitle: Text(
                     l10n.chat_icons_relabel_status(
@@ -143,7 +144,7 @@ class ChatIconSettingsSection extends StatelessWidget {
                       store.waiting.value,
                     ),
                   ),
-                  trailing: const Icon(Icons.refresh_rounded),
+                  trailing: const Icon(HermesIcons.refresh),
                   onTap: store.clear,
                 ),
               ),
@@ -154,7 +155,7 @@ class ChatIconSettingsSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      Icons.info_outline_rounded,
+                      HermesIcons.info,
                       size: 20,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

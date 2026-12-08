@@ -4,6 +4,7 @@ import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import 'measure_size.dart';
 import 'transcript_edge_fade.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // Shared pieces of the floating composer (design: floating composer, mock
 // v2). `ChatComposer` assembles them into the chat input; the thread view's
@@ -557,7 +558,7 @@ class ComposerSendButton extends StatelessWidget {
           onTap: streaming ? onStop : onSend,
           child: streaming
               ? IconButton.filled(
-                  icon: const Icon(Icons.stop_rounded),
+                  icon: const Icon(HermesIcons.stopFill),
                   onPressed: onStop,
                   tooltip: context.l10n.stop_response,
                   style: composerControlStyle(shape: shape),
@@ -571,7 +572,7 @@ class ComposerSendButton extends StatelessWidget {
                     final looksEnabled = onSend != null && hasContent;
                     return IconButton.filled(
                       key: buttonKey,
-                      icon: const Icon(Icons.send),
+                      icon: const Icon(HermesIcons.sendFill),
                       onPressed: onSend,
                       tooltip: sendTooltip ?? context.l10n.send,
                       style: looksEnabled

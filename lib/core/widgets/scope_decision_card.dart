@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../models/session_scope.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 typedef ScopeDecisionSubmit =
     Future<void> Function(
@@ -133,7 +134,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.shield_outlined, color: scheme.primary, size: 20),
+                Icon(HermesIcons.shield, color: scheme.primary, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

@@ -7,6 +7,7 @@ import '../services/approval_card_controller.dart';
 import '../theme/hermes_theme.dart';
 import 'approval_code_slot.dart';
 import 'inline_request_card.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Builds the code area for a command; see [buildApprovalCodeView].
 typedef ApprovalCodeBuilder = Widget Function(String source);
@@ -250,9 +251,9 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
           ? InlineOutcomeTone.negative
           : InlineOutcomeTone.neutral,
       icon: approved
-          ? Icons.check_rounded
+          ? HermesIcons.check
           : denied
-          ? Icons.close_rounded
+          ? HermesIcons.close
           : null,
       byYou: byYou,
     );
@@ -317,7 +318,7 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
     // A card decided in place keeps its header's size, so the outcome lands
     // where the buttons were; only colors step back.
     final avatar = InlineRequestAvatar(
-      icon: Icons.shield_outlined,
+      icon: HermesIcons.shield,
       pending: showsControls,
       large: expanded,
     );
@@ -383,7 +384,11 @@ class _TerminalApprovalCardState extends State<TerminalApprovalCard> {
           key: TerminalApprovalCard.threadKey,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.call_split, size: 18, color: scheme.onSurfaceVariant),
+            Icon(
+              HermesIcons.callSplit,
+              size: 18,
+              color: scheme.onSurfaceVariant,
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(

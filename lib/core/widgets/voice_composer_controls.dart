@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/voice_composer_controller.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class VoiceComposerIndicator extends StatelessWidget {
   static const indicatorKey = Key('voice-listening-indicator');
@@ -45,7 +46,7 @@ class VoiceComposerIndicator extends StatelessWidget {
               mainAxisSize: compact ? MainAxisSize.max : MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.mic,
+                  HermesIcons.micFill,
                   color: Theme.of(context).colorScheme.onErrorContainer,
                 ),
                 const SizedBox(width: 8),
@@ -63,7 +64,7 @@ class VoiceComposerIndicator extends StatelessWidget {
                   child: TextButton.icon(
                     key: stopKey,
                     onPressed: onStop,
-                    icon: const Icon(Icons.stop_rounded),
+                    icon: const Icon(HermesIcons.stopFill),
                     label: Text(context.l10n.stop),
                   ),
                 ),
@@ -74,7 +75,7 @@ class VoiceComposerIndicator extends StatelessWidget {
                   child: TextButton.icon(
                     key: cancelKey,
                     onPressed: onCancel,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(HermesIcons.close),
                     label: Text(context.l10n.cancel),
                   ),
                 ),
@@ -137,7 +138,7 @@ class VoiceComposerStartButton extends StatelessWidget {
       excludeSemantics: true,
       child: tonal
           ? IconButton.filledTonal(
-              icon: const Icon(Icons.mic_none),
+              icon: const Icon(HermesIcons.mic),
               onPressed: enabled ? onPressed : null,
               tooltip: context.l10n.speak_to_hermes,
               style: IconButton.styleFrom(
@@ -151,7 +152,7 @@ class VoiceComposerStartButton extends StatelessWidget {
               ),
             )
           : IconButton(
-              icon: const Icon(Icons.mic_none),
+              icon: const Icon(HermesIcons.mic),
               color: scheme.onSurfaceVariant,
               onPressed: enabled ? onPressed : null,
               tooltip: context.l10n.speak_to_hermes,

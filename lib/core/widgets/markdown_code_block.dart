@@ -7,6 +7,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/theme/code_block_theme.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/code_highlight.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Splits raw markdown into text segments and fenced code blocks.
 ///
@@ -194,13 +195,13 @@ class _MarkdownCodeBlockState extends State<MarkdownCodeBlock> {
         _wrap
             ? _button(
                 tooltip: l10n.scroll_horizontally,
-                icon: Icons.swap_horiz_rounded,
+                icon: HermesIcons.swapHoriz,
                 onPressed: () => setState(() => _wrap = false),
                 color: code.icon,
               )
             : _button(
                 tooltip: l10n.wrap_lines,
-                icon: Icons.wrap_text_rounded,
+                icon: HermesIcons.wrapText,
                 onPressed: () => setState(() => _wrap = true),
                 color: code.icon,
               ),
@@ -219,7 +220,7 @@ class _MarkdownCodeBlockState extends State<MarkdownCodeBlock> {
         excludeSemantics: true,
         child: _button(
           tooltip: _copied ? l10n.code_copied : l10n.copy_code,
-          icon: _copied ? Icons.check_rounded : Icons.copy_rounded,
+          icon: _copied ? HermesIcons.check : HermesIcons.copy,
           onPressed: _copy,
           color: code.icon,
         ),

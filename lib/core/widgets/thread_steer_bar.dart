@@ -6,6 +6,7 @@ import '../services/agent_threads_controller.dart';
 import '../services/thread_wire.dart';
 import '../theme/hermes_theme.dart';
 import 'floating_composer.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The input at the foot of a thread view.
 ///
@@ -302,7 +303,7 @@ class _ThreadSteerBarState extends State<ThreadSteerBar> {
                 if (live && support.steer) ...[
                   ComposerIconButton(
                     buttonKey: const Key('thread-stop'),
-                    icon: Icons.stop_rounded,
+                    icon: HermesIcons.stopFill,
                     onPressed: _busy ? null : _stop,
                     semanticsLabel: l10n.threads_stop_tooltip,
                     tooltip: l10n.threads_stop_tooltip,
