@@ -14,6 +14,7 @@ class ModelChoice {
     required this.model,
     this.displayName,
     this.providerLabel,
+    this.unavailableReason,
   });
 
   /// Provider slug, e.g. `openrouter`.
@@ -27,6 +28,13 @@ class ModelChoice {
 
   /// Human provider name when the inventory ships one.
   final String? providerLabel;
+
+  /// Why the gateway says this model cannot be used yet (a route turned off,
+  /// not signed in, not listed); null when it can. Such a row is shown
+  /// disabled with the reason and cannot be chosen.
+  final String? unavailableReason;
+
+  bool get available => unavailableReason == null;
 
   /// What the row shows as its title.
   String get title {
