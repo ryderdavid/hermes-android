@@ -179,6 +179,31 @@ elements the owner can move. elkjs (EPL-2.0) is added only if compound
 graphs prove necessary, after a licence note in this file. The model never
 sees or writes coordinates on either path.
 
+*Canvas limits (hmy-b9hc.3.8).* A canvas holds 500 elements and 256 KiB
+(`web/canvas/CONTRACT.md` section 1; the gateway's `CANVAS_MAX_ELEMENTS`
+is one fixed limit for every canvas), but a diagram can need 610 (200
+nodes, 10 groups, 400 edges). The cap is not raised for linked diagrams:
+that would be a gateway change, and the page refuses an `init` over 500
+elements anyway. The app keeps every group and node and adds edges in the
+diagram's order while they fit under 500 elements and 16 KiB below the
+byte limit (room for the layout's positions and the owner's first edits).
+The poster says how many connections are left out ("101 connections don't
+fit in the canvas and are left out."), before the owner opens the canvas.
+*Rejected:* a note on the canvas, which takes an element slot and which
+the owner can delete.
+
+*Finishing an interrupted fill (hmy-b9hc.3.8).* A fill takes up to three
+`ui.canvas.apply` batches of 200 operations; each is atomic, but the
+sequence is not. When a fill takes more than one batch, its first element
+carries `data.hermes_fill: "pending"` and the last batch removes it. On
+the next open, a canvas that is empty, or holds that mark, is filled: a
+batch with any of its elements present was applied and is skipped (so
+what the owner deleted meanwhile is not put back), the others are sent,
+without edges or parents that point at deleted elements. A canvas with
+elements and no mark is the owner's and is left alone. Request ids carry
+the base revision (`<link>_fill_<revision>`), so a resumed batch is a new
+request and a retried one is answered once.
+
 ### C3-D9. Vega-Lite in the trusted page
 
 A `vega_lite` spec (data inlined, no URLs; `provenance`, `unit`, `as_of`
