@@ -6617,4 +6617,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get scope_decision_receipt_denied => '拒否しました';
+
+  @override
+  String chat_title_binding(String name) {
+    return '$name にバインド中';
+  }
 }

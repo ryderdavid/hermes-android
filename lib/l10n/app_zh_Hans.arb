@@ -1587,5 +1587,6 @@
   "scope_decision_receipt_bound": "已绑定到 {project}",
   "scope_decision_receipt_switched": "已切换到 {project}",
   "scope_decision_receipt_allowed_once": "已允许一次",
-  "scope_decision_receipt_denied": "已拒绝"
+  "scope_decision_receipt_denied": "已拒绝",
+  "chat_title_binding": "正在绑定到 {name}"
 }

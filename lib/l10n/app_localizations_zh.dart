@@ -6573,6 +6573,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scope_decision_receipt_denied => '已拒绝';
+
+  @override
+  String chat_title_binding(String name) {
+    return '正在绑定到 $name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11809,4 +11814,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scope_decision_receipt_denied => '已拒绝';
+
+  @override
+  String chat_title_binding(String name) {
+    return '正在绑定到 $name';
+  }
 }

@@ -1587,5 +1587,6 @@
   "scope_decision_receipt_bound": "Vinculado a {project}",
   "scope_decision_receipt_switched": "Mudou para {project}",
   "scope_decision_receipt_allowed_once": "Permitido uma vez",
-  "scope_decision_receipt_denied": "Recusado"
+  "scope_decision_receipt_denied": "Recusado",
+  "chat_title_binding": "A vincular a {name}"
 }

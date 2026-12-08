@@ -1587,5 +1587,6 @@
   "scope_decision_receipt_bound": "{project} にバインドしました",
   "scope_decision_receipt_switched": "{project} に切り替えました",
   "scope_decision_receipt_allowed_once": "今回のみ許可",
-  "scope_decision_receipt_denied": "拒否しました"
+  "scope_decision_receipt_denied": "拒否しました",
+  "chat_title_binding": "{name} にバインド中"
 }

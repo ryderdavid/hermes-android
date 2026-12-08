@@ -1587,5 +1587,6 @@
   "scope_decision_receipt_bound": "An {project} gebunden",
   "scope_decision_receipt_switched": "Zu {project} gewechselt",
   "scope_decision_receipt_allowed_once": "Einmal erlaubt",
-  "scope_decision_receipt_denied": "Abgelehnt"
+  "scope_decision_receipt_denied": "Abgelehnt",
+  "chat_title_binding": "Wird an {name} gebunden"
 }

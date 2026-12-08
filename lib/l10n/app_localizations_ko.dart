@@ -6615,4 +6615,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scope_decision_receipt_denied => '거부됨';
+
+  @override
+  String chat_title_binding(String name) {
+    return '$name에 연결 중';
+  }
 }

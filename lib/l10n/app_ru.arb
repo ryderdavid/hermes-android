@@ -1587,5 +1587,6 @@
   "scope_decision_receipt_bound": "Привязано к {project}",
   "scope_decision_receipt_switched": "Переключено на {project}",
   "scope_decision_receipt_allowed_once": "Разрешено один раз",
-  "scope_decision_receipt_denied": "Отклонено"
+  "scope_decision_receipt_denied": "Отклонено",
+  "chat_title_binding": "Привязка к {name}"
 }

@@ -6781,4 +6781,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scope_decision_receipt_denied => 'Abgelehnt';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Wird an $name gebunden';
+  }
 }

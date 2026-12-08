@@ -6785,6 +6785,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scope_decision_receipt_denied => 'Recusado';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'A vincular a $name';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12235,4 +12240,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get scope_decision_receipt_denied => 'Negado';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Vinculando a $name';
+  }
 }

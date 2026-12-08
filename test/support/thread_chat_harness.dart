@@ -155,6 +155,7 @@ Future<ThreadChat> pumpThreadChat(
   GatewayTurnApplicationSession? turnApplicationSession,
   ValueListenable<ContextWindowSample?>? contextWindow,
   ScopeDecisionSubmit? scopeDecisionSubmit,
+  bool isQuickChat = false,
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -200,6 +201,7 @@ Future<ThreadChat> pumpThreadChat(
         testOpenBranchedChat: openBranchedChat,
         projectName: projectName,
         testScopeDecisionSubmit: scopeDecisionSubmit,
+        isQuickChat: isQuickChat,
       ),
     ),
   );

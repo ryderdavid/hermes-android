@@ -4167,5 +4167,7 @@
   "scope_decision_receipt_allowed_once": "Allowed once",
   "@scope_decision_receipt_allowed_once": {"description": "Settled project access card (hmy-06un)."},
   "scope_decision_receipt_denied": "Denied",
-  "@scope_decision_receipt_denied": {"description": "Settled project access card (hmy-06un)."}
+  "@scope_decision_receipt_denied": {"description": "Settled project access card (hmy-06un)."},
+  "chat_title_binding": "Binding to {name}",
+  "@chat_title_binding": {"description": "Chat header scope pill while the chat binds to its project, read by screen readers (chat-header-scope-pill).", "placeholders": {"name": {"type": "String"}}}
 }

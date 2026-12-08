@@ -10870,6 +10870,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Denied'**
   String get scope_decision_receipt_denied;
+
+  /// Chat header scope pill while the chat binds to its project, read by screen readers (chat-header-scope-pill).
+  ///
+  /// In en, this message translates to:
+  /// **'Binding to {name}'**
+  String chat_title_binding(String name);
 }
 
 class _AppLocalizationsDelegate

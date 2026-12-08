@@ -8396,20 +8396,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               // Threads live on the composer and in the overflow menu
               // (thread-composer-tray D10): the header names the chat and
               // its project only.
-              final displayProject =
-                  (_desktopGateway != null &&
-                      widget.session.isLocalDraft &&
-                      _acknowledgedScope == null &&
-                      _storedSessionId == null &&
-                      project != null &&
-                      project.isNotEmpty)
-                  ? '$project · binding'
-                  : project;
+              // The project pill breathes while the chat binds to it
+              // (chat-header-scope-pill).
+              final binding =
+                  _desktopGateway != null &&
+                  widget.session.isLocalDraft &&
+                  _acknowledgedScope == null &&
+                  _storedSessionId == null &&
+                  project != null &&
+                  project.isNotEmpty;
               return ChatTitleBlock(
                 chatName: _sessionTitle.trim().isEmpty
                     ? l10n.untitled_chat
                     : _sessionTitle,
-                project: displayProject,
+                project: project,
+                binding: binding,
+                quickChat:
+                    _acknowledgedScope?.isQuickChat ??
+                    (widget.isQuickChat ||
+                        _draftScopeIntent?.mode == 'quick_chat'),
                 connection: connection,
                 counts: null,
                 expanded: false,
