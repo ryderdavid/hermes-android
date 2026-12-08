@@ -6,6 +6,8 @@ import 'mock/mock_surface_renderer.dart';
 import 'mock/mock_wire.dart';
 import 'surface_renderer.dart';
 import 'surface_wire.dart';
+import 'vega_lite/vega_lite_surface_renderer.dart';
+import 'vega_lite/vega_lite_wire.dart';
 
 /// The renderers this build draws surfaces with. What
 /// `SurfaceClientCapabilities.advertisement` tells the gateway must match
@@ -14,6 +16,7 @@ SurfaceRendererRegistry defaultSurfaceRenderers() => SurfaceRendererRegistry([
   A2uiSurfaceRenderer(),
   CanvasSurfaceRenderer(),
   MockSurfaceRenderer(),
+  VegaLiteSurfaceRenderer(),
 ]);
 
 /// The trust tier of each envelope renderer (openspec `surface-trust-tiers`,
@@ -26,6 +29,9 @@ const Map<String, TrustTier> surfaceRendererTiers = {
   CanvasRenderer.id: TrustTier.t1,
   // Hermes's bundled Studio page draws the gateway's sanitized node tree.
   MockRenderer.id: TrustTier.t1,
+  // Hermes's bundled Vega-Lite page draws the gateway-checked spec, with
+  // vega-interpreter and no eval (hermes-catalog-v1-1 C3-D9a).
+  VegaLiteRenderer.id: TrustTier.t1,
 };
 
 /// A `MEDIA:` line naming an `.html` file (an Open Design export, or any

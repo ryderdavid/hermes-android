@@ -376,6 +376,9 @@ class _SurfaceCardState extends State<SurfaceCard> {
             // was entered and take no more.
             readOnly: widget.status == SurfaceStatus.answered || _closedForm,
             framed: true,
+            onOpenWorkspace: renderer is SurfaceWorkspaceRenderer
+                ? widget.onExpand
+                : null,
           ),
         ),
       );

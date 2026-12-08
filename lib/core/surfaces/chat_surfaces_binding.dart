@@ -785,49 +785,55 @@ class ChatSurfacesBinding extends ChangeNotifier {
           binding: canvas,
           child: MockScope(
             binding: mock,
-            child: _SurfaceRetainer(
-              store: store,
-              surfaceId: surfaceId,
-              child: ListenableBuilder(
-                listenable: store,
-                builder: (context, _) {
-                  final current = store.entry(surfaceId);
-                  final envelope = current?.envelope;
-                  final renderer = envelope == null
-                      ? null
-                      : registry.lookup(
-                          envelope.renderer,
-                          envelope.rendererVersion,
-                        );
-                  if (envelope == null ||
-                      !envelope.hasPayload ||
-                      renderer is! SurfaceWorkspaceRenderer) {
-                    return const SizedBox.shrink();
-                  }
-                  final closed = current!.status.isClosed;
-                  return (renderer as SurfaceWorkspaceRenderer).buildWorkspace(
-                    context,
-                    SurfaceRenderRequest(
-                      envelope: envelope,
-                      onFailure: (reason) => store.log(
-                        'render_failed',
-                        surfaceId: surfaceId,
-                        reason: reason,
-                      ),
-                      onAction: closed
-                          ? null
-                          : (name, actionContext) => unawaited(
-                              sendAction(surfaceId, name, actionContext),
+            // vega_lite: the chat's T1 page, shared with the other T1
+            // workspaces (placement rule W3).
+            child: T1HostPoolScope(
+              pool: t1Hosts,
+              child: _SurfaceRetainer(
+                store: store,
+                surfaceId: surfaceId,
+                child: ListenableBuilder(
+                  listenable: store,
+                  builder: (context, _) {
+                    final current = store.entry(surfaceId);
+                    final envelope = current?.envelope;
+                    final renderer = envelope == null
+                        ? null
+                        : registry.lookup(
+                            envelope.renderer,
+                            envelope.rendererVersion,
+                          );
+                    if (envelope == null ||
+                        !envelope.hasPayload ||
+                        renderer is! SurfaceWorkspaceRenderer) {
+                      return const SizedBox.shrink();
+                    }
+                    final closed = current!.status.isClosed;
+                    return (renderer as SurfaceWorkspaceRenderer)
+                        .buildWorkspace(
+                          context,
+                          SurfaceRenderRequest(
+                            envelope: envelope,
+                            onFailure: (reason) => store.log(
+                              'render_failed',
+                              surfaceId: surfaceId,
+                              reason: reason,
                             ),
-                      localState: localState,
-                      layouts: layouts,
-                      onOpenLink: openLink,
-                      fileRefBuilder: fileRefBuilder,
-                      trustedImageOrigins: trustedImageOrigins,
-                      actionsEnabled: !closed,
-                    ),
-                  );
-                },
+                            onAction: closed
+                                ? null
+                                : (name, actionContext) => unawaited(
+                                    sendAction(surfaceId, name, actionContext),
+                                  ),
+                            localState: localState,
+                            layouts: layouts,
+                            onOpenLink: openLink,
+                            fileRefBuilder: fileRefBuilder,
+                            trustedImageOrigins: trustedImageOrigins,
+                            actionsEnabled: !closed,
+                          ),
+                        );
+                  },
+                ),
               ),
             ),
           ),

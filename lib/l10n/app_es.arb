@@ -1583,5 +1583,6 @@
   "route_reason_not_listed": "La API de Gemini no incluye este modelo",
   "route_reason_not_signed_in": "Antigravity no tiene la sesión iniciada. Ejecuta `agy` una vez en el Mac para iniciar sesión.",
   "model_sheet_budget_line": "{spent} de {budget} este mes",
-  "route_error_change_model": "Cambiar modelo"
+  "route_error_change_model": "Cambiar modelo",
+  "vega_lite_open_live_hint": "Abre el gráfico en vivo, donde puedes seleccionar y filtrar"
 }

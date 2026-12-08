@@ -9,6 +9,7 @@ import 'package:hermes_android/core/surfaces/mock/mock_surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_renderers.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
+import 'package:hermes_android/core/surfaces/vega_lite/vega_lite_surface_renderer.dart';
 import 'package:hermes_android/core/trusted_host/trust_tier.dart';
 import 'package:hermes_android/core/widgets/surface_card.dart';
 
@@ -38,6 +39,11 @@ void main() {
     expect(registry.lookup('mock', '2'), isNull);
   });
 
+  test('vega_lite is T1 trusted page and is drawn', () {
+    expect(registry.tierOf('vega_lite'), TrustTier.t1);
+    expect(registry.lookup('vega_lite', '5'), isA<VegaLiteSurfaceRenderer>());
+  });
+
   test('a MEDIA: HTML preview is T2 model code', () {
     expect(mediaHtmlTrustTier, TrustTier.t2);
   });
@@ -45,7 +51,12 @@ void main() {
   test('every tiered renderer has exactly one tier', () {
     // A map gives one value per key; this also pins the table's keys, so a
     // renderer added without a tier decision fails here.
-    expect(surfaceRendererTiers.keys.toSet(), {'a2ui', 'canvas', 'mock'});
+    expect(surfaceRendererTiers.keys.toSet(), {
+      'a2ui',
+      'canvas',
+      'mock',
+      'vega_lite',
+    });
   });
 
   test('a registered renderer without a tier is not looked up', () {

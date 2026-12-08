@@ -163,6 +163,21 @@ class T1HostPool extends ChangeNotifier {
   }
 }
 
+/// Gives a T1 workspace its chat's [T1HostPool]. A workspace without one
+/// (tests, tools) makes its own page and destroys it on close.
+class T1HostPoolScope extends InheritedWidget {
+  const T1HostPoolScope({required this.pool, required super.child, super.key});
+
+  final T1HostPool pool;
+
+  static T1HostPool? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<T1HostPoolScope>()?.pool;
+
+  @override
+  bool updateShouldNotify(T1HostPoolScope oldWidget) =>
+      !identical(pool, oldWidget.pool);
+}
+
 /// One workspace's hold on the T1 host page.
 class T1HostLease {
   T1HostLease._(this._pool, this._host, {required this.reused});

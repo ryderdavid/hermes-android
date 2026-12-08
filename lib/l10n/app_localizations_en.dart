@@ -6703,4 +6703,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Change model';
+
+  @override
+  String get vega_lite_open_live_hint =>
+      'Opens the live chart, where you can brush and filter';
 }

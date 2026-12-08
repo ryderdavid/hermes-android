@@ -4159,5 +4159,7 @@
   "model_sheet_budget_line": "{spent} of {budget} this month",
   "@model_sheet_budget_line": {"description": "Gemini chat routes (openspec gemini-chat-routes).", "placeholders": {"spent": {"type": "String"}, "budget": {"type": "String"}}},
   "route_error_change_model": "Change model",
-  "@route_error_change_model": {"description": "Gemini chat routes (openspec gemini-chat-routes)."}
+  "@route_error_change_model": {"description": "Gemini chat routes (openspec gemini-chat-routes)."},
+  "vega_lite_open_live_hint": "Opens the live chart, where you can brush and filter",
+  "@vega_lite_open_live_hint": {"description": "Screen reader hint on the inline poster of a Vega-Lite chart (openspec hermes-catalog-v1-1, C3-D9a): a tap opens the live view in the workspace."}
 }

@@ -6599,4 +6599,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get route_error_change_model => '모델 변경';
+
+  @override
+  String get vega_lite_open_live_hint => '범위를 선택하고 필터링할 수 있는 라이브 차트를 엽니다';
 }
