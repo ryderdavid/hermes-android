@@ -619,7 +619,7 @@ the point. The Studio **chrome** around it follows
 | Poster card | existing surface card | `surfaceContainer`, `HermesRadius.lgPlus` | poster image with `fallback_text` as its semantics label |
 | Selection outline (in page) | page CSS | outline uses the app's `primary` passed in as a CSS variable | animates with a spring-shaped CSS transition, none under reduced motion |
 | Artboard toggle (MS8b) | standard toggle `IconButton` with the artboard icon | on: `primary` icon, filled icon; off: `onSurfaceVariant`, outlined icon | 48dp; TalkBack: button, toggled, "Artboard" |
-| Artboard (in page) | page CSS | board background the app's `surfaceContainerLowest`, frame captions `labelMedium`-sized in `onSurfaceVariant`, frame edge 1px `outlineVariant`, all passed in as CSS variables | pins keep their 24px size at any zoom; zoom changes are immediate (they follow the fingers) |
+| Artboard (in page) | page CSS | board background the app's `surface` (black in the pure black theme), frame captions `labelMedium`-sized in `onSurfaceVariant`, frame edge 1px `outlineVariant`, all passed in as CSS variables | pins keep their 24px size at any zoom; zoom changes are immediate (they follow the fingers) |
 
 Deviations: none planned. If `ConnectedButtonGroup` cannot fit four
 segments at 360dp with 200% text, the pack switcher falls back to a menu

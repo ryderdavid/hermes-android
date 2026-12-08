@@ -33,11 +33,9 @@ function live(doc: Document, studio: Studio): void {
   const channel = new URLSearchParams(win?.location.search ?? '').get('channel');
   if (!host || !channel) return;
   const overlay = new Overlay(doc, studio);
-  new Bridge(host, channel, studio, overlay).start();
-  win?.addEventListener('resize', () => {
-    studio.fit();
-    overlay.layout();
-  });
+  const bridge = new Bridge(host, channel, studio, overlay);
+  bridge.start();
+  win?.addEventListener('resize', () => bridge.resize());
 }
 
 export function main(doc: Document): void {

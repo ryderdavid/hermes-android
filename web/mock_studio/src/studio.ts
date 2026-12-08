@@ -14,6 +14,8 @@ export const STATES = ['populated', 'loading', 'empty', 'error'] as const;
 export const WIDTH_CLASSES = ['compact', 'medium', 'expanded'] as const;
 /** The width each class is drawn at, as the gateway's poster worker uses them. */
 export const WIDTH_PX: Record<WidthClass, number> = { compact: 412, medium: 720, expanded: 1024 };
+/** The height of an artboard frame at each width class: a device screen (design MS8b). */
+export const FRAME_HEIGHT_PX: Record<WidthClass, number> = { compact: 892, medium: 1024, expanded: 768 };
 export type MockState = (typeof STATES)[number];
 export type WidthClass = (typeof WIDTH_CLASSES)[number];
 export type Theme = 'light' | 'dark';
@@ -62,7 +64,16 @@ export class Studio {
   private rules: unknown = [];
   applied: Applied | null = null;
 
-  constructor(private readonly doc: Document, container: HTMLElement, private readonly packBase = 'packs/') {
+  /**
+   * [framed]: an artboard frame, drawn at its width class's device size and
+   * clipped there, not fitted to the viewport (design MS8b).
+   */
+  constructor(
+    private readonly doc: Document,
+    container: HTMLElement,
+    private readonly packBase = 'packs/',
+    private readonly framed = false,
+  ) {
     this.frame = doc.createElement('div');
     this.frame.className = 'mock-frame';
     container.appendChild(this.frame);
@@ -134,6 +145,14 @@ export class Studio {
 
   /** Scales the frame down when the viewport is narrower than the width class. */
   fit(): void {
+    if (this.framed) {
+      const height = FRAME_HEIGHT_PX[this.view.widthClass];
+      this.frame.style.setProperty('width', `${WIDTH_PX[this.view.widthClass]}px`);
+      this.frame.style.setProperty('height', `${height}px`);
+      this.frame.style.setProperty('overflow', 'hidden');
+      this.screen.style.setProperty('min-height', `${height}px`);
+      return;
+    }
     const win = this.doc.defaultView;
     const available = win?.innerWidth || WIDTH_PX[this.view.widthClass];
     const width = WIDTH_PX[this.view.widthClass];
@@ -166,6 +185,18 @@ export class Studio {
   find(mid: string): Element | null {
     if (!/^[a-z][a-z0-9_-]{0,47}$/.test(mid)) return null;
     return this.screen.querySelector(`[data-mid="${mid}"]`);
+  }
+
+  /** The states in which the part [mid] is shown, or `null` when it is not in this mock (MS5). */
+  statesOf(mid: string): MockState[] | null {
+    const element = this.find(mid);
+    if (!element) return null;
+    const owner = element.closest('[data-state]');
+    // The screen carries the state on show; it does not own its parts.
+    if (!owner || owner === this.screen) return [...STATES];
+    const state = owner.getAttribute('data-state');
+    if (state === 'populated') return this.declaresLoading ? ['populated'] : ['populated', 'loading'];
+    return STATES.filter((s) => s === state);
   }
 
   /** The nearest part at or above [target], if it is inside this mock. */
