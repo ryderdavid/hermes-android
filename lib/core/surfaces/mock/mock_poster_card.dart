@@ -12,13 +12,16 @@ typedef MockPosterLoader = Future<Uint8List?> Function(String posterId);
 /// The transcript row of a mock (design MS8): a strip of static posters of
 /// its first target pack at compact width (populated, empty, error), with
 /// no WebView and no two-dimensional gesture. Its height is known from the
-/// poster aspect before any image arrives. When the posters cannot be shown
-/// the card shows the mock's text fallback and Open Studio instead.
+/// poster aspect before any image arrives. When the Mac's posters cannot be
+/// shown the card shows the strip the phone drew itself ([captured], design
+/// MS8a), the same way; failing both, the mock's text fallback and Open
+/// Studio.
 class MockPosterCard extends StatefulWidget {
   const MockPosterCard({
     required this.fallbackText,
     required this.strip,
     required this.load,
+    this.captured,
     this.onOpen,
     super.key,
   });
@@ -28,6 +31,10 @@ class MockPosterCard extends StatefulWidget {
   /// The three posters, or `null` when the worker has none to show.
   final List<MockPoster>? strip;
   final MockPosterLoader load;
+
+  /// The strip the phone drew itself, one PNG per state, or `null`. The
+  /// Mac's posters win once they load.
+  final List<Uint8List>? captured;
 
   /// Opens the live Studio. `null` when it cannot open here.
   final VoidCallback? onOpen;
@@ -77,8 +84,15 @@ class _MockPosterCardState extends State<MockPosterCard> {
 
   @override
   Widget build(BuildContext context) {
-    final images = _images;
-    if (images == null || _failed) {
+    final captured = widget.captured;
+    // The Mac's posters, else the phone's own: each slot shows the phone's
+    // poster until the Mac's has loaded.
+    final images = _images != null && !_failed
+        ? _images!
+        : captured == null
+        ? null
+        : [for (final _ in captured) Future<Uint8List?>.value()];
+    if (images == null) {
       return _Fallback(text: widget.fallbackText, onOpen: widget.onOpen);
     }
     final l10n = context.l10n;
@@ -121,7 +135,19 @@ class _MockPosterCardState extends State<MockPosterCard> {
                               builder: (context, snapshot) {
                                 final bytes = snapshot.data;
                                 if (bytes == null) {
-                                  return const SizedBox.expand();
+                                  return captured == null ||
+                                          i >= captured.length
+                                      ? const SizedBox.expand()
+                                      : Image.memory(
+                                          captured[i],
+                                          key: ValueKey(
+                                            'mock-device-poster-$i',
+                                          ),
+                                          fit: BoxFit.cover,
+                                          gaplessPlayback: true,
+                                          errorBuilder: (_, _, _) =>
+                                              const SizedBox.expand(),
+                                        );
                                 }
                                 return Image.memory(
                                   bytes,

@@ -118,6 +118,7 @@ import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/canvas/canvas_reply_tracker.dart';
 import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
 import '../surfaces/mock/mock_binding.dart';
+import '../surfaces/mock/mock_device_posters.dart';
 import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/chat_view_restoration.dart';
 import '../surfaces/surface_file_ref.dart';
@@ -1995,6 +1996,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ? null
           : DesktopMockGateway(desktopGateway, sessionId: widget.session.id)
       ..submit = _sendMockComments;
+    // A real gateway's mocks draw their own posters when the Mac's are
+    // missing (mock-studio MS8a); a test gateway keeps the text fallback.
+    if (test is! MockGateway && desktopGateway != null) {
+      _surfaces.mock.devicePosters ??= MockDevicePosters();
+    }
   }
 
   /// The comments being sent from the Studio, for the next prompt.submit:

@@ -442,6 +442,43 @@ the Studio shares one warm trusted-host instance with the canvas (Report 3
 W3, one host page routing by renderer) is decided there; this change only
 requires that the Studio is bundled T1 content in the trusted-host class.
 
+### MS8a. The phone draws missing posters itself (owner, 2026-12-08)
+
+The Mac's posters stay primary: they come from the gateway's headless
+Chromium worker, made reliable by hermes-agent-dc5.33. When a mock's Mac
+posters are missing, the phone draws the strip itself instead of leaving
+the card on its text fallback. Bead hmy-b9hc.4.10.
+
+- **When.** Any of: `ui.mock.posters` has not reported `ready` for the
+  revision **10 seconds** after the card first saw it `pending`; the
+  gateway reports `unavailable`, or `ready` without the first target
+  pack's three compact posters; or `ui.mock.poster.get` fails. Ten seconds
+  covers the worker rendering the first pack's three posters one after
+  another (a few seconds once the revision is stored) with room to spare,
+  and is short enough that the owner is not left reading the text.
+- **How.** The phone loads the same bundled poster page the Mac's worker
+  loads (`assets/mock_studio/poster.html`, its `studio.js` and pack CSS)
+  in an off-screen WebView, with the mock's node tree and rules in a
+  generated `poster-data.js` beside it, exactly as the worker writes it
+  (JSON, non-ASCII escaped). It reuses the HTML artifact poster capture
+  (`HtmlPosterCapture.kt`, method `captureStudio`): the trusted host's
+  asset origin and response CSP (`script-src 'self'`, so nothing in the
+  mock can run; the tree is built with element and CSSOM APIs), network
+  and every other request refused, the T1 profile since the page is
+  bundled T1 content. One poster per state (populated, empty, error) of
+  the first target pack at compact width, drawn when the page marks itself
+  `data-poster="ready"`, at 412 x 892 CSS px and 1x on white: the Mac
+  strip's layout and aspect.
+- **Cached, never uploaded.** The strip is kept in the app's cache
+  directory, keyed like the Mac's posters (fragment hash, pack, pack
+  version, compact width), so each revision has its own and a chat opened
+  again reuses it without drawing. It is never sent to the gateway. A
+  capture that fails is not retried until the app restarts; the card keeps
+  its text fallback and Open Studio.
+- **Shown as a fetched poster.** The card draws the phone's strip exactly
+  like the Mac's. When the Mac's posters arrive later, they replace it:
+  each slot shows the phone's poster until the Mac's has loaded.
+
 ### MS9. Persistence and export
 
 Stored per revision (within the existing 50-revision cap): the fragment

@@ -20,6 +20,8 @@ import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
+import com.hermesagent.hermes_android.trustedhost.TrustedHostWebView
+import io.flutter.FlutterInjector
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayInputStream
@@ -39,6 +41,11 @@ import kotlin.math.roundToInt
  * from accessibility, so the page lays out and draws as it would live; it is
  * drawn once the page finished loading plus two frames, then removed and
  * destroyed. A capture that takes longer than its timeout fails.
+ *
+ * `captureStudio` (openspec `mock-studio` MS8a) draws a mock's poster the
+ * same way when the Mac's posters are missing: the bundled Studio poster
+ * page ([StudioPosterPage]) in the T1 profile, drawn once the page marks
+ * itself `data-poster="ready"`, at the Mac poster's size in CSS px.
  */
 class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val main = Handler(Looper.getMainLooper())
@@ -47,6 +54,7 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "capture" -> capture(call, result)
+            "captureStudio" -> captureStudio(call, result)
             else -> result.notImplemented()
         }
     }
@@ -77,11 +85,51 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
         }
     }
 
+    private fun captureStudio(call: MethodCall, result: MethodChannel.Result) {
+        val width = call.argument<Number>("width")?.toDouble() ?: 0.0
+        val height = call.argument<Number>("height")?.toDouble() ?: 0.0
+        val pixelRatio = call.argument<Number>("pixelRatio")?.toDouble() ?: 0.0
+        val background = call.argument<Number>("background")?.toLong()?.toInt() ?: 0
+        val timeoutMs = call.argument<Number>("timeoutMs")?.toLong() ?: 6000L
+        val files = (call.argument<Map<*, *>>("files") ?: emptyMap<Any, Any>())
+            .entries.mapNotNull { (k, v) -> if (k is String && v is String) k to v else null }
+            .toMap()
+        val assets = activity.applicationContext.assets
+        val loader = FlutterInjector.instance().flutterLoader()
+        val page = StudioPosterPage.of(call.argument<String>("page").orEmpty(), files) {
+            assets.open(loader.getLookupKeyForAsset(it))
+        }
+        if (page == null || width <= 0 || height <= 0) {
+            result.error("bad_args", "an allowed page, width and height are required", null)
+            return
+        }
+        if (active != null) {
+            result.error("busy", "one capture at a time", null)
+            return
+        }
+        val density = activity.resources.displayMetrics.density
+        val widthPx = (width * density).roundToInt().coerceIn(1, MAX_EDGE_PX)
+        val heightPx = (height * density).roundToInt().coerceIn(1, MAX_EDGE_PX)
+        // The bitmap is drawn at [pixelRatio] (the Mac poster's 1x), not the screen's.
+        val scale = if (pixelRatio > 0) (pixelRatio / density).toFloat() else 1f
+        val capture = Capture(widthPx, heightPx, background, result, scale, page)
+        active = capture
+        try {
+            capture.start("", timeoutMs)
+        } catch (e: Exception) {
+            capture.finish(null)
+        }
+    }
+
     private inner class Capture(
         private val widthPx: Int,
         private val heightPx: Int,
         private val background: Int,
         private val result: MethodChannel.Result,
+        /** The bitmap's size relative to the view's pixels. */
+        private val scale: Float = 1f,
+        /** Set for `captureStudio`: the page to load instead of [start]'s html. */
+        private val studio: StudioPosterPage? = null,
     ) {
         private var webView: WebView? = null
         private var host: FrameLayout? = null
@@ -94,14 +142,14 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
             webView = view
             // Before anything else touches the view: a profile can only be
             // set on a WebView that has not been used yet.
-            useT2Profile(view)
+            if (studio == null) useT2Profile(view) else useProfile(view, "t1")
             view.settings.apply {
                 // As the live preview (webview_flutter's defaults plus the
                 // card's own settings), so the page lays out the same.
                 javaScriptEnabled = true
                 allowFileAccess = false
                 allowContentAccess = false
-                domStorageEnabled = true
+                domStorageEnabled = studio == null
                 loadWithOverviewMode = true
                 useWideViewPort = false
                 javaScriptCanOpenWindowsAutomatically = false
@@ -127,11 +175,13 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
                     view: WebView,
                     request: WebResourceRequest,
                 ): WebResourceResponse? {
+                    studio?.let { return it.respond(request) }
                     val scheme = request.url.scheme
                     return if (scheme == "data" || scheme == "blob") null else refusal()
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
+                    if (studio != null) return awaitPoster()
                     // Two frames after load, so the first paint has landed.
                     val choreographer = Choreographer.getInstance()
                     choreographer.postFrameCallback {
@@ -152,15 +202,50 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
                 ViewGroup.LayoutParams(widthPx, heightPx),
             )
             main.postDelayed(timeout, timeoutMs)
-            view.loadDataWithBaseURL(null, html, "text/html", null, null)
+            if (studio == null) {
+                view.loadDataWithBaseURL(null, html, "text/html", null, null)
+            } else {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                    WebViewCompat.addDocumentStartJavaScript(
+                        view,
+                        TrustedHostWebView.REMOVE_WEBRTC_SCRIPT,
+                        setOf(TrustedHostWebView.ORIGIN),
+                    )
+                }
+                view.loadUrl(studio.url)
+            }
+        }
+
+        /** Polls the Studio page until it marks itself drawn, then draws two frames later. */
+        private fun awaitPoster() {
+            val view = webView ?: return
+            if (done) return
+            view.evaluateJavascript(READY_PROBE) { value ->
+                when (value) {
+                    "\"ready\"" -> {
+                        val choreographer = Choreographer.getInstance()
+                        choreographer.postFrameCallback {
+                            choreographer.postFrameCallback { draw() }
+                        }
+                    }
+                    "\"error\"" -> finish(null)
+                    else -> main.postDelayed({ awaitPoster() }, READY_POLL_MS)
+                }
+            }
         }
 
         private fun draw() {
             val view = webView ?: return
             if (done) return
             val bitmap = try {
-                Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888).also {
-                    view.draw(Canvas(it))
+                Bitmap.createBitmap(
+                    (widthPx * scale).roundToInt().coerceAtLeast(1),
+                    (heightPx * scale).roundToInt().coerceAtLeast(1),
+                    Bitmap.Config.ARGB_8888,
+                ).also {
+                    val canvas = Canvas(it)
+                    if (scale != 1f) canvas.scale(scale, scale)
+                    view.draw(canvas)
                 }
             } catch (e: Throwable) {
                 finish(null)
@@ -204,9 +289,12 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
     }
 
     /** Puts [view] in the T2 profile; where unsupported or refused it stays on the default. */
-    private fun useT2Profile(view: WebView) {
+    private fun useT2Profile(view: WebView) = useProfile(view, "t2")
+
+    /** Puts [view] in [tier]'s profile; where unsupported or refused it stays on the default. */
+    private fun useProfile(view: WebView, tier: String) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
-        val name = TrustedHostViewFactory.PROFILES.getValue("t2")
+        val name = TrustedHostViewFactory.PROFILES.getValue(tier)
         try {
             ProfileStore.getInstance().getOrCreateProfile(name)
             WebViewCompat.setProfile(view, name)
@@ -219,6 +307,8 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
         /** Bounds the bitmap: 4096 x 4096 ARGB is 64 MiB. */
         const val MAX_EDGE_PX = 4096
         const val OFFSCREEN_GAP_PX = 64
+        const val READY_POLL_MS = 50L
+        const val READY_PROBE = "document.documentElement.getAttribute('data-poster')"
 
         fun refusal() = WebResourceResponse(
             "text/plain",
