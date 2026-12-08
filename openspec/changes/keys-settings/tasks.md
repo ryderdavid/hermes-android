@@ -16,13 +16,13 @@ this change ("spec: keys-settings"). Depends on hermes-agent-e0r being deployed.
 
 ## 2. Gateway: writes
 
-- [ ] 2.1 [gateway] Connect item writer limited to items tagged `hermes` that the gateway created;
+- [x] 2.1 [gateway] Connect item writer limited to items tagged `hermes` that the gateway created;
   create, update, delete. Verify a write to an untagged item is refused.
-- [ ] 2.2 [gateway] `keys.challenge` nonce (60 s, one use) and `keys.set` / `keys.remove` (D4, D6):
+- [x] 2.2 [gateway] `keys.challenge` nonce (60 s, one use) and `keys.set` / `keys.remove` (D4, D6):
   write item, map name, re-resolve one name, reconnect its owner; roll back on failure. Verify the
   partial-failure scenario and a reused nonce.
-- [ ] 2.3 [gateway] `keys.move_to_1password` (D8). Verify the failed-check scenario keeps `.env`.
-- [ ] 2.4 [gateway] OAuth `keys.sign_in` starting the existing MCP OAuth flow and reporting back.
+- [x] 2.3 [gateway] `keys.move_to_1password` (D8). Verify the failed-check scenario keeps `.env`.
+- [x] 2.4 [gateway] OAuth `keys.sign_in` starting the existing MCP OAuth flow and reporting back.
 
 ## 3. App
 
