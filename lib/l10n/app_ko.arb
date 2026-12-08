@@ -958,6 +958,7 @@
   "surface_a11y_illustrative": "예시용",
   "surface_a11y_interval_level": "{level} 구간",
   "surface_a11y_interval": "구간 포함",
+  "surface_a11y_interval_bounds": "구간 {lo}~{hi}",
   "surface_chart_table_note": "표로 표시: {reason}",
   "surface_chart_table_x": "항목",
   "surface_chart_table_value": "값",

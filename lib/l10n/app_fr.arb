@@ -958,6 +958,7 @@
   "surface_a11y_illustrative": "illustratif",
   "surface_a11y_interval_level": "intervalle à {level}",
   "surface_a11y_interval": "avec intervalle",
+  "surface_a11y_interval_bounds": "intervalle de {lo} à {hi}",
   "surface_chart_table_note": "Affiché sous forme de tableau : {reason}",
   "surface_chart_table_x": "Élément",
   "surface_chart_table_value": "Valeur",

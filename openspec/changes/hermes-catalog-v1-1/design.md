@@ -101,7 +101,9 @@ to render v1 charts (history would break).
 Measured series: solid stroke, as today. Estimated and illustrative series:
 dashed stroke (on: 6dp, off: 4dp; deviation, see conformance), legend entry
 suffixed "estimate" / "illustration". Intervals: a filled band between
-`lo` and `hi` at the series colour, 20% opacity, drawn under the line. A
+`lo` and `hi` at the series colour, 20% opacity, drawn under the line
+(its edges stroked and its bounds spoken since hmy-b9hc.3.9; see the
+conformance check). A
 footer chip under every quantitative component reads `unit · as_of` and, for
 non-measured data, the provenance word. The screen-reader summary appends
 "estimated" or "illustrative" and the interval level.
@@ -296,7 +298,7 @@ what ships. "Theme" is `hermesTheme`; spacing is `HermesSpacing` (4dp grid).
 | Estimated series, line | series colour, 2dp stroke (catalog v1's), dashed 6dp on / 4dp off | **Deviation** (planned): M3 has no dashed-line token. Series colours are scheme roles and `HermesTokens` (`hermesSeriesColors`). |
 | Estimated series, scatter | a ring: 3.25dp radius, 1.5dp stroke in the series colour, no fill (a measured dot is 4dp, filled) | **Deviation**: no M3 source; the scatter form of a dashed line, the same outer size as a dot. |
 | Estimated series, bar | the series colour at 20% with a 1.5dp dashed outline (6/4) in the series colour | **Deviation**: no M3 source; the outline carries the bar's extent (measured below). |
-| Interval band | series colour at 20% over the card, under the line, no edge | **Deviation** (planned): no M3 token. It measures 1.29–1.60:1 against the card, under the 3:1 floor for a needed graphic, and its bounds are not spoken (only the level). Filed as hmy-b9hc.3.9. |
+| Interval band | series colour at 20% over the card, under the line; its low and high edges stroked 1dp in the series colour; each point's bounds spoken ("4 55 (interval 51 to 59)") | **Deviation** (planned): no M3 token for the fill or the 1dp edge. The fill alone measured 1.29–1.60:1, under the 3:1 floor for a needed graphic; the edges now carry the extent at 4.54:1 or more. **Changed by hmy-b9hc.3.9, for owner review** (see below). |
 | Walkthrough stepper | two standard `IconButton`s (48dp target, 24dp chevrons, theme colours; disabled at the ends), position `labelMedium` in `onSurface` (live region: position and note), note `bodySmall` in `onSurfaceVariant` inset 12dp so it lines up with the chevron glyph ((48 − 24) / 2); 8dp above; arrow keys step | M3 standard icon button defaults, M3 type scale; as planned. Its height is the tallest note's, so a step does not move the card. |
 | Numbered list (reduced motion, screen reader) | header `labelMedium` `onSurfaceVariant` (semantic header); items `bodySmall`, the shown one `onSurface` w600 and selected, the others `onSurfaceVariant`; padding 12/8/12/4dp | M3 type scale, colour roles. **Deviation**: 2dp between items, no M3 source (keeps 12 notes short). |
 | Highlight | `primaryContainer` fill, `onPrimaryContainer` text, `primary` outline (Diagram node border 1.5dp grows to 2dp; Sequence 1.5dp drawn over the part), highlighted arrows and edges `primary`; the rest at 38% opacity | Roles as planned; 38% is M3's disabled-content opacity. **Deviation**: outline widths have no M3 source (the lifeline and arrow stroke). **Deviation**: dimmed text measures 2.19–2.99:1, under 4.5:1, on purpose: the frame's point is what is highlighted; each dimmed part is at full contrast in the frames that show it, in the expanded view, in the numbered list and in the screen-reader summary. |
@@ -336,7 +338,8 @@ buttons are exempt. Lowest ratio per part:
 | Poster text (title, summary, left-out line, button, reason) | 7.20 / 7.21 | 7.20 / 7.21 | 4.5 meets |
 | Poster icons | 7.20 / 7.21 | 7.20 / 7.21 | 3 meets |
 | Series strokes (all six colours; dashes, rings, outlines) | 4.54 / 4.56 | 9.82 / 9.83 | 3 meets |
-| Interval band, estimated bar fill (20%) | 1.31 / 1.29 | 1.53 / 1.57 | 3 deviation |
+| Interval band edges (series colour, as drawn) | 4.54 / 4.57 | 9.82 / 9.83 | 3 meets |
+| Interval band, estimated bar fill (20%) | 1.31 / 1.29 | 1.53 / 1.57 | 3 not needed (edges and outline carry it) |
 | Sequence arrows / highlight outline | 8.41 / 8.50 · 5.84 / 5.86 | 10.10 / 10.12 · 10.07 / 10.09 | 3 meets |
 | Dimmed arrows | 1.92 / 1.93 | 2.58 / 2.58 | 3 deviation |
 | Lifelines (`outlineVariant`) | 1.54 / 1.54 | 1.85 / 1.83 | decorative |
@@ -344,3 +347,24 @@ buttons are exempt. Lowest ratio per part:
 
 The estimated bar's outline is its series stroke (meets); its 20% fill is
 not needed to read it.
+
+**Interval band decision (hmy-b9hc.3.9, 2026-12-07). For owner review.**
+The orchestrator chose both remedies the conformance check offered, so
+the owner can confirm or narrow it:
+
+- The band keeps its 20% translucent fill and gains a 1dp stroke along its
+  low and high edges in the series colour (`_HermesChart.bandEdgeWidth`).
+  The series colours are the ones the series lines use, which meet 3:1
+  against the card in light, dark and black with the blue seed and Hermes
+  gold (lowest 4.54:1, light; 9.82:1, dark and black). The edge is thinner
+  than the series' own 2dp line so the line still reads first. The fill is
+  now a tint between two needed edges, not the only mark of the extent.
+- The screen-reader summary speaks each point's bounds after its value:
+  "Forecast (estimated, 90% interval): 3 51, 4 55 (interval 51 to 59), …".
+  A zero-width interval (low equals high) adds nothing to the value and is
+  not read. New string `surface_a11y_interval_bounds` in every catalogue.
+- Checked by `test/catalog_v1_1_contrast_test.dart` (every series colour
+  as an edge, and the edges as the chart draws them, across the matrix)
+  and `test/surface_provenance_test.dart` (the edges and the spoken
+  bounds). Goldens `chart_provenance_forecast_*` updated to show the
+  edges.

@@ -132,10 +132,15 @@ void main() {
     ) async {
       await _pump(tester, forecastChartSurface());
       final data = _line(tester);
-      // Two visible lines, then the hidden low and high of the one band.
+      // Two series lines, then the low and high edges of the one band:
+      // thin strokes in the series colour (hmy-b9hc.3.9).
       expect(data.lineBarsData, hasLength(4));
-      expect(data.lineBarsData[2].show, isFalse);
-      expect(data.lineBarsData[3].show, isFalse);
+      for (final edge in data.lineBarsData.sublist(2)) {
+        expect(edge.show, isTrue);
+        expect(edge.barWidth, 1);
+        expect(edge.color, data.lineBarsData[1].color);
+        expect(edge.dotData.show, isFalse);
+      }
       expect(data.lineBarsData[2].spots.map((spot) => spot.y), [
         51,
         51,
@@ -214,6 +219,25 @@ void main() {
       // The measured series is not qualified.
       expect(spoken, contains('Actual: 1 40'));
       expect(spoken, endsWith('USD, model, 2026-12, estimated'));
+      handle.dispose();
+    });
+
+    testWidgets('reads each point\'s interval bounds (hmy-b9hc.3.9)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, forecastChartSurface());
+      final spoken = _spoken(tester, 'Cost rose to 51');
+      expect(
+        spoken,
+        contains(
+          'Forecast (estimated, 90% interval): 3 51, '
+          '4 55 (interval 51 to 59), 5 59 (interval 53 to 65), '
+          '6 63 (interval 55 to 71)',
+        ),
+      );
+      // A series without intervals reads its values alone.
+      expect(spoken, contains('Actual: 1 40, 2 44, 3 51.'));
       handle.dispose();
     });
 

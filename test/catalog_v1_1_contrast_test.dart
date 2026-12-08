@@ -10,12 +10,14 @@
 // screen. Disabled buttons are exempt (WCAG 1.4.3 inactive components).
 // Parts a walkthrough frame dims (38% opacity) are recorded, not held to
 // the floor: a deviation in catalog v1.1 design.md. Painted strokes
-// (dashed estimates, bands, arrows, lifelines, highlight outlines) are
-// measured from their colour roles against the card. Values are recorded
+// (dashed estimates, bands and their edges, arrows, lifelines, highlight
+// outlines) are measured from their colour roles against the card; a
+// band's edges also as the chart draws them (hmy-b9hc.3.9). Values are recorded
 // in hermes-catalog-v1-1 design.md, "Material Expressive conformance".
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_support.dart';
@@ -257,6 +259,14 @@ void main() {
           'series $index band · graphic · $mode',
           contrastRatio(band, card),
         );
+        // The band's low and high edges are stroked in the series colour,
+        // which carries its extent at the 3:1 floor (hmy-b9hc.3.9).
+        expect(
+          ratio,
+          greaterThanOrEqualTo(3),
+          reason: '${variant.name} series $index band edge',
+        );
+        _record('series $index band edge · graphic · $mode', ratio);
       }
       // Two series, the commonest case, must stay apart from the card.
       for (final color in series.take(2)) {
@@ -323,6 +333,31 @@ void main() {
           'chart text (axes, legend, suffix)',
           find.byKey(const Key('surface-chart-bar')),
         );
+      });
+
+      testWidgets('interval band edges as drawn (hmy-b9hc.3.9)', (
+        tester,
+      ) async {
+        await _pump(tester, variant, [a2uiSurfaceCard(forecastChartSurface())]);
+        final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+        final card = variant.theme.cardTheme.color!;
+        expect(data.betweenBarsData, hasLength(1));
+        for (final band in data.betweenBarsData) {
+          for (final edge in [
+            data.lineBarsData[band.fromIndex],
+            data.lineBarsData[band.toIndex],
+          ]) {
+            expect(edge.show, isTrue, reason: variant.name);
+            expect(edge.barWidth, greaterThan(0), reason: variant.name);
+            final ratio = contrastRatio(edge.color!, card);
+            expect(
+              ratio,
+              greaterThanOrEqualTo(3),
+              reason: '${variant.name} band edge',
+            );
+            _record('interval band edge · graphic · ${_mode(variant)}', ratio);
+          }
+        }
       });
 
       testWidgets('table fallback', (tester) async {

@@ -3792,6 +3792,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_a11y_interval => 'с интервалом';
 
   @override
+  String surface_a11y_interval_bounds(String lo, String hi) {
+    return 'интервал от $lo до $hi';
+  }
+
+  @override
   String surface_chart_table_note(String reason) {
     return 'Показано в виде таблицы: $reason';
   }

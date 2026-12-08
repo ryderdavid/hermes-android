@@ -958,6 +958,7 @@
   "surface_a11y_illustrative": "示意性",
   "surface_a11y_interval_level": "{level} 区间",
   "surface_a11y_interval": "含区间",
+  "surface_a11y_interval_bounds": "区间 {lo} 至 {hi}",
   "surface_chart_table_note": "以表格显示：{reason}",
   "surface_chart_table_x": "项目",
   "surface_chart_table_value": "数值",

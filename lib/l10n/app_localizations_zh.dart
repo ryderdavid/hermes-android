@@ -3620,6 +3620,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_a11y_interval => '含区间';
 
   @override
+  String surface_a11y_interval_bounds(String lo, String hi) {
+    return '区间 $lo 至 $hi';
+  }
+
+  @override
   String surface_chart_table_note(String reason) {
     return '以表格显示：$reason';
   }
@@ -9826,6 +9831,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_a11y_interval => '含区间';
+
+  @override
+  String surface_a11y_interval_bounds(String lo, String hi) {
+    return '区间 $lo 至 $hi';
+  }
 
   @override
   String surface_chart_table_note(String reason) {

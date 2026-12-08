@@ -958,6 +958,7 @@
   "surface_a11y_illustrative": "иллюстративные",
   "surface_a11y_interval_level": "интервал {level}",
   "surface_a11y_interval": "с интервалом",
+  "surface_a11y_interval_bounds": "интервал от {lo} до {hi}",
   "surface_chart_table_note": "Показано в виде таблицы: {reason}",
   "surface_chart_table_x": "Элемент",
   "surface_chart_table_value": "Значение",

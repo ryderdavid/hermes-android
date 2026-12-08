@@ -6208,6 +6208,12 @@ abstract class AppLocalizations {
   /// **'with an interval'**
   String get surface_a11y_interval;
 
+  /// Read after a chart point whose value carries an interval: the interval's low and high bounds, already formatted as numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'interval {lo} to {hi}'**
+  String surface_a11y_interval_bounds(String lo, String hi);
+
   /// One line under a chart drawn as a table because it could not be drawn as a chart. reason is one of the surface_chart_unfit_* strings.
   ///
   /// In en, this message translates to:

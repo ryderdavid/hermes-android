@@ -322,8 +322,15 @@ String hermesChartDescription(
         if (one.name.isNotEmpty || hermesSeriesQualifier(l10n, one).isNotEmpty)
           ': ',
         [
-          for (final point in one.points.take(most))
-            '${_xText(point.x)} ${hermesNumberText(point.y)}',
+          for (final (index, point) in one.points.take(most).indexed)
+            [
+              '${_xText(point.x)} ${hermesNumberText(point.y)}',
+              // The band's bounds, so they are heard and not only seen
+              // (hmy-b9hc.3.9). A zero-width interval adds nothing.
+              if (one.intervals.elementAtOrNull(index) case final interval?
+                  when interval.lo != interval.hi)
+                ' (${l10n.surface_a11y_interval_bounds(hermesNumberText(interval.lo), hermesNumberText(interval.hi))})',
+            ].join(),
         ].join(', '),
         if (one.points.length > most) ' (+${one.points.length - most})',
       ].join(),
@@ -564,6 +571,12 @@ class _HermesChart extends StatelessWidget {
   /// Deviation: no M3 token for a chart band (catalog v1.1 design.md).
   static const bandOpacity = 0.2;
 
+  /// The stroke along a band's low and high edges, in the series colour,
+  /// so the band's extent meets the 3:1 floor for a needed graphic that
+  /// its 20% fill does not (hmy-b9hc.3.9). Deviation: no M3 source for the
+  /// width; thinner than the series' own 2dp line so the line stays first.
+  static const bandEdgeWidth = 1.0;
+
   /// The category labels of the x axis in first-seen order with the
   /// position of each, or `null` when every x is a number. At most
   /// [HermesLimits.chartPoints] categories are kept; a point of a later
@@ -736,8 +749,8 @@ class _HermesChart extends StatelessWidget {
       ],
     );
     final x = categories == null ? _xAxis() : null;
-    // Each interval band is filled between two hidden lines, its lows and
-    // its highs, listed after the visible lines and drawn beneath them.
+    // Each interval band is filled between two thin edge lines, its lows
+    // and its highs, listed after the series lines and drawn beneath them.
     List<FlSpot> bound(HermesChartSeries one, bool high) => [
       for (final (index, point) in one.points.indexed)
         if (_x(point.x, categories) case final double at)
@@ -781,9 +794,9 @@ class _HermesChart extends StatelessWidget {
           for (final index in banded)
             for (final high in const [false, true])
               LineChartBarData(
-                show: false,
                 spots: bound(series[index], high),
-                barWidth: 0,
+                color: colors[index % colors.length],
+                barWidth: bandEdgeWidth,
                 dotData: const FlDotData(show: false),
               ),
         ],
