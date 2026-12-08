@@ -442,6 +442,43 @@ the Studio shares one warm trusted-host instance with the canvas (Report 3
 W3, one host page routing by renderer) is decided there; this change only
 requires that the Studio is bundled T1 content in the trusted-host class.
 
+### MS8a. The phone draws missing posters itself (owner, 2026-12-08)
+
+The Mac's posters stay primary: they come from the gateway's headless
+Chromium worker, made reliable by hermes-agent-dc5.33. When a mock's Mac
+posters are missing, the phone draws the strip itself instead of leaving
+the card on its text fallback. Bead hmy-b9hc.4.10.
+
+- **When.** Any of: `ui.mock.posters` has not reported `ready` for the
+  revision **10 seconds** after the card first saw it `pending`; the
+  gateway reports `unavailable`, or `ready` without the first target
+  pack's three compact posters; or `ui.mock.poster.get` fails. Ten seconds
+  covers the worker rendering the first pack's three posters one after
+  another (a few seconds once the revision is stored) with room to spare,
+  and is short enough that the owner is not left reading the text.
+- **How.** The phone loads the same bundled poster page the Mac's worker
+  loads (`assets/mock_studio/poster.html`, its `studio.js` and pack CSS)
+  in an off-screen WebView, with the mock's node tree and rules in a
+  generated `poster-data.js` beside it, exactly as the worker writes it
+  (JSON, non-ASCII escaped). It reuses the HTML artifact poster capture
+  (`HtmlPosterCapture.kt`, method `captureStudio`): the trusted host's
+  asset origin and response CSP (`script-src 'self'`, so nothing in the
+  mock can run; the tree is built with element and CSSOM APIs), network
+  and every other request refused, the T1 profile since the page is
+  bundled T1 content. One poster per state (populated, empty, error) of
+  the first target pack at compact width, drawn when the page marks itself
+  `data-poster="ready"`, at 412 x 892 CSS px and 1x on white: the Mac
+  strip's layout and aspect.
+- **Cached, never uploaded.** The strip is kept in the app's cache
+  directory, keyed like the Mac's posters (fragment hash, pack, pack
+  version, compact width), so each revision has its own and a chat opened
+  again reuses it without drawing. It is never sent to the gateway. A
+  capture that fails is not retried until the app restarts; the card keeps
+  its text fallback and Open Studio.
+- **Shown as a fetched poster.** The card draws the phone's strip exactly
+  like the Mac's. When the Mac's posters arrive later, they replace it:
+  each slot shows the phone's poster until the Mac's has loaded.
+
 ### MS9. Persistence and export
 
 Stored per revision (within the existing 50-revision cap): the fragment
@@ -525,7 +562,9 @@ the point. The Studio **chrome** around it follows
 
 Deviations: none planned. If `ConnectedButtonGroup` cannot fit four
 segments at 360dp with 200% text, the pack switcher falls back to a menu
-button; that would be recorded as a deviation with its reason.
+button; that would be recorded as a deviation with its reason. As built, a
+switcher that doesn't fit first drops its labels for icons and only then
+becomes a menu; see "Groups that don't fit their row" below.
 
 ### Conformance check of the build (2026-12-07, hmy-b9hc.4.4)
 
@@ -540,7 +579,7 @@ ships. "Kit" is `lib/core/expressive/`; "theme" is `hermesTheme`.
 | Element | As built | Source or deviation |
 |---|---|---|
 | Platform, width and state groups | kit `ConnectedButtonGroup`: 40dp visual, 48dp target, 2dp gap, inner corners 8dp, outer fully round; selected `secondary`/`onSecondary` with an 18dp check, unselected `surfaceContainerHighest`/`onSurfaceVariant`; `labelLarge` w600; shape on `spatialFast`, fill on `effectsDefault` | kit values (M3 Expressive connected button group, small size). The planned `secondaryContainer`/`onSecondaryContainer` is not what the kit paints; the kit is shared with the rest of the app and wins. |
-| Groups at 360dp, 200% text | each group scrolls sideways in its row | **Deviation**: the plan was a menu fallback. Reason (hmy-b9hc.4.3): every option stays one tap away and nothing is cut off; the single-target chip (MS4a) removes the case for most projects. No cue shows that a row scrolls. Owner decision filed as hmy-b9hc.4.9. |
+| Groups that don't fit their row (e.g. 360dp, 200% text) | each switcher keeps its size and the user's text size and drops its labels: icon-only segments, 48 × 48dp each (40dp visual, 24dp icon, 2dp gap), the selected one filled `secondary`/`onSecondary` with its own icon in place of the check; TalkBack reads the full name and long-press shows it in a `Tooltip`. Only if even the icons don't fit does the switcher become one `FilledButton.tonal` (48dp) with the current choice's icon and name and a drop-down icon, opening a `MenuAnchor` of every choice (icon, name, check on the current one). The single-target chip shows the platform icon instead of the name the same way. The fit is measured, not a breakpoint: a `LayoutBuilder` gives the row's width and `ConnectedButtonGroup.naturalWidth` the group's width from the same type and padding the kit paints (`MockFitGroup`, `lib/core/surfaces/mock/mock_fit_group.dart`) | **Changed** (hmy-b9hc.4.9, owner decision 2026-12-08): replaces the sideways scroll, which hid segments with no cue. M3 Expressive button groups allow icon-only segments and an overflow menu; the label moves to the tooltip and semantics. Icons (Material Symbols names): platforms `android`, `phone_iphone` (iOS), `laptop_mac` (macOS), `language` (Web); widths `smartphone` (Compact), `tablet` (Medium), `desktop_windows` (Expanded), the M3 window-size-class pictures; states `view_agenda` outlined (Populated), `hourglass_empty` (Loading), `inbox` outlined (Empty), `error` outlined (Error). `phone_iphone` and `smartphone` look alike, but sit in different groups with their own names. The chip's fit uses an upper bound for the M3 chip's padding, so its icon can show up to 8dp early. Goldens: `studio_targets_{one,two,four}_360_200`, `studio_targets_four_360_200_dark`; tests: `test/goldens/mock_studio_fit_test.dart`. |
 | Single target chip, revision chip | `ActionChip` on `surfaceContainerHigh`, 8dp corners (theme `chipTheme`), padded to a 48dp target; platform label `labelLarge` with an 18dp drop-down icon; revision label `labelMedium` ("r4 · 264 B") | `ActionChip` is Flutter's M3 assist chip (its API docs: "Assist and Suggestion chips"; Flutter has no `AssistChip` class), so it is the planned component, not a stand-in. 18dp chip icon: M3 chip icon size (`_ActionChipDefaultsM3` icon size 18). **Deviation**: the M3 flat assist chip has no fill and a 1dp outline; the fill and `labelMedium` (M3 chip label is `labelLarge`) follow the planned table, so the chips read as status beside the groups. |
 | More platforms, findings | `IconButton` (48dp target), `MenuAnchor` of `MenuItemButton`s (48dp rows); findings icon in `error` with `Badge.count` (`error`/`onError`) | M3 standard icon button, menu and large badge defaults. |
 | Keep platforms | `TextButton`, `primary`, `labelLarge`, 48dp target | M3 text button defaults. |

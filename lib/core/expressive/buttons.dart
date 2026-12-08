@@ -31,6 +31,7 @@ class ConnectedButtonGroup<T> extends StatelessWidget {
     required this.onSelected,
     this.height = 40,
     this.expand = false,
+    this.iconOnly = false,
     this.semanticsLabel,
     super.key,
   });
@@ -44,7 +45,46 @@ class ConnectedButtonGroup<T> extends StatelessWidget {
 
   /// Share the full width equally instead of sizing to labels.
   final bool expand;
+
+  /// Show each segment's icon without its label: 48dp wide, the label read
+  /// by TalkBack and shown on long-press. Every button needs an icon.
+  final bool iconOnly;
   final String? semanticsLabel;
+
+  /// The width a group of [buttons] lays out at, with a segment selected
+  /// and at rest, measured from the type and padding [ConnectedButtonView]
+  /// uses; lets a caller choose labels, icons or a menu before building.
+  static double naturalWidth<T>(
+    BuildContext context,
+    List<ConnectedButton<T>> buttons, {
+    bool iconOnly = false,
+  }) {
+    final gaps = 2.0 * (buttons.length - 1);
+    if (iconOnly) return kMinInteractiveDimension * buttons.length + gaps;
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(ConnectedButtonView.labelStyle(Theme.of(context)));
+    var width = gaps;
+    for (final button in buttons) {
+      final painter = TextPainter(
+        text: TextSpan(text: button.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      width += painter.maxIntrinsicWidth.ceilToDouble() + 2 * 16;
+      if (button.icon != null) width += _iconWidth;
+      painter.dispose();
+    }
+    // The selected segment grows 2dp a side and, without an icon of its
+    // own, gains the check.
+    width += 2 * 2;
+    if (buttons.any((b) => b.icon == null)) width += _iconWidth;
+    return width;
+  }
+
+  /// An 18dp icon and the 6dp gap after it.
+  static const double _iconWidth = 18 + 6;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +100,7 @@ class ConnectedButtonGroup<T> extends StatelessWidget {
         last: i == buttons.length - 1,
         height: height,
         expand: expand,
+        iconOnly: iconOnly,
         onTap: () => onSelected(buttons[i].value),
       );
       children.add(expand ? Expanded(child: button) : button);
@@ -87,11 +128,15 @@ class ConnectedButtonView extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.expand = false,
+    this.iconOnly = false,
     super.key,
-  });
+  }) : assert(!iconOnly || icon != null);
 
   final String label;
   final IconData? icon;
+
+  /// Only the icon, 48dp wide; the label goes to TalkBack and a tooltip.
+  final bool iconOnly;
 
   /// Fill the width the group gives this button.
   final bool expand;
@@ -100,6 +145,10 @@ class ConnectedButtonView extends StatelessWidget {
   final bool last;
   final double height;
   final VoidCallback onTap;
+
+  /// The label's type: `labelLarge` w600.
+  static TextStyle? labelStyle(ThemeData theme) =>
+      theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600);
 
   @override
   Widget build(BuildContext context) {
@@ -119,59 +168,70 @@ class ConnectedButtonView extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          height: height < 48 ? 48 : height,
-          child: Center(
-            // Shape and padding on the fast spatial spring, the fill on the
-            // default effects spring; both retarget if tapped mid-way.
-            child: SpringValueBuilder(
-              value: selected ? 1 : 0,
-              spring: HermesSprings.spatialFast,
-              builder: (context, t, child) => SpringColorBuilder(
-                color: selected
-                    ? scheme.secondary
-                    : scheme.surfaceContainerHighest,
-                builder: (context, fill, child) => Container(
-                  height: height,
-                  width: expand ? double.infinity : null,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: lerpDouble(16, 18, t)!,
-                  ),
-                  decoration: BoxDecoration(
-                    color: fill,
-                    borderRadius: BorderRadius.lerp(
-                      resting,
-                      BorderRadius.all(full),
-                      t,
+      child: _tooltip(
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: height < 48 ? 48 : height,
+            width: iconOnly ? kMinInteractiveDimension : null,
+            child: Center(
+              // Shape and padding on the fast spatial spring, the fill on the
+              // default effects spring; both retarget if tapped mid-way.
+              child: SpringValueBuilder(
+                value: selected ? 1 : 0,
+                spring: HermesSprings.spatialFast,
+                builder: (context, t, child) => SpringColorBuilder(
+                  color: selected
+                      ? scheme.secondary
+                      : scheme.surfaceContainerHighest,
+                  builder: (context, fill, child) => Container(
+                    height: height,
+                    width: iconOnly
+                        ? kMinInteractiveDimension
+                        : (expand ? double.infinity : null),
+                    alignment: iconOnly ? Alignment.center : null,
+                    padding: iconOnly
+                        ? null
+                        : EdgeInsets.symmetric(
+                            horizontal: lerpDouble(16, 18, t)!,
+                          ),
+                    decoration: BoxDecoration(
+                      color: fill,
+                      borderRadius: BorderRadius.lerp(
+                        resting,
+                        BorderRadius.all(full),
+                        t,
+                      ),
                     ),
+                    child: child,
                   ),
                   child: child,
                 ),
-                child: child,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (selected || icon != null) ...[
-                    Icon(selected ? Icons.check : icon, size: 18, color: fg),
-                    const SizedBox(width: 6),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w600,
+                child: iconOnly
+                    ? Icon(icon, size: 24, color: fg)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (selected || icon != null) ...[
+                            Icon(
+                              selected ? Icons.check : icon,
+                              size: 18,
+                              color: fg,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: labelStyle(theme)?.copyWith(color: fg),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
-                ],
               ),
             ),
           ),
@@ -179,6 +239,12 @@ class ConnectedButtonView extends StatelessWidget {
       ),
     );
   }
+
+  /// Long-press shows the label when only the icon is drawn. TalkBack
+  /// already reads the label from the button's own semantics.
+  Widget _tooltip(Widget child) => iconOnly
+      ? Tooltip(message: label, excludeFromSemantics: true, child: child)
+      : child;
 }
 
 /// One entry in a [SplitButton]'s menu.

@@ -95,6 +95,7 @@ import '../services/turn_fold_pins.dart';
 import '../utils/chat_display_items.dart';
 import '../utils/chat_history_scroll.dart';
 import '../utils/message_content.dart';
+import '../utils/reader_anchor.dart';
 import '../utils/responsive.dart';
 import '../utils/tool_activity_summary.dart';
 import '../utils/turn_recovery_fallback.dart';
@@ -117,6 +118,7 @@ import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/canvas/canvas_reply_tracker.dart';
 import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
 import '../surfaces/mock/mock_binding.dart';
+import '../surfaces/mock/mock_device_posters.dart';
 import '../surfaces/chat_surfaces_binding.dart';
 import '../surfaces/chat_view_restoration.dart';
 import '../surfaces/surface_file_ref.dart';
@@ -777,8 +779,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // Chat density (bubble geometry and sender labels)
   ChatDensity _chatDensity = chatDensitySelection.value;
 
-  // Scroll management
-  final _scrollController = ScrollController();
+  // Scroll management. Short of its end, rows that grow never move the
+  // line being read (transcript-placement-and-streaming P6).
+  late final _scrollController = ReaderAnchorScrollController(
+    holdReader: _holdReaderLine,
+  );
   final _scrollCoordinator = ChatScrollCoordinator();
   final _endAffordanceController = ChatEndAffordanceController();
   bool _streamFollowScheduled = false;
@@ -1991,6 +1996,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ? null
           : DesktopMockGateway(desktopGateway, sessionId: widget.session.id)
       ..submit = _sendMockComments;
+    // A real gateway's mocks draw their own posters when the Mac's are
+    // missing (mock-studio MS8a); a test gateway keeps the text fallback.
+    if (test is! MockGateway && desktopGateway != null) {
+      _surfaces.mock.devicePosters ??= MockDevicePosters();
+    }
   }
 
   /// The comments being sent from the Studio, for the next prompt.submit:
@@ -2958,6 +2968,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         !_ownerScrolling &&
         metrics.maxScrollExtent - metrics.pixels > 0.5) {
       _scheduleStreamingFollow();
+    } else if (_stickToEnd &&
+        !_ownerScrolling &&
+        metrics.maxScrollExtent - metrics.pixels > 0.5) {
+      // At its end, the transcript stays at its end whatever grows and
+      // whenever: a card or row that settles its height long after the
+      // turn (hmy-lt7.20) is followed too.
+      _scheduleEndHold();
     }
     _syncEndAffordance(metrics, clearUnreadAtEnd: false);
     return false;
@@ -3087,6 +3104,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
     if (changed && mounted) setState(() {});
   }
+
+  /// Whether rows that grow are kept from moving the line being read:
+  /// whenever the transcript is not at, or being taken to, its end.
+  bool _holdReaderLine() =>
+      !_stickToEnd &&
+      !_followingToEnd &&
+      !(_surfaceFollowUntil?.isAfter(DateTime.now()) ?? false);
 
   /// The transcript is being taken to its end by itself: a stream it
   /// follows, or the end alignment after opening, "go to end" or a turn
@@ -3249,6 +3273,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       } else if (_scrollController.hasClients) {
         _syncEndAffordance(_scrollController.position, clearUnreadAtEnd: false);
       }
+    });
+  }
+
+  bool _endHoldScheduled = false;
+
+  void _scheduleEndHold() {
+    if (_endHoldScheduled) return;
+    _endHoldScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _endHoldScheduled = false;
+      // Asked again: the owner (or a restored position) may have moved it.
+      if (!mounted || !_stickToEnd || _ownerScrolling) return;
+      if (!_scrollController.hasClients) return;
+      final position = _scrollController.position;
+      if (position.maxScrollExtent - position.pixels <= 0.5) return;
+      _applyScrollTarget(const ChatScrollTarget.end());
     });
   }
 

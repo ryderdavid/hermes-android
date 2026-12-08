@@ -11,10 +11,10 @@ void main() {
     final h = StudioHarness();
     await h.pump(tester);
     await h.ready(tester);
-    await tester.tap(find.text('Empty'));
+    await tester.tap(find.byKey(const Key('mock-state-empty')));
     await tester.pump();
     expect(h.page.of('view').last['state'], 'empty');
-    await tester.tap(find.text('Expanded'));
+    await tester.tap(find.byKey(const Key('mock-width-expanded')));
     await tester.pump();
     expect(h.page.of('view').last['width_class'], 'expanded');
     expect(h.page.of('render'), hasLength(1));
@@ -85,7 +85,7 @@ void main() {
     );
     // The switchers say what they are and which segment is selected.
     expect(
-      tester.getSemantics(find.text('Populated')),
+      tester.getSemantics(find.byKey(const Key('mock-state-populated'))),
       matchesSemantics(
         label: 'Populated',
         isButton: true,

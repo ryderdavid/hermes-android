@@ -198,6 +198,16 @@ Bead: hmy-b9hc.4.3.
   the tray; TalkBack comments from the parts list) and page unit tests
   that pins follow a width-class change.
 
+- [ ] 4.9 Device posters (design.md MS8a): when the Mac's posters are
+  pending past 10 seconds, unavailable, or fail to fetch, draw the first
+  pack's strip on the phone from the bundled poster page through
+  `HtmlPosterCapture.kt` (`captureStudio`, T1 profile), cache it per
+  revision on the device, never upload it, show it like a fetched poster,
+  and let a later Mac poster replace it. Verify with widget tests (timeout
+  leads to a capture and the card shows it; a fetch failure leads to a
+  capture; a later Mac poster replaces it; the cache is reused on reopen)
+  and `flutter build apk --debug`. Bead: hmy-b9hc.4.10.
+
 ## 5. Fixtures
 
 Bead: hermes-agent-dc5.11.
