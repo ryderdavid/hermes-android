@@ -1019,7 +1019,8 @@ class _NodeBox extends StatelessWidget {
 
   /// How highlighted a walkthrough frame has it, 0 to 1: a `primary`
   /// outline on `primaryContainer` (design.md, Material Expressive
-  /// conformance).
+  /// conformance). Deviation: the outline thickens from 1.5dp to 2dp, no
+  /// M3 source (design.md).
   final double highlight;
 
   @override

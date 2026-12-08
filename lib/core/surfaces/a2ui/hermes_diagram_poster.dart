@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/app_notices.dart';
+import '../../theme/hermes_theme.dart';
 import '../canvas/canvas_binding.dart';
 import '../canvas/canvas_wire.dart';
 import '../canvas/diagram_canvas.dart';
@@ -16,7 +17,7 @@ import 'hermes_surface_scope.dart';
 ///
 /// M3 filled `Card` with a filled tonal button (`FilledButton.tonalIcon`) (proposal "Material 3
 /// Expressive components and tokens"); colours, type and shape come from
-/// the theme.
+/// the theme. Conformance is recorded in catalog v1.1 design.md.
 class HermesDiagramPoster extends StatefulWidget {
   const HermesDiagramPoster({
     required this.componentId,
@@ -119,10 +120,14 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
 
     return Card.filled(
       key: const Key('diagram-poster'),
+      // M3 filled card container (FilledCardTokens.ContainerColor). Said
+      // here because the theme's card colour, which the surface card around
+      // it uses, would otherwise win and the poster would not show.
+      color: scheme.surfaceContainerHighest,
       margin: EdgeInsets.zero,
       child: Padding(
         // M3 Cards: 16dp content padding.
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(HermesSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -133,7 +138,7 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
                   Icons.account_tree_outlined,
                   color: scheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: HermesSpacing.sm),
                 Expanded(
                   child: Text(
                     l10n.surface_diagram_poster_nodes(widget.nodes.length),
@@ -143,7 +148,7 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
               ],
             ),
             if (widget.summary.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: HermesSpacing.sm),
               Text(
                 widget.summary.trim(),
                 style: theme.textTheme.bodyMedium,
@@ -155,7 +160,7 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
               ),
             ],
             if (_edgesLeftOut > 0) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: HermesSpacing.sm),
               Text(
                 l10n.surface_diagram_edges_left_out(_edgesLeftOut),
                 key: const Key('diagram-poster-edges-left-out'),
@@ -164,7 +169,7 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: HermesSpacing.lg),
             if (binding == null)
               _Unavailable(button: button(false))
             else
@@ -196,7 +201,7 @@ class _Unavailable extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         button,
-        const SizedBox(height: 4),
+        const SizedBox(height: HermesSpacing.xs),
         Text(
           context.l10n.surface_diagram_canvas_unavailable,
           style: theme.textTheme.bodySmall?.copyWith(
