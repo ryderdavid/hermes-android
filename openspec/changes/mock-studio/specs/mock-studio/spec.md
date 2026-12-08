@@ -388,6 +388,98 @@ full screen below 840dp, beside the chat at 840dp and wider.
 - **THEN** the card shows the mock's text fallback and an Open Studio
   action, and the live Studio still works
 
+### Requirement: The Studio shows every state and platform on one artboard
+The Studio SHALL offer an artboard: its one live page SHALL show the mock
+as frames, one per state (populated, loading, empty, error) and target
+platform, laid out on a zoomable, pannable board, with pinch and
+double-tap zoom on touch (design.md MS8b). All frames SHALL be drawn in
+the same trusted-host page, with no view per frame and no change to the
+content policy. The artboard SHALL NOT appear in the transcript, and
+poster cards SHALL NOT change.
+
+#### Scenario: Four states on two platforms
+- **WHEN** the owner opens the artboard of a mock that targets
+  `android-m3e` and `ios-26`
+- **THEN** one page shows eight frames, populated, loading, empty and
+  error for each platform, each captioned with its state and platform,
+  and the revision does not change
+
+#### Scenario: Zoom on touch
+- **WHEN** the owner pinches out on the artboard, or double-taps a frame
+- **THEN** the board zooms about the fingers or the tapped point, and a
+  double-tap at 100% zooms back to fit every frame
+
+#### Scenario: One page for every frame
+- **WHEN** the artboard shows 16 frames
+- **THEN** there is one Studio WebView, under the same content security
+  policy as the single view
+
+#### Scenario: Scrolling the chat
+- **WHEN** a chat holds a mock whose Studio was last left as an artboard
+- **THEN** the transcript shows the same poster card and no live WebView
+
+### Requirement: The artboard is bounded
+The artboard SHALL show at most 16 frames (4 states × 4 packs) and SHALL
+build only the frames within or near the viewport; the others SHALL be
+empty placeholders until panned or zoomed near.
+
+#### Scenario: Frames out of view
+- **WHEN** the board is zoomed in on one frame
+- **THEN** frames far outside the viewport are not built until panned
+  near
+
+#### Scenario: A new revision
+- **WHEN** a new revision arrives while the artboard is open
+- **THEN** the frames in view are drawn again from it and the others are
+  emptied
+
+### Requirement: The owner switches between single view and artboard
+The Studio chrome SHALL have a toggle between the single view and the
+artboard. Until the owner uses it, the Studio SHALL open as an artboard
+when the window is 840dp or wider and as the single view below, and SHALL
+follow the window when it crosses 840dp. The owner's choice SHALL hold
+while the Studio is open.
+
+#### Scenario: Unfolded Fold
+- **WHEN** the owner opens a mock's Studio on a window 840dp or wider
+- **THEN** it opens as an artboard, with the Artboard toggle on
+
+#### Scenario: Folded
+- **WHEN** the owner opens a mock's Studio on a window below 840dp
+- **THEN** it opens in single view, with the Artboard toggle off
+
+#### Scenario: Owner's choice holds
+- **WHEN** the owner turns the artboard off on an unfolded Fold and then
+  folds and unfolds the phone
+- **THEN** the Studio stays in single view
+
+#### Scenario: TalkBack on the Artboard toggle
+- **WHEN** TalkBack focuses the Artboard toggle
+- **THEN** it announces "Artboard" and whether it is on or off
+
+### Requirement: Comments record the frame they were made on
+Comment mode, pins, the selection outline and done pins SHALL work on
+every frame of the artboard. A comment SHALL record the frame (state and
+pack) it was made on, in the artboard or the single view, and its pin
+SHALL draw in that frame. The frame SHALL ride with the comment in the
+surface context to a gateway that advertises it, and SHALL be left out
+for a gateway that does not, without refusing the message.
+
+#### Scenario: Comment on the iOS error frame
+- **WHEN** Comment mode is on and the owner taps a part in the error frame
+  of `ios-26` on the artboard and sends "the retry is too small"
+- **THEN** the pin draws on that part in that frame, and the comment's
+  surface context entry carries `frame {state: error, pack: ios-26}`
+
+#### Scenario: Gateway without frames
+- **WHEN** the gateway does not advertise `ui.mock.comment_frame`
+- **THEN** the comments are sent without `frame` and the message is
+  accepted
+
+#### Scenario: Pan is not a tap
+- **WHEN** Comment mode is on and the owner drags the board
+- **THEN** nothing is picked and no comment box opens
+
 ### Requirement: The phone draws missing posters itself
 When a mock's Mac posters are missing (pending past 10 seconds,
 unavailable, or failing to fetch), the app SHALL draw the poster strip on
