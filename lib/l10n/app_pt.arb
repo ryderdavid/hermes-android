@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "Mais plataformas",
   "mock_keep_platforms": "Manter plataformas",
   "mock_comment": "Comentar",
+  "mock_artboard": "Prancheta",
   "mock_revision_chip": "r{revision} · {bytes} B",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "Detalhes da maqueta",

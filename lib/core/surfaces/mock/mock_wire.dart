@@ -73,7 +73,7 @@ Map<String, dynamic>? mockContextWithoutFrames(Map<String, dynamic>? context) {
     ...context,
     'comments': [
       for (final c in comments)
-        c is Map ? {...c}..remove('frame') : c,
+        if (c is Map) ({...c}..remove('frame')) else c,
     ],
   };
 }

@@ -3966,6 +3966,8 @@
   "@mock_keep_platforms": {"description": "MockStudio chrome: stores the platforms the owner added on the mock's next revision."},
   "mock_comment": "Comment",
   "@mock_comment": {"description": "MockStudio Comment mode toggle; TalkBack reads it with its on/off state."},
+  "mock_artboard": "Artboard",
+  "@mock_artboard": {"description": "MockStudio toggle between the single view and the artboard (every state and platform as frames); TalkBack reads it with its on/off state."},
   "mock_revision_chip": "r{revision} · {bytes} B",
   "@mock_revision_chip": {"description": "MockStudio revision chip: revision number and the size of the patch that made it.", "placeholders": {"revision": {"type": "int"}, "bytes": {"type": "int"}}},
   "mock_revision_chip_first": "r{revision}",

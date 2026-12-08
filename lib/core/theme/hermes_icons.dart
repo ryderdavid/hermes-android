@@ -75,6 +75,13 @@ abstract final class HermesIcons {
   /// Phosphor `plugs` (regular). Replaces `api_rounded`.
   static const IconData api = IconData(0xeb56, fontFamily: _regular);
 
+  /// Phosphor `squares-four` (regular). The MockStudio artboard toggle, off
+  /// (hmy-b9hc.4.11).
+  static const IconData artboard = IconData(0xe464, fontFamily: _regular);
+
+  /// Phosphor `squares-four` (fill). The MockStudio artboard toggle, on.
+  static const IconData artboardFill = IconData(0xe464, fontFamily: _fill);
+
   /// Phosphor `archive` (regular). Replaces `archive_outlined`.
   static const IconData archive = IconData(0xe00c, fontFamily: _regular);
 

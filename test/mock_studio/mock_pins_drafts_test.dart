@@ -113,7 +113,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(h.lastPins().single, {'n': 1, 'mid': 'row_2', 'status': 'done'});
+    expect(h.lastPins().single, {
+      'n': 1,
+      'mid': 'row_2',
+      'status': 'done',
+      'frame': {'state': 'populated', 'pack': 'android-m3e'},
+    });
     expect(find.text('1 done · 0 open'), findsOneWidget);
 
     // Tapping the done part shows the comment, the reply and Reopen.
@@ -124,8 +129,14 @@ void main() {
     await tester.tap(find.byKey(const Key('mock-done-reopen')));
     await tester.pumpAndSettle();
     expect(find.text('1 comment'), findsOneWidget);
+    // The reopened comment keeps the frame it was made on.
     expect(h.lastPins(), [
-      {'n': 2, 'mid': 'row_2', 'status': 'unsent'},
+      {
+        'n': 2,
+        'mid': 'row_2',
+        'status': 'unsent',
+        'frame': {'state': 'populated', 'pack': 'android-m3e'},
+      },
     ]);
     await tester.tap(find.byKey(const Key('mock-tray-send')));
     await tester.pumpAndSettle();

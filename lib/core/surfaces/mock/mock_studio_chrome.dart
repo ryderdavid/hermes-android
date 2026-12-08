@@ -61,6 +61,8 @@ class MockStudioChrome extends StatelessWidget {
     this.onAddPlatform,
     this.onKeepPlatforms,
     this.findings = 0,
+    this.artboard = false,
+    this.onArtboard,
     super.key,
   });
 
@@ -85,6 +87,13 @@ class MockStudioChrome extends StatelessWidget {
 
   /// How many rules the latest refused attempt failed.
   final int findings;
+
+  /// The Studio shows the artboard (design MS8b): every state is on the
+  /// board, so the state switcher is hidden.
+  final bool artboard;
+
+  /// Turns the artboard on or off; `null` offers no toggle.
+  final ValueChanged<bool>? onArtboard;
 
   @override
   Widget build(BuildContext context) {
@@ -129,26 +138,29 @@ class MockStudioChrome extends StatelessWidget {
             selected: view.widthClass,
             onSelected: (w) => onView(view.copyWith(widthClass: w)),
           ),
-          MockFitGroup<MockState>(
-            id: 'mock-state-group',
-            semanticsLabel: l10n.mock_state_group,
-            buttons: [
-              for (final (st, label) in [
-                (MockState.populated, l10n.mock_state_populated),
-                (MockState.loading, l10n.mock_state_loading),
-                (MockState.empty, l10n.mock_state_empty),
-                (MockState.error, l10n.mock_state_error),
-              ])
-                ConnectedButton(
-                  value: st,
-                  label: label,
-                  icon: mockStateIcons[st],
-                  key: Key('mock-state-${st.name}'),
-                ),
-            ],
-            selected: view.state,
-            onSelected: (st) => onView(view.copyWith(state: st)),
-          ),
+          if (!artboard)
+            MockFitGroup<MockState>(
+              id: 'mock-state-group',
+              semanticsLabel: l10n.mock_state_group,
+              buttons: [
+                for (final (st, label) in [
+                  (MockState.populated, l10n.mock_state_populated),
+                  (MockState.loading, l10n.mock_state_loading),
+                  (MockState.empty, l10n.mock_state_empty),
+                  (MockState.error, l10n.mock_state_error),
+                ])
+                  ConnectedButton(
+                    value: st,
+                    label: label,
+                    icon: mockStateIcons[st],
+                    key: Key('mock-state-${st.name}'),
+                  ),
+              ],
+              selected: view.state,
+              onSelected: (st) => onView(view.copyWith(state: st)),
+            ),
+          if (onArtboard != null)
+            MockArtboardToggle(on: artboard, onChanged: onArtboard!),
           MockCommentToggle(on: commentMode, onChanged: onCommentMode),
           // ActionChip is Flutter's M3 assist chip. Deviation (design.md
           // conformance): filled and labelMedium, as the planned table says.
@@ -329,6 +341,48 @@ class MockCommentToggle extends StatelessWidget {
           selectedIcon: const Icon(HermesIcons.addCommentFill),
           onPressed: () => onChanged(!on),
         ),
+      ),
+    );
+  }
+}
+
+/// The artboard toggle (design MS8b): a 48dp standard toggle icon button,
+/// the icon `primary` and filled when on. TalkBack reads "Artboard" and
+/// whether it is on.
+class MockArtboardToggle extends StatelessWidget {
+  const MockArtboardToggle({
+    required this.on,
+    required this.onChanged,
+    super.key,
+  });
+
+  final bool on;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final label = context.l10n.mock_artboard;
+    return Semantics(
+      key: const Key('mock-artboard-toggle'),
+      button: true,
+      toggled: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => onChanged(!on),
+      child: IconButton(
+        tooltip: label,
+        isSelected: on,
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)).copyWith(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+        icon: const Icon(HermesIcons.artboard),
+        selectedIcon: const Icon(HermesIcons.artboardFill),
+        onPressed: () => onChanged(!on),
       ),
     );
   }

@@ -6271,6 +6271,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mock_comment => '댓글';
 
   @override
+  String get mock_artboard => '아트보드';
+
+  @override
   String mock_revision_chip(int revision, int bytes) {
     return 'r$revision · $bytes B';
   }

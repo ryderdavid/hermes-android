@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "Autres plateformes",
   "mock_keep_platforms": "Garder les plateformes",
   "mock_comment": "Commenter",
+  "mock_artboard": "Plan de travail",
   "mock_revision_chip": "r{revision} · {bytes} o",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "Détails de la maquette",

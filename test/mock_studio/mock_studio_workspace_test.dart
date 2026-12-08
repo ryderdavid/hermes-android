@@ -127,8 +127,14 @@ void main() {
     );
     expect(controllers, hasLength(1));
     expect(controllers.single.isDisposed, isFalse);
-    // Not loaded again; the wider pane is a new width class.
+    // Not loaded again; unfolded, the same page shows the artboard
+    // (design MS8b), its frames compact.
     expect(pages.single.of('render'), hasLength(renders));
+    expect(pages.single.of('artboard').last['on'], isTrue);
+    // In single view the wider pane is a new width class.
+    await tester.tap(find.byKey(const Key('mock-artboard-toggle')));
+    await tester.pump();
+    expect(pages.single.of('artboard').last['on'], isFalse);
     expect(pages.single.of('view').last['width_class'], isNot('compact'));
   });
 

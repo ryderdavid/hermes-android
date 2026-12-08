@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "更多平台",
   "mock_keep_platforms": "保留平台",
   "mock_comment": "评论",
+  "mock_artboard": "画板",
   "mock_revision_chip": "r{revision} · {bytes} B",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "模型稿详情",

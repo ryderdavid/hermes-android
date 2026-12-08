@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "다른 플랫폼",
   "mock_keep_platforms": "플랫폼 유지",
   "mock_comment": "댓글",
+  "mock_artboard": "아트보드",
   "mock_revision_chip": "r{revision} · {bytes} B",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "목업 세부정보",

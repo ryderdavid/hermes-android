@@ -10265,6 +10265,12 @@ abstract class AppLocalizations {
   /// **'Comment'**
   String get mock_comment;
 
+  /// MockStudio toggle between the single view and the artboard (every state and platform as frames); TalkBack reads it with its on/off state.
+  ///
+  /// In en, this message translates to:
+  /// **'Artboard'**
+  String get mock_artboard;
+
   /// MockStudio revision chip: revision number and the size of the patch that made it.
   ///
   /// In en, this message translates to:

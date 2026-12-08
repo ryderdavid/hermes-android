@@ -1,4 +1,5 @@
 import '../../trusted_host/trusted_host_messages.dart';
+import 'mock_wire.dart';
 
 /// The Studio page's messages to the app (`web/mock_studio/CONTRACT.md`),
 /// checked again in Dart after the native view's type gate.
@@ -54,11 +55,16 @@ class MockStudioPageProtocol extends TrustedHostPageProtocol {
         if (box is! Map) return null;
         final x = box['x'], y = box['y'], w = box['w'], h = box['h'];
         if (![x, y, w, h].every((v) => v is num && v.isFinite)) return null;
+        // On the artboard the page names the frame tapped (design MS8b).
+        final rawFrame = m['frame'];
+        final frame = MockFrame.fromWire(rawFrame);
+        if (rawFrame != null && frame == null) return null;
         return {
           'surface_id': surface,
           'mid': mid,
           'label': label,
           'box': {'x': x, 'y': y, 'w': w, 'h': h},
+          'frame': ?frame?.toWire(),
         };
       case 'error':
         final message = m['message'];

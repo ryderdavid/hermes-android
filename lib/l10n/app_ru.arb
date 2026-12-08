@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "Другие платформы",
   "mock_keep_platforms": "Сохранить платформы",
   "mock_comment": "Комментировать",
+  "mock_artboard": "Монтажная область",
   "mock_revision_chip": "r{revision} · {bytes} Б",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "Сведения о макете",

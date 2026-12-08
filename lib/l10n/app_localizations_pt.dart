@@ -6425,6 +6425,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mock_comment => 'Comentar';
 
   @override
+  String get mock_artboard => 'Prancheta';
+
+  @override
   String mock_revision_chip(int revision, int bytes) {
     return 'r$revision · $bytes B';
   }
@@ -11882,6 +11885,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mock_comment => 'Comentar';
+
+  @override
+  String get mock_artboard => 'Prancheta';
 
   @override
   String mock_revision_chip(int revision, int bytes) {

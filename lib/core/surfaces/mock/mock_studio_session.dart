@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
@@ -23,23 +24,34 @@ class MockPart {
 /// the page's CSS pixels.
 @immutable
 class MockPick {
-  const MockPick(this.mid, this.label, this.box);
+  const MockPick(this.mid, this.label, this.box, {this.frame});
   final String mid;
   final String label;
   final Rect box;
+
+  /// The artboard frame it was tapped in; `null` in the single view.
+  final MockFrame? frame;
 }
 
 /// A comment pin the page draws on its part (design MS7).
 @immutable
 class MockPin {
-  const MockPin(this.n, this.mid, this.status);
+  const MockPin(this.n, this.mid, this.status, {this.frame});
   final int n;
   final String mid;
 
   /// `unsent`, `open` or `done`.
   final String status;
 
-  Map<String, dynamic> toWire() => {'n': n, 'mid': mid, 'status': status};
+  /// The frame its comment was made on; the artboard draws it there.
+  final MockFrame? frame;
+
+  Map<String, dynamic> toWire() => {
+    'n': n,
+    'mid': mid,
+    'status': status,
+    'frame': ?frame?.toWire(),
+  };
 }
 
 /// One live Studio page for one mock: sends the mock, the view, Comment
@@ -66,6 +78,7 @@ class MockStudioSession extends ChangeNotifier {
   Map<String, String> _accent = const {};
   bool _reducedMotion = false;
   bool _commentMode = false;
+  Map<String, dynamic>? _artboard;
   List<MockPin> _pins = const [];
   bool _ready = false;
   bool _disposed = false;
@@ -149,6 +162,7 @@ class MockStudioSession extends ChangeNotifier {
               (box['w'] as num).toDouble(),
               (box['h'] as num).toDouble(),
             ),
+            frame: MockFrame.fromWire(message.fields['frame']),
           ),
         );
       case 'error':
@@ -190,7 +204,39 @@ class MockStudioSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void select(String? mid) => _send({'type': 'select', 'mid': mid});
+  /// Outlines [mid], in [frame] when the artboard shows.
+  void select(String? mid, {MockFrame? frame}) =>
+      _send({'type': 'select', 'mid': mid, 'frame': ?frame?.toWire()});
+
+  /// Whether the page shows the artboard (design MS8b).
+  bool get artboard => _artboard?['on'] == true;
+
+  /// Shows the artboard with one frame per [states] x [packs], captioned
+  /// with [stateLabels] and [packLabels], or the single view when [on] is
+  /// false.
+  void setArtboard({
+    required bool on,
+    List<String> packs = const [],
+    Map<String, String> stateLabels = const {},
+    Map<String, String> packLabels = const {},
+  }) {
+    final message = <String, dynamic>{
+      'type': 'artboard',
+      'on': on,
+      if (on) ...{
+        'packs': packs,
+        'states': [for (final s in MockState.values) s.name],
+        'labels': {'states': stateLabels, 'packs': packLabels},
+      },
+    };
+    if (_artboard == null && !on) return;
+    if (_sameMessage(message, _artboard)) return;
+    _artboard = message;
+    _send(message);
+  }
+
+  static bool _sameMessage(Map<String, dynamic> a, Map<String, dynamic>? b) =>
+      b != null && jsonEncode(a) == jsonEncode(b);
 
   void setPins(List<MockPin> pins) {
     _pins = pins;
@@ -206,6 +252,8 @@ class MockStudioSession extends ChangeNotifier {
   void _sendAll() {
     _sendRender();
     _send({'type': 'comment_mode', 'on': _commentMode});
+    // Always said: a page kept from another Studio may show the artboard.
+    _send(_artboard ?? const {'type': 'artboard', 'on': false});
     _sendPins();
   }
 

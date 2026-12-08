@@ -31,13 +31,24 @@ void main() {
       'surface_id': 's_m0c4d1e5f6a7',
       'revision': 2,
       'comments': [
-        {'n': 1, 'element_id': 'row_2', 'label': 'Label of row_2'},
+        {
+          'n': 1,
+          'element_id': 'row_2',
+          'label': 'Label of row_2',
+          // The single view's frame (design MS8b).
+          'frame': {'state': 'populated', 'pack': 'android-m3e'},
+        },
       ],
     });
     // Sent: nothing waits, its pin is open.
     expect(find.byKey(const Key('mock-tray-send')), findsNothing);
     expect(h.lastPins(), [
-      {'n': 1, 'mid': 'row_2', 'status': 'open'},
+      {
+        'n': 1,
+        'mid': 'row_2',
+        'status': 'open',
+        'frame': {'state': 'populated', 'pack': 'android-m3e'},
+      },
     ]);
   });
 

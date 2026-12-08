@@ -6230,6 +6230,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mock_comment => '评论';
 
   @override
+  String get mock_artboard => '画板';
+
+  @override
   String mock_revision_chip(int revision, int bytes) {
     return 'r$revision · $bytes B';
   }
@@ -11470,6 +11473,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mock_comment => '评论';
+
+  @override
+  String get mock_artboard => '画板';
 
   @override
   String mock_revision_chip(int revision, int bytes) {
