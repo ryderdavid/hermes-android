@@ -109,6 +109,13 @@ Completes `surface-mcp-bridge` tasks 1.3 and 1.8; unblocks
 - [ ] 5.4 [gateway] Budget check before each call, 80% notice, Stop and
   Fall back, lift on raise or new month (GR15). Verify each case,
   including that no HTTP request is made once stopped.
+- [ ] 5.8 [gateway] Where the metered route may be used (GR13a):
+  `providers.gemini.allow.{chat,delegation,background}` (defaults true,
+  false, false), enforced at chat model selection, delegation launch
+  (including inherited models) and auxiliary resolution; refusals name
+  the switch; `auto` never selects gemini. Exposed through
+  `gemini.routes.get/set`. Verify with tests for each scenario in the
+  gemini-api-route spec.
 - [ ] 5.5 [gateway] Coordinator mode by default for new route-B chats;
   threads use the configured delegation route (GR16). Verify a delegated
   thread with no route named adds no ledger row.
@@ -130,6 +137,9 @@ Completes `surface-mcp-bridge` tasks 1.3 and 1.8; unblocks
   `gemini-route-settings`). Verify with widget tests for each status, the
   switch without a reference, the Test result, the meter at 0%, 80% and
   100%, and goldens light and dark.
+- [ ] 6.6 [app] "Use the Gemini API for" switches on the Gemini page
+  (GR13a, GR20), disabled while the route is off. Verify with widget
+  tests and goldens.
 - [ ] 6.3 [app] Model sheet route labels, unavailable rows and the budget
   line (`chat-model-sheet` delta). Verify with widget tests and a golden.
 - [ ] 6.4 [app] Chat error rows with Retry and Change model; the

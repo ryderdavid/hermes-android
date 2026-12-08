@@ -23,6 +23,37 @@ route SHALL be labelled Metered wherever it is named.
 - **WHEN** the owner turns the route on and the key test succeeds
 - **THEN** Gemini API models can be selected
 
+### Requirement: The owner chooses where the Gemini API may be used
+With route B on, Gemini API models SHALL run only where the owner allowed
+them: chats (allowed by default), delegated tasks (not allowed by default)
+and background tasks such as titles, summaries and compression (not
+allowed by default). A refused use SHALL say which setting allows it.
+Automatic provider selection SHALL never choose the Gemini API.
+
+#### Scenario: Delegation not allowed
+- **WHEN** route B is on, delegated tasks are not allowed, and a chat on a
+  Gemini API model delegates a task without naming a model
+- **THEN** the delegated task runs on the delegation default model, not the
+  Gemini API, and no Gemini API call is recorded for it
+
+#### Scenario: Delegation asks for a Gemini API model while not allowed
+- **WHEN** a delegated task asks for `gemini-4-neon` on the Gemini API and
+  delegated tasks are not allowed
+- **THEN** the request is refused with "The Gemini API is not allowed for
+  delegated tasks (Settings → Model → Gemini)"
+
+#### Scenario: Background task
+- **WHEN** route B is on, background tasks are not allowed, and the title
+  model is set to a Gemini API model
+- **THEN** the title is made by the next auxiliary candidate and no Gemini
+  API call is recorded
+
+#### Scenario: Never chosen automatically
+- **WHEN** no provider is configured, route B is on with a working key,
+  and another provider has a key
+- **THEN** automatic selection picks the other provider, never the Gemini
+  API
+
 ### Requirement: The key comes from 1Password Connect and is never stored
 The configuration SHALL hold only a 1Password reference for the key. The
 gateway SHALL read the key through 1Password Connect, SHALL keep it only

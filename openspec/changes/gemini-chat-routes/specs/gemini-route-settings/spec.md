@@ -51,6 +51,17 @@ or accept the key itself.
 - **WHEN** the owner taps Test and the gateway reports the key was refused
 - **THEN** an inline error says the key from 1Password was refused
 
+### Requirement: The Gemini API group says where the route may be used
+Under the on/off switch the Gemini API group SHALL show "Use the Gemini API
+for" with three switches: Chats (on by default), Delegated tasks (off by
+default) and Background tasks (off by default), each with a one-line
+explanation. They SHALL be disabled while the route is off.
+
+#### Scenario: Turning on delegated tasks
+- **WHEN** the owner turns on Delegated tasks
+- **THEN** the gateway stores the choice and a delegated task may run on a
+  Gemini API model from then on
+
 ### Requirement: Settings strings are translated
 Every string on the Gemini page SHALL exist in all `app_*.arb`
 catalogues.

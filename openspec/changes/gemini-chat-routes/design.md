@@ -354,6 +354,30 @@ no chat or thread may select it, and auxiliary tasks never use it. A
 not turn it on. Turning it on needs both the switch and a linked key
 (GR14).
 
+### GR13a. Where the metered route may be used (owner decision 2026-12-07)
+
+Turning route B on does not open it everywhere. Three switches under
+`providers.gemini.allow` say where Gemini API models may run:
+
+- `chat` (default `true`): a chat the owner sets to a Gemini API model.
+- `delegation` (default `false`): a delegated thread or worker asked to run
+  on a Gemini API model. While off, such a request is refused with "The
+  Gemini API is not allowed for delegated tasks (Settings → Model →
+  Gemini)", and a thread that would inherit its parent's Gemini API model
+  runs on the delegation default instead. The owner's plan is Gemini as
+  orchestrator with implementation delegated to ACP agents and other
+  models, so delegation stays off unless turned on.
+- `background` (default `false`): auxiliary tasks (titles, summaries,
+  compression, vision and other side calls). While off, an auxiliary task
+  configured for a Gemini API model is refused and falls to the next
+  auxiliary candidate, never to the metered route.
+
+Independently of the switches, route B is never picked by automatic
+provider selection (`auto`, a first run with no provider configured, or an
+auxiliary task set to `auto`): only an explicit choice, or the budget's own
+Fall back (GR15), uses it. Every refused use names the switch that would
+allow it. The budget, ledger and 80% notice (GR15) count every allowed use.
+
 ### GR14. The key comes from 1Password Connect and stays in memory
 
 - Config holds only a reference, `providers.gemini.key_ref:
@@ -446,7 +470,8 @@ get the surface tools and the bridge.
   reference set, key state (`works`, `refused`, `unreachable`, `unknown`),
   default model, budget, this month's spend, calls and tokens, at-limit
   choice and fallback.
-- `gemini.routes.set`: enable or disable B; set `key_ref`, budget,
+- `gemini.routes.set`: enable or disable B; set `key_ref`, the three
+  `allow` switches (GR13a), budget,
   at-limit choice, fallback, default models, A's idle timeout. Never
   accepts a key value.
 - `gemini.key.test`: GR14's test.
@@ -463,7 +488,8 @@ get the surface tools and the bridge.
     instruction when needed, default model, idle timeout.
   - **Gemini API** with an assist chip "Metered": an on/off switch
     (`SwitchListTile`), the 1Password reference field and Test, default
-    model, the budget field, a budget meter (M3 Expressive linear progress
+    model, a "Use the Gemini API for" list of three switches (Chats,
+    Delegated tasks, Background tasks; GR13a), the budget field, a budget meter (M3 Expressive linear progress
     indicator, primary role, tertiary at 80%, error at 100%) with "$X of $Y
     this month (estimate)", tokens this month, a segmented button "At the
     limit: Stop / Fall back" with the fallback model, and a line "Paid per
