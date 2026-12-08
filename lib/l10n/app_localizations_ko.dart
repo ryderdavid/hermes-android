@@ -6831,9 +6831,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 Hermes는 아직 키를 표시하지 않습니다. 여기서 관리하려면 게이트웨이를 업데이트하세요.';
 
   @override
-  String get keys_not_available_yet => '아직 사용할 수 없습니다.';
-
-  @override
   String get keys_owner_mcp => 'MCP 서버';
 
   @override
@@ -6926,5 +6923,159 @@ class AppLocalizationsKo extends AppLocalizations {
       other: '도구 $count개',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return '$name 키 바꾸기';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return '$name 키 추가';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return '$owner의 새 키를 붙여 넣으세요. 키는 Hermes로 바로 전달되며 다시 표시되지 않습니다.';
+  }
+
+  @override
+  String get keys_sheet_field_label => '새 키';
+
+  @override
+  String get keys_sheet_field_hint => '키 붙여 넣기';
+
+  @override
+  String get keys_sheet_paste => '붙여넣기';
+
+  @override
+  String get keys_sheet_nothing_pasted => '아직 붙여 넣은 내용이 없습니다';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return '붙여 넣음 · 끝자리 $last4';
+  }
+
+  @override
+  String get keys_confirm_title => '본인 확인';
+
+  @override
+  String get keys_confirm_body => '키를 저장하면 Hermes가 접근할 수 있는 범위가 바뀝니다.';
+
+  @override
+  String get keys_confirm_touch => '센서를 터치하세요';
+
+  @override
+  String get keys_confirm_reason => 'Hermes 키를 변경하려면 확인하세요';
+
+  @override
+  String get keys_confirm_unavailable =>
+      '키를 변경하려면 이 휴대전화에 지문 또는 얼굴 인식 잠금 해제를 설정하세요.';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return '1Password에 저장하고 $owner(으)로 테스트하는 중…';
+  }
+
+  @override
+  String get keys_sheet_saved => '키를 저장했습니다';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner이(가) 키를 수락했습니다. 이제 끝자리는 $last4입니다.';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return '저장했습니다. 이제 끝자리는 $last4입니다. 다음에 $owner을(를) 사용할 때 Hermes가 확인합니다.';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return '이전 키는 Hermes에서 삭제되었습니다. $owner에서도 폐기하세요.';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner이(가) 새 키를 거부했습니다';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return '끝자리 $last4 키가 저장되었지만 작동하지 않습니다. 이전 키를 복원하거나 다른 키를 사용해 보세요.';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return '끝자리 $last4 키가 저장되었지만 작동하지 않습니다. 다른 키를 사용해 보세요.';
+  }
+
+  @override
+  String get keys_sheet_restore => '이전 키 복원';
+
+  @override
+  String get keys_sheet_try_another => '다른 키 사용';
+
+  @override
+  String get keys_sheet_restoring => '이전 키를 복원하는 중…';
+
+  @override
+  String get keys_sheet_restored => '이전 키를 복원했습니다';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return '끝자리가 다시 $last4입니다.';
+  }
+
+  @override
+  String get keys_done => '완료';
+
+  @override
+  String get keys_error_nonce => '확인이 만료되었습니다. 다시 저장하세요.';
+
+  @override
+  String get keys_error_write_failed => '1Password에 저장하지 못했습니다. 변경된 것은 없습니다.';
+
+  @override
+  String get keys_error_not_hermes =>
+      '이 1Password 항목은 Hermes가 만든 것이 아니므로 변경하지 않습니다.';
+
+  @override
+  String get keys_error_nothing_to_restore => '더 이상 복원할 이전 키가 없습니다.';
+
+  @override
+  String get keys_error_unsupported =>
+      '이 Hermes는 아직 키를 변경할 수 없습니다. 여기서 키를 변경하려면 게이트웨이를 업데이트하세요.';
+
+  @override
+  String get keys_sign_in_unavailable => '이 게이트웨이에서는 아직 로그인을 사용할 수 없습니다.';
+
+  @override
+  String get keys_sign_in_started => '게이트웨이에서 로그인을 시작했습니다.';
+
+  @override
+  String get keys_sign_in_in_browser => '브라우저에서 로그인을 완료하세요.';
+
+  @override
+  String get keys_move => '1Password로 이동';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes가 키를 복사하고 $owner이(가) 계속 작동하는지 확인한 뒤 .env에서 삭제합니다.';
+  }
+
+  @override
+  String get keys_moving => '이동하는 중…';
+
+  @override
+  String get keys_moved => '1Password로 이동했습니다';
+
+  @override
+  String get keys_move_undone => '이동을 되돌렸습니다';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner 확인에 실패하여 키는 .env에 그대로 남습니다.';
   }
 }

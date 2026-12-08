@@ -11249,12 +11249,6 @@ abstract class AppLocalizations {
   /// **'This Hermes doesn\'t list keys yet. Update the gateway to manage keys here.'**
   String get keys_unsupported;
 
-  /// Snackbar for a Keys action this app version does not offer yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available yet.'**
-  String get keys_not_available_yet;
-
   /// Key page subtitle: the slot's owner is an MCP server.
   ///
   /// In en, this message translates to:
@@ -11398,6 +11392,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} tool} other{{count} tools}}'**
   String keys_tool_count(int count);
+
+  /// Add/replace sheet title for a slot that has a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {name} key'**
+  String keys_sheet_replace_title(String name);
+
+  /// Add/replace sheet title for a slot with no key.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} key'**
+  String keys_sheet_add_title(String name);
+
+  /// Sheet intro; owner is the server or provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a new key from {owner}. It goes straight to Hermes and is never shown again.'**
+  String keys_sheet_body(String owner);
+
+  /// Label of the obscured key field.
+  ///
+  /// In en, this message translates to:
+  /// **'New key'**
+  String get keys_sheet_field_label;
+
+  /// Hint inside the empty key field.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste key'**
+  String get keys_sheet_field_hint;
+
+  /// Button that pastes the clipboard into the key field.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get keys_sheet_paste;
+
+  /// Helper under the empty key field.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing pasted yet'**
+  String get keys_sheet_nothing_pasted;
+
+  /// Helper under the key field: the last four characters of what was pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasted · ends in {last4}'**
+  String keys_sheet_pasted_ends_in(String last4);
+
+  /// Sheet step while the fingerprint prompt is up.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you'**
+  String get keys_confirm_title;
+
+  /// Why the confirmation is asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a key changes what Hermes can reach.'**
+  String get keys_confirm_body;
+
+  /// Under the fingerprint icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the sensor'**
+  String get keys_confirm_touch;
+
+  /// Text in the system biometric prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to change a Hermes key'**
+  String get keys_confirm_reason;
+
+  /// When no strong biometric is enrolled; a PIN is not accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a fingerprint or face unlock on this phone to change keys.'**
+  String get keys_confirm_unavailable;
+
+  /// Sheet step while keys.set runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving to 1Password and testing with {owner}…'**
+  String keys_sheet_saving(String owner);
+
+  /// Sheet result title after a save.
+  ///
+  /// In en, this message translates to:
+  /// **'Key saved'**
+  String get keys_sheet_saved;
+
+  /// Sheet result when the test passed.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} accepted it. Now ends in {last4}.'**
+  String keys_sheet_accepted(String owner, String last4);
+
+  /// Sheet result when the gateway could not test yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Now ends in {last4}. Hermes checks it the next time {owner} is used.'**
+  String keys_sheet_untested(String owner, String last4);
+
+  /// Reminder after a replace.
+  ///
+  /// In en, this message translates to:
+  /// **'The old key is gone from Hermes; revoke it in {owner} too.'**
+  String keys_sheet_revoke_old(String owner);
+
+  /// Sheet result when the test after save failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} rejected the new key'**
+  String keys_sheet_rejected_title(String owner);
+
+  /// Rejected body while the previous key can still be restored.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s saved and ends in {last4}, but it doesn\'t work. Restore the previous key, or try another.'**
+  String keys_sheet_rejected_restore(String last4);
+
+  /// Rejected body when there is no previous key to restore.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s saved and ends in {last4}, but it doesn\'t work. Try another key.'**
+  String keys_sheet_rejected_body(String last4);
+
+  /// Button: put back the key the save replaced (offered for 10 minutes).
+  ///
+  /// In en, this message translates to:
+  /// **'Restore previous key'**
+  String get keys_sheet_restore;
+
+  /// Button: back to the key field.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another key'**
+  String get keys_sheet_try_another;
+
+  /// Sheet step while keys.restore_previous runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the previous key…'**
+  String get keys_sheet_restoring;
+
+  /// Sheet result after a restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous key restored'**
+  String get keys_sheet_restored;
+
+  /// Sheet result body after a restore.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends in {last4} again.'**
+  String keys_sheet_restored_body(String last4);
+
+  /// Button that closes the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get keys_done;
+
+  /// keys.set refused a used or expired nonce.
+  ///
+  /// In en, this message translates to:
+  /// **'The confirmation expired. Save again.'**
+  String get keys_error_nonce;
+
+  /// keys.set failed and was rolled back.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save to 1Password. Nothing changed.'**
+  String get keys_error_write_failed;
+
+  /// keys.set refused: the vault item is not tagged hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes didn\'t create this 1Password item, so it won\'t change it.'**
+  String get keys_error_not_hermes;
+
+  /// keys.restore_previous refused: the 10 minutes passed or nothing was replaced.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no previous key to restore any more.'**
+  String get keys_error_nothing_to_restore;
+
+  /// Gateway without the keys write methods.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes can\'t change keys yet. Update the gateway to change keys here.'**
+  String get keys_error_unsupported;
+
+  /// Gateway without keys.sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in isn\'t available on this gateway yet.'**
+  String get keys_sign_in_unavailable;
+
+  /// keys.sign_in started the gateway's OAuth flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in started on the gateway.'**
+  String get keys_sign_in_started;
+
+  /// keys.sign_in returned a page this device opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in in your browser.'**
+  String get keys_sign_in_in_browser;
+
+  /// Key page row for a key still in .env. Keep 1Password untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to 1Password'**
+  String get keys_move;
+
+  /// Under Move to 1Password. Keep .env untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes copies it, checks {owner} still works, then removes it from .env.'**
+  String keys_move_detail(String owner);
+
+  /// Move to 1Password row while the move runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving…'**
+  String get keys_moving;
+
+  /// Notice after a successful move.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to 1Password'**
+  String get keys_moved;
+
+  /// Panel title when the owner failed its check after a move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move undone'**
+  String get keys_move_undone;
+
+  /// Panel body when a move was undone. Keep .env untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} failed its check, so the key stays in .env.'**
+  String keys_move_undone_body(String owner);
 }
 
 class _AppLocalizationsDelegate

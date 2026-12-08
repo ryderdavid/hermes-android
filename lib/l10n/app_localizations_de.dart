@@ -7010,9 +7010,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Hermes listet noch keine Schlüssel. Aktualisiere das Gateway, um Schlüssel hier zu verwalten.';
 
   @override
-  String get keys_not_available_yet => 'Noch nicht verfügbar.';
-
-  @override
   String get keys_owner_mcp => 'MCP-Server';
 
   @override
@@ -7109,5 +7106,167 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '$count Tool',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return '$name-Schlüssel ersetzen';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return '$name-Schlüssel hinzufügen';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return 'Füge einen neuen Schlüssel von $owner ein. Er geht direkt an Hermes und wird nie wieder angezeigt.';
+  }
+
+  @override
+  String get keys_sheet_field_label => 'Neuer Schlüssel';
+
+  @override
+  String get keys_sheet_field_hint => 'Schlüssel einfügen';
+
+  @override
+  String get keys_sheet_paste => 'Einfügen';
+
+  @override
+  String get keys_sheet_nothing_pasted => 'Noch nichts eingefügt';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return 'Eingefügt · endet auf $last4';
+  }
+
+  @override
+  String get keys_confirm_title => 'Bestätige, dass du es bist';
+
+  @override
+  String get keys_confirm_body =>
+      'Ein gespeicherter Schlüssel ändert, worauf Hermes zugreifen kann.';
+
+  @override
+  String get keys_confirm_touch => 'Berühre den Sensor';
+
+  @override
+  String get keys_confirm_reason =>
+      'Bestätigen, um einen Hermes-Schlüssel zu ändern';
+
+  @override
+  String get keys_confirm_unavailable =>
+      'Richte auf diesem Telefon einen Fingerabdruck oder die Gesichtsentsperrung ein, um Schlüssel zu ändern.';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return 'Wird in 1Password gespeichert und mit $owner getestet …';
+  }
+
+  @override
+  String get keys_sheet_saved => 'Schlüssel gespeichert';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner hat ihn akzeptiert. Endet jetzt auf $last4.';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return 'Gespeichert. Endet jetzt auf $last4. Hermes prüft ihn, wenn $owner das nächste Mal genutzt wird.';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return 'Der alte Schlüssel ist aus Hermes entfernt; widerrufe ihn auch bei $owner.';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner hat den neuen Schlüssel abgelehnt';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return 'Er ist gespeichert und endet auf $last4, funktioniert aber nicht. Stelle den vorherigen Schlüssel wieder her oder versuche einen anderen.';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return 'Er ist gespeichert und endet auf $last4, funktioniert aber nicht. Versuche einen anderen Schlüssel.';
+  }
+
+  @override
+  String get keys_sheet_restore => 'Vorherigen Schlüssel wiederherstellen';
+
+  @override
+  String get keys_sheet_try_another => 'Anderen Schlüssel versuchen';
+
+  @override
+  String get keys_sheet_restoring =>
+      'Vorheriger Schlüssel wird wiederhergestellt …';
+
+  @override
+  String get keys_sheet_restored => 'Vorheriger Schlüssel wiederhergestellt';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return 'Er endet wieder auf $last4.';
+  }
+
+  @override
+  String get keys_done => 'Fertig';
+
+  @override
+  String get keys_error_nonce =>
+      'Die Bestätigung ist abgelaufen. Speichere erneut.';
+
+  @override
+  String get keys_error_write_failed =>
+      'Speichern in 1Password fehlgeschlagen. Nichts wurde geändert.';
+
+  @override
+  String get keys_error_not_hermes =>
+      'Hermes hat diesen 1Password-Eintrag nicht erstellt und ändert ihn deshalb nicht.';
+
+  @override
+  String get keys_error_nothing_to_restore =>
+      'Es gibt keinen vorherigen Schlüssel mehr zum Wiederherstellen.';
+
+  @override
+  String get keys_error_unsupported =>
+      'Dieses Hermes kann noch keine Schlüssel ändern. Aktualisiere das Gateway, um Schlüssel hier zu ändern.';
+
+  @override
+  String get keys_sign_in_unavailable =>
+      'Die Anmeldung ist auf diesem Gateway noch nicht verfügbar.';
+
+  @override
+  String get keys_sign_in_started => 'Anmeldung auf dem Gateway gestartet.';
+
+  @override
+  String get keys_sign_in_in_browser =>
+      'Schließe die Anmeldung in deinem Browser ab.';
+
+  @override
+  String get keys_move => 'Nach 1Password verschieben';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes kopiert ihn, prüft, ob $owner noch funktioniert, und entfernt ihn dann aus .env.';
+  }
+
+  @override
+  String get keys_moving => 'Wird verschoben …';
+
+  @override
+  String get keys_moved => 'Nach 1Password verschoben';
+
+  @override
+  String get keys_move_undone => 'Verschieben rückgängig gemacht';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner hat die Prüfung nicht bestanden, deshalb bleibt der Schlüssel in .env.';
   }
 }

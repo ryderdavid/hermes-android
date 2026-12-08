@@ -6786,9 +6786,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keys_unsupported => '此 Hermes 尚不能列出密钥。请更新网关以在此管理密钥。';
 
   @override
-  String get keys_not_available_yet => '暂不可用。';
-
-  @override
   String get keys_owner_mcp => 'MCP 服务器';
 
   @override
@@ -6881,6 +6878,157 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '$count 个工具',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return '替换 $name 密钥';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return '添加 $name 密钥';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return '粘贴来自 $owner 的新密钥。它会直接发送到 Hermes，之后不再显示。';
+  }
+
+  @override
+  String get keys_sheet_field_label => '新密钥';
+
+  @override
+  String get keys_sheet_field_hint => '粘贴密钥';
+
+  @override
+  String get keys_sheet_paste => '粘贴';
+
+  @override
+  String get keys_sheet_nothing_pasted => '尚未粘贴';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return '已粘贴 · 尾号 $last4';
+  }
+
+  @override
+  String get keys_confirm_title => '确认是你本人';
+
+  @override
+  String get keys_confirm_body => '保存密钥会改变 Hermes 能访问的内容。';
+
+  @override
+  String get keys_confirm_touch => '请触摸传感器';
+
+  @override
+  String get keys_confirm_reason => '确认以更改 Hermes 密钥';
+
+  @override
+  String get keys_confirm_unavailable => '请在此手机上设置指纹或面部解锁后再更改密钥。';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return '正在保存到 1Password 并用 $owner 测试…';
+  }
+
+  @override
+  String get keys_sheet_saved => '密钥已保存';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner 已接受。现在尾号为 $last4。';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return '已保存。现在尾号为 $last4。下次使用 $owner 时 Hermes 会检查它。';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return '旧密钥已从 Hermes 移除；也请在 $owner 中撤销它。';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner 拒绝了新密钥';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return '尾号 $last4 的密钥已保存，但无法使用。请恢复之前的密钥，或换一个试试。';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return '尾号 $last4 的密钥已保存，但无法使用。请换一个密钥试试。';
+  }
+
+  @override
+  String get keys_sheet_restore => '恢复之前的密钥';
+
+  @override
+  String get keys_sheet_try_another => '换一个密钥';
+
+  @override
+  String get keys_sheet_restoring => '正在恢复之前的密钥…';
+
+  @override
+  String get keys_sheet_restored => '已恢复之前的密钥';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return '尾号再次为 $last4。';
+  }
+
+  @override
+  String get keys_done => '完成';
+
+  @override
+  String get keys_error_nonce => '确认已过期。请重新保存。';
+
+  @override
+  String get keys_error_write_failed => '无法保存到 1Password。未做任何更改。';
+
+  @override
+  String get keys_error_not_hermes => '此 1Password 项目不是 Hermes 创建的，因此不会更改它。';
+
+  @override
+  String get keys_error_nothing_to_restore => '已没有可恢复的旧密钥。';
+
+  @override
+  String get keys_error_unsupported => '此 Hermes 还不能更改密钥。请更新网关后在此更改密钥。';
+
+  @override
+  String get keys_sign_in_unavailable => '此网关暂不支持登录。';
+
+  @override
+  String get keys_sign_in_started => '已在网关上开始登录。';
+
+  @override
+  String get keys_sign_in_in_browser => '请在浏览器中完成登录。';
+
+  @override
+  String get keys_move => '移到 1Password';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes 会复制它，确认 $owner 仍可正常使用，然后从 .env 中移除。';
+  }
+
+  @override
+  String get keys_moving => '正在移动…';
+
+  @override
+  String get keys_moved => '已移到 1Password';
+
+  @override
+  String get keys_move_undone => '已撤销移动';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner 未通过检查，因此密钥仍保留在 .env 中。';
   }
 }
 
@@ -12331,9 +12479,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get keys_unsupported => '此 Hermes 尚不能列出密钥。请更新网关以在此管理密钥。';
 
   @override
-  String get keys_not_available_yet => '暂不可用。';
-
-  @override
   String get keys_owner_mcp => 'MCP 服务器';
 
   @override
@@ -12426,5 +12571,156 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       other: '$count 个工具',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return '替换 $name 密钥';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return '添加 $name 密钥';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return '粘贴来自 $owner 的新密钥。它会直接发送到 Hermes，之后不再显示。';
+  }
+
+  @override
+  String get keys_sheet_field_label => '新密钥';
+
+  @override
+  String get keys_sheet_field_hint => '粘贴密钥';
+
+  @override
+  String get keys_sheet_paste => '粘贴';
+
+  @override
+  String get keys_sheet_nothing_pasted => '尚未粘贴';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return '已粘贴 · 尾号 $last4';
+  }
+
+  @override
+  String get keys_confirm_title => '确认是你本人';
+
+  @override
+  String get keys_confirm_body => '保存密钥会改变 Hermes 能访问的内容。';
+
+  @override
+  String get keys_confirm_touch => '请触摸传感器';
+
+  @override
+  String get keys_confirm_reason => '确认以更改 Hermes 密钥';
+
+  @override
+  String get keys_confirm_unavailable => '请在此手机上设置指纹或面部解锁后再更改密钥。';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return '正在保存到 1Password 并用 $owner 测试…';
+  }
+
+  @override
+  String get keys_sheet_saved => '密钥已保存';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner 已接受。现在尾号为 $last4。';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return '已保存。现在尾号为 $last4。下次使用 $owner 时 Hermes 会检查它。';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return '旧密钥已从 Hermes 移除；也请在 $owner 中撤销它。';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner 拒绝了新密钥';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return '尾号 $last4 的密钥已保存，但无法使用。请恢复之前的密钥，或换一个试试。';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return '尾号 $last4 的密钥已保存，但无法使用。请换一个密钥试试。';
+  }
+
+  @override
+  String get keys_sheet_restore => '恢复之前的密钥';
+
+  @override
+  String get keys_sheet_try_another => '换一个密钥';
+
+  @override
+  String get keys_sheet_restoring => '正在恢复之前的密钥…';
+
+  @override
+  String get keys_sheet_restored => '已恢复之前的密钥';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return '尾号再次为 $last4。';
+  }
+
+  @override
+  String get keys_done => '完成';
+
+  @override
+  String get keys_error_nonce => '确认已过期。请重新保存。';
+
+  @override
+  String get keys_error_write_failed => '无法保存到 1Password。未做任何更改。';
+
+  @override
+  String get keys_error_not_hermes => '此 1Password 项目不是 Hermes 创建的，因此不会更改它。';
+
+  @override
+  String get keys_error_nothing_to_restore => '已没有可恢复的旧密钥。';
+
+  @override
+  String get keys_error_unsupported => '此 Hermes 还不能更改密钥。请更新网关后在此更改密钥。';
+
+  @override
+  String get keys_sign_in_unavailable => '此网关暂不支持登录。';
+
+  @override
+  String get keys_sign_in_started => '已在网关上开始登录。';
+
+  @override
+  String get keys_sign_in_in_browser => '请在浏览器中完成登录。';
+
+  @override
+  String get keys_move => '移到 1Password';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes 会复制它，确认 $owner 仍可正常使用，然后从 .env 中移除。';
+  }
+
+  @override
+  String get keys_moving => '正在移动…';
+
+  @override
+  String get keys_moved => '已移到 1Password';
+
+  @override
+  String get keys_move_undone => '已撤销移动';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner 未通过检查，因此密钥仍保留在 .env 中。';
   }
 }

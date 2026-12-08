@@ -6943,9 +6943,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This Hermes doesn\'t list keys yet. Update the gateway to manage keys here.';
 
   @override
-  String get keys_not_available_yet => 'Not available yet.';
-
-  @override
   String get keys_owner_mcp => 'MCP server';
 
   @override
@@ -7041,5 +7038,162 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$count tool',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return 'Replace $name key';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return 'Add $name key';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return 'Paste a new key from $owner. It goes straight to Hermes and is never shown again.';
+  }
+
+  @override
+  String get keys_sheet_field_label => 'New key';
+
+  @override
+  String get keys_sheet_field_hint => 'Paste key';
+
+  @override
+  String get keys_sheet_paste => 'Paste';
+
+  @override
+  String get keys_sheet_nothing_pasted => 'Nothing pasted yet';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return 'Pasted · ends in $last4';
+  }
+
+  @override
+  String get keys_confirm_title => 'Confirm it\'s you';
+
+  @override
+  String get keys_confirm_body => 'Saving a key changes what Hermes can reach.';
+
+  @override
+  String get keys_confirm_touch => 'Touch the sensor';
+
+  @override
+  String get keys_confirm_reason => 'Confirm to change a Hermes key';
+
+  @override
+  String get keys_confirm_unavailable =>
+      'Set up a fingerprint or face unlock on this phone to change keys.';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return 'Saving to 1Password and testing with $owner…';
+  }
+
+  @override
+  String get keys_sheet_saved => 'Key saved';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner accepted it. Now ends in $last4.';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return 'Saved. Now ends in $last4. Hermes checks it the next time $owner is used.';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return 'The old key is gone from Hermes; revoke it in $owner too.';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner rejected the new key';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return 'It\'s saved and ends in $last4, but it doesn\'t work. Restore the previous key, or try another.';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return 'It\'s saved and ends in $last4, but it doesn\'t work. Try another key.';
+  }
+
+  @override
+  String get keys_sheet_restore => 'Restore previous key';
+
+  @override
+  String get keys_sheet_try_another => 'Try another key';
+
+  @override
+  String get keys_sheet_restoring => 'Restoring the previous key…';
+
+  @override
+  String get keys_sheet_restored => 'Previous key restored';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return 'It ends in $last4 again.';
+  }
+
+  @override
+  String get keys_done => 'Done';
+
+  @override
+  String get keys_error_nonce => 'The confirmation expired. Save again.';
+
+  @override
+  String get keys_error_write_failed =>
+      'Couldn\'t save to 1Password. Nothing changed.';
+
+  @override
+  String get keys_error_not_hermes =>
+      'Hermes didn\'t create this 1Password item, so it won\'t change it.';
+
+  @override
+  String get keys_error_nothing_to_restore =>
+      'There\'s no previous key to restore any more.';
+
+  @override
+  String get keys_error_unsupported =>
+      'This Hermes can\'t change keys yet. Update the gateway to change keys here.';
+
+  @override
+  String get keys_sign_in_unavailable =>
+      'Sign-in isn\'t available on this gateway yet.';
+
+  @override
+  String get keys_sign_in_started => 'Sign-in started on the gateway.';
+
+  @override
+  String get keys_sign_in_in_browser => 'Finish signing in in your browser.';
+
+  @override
+  String get keys_move => 'Move to 1Password';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes copies it, checks $owner still works, then removes it from .env.';
+  }
+
+  @override
+  String get keys_moving => 'Moving…';
+
+  @override
+  String get keys_moved => 'Moved to 1Password';
+
+  @override
+  String get keys_move_undone => 'Move undone';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner failed its check, so the key stays in .env.';
   }
 }

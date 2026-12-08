@@ -7063,9 +7063,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот Hermes пока не показывает ключи. Обновите шлюз, чтобы управлять ими здесь.';
 
   @override
-  String get keys_not_available_yet => 'Пока недоступно.';
-
-  @override
   String get keys_owner_mcp => 'Сервер MCP';
 
   @override
@@ -7163,5 +7160,162 @@ class AppLocalizationsRu extends AppLocalizations {
       one: '$count инструмент',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return 'Заменить ключ $name';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return 'Добавить ключ $name';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return 'Вставьте новый ключ от $owner. Он сразу уходит в Hermes и больше не показывается.';
+  }
+
+  @override
+  String get keys_sheet_field_label => 'Новый ключ';
+
+  @override
+  String get keys_sheet_field_hint => 'Вставьте ключ';
+
+  @override
+  String get keys_sheet_paste => 'Вставить';
+
+  @override
+  String get keys_sheet_nothing_pasted => 'Пока ничего не вставлено';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return 'Вставлен · заканчивается на $last4';
+  }
+
+  @override
+  String get keys_confirm_title => 'Подтвердите, что это вы';
+
+  @override
+  String get keys_confirm_body =>
+      'Сохранённый ключ меняет, к чему у Hermes есть доступ.';
+
+  @override
+  String get keys_confirm_touch => 'Коснитесь сенсора';
+
+  @override
+  String get keys_confirm_reason => 'Подтвердите изменение ключа Hermes';
+
+  @override
+  String get keys_confirm_unavailable =>
+      'Чтобы менять ключи, настройте на телефоне отпечаток пальца или разблокировку по лицу.';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return 'Сохраняем в 1Password и проверяем в $owner…';
+  }
+
+  @override
+  String get keys_sheet_saved => 'Ключ сохранён';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner принял ключ. Теперь он заканчивается на $last4.';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return 'Сохранён. Теперь заканчивается на $last4. Hermes проверит его при следующем использовании $owner.';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return 'Старого ключа в Hermes больше нет; отзовите его и в $owner.';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner отклонил новый ключ';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return 'Ключ сохранён и заканчивается на $last4, но не работает. Восстановите прежний ключ или попробуйте другой.';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return 'Ключ сохранён и заканчивается на $last4, но не работает. Попробуйте другой ключ.';
+  }
+
+  @override
+  String get keys_sheet_restore => 'Восстановить прежний ключ';
+
+  @override
+  String get keys_sheet_try_another => 'Попробовать другой ключ';
+
+  @override
+  String get keys_sheet_restoring => 'Восстанавливаем прежний ключ…';
+
+  @override
+  String get keys_sheet_restored => 'Прежний ключ восстановлен';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return 'Он снова заканчивается на $last4.';
+  }
+
+  @override
+  String get keys_done => 'Готово';
+
+  @override
+  String get keys_error_nonce => 'Подтверждение истекло. Сохраните ещё раз.';
+
+  @override
+  String get keys_error_write_failed =>
+      'Не удалось сохранить в 1Password. Ничего не изменилось.';
+
+  @override
+  String get keys_error_not_hermes =>
+      'Эту запись 1Password создал не Hermes, поэтому он её не меняет.';
+
+  @override
+  String get keys_error_nothing_to_restore =>
+      'Прежнего ключа для восстановления больше нет.';
+
+  @override
+  String get keys_error_unsupported =>
+      'Этот Hermes пока не умеет менять ключи. Обновите шлюз, чтобы менять их здесь.';
+
+  @override
+  String get keys_sign_in_unavailable => 'Вход на этом шлюзе пока недоступен.';
+
+  @override
+  String get keys_sign_in_started => 'Вход запущен на шлюзе.';
+
+  @override
+  String get keys_sign_in_in_browser => 'Завершите вход в браузере.';
+
+  @override
+  String get keys_move => 'Перенести в 1Password';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes копирует ключ, проверяет, что $owner работает, и только потом удаляет его из .env.';
+  }
+
+  @override
+  String get keys_moving => 'Переносим…';
+
+  @override
+  String get keys_moved => 'Перенесено в 1Password';
+
+  @override
+  String get keys_move_undone => 'Перенос отменён';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner не прошёл проверку, поэтому ключ остаётся в .env.';
   }
 }

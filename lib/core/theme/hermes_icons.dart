@@ -464,6 +464,9 @@ abstract final class HermesIcons {
   /// Phosphor `barbell` (regular). Replaces `fitness_center_rounded`.
   static const IconData fitnessCenter = IconData(0xe0b6, fontFamily: _regular);
 
+  /// Phosphor `fingerprint` (regular). Added: the key-change confirmation.
+  static const IconData fingerprint = IconData(0xe23e, fontFamily: _regular);
+
   /// Phosphor `flag` (regular). Replaces `flag_rounded`.
   static const IconData flag = IconData(0xe244, fontFamily: _regular);
 
