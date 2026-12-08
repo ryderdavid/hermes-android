@@ -6413,4 +6413,192 @@ class AppLocalizationsJa extends AppLocalizations {
   String mock_pin_label(int n, String label) {
     return '$n. $label';
   }
+
+  @override
+  String get gemini_settings_title => 'Gemini';
+
+  @override
+  String get gemini_settings_summary =>
+      'サブスクリプションの Antigravity と従量課金の Gemini API';
+
+  @override
+  String get route_label_subscription => 'サブスクリプション';
+
+  @override
+  String get route_label_metered => '従量課金';
+
+  @override
+  String get route_label_experimental => '試験運用';
+
+  @override
+  String get gemini_antigravity => 'Antigravity';
+
+  @override
+  String get gemini_antigravity_summary =>
+      'Mac の agy CLI 経由の Gemini。Antigravity のサブスクリプションで支払われます。';
+
+  @override
+  String get gemini_status_ready => '準備完了';
+
+  @override
+  String get gemini_status_not_signed_in => '未サインイン';
+
+  @override
+  String get gemini_status_not_installed => '未インストール';
+
+  @override
+  String get gemini_status_unknown => '未確認';
+
+  @override
+  String get gemini_status_unknown_detail =>
+      'Antigravity のチャット開始時かモデル一覧の更新時に確認されます。';
+
+  @override
+  String get gemini_sign_in_instruction => 'Mac で `agy` を一度実行してサインインしてください';
+
+  @override
+  String get gemini_install_instruction =>
+      'Mac に Antigravity CLI をインストールしてください';
+
+  @override
+  String get gemini_default_model => '既定のモデル';
+
+  @override
+  String get gemini_agy_default => 'Antigravity の既定';
+
+  @override
+  String get gemini_idle_timeout => 'アイドル状態のセッションを閉じるまで';
+
+  @override
+  String gemini_minutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String get gemini_api => 'Gemini API';
+
+  @override
+  String get gemini_api_switch => 'Gemini API を使う';
+
+  @override
+  String get gemini_paid_per_call => '呼び出しごとに Google デベロッパー クレジットから支払われます。';
+
+  @override
+  String get gemini_estimate_note =>
+      'ここに表示される費用は Hermes の推定で、Google の請求額ではありません。';
+
+  @override
+  String get gemini_key_ref_label => '1Password の参照';
+
+  @override
+  String get gemini_key_ref_hint => 'op://vault/item/field';
+
+  @override
+  String get gemini_key_ref_helper =>
+      'Hermes はキーを 1Password から読み取り、メモリ内にのみ保持します。';
+
+  @override
+  String get gemini_key_ref_needed => '先にキーの 1Password 参照を入力してください';
+
+  @override
+  String get gemini_key_ref_invalid => '参照は op:// で始まります。キーそのものは受け付けません。';
+
+  @override
+  String get gemini_key_test => 'テスト';
+
+  @override
+  String get gemini_key_works => 'キーは有効です';
+
+  @override
+  String get gemini_key_refused => '1Password の Gemini API キーが拒否されました';
+
+  @override
+  String get gemini_key_unreachable => '1Password Connect に接続できません';
+
+  @override
+  String get gemini_use_for => 'Gemini API の用途';
+
+  @override
+  String get gemini_use_chats => 'チャット';
+
+  @override
+  String get gemini_use_chats_detail => 'Gemini API のモデルを設定したチャット';
+
+  @override
+  String get gemini_use_delegation => '委任タスク';
+
+  @override
+  String get gemini_use_delegation_detail =>
+      'Gemini API のモデルで実行するよう指定されたスレッドとワーカー';
+
+  @override
+  String get gemini_use_background => 'バックグラウンド タスク';
+
+  @override
+  String get gemini_use_background_detail => 'タイトル、要約、圧縮などの補助的な呼び出し';
+
+  @override
+  String get gemini_budget => '月間予算 (USD)';
+
+  @override
+  String get gemini_budget_note => '申告された Google デベロッパー クレジットに基づく値。未確認';
+
+  @override
+  String gemini_budget_spent(String spent, String budget) {
+    return '今月 $budget 中 $spent（推定）';
+  }
+
+  @override
+  String gemini_budget_semantics(String spent, String budget) {
+    return 'Gemini API の予算、今月 $budget 中 $spent を使用（推定）';
+  }
+
+  @override
+  String get gemini_budget_reached => '予算に達しました';
+
+  @override
+  String gemini_budget_warning(int percent) {
+    return '今月の予算の $percent% を使用';
+  }
+
+  @override
+  String gemini_tokens_this_month(int tokens, int calls) {
+    return '今月 $tokens トークン・$calls 回の呼び出し';
+  }
+
+  @override
+  String get gemini_at_limit => '上限に達したら';
+
+  @override
+  String get gemini_at_limit_stop => '停止';
+
+  @override
+  String get gemini_at_limit_fallback => '切り替え';
+
+  @override
+  String gemini_fallback_model(String model, String provider) {
+    return '切り替えるとチャットは $model（$provider）になります';
+  }
+
+  @override
+  String get route_reason_turn_on_gemini => '設定で Gemini API をオンにしてください';
+
+  @override
+  String get route_reason_link_key =>
+      '設定で Gemini API キーの 1Password 参照をリンクしてください';
+
+  @override
+  String get route_reason_not_listed => 'Gemini API にこのモデルはありません';
+
+  @override
+  String get route_reason_not_signed_in =>
+      'Antigravity にサインインしていません。Mac で `agy` を一度実行してサインインしてください。';
+
+  @override
+  String model_sheet_budget_line(String spent, String budget) {
+    return '今月 $budget 中 $spent';
+  }
+
+  @override
+  String get route_error_change_model => 'モデルを変更';
 }
