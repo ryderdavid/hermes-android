@@ -215,7 +215,7 @@ does not touch them.
 |---|---|
 | `agent_message_chunk` | streamed reply text |
 | `agent_thought_chunk` | reasoning |
-| `tool_call` / `tool_call_update` | tool activity rows (whole arguments; no deltas) |
+| `tool_call` / `tool_call_update` | tool activity rows (whole arguments; no deltas), named by `agy`'s own `name` field (`mcp_hermes_<tool>` shows as the Hermes tool name), else `antigravity.<kind>` |
 | `plan` | progress note with steps |
 | `stopReason: end_turn` | turn complete |
 | `stopReason: max_tokens` | turn complete, with "Antigravity stopped at its output limit" |
@@ -223,6 +223,9 @@ does not touch them.
 | `stopReason: cancelled` | turn interrupted |
 | `session/request_permission` | the chat's own approval card (GR6) |
 | `config_option_update` moving model or level | a warning on the turn: "Antigravity switched the model from X to Y" |
+| `session_info_update` with a title | the chat's title, only over no title or Hermes' placeholder (never the owner's or the title model's) |
+| `usage_update` `{used, size}` | the chat's context ring (context in use and window) |
+| prompt result `usage` | the chat's token counts |
 
 - **Interrupt:** `session/cancel`; open permission requests are answered
   `cancelled`. If `agy` ends the turn within the cancel timeout, the
@@ -237,9 +240,16 @@ does not touch them.
 - **No silent fallback.** The chat's `fallback_model` is not used on route
   A. Every failure ends the turn with its message (GR11).
 - **Compression:** Hermes' compression does not run on route A; `agy`
-  manages its own context. No context ring is reported, so none is shown.
-- **Usage:** no token counts (ACP reports none) and no cost; the turn
-  records requested and served model as threads do.
+  manages its own context. Its `usage_update` (live smoke, 1.5.25) gives
+  the context ring: `used` of `size` (1,048,576).
+- **Usage:** token counts from each prompt result's `usage` (ACP
+  `inputTokens` taken to include `cachedReadTokens`, a guess); no cost.
+  The turn records requested and served model as threads do.
+- **Title:** `agy`'s generated title (`session_info_update`) names the chat
+  with no auxiliary model. It is stored at the title model's authority, so
+  it replaces only an empty or placeholder title; the owner's title and a
+  title the auxiliary model already wrote stay. Whichever of `agy` and a
+  configured title model lands first wins.
 
 ### GR6. Approvals on route A
 
@@ -626,9 +636,9 @@ shape is still unrecorded (GR11 detection stays a guess).
   approval card. The MCP call timeout is not visible: `agy` has a
   per-server `timeoutSeconds` in its own `mcp_config.json`, ACP
   `mcpServers` carries none, so the 600 s figure stays a guess.
-- **Also seen, not used.** `usage_update` (context used and size,
-  1,048,576), `session_info_update` with a generated title, and token
-  `usage` on each prompt result.
+- **Also seen, not used then** (used since `hermes-agent-m82.11`, GR5).
+  `usage_update` (context used and size, 1,048,576), `session_info_update`
+  with a generated title, and token `usage` on each prompt result.
 
 ## Open Questions
 
