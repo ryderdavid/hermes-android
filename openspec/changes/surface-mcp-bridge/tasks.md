@@ -15,10 +15,13 @@ Bead: hermes-agent-dc5.22.
 - [x] 1.2 [gateway] Per-session binding by secret (MB3) and genUI D17
   lookups. Verify refusals for a missing binding and another session's
   surface id.
-- [ ] 1.3 [gateway] Chat sessions on `antigravity-acp`: warm a relay
+- [x] 1.3 [gateway] Chat sessions on `antigravity-acp`: warm a relay
   instance and pass it in `session/new` `mcpServers` when a viewer
   advertised surfaces and the model is not local (MB7). Verify with a
   launch test that the tools are listed, and absent without a viewer.
+  Done by the gemini-chat-routes route A chat (hermes-agent-m82.1):
+  `agent/antigravity_runtime.py` `_surface_bridge` passes the chat-scope
+  bridge; `tests/tui_gateway/test_bridge_chat_tools.py` 15/15 on a604ebd572.
 - [x] 1.4 [gateway] Run workers: add the surface tools to the existing
   relay under the worker-visual grant, `base_revision` required. Verify a
   worker card lands in the originating chat.
