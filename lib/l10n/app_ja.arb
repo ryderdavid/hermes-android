@@ -976,6 +976,7 @@
   "surface_diagram_open_in_canvas": "キャンバスで開く",
   "surface_diagram_canvas_unavailable": "この接続ではキャンバスを開けません。",
   "surface_diagram_canvas_failed": "キャンバスを開けませんでした。",
+  "surface_diagram_edges_left_out": "{count, plural, other{{count} 本の接続はキャンバスに入りきらないため省略されます。}}",
   "surface_sequence_more_actors": "{count, plural, other{ほかに{count}人のアクター}}",
   "surface_sequence_expand": "すべてのアクターを表示",
   "surface_a11y_sequence_actors": "アクター: {actors}",

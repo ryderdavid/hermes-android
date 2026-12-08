@@ -527,18 +527,32 @@ class ChatCanvasBinding extends ChangeNotifier {
       ..applySnapshot(surface);
     onCreated?.call(surfaceId);
     var held = store.envelope(surfaceId) ?? surface;
-    // Filled already (this is a reopen): it is the owner's canvas now.
-    if (CanvasDocument.ofPayload(held.payload)?.elements.isNotEmpty ?? true) {
+    final elements = CanvasDocument.ofPayload(held.payload)?.elements;
+    // Filled already (this is a reopen): it is the owner's canvas now,
+    // unless its fill was cut short (the fill mark is still on it). Then the
+    // missing elements are added.
+    if (elements == null ||
+        elements.isNotEmpty &&
+            !elements.any(
+              (e) =>
+                  e.json['data'] is Map &&
+                  (e.json['data'] as Map).containsKey(diagramFillMark),
+            )) {
       return surfaceId;
     }
+    final batches = diagramCanvasFill(
+      source,
+    ).batches({for (final e in elements) e.id: e.json});
     var revision = held.revision;
-    for (final (index, ops) in diagramCanvasBatches(source).indexed) {
+    for (final ops in batches) {
       final int next;
       try {
         next = await gateway.apply(
           surfaceId: surfaceId,
           baseRevision: revision,
-          requestId: '${source.requestId}_fill_$index',
+          // One batch per revision: a resumed fill sends new requests, and
+          // a retry of the same one is answered once.
+          requestId: '${source.requestId}_fill_$revision',
           ops: ops,
         );
       } catch (_) {

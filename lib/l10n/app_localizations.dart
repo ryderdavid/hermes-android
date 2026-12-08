@@ -6316,6 +6316,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the canvas.'**
   String get surface_diagram_canvas_failed;
 
+  /// On the card that stands for a Diagram over 40 nodes: how many of its edges do not fit in the canvas it opens (500 elements or 256 KiB) and are left out (hermes-catalog-v1-1 C3-D8).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} connection doesn\'t fit in the canvas and is left out.} other{{count} connections don\'t fit in the canvas and are left out.}}'**
+  String surface_diagram_edges_left_out(int count);
+
   /// Under a Sequence on a phone that shows only its first four actors: how many more the expanded view shows (hermes-catalog-v1-1 C3-D7).
   ///
   /// In en, this message translates to:

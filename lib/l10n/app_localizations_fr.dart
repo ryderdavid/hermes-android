@@ -3859,6 +3859,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'ouvrir le canevas.';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count liens ne tiennent pas dans le canevas et sont omis.',
+      one: '$count lien ne tient pas dans le canevas et est omis.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

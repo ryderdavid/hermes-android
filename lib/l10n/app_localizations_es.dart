@@ -3844,6 +3844,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get surface_diagram_canvas_failed => 'No se pudo abrir el lienzo.';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conexiones no caben en el lienzo y se omiten.',
+      one: '$count conexión no cabe en el lienzo y se omite.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

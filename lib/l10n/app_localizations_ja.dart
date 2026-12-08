@@ -3727,6 +3727,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_diagram_canvas_failed => 'キャンバスを開けませんでした。';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 本の接続はキャンバスに入りきらないため省略されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

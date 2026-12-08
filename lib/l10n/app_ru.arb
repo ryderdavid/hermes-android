@@ -976,6 +976,7 @@
   "surface_diagram_open_in_canvas": "Открыть на холсте",
   "surface_diagram_canvas_unavailable": "Это подключение не может открывать холсты.",
   "surface_diagram_canvas_failed": "Не удалось открыть холст.",
+  "surface_diagram_edges_left_out": "{count, plural, one{{count} связь не помещается на холст и не показана.} few{{count} связи не помещаются на холст и не показаны.} many{{count} связей не помещаются на холст и не показаны.} other{{count} связи не помещаются на холст и не показаны.}}",
   "surface_sequence_more_actors": "{count, plural, one{Ещё {count} участник} few{Ещё {count} участника} many{Ещё {count} участников} other{Ещё {count} участника}}",
   "surface_sequence_expand": "Показать всех участников",
   "surface_a11y_sequence_actors": "Участники: {actors}",

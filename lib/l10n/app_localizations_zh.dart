@@ -3693,6 +3693,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_diagram_canvas_failed => '无法打开画布。';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 条连线放不进画布，已省略。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9889,6 +9899,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_diagram_canvas_failed => '无法打开画布。';
+
+  @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 条连线放不进画布，已省略。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String surface_sequence_more_actors(int count) {

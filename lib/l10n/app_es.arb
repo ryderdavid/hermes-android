@@ -976,6 +976,7 @@
   "surface_diagram_open_in_canvas": "Abrir en el lienzo",
   "surface_diagram_canvas_unavailable": "Esta conexión no puede abrir lienzos.",
   "surface_diagram_canvas_failed": "No se pudo abrir el lienzo.",
+  "surface_diagram_edges_left_out": "{count, plural, one{{count} conexión no cabe en el lienzo y se omite.} other{{count} conexiones no caben en el lienzo y se omiten.}}",
   "surface_sequence_more_actors": "{count, plural, one{{count} actor más} other{{count} actores más}}",
   "surface_sequence_expand": "Mostrar todos los actores",
   "surface_a11y_sequence_actors": "Actores: {actors}",

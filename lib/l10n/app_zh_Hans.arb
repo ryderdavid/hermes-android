@@ -976,6 +976,7 @@
   "surface_diagram_open_in_canvas": "在画布中打开",
   "surface_diagram_canvas_unavailable": "此连接无法打开画布。",
   "surface_diagram_canvas_failed": "无法打开画布。",
+  "surface_diagram_edges_left_out": "{count, plural, other{有 {count} 条连线放不进画布，已省略。}}",
   "surface_sequence_more_actors": "{count, plural, other{还有 {count} 个参与者}}",
   "surface_sequence_expand": "显示所有参与者",
   "surface_a11y_sequence_actors": "参与者：{actors}",

@@ -3872,6 +3872,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_diagram_canvas_failed => 'Не удалось открыть холст.';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count связи не помещаются на холст и не показаны.',
+      many: '$count связей не помещаются на холст и не показаны.',
+      few: '$count связи не помещаются на холст и не показаны.',
+      one: '$count связь не помещается на холст и не показана.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
