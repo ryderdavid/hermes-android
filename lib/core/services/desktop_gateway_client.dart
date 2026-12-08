@@ -17,6 +17,7 @@ import 'pending_approval_inbox.dart';
 import 'projects_gateway_client.dart';
 import 'project_board_client.dart';
 import '../surfaces/canvas/canvas_wire.dart';
+import '../surfaces/mcp_app/mcp_app_wire.dart';
 import '../surfaces/mock/mock_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
@@ -1008,6 +1009,7 @@ class DesktopGatewayClient {
     required StreamCallback onEvent,
     required void Function() onSent,
     Map<String, dynamic>? surfaceContext,
+    List<String> mcpAppSurfaceIds = const [],
     String? clientSendId,
   }) async {
     await _callSessionScoped(sessionId, (gateway) {
@@ -1030,6 +1032,15 @@ class DesktopGatewayClient {
             ? (_capabilities.uiMockCommentFrame
                   ? surfaceContext
                   : mockContextWithoutFrames(surfaceContext))
+            : null,
+        // The MCP App views on screen (contract §14a): only to a gateway
+        // that hosts them, which takes the param.
+        mcpAppContext: _capabilities.uiMcpApps && mcpAppSurfaceIds.isNotEmpty
+            ? {
+                'surface_ids': mcpAppSurfaceIds
+                    .take(McpAppRpc.maxContextSurfaces)
+                    .toList(),
+              }
             : null,
         clientSendId: _capabilities.promptClientSendId ? clientSendId : null,
         expectedScopeRevision: scope?.revision,
@@ -2089,6 +2100,21 @@ class DesktopGatewayClient {
       ...params,
       'session_id': gateway.sessionId,
     }),
+  );
+
+  /// One MCP App host call on the chat bound to [sessionId] (`ui.mcp.*`,
+  /// contract §14a). A refusal is a `JsonRpcError` with the gateway's code.
+  Future<Map<String, dynamic>> mcpAppCall(
+    String sessionId,
+    String method,
+    Map<String, dynamic> params, {
+    Duration timeout = const Duration(seconds: 30),
+  }) => _callSessionScoped(
+    sessionId,
+    (gateway) => gateway.client.mcpAppCall(method, {
+      ...params,
+      'session_id': gateway.sessionId,
+    }, timeout: timeout),
   );
 
   // ── Threads (background subagents) and coordinator mode ───────────────

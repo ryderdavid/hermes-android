@@ -1608,5 +1608,22 @@
   "scope_decision_scope_unassigned": "Não atribuído",
   "scope_decision_actor_main": "Agente do chat principal",
   "scope_decision_actor_worker": "Worker ({id})",
-  "scope_decision_actor_worker_unnamed": "Worker"
+  "scope_decision_actor_worker_unnamed": "Worker",
+  "mcp_app_open_on_mac": "Abrir no Mac",
+  "mcp_app_open_on_mac_sent": "Enviado para o Mac.",
+  "mcp_app_open_on_mac_detached": "O Mac já não está ligado. O resultado fica aqui.",
+  "mcp_app_open_on_mac_failed": "Não foi possível abrir no Mac.",
+  "mcp_app_view_off": "As apps MCP estão desativadas para {server} neste telemóvel.",
+  "mcp_app_view_failed": "Não foi possível mostrar a interface.",
+  "mcp_app_view_replaced": "Abriu-se outra vista de app, por isso esta foi fechada.",
+  "mcp_apps_setting_title": "Apps MCP neste telemóvel",
+  "mcp_apps_setting_off": "Desativadas para todos os servidores",
+  "mcp_apps_setting_on": "{count, plural, one{Ativadas para {count} servidor} other{Ativadas para {count} servidores}}",
+  "mcp_apps_risk": "Uma app MCP executa o código do próprio servidor neste telemóvel. A WebView deste telemóvel não consegue bloquear WebRTC a partir de um frame vazio nem o preconnect, por isso uma app pode enviar o que mostra para qualquer anfitrião, seja qual for a política de rede que declare.",
+  "mcp_apps_confirm_title": "Ativar as apps MCP para {server}?",
+  "mcp_apps_confirm_scope": "Aplica-se apenas a {server}, a partir da próxima ligação. Pode desativar aqui a qualquer momento.",
+  "mcp_apps_confirm_action": "Ativar",
+  "mcp_apps_servers": "Servidores",
+  "mcp_apps_no_servers": "Este gateway não tem servidores MCP.",
+  "mcp_apps_load_failed": "Não foi possível ler os servidores MCP do gateway. Os servidores que ativou continuam na lista."
 }

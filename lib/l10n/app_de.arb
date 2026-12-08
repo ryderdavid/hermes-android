@@ -1608,5 +1608,22 @@
   "scope_decision_scope_unassigned": "Nicht zugewiesen",
   "scope_decision_actor_main": "Haupt-Chat-Agent",
   "scope_decision_actor_worker": "Worker ({id})",
-  "scope_decision_actor_worker_unnamed": "Worker"
+  "scope_decision_actor_worker_unnamed": "Worker",
+  "mcp_app_open_on_mac": "Auf dem Mac öffnen",
+  "mcp_app_open_on_mac_sent": "An den Mac gesendet.",
+  "mcp_app_open_on_mac_detached": "Der Mac ist nicht mehr verbunden. Das Ergebnis bleibt hier.",
+  "mcp_app_open_on_mac_failed": "Konnte nicht auf dem Mac geöffnet werden.",
+  "mcp_app_view_off": "MCP-Apps sind für {server} auf diesem Telefon aus.",
+  "mcp_app_view_failed": "Die Oberfläche konnte nicht angezeigt werden.",
+  "mcp_app_view_replaced": "Eine andere App-Ansicht wurde geöffnet, daher wurde diese geschlossen.",
+  "mcp_apps_setting_title": "MCP-Apps auf diesem Telefon",
+  "mcp_apps_setting_off": "Für alle Server aus",
+  "mcp_apps_setting_on": "{count, plural, one{Für {count} Server an} other{Für {count} Server an}}",
+  "mcp_apps_risk": "Eine MCP-App führt den eigenen Code eines Servers auf diesem Telefon aus. Die WebView dieses Telefons kann WebRTC aus einem leeren Frame und Preconnect nicht blockieren. Eine App könnte also das, was sie anzeigt, an jeden Host senden, egal welche Netzwerkregeln sie angibt.",
+  "mcp_apps_confirm_title": "MCP-Apps für {server} einschalten?",
+  "mcp_apps_confirm_scope": "Das gilt nur für {server}, ab der nächsten Verbindung. Du kannst es hier jederzeit ausschalten.",
+  "mcp_apps_confirm_action": "Einschalten",
+  "mcp_apps_servers": "Server",
+  "mcp_apps_no_servers": "Dieses Gateway hat keine MCP-Server.",
+  "mcp_apps_load_failed": "Die MCP-Server des Gateways konnten nicht gelesen werden. Eingeschaltete Server werden weiter angezeigt."
 }

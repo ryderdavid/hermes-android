@@ -1088,7 +1088,8 @@ class WsClient {
   /// out here. [ackTimeout] bounds the wait for the admission answer.
   ///
   /// [surfaceContext] is the optional `surface_context` param (a canvas
-  /// selection), and [clientSendId] the optional diagnostic id
+  /// selection), [mcpAppContext] the optional `mcp_app_context` (the MCP App
+  /// views on screen, contract §14a), and [clientSendId] the optional diagnostic id
   /// ([promptSubmitClientSendIdParam]). Each is sent only when given; the
   /// caller checks that the gateway advertised it, because a gateway that
   /// does not know the param refuses the whole call.
@@ -1100,6 +1101,7 @@ class WsClient {
     Duration timeout = const Duration(minutes: 10),
     Duration ackTimeout = promptSubmitAckTimeout,
     Map<String, dynamic>? surfaceContext,
+    Map<String, dynamic>? mcpAppContext,
     String? clientSendId,
     int? expectedScopeRevision,
     String? expectedProjectId,
@@ -1178,6 +1180,7 @@ class WsClient {
             'session_id': sessionId,
             'text': message,
             'surface_context': ?surfaceContext,
+            'mcp_app_context': ?mcpAppContext,
             promptSubmitClientSendIdParam: ?clientSendId,
             'expected_scope_revision': ?expectedScopeRevision,
             'expected_project_id': ?expectedProjectId,
@@ -1767,9 +1770,10 @@ class WsClient {
   /// too, so a caller never reads fields off a missing payload.
   Future<Map<String, dynamic>> _threadCall(
     String method,
-    Map<String, dynamic> params,
-  ) async {
-    final response = await send(method, params);
+    Map<String, dynamic> params, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final response = await send(method, params, timeout: timeout);
     final error = response['error'];
     if (error != null) {
       throw _gatewayResponseError(
@@ -1791,6 +1795,15 @@ class WsClient {
     String method,
     Map<String, dynamic> params,
   ) => _threadCall(method, params);
+
+  /// One MCP App host call (`ui.mcp.*`, hermes-agent `docs/ui-surfaces.md`
+  /// §14a). `ui.mcp.message` gets a long [timeout]: a view's tool call can
+  /// wait for the owner's approval.
+  Future<Map<String, dynamic>> mcpAppCall(
+    String method,
+    Map<String, dynamic> params, {
+    Duration timeout = const Duration(seconds: 30),
+  }) => _threadCall(method, params, timeout: timeout);
 
   /// The live threads of one chat (`subagent.list`).
   Future<ThreadRosterSnapshot> listSubagents(String sessionId) async {

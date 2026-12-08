@@ -6682,4 +6682,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => 'ワーカー';
+
+  @override
+  String get mcp_app_open_on_mac => 'Mac で開く';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Mac に送信しました。';
+
+  @override
+  String get mcp_app_open_on_mac_detached => 'Mac との接続が切れました。結果はここに残ります。';
+
+  @override
+  String get mcp_app_open_on_mac_failed => 'Mac で開けませんでした。';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return 'このスマートフォンでは $server の MCP アプリはオフです。';
+  }
+
+  @override
+  String get mcp_app_view_failed => 'インターフェースを表示できませんでした。';
+
+  @override
+  String get mcp_app_view_replaced => '別のアプリ表示を開いたため、この表示は閉じました。';
+
+  @override
+  String get mcp_apps_setting_title => 'このスマートフォンの MCP アプリ';
+
+  @override
+  String get mcp_apps_setting_off => 'すべてのサーバーでオフ';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 台のサーバーでオン',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'MCP アプリは、サーバー独自のコードをこのスマートフォンで実行します。このスマートフォンの WebView は空のフレームからの WebRTC や preconnect をブロックできないため、アプリは宣言したネットワークポリシーに関係なく、表示内容を任意のホストに送信できます。';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return '$server の MCP アプリをオンにしますか？';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return '$server にのみ、次回の接続から適用されます。ここでいつでもオフにできます。';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => 'オンにする';
+
+  @override
+  String get mcp_apps_servers => 'サーバー';
+
+  @override
+  String get mcp_apps_no_servers => 'このゲートウェイには MCP サーバーがありません。';
+
+  @override
+  String get mcp_apps_load_failed =>
+      'ゲートウェイの MCP サーバーを読み込めませんでした。オンにしたサーバーは引き続き表示されます。';
 }

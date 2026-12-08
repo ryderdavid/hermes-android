@@ -10996,6 +10996,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worker'**
   String get scope_decision_actor_worker_unnamed;
+
+  /// Secondary text button under an MCP App result in the chat; sends the view to the attached Hermes desktop app (mcp-apps-host).
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the Mac'**
+  String get mcp_app_open_on_mac;
+
+  /// Snackbar after Open on the Mac succeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the Mac.'**
+  String get mcp_app_open_on_mac_sent;
+
+  /// Snackbar when the desktop app detached before Open on the Mac arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'The Mac is no longer attached. The result stays here.'**
+  String get mcp_app_open_on_mac_detached;
+
+  /// Snackbar when Open on the Mac failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open it on the Mac.'**
+  String get mcp_app_open_on_mac_failed;
+
+  /// Note beside an MCP App result when the owner has not turned MCP Apps on for its server. server is the MCP server name.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP Apps are off for {server} on this phone.'**
+  String mcp_app_view_off(String server);
+
+  /// Note beside an MCP App result when its interface could not be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'The interface could not be displayed.'**
+  String get mcp_app_view_failed;
+
+  /// Note when a second MCP App view opened and closed this one (at most one live view).
+  ///
+  /// In en, this message translates to:
+  /// **'Another app view opened, so this one was closed.'**
+  String get mcp_app_view_replaced;
+
+  /// Settings row and page title: per-server opt-in for MCP App views on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP Apps on this phone'**
+  String get mcp_apps_setting_title;
+
+  /// Settings row summary when no server is opted in.
+  ///
+  /// In en, this message translates to:
+  /// **'Off for every server'**
+  String get mcp_apps_setting_off;
+
+  /// Settings row summary: how many MCP servers are opted in.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{On for {count} server} other{On for {count} servers}}'**
+  String mcp_apps_setting_on(int count);
+
+  /// The open-channel risk statement shown on the MCP Apps settings page and in the confirmation dialog. Keep WebRTC and preconnect untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'An MCP App runs a server\'s own code on this phone. This phone\'s WebView cannot block WebRTC from a blank frame or preconnect, so an app could send what it shows to any host, whatever network policy it declares.'**
+  String get mcp_apps_risk;
+
+  /// Confirmation dialog title before turning MCP Apps on for one server.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on MCP Apps for {server}?'**
+  String mcp_apps_confirm_title(String server);
+
+  /// Confirmation dialog: the opt-in applies to this server only and can be revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This applies to {server} only, from the next connection. You can turn it off here at any time.'**
+  String mcp_apps_confirm_scope(String server);
+
+  /// Confirm button of the MCP Apps opt-in dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get mcp_apps_confirm_action;
+
+  /// Group title above the MCP server switches.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers'**
+  String get mcp_apps_servers;
+
+  /// MCP Apps settings page when the gateway lists no MCP servers.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway has no MCP servers.'**
+  String get mcp_apps_no_servers;
+
+  /// MCP Apps settings page when the server list could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the gateway\'s MCP servers. Servers you turned on are still listed.'**
+  String get mcp_apps_load_failed;
 }
 
 class _AppLocalizationsDelegate

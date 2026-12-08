@@ -377,7 +377,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
             // was entered and take no more.
             readOnly: widget.status == SurfaceStatus.answered || _closedForm,
             framed: true,
-            onOpenWorkspace: renderer is SurfaceWorkspaceRenderer
+            onOpenWorkspace: surfaceOffersWorkspace(renderer, envelope)
                 ? widget.onExpand
                 : null,
           ),
@@ -548,7 +548,10 @@ class _SurfaceCardState extends State<SurfaceCard> {
                                   ),
                                   if (reason == null &&
                                       widget.onExpand != null &&
-                                      _renderer is SurfaceWorkspaceRenderer)
+                                      surfaceOffersWorkspace(
+                                        _renderer,
+                                        widget.envelope!,
+                                      ))
                                     TextButton.icon(
                                       key: const Key('surface-card-expand'),
                                       onPressed: widget.onExpand,

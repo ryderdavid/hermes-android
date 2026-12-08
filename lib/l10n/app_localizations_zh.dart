@@ -6638,6 +6638,71 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => '工作者';
+
+  @override
+  String get mcp_app_open_on_mac => '在 Mac 上打开';
+
+  @override
+  String get mcp_app_open_on_mac_sent => '已发送到 Mac。';
+
+  @override
+  String get mcp_app_open_on_mac_detached => 'Mac 已不再连接。结果保留在这里。';
+
+  @override
+  String get mcp_app_open_on_mac_failed => '无法在 Mac 上打开。';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return '此手机上 $server 的 MCP 应用已关闭。';
+  }
+
+  @override
+  String get mcp_app_view_failed => '无法显示界面。';
+
+  @override
+  String get mcp_app_view_replaced => '已打开另一个应用视图，因此关闭了此视图。';
+
+  @override
+  String get mcp_apps_setting_title => '此手机上的 MCP 应用';
+
+  @override
+  String get mcp_apps_setting_off => '所有服务器均关闭';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已为 $count 个服务器开启',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'MCP 应用会在此手机上运行服务器自己的代码。此手机的 WebView 无法阻止来自空白框架的 WebRTC 或 preconnect，因此无论应用声明了什么网络策略，它都可能把显示的内容发送到任何主机。';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return '为 $server 开启 MCP 应用？';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return '仅适用于 $server，从下次连接开始生效。你可以随时在这里关闭。';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => '开启';
+
+  @override
+  String get mcp_apps_servers => '服务器';
+
+  @override
+  String get mcp_apps_no_servers => '此网关没有 MCP 服务器。';
+
+  @override
+  String get mcp_apps_load_failed => '无法读取网关的 MCP 服务器。已开启的服务器仍会列出。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11939,4 +12004,69 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scope_decision_actor_worker_unnamed => '工作者';
+
+  @override
+  String get mcp_app_open_on_mac => '在 Mac 上打开';
+
+  @override
+  String get mcp_app_open_on_mac_sent => '已发送到 Mac。';
+
+  @override
+  String get mcp_app_open_on_mac_detached => 'Mac 已不再连接。结果保留在这里。';
+
+  @override
+  String get mcp_app_open_on_mac_failed => '无法在 Mac 上打开。';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return '此手机上 $server 的 MCP 应用已关闭。';
+  }
+
+  @override
+  String get mcp_app_view_failed => '无法显示界面。';
+
+  @override
+  String get mcp_app_view_replaced => '已打开另一个应用视图，因此关闭了此视图。';
+
+  @override
+  String get mcp_apps_setting_title => '此手机上的 MCP 应用';
+
+  @override
+  String get mcp_apps_setting_off => '所有服务器均关闭';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已为 $count 个服务器开启',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'MCP 应用会在此手机上运行服务器自己的代码。此手机的 WebView 无法阻止来自空白框架的 WebRTC 或 preconnect，因此无论应用声明了什么网络策略，它都可能把显示的内容发送到任何主机。';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return '为 $server 开启 MCP 应用？';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return '仅适用于 $server，从下次连接开始生效。你可以随时在这里关闭。';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => '开启';
+
+  @override
+  String get mcp_apps_servers => '服务器';
+
+  @override
+  String get mcp_apps_no_servers => '此网关没有 MCP 服务器。';
+
+  @override
+  String get mcp_apps_load_failed => '无法读取网关的 MCP 服务器。已开启的服务器仍会列出。';
 }

@@ -118,6 +118,7 @@ import '../surfaces/canvas/canvas_chrome.dart';
 import '../surfaces/canvas/canvas_gateway.dart';
 import '../surfaces/canvas/canvas_reply_tracker.dart';
 import '../surfaces/canvas/canvas_wire.dart' show CanvasAction;
+import '../surfaces/mcp_app/mcp_app_binding.dart';
 import '../surfaces/mock/mock_binding.dart';
 import '../surfaces/mock/mock_device_posters.dart';
 import '../surfaces/chat_surfaces_binding.dart';
@@ -999,6 +1000,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ..subjectRegistry = _visual.registry;
     _attachCanvas(desktopGateway); // canvas
     _attachMock(desktopGateway); // mock
+    _attachMcpApps(desktopGateway); // mcp_app
     // Only now: opening the socket reports "connecting" to the listeners
     // above before this call returns, and they use the bindings just made.
     if (desktopGateway != null) unawaited(_ensureDesktopSession());
@@ -1999,6 +2001,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (sessionKey.isNotEmpty)
         CanvasRefOption(kind: 'session', id: sessionKey, title: _sessionTitle),
     ];
+  }
+
+  /// mcp_app: gives the chat's MCP App views their gateway (openspec
+  /// `mcp-apps-host`, contract §14a).
+  void _attachMcpApps(DesktopGatewayClient? desktopGateway) {
+    final Object? test = widget.testSurfacesGateway;
+    _surfaces.mcpApps.gateway = test is McpAppsGateway
+        ? test
+        : desktopGateway == null
+        ? null
+        : DesktopMcpAppsGateway(desktopGateway, sessionId: widget.session.id);
   }
 
   // mock: begin
@@ -5374,6 +5387,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   }
                 },
                 surfaceContext: selection,
+                // mcp_app: the app views on screen; their model context
+                // goes with this message (contract §14a).
+                mcpAppSurfaceIds: _surfaces.active
+                    ? _surfaces.mcpApps.contextSurfaceIds()
+                    : const [],
                 clientSendId: clientSendId,
               );
             }

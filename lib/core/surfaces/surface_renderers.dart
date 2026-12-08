@@ -2,6 +2,8 @@ import '../trusted_host/trust_tier.dart';
 import 'a2ui/a2ui_surface_renderer.dart';
 import 'canvas/canvas_surface_renderer.dart';
 import 'canvas/canvas_wire.dart';
+import 'mcp_app/mcp_app_surface_renderer.dart';
+import 'mcp_app/mcp_app_wire.dart';
 import 'mock/mock_surface_renderer.dart';
 import 'mock/mock_wire.dart';
 import 'surface_renderer.dart';
@@ -17,6 +19,10 @@ SurfaceRendererRegistry defaultSurfaceRenderers() => SurfaceRendererRegistry([
   CanvasSurfaceRenderer(),
   MockSurfaceRenderer(),
   VegaLiteSurfaceRenderer(),
+  // Always registered, so an app surface stored for the Mac still draws its
+  // text and "Open on the Mac"; advertised only for opted-in servers
+  // (openspec `mcp-apps-host`, design M3).
+  McpAppSurfaceRenderer(),
 ]);
 
 /// The trust tier of each envelope renderer (openspec `surface-trust-tiers`,
@@ -32,6 +38,8 @@ const Map<String, TrustTier> surfaceRendererTiers = {
   // Hermes's bundled Vega-Lite page draws the gateway-checked spec, with
   // vega-interpreter and no eval (hermes-catalog-v1-1 C3-D9a).
   VegaLiteRenderer.id: TrustTier.t1,
+  // Third-party MCP App views: a fresh WebView each, never shared (W3).
+  McpAppRenderer.id: TrustTier.t3,
 };
 
 /// A `MEDIA:` line naming an `.html` file (an Open Design export, or any

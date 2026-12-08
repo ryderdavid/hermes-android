@@ -56,6 +56,8 @@ void main() {
       'canvas',
       'mock',
       'vega_lite',
+      // Third-party MCP App views (openspec mcp-apps-host): T3.
+      'mcp_app',
     });
   });
 

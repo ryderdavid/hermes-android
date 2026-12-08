@@ -128,6 +128,23 @@ abstract interface class SurfaceWorkspaceRenderer {
   Widget buildWorkspace(BuildContext context, SurfaceRenderRequest request);
 }
 
+/// An optional addition to a [SurfaceWorkspaceRenderer] whose workspace is
+/// offered for some surfaces only: an MCP App view only for a server the
+/// owner opted in on this phone.
+abstract interface class SurfaceWorkspaceGate {
+  /// Whether the card offers Expand for [envelope].
+  bool offersWorkspace(SurfaceEnvelope envelope);
+}
+
+/// Whether [renderer] shows [envelope] in a workspace.
+bool surfaceOffersWorkspace(
+  SurfaceRenderer? renderer,
+  SurfaceEnvelope envelope,
+) =>
+    renderer is SurfaceWorkspaceRenderer &&
+    (renderer is! SurfaceWorkspaceGate ||
+        (renderer as SurfaceWorkspaceGate).offersWorkspace(envelope));
+
 /// The renderers this build has, by id, and the trust tier of each id.
 class SurfaceRendererRegistry {
   /// A registry whose tiers are [surfaceRendererTiers].

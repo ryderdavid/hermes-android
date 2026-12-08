@@ -6680,4 +6680,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => '워커';
+
+  @override
+  String get mcp_app_open_on_mac => 'Mac에서 열기';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Mac으로 보냈습니다.';
+
+  @override
+  String get mcp_app_open_on_mac_detached => 'Mac 연결이 끊겼습니다. 결과는 여기에 남아 있습니다.';
+
+  @override
+  String get mcp_app_open_on_mac_failed => 'Mac에서 열 수 없습니다.';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return '이 휴대전화에서 $server의 MCP 앱이 꺼져 있습니다.';
+  }
+
+  @override
+  String get mcp_app_view_failed => '인터페이스를 표시할 수 없습니다.';
+
+  @override
+  String get mcp_app_view_replaced => '다른 앱 보기를 열어 이 보기를 닫았습니다.';
+
+  @override
+  String get mcp_apps_setting_title => '이 휴대전화의 MCP 앱';
+
+  @override
+  String get mcp_apps_setting_off => '모든 서버에서 꺼짐';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '서버 $count개에서 켜짐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'MCP 앱은 서버 자체 코드를 이 휴대전화에서 실행합니다. 이 휴대전화의 WebView는 빈 프레임의 WebRTC와 preconnect를 차단할 수 없으므로, 앱은 선언한 네트워크 정책과 관계없이 표시하는 내용을 어느 호스트로든 보낼 수 있습니다.';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return '$server의 MCP 앱을 켤까요?';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return '$server에만 다음 연결부터 적용됩니다. 여기에서 언제든지 끌 수 있습니다.';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => '켜기';
+
+  @override
+  String get mcp_apps_servers => '서버';
+
+  @override
+  String get mcp_apps_no_servers => '이 게이트웨이에는 MCP 서버가 없습니다.';
+
+  @override
+  String get mcp_apps_load_failed =>
+      '게이트웨이의 MCP 서버를 읽을 수 없습니다. 켠 서버는 계속 표시됩니다.';
 }
