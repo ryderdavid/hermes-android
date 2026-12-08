@@ -129,22 +129,22 @@ Completes `surface-mcp-bridge` tasks 1.3 and 1.8; unblocks
 
 ## 6. App
 
-- [ ] 6.1 Material Expressive conformance plan for the Gemini page, route
+- [x] 6.1 Material Expressive conformance plan for the Gemini page, route
   chips, budget meter and segmented button against
   `openspec/changes/material-expressive-default/specs/material-expressive-design/spec.md`,
   before any UI code.
-- [ ] 6.2 [app] Gemini settings page and its Model-section entry (GR20,
+- [x] 6.2 [app] Gemini settings page and its Model-section entry (GR20,
   `gemini-route-settings`). Verify with widget tests for each status, the
   switch without a reference, the Test result, the meter at 0%, 80% and
   100%, and goldens light and dark.
-- [ ] 6.6 [app] "Use the Gemini API for" switches on the Gemini page
+- [x] 6.6 [app] "Use the Gemini API for" switches on the Gemini page
   (GR13a, GR20), disabled while the route is off. Verify with widget
   tests and goldens.
-- [ ] 6.3 [app] Model sheet route labels, unavailable rows and the budget
+- [x] 6.3 [app] Model sheet route labels, unavailable rows and the budget
   line (`chat-model-sheet` delta). Verify with widget tests and a golden.
-- [ ] 6.4 [app] Chat error rows with Retry and Change model; the
+- [x] 6.4 [app] Chat error rows with Retry and Change model; the
   fresh-session and budget notices. Verify with widget tests.
-- [ ] 6.5 [app] Strings in all eleven `app_*.arb` catalogues and
+- [x] 6.5 [app] Strings in all eleven `app_*.arb` catalogues and
   `flutter gen-l10n`. Verify `flutter analyze`, `flutter test` and
   `tools/check_no_hardcoded_colors.sh`.
 
