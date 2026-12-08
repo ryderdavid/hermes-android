@@ -816,6 +816,46 @@ class SurfaceAnswer {
   }
 }
 
+/// Who a card's content came from, when Hermes drew it from an MCP tool's
+/// result: `payload.source` (contract sections 2 and 14, openspec
+/// `mcp-apps-host`). The app names the server in a chip under the card.
+class SurfaceSource {
+  const SurfaceSource({
+    required this.server,
+    required this.label,
+    this.tool,
+    this.via,
+  });
+
+  /// The configured server name, e.g. `fastmail`.
+  final String server;
+
+  /// The server's display name, e.g. `Fastmail`; the server name when the
+  /// gateway gave none.
+  final String label;
+
+  final String? tool;
+
+  /// `server` (the server sent A2UI) or `mapper` (a gateway mapper drew it).
+  final String? via;
+
+  /// The source in [payload], or `null` when there is none this build reads.
+  /// Only `kind: mcp` is defined today.
+  static SurfaceSource? ofPayload(Map<String, dynamic>? payload) {
+    final raw = _jsonObject(payload?['source']);
+    if (raw == null || raw['kind'] != 'mcp') return null;
+    final server = _nonEmptyString(raw['server'])?.trim();
+    if (server == null || server.isEmpty) return null;
+    final label = _nonEmptyString(raw['label'])?.trim();
+    return SurfaceSource(
+      server: server,
+      label: label == null || label.isEmpty ? server : label,
+      tool: _nonEmptyString(raw['tool']),
+      via: _nonEmptyString(raw['via']),
+    );
+  }
+}
+
 /// `reason` of a `ui.surface.status` event that closes a form without an
 /// answer (section 7a).
 abstract final class SurfaceCloseReason {

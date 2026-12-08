@@ -1623,6 +1623,15 @@
   "surface_form_closed_interrupted": "This form was closed: the turn was stopped.",
   "surface_form_closed_timeout": "This form was closed: it wasn't answered in time.",
   "surface_answer_receipt": "Your answer: {answer}",
+  "surface_source_mcp": "From {source}",
+  "@surface_source_mcp": {
+    "description": "Chip under a card Hermes drew from an MCP tool result. source is the server's display name, e.g. Fastmail.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "surface_inspector_setting_title": "Surface inspector",
   "surface_inspector_setting_subtitle": "Long-press an interactive card to see its ID, revision and payload. For debugging.",
   "surface_inspector_title": "Card details",

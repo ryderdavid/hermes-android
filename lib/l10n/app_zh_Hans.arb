@@ -994,6 +994,7 @@
   "surface_form_closed_interrupted": "此表单已关闭：本轮已停止。",
   "surface_form_closed_timeout": "此表单已关闭：未在限定时间内作答。",
   "surface_answer_receipt": "你的回答：{answer}",
+  "surface_source_mcp": "来自 {source}",
   "surface_inspector_setting_title": "卡片检查器",
   "surface_inspector_setting_subtitle": "长按交互式卡片可查看其 ID、修订号和数据。用于调试。",
   "surface_inspector_title": "卡片详情",

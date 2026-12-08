@@ -994,6 +994,7 @@
   "surface_form_closed_interrupted": "Este formulário foi fechado: o turno foi interrompido.",
   "surface_form_closed_timeout": "Este formulário foi fechado: não foi respondido a tempo.",
   "surface_answer_receipt": "Sua resposta: {answer}",
+  "surface_source_mcp": "De {source}",
   "surface_inspector_setting_title": "Inspetor de cartões",
   "surface_inspector_setting_subtitle": "Toque e segure um cartão interativo para ver o ID, a revisão e os dados. Para depuração.",
   "surface_inspector_title": "Detalhes do cartão",
