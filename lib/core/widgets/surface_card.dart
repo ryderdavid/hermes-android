@@ -577,6 +577,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
                                     envelope: widget.envelope!,
                                     answer: answer,
                                   ),
+                              if (reason == null && !_streaming)
+                                if (SurfaceSource.ofPayload(
+                                      widget.envelope?.payload,
+                                    )
+                                    case final source?)
+                                  SurfaceSourceChip(source: source),
                               if (_streaming &&
                                   (reason == null ||
                                       reason == SurfaceFallbackReason.loading))
@@ -638,6 +644,60 @@ class _SurfaceCardState extends State<SurfaceCard> {
 
 /// What an answered form was submitted with, as one line under the form:
 /// the words on the button that was pressed, then the submitted values.
+/// The chip under a card Hermes drew from an MCP tool's result, naming the
+/// server it came from (openspec `mcp-apps-host`, task 1.3). Styled as the
+/// catalog 1.1 footer chip: an M3 assist chip that does nothing when tapped,
+/// `labelSmall` in `onSurfaceVariant` on `surfaceContainerHigh`, fully
+/// rounded. Unlike that chip it is read on its own, because it is the only
+/// place the card says where its content came from.
+class SurfaceSourceChip extends StatelessWidget {
+  const SurfaceSourceChip({super.key, required this.source});
+
+  final SurfaceSource source;
+
+  static const chipKey = Key('surface-card-source');
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final label = context.l10n.surface_source_mcp(source.label);
+    return Padding(
+      padding: const EdgeInsets.only(top: HermesSpacing.md),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          container: true,
+          label: label,
+          child: ExcludeSemantics(
+            child: DecoratedBox(
+              key: chipKey,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHigh,
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(HermesRadius.xxl),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HermesSpacing.md,
+                  vertical: 6,
+                ),
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AnswerReceipt extends StatelessWidget {
   const _AnswerReceipt({required this.envelope, required this.answer});
 

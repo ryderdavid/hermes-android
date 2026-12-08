@@ -3956,6 +3956,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String surface_source_mcp(String source) {
+    return 'Von $source';
+  }
+
+  @override
   String get surface_inspector_setting_title => 'Karten-Inspektor';
 
   @override

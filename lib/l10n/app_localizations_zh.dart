@@ -3786,6 +3786,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String surface_source_mcp(String source) {
+    return '来自 $source';
+  }
+
+  @override
   String get surface_inspector_setting_title => '卡片检查器';
 
   @override
@@ -9957,6 +9962,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String surface_answer_receipt(Object answer) {
     return '你的回答：$answer';
+  }
+
+  @override
+  String surface_source_mcp(String source) {
+    return '来自 $source';
   }
 
   @override

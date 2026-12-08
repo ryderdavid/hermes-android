@@ -3966,6 +3966,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String surface_source_mcp(String source) {
+    return 'Источник: $source';
+  }
+
+  @override
   String get surface_inspector_setting_title => 'Инспектор карточек';
 
   @override

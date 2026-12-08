@@ -994,6 +994,7 @@
   "surface_form_closed_interrupted": "이 양식은 닫혔습니다. 턴이 중지되었습니다.",
   "surface_form_closed_timeout": "이 양식은 닫혔습니다. 제시간에 답변되지 않았습니다.",
   "surface_answer_receipt": "내 답변: {answer}",
+  "surface_source_mcp": "{source}에서",
   "surface_inspector_setting_title": "카드 검사기",
   "surface_inspector_setting_subtitle": "대화형 카드를 길게 눌러 ID, 리비전, 페이로드를 확인합니다. 디버깅용입니다.",
   "surface_inspector_title": "카드 세부정보",

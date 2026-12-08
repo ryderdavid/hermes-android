@@ -21,8 +21,12 @@ Bead: hermes-agent-dc5.12 (gateway) and hmy-b9hc.5.1 (1.3, app).
   (`search_events`) and contacts (`search_contacts`), read results only.
   Verify a recognised result draws a card, an unrecognised one falls back
   to text, and a send or delete tool never gets a card.
-- [ ] 1.3 [app] Provenance chip on rung 1 cards using the catalog v1.1
+- [x] 1.3 [app] Provenance chip on rung 1 cards using the catalog v1.1
   footer chip. Verify with a widget test and a golden.
+  (Done 2026-12-07, hmy-b9hc.5.1: `SurfaceSource` reads `payload.source`;
+  `SurfaceSourceChip` under the card says "From <label>";
+  test/surface_source_chip_test.dart over the gateway's mcp fixtures and
+  test/goldens/surface_source_golden_test.dart.)
 - [x] 1.4 [gateway] Guidance: prefer rung 1, and app messages are
   untrusted (requirement "The agent treats app views as untrusted").
   Verify with a prompt fixture that the block appears only when a

@@ -3941,6 +3941,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String surface_source_mcp(String source) {
+    return 'De $source';
+  }
+
+  @override
   String get surface_inspector_setting_title => 'Inspetor de cartões';
 
   @override
@@ -10307,6 +10312,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String surface_answer_receipt(Object answer) {
     return 'Sua resposta: $answer';
+  }
+
+  @override
+  String surface_source_mcp(String source) {
+    return 'De $source';
   }
 
   @override

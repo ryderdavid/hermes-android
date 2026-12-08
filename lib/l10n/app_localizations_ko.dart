@@ -3823,6 +3823,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String surface_source_mcp(String source) {
+    return '$source에서';
+  }
+
+  @override
   String get surface_inspector_setting_title => '카드 검사기';
 
   @override

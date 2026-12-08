@@ -994,6 +994,7 @@
   "surface_form_closed_interrupted": "Ce formulaire a été fermé : le tour a été arrêté.",
   "surface_form_closed_timeout": "Ce formulaire a été fermé : il n’a pas reçu de réponse à temps.",
   "surface_answer_receipt": "Votre réponse : {answer}",
+  "surface_source_mcp": "Source : {source}",
   "surface_inspector_setting_title": "Inspecteur de cartes",
   "surface_inspector_setting_subtitle": "Appuyez longuement sur une carte interactive pour voir son ID, sa révision et ses données. Pour le débogage.",
   "surface_inspector_title": "Détails de la carte",

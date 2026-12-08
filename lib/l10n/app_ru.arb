@@ -994,6 +994,7 @@
   "surface_form_closed_interrupted": "Форма закрыта: ход был остановлен.",
   "surface_form_closed_timeout": "Форма закрыта: ответ не был дан вовремя.",
   "surface_answer_receipt": "Ваш ответ: {answer}",
+  "surface_source_mcp": "Источник: {source}",
   "surface_inspector_setting_title": "Инспектор карточек",
   "surface_inspector_setting_subtitle": "Нажмите и удерживайте интерактивную карточку, чтобы увидеть её ID, ревизию и данные. Для отладки.",
   "surface_inspector_title": "Сведения о карточке",

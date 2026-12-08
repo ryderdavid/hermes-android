@@ -6443,6 +6443,12 @@ abstract class AppLocalizations {
   /// **'Your answer: {answer}'**
   String surface_answer_receipt(Object answer);
 
+  /// Chip under a card Hermes drew from an MCP tool result. source is the server's display name, e.g. Fastmail.
+  ///
+  /// In en, this message translates to:
+  /// **'From {source}'**
+  String surface_source_mcp(String source);
+
   /// No description provided for @surface_inspector_setting_title.
   ///
   /// In en, this message translates to:

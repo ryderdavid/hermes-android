@@ -994,6 +994,7 @@
   "surface_form_closed_interrupted": "Dieses Formular wurde geschlossen: Der Turn wurde gestoppt.",
   "surface_form_closed_timeout": "Dieses Formular wurde geschlossen: Es wurde nicht rechtzeitig beantwortet.",
   "surface_answer_receipt": "Deine Antwort: {answer}",
+  "surface_source_mcp": "Von {source}",
   "surface_inspector_setting_title": "Karten-Inspektor",
   "surface_inspector_setting_subtitle": "Halte eine interaktive Karte gedrückt, um ID, Revision und Payload zu sehen. Zur Fehlersuche.",
   "surface_inspector_title": "Kartendetails",
