@@ -128,4 +128,17 @@ void main() {
       await shoot(tester, 'studio_targets_${name}_360_200');
     });
   }
+
+  // Icon-only switchers (hmy-b9hc.4.9) in the dark theme too.
+  testWidgets('studio targets four at 360dp 200% text dark', (tester) async {
+    await studio(
+      tester,
+      goldenMatrix[1],
+      size: const Size(360, 800),
+      textScale: 2,
+      targets: const ['android-m3e', 'ios-26', 'macos-26', 'web-saas'],
+    );
+    expect(tester.takeException(), isNull);
+    await shoot(tester, 'studio_targets_four_360_200_dark');
+  });
 }
