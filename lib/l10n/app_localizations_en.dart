@@ -6857,4 +6857,189 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mcp_apps_load_failed =>
       'Couldn\'t read the gateway\'s MCP servers. Servers you turned on are still listed.';
+
+  @override
+  String get keys_title => 'Keys';
+
+  @override
+  String get keys_setting_summary =>
+      'Keys and sign-ins for plugins and providers';
+
+  @override
+  String get keys_intro =>
+      'Keys and sign-ins your plugins use. Hermes keeps them in 1Password and never shows them again.';
+
+  @override
+  String get keys_group_attention => 'Needs attention';
+
+  @override
+  String get keys_group_plugins => 'Plugins and MCP servers';
+
+  @override
+  String get keys_group_providers => 'Model and voice providers';
+
+  @override
+  String get keys_working => 'Working';
+
+  @override
+  String keys_ends_in(String last4) {
+    return 'ends in $last4';
+  }
+
+  @override
+  String get keys_signed_in => 'Signed in · renews on its own';
+
+  @override
+  String get keys_set_untested => 'Set · not used yet';
+
+  @override
+  String get keys_set_in_dotenv => 'Set in .env';
+
+  @override
+  String get keys_no_key => 'No key';
+
+  @override
+  String get keys_needs_sign_in => 'Needs a sign-in';
+
+  @override
+  String get keys_rejected => 'Key rejected';
+
+  @override
+  String keys_rejected_code(String code) {
+    return 'Key rejected ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => 'Sign-in failed';
+
+  @override
+  String get keys_status_unknown => 'Status unknown';
+
+  @override
+  String get keys_fix => 'Fix';
+
+  @override
+  String get keys_add => 'Add';
+
+  @override
+  String get keys_sign_in => 'Sign in';
+
+  @override
+  String get keys_stored_in_1password => 'Stored in 1Password';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return 'Stored in 1Password · $vault vault';
+  }
+
+  @override
+  String get keys_empty => 'No plugin, server or provider needs a key.';
+
+  @override
+  String get keys_load_failed => 'Couldn\'t read the gateway\'s keys';
+
+  @override
+  String get keys_unsupported =>
+      'This Hermes doesn\'t list keys yet. Update the gateway to manage keys here.';
+
+  @override
+  String get keys_not_available_yet => 'Not available yet.';
+
+  @override
+  String get keys_owner_mcp => 'MCP server';
+
+  @override
+  String get keys_owner_plugin => 'Plugin';
+
+  @override
+  String get keys_owner_provider => 'Provider';
+
+  @override
+  String get keys_section_key => 'Key';
+
+  @override
+  String get keys_hidden_for_good =>
+      'Hidden for good. Replace it to change it.';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return 'From $device';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return '1Password item “$title”';
+  }
+
+  @override
+  String get keys_in_1password => 'In 1Password';
+
+  @override
+  String keys_vault(String vault) {
+    return '$vault vault';
+  }
+
+  @override
+  String get keys_dotenv_detail =>
+      'In the gateway\'s .env file, not yet in 1Password.';
+
+  @override
+  String get keys_replace => 'Replace key';
+
+  @override
+  String get keys_add_key => 'Add key';
+
+  @override
+  String get keys_test_now => 'Test now';
+
+  @override
+  String get keys_testing => 'Testing…';
+
+  @override
+  String get keys_remove => 'Remove key';
+
+  @override
+  String keys_remove_title(String name) {
+    return 'Remove the $name key?';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner stops using it right away. The 1Password item is kept, so you can restore the key later.';
+  }
+
+  @override
+  String get keys_remove_confirm => 'Remove';
+
+  @override
+  String get keys_action_failed => 'Couldn\'t reach the gateway. Try again.';
+
+  @override
+  String keys_last_used(String when) {
+    return 'Last used $when.';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return 'Last checked at $time.';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '$count tool',
+    );
+    return '$_temp0';
+  }
 }

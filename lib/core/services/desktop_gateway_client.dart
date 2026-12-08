@@ -14,6 +14,7 @@ import 'gateway_reconnect_gate.dart';
 import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
+import 'keys_client.dart';
 import 'pending_approval_inbox.dart';
 import 'projects_gateway_client.dart';
 import 'project_board_client.dart';
@@ -1054,6 +1055,16 @@ class DesktopGatewayClient {
   }
 
   ProjectBoardClient? _projectBoard;
+
+  /// Settings › Keys (openspec keys-settings), on the shared socket.
+  GatewayKeysClient get keys {
+    return _keys ??= GatewayKeysClient((method, params) async {
+      final client = await _connectControl();
+      return client.send(method, params);
+    });
+  }
+
+  GatewayKeysClient? _keys;
 
   /// What this gateway advertises or has been proven to support.
   ///

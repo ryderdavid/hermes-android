@@ -6748,4 +6748,185 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get mcp_apps_load_failed =>
       'ゲートウェイの MCP サーバーを読み込めませんでした。オンにしたサーバーは引き続き表示されます。';
+
+  @override
+  String get keys_title => 'キー';
+
+  @override
+  String get keys_setting_summary => 'プラグインとプロバイダーのキーとサインイン';
+
+  @override
+  String get keys_intro =>
+      'プラグインが使うキーとサインイン。Hermes は 1Password に保管し、二度と表示しません。';
+
+  @override
+  String get keys_group_attention => '対応が必要';
+
+  @override
+  String get keys_group_plugins => 'プラグインと MCP サーバー';
+
+  @override
+  String get keys_group_providers => 'モデルと音声のプロバイダー';
+
+  @override
+  String get keys_working => '動作中';
+
+  @override
+  String keys_ends_in(String last4) {
+    return '末尾 $last4';
+  }
+
+  @override
+  String get keys_signed_in => 'サインイン済み · 自動で更新';
+
+  @override
+  String get keys_set_untested => '設定済み · 未使用';
+
+  @override
+  String get keys_set_in_dotenv => '.env で設定';
+
+  @override
+  String get keys_no_key => 'キーなし';
+
+  @override
+  String get keys_needs_sign_in => 'サインインが必要';
+
+  @override
+  String get keys_rejected => 'キーが拒否されました';
+
+  @override
+  String keys_rejected_code(String code) {
+    return 'キーが拒否されました ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => 'サインインに失敗';
+
+  @override
+  String get keys_status_unknown => '状態不明';
+
+  @override
+  String get keys_fix => '修正';
+
+  @override
+  String get keys_add => '追加';
+
+  @override
+  String get keys_sign_in => 'サインイン';
+
+  @override
+  String get keys_stored_in_1password => '1Password に保管';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return '1Password に保管 · $vault 保管庫';
+  }
+
+  @override
+  String get keys_empty => 'キーが必要なプラグイン、サーバー、プロバイダーはありません。';
+
+  @override
+  String get keys_load_failed => 'ゲートウェイのキーを読み取れませんでした';
+
+  @override
+  String get keys_unsupported =>
+      'この Hermes はまだキーを一覧表示できません。ここで管理するにはゲートウェイを更新してください。';
+
+  @override
+  String get keys_not_available_yet => 'まだ利用できません。';
+
+  @override
+  String get keys_owner_mcp => 'MCP サーバー';
+
+  @override
+  String get keys_owner_plugin => 'プラグイン';
+
+  @override
+  String get keys_owner_provider => 'プロバイダー';
+
+  @override
+  String get keys_section_key => 'キー';
+
+  @override
+  String get keys_hidden_for_good => '表示されることはありません。変更するには置き換えてください。';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return '$date に追加';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return '$device から';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return '1Password のアイテム「$title」';
+  }
+
+  @override
+  String get keys_in_1password => '1Password 内';
+
+  @override
+  String keys_vault(String vault) {
+    return '$vault 保管庫';
+  }
+
+  @override
+  String get keys_dotenv_detail => 'ゲートウェイの .env ファイル内。まだ 1Password にはありません。';
+
+  @override
+  String get keys_replace => 'キーを置き換え';
+
+  @override
+  String get keys_add_key => 'キーを追加';
+
+  @override
+  String get keys_test_now => '今すぐテスト';
+
+  @override
+  String get keys_testing => 'テスト中…';
+
+  @override
+  String get keys_remove => 'キーを削除';
+
+  @override
+  String keys_remove_title(String name) {
+    return '$name のキーを削除しますか？';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner はすぐに使用を停止します。1Password のアイテムは残るため、後でキーを復元できます。';
+  }
+
+  @override
+  String get keys_remove_confirm => '削除';
+
+  @override
+  String get keys_action_failed => 'ゲートウェイに接続できませんでした。もう一度お試しください。';
+
+  @override
+  String keys_last_used(String when) {
+    return '最終使用: $when。';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return '最終確認 $time。';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ツール $count 個',
+    );
+    return '$_temp0';
+  }
 }

@@ -6746,4 +6746,185 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get mcp_apps_load_failed =>
       '게이트웨이의 MCP 서버를 읽을 수 없습니다. 켠 서버는 계속 표시됩니다.';
+
+  @override
+  String get keys_title => '키';
+
+  @override
+  String get keys_setting_summary => '플러그인과 제공업체의 키와 로그인';
+
+  @override
+  String get keys_intro =>
+      '플러그인이 사용하는 키와 로그인입니다. Hermes는 1Password에 보관하며 다시 표시하지 않습니다.';
+
+  @override
+  String get keys_group_attention => '확인 필요';
+
+  @override
+  String get keys_group_plugins => '플러그인 및 MCP 서버';
+
+  @override
+  String get keys_group_providers => '모델 및 음성 제공업체';
+
+  @override
+  String get keys_working => '작동 중';
+
+  @override
+  String keys_ends_in(String last4) {
+    return '끝자리 $last4';
+  }
+
+  @override
+  String get keys_signed_in => '로그인됨 · 자동 갱신';
+
+  @override
+  String get keys_set_untested => '설정됨 · 아직 사용 안 함';
+
+  @override
+  String get keys_set_in_dotenv => '.env에 설정됨';
+
+  @override
+  String get keys_no_key => '키 없음';
+
+  @override
+  String get keys_needs_sign_in => '로그인 필요';
+
+  @override
+  String get keys_rejected => '키가 거부됨';
+
+  @override
+  String keys_rejected_code(String code) {
+    return '키가 거부됨 ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => '로그인 실패';
+
+  @override
+  String get keys_status_unknown => '상태 알 수 없음';
+
+  @override
+  String get keys_fix => '수정';
+
+  @override
+  String get keys_add => '추가';
+
+  @override
+  String get keys_sign_in => '로그인';
+
+  @override
+  String get keys_stored_in_1password => '1Password에 저장됨';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return '1Password에 저장됨 · $vault 보관함';
+  }
+
+  @override
+  String get keys_empty => '키가 필요한 플러그인, 서버, 제공업체가 없습니다.';
+
+  @override
+  String get keys_load_failed => '게이트웨이의 키를 읽을 수 없습니다';
+
+  @override
+  String get keys_unsupported =>
+      '이 Hermes는 아직 키를 표시하지 않습니다. 여기서 관리하려면 게이트웨이를 업데이트하세요.';
+
+  @override
+  String get keys_not_available_yet => '아직 사용할 수 없습니다.';
+
+  @override
+  String get keys_owner_mcp => 'MCP 서버';
+
+  @override
+  String get keys_owner_plugin => '플러그인';
+
+  @override
+  String get keys_owner_provider => '제공업체';
+
+  @override
+  String get keys_section_key => '키';
+
+  @override
+  String get keys_hidden_for_good => '다시 표시되지 않습니다. 바꾸려면 교체하세요.';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return '$date에 추가됨';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return '$device에서';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return '1Password 항목 “$title”';
+  }
+
+  @override
+  String get keys_in_1password => '1Password에 있음';
+
+  @override
+  String keys_vault(String vault) {
+    return '$vault 보관함';
+  }
+
+  @override
+  String get keys_dotenv_detail => '게이트웨이의 .env 파일에 있으며 아직 1Password에는 없습니다.';
+
+  @override
+  String get keys_replace => '키 교체';
+
+  @override
+  String get keys_add_key => '키 추가';
+
+  @override
+  String get keys_test_now => '지금 테스트';
+
+  @override
+  String get keys_testing => '테스트 중…';
+
+  @override
+  String get keys_remove => '키 제거';
+
+  @override
+  String keys_remove_title(String name) {
+    return '$name 키를 제거할까요?';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner이(가) 즉시 사용을 중단합니다. 1Password 항목은 유지되므로 나중에 키를 복원할 수 있습니다.';
+  }
+
+  @override
+  String get keys_remove_confirm => '제거';
+
+  @override
+  String get keys_action_failed => '게이트웨이에 연결할 수 없습니다. 다시 시도하세요.';
+
+  @override
+  String keys_last_used(String when) {
+    return '마지막 사용: $when.';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return '마지막 확인 $time.';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
 }

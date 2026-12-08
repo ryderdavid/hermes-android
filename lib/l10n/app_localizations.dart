@@ -11098,6 +11098,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t read the gateway\'s MCP servers. Servers you turned on are still listed.'**
   String get mcp_apps_load_failed;
+
+  /// Settings row and page title: keys and sign-ins plugins, MCP servers and providers use.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get keys_title;
+
+  /// Settings row summary under Keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys and sign-ins for plugins and providers'**
+  String get keys_setting_summary;
+
+  /// Intro under the Keys page title. Keep 1Password untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys and sign-ins your plugins use. Hermes keeps them in 1Password and never shows them again.'**
+  String get keys_intro;
+
+  /// Keys page group of failing slots, listed first.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get keys_group_attention;
+
+  /// Keys page group title.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins and MCP servers'**
+  String get keys_group_plugins;
+
+  /// Keys page group title.
+  ///
+  /// In en, this message translates to:
+  /// **'Model and voice providers'**
+  String get keys_group_providers;
+
+  /// Status of a key whose last use or test succeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get keys_working;
+
+  /// Row status suffix: the last four characters of a key.
+  ///
+  /// In en, this message translates to:
+  /// **'ends in {last4}'**
+  String keys_ends_in(String last4);
+
+  /// Status of an OAuth slot with a valid token.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in · renews on its own'**
+  String get keys_signed_in;
+
+  /// Status of a key that exists and nothing has used yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set · not used yet'**
+  String get keys_set_untested;
+
+  /// Status or detail line of a key still read from the gateway's .env file. Keep .env untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in .env'**
+  String get keys_set_in_dotenv;
+
+  /// Status of a slot with no value from any source.
+  ///
+  /// In en, this message translates to:
+  /// **'No key'**
+  String get keys_no_key;
+
+  /// Status of an OAuth slot without a valid token.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a sign-in'**
+  String get keys_needs_sign_in;
+
+  /// Status of a key the owner rejected with an authentication error.
+  ///
+  /// In en, this message translates to:
+  /// **'Key rejected'**
+  String get keys_rejected;
+
+  /// Status of a rejected key with the HTTP status code, e.g. 401.
+  ///
+  /// In en, this message translates to:
+  /// **'Key rejected ({code})'**
+  String keys_rejected_code(String code);
+
+  /// Status of an OAuth slot whose token was rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed'**
+  String get keys_sign_in_failed;
+
+  /// Status this app version does not recognise.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get keys_status_unknown;
+
+  /// Trailing label on a failing key row; opens its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get keys_fix;
+
+  /// Trailing label on a slot row with no key.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get keys_add;
+
+  /// Button that starts an OAuth sign-in for a slot.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get keys_sign_in;
+
+  /// Keys page footer. Keep 1Password untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored in 1Password'**
+  String get keys_stored_in_1password;
+
+  /// Keys page footer naming the 1Password vault.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored in 1Password · {vault} vault'**
+  String keys_stored_in_vault(String vault);
+
+  /// Keys page when the gateway lists no slots.
+  ///
+  /// In en, this message translates to:
+  /// **'No plugin, server or provider needs a key.'**
+  String get keys_empty;
+
+  /// Keys page error title when keys.list failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the gateway\'s keys'**
+  String get keys_load_failed;
+
+  /// Keys page on a gateway without keys.list.
+  ///
+  /// In en, this message translates to:
+  /// **'This Hermes doesn\'t list keys yet. Update the gateway to manage keys here.'**
+  String get keys_unsupported;
+
+  /// Snackbar for a Keys action this app version does not offer yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet.'**
+  String get keys_not_available_yet;
+
+  /// Key page subtitle: the slot's owner is an MCP server.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP server'**
+  String get keys_owner_mcp;
+
+  /// Key page subtitle: the slot's owner is a plugin.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin'**
+  String get keys_owner_plugin;
+
+  /// Key page subtitle: the slot's owner is a model or voice provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get keys_owner_provider;
+
+  /// Key page group title above the key's details.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get keys_section_key;
+
+  /// Under the masked key: it can never be shown, only replaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden for good. Replace it to change it.'**
+  String get keys_hidden_for_good;
+
+  /// Masked key when the last four characters are not known.
+  ///
+  /// In en, this message translates to:
+  /// **'•••• •••• ••••'**
+  String get keys_masked_unknown;
+
+  /// When the key was added; date is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String keys_added_on(String date);
+
+  /// Which device added the key.
+  ///
+  /// In en, this message translates to:
+  /// **'From {device}'**
+  String keys_added_from(String device);
+
+  /// Where the key is stored: the 1Password item's title.
+  ///
+  /// In en, this message translates to:
+  /// **'1Password item “{title}”'**
+  String keys_item_named(String title);
+
+  /// Where the key is stored when the item title is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1Password'**
+  String get keys_in_1password;
+
+  /// The 1Password vault holding the key.
+  ///
+  /// In en, this message translates to:
+  /// **'{vault} vault'**
+  String keys_vault(String vault);
+
+  /// Detail under 'Set in .env'. Keep .env untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'In the gateway\'s .env file, not yet in 1Password.'**
+  String get keys_dotenv_detail;
+
+  /// Key page button that opens the replace sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace key'**
+  String get keys_replace;
+
+  /// Key page button for a slot with no key.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get keys_add_key;
+
+  /// Key page button: make the owner's cheapest real call now.
+  ///
+  /// In en, this message translates to:
+  /// **'Test now'**
+  String get keys_test_now;
+
+  /// Test now button while the test runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get keys_testing;
+
+  /// Key page button that removes the key after a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get keys_remove;
+
+  /// Remove dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the {name} key?'**
+  String keys_remove_title(String name);
+
+  /// Remove dialog body: the slot is unmapped, the vault item is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} stops using it right away. The 1Password item is kept, so you can restore the key later.'**
+  String keys_remove_body(String owner);
+
+  /// Confirm button of the remove dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get keys_remove_confirm;
+
+  /// Snackbar when Test now or Remove failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the gateway. Try again.'**
+  String get keys_action_failed;
+
+  /// Key page status line; when is a short relative time like '9m ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {when}.'**
+  String keys_last_used(String when);
+
+  /// Key page status line; time is a clock time.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked at {time}.'**
+  String keys_last_checked_at(String time);
+
+  /// Key page subtitle: how many tools the MCP server offers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tool} other{{count} tools}}'**
+  String keys_tool_count(int count);
 }
 
 class _AppLocalizationsDelegate
