@@ -6,6 +6,7 @@ import { Bridge } from '../bridge/bridge';
 import { type Transport, createTransport, readChannel } from '../bridge/transport';
 import { createEngine } from '../engine';
 import type { CanvasEngine, EngineHost } from '../engine/types';
+import { layoutOps } from '../layout/diagram';
 import { boxOf, defaultSize, freeSpot } from '../model/geometry';
 import { newElementId } from '../model/ids';
 import { applyOps } from '../model/ops';
@@ -30,6 +31,7 @@ export class Controller {
   private mounted = false;
   private container: HTMLElement | null = null;
   private renderErrorSent = false;
+  private layingOut = false;
   private readonly win: Window;
 
   constructor(options: ControllerOptions) {
@@ -112,7 +114,10 @@ export class Controller {
       const now = this.store.getState();
       switch (event.type) {
         case 'document':
-          this.engine.setDocument(now.document, { cause: event.cause, ops: event.ops });
+          // The layout's own edit is drawn by the event that asked for it.
+          if (this.layingOut) break;
+          if (event.cause !== 'local') this.layOutDiagram();
+          this.engine.setDocument(this.store.getState().document, { cause: event.cause, ops: event.ops });
           break;
         case 'facts':
           this.engine.setFacts(now.facts);
@@ -122,6 +127,9 @@ export class Controller {
           break;
         case 'mode':
           this.engine.setMode(now.mode);
+          if (this.layOutDiagram()) {
+            this.engine.setDocument(this.store.getState().document, { cause: 'local', ops: [] });
+          }
           break;
         case 'theme':
           applyTheme(this.win.document.documentElement, now.theme);
@@ -145,6 +153,31 @@ export class Controller {
       }
     });
     this.bridge?.sendReady(this.engine.name, this.engine.version);
+  }
+
+  /**
+   * Lays out a diagram the app converted into elements, once (openspec
+   * `hermes-catalog-v1-1` C3-D8). It is saved as the owner's own edit, so it
+   * needs edit mode; in read mode the elements wait, as the app placed
+   * them, for the next time the page can edit. Returns whether it ran.
+   */
+  private layOutDiagram(): boolean {
+    if (!this.canEdit) return false;
+    const started = performance.now();
+    const ops = layoutOps(this.store.getState().document);
+    if (ops.length === 0) return false;
+    try {
+      // For the timing check (e2e); nothing reads it in the app.
+      performance.measure('hermes-diagram-layout', { start: started, end: performance.now() });
+    } catch {
+      // A browser without User Timing level 3 still lays out.
+    }
+    this.layingOut = true;
+    try {
+      return this.store.edit(ops);
+    } finally {
+      this.layingOut = false;
+    }
   }
 
   /** Replies with a PNG that fits in one bridge message. */

@@ -1,4 +1,5 @@
 [
+  "@dagrejs/dagre",
   "@xyflow/react",
   "@xyflow/system",
   "classcat",
