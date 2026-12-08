@@ -10,6 +10,7 @@ import 'package:hermes_android/core/screens/key_detail_screen.dart';
 import 'package:hermes_android/core/screens/keys_settings_screen.dart';
 import 'package:hermes_android/core/services/app_notices.dart';
 import 'package:hermes_android/core/services/key_confirmation.dart';
+import 'package:hermes_android/core/services/key_restore_window.dart';
 import 'package:hermes_android/core/services/keys_client.dart';
 import 'package:hermes_android/core/widgets/key_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -39,6 +40,7 @@ Widget _sheet(
   FakeKeyConfirmer confirmer, {
   String id = 'MCP_FASTMAIL_API_KEY',
   Duration restoreWindow = const Duration(minutes: 10),
+  KeyRestoreWindows? windows,
 }) => _app(
   Scaffold(
     body: KeySheet(
@@ -46,6 +48,7 @@ Widget _sheet(
       slot: _slot(id),
       confirmer: confirmer,
       restoreWindow: restoreWindow,
+      restoreWindows: windows ?? KeyRestoreWindows(),
     ),
   ),
 );
@@ -484,6 +487,123 @@ void main() {
       await tester.pumpAndSettle();
       expect(source.nonces, isEmpty);
       expect(source.writes, isEmpty);
+    });
+  });
+
+  group('Restore on the detail page (3.6)', () {
+    late DateTime clock;
+    late KeyRestoreWindows windows;
+
+    setUp(() {
+      clock = keysFixtureNow;
+      windows = KeyRestoreWindows(clock: () => clock);
+    });
+
+    Widget detail(FakeKeysSource source, FakeKeyConfirmer confirmer) => _app(
+      KeyDetailScreen(
+        source: source,
+        slot: _slot('MCP_FASTMAIL_API_KEY'),
+        confirmer: confirmer,
+        restoreWindows: windows,
+        now: () => keysFixtureNow,
+      ),
+    );
+
+    testWidgets('not offered without a failed replacement', (tester) async {
+      _tallView(tester);
+      await tester.pumpWidget(detail(FakeKeysSource(), FakeKeyConfirmer()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(KeyDetailScreen.restoreKey), findsNothing);
+    });
+
+    testWidgets('a failed replace still offers it after the sheet closes, '
+        'for 10 minutes', (tester) async {
+      _tallView(tester);
+      final source = FakeKeysSource(setOutcome: 'failing');
+      await tester.pumpWidget(detail(source, FakeKeyConfirmer()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Replace key'));
+      await tester.pumpAndSettle();
+      await _pasteAndSave(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(KeySheet.restoreKey), findsOneWidget);
+      // Close the sheet without restoring.
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(KeySheet.restoreKey), findsNothing);
+      expect(find.byKey(KeyDetailScreen.restoreKey), findsOneWidget);
+      expect(find.text('Restore previous key'), findsOneWidget);
+      clock = clock.add(const Duration(minutes: 10));
+      await tester.pump(const Duration(minutes: 10));
+      expect(find.byKey(KeyDetailScreen.restoreKey), findsNothing);
+    });
+
+    testWidgets('restores with a fresh biometric and nonce', (tester) async {
+      _tallView(tester);
+      windows.open('MCP_FASTMAIL_API_KEY');
+      final source = FakeKeysSource();
+      final confirmer = FakeKeyConfirmer();
+      await tester.pumpWidget(detail(source, confirmer));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(KeyDetailScreen.restoreKey));
+      await tester.pumpAndSettle();
+      expect(confirmer.prompts, 1);
+      expect(source.writes, [
+        'keys.restore_previous MCP_FASTMAIL_API_KEY nonce-1',
+      ]);
+      expect(appNotices.toast?.message, 'Previous key restored');
+      expect(find.byKey(KeyDetailScreen.restoreKey), findsNothing);
+      expect(windows.remaining('MCP_FASTMAIL_API_KEY'), isNull);
+    });
+
+    testWidgets('a cancelled prompt restores nothing', (tester) async {
+      _tallView(tester);
+      windows.open('MCP_FASTMAIL_API_KEY');
+      final source = FakeKeysSource();
+      await tester.pumpWidget(
+        detail(source, FakeKeyConfirmer(KeyConfirmation.cancelled)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(KeyDetailScreen.restoreKey));
+      await tester.pumpAndSettle();
+      expect(source.nonces, isEmpty);
+      expect(source.writes, isEmpty);
+      expect(find.byKey(KeyDetailScreen.restoreKey), findsOneWidget);
+    });
+
+    testWidgets('nothing to restore: says so and stops offering', (
+      tester,
+    ) async {
+      _tallView(tester);
+      windows.open('MCP_FASTMAIL_API_KEY');
+      final source = FakeKeysSource(
+        restoreError: const KeysError(
+          'keys.restore_previous',
+          4003,
+          'refused',
+          reason: 'nothing_to_restore',
+        ),
+      );
+      await tester.pumpWidget(detail(source, FakeKeyConfirmer()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(KeyDetailScreen.restoreKey));
+      await tester.pumpAndSettle();
+      expect(
+        appNotices.toast?.message,
+        "There's no previous key to restore any more.",
+      );
+      expect(find.byKey(KeyDetailScreen.restoreKey), findsNothing);
+    });
+
+    testWidgets('a later key that works closes the window', (tester) async {
+      _tallView(tester);
+      windows.open('MCP_FASTMAIL_API_KEY');
+      await tester.pumpWidget(
+        _sheet(FakeKeysSource(), FakeKeyConfirmer(), windows: windows),
+      );
+      await _pasteAndSave(tester);
+      await tester.pumpAndSettle();
+      expect(windows.remaining('MCP_FASTMAIL_API_KEY'), isNull);
     });
   });
 }

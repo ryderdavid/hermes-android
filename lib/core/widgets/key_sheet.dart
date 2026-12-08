@@ -7,6 +7,7 @@ import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../models/key_slot.dart';
 import '../services/key_confirmation.dart';
+import '../services/key_restore_window.dart';
 import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
@@ -19,12 +20,18 @@ Future<KeySlot?> showKeySheet(
   required KeysSource source,
   required KeySlot slot,
   KeyConfirmer? confirmer,
+  KeyRestoreWindows? restoreWindows,
 }) {
   return showModalBottomSheet<KeySlot>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => KeySheet(source: source, slot: slot, confirmer: confirmer),
+    builder: (_) => KeySheet(
+      source: source,
+      slot: slot,
+      confirmer: confirmer,
+      restoreWindows: restoreWindows,
+    ),
   );
 }
 
@@ -43,6 +50,7 @@ class KeySheet extends StatefulWidget {
     required this.slot,
     this.confirmer,
     this.restoreWindow = const Duration(minutes: 10),
+    this.restoreWindows,
     super.key,
   });
 
@@ -55,6 +63,10 @@ class KeySheet extends StatefulWidget {
   /// How long "Restore previous key" is offered after a failed test
   /// (design Risks; the gateway allows 10 minutes).
   final Duration restoreWindow;
+
+  /// Where a failed replace is recorded so the detail page can offer the
+  /// restore after this sheet closes; defaults to [keyRestoreWindows].
+  final KeyRestoreWindows? restoreWindows;
 
   static const fieldKey = Key('key-sheet-field');
   static const pasteKey = Key('key-sheet-paste');
@@ -81,6 +93,8 @@ class _KeySheetState extends State<KeySheet> {
   String? _error;
   bool _restoreOffered = false;
   Timer? _restoreTimer;
+
+  KeyRestoreWindows get _windows => widget.restoreWindows ?? keyRestoreWindows;
 
   KeyConfirmer get _confirmer => widget.confirmer ?? platformKeyConfirmer();
 
@@ -150,6 +164,11 @@ class _KeySheetState extends State<KeySheet> {
         _field.text.trim(),
         nonce,
       );
+      if (result.outcome == KeyWriteOutcome.failing && _replacing) {
+        _windows.open(_slot.id);
+      } else {
+        _windows.close(_slot.id);
+      }
       if (!mounted) return;
       _field.clear();
       setState(() {
@@ -194,6 +213,7 @@ class _KeySheetState extends State<KeySheet> {
     setState(() => _step = KeySheetStep.saving);
     try {
       final result = await widget.source.restorePrevious(_slot.id, nonce);
+      _windows.close(_slot.id);
       if (!mounted) return;
       _restoreTimer?.cancel();
       setState(() {
@@ -205,6 +225,7 @@ class _KeySheetState extends State<KeySheet> {
     } catch (e) {
       if (e is KeysError && e.reason == 'nothing_to_restore') {
         _restoreOffered = false;
+        _windows.close(_slot.id);
       }
       _fail(e, back: KeySheetStep.rejected);
     }

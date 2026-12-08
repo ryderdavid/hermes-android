@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/key_slot.dart';
 import 'package:hermes_android/core/screens/key_detail_screen.dart';
+import 'package:hermes_android/core/services/key_restore_window.dart';
 import 'package:hermes_android/core/widgets/key_sheet.dart';
 
 import '../support/fake_keys_source.dart';
@@ -33,6 +34,7 @@ Future<void> _openSheet(
       source: source ?? FakeKeysSource(),
       slot: _fastmail(),
       confirmer: confirmer ?? FakeKeyConfirmer(),
+      restoreWindows: KeyRestoreWindows(),
       now: () => keysFixtureNow,
     ),
     variant: variant,

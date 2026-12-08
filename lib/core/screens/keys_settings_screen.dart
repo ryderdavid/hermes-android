@@ -10,6 +10,7 @@ import '../models/key_slot.dart';
 import '../services/app_notices.dart';
 import '../services/desktop_gateway_client.dart';
 import '../services/key_confirmation.dart';
+import '../services/key_restore_window.dart';
 import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/activity_pane.dart' show formatActivityAge;
@@ -30,7 +31,14 @@ Future<void> replaceKeySlot(
   KeysSource source,
   KeySlot slot, {
   KeyConfirmer? confirmer,
-}) => showKeySheet(context, source: source, slot: slot, confirmer: confirmer);
+  KeyRestoreWindows? restoreWindows,
+}) => showKeySheet(
+  context,
+  source: source,
+  slot: slot,
+  confirmer: confirmer,
+  restoreWindows: restoreWindows,
+);
 
 /// Starts [slot]'s OAuth sign-in (keys-settings 3.4) through `keys.sign_in`.
 /// A gateway without the method gets a calm notice, not an error.
