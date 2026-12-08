@@ -66,6 +66,29 @@ void _mockClipboard(WidgetTester tester, String text) {
   );
 }
 
+/// A clipboard that holds [text] and records what the app writes to it.
+class _Clipboard {
+  _Clipboard(WidgetTester tester, this.text) {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      switch (call.method) {
+        case 'Clipboard.getData':
+          return {'text': text};
+        case 'Clipboard.setData':
+          text = (call.arguments as Map)['text'] as String?;
+          writes.add(text);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+  }
+
+  String? text;
+  final List<String?> writes = [];
+}
+
 Future<void> _pasteAndSave(WidgetTester tester) async {
   await tester.enterText(find.byKey(KeySheet.fieldKey), _pasted);
   await tester.pump();
@@ -604,6 +627,64 @@ void main() {
       await _pasteAndSave(tester);
       await tester.pumpAndSettle();
       expect(windows.remaining('MCP_FASTMAIL_API_KEY'), isNull);
+    });
+  });
+
+  group('Clipboard (D5)', () {
+    Future<void> pasteAndSave(WidgetTester tester) async {
+      await tester.tap(find.byKey(KeySheet.pasteKey));
+      await tester.pump();
+      await tester.tap(find.byKey(KeySheet.saveKey));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a pasted key is cleared from the clipboard once saved', (
+      tester,
+    ) async {
+      _tallView(tester);
+      final clipboard = _Clipboard(tester, '  $_pasted\n');
+      await tester.pumpWidget(_sheet(FakeKeysSource(), FakeKeyConfirmer()));
+      await pasteAndSave(tester);
+      expect(find.text('Key saved'), findsOneWidget);
+      expect(clipboard.writes, ['']);
+      expect(clipboard.text, '');
+    });
+
+    testWidgets('something else copied since is left alone', (tester) async {
+      _tallView(tester);
+      final clipboard = _Clipboard(tester, _pasted);
+      await tester.pumpWidget(_sheet(FakeKeysSource(), FakeKeyConfirmer()));
+      await tester.tap(find.byKey(KeySheet.pasteKey));
+      await tester.pump();
+      clipboard.text = 'a shopping list';
+      await tester.tap(find.byKey(KeySheet.saveKey));
+      await tester.pumpAndSettle();
+      expect(clipboard.writes, isEmpty);
+      expect(clipboard.text, 'a shopping list');
+    });
+
+    testWidgets('closing the sheet after pasting clears it too', (
+      tester,
+    ) async {
+      _tallView(tester);
+      final clipboard = _Clipboard(tester, _pasted);
+      await tester.pumpWidget(_sheet(FakeKeysSource(), FakeKeyConfirmer()));
+      await tester.tap(find.byKey(KeySheet.pasteKey));
+      await tester.pump();
+      await tester.pumpWidget(_app(const SizedBox()));
+      await tester.pumpAndSettle();
+      expect(clipboard.writes, ['']);
+    });
+
+    testWidgets('a typed key never touches the clipboard', (tester) async {
+      _tallView(tester);
+      final clipboard = _Clipboard(tester, _pasted);
+      await tester.pumpWidget(_sheet(FakeKeysSource(), FakeKeyConfirmer()));
+      await _pasteAndSave(tester);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(const SizedBox()));
+      await tester.pumpAndSettle();
+      expect(clipboard.writes, isEmpty);
     });
   });
 }

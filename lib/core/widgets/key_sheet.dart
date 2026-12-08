@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,6 +47,8 @@ enum KeySheetStep { entry, confirm, saving, saved, rejected, restored }
 /// The key lives only in the field's controller and in the one `keys.set`
 /// request; the field is cleared as soon as that request returns, whatever
 /// it answered. It is never logged or shown (obscured, no reveal toggle).
+/// A pasted key is cleared from the clipboard once saved or when the sheet
+/// closes, if the clipboard still holds it (D5).
 class KeySheet extends StatefulWidget {
   const KeySheet({
     required this.source,
@@ -94,6 +99,11 @@ class _KeySheetState extends State<KeySheet> {
   bool _restoreOffered = false;
   Timer? _restoreTimer;
 
+  /// A digest of the text last pasted from the clipboard, so the clipboard
+  /// can be cleared only while it still holds that key; the key itself is
+  /// not kept.
+  Digest? _pastedDigest;
+
   KeyRestoreWindows get _windows => widget.restoreWindows ?? keyRestoreWindows;
 
   KeyConfirmer get _confirmer => widget.confirmer ?? platformKeyConfirmer();
@@ -112,6 +122,7 @@ class _KeySheetState extends State<KeySheet> {
   void dispose() {
     _restoreTimer?.cancel();
     _field.dispose();
+    unawaited(_clearPastedClipboard());
     super.dispose();
   }
 
@@ -119,7 +130,24 @@ class _KeySheetState extends State<KeySheet> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim();
     if (text == null || text.isEmpty || !mounted) return;
+    _pastedDigest = sha256.convert(utf8.encode(text));
     _field.text = text;
+  }
+
+  /// Empties the clipboard if it still holds the pasted key (D5).
+  Future<void> _clearPastedClipboard() async {
+    final pasted = _pastedDigest;
+    if (pasted == null) return;
+    _pastedDigest = null;
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      if (text == null || sha256.convert(utf8.encode(text.trim())) != pasted) {
+        return;
+      }
+      await Clipboard.setData(const ClipboardData(text: ''));
+    } catch (_) {
+      // No clipboard access: nothing to clear.
+    }
   }
 
   /// Biometric, then a nonce. Null when the owner cancelled or the device
@@ -164,6 +192,7 @@ class _KeySheetState extends State<KeySheet> {
         _field.text.trim(),
         nonce,
       );
+      unawaited(_clearPastedClipboard());
       if (result.outcome == KeyWriteOutcome.failing && _replacing) {
         _windows.open(_slot.id);
       } else {
