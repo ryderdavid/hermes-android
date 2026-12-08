@@ -81,6 +81,7 @@ import '../services/app_notices.dart';
 import '../services/model_progress.dart';
 import '../widgets/model_progress_line.dart';
 import '../widgets/live_step_card.dart';
+import '../widgets/legacy_transport_notice.dart';
 import '../widgets/now_line.dart';
 import '../models/gateway_connection_request.dart';
 import '../services/connection_card_store.dart';
@@ -713,7 +714,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String? _activeClientTurnId;
   bool _recoveringTurn = false;
   bool _legacyTransportFallback = false;
-  bool _stockGatewayFallback = false;
+  LegacyTransportNotice _legacyTransportNotice = LegacyTransportNotice.none;
   bool _legacyHistoryResyncPending = false;
   bool _legacyHistoryResyncing = false;
 
@@ -3877,7 +3878,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (fallback == TurnRecoveryFallback.legacyTransport) {
         setState(() {
           _legacyTransportFallback = true;
-          _stockGatewayFallback = turnRecoveryFailureIsStockGateway(error);
+          _legacyTransportNotice = legacyTransportNoticeFor(error);
           _sending = false;
           _streaming = false;
           _gatewayTurnStatus = null;
@@ -8610,28 +8611,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               for (final notification in _gatewayNotifications.values)
                 _buildGatewayNotification(notification),
               if (_legacyTransportFallback)
-                Container(
+                LegacyTransportNoticeRow(
                   key: const ValueKey('legacy-transport-notice'),
-                  width: double.infinity,
-                  color: Theme.of(context).colorScheme.tertiaryContainer,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Text(
-                    _stockGatewayFallback
-                        ? context
-                              .l10n
-                              .this_server_doesn_t_offer_background_recovery_chats_run_live
-                        : context
-                              .l10n
-                              .background_recovery_unavailable_legacy_transport,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onTertiaryContainer,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  notice: _legacyTransportNotice,
                 ),
               Expanded(
                 child: LayoutBuilder(

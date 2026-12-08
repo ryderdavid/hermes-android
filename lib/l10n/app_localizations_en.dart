@@ -170,8 +170,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autonomous_agents => 'Autonomous agents';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Background recovery unavailable — legacy transport';
+  String get legacy_notice_recovery_off =>
+      'Background recovery is off for this chat';
 
   @override
   String get background_task_completed => 'Background task complete';
@@ -1980,8 +1980,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This permanently deletes the Project. Chats will not be deleted; they’ll return to Unassigned.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'This server doesn\'t offer background recovery — chats run live';
+  String get legacy_notice_live_only =>
+      'Replies won\'t resume in the background';
 
   @override
   String get this_week => 'This week';

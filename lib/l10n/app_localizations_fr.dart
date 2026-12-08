@@ -173,8 +173,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get autonomous_agents => 'Agents autonomes';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Récupération en arrière-plan indisponible — transport hérité';
+  String get legacy_notice_recovery_off =>
+      'La reprise en arrière-plan est désactivée pour ce chat';
 
   @override
   String get background_task_completed => 'Tâche en arrière-plan terminée';
@@ -2000,8 +2000,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cela supprime définitivement le projet. Les discussions ne seront pas supprimées ; elles reviendront dans « Non affecté ».';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'Ce serveur n\'offre pas de récupération en arrière-plan — les discussions s\'exécutent en direct';
+  String get legacy_notice_live_only =>
+      'Les réponses ne reprennent pas en arrière-plan';
 
   @override
   String get this_week => 'Cette semaine';

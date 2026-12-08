@@ -1594,7 +1594,12 @@ class DesktopGatewayClient {
     };
     final effectiveServerReqId = serverRequestId ?? requestId;
     final serverRequest = _serverRequests[effectiveServerReqId];
-    if (serverRequest?.method == 'scope_decision') {
+    // A card restored from `session.resume` under the consent id itself is
+    // not a JSON-RPC request the gateway awaits: a response frame to it is
+    // dropped, so it answers through `scope.decision.respond` (hmy-4wjj).
+    final restoredConsent = serverRequest?.id == requestId;
+    if (restoredConsent) _forgetServerRequest(effectiveServerReqId);
+    if (serverRequest?.method == 'scope_decision' && !restoredConsent) {
       if (!serverRequest!.respond(payload)) {
         throw StateError('The server request socket is no longer connected');
       }

@@ -45,3 +45,27 @@ bool turnRecoveryFailureIsStockGateway(Object error) =>
     error is GatewayTurnCoordinatorException &&
     error.failure == GatewayTurnCoordinatorFailure.unsupportedCapability &&
     error.stockGateway;
+
+/// Which notice, if any, a chat on the legacy transport shows.
+enum LegacyTransportNotice {
+  /// No notice: the gateway lacks the durable contract but replays missed
+  /// events and reattaches running turns, so replies are not lost.
+  none,
+
+  /// A stock gateway with no recovery of its own: replies run live only.
+  liveOnly,
+
+  /// A recovery-capable gateway failed to negotiate the contract.
+  unavailable,
+}
+
+/// The notice for a failure that [classifyTurnRecoveryFailure] answered with
+/// [TurnRecoveryFallback.legacyTransport].
+LegacyTransportNotice legacyTransportNoticeFor(Object error) {
+  if (!turnRecoveryFailureIsStockGateway(error)) {
+    return LegacyTransportNotice.unavailable;
+  }
+  return (error as GatewayTurnCoordinatorException).reconnectReplay
+      ? LegacyTransportNotice.none
+      : LegacyTransportNotice.liveOnly;
+}

@@ -167,8 +167,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autonomous_agents => '自律エージェント';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'バックグラウンド復旧は利用不可 — レガシー通信方式';
+  String get legacy_notice_recovery_off => 'このチャットではバックグラウンド復旧がオフです';
 
   @override
   String get background_task_completed => 'バックグラウンドタスク完了';
@@ -1941,8 +1940,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'プロジェクトを完全に削除します。チャットは削除されず、未割り当てに戻ります。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'このサーバーはバックグラウンド復旧に対応していません — チャットはライブで実行されます';
+  String get legacy_notice_live_only => '返信はバックグラウンドで再開されません';
 
   @override
   String get this_week => '今週';

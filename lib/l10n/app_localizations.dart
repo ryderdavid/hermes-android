@@ -402,11 +402,11 @@ abstract class AppLocalizations {
   /// **'Autonomous agents'**
   String get autonomous_agents;
 
-  /// No description provided for @background_recovery_unavailable_legacy_transport.
+  /// No description provided for @legacy_notice_recovery_off.
   ///
   /// In en, this message translates to:
-  /// **'Background recovery unavailable — legacy transport'**
-  String get background_recovery_unavailable_legacy_transport;
+  /// **'Background recovery is off for this chat'**
+  String get legacy_notice_recovery_off;
 
   /// No description provided for @background_task_completed.
   ///
@@ -3436,11 +3436,11 @@ abstract class AppLocalizations {
   /// **'This permanently deletes the Project. Chats will not be deleted; they’ll return to Unassigned.'**
   String get this_permanently_deletes_the_project_chats_will_not_be_deleted;
 
-  /// No description provided for @this_server_doesn_t_offer_background_recovery_chats_run_live.
+  /// No description provided for @legacy_notice_live_only.
   ///
   /// In en, this message translates to:
-  /// **'This server doesn\'t offer background recovery — chats run live'**
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live;
+  /// **'Replies won\'t resume in the background'**
+  String get legacy_notice_live_only;
 
   /// No description provided for @this_week.
   ///

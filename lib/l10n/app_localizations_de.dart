@@ -173,8 +173,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get autonomous_agents => 'Autonome Agenten';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Hintergrund-Wiederherstellung nicht verfügbar — Legacy-Transport';
+  String get legacy_notice_recovery_off =>
+      'Hintergrund-Wiederherstellung ist für diesen Chat aus';
 
   @override
   String get background_task_completed => 'Hintergrundaufgabe abgeschlossen';
@@ -2001,8 +2001,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dies löscht das Projekt dauerhaft. Chats werden nicht gelöscht; sie kehren zu „Nicht zugewiesen“ zurück.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'Dieser Server bietet keine Hintergrund-Wiederherstellung — Chats laufen live';
+  String get legacy_notice_live_only =>
+      'Antworten werden im Hintergrund nicht fortgesetzt';
 
   @override
   String get this_week => 'Diese Woche';
