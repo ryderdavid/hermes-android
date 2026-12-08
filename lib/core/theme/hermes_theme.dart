@@ -108,6 +108,8 @@ abstract final class HermesProgressRoles {
 
 /// Corner radii, growing from small controls to full sheets.
 abstract final class HermesRadius {
+  /// Material 3 extra-small: small marks drawn on content.
+  static const double xs = 4;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;

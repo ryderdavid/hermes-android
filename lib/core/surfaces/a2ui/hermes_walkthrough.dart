@@ -14,6 +14,7 @@ abstract final class HermesFrameLimits {
 
   /// The opacity of a part the shown frame does not highlight: M3's
   /// disabled-content opacity (design.md, Material Expressive conformance).
+  /// Deviation: dimmed text falls below 4.5:1 on purpose (design.md).
   static const dimmed = 0.38;
 }
 

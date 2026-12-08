@@ -561,6 +561,7 @@ class _HermesChart extends StatelessWidget {
   static const dash = [6, 4];
 
   /// The opacity of an interval band over its series colour (C3-D3).
+  /// Deviation: no M3 token for a chart band (catalog v1.1 design.md).
   static const bandOpacity = 0.2;
 
   /// The category labels of the x axis in first-seen order with the

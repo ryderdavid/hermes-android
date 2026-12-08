@@ -156,6 +156,9 @@ class HermesSourceChip extends StatelessWidget {
             ),
           ),
           child: Padding(
+            // Deviation (catalog v1.1 design.md): a status label, not a
+            // control, so it is lower than the M3 chip's 32dp and fully
+            // rounded where the app's tappable chips have 8dp corners.
             padding: const EdgeInsets.symmetric(
               horizontal: HermesSpacing.md,
               vertical: 6,

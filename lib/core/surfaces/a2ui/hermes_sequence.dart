@@ -435,7 +435,8 @@ class _SequenceGrid extends StatelessWidget {
   final HermesFrameFocus focus;
 
   /// A `primary` outline drawn over a highlighted part, so it does not
-  /// move its text.
+  /// move its text. Deviation: 1.5dp, the stroke of the lifelines and
+  /// arrows, no M3 source (design.md).
   static Decoration? _outline(ColorScheme scheme, double highlight, double r) =>
       highlight == 0
       ? null
@@ -639,12 +640,12 @@ class _SequenceGrid extends StatelessWidget {
           child: DecoratedBox(
             position: DecorationPosition.foreground,
             decoration:
-                _outline(scheme, highlight, HermesSpacing.xs) ??
+                _outline(scheme, highlight, HermesRadius.xs) ??
                 const BoxDecoration(),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: Color.lerp(backing, scheme.primaryContainer, highlight),
-                borderRadius: BorderRadius.circular(HermesSpacing.xs),
+                borderRadius: BorderRadius.circular(HermesRadius.xs),
               ),
               child: Padding(
                 padding: _Metrics.labelPadding,
