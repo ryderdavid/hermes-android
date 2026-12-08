@@ -1762,6 +1762,12 @@ class WsClient {
 
   bool get isConnected => _connected;
 
+  /// True once [close] was called on this socket: its owner ended it on
+  /// purpose. A drop by the server, the transport or the heartbeat leaves
+  /// it false, so the owner can tell a failure from its own close.
+  bool get closedByClient => _closedByClient;
+  bool _closedByClient = false;
+
   /// Close the connection.
   // ── Threads (background subagents) ───────────────────────────────────
 
@@ -2146,6 +2152,7 @@ class WsClient {
 
   void close() {
     if (!_connected && _channel == null) return;
+    _closedByClient = true;
     final generation = _connectionGeneration;
     final channel = _channel;
     _handleClosedConnection(generation);
