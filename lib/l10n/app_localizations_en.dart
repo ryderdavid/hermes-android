@@ -6728,4 +6728,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String chat_title_binding(String name) {
     return 'Binding to $name';
   }
+
+  @override
+  String get scope_decision_title_project => 'Project access request';
+
+  @override
+  String get scope_decision_title_cross_project =>
+      'Cross-project access request';
+
+  @override
+  String get scope_decision_label_current_scope => 'Current scope';
+
+  @override
+  String get scope_decision_label_destination => 'Destination';
+
+  @override
+  String get scope_decision_label_actor => 'Actor';
+
+  @override
+  String get scope_decision_label_worker_goal => 'Worker goal';
+
+  @override
+  String get scope_decision_label_operation => 'Operation';
+
+  @override
+  String get scope_decision_label_target => 'Target';
+
+  @override
+  String get scope_decision_action_allow_once => 'Allow once';
+
+  @override
+  String get scope_decision_action_switch => 'Switch project';
+
+  @override
+  String get scope_decision_action_bind => 'Bind project';
+
+  @override
+  String get scope_decision_action_deny => 'Deny';
+
+  @override
+  String get scope_decision_scope_current_project => 'Current project';
+
+  @override
+  String get scope_decision_scope_quick_chat => 'Quick Chat (unassigned)';
+
+  @override
+  String get scope_decision_scope_unassigned => 'Unassigned';
+
+  @override
+  String get scope_decision_actor_main => 'Main chat agent';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return 'Worker ($id)';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => 'Worker';
 }

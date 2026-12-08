@@ -10882,6 +10882,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Binding to {name}'**
   String chat_title_binding(String name);
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Project access request'**
+  String get scope_decision_title_project;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-project access request'**
+  String get scope_decision_title_cross_project;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Current scope'**
+  String get scope_decision_label_current_scope;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get scope_decision_label_destination;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Actor'**
+  String get scope_decision_label_actor;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Worker goal'**
+  String get scope_decision_label_worker_goal;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get scope_decision_label_operation;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get scope_decision_label_target;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Allow once'**
+  String get scope_decision_action_allow_once;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Switch project'**
+  String get scope_decision_action_switch;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Bind project'**
+  String get scope_decision_action_bind;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get scope_decision_action_deny;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Current project'**
+  String get scope_decision_scope_current_project;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Chat (unassigned)'**
+  String get scope_decision_scope_quick_chat;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get scope_decision_scope_unassigned;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Main chat agent'**
+  String get scope_decision_actor_main;
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Worker ({id})'**
+  String scope_decision_actor_worker(String id);
+
+  /// Project access card (hmy-a70o).
+  ///
+  /// In en, this message translates to:
+  /// **'Worker'**
+  String get scope_decision_actor_worker_unnamed;
 }
 
 class _AppLocalizationsDelegate

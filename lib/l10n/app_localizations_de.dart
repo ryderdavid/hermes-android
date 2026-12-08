@@ -6790,4 +6790,62 @@ class AppLocalizationsDe extends AppLocalizations {
   String chat_title_binding(String name) {
     return 'Wird an $name gebunden';
   }
+
+  @override
+  String get scope_decision_title_project => 'Projektzugriffsanfrage';
+
+  @override
+  String get scope_decision_title_cross_project =>
+      'Projektübergreifende Zugriffsanfrage';
+
+  @override
+  String get scope_decision_label_current_scope => 'Aktueller Bereich';
+
+  @override
+  String get scope_decision_label_destination => 'Ziel';
+
+  @override
+  String get scope_decision_label_actor => 'Akteur';
+
+  @override
+  String get scope_decision_label_worker_goal => 'Auftrag des Workers';
+
+  @override
+  String get scope_decision_label_operation => 'Vorgang';
+
+  @override
+  String get scope_decision_label_target => 'Pfad';
+
+  @override
+  String get scope_decision_action_allow_once => 'Einmal erlauben';
+
+  @override
+  String get scope_decision_action_switch => 'Projekt wechseln';
+
+  @override
+  String get scope_decision_action_bind => 'An Projekt binden';
+
+  @override
+  String get scope_decision_action_deny => 'Ablehnen';
+
+  @override
+  String get scope_decision_scope_current_project => 'Aktuelles Projekt';
+
+  @override
+  String get scope_decision_scope_quick_chat =>
+      'Schnellchat (nicht zugewiesen)';
+
+  @override
+  String get scope_decision_scope_unassigned => 'Nicht zugewiesen';
+
+  @override
+  String get scope_decision_actor_main => 'Haupt-Chat-Agent';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return 'Worker ($id)';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => 'Worker';
 }

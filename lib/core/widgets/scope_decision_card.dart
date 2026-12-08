@@ -72,15 +72,18 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
     }
   }
 
-  String _currentScopeLabel() {
+  String _currentScopeLabel(BuildContext context) {
     final req = widget.request;
+    final l10n = context.l10n;
     if (req.currentMode == 'project') {
       return req.currentProjectName?.isNotEmpty == true
           ? req.currentProjectName!
-          : (req.currentProjectId ?? 'Current project');
+          : (req.currentProjectId ?? l10n.scope_decision_scope_current_project);
     }
-    if (req.currentMode == 'quick_chat') return 'Quick Chat (unassigned)';
-    return 'Unassigned';
+    if (req.currentMode == 'quick_chat') {
+      return l10n.scope_decision_scope_quick_chat;
+    }
+    return l10n.scope_decision_scope_unassigned;
   }
 
   String _destinationLabel() {
@@ -96,28 +99,31 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
         : req.targetPath;
   }
 
-  String _actorLabel() {
+  String _actorLabel(BuildContext context) {
     final req = widget.request;
+    final l10n = context.l10n;
     if (req.isSubagent) {
-      final id = req.subagentId?.isNotEmpty == true
-          ? req.subagentId!
-          : 'worker';
-      return 'Worker ($id)';
+      return req.subagentId?.isNotEmpty == true
+          ? l10n.scope_decision_actor_worker(req.subagentId!)
+          : l10n.scope_decision_actor_worker_unnamed;
     }
-    return 'Main chat agent';
+    return l10n.scope_decision_actor_main;
   }
 
-  String _decisionLabel(String decision) => switch (decision) {
-    'bind' => 'Bind project',
-    'switch' => 'Switch project',
-    'allow_once' => 'Allow once',
-    'deny' => 'Deny',
-    _ => decision,
-  };
+  String _decisionLabel(BuildContext context, String decision) {
+    final l10n = context.l10n;
+    return switch (decision) {
+      'bind' => l10n.scope_decision_action_bind,
+      'switch' => l10n.scope_decision_action_switch,
+      'allow_once' => l10n.scope_decision_action_allow_once,
+      'deny' => l10n.scope_decision_action_deny,
+      _ => decision,
+    };
+  }
 
-  String _title() => widget.request.currentMode == 'project'
-      ? 'Cross-project access request'
-      : 'Project access request';
+  String _title(BuildContext context) => widget.request.currentMode == 'project'
+      ? context.l10n.scope_decision_title_cross_project
+      : context.l10n.scope_decision_title_project;
 
   /// What the settled card says (hmy-06un): the decision, in past tense.
   String _receiptLabel(BuildContext context, String decision) {
@@ -174,6 +180,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final req = widget.request;
+    final l10n = context.l10n;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -189,7 +196,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
                 const SizedBox(width: HermesSpacing.sm),
                 Expanded(
                   child: Text(
-                    _title(),
+                    _title(context),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -200,17 +207,32 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
               ],
             ),
             const SizedBox(height: HermesSpacing.md),
-            _DetailRow(label: 'Current scope', value: _currentScopeLabel()),
-            _DetailRow(label: 'Destination', value: _destinationLabel()),
-            _DetailRow(label: 'Actor', value: _actorLabel()),
-            if (req.isSubagent && (req.subagentGoal?.isNotEmpty ?? false))
-              _DetailRow(label: 'Worker goal', value: req.subagentGoal!),
             _DetailRow(
-              label: 'Operation',
+              label: l10n.scope_decision_label_current_scope,
+              value: _currentScopeLabel(context),
+            ),
+            _DetailRow(
+              label: l10n.scope_decision_label_destination,
+              value: _destinationLabel(),
+            ),
+            _DetailRow(
+              label: l10n.scope_decision_label_actor,
+              value: _actorLabel(context),
+            ),
+            if (req.isSubagent && (req.subagentGoal?.isNotEmpty ?? false))
+              _DetailRow(
+                label: l10n.scope_decision_label_worker_goal,
+                value: req.subagentGoal!,
+              ),
+            _DetailRow(
+              label: l10n.scope_decision_label_operation,
               value: '${req.operation} (${req.accessMode})',
             ),
             if (req.targetPath.isNotEmpty)
-              _DetailRow(label: 'Target', value: req.targetPath),
+              _DetailRow(
+                label: l10n.scope_decision_label_target,
+                value: req.targetPath,
+              ),
             if (_error != null) ...[
               const SizedBox(height: HermesSpacing.sm),
               Text(
@@ -230,7 +252,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
                       onPressed: _submitting
                           ? null
                           : () => _handleTap(decision),
-                      child: Text(_decisionLabel(decision)),
+                      child: Text(_decisionLabel(context, decision)),
                     )
                   else if (decision == 'bind' || decision == 'switch')
                     FilledButton(
@@ -238,7 +260,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
                       onPressed: _submitting
                           ? null
                           : () => _handleTap(decision),
-                      child: Text(_decisionLabel(decision)),
+                      child: Text(_decisionLabel(context, decision)),
                     )
                   else
                     FilledButton.tonal(
@@ -246,7 +268,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
                       onPressed: _submitting
                           ? null
                           : () => _handleTap(decision),
-                      child: Text(_decisionLabel(decision)),
+                      child: Text(_decisionLabel(context, decision)),
                     ),
               ],
             ),
@@ -265,7 +287,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
     final denied = decision == 'deny';
     return Semantics(
       container: true,
-      label: '${_title()}: $label',
+      label: '${_title(context)}: $label',
       child: ExcludeSemantics(
         child: Container(
           key: Key('scope-decision-receipt-${widget.request.requestId}'),

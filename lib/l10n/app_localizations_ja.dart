@@ -6623,4 +6623,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String chat_title_binding(String name) {
     return '$name にバインド中';
   }
+
+  @override
+  String get scope_decision_title_project => 'プロジェクトへのアクセス要求';
+
+  @override
+  String get scope_decision_title_cross_project => 'プロジェクト間アクセス要求';
+
+  @override
+  String get scope_decision_label_current_scope => '現在のスコープ';
+
+  @override
+  String get scope_decision_label_destination => '移動先';
+
+  @override
+  String get scope_decision_label_actor => '要求元';
+
+  @override
+  String get scope_decision_label_worker_goal => 'ワーカーの目的';
+
+  @override
+  String get scope_decision_label_operation => '操作';
+
+  @override
+  String get scope_decision_label_target => '対象';
+
+  @override
+  String get scope_decision_action_allow_once => '1回だけ許可';
+
+  @override
+  String get scope_decision_action_switch => 'プロジェクトを切り替え';
+
+  @override
+  String get scope_decision_action_bind => 'プロジェクトにバインド';
+
+  @override
+  String get scope_decision_action_deny => '拒否';
+
+  @override
+  String get scope_decision_scope_current_project => '現在のプロジェクト';
+
+  @override
+  String get scope_decision_scope_quick_chat => 'クイックチャット（未割り当て）';
+
+  @override
+  String get scope_decision_scope_unassigned => '未割り当て';
+
+  @override
+  String get scope_decision_actor_main => 'メインチャットのエージェント';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return 'ワーカー（$id）';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => 'ワーカー';
 }

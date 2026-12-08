@@ -6621,4 +6621,60 @@ class AppLocalizationsKo extends AppLocalizations {
   String chat_title_binding(String name) {
     return '$name에 연결 중';
   }
+
+  @override
+  String get scope_decision_title_project => '프로젝트 접근 요청';
+
+  @override
+  String get scope_decision_title_cross_project => '프로젝트 간 접근 요청';
+
+  @override
+  String get scope_decision_label_current_scope => '현재 범위';
+
+  @override
+  String get scope_decision_label_destination => '대상 프로젝트';
+
+  @override
+  String get scope_decision_label_actor => '요청자';
+
+  @override
+  String get scope_decision_label_worker_goal => '워커 목표';
+
+  @override
+  String get scope_decision_label_operation => '작업';
+
+  @override
+  String get scope_decision_label_target => '대상 경로';
+
+  @override
+  String get scope_decision_action_allow_once => '한 번 허용';
+
+  @override
+  String get scope_decision_action_switch => '프로젝트 전환';
+
+  @override
+  String get scope_decision_action_bind => '프로젝트 연결';
+
+  @override
+  String get scope_decision_action_deny => '거부';
+
+  @override
+  String get scope_decision_scope_current_project => '현재 프로젝트';
+
+  @override
+  String get scope_decision_scope_quick_chat => '빠른 채팅(미할당)';
+
+  @override
+  String get scope_decision_scope_unassigned => '미할당';
+
+  @override
+  String get scope_decision_actor_main => '메인 채팅 에이전트';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return '워커($id)';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => '워커';
 }

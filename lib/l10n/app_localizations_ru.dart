@@ -6846,4 +6846,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String chat_title_binding(String name) {
     return 'Привязка к $name';
   }
+
+  @override
+  String get scope_decision_title_project => 'Запрос доступа к проекту';
+
+  @override
+  String get scope_decision_title_cross_project =>
+      'Запрос доступа к другому проекту';
+
+  @override
+  String get scope_decision_label_current_scope => 'Текущая область';
+
+  @override
+  String get scope_decision_label_destination => 'Назначение';
+
+  @override
+  String get scope_decision_label_actor => 'Инициатор';
+
+  @override
+  String get scope_decision_label_worker_goal => 'Цель исполнителя';
+
+  @override
+  String get scope_decision_label_operation => 'Операция';
+
+  @override
+  String get scope_decision_label_target => 'Путь';
+
+  @override
+  String get scope_decision_action_allow_once => 'Разрешить один раз';
+
+  @override
+  String get scope_decision_action_switch => 'Сменить проект';
+
+  @override
+  String get scope_decision_action_bind => 'Привязать проект';
+
+  @override
+  String get scope_decision_action_deny => 'Отклонить';
+
+  @override
+  String get scope_decision_scope_current_project => 'Текущий проект';
+
+  @override
+  String get scope_decision_scope_quick_chat => 'Быстрый чат (не назначен)';
+
+  @override
+  String get scope_decision_scope_unassigned => 'Не назначено';
+
+  @override
+  String get scope_decision_actor_main => 'Агент основного чата';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return 'Исполнитель ($id)';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => 'Исполнитель';
 }
