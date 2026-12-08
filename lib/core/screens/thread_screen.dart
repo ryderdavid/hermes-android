@@ -27,6 +27,7 @@ import '../widgets/transcript_edge_fade.dart';
 import '../widgets/turn_fold.dart';
 import 'chat_screen.dart' show MessageBubble;
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One thread, full screen: the task the coordinator gave it, what it has
 /// done, and the bar that steers, stops or continues it.
@@ -326,13 +327,13 @@ class _ThreadScreenState extends State<ThreadScreen>
         if (_view.tailTruncated)
           _Note(
             key: const Key('thread-tail-truncated'),
-            icon: Icons.history,
+            icon: HermesIcons.history,
             text: l10n.thread_live_tail_truncated,
           ),
         if (status == ThreadHistoryStatus.partial)
           _Note(
             key: const Key('thread-history-partial'),
-            icon: Icons.history_toggle_off,
+            icon: HermesIcons.historyToggleOff,
             text: l10n.thread_history_partial,
             onRetry: _view.retryHistory,
           ),
@@ -359,14 +360,14 @@ class _ThreadScreenState extends State<ThreadScreen>
         if (liveStatus == ThreadLiveStatus.unavailable)
           _Note(
             key: const Key('thread-live-unavailable'),
-            icon: Icons.visibility_off_outlined,
+            icon: HermesIcons.visibilityOff,
             text: l10n.thread_live_unavailable,
             onRetry: _view.retryLive,
           ),
         if (liveStatus == ThreadLiveStatus.failed)
           _Note(
             key: const Key('thread-live-failed'),
-            icon: Icons.cloud_off_outlined,
+            icon: HermesIcons.cloudOff,
             text: l10n.thread_live_failed,
             onRetry: _view.retryLive,
           ),
@@ -378,7 +379,7 @@ class _ThreadScreenState extends State<ThreadScreen>
         if (status == ThreadHistoryStatus.unavailable)
           _Note(
             key: const Key('thread-history-unavailable'),
-            icon: Icons.cloud_off_outlined,
+            icon: HermesIcons.cloudOff,
             text: l10n.thread_history_unavailable,
             onRetry: thread?.childSessionId == null ? null : _view.retryHistory,
           ),
@@ -388,7 +389,7 @@ class _ThreadScreenState extends State<ThreadScreen>
             status != ThreadHistoryStatus.unavailable)
           _Note(
             key: const Key('thread-empty'),
-            icon: Icons.hourglass_empty,
+            icon: HermesIcons.hourglassEmpty,
             text: l10n.thread_no_activity_yet,
           ),
       ],
@@ -454,7 +455,7 @@ class _ThreadScreenState extends State<ThreadScreen>
       final l10n = context.l10n;
       return ActivityRow(
         key: ValueKey<String>('activity-${item.id}'),
-        icon: Icons.build_outlined,
+        icon: HermesIcons.build,
         label: l10n.thread_tool_run(item.steps.length),
         kindLabel: l10n.thread_tool_run_kind,
         onTap: () => showActivityDetailSheet(

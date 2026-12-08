@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'hermes_support.dart';
 import 'hermes_walkthrough.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The catalog's limits on a `Sequence` (catalog 1.1, design C3-D7).
 abstract final class HermesSequenceLimits {
@@ -280,7 +281,7 @@ class _SequenceView extends StatelessWidget {
                 IconButton.filledTonal(
                   key: const Key('surface-sequence-expand'),
                   tooltip: l10n.surface_sequence_expand,
-                  icon: const Icon(Icons.fullscreen),
+                  icon: const Icon(HermesIcons.fullscreen),
                   onPressed: () => _expand(context),
                 ),
               ],

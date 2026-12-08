@@ -4,6 +4,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<void> _pump(WidgetTester tester, Widget line) async {
   await tester.pumpWidget(
@@ -22,8 +23,8 @@ void main() {
       ),
     );
     expect(find.text('Worked for 2m 24s'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(find.byIcon(HermesIcons.chevronRight), findsOneWidget);
+    expect(find.byIcon(HermesIcons.error), findsNothing);
     expect(
       tester.getSize(find.byType(TurnFoldLine)).height,
       TurnFoldLine.minHeight,
@@ -64,14 +65,14 @@ void main() {
     final danger = HermesTokens.of(
       tester.element(find.byType(TurnFoldLine)),
     ).danger;
-    expect(tester.widget<Icon>(find.byIcon(Icons.error_outline)).color, danger);
+    expect(tester.widget<Icon>(find.byIcon(HermesIcons.error)).color, danger);
     expect(tester.widget<Text>(find.text('2 failed')).style!.color, danger);
   });
 
   testWidgets('the chevron shows whether the turn is unfolded', (tester) async {
     await _pump(tester, const TurnFoldLine(stepCount: 2, unfolded: true));
-    expect(find.byIcon(Icons.expand_less), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.byIcon(HermesIcons.expandLess), findsOneWidget);
+    expect(find.byIcon(HermesIcons.chevronRight), findsNothing);
   });
 
   testWidgets('tapping it calls onTap', (tester) async {

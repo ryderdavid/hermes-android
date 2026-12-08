@@ -4,6 +4,7 @@ import 'package:hermes_android/core/expressive/buttons.dart';
 
 import '../mock_studio/fake_studio_page.dart';
 import '../mock_studio/studio_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The Studio switchers drop their labels, then become menus, when their
 /// row is too narrow (hmy-b9hc.4.9). Here, not in test/mock_studio, because
@@ -187,7 +188,7 @@ void main() {
     );
     expect(find.text('Android'), findsNothing);
     expect(
-      find.descendant(of: chip, matching: find.byIcon(Icons.android)),
+      find.descendant(of: chip, matching: find.byIcon(HermesIcons.android)),
       findsOneWidget,
     );
     expect(tester.getSemantics(chip).label, contains('Android'));
@@ -204,9 +205,9 @@ void main() {
       for (final iconOnly in [false, true]) {
         final buttons = [
           for (final (label, icon) in [
-            ('Populated', Icons.view_agenda_outlined),
-            ('Loading', Icons.hourglass_empty),
-            ('Empty', Icons.inbox_outlined),
+            ('Populated', HermesIcons.viewAgenda),
+            ('Loading', HermesIcons.hourglassEmpty),
+            ('Empty', HermesIcons.inbox),
           ])
             ConnectedButton(
               value: label,

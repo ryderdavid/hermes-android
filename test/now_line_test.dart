@@ -10,6 +10,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The "Working" pill under a running turn while no step card runs
 /// (hmy-gz1l.1).
@@ -144,11 +145,11 @@ void main() {
       now = now.add(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('No progress for 2 min · 2:31'), findsOneWidget);
-      expect(find.byIcon(Icons.hourglass_bottom_rounded), findsOneWidget);
+      expect(find.byIcon(HermesIcons.hourglassBottom), findsOneWidget);
       // A new tool call is progress.
       await pump(tester, at('Running the gate', 5));
       expect(find.textContaining('No progress'), findsNothing);
-      expect(find.byIcon(Icons.hourglass_bottom_rounded), findsNothing);
+      expect(find.byIcon(HermesIcons.hourglassBottom), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 

@@ -30,6 +30,7 @@ import '../utils/activity_feed.dart';
 import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 /// Reads the timeline. Injectable so the pane can be tested — and later
 /// re-pointed at a cache or a gateway feed — without reaching for a journal.
 typedef ActivityFeedLoader = Future<ActivityFeed> Function();
@@ -151,8 +152,8 @@ class ActivityPaneState extends State<ActivityPane> {
               ),
               child: EmptyState(
                 icon: widget.actionableOnly
-                    ? Icons.inbox_outlined
-                    : Icons.bolt_outlined,
+                    ? HermesIcons.inbox
+                    : HermesIcons.bolt,
                 title: widget.actionableOnly
                     ? context.l10n.inbox_is_clear
                     : context.l10n.nothing_is_running,
@@ -241,7 +242,7 @@ class _OfflineBanner extends StatelessWidget {
         padding: const EdgeInsets.all(HermesSpacing.md),
         child: Row(
           children: [
-            Icon(Icons.cloud_off_outlined, size: 18, color: tokens.muted),
+            Icon(HermesIcons.cloudOff, size: 18, color: tokens.muted),
             const SizedBox(width: HermesSpacing.sm),
             Expanded(
               child: Text(

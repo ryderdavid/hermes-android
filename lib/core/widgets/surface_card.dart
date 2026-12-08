@@ -17,6 +17,7 @@ import '../theme/hermes_theme.dart';
 import 'surface_error_scope.dart';
 import 'surface_inspector.dart';
 import 'surface_skeleton.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Why a surface shows its fallback text instead of being drawn.
 enum SurfaceFallbackReason {
@@ -424,38 +425,38 @@ class _SurfaceCardState extends State<SurfaceCard> {
     // renders natively, with no ready-state caption under it.
     final (IconData, Color, String)? status = switch (reason) {
       SurfaceFallbackReason.unsupported => (
-        Icons.info_outline,
+        HermesIcons.info,
         tokens.muted,
         l10n.surface_note_unsupported,
       ),
       SurfaceFallbackReason.failed => (
-        Icons.info_outline,
+        HermesIcons.info,
         tokens.muted,
         l10n.surface_note_failed,
       ),
       SurfaceFallbackReason.removed => (
-        Icons.delete_outline,
+        HermesIcons.delete,
         tokens.muted,
         l10n.surface_note_removed,
       ),
       SurfaceFallbackReason.error => (
-        Icons.error_outline,
+        HermesIcons.error,
         tokens.danger,
         l10n.surface_note_error,
       ),
       SurfaceFallbackReason.unavailable => (
-        Icons.cloud_off_outlined,
+        HermesIcons.cloudOff,
         tokens.muted,
         l10n.surface_note_unavailable,
       ),
       SurfaceFallbackReason.loading when _streaming => null,
       SurfaceFallbackReason.loading => (
-        Icons.hourglass_empty,
+        HermesIcons.hourglassEmpty,
         tokens.muted,
         l10n.surface_status_loading,
       ),
       null when _closedForm => (
-        Icons.block,
+        HermesIcons.block,
         theme.colorScheme.onSurfaceVariant,
         switch (_closeReason) {
           SurfaceCloseReason.timeout => l10n.surface_form_closed_timeout,
@@ -467,12 +468,12 @@ class _SurfaceCardState extends State<SurfaceCard> {
       // surface-streaming: a card still streaming says so in its footer.
       null => switch (widget.status) {
         SurfaceStatus.waiting => (
-          Icons.pause_circle_outline,
+          HermesIcons.pauseCircle,
           tokens.blocked,
           l10n.surface_status_waiting,
         ),
         SurfaceStatus.answered => (
-          Icons.check_circle_outline,
+          HermesIcons.checkCircle,
           tokens.success,
           l10n.surface_status_answered,
         ),
@@ -555,7 +556,7 @@ class _SurfaceCardState extends State<SurfaceCard> {
                                       // button icon is 18dp (Flutter's
                                       // generated _TextButtonDefaultsM3
                                       // iconSize; TextButtonTokens.IconSize).
-                                      icon: const Icon(Icons.open_in_full),
+                                      icon: const Icon(HermesIcons.openInFull),
                                       label: Text(l10n.surface_expand),
                                     ),
                                 ],
@@ -626,8 +627,8 @@ class _SurfaceCardState extends State<SurfaceCard> {
                       child: _StatusLine(
                         key: const Key('surface-card-notice'),
                         icon: widget.noticeIsError
-                            ? Icons.error_outline
-                            : Icons.check_circle_outline,
+                            ? HermesIcons.error
+                            : HermesIcons.checkCircle,
                         color: widget.noticeIsError
                             ? tokens.danger
                             : theme.colorScheme.primary,
@@ -760,7 +761,7 @@ class _AnswerReceipt extends StatelessWidget {
                 // chips); recorded in surface-guardrails-and-baseline
                 // design.md.
                 Icon(
-                  Icons.touch_app_outlined,
+                  HermesIcons.touchApp,
                   size: 18,
                   color: theme.colorScheme.primary,
                 ),
@@ -951,7 +952,7 @@ class SurfaceStreamFailedNote extends StatelessWidget {
         HermesSpacing.sm,
       ),
       child: _StatusLine(
-        icon: Icons.info_outline,
+        icon: HermesIcons.info,
         color: theme.colorScheme.onSurfaceVariant,
         label: context.l10n.surface_stream_failed,
       ),

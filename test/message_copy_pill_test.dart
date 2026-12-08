@@ -9,6 +9,7 @@ import 'package:hermes_android/core/services/app_notices.dart';
 import 'package:hermes_android/core/widgets/message_copy_pill.dart';
 
 import 'support/app_notice_host.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Records what the app writes to the system clipboard.
 class _Clipboard {
@@ -107,7 +108,7 @@ void main() {
     expect(
       find.descendant(
         of: _pill,
-        matching: find.byIcon(Icons.content_copy_rounded),
+        matching: find.byIcon(HermesIcons.contentCopy),
       ),
       findsOneWidget,
     );

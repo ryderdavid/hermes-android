@@ -12,6 +12,7 @@ import '../utils/tool_activity_summary.dart';
 import 'activity_row.dart';
 import 'markdown_code_block.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Longest output excerpt the sheet shows.
 const int kActivityOutputLimit = 4096;
@@ -302,7 +303,7 @@ class ActivityDetailSheet extends StatelessWidget {
         Row(
           children: [
             Icon(
-              Icons.terminal,
+              HermesIcons.terminal,
               size: 18,
               color: HermesTokens.of(context).muted,
             ),
@@ -552,10 +553,10 @@ class _StatusIcon extends StatelessWidget {
       );
     }
     if (activity.stopped) {
-      return Icon(Icons.stop_circle_outlined, size: size, color: tokens.muted);
+      return Icon(HermesIcons.stopCircle, size: size, color: tokens.muted);
     }
     return Icon(
-      activity.isFailed ? Icons.error_outline : Icons.check_circle_outline,
+      activity.isFailed ? HermesIcons.error : HermesIcons.checkCircle,
       size: size,
       color: activity.isFailed ? tokens.danger : tokens.success,
     );
@@ -626,7 +627,7 @@ class ProcessCompleteRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return ActivityRow(
-      icon: Icons.terminal,
+      icon: HermesIcons.terminal,
       label: item.title ?? l10n.process_complete_fallback,
       kindLabel: l10n.process_complete_kind,
       onTap: () =>

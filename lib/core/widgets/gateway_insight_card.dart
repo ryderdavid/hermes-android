@@ -5,6 +5,7 @@ import '../models/gateway_insight.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class GatewaySubagentCard extends StatelessWidget {
   final List<GatewaySubagentActivity> activities;
@@ -18,9 +19,7 @@ class GatewaySubagentCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ExpansionTile(
         initiallyExpanded: !complete,
-        leading: Icon(
-          complete ? Icons.hub_outlined : Icons.account_tree_outlined,
-        ),
+        leading: Icon(complete ? HermesIcons.hub : HermesIcons.accountTree),
         title: Text(
           complete
               ? context.l10n.delegated_tasks_completed(activities.length)
@@ -34,7 +33,7 @@ class GatewaySubagentCard extends StatelessWidget {
               dense: true,
               leading: activity.isComplete
                   ? Icon(
-                      Icons.check_circle_outline,
+                      HermesIcons.checkCircle,
                       color: HermesTokens.of(context).success,
                     )
                   : const SizedBox.square(

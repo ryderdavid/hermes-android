@@ -15,6 +15,7 @@ import '../../widgets/media_artifact_card.dart';
 import 'canvas_binding.dart';
 import 'canvas_document.dart';
 import 'canvas_preview.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The chip above the composer for what is selected on a canvas:
 /// "About: <label>, +2". It stays after the workspace is closed, until the
@@ -72,7 +73,7 @@ class _CanvasSelectionChipState extends State<CanvasSelectionChip> {
                 InputChip(
                   key: const Key('canvas-selection-chip'),
                   avatar: Icon(
-                    attachable ? Icons.gesture : Icons.info_outline,
+                    attachable ? HermesIcons.gesture : HermesIcons.info,
                     size: 16,
                     color: attachable ? null : tokens.muted,
                   ),

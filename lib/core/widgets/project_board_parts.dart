@@ -5,6 +5,7 @@ import '../expressive/shapes.dart';
 import '../l10n/l10n.dart';
 import '../models/project_board.dart';
 import '../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Shared pieces of the project board (hmy-cc3m): the live tile, the run
 /// strip, phase words and the board's honest states.
@@ -63,19 +64,19 @@ String columnLabel(BuildContext context, BoardColumn column) {
 }
 
 IconData columnIcon(BoardColumn column) => switch (column) {
-  BoardColumn.inProgress => Icons.autorenew_rounded,
-  BoardColumn.ready => Icons.play_circle_outline_rounded,
-  BoardColumn.blocked => Icons.block_rounded,
-  BoardColumn.done => Icons.check_circle_outline_rounded,
-  BoardColumn.other => Icons.radio_button_unchecked_rounded,
+  BoardColumn.inProgress => HermesIcons.autorenew,
+  BoardColumn.ready => HermesIcons.playCircle,
+  BoardColumn.blocked => HermesIcons.block,
+  BoardColumn.done => HermesIcons.checkCircle,
+  BoardColumn.other => HermesIcons.radioButtonUnchecked,
 };
 
 IconData typeIcon(String? type) => switch (type) {
-  'bug' => Icons.bug_report_outlined,
-  'feature' => Icons.auto_awesome_outlined,
-  'epic' => Icons.account_tree_outlined,
-  'chore' => Icons.build_outlined,
-  _ => Icons.task_alt_rounded,
+  'bug' => HermesIcons.bugReport,
+  'feature' => HermesIcons.autoAwesome,
+  'epic' => HermesIcons.accountTree,
+  'chore' => HermesIcons.build,
+  _ => HermesIcons.taskAlt,
 };
 
 /// The issue's mark: the M3 Expressive busy shape (morphing and turning)
@@ -103,8 +104,8 @@ class IssueMark extends StatelessWidget {
         MarkTone.primary,
       ),
       icon: live
-          ? Icons.sync_rounded
-          : (needsYou ? Icons.priority_high_rounded : columnIcon(row.column)),
+          ? HermesIcons.sync
+          : (needsYou ? HermesIcons.priorityHigh : columnIcon(row.column)),
       size: size,
       colors: (fill, ink),
       motion: live && !reduceMotion(context)
@@ -381,7 +382,7 @@ class RunStrip extends StatelessWidget {
                   ExpressiveShape.cookie,
                   MarkTone.primary,
                 ),
-                icon: Icons.bolt_rounded,
+                icon: HermesIcons.bolt,
                 size: 36,
                 colors: (scheme.primary, scheme.onPrimary),
                 motion: live && !reduceMotion(context)

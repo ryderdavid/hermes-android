@@ -7,6 +7,7 @@ import '../services/chat_space_store.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class SpacesScreen extends StatefulWidget {
   final ChatSpaceStore store;
@@ -159,7 +160,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [Text(_countLabel(count)), if (detail != null) Text(detail)],
       ),
-      trailing: trailing ?? const Icon(Icons.chevron_right),
+      trailing: trailing ?? const Icon(HermesIcons.chevronRight),
       onTap: () => widget.onScopeSelected(scope),
     );
   }
@@ -175,7 +176,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
             key: const Key('create-space'),
             tooltip: context.l10n.new_space,
             onPressed: _createSpace,
-            icon: const Icon(Icons.create_new_folder_outlined),
+            icon: const Icon(HermesIcons.createNewFolder),
           ),
         ],
       ),
@@ -187,14 +188,14 @@ class _SpacesScreenState extends State<SpacesScreen> {
                 children: [
                   _scopeTile(
                     key: const Key('space-all'),
-                    icon: Icons.forum_outlined,
+                    icon: HermesIcons.forum,
                     title: context.l10n.all_chats,
                     count: widget.sessions.length,
                     scope: const ChatSpaceScope.all(),
                   ),
                   _scopeTile(
                     key: const Key('space-unassigned'),
-                    icon: Icons.inbox_outlined,
+                    icon: HermesIcons.inbox,
                     title: context.l10n.unassigned,
                     count: state
                         .sessionsFor(
@@ -208,7 +209,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
                   for (final space in state.spaces)
                     _scopeTile(
                       key: Key('space-${space.id}'),
-                      icon: Icons.folder_outlined,
+                      icon: HermesIcons.folder,
                       title: space.name,
                       count: state
                           .sessionsFor(
@@ -221,6 +222,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
                         state.latestActivityFor(widget.sessions, space.id),
                       ),
                       trailing: PopupMenuButton<String>(
+                        icon: const Icon(HermesIcons.moreVert),
                         key: Key('space-menu-${space.id}'),
                         tooltip: context.l10n.space_actions,
                         onSelected: (action) {
@@ -230,7 +232,7 @@ class _SpacesScreenState extends State<SpacesScreen> {
                           PopupMenuItem(
                             value: 'rename',
                             child: ListTile(
-                              leading: Icon(Icons.edit_outlined),
+                              leading: Icon(HermesIcons.edit),
                               title: Text(context.l10n.rename),
                             ),
                           ),

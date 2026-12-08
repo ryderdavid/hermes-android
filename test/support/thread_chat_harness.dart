@@ -18,6 +18,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 
 import 'fake_threads_gateway.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Serves `/api/sessions/<id>/messages` from in-memory transcripts, keyed by
 /// session id, and counts the reads.
@@ -225,7 +226,7 @@ Future<void> threadFrames(WidgetTester tester, [int frames = 12]) async {
 /// Opens the Threads sheet from the chat's overflow menu (the header no
 /// longer opens a picker: thread-composer-tray D10).
 Future<void> openThreadsSheetFromMenu(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.more_vert).first);
+  await tester.tap(find.byIcon(HermesIcons.moreVert).first);
   await threadFrames(tester);
   await tester.tap(find.byKey(const Key('chat-menu-threads')));
   await threadFrames(tester);

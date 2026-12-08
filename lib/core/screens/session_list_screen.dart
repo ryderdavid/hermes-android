@@ -30,6 +30,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 export '../widgets/session_name_dialog.dart' show showSessionNameDialog;
 
@@ -367,8 +368,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
                       return ListTile(
                         leading: Icon(
                           choice.isRecommended
-                              ? Icons.savings_outlined
-                              : Icons.smart_toy_outlined,
+                              ? HermesIcons.savings
+                              : HermesIcons.smartToy,
                         ),
                         title: Text(choice.model),
                         subtitle: Text(
@@ -377,7 +378,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                               : choice.provider,
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check_circle)
+                            ? const Icon(HermesIcons.checkCircleFill)
                             : null,
                         onTap: () => Navigator.pop(sheetContext, choice),
                       );
@@ -532,7 +533,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
   PopupMenuButton<String> _buildProfileSelector() {
     return PopupMenuButton<String>(
       tooltip: context.l10n.switch_profile,
-      icon: const Icon(Icons.account_tree_outlined),
+      icon: const Icon(HermesIcons.accountTree),
       onSelected: _switchProfile,
       itemBuilder: (context) => [
         PopupMenuItem<String>(
@@ -549,8 +550,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
               children: [
                 Icon(
                   profile.id == widget.connection.id
-                      ? Icons.check_circle
-                      : Icons.circle_outlined,
+                      ? HermesIcons.checkCircleFill
+                      : HermesIcons.circle,
                   size: 18,
                 ),
                 const SizedBox(width: 10),
@@ -718,16 +719,16 @@ class _SessionListScreenState extends State<SessionListScreen> {
               subtitle: Text(context.l10n.choose_its_destination_space),
             ),
             ListTile(
-              leading: const Icon(Icons.inbox_outlined),
+              leading: const Icon(HermesIcons.inbox),
               title: Text(context.l10n.unassigned),
               onTap: () => Navigator.pop(sheetContext, ''),
             ),
             for (final space in _spaceState.spaces)
               ListTile(
-                leading: const Icon(Icons.folder_outlined),
+                leading: const Icon(HermesIcons.folder),
                 title: Text(space.name),
                 trailing: _spaceState.spaceIdForSession(session.id) == space.id
-                    ? const Icon(Icons.check)
+                    ? const Icon(HermesIcons.check)
                     : null,
                 onTap: () => Navigator.pop(sheetContext, space.id),
               ),
@@ -1092,13 +1093,13 @@ class _SessionListScreenState extends State<SessionListScreen> {
             Padding(
               padding: EdgeInsets.only(right: 8),
               child: Icon(
-                Icons.warning_amber,
+                HermesIcons.warningAmber,
                 color: HermesTokens.of(context).warning,
                 size: 20,
               ),
             ),
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(HermesIcons.refresh),
             tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _fetchSessions,
           ),
@@ -1108,7 +1109,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.new_chat,
         onPressed: _createNewSession,
-        child: const Icon(Icons.chat),
+        child: const Icon(HermesIcons.chat),
       ),
       body: HeaderNoticeArea(child: _buildBody()),
     );
@@ -1151,7 +1152,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
             ),
             ListTile(
               key: const Key('open-spaces'),
-              leading: const Icon(Icons.folder_copy_outlined),
+              leading: const Icon(HermesIcons.folderCopy),
               title: Text(context.l10n.spaces),
               subtitle: Text(_spaceScopeLabel),
               enabled: _spaceStore != null,
@@ -1159,7 +1160,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
             ),
             ListTile(
               key: const Key('open-workspace'),
-              leading: const Icon(Icons.dashboard_outlined),
+              leading: const Icon(HermesIcons.dashboard),
               title: Text(context.l10n.workspace),
               subtitle: Text(context.l10n.projects_activity_new_navigation),
               onTap: () {
@@ -1176,13 +1177,13 @@ class _SessionListScreenState extends State<SessionListScreen> {
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.memory),
+              leading: const Icon(HermesIcons.memory),
               title: Text(context.l10n.memory),
               onTap: () =>
                   _openScreen(MemoryScreen(connection: widget.connection)),
             ),
             ListTile(
-              leading: const Icon(Icons.schedule),
+              leading: const Icon(HermesIcons.schedule),
               title: Text(context.l10n.cron_jobs),
               onTap: () => _openScreen(
                 CronScreen(
@@ -1192,14 +1193,14 @@ class _SessionListScreenState extends State<SessionListScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.auto_awesome),
+              leading: const Icon(HermesIcons.autoAwesome),
               title: Text(context.l10n.skills),
               onTap: () =>
                   _openScreen(SkillsScreen(connection: widget.connection)),
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.settings),
+              leading: const Icon(HermesIcons.settings),
               title: Text(context.l10n.settings),
               onTap: () =>
                   _openScreen(SettingsScreen(connection: widget.connection)),
@@ -1264,7 +1265,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.chat_bubble_outline,
+              HermesIcons.chatBubble,
               size: 48,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -1349,7 +1350,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                       alignment: Alignment.centerLeft,
                       child: ActionChip(
                         key: const Key('active-space'),
-                        avatar: const Icon(Icons.folder_outlined, size: 18),
+                        avatar: const Icon(HermesIcons.folder, size: 18),
                         label: Text(_spaceScopeLabel),
                         onPressed: _spaceStore == null ? null : _openSpaces,
                       ),
@@ -1367,7 +1368,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                                 ),
                               ),
                             )
-                          : const Icon(Icons.search),
+                          : const Icon(HermesIcons.search),
                       hintText: aiMode
                           ? context.l10n.ask_ai_to_find_a_conversation
                           : serverMode
@@ -1377,7 +1378,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                         if (rawQuery.isNotEmpty)
                           IconButton(
                             tooltip: context.l10n.clear_search,
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(HermesIcons.close),
                             onPressed: () {
                               _searchDebounceTimer?.cancel();
                               _searchController.clear();
@@ -1401,7 +1402,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                                       contained: false,
                                     ),
                                   )
-                                : const Icon(Icons.tune),
+                                : const Icon(HermesIcons.tune),
                             onPressed: _loadingAiModels
                                 ? null
                                 : _showAiModelSelector,
@@ -1410,10 +1411,10 @@ class _SessionListScreenState extends State<SessionListScreen> {
                           tooltip: context.l10n.search_mode,
                           icon: Icon(
                             aiMode
-                                ? Icons.auto_awesome
+                                ? HermesIcons.autoAwesome
                                 : serverMode
-                                ? Icons.manage_search
-                                : Icons.phone_android,
+                                ? HermesIcons.manageSearch
+                                : HermesIcons.phoneAndroid,
                           ),
                           onSelected: _setSearchMode,
                           itemBuilder: (_) => [
@@ -1422,7 +1423,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                               checked: !serverMode,
                               child: ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                leading: Icon(Icons.phone_android),
+                                leading: Icon(HermesIcons.phoneAndroid),
                                 title: Text(context.l10n.on_device),
                                 subtitle: Text(
                                   context.l10n.titles_previews_and_models,
@@ -1435,7 +1436,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                               checked: _searchMode == SessionSearchMode.server,
                               child: ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                leading: Icon(Icons.manage_search),
+                                leading: Icon(HermesIcons.manageSearch),
                                 title: Text(context.l10n.full_text),
                                 subtitle: Text(
                                   context.l10n.all_stored_message_content,
@@ -1448,7 +1449,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                               checked: aiMode,
                               child: ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                leading: const Icon(Icons.auto_awesome),
+                                leading: const Icon(HermesIcons.autoAwesome),
                                 title: Text(context.l10n.ai_full_text),
                                 subtitle: Text(
                                   _aiSearchModel == null
@@ -1474,7 +1475,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(Icons.auto_awesome, size: 16),
+                          const Icon(HermesIcons.autoAwesome, size: 16),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -1500,7 +1501,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(
-                                Icons.error_outline,
+                                HermesIcons.error,
                                 color: Theme.of(
                                   context,
                                 ).colorScheme.onErrorContainer,
@@ -1567,10 +1568,10 @@ class _SessionListScreenState extends State<SessionListScreen> {
                 enabled: !isDeleting && !isBranching && !isRenaming,
                 leading: Icon(
                   locallyPinned
-                      ? Icons.push_pin
+                      ? HermesIcons.pushPinFill
                       : session.isActive
-                      ? Icons.chat
-                      : Icons.chat_bubble_outline,
+                      ? HermesIcons.chat
+                      : HermesIcons.chatBubble,
                   color: locallyPinned || session.isActive
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1582,6 +1583,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                         child: ExpressiveLoadingIndicator(contained: false),
                       )
                     : PopupMenuButton<String>(
+                        icon: const Icon(HermesIcons.moreVert),
                         tooltip: context.l10n.chat_actions,
                         onSelected: (action) =>
                             _handleSessionAction(action, session),
@@ -1591,8 +1593,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
                             child: ListTile(
                               leading: Icon(
                                 locallyPinned
-                                    ? Icons.push_pin_outlined
-                                    : Icons.push_pin,
+                                    ? HermesIcons.pushPin
+                                    : HermesIcons.pushPinFill,
                               ),
                               title: Text(
                                 locallyPinned
@@ -1604,14 +1606,14 @@ class _SessionListScreenState extends State<SessionListScreen> {
                           PopupMenuItem(
                             value: 'move',
                             child: ListTile(
-                              leading: Icon(Icons.drive_file_move_outline),
+                              leading: Icon(HermesIcons.driveFileMove),
                               title: Text(context.l10n.move_to_space),
                             ),
                           ),
                           PopupMenuItem(
                             value: 'rename',
                             child: ListTile(
-                              leading: Icon(Icons.edit_outlined),
+                              leading: Icon(HermesIcons.edit),
                               title: Text(context.l10n.rename),
                             ),
                           ),
@@ -1619,14 +1621,14 @@ class _SessionListScreenState extends State<SessionListScreen> {
                             PopupMenuItem(
                               value: 'branch',
                               child: ListTile(
-                                leading: Icon(Icons.call_split_outlined),
+                                leading: Icon(HermesIcons.callSplit),
                                 title: Text(context.l10n.branch),
                               ),
                             ),
                           PopupMenuItem(
                             value: 'delete',
                             child: ListTile(
-                              leading: Icon(Icons.delete_outline),
+                              leading: Icon(HermesIcons.delete),
                               title: Text(context.l10n.delete),
                             ),
                           ),

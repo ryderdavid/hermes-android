@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'mock_wire.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Reads one poster's PNG by reference; `null` when it cannot be had.
 typedef MockPosterLoader = Future<Uint8List?> Function(String posterId);
@@ -202,7 +203,7 @@ class _Fallback extends StatelessWidget {
           FilledButton.tonalIcon(
             key: const Key('mock-open-studio'),
             onPressed: onOpen,
-            icon: const Icon(Icons.design_services_outlined),
+            icon: const Icon(HermesIcons.designServices),
             label: Text(context.l10n.mock_open_studio),
           ),
         ],

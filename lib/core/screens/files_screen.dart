@@ -10,6 +10,7 @@ import '../widgets/hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class FilesScreen extends StatefulWidget {
   final RemoteFilesDataSource files;
@@ -167,7 +168,7 @@ class _FilesScreenState extends State<FilesScreen> {
     if (_entries.isEmpty) {
       return Center(
         child: EmptyState(
-          icon: Icons.folder_open_outlined,
+          icon: HermesIcons.folderOpen,
           title: context.l10n.folder_is_empty,
           message:
               context.l10n.there_are_no_visible_files_in_this_server_folder,
@@ -194,13 +195,13 @@ class _FilesScreenState extends State<FilesScreen> {
               children: [
                 Icon(
                   entry.isDirectory
-                      ? Icons.folder_outlined
-                      : Icons.description_outlined,
+                      ? HermesIcons.folder
+                      : HermesIcons.description,
                   color: HermesTokens.of(context).accent,
                 ),
                 const SizedBox(width: HermesSpacing.md),
                 Expanded(child: Text(entry.name)),
-                const Icon(Icons.chevron_right),
+                const Icon(HermesIcons.chevronRight),
               ],
             ),
           );
@@ -257,7 +258,7 @@ class _FilesScreenState extends State<FilesScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _downloading ? null : _download,
-                  icon: const Icon(Icons.download_outlined),
+                  icon: const Icon(HermesIcons.download),
                   label: Text(context.l10n.download),
                 ),
               ),
@@ -271,7 +272,7 @@ class _FilesScreenState extends State<FilesScreen> {
                         context.l10n.file_reference_added_to_chat,
                       );
                     },
-                    icon: const Icon(Icons.add_comment_outlined),
+                    icon: const Icon(HermesIcons.addComment),
                     label: Text(context.l10n.add_to_chat),
                   ),
                 ),
@@ -308,7 +309,7 @@ class _FilesScreenState extends State<FilesScreen> {
     appBar: AppBar(
       leading: IconButton(
         onPressed: _back,
-        icon: const Icon(Icons.arrow_back),
+        icon: const Icon(HermesIcons.arrowBack),
         tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       ),
       title: Text(context.l10n.files),

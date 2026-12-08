@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   setUp(() {
@@ -117,7 +118,9 @@ void main() {
       expect(find.bySemanticsLabel('Attachment 3 of 3'), findsOneWidget);
       expect(
         tester
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+            )
             .onPressed,
         isNotNull,
       );

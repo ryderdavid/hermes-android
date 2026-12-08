@@ -25,6 +25,7 @@ import 'server_folder_picker.dart';
 import 'space_migration_preview.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class ProjectsPane extends StatefulWidget {
   final ProjectsRepository repository;
@@ -298,7 +299,7 @@ class _ProjectsPaneState extends State<ProjectsPane>
           children: [
             SizedBox(height: MediaQuery.sizeOf(context).height * 0.12),
             EmptyState(
-              icon: Icons.folder_outlined,
+              icon: HermesIcons.folder,
               title: context.l10n.no_projects_yet,
               message: context
                   .l10n
@@ -316,7 +317,7 @@ class _ProjectsPaneState extends State<ProjectsPane>
       floatingActionButton: FloatingActionButton(
         onPressed: _createProject,
         tooltip: context.l10n.new_project,
-        child: const Icon(Icons.add),
+        child: const Icon(HermesIcons.add),
       ),
       body: RefreshIndicator(
         onRefresh: _refresh,
@@ -428,7 +429,7 @@ class _CompatibilityMode extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline, size: 18, color: tokens.muted),
+                  Icon(HermesIcons.info, size: 18, color: tokens.muted),
                   const SizedBox(width: HermesSpacing.sm),
                   Expanded(
                     child: Text(
@@ -444,7 +445,7 @@ class _CompatibilityMode extends StatelessWidget {
           ),
           if (localSpaces.isEmpty)
             EmptyState(
-              icon: Icons.folder_outlined,
+              icon: HermesIcons.folder,
               title: context.l10n.no_spaces_on_this_device,
               message: context
                   .l10n
@@ -492,7 +493,7 @@ class _LocalSpaceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const TonalIcon(Icons.phone_android_rounded),
+          const TonalIcon(HermesIcons.phoneAndroid),
           const SizedBox(width: HermesSpacing.md),
           Expanded(
             child: Column(
@@ -541,7 +542,7 @@ class _OfflineBanner extends StatelessWidget {
         padding: const EdgeInsets.all(HermesSpacing.md),
         child: Row(
           children: [
-            Icon(Icons.cloud_off_outlined, size: 18, color: tokens.muted),
+            Icon(HermesIcons.cloudOff, size: 18, color: tokens.muted),
             const SizedBox(width: HermesSpacing.sm),
             Expanded(
               child: Text(
@@ -589,7 +590,7 @@ class _ProjectCard extends StatelessWidget {
           // has on Home, in Chats and in the chat app bar.
           ShapeMark(
             style: MarkStyle.forKey(project.name),
-            icon: Icons.folder_rounded,
+            icon: HermesIcons.folder,
           ),
           const SizedBox(width: HermesSpacing.md),
           Expanded(
@@ -642,6 +643,7 @@ class _ProjectCard extends StatelessWidget {
             ),
           ],
           PopupMenuButton<String>(
+            icon: const Icon(HermesIcons.moreVert),
             key: Key('project-actions-${project.id}'),
             tooltip: context.l10n.project_actions,
             onSelected: (action) {
@@ -821,8 +823,8 @@ class _CreateProjectDialogState extends State<_CreateProjectDialog> {
               children: [
                 Icon(
                   folder == null
-                      ? Icons.create_new_folder_outlined
-                      : Icons.folder_outlined,
+                      ? HermesIcons.createNewFolder
+                      : HermesIcons.folder,
                   size: 20,
                   color: tokens.muted,
                 ),
@@ -846,7 +848,7 @@ class _CreateProjectDialogState extends State<_CreateProjectDialog> {
                   IconButton(
                     key: const Key('project-folder-clear'),
                     onPressed: () => setState(() => _folderPath = null),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(HermesIcons.close),
                     tooltip: context.l10n.project_folder_clear,
                   ),
               ],
@@ -855,7 +857,7 @@ class _CreateProjectDialogState extends State<_CreateProjectDialog> {
               TextButton.icon(
                 key: const Key('project-folder-pick'),
                 onPressed: _pickFolder,
-                icon: const Icon(Icons.folder_open_outlined),
+                icon: const Icon(HermesIcons.folderOpen),
                 label: Text(context.l10n.project_folder_use_existing),
               ),
           ],

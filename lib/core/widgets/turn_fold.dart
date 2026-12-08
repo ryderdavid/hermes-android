@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A turn's working time as "2m 24s", "45s" or "1h 5m".
 String formatTurnDuration(BuildContext context, Duration duration) {
@@ -80,13 +81,13 @@ class TurnFoldLine extends StatelessWidget {
                 ),
                 const SizedBox(width: HermesSpacing.xs),
                 Icon(
-                  unfolded ? Icons.expand_less : Icons.chevron_right,
+                  unfolded ? HermesIcons.expandLess : HermesIcons.chevronRight,
                   size: 18,
                   color: tokens.muted,
                 ),
                 if (failed != null) ...[
                   const SizedBox(width: HermesSpacing.sm),
-                  Icon(Icons.error_outline, size: 16, color: tokens.danger),
+                  Icon(HermesIcons.error, size: 16, color: tokens.danger),
                   const SizedBox(width: HermesSpacing.xs),
                   Text(
                     failed,

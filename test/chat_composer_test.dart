@@ -9,6 +9,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/composer_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<ComposerScaffoldState> _pump(
   WidgetTester tester,
@@ -30,15 +31,16 @@ Finder get _field => find.byKey(const Key('chat-composer-field'));
 Finder get _card => find.byKey(ChatComposer.cardKey);
 Finder get _send => find.byTooltip('Send');
 
-IconButton _sendButton(WidgetTester tester) =>
-    tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send));
+IconButton _sendButton(WidgetTester tester) => tester.widget<IconButton>(
+  find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+);
 
 /// The send button renders with the theme's primary only when it can act.
 Color? _sendBackground(WidgetTester tester) {
   final material = tester.widget<Material>(
     find
         .descendant(
-          of: find.widgetWithIcon(IconButton, Icons.send),
+          of: find.widgetWithIcon(IconButton, HermesIcons.sendFill),
           matching: find.byType(Material),
         )
         .first,
@@ -420,11 +422,11 @@ void main() {
       return (shape.borderRadius as BorderRadius).topLeft.x;
     }
 
-    expect(radius(Icons.send), ChatComposer.controlSize / 2);
+    expect(radius(HermesIcons.sendFill), ChatComposer.controlSize / 2);
     state.update(() => host.streaming = true);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(radius(Icons.stop_rounded), closeTo(14, 0.5));
+    expect(radius(HermesIcons.stopFill), closeTo(14, 0.5));
   });
 
   testWidgets('keeps upstream field behaviour: Enter is a newline', (
@@ -484,7 +486,7 @@ void main() {
     final semantics = tester.ensureSemantics();
 
     final node = tester.getSemantics(
-      find.widgetWithIcon(IconButton, Icons.send),
+      find.widgetWithIcon(IconButton, HermesIcons.sendFill),
     );
     final data = node.getSemanticsData();
     expect(data.label, 'Send message');
@@ -507,7 +509,7 @@ void main() {
     final semantics = tester.ensureSemantics();
 
     final node = tester.getSemantics(
-      find.widgetWithIcon(IconButton, Icons.stop_rounded),
+      find.widgetWithIcon(IconButton, HermesIcons.stopFill),
     );
     final data = node.getSemanticsData();
     expect(data.flagsCollection.isButton, isTrue);
@@ -553,7 +555,7 @@ void main() {
         );
         final mic = find.byTooltip('Speak to Hermes');
         Offset micAt() => tester.getCenter(mic);
-        Offset sendAt() => tester.getCenter(find.byIcon(Icons.send));
+        Offset sendAt() => tester.getCenter(find.byIcon(HermesIcons.sendFill));
         final idleMic = micAt();
         final idleSend = sendAt();
         expect(find.byKey(ChatComposer.stopKey), findsNothing);

@@ -9,6 +9,7 @@ import 'package:hermes_android/core/utils/code_highlight.dart';
 import 'package:hermes_android/core/widgets/markdown_code_block.dart';
 
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _python =
     'def greet(name):\n'
@@ -105,9 +106,9 @@ void main() {
     await tester.pump();
     expect(copied, [_python]);
     // The glyph confirms the copy in place, then returns.
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(HermesIcons.check), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
-    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.byIcon(HermesIcons.check), findsNothing);
   });
 
   testWidgets('copy confirms to screen readers once, in a live region', (

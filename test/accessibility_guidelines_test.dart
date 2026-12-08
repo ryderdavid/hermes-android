@@ -29,6 +29,7 @@ import 'support/sequence_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/fixture_gateway.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Android accessibility guidelines checked on real screens, in light and
 /// dark, for the fallback blue scheme and Hermes gold.
@@ -325,7 +326,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.chat_bubble_outline).last);
+      await tester.tap(find.byIcon(HermesIcons.chatBubble).last);
       await tester.pumpAndSettle();
       await _expectGuidelines(tester);
       handle.dispose();

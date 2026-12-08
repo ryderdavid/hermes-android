@@ -19,6 +19,7 @@ import '../theme/hermes_theme.dart';
 import '../utils/new_chat_options.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Asks which chat to start. Pops the chosen mode, or null when dismissed.
 class NewChatSheet extends StatelessWidget {
@@ -58,8 +59,8 @@ class NewChatSheet extends StatelessWidget {
               ),
               leading: Icon(
                 option.mode == NewChatMode.quickChat
-                    ? Icons.bolt_outlined
-                    : Icons.folder_outlined,
+                    ? HermesIcons.bolt
+                    : HermesIcons.folder,
               ),
               onTap: option.enabled
                   ? () => Navigator.of(context).pop(option.mode)
@@ -115,7 +116,7 @@ class ProjectPickerSheet extends StatelessWidget {
                     enabled:
                         !requireFolder ||
                         (project.workingDirectory?.trim().isNotEmpty ?? false),
-                    leading: const Icon(Icons.folder_outlined),
+                    leading: const Icon(HermesIcons.folder),
                     title: Text(project.name),
                     subtitle:
                         requireFolder &&

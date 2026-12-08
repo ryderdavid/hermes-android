@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import 'reply_line_icon.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The time a stored or live message carries: unix seconds or milliseconds,
 /// an ISO 8601 string, or a [DateTime]. Null when absent or unreadable; a
@@ -200,14 +201,14 @@ class ReplyFooter extends StatelessWidget {
         children: [
           action(
             copyKey,
-            const Icon(Icons.content_copy_rounded),
+            const Icon(HermesIcons.contentCopy),
             l10n.copy_message,
             onCopy,
           ),
           if (onBranch != null)
             action(
               branchKey,
-              const Icon(Icons.call_split_rounded),
+              const Icon(HermesIcons.callSplit),
               l10n.reply_branch_new_chat,
               onBranch!,
             ),

@@ -18,6 +18,7 @@ import 'package:hermes_android/core/widgets/turn_fold.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Activity rows, turn folding and the detail sheet driven through the real
 /// `ChatScreen`: live gateway events in, list order out.
@@ -786,7 +787,7 @@ void main() {
 
       // Icon and text start where the tool rows' do.
       final bubble = find.byType(ImprovementBubble);
-      final toolIcon = tester.getRect(find.byIcon(Icons.terminal).first);
+      final toolIcon = tester.getRect(find.byIcon(HermesIcons.terminal).first);
       final bubbleIcon = tester.getRect(
         find.descendant(
           of: bubble,
@@ -1220,7 +1221,7 @@ void main() {
       expect(
         find.descendant(
           of: rowWith(lookup),
-          matching: find.byIcon(Icons.manage_search),
+          matching: find.byIcon(HermesIcons.manageSearch),
         ),
         findsOneWidget,
       );
@@ -1304,7 +1305,7 @@ void main() {
       expect(
         find.descendant(
           of: rowWith(lookup),
-          matching: find.byIcon(Icons.manage_search),
+          matching: find.byIcon(HermesIcons.manageSearch),
         ),
         findsOneWidget,
       );
@@ -1360,7 +1361,7 @@ void main() {
       expect(
         find.descendant(
           of: rowWith(filing),
-          matching: find.byIcon(Icons.bug_report_outlined),
+          matching: find.byIcon(HermesIcons.bugReport),
         ),
         findsOneWidget,
       );
@@ -1413,14 +1414,14 @@ void main() {
       );
       await tester.tap(find.byType(TurnFoldLine));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.image_search_outlined), findsOneWidget);
+      expect(find.byIcon(HermesIcons.menuBook), findsOneWidget);
+      expect(find.byIcon(HermesIcons.imageSearch), findsOneWidget);
       expect(find.textContaining('Read skill'), findsOneWidget);
       expect(find.textContaining('Inspect image'), findsOneWidget);
       expect(find.textContaining('Skill view'), findsNothing);
       await tester.tap(
         find.ancestor(
-          of: find.byIcon(Icons.menu_book_outlined),
+          of: find.byIcon(HermesIcons.menuBook),
           matching: find.byType(ActivityRow),
         ),
       );
@@ -1760,7 +1761,7 @@ void main() {
       expect(
         find.descendant(
           of: rowWith(refined),
-          matching: find.byIcon(Icons.manage_search),
+          matching: find.byIcon(HermesIcons.manageSearch),
         ),
         findsOneWidget,
       );

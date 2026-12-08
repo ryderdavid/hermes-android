@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import '../surfaces/surface_wire.dart';
 import '../theme/hermes_theme.dart';
 import '../services/app_notices.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// What the inspector shows about one surface.
 class SurfaceInspection {
@@ -239,7 +240,7 @@ class _SurfaceInspectorSheetState extends State<SurfaceInspectorSheet> {
                 FilledButton.icon(
                   key: const Key('surface-inspector-copy'),
                   onPressed: json == null ? null : () => unawaited(_copy(json)),
-                  icon: const Icon(Icons.copy, size: 18),
+                  icon: const Icon(HermesIcons.copy, size: 18),
                   label: Text(l10n.surface_inspector_copy),
                 ),
               ],

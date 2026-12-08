@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/transcript_edge_fade.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // The chat header's transcript boundary (hmy-sjz.3): the bottom navigation
 // fade from hmy-qwu, mirrored under the header. Transcript content scrolling
@@ -73,7 +74,7 @@ class _HarnessState extends State<_Harness> {
                 key: _actionKey,
                 tooltip: 'Chat actions',
                 onPressed: widget.onAction,
-                icon: const Icon(Icons.more_vert),
+                icon: const Icon(HermesIcons.moreVert),
               ),
             ],
           ),

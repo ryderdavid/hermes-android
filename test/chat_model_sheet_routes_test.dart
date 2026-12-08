@@ -11,6 +11,7 @@ import 'package:hermes_android/core/widgets/chat_model_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_gemini_routes.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _sol = ModelChoice(provider: 'openai-codex', model: 'gpt-6.2-sol');
 
@@ -142,7 +143,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: row, matching: find.byIcon(Icons.block)),
+        find.descendant(of: row, matching: find.byIcon(HermesIcons.block)),
         findsOne,
       );
       final ink = tester.widget<InkWell>(

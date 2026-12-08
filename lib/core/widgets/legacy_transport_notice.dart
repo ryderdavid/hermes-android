@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../utils/turn_recovery_fallback.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The chat's note that it runs on the legacy transport without background
 /// recovery (hmy-wst5): one calm line above the transcript, not an alert.
@@ -42,7 +43,7 @@ class _LegacyTransportNoticeRowState extends State<LegacyTransportNoticeRow> {
         children: [
           // 18 dp icon, 8 dp gap: M3 assist chip leading icon and its gap
           // (Compose `AssistChipDefaults.IconSize`, chip icon-label spacing).
-          Icon(Icons.info_outline, size: 18, color: color),
+          Icon(HermesIcons.info, size: 18, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -58,7 +59,7 @@ class _LegacyTransportNoticeRowState extends State<LegacyTransportNoticeRow> {
             iconSize: 18,
             color: color,
             onPressed: () => setState(() => _dismissed = true),
-            icon: const Icon(Icons.close),
+            icon: const Icon(HermesIcons.close),
           ),
         ],
       ),

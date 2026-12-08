@@ -37,6 +37,7 @@ import 'core/expressive/expressive.dart';
 import 'core/surfaces/surfaces_preference.dart';
 import 'core/chat_icons/chat_icon_settings.dart';
 import 'core/expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -176,7 +177,7 @@ class _StartupRecoveryApp extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.storage_rounded, size: 48),
+                      const Icon(HermesIcons.storage, size: 48),
                       const SizedBox(height: 16),
                       Text(
                         context
@@ -222,7 +223,7 @@ class _StartupRecoveryApp extends StatelessWidget {
                             }
                           }
                         },
-                        icon: const Icon(Icons.restart_alt),
+                        icon: const Icon(HermesIcons.restartAlt),
                         label: Text(context.l10n.reset_saved_connections),
                       ),
                     ],
@@ -1363,7 +1364,7 @@ class HomeScreenState extends State<HomeScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
         leading: Icon(
-          Icons.router,
+          HermesIcons.router,
           color: Theme.of(context).colorScheme.primary,
         ),
         title: Text(conn.label),
@@ -1377,6 +1378,7 @@ class HomeScreenState extends State<HomeScreen> {
           ),
         ),
         trailing: PopupMenuButton<String>(
+          icon: const Icon(HermesIcons.moreVert),
           onSelected: (v) async {
             if (v == 'delete') {
               try {
@@ -1443,7 +1445,7 @@ class HomeScreenState extends State<HomeScreen> {
               key: const Key('home_restore_config_menu'),
               tooltip: context.l10n.restore_configuration,
               onPressed: _showRestoreConfig,
-              icon: const Icon(Icons.settings_backup_restore),
+              icon: const Icon(HermesIcons.settingsBackupRestore),
             ),
         ],
       ),
@@ -1453,7 +1455,7 @@ class HomeScreenState extends State<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.cloud_outlined,
+                    HermesIcons.cloud,
                     size: 64,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -1476,7 +1478,7 @@ class HomeScreenState extends State<HomeScreen> {
                   OutlinedButton.icon(
                     key: const Key('home_restore_config_button'),
                     onPressed: _showRestoreConfig,
-                    icon: const Icon(Icons.settings_backup_restore),
+                    icon: const Icon(HermesIcons.settingsBackupRestore),
                     label: Text(context.l10n.restore_configuration),
                   ),
                 ],
@@ -1507,7 +1509,7 @@ class HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.add_connection,
         onPressed: _showAddDialog,
-        child: const Icon(Icons.add),
+        child: const Icon(HermesIcons.add),
       ),
     );
   }
@@ -1792,7 +1794,9 @@ class _AddDialogState extends State<_AddDialog> {
                 child: Row(
                   children: [
                     Icon(
-                      _showDashboard ? Icons.expand_less : Icons.expand_more,
+                      _showDashboard
+                          ? HermesIcons.expandLess
+                          : HermesIcons.expandMore,
                       size: 20,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

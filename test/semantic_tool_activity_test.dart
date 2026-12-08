@@ -15,6 +15,7 @@ import 'package:hermes_android/core/widgets/improvement_bubble.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/l10n_test_utils.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Purpose-first tool rows, action icons and described improvement cards
 /// (OpenSpec `semantic-tool-activity`, tasks 3.1 and 3.2), against the
@@ -353,7 +354,7 @@ void main() {
       expect(
         find.descendant(
           of: purpose,
-          matching: find.byIcon(Icons.manage_search),
+          matching: find.byIcon(HermesIcons.manageSearch),
         ),
         findsOneWidget,
       );
@@ -410,7 +411,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('filing')),
-          matching: find.byIcon(Icons.bug_report_outlined),
+          matching: find.byIcon(HermesIcons.bugReport),
         ),
         findsOneWidget,
       );
@@ -423,7 +424,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('failed')),
-          matching: find.byIcon(Icons.error_outline),
+          matching: find.byIcon(HermesIcons.error),
         ),
         findsOneWidget,
       );
@@ -467,7 +468,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(ValueKey(key)),
-            matching: find.byIcon(Icons.menu_book_outlined),
+            matching: find.byIcon(HermesIcons.menuBook),
           ),
           findsOneWidget,
           reason: key,
@@ -477,7 +478,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(ValueKey(key)),
-            matching: find.byIcon(Icons.image_search_outlined),
+            matching: find.byIcon(HermesIcons.imageSearch),
           ),
           findsOneWidget,
           reason: key,
@@ -527,14 +528,14 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('none')),
-          matching: find.byIcon(Icons.terminal),
+          matching: find.byIcon(HermesIcons.terminal),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('other')),
-          matching: find.byIcon(Icons.description_outlined),
+          matching: find.byIcon(HermesIcons.description),
         ),
         findsOneWidget,
       );

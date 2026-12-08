@@ -21,6 +21,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class CronScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -281,7 +282,7 @@ class _CronScreenState extends State<CronScreen> {
         child: Row(
           children: [
             Icon(
-              Icons.error_outline,
+              HermesIcons.error,
               size: 16,
               color: Theme.of(context).colorScheme.error,
             ),
@@ -325,9 +326,7 @@ class _CronScreenState extends State<CronScreen> {
             dense: true,
             contentPadding: const EdgeInsets.only(left: 24, right: 8),
             leading: Icon(
-              run.isActive
-                  ? Icons.play_circle_outline
-                  : Icons.check_circle_outline,
+              run.isActive ? HermesIcons.playCircle : HermesIcons.checkCircle,
               size: 18,
               color: run.isActive
                   ? HermesTokens.of(context).success
@@ -526,7 +525,7 @@ class _CronScreenState extends State<CronScreen> {
         title: Text(context.l10n.cron_jobs),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(HermesIcons.refresh),
             tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _loadJobs,
           ),
@@ -536,7 +535,7 @@ class _CronScreenState extends State<CronScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.add_new_cron_job,
         onPressed: _loading ? null : _showAddJobDialog,
-        child: const Icon(Icons.add),
+        child: const Icon(HermesIcons.add),
       ),
     );
   }
@@ -564,7 +563,7 @@ class _CronScreenState extends State<CronScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.schedule,
+              HermesIcons.schedule,
               size: 48,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -611,7 +610,9 @@ class _CronScreenState extends State<CronScreen> {
                     Row(
                       children: [
                         Icon(
-                          paused ? Icons.pause_circle : Icons.play_circle,
+                          paused
+                              ? HermesIcons.pauseCircle
+                              : HermesIcons.playCircle,
                           color: paused
                               ? HermesTokens.of(context).warning
                               : HermesTokens.of(context).success,
@@ -627,7 +628,9 @@ class _CronScreenState extends State<CronScreen> {
                           ),
                         ),
                         Icon(
-                          expanded ? Icons.expand_less : Icons.expand_more,
+                          expanded
+                              ? HermesIcons.expandLess
+                              : HermesIcons.expandMore,
                           size: 20,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -655,6 +658,7 @@ class _CronScreenState extends State<CronScreen> {
                             ),
                           ),
                         PopupMenuButton<String>(
+                          icon: const Icon(HermesIcons.moreVert),
                           onSelected: (action) {
                             if (action == 'trigger') _triggerJob(job);
                             if (action == 'edit') _showEditJobDialog(job);
@@ -666,7 +670,7 @@ class _CronScreenState extends State<CronScreen> {
                               value: 'trigger',
                               child: Row(
                                 children: [
-                                  Icon(Icons.play_arrow, size: 18),
+                                  Icon(HermesIcons.playArrow, size: 18),
                                   SizedBox(width: 8),
                                   Text(context.l10n.trigger_now),
                                 ],
@@ -676,7 +680,7 @@ class _CronScreenState extends State<CronScreen> {
                               value: 'edit',
                               child: Row(
                                 children: [
-                                  Icon(Icons.edit, size: 18),
+                                  Icon(HermesIcons.edit, size: 18),
                                   SizedBox(width: 8),
                                   Text(context.l10n.edit),
                                 ],
@@ -687,7 +691,9 @@ class _CronScreenState extends State<CronScreen> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    paused ? Icons.play_arrow : Icons.pause,
+                                    paused
+                                        ? HermesIcons.playArrow
+                                        : HermesIcons.pause,
                                     size: 18,
                                   ),
                                   const SizedBox(width: 8),
@@ -700,7 +706,7 @@ class _CronScreenState extends State<CronScreen> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.delete,
+                                    HermesIcons.delete,
                                     size: 18,
                                     color: Theme.of(context).colorScheme.error,
                                   ),
@@ -737,7 +743,7 @@ class _CronScreenState extends State<CronScreen> {
                       Row(
                         children: [
                           Icon(
-                            Icons.schedule,
+                            HermesIcons.schedule,
                             size: 14,
                             color: Theme.of(
                               context,

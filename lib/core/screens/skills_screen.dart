@@ -7,6 +7,7 @@ import '../services/connection_manager.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class SkillsScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -71,7 +72,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
         title: Text(context.l10n.skills_2(_skills.length)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(HermesIcons.refresh),
             tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _load,
           ),
@@ -100,7 +101,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.extension_off,
+              HermesIcons.extensionOff,
               size: 48,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -140,7 +141,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                     )
                   : null,
               trailing: Icon(
-                enabled ? Icons.check_circle : Icons.block,
+                enabled ? HermesIcons.checkCircleFill : HermesIcons.block,
                 color: enabled
                     ? HermesTokens.of(context).success
                     : HermesTokens.of(context).warning,

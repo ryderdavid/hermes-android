@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _waiting = 'Sent — waiting for Hermes to confirm.';
 const _stillWorking =
@@ -131,7 +132,9 @@ void main() {
     expect(find.text('Long running task'), findsOneWidget);
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+          )
           .onPressed,
       isNull,
       reason: 'the unresolved turn blocks a second send until it settles',
@@ -148,7 +151,9 @@ void main() {
     await tester.pump();
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+          )
           .onPressed,
       isNotNull,
     );
@@ -197,7 +202,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+          )
           .onPressed,
       isNotNull,
     );

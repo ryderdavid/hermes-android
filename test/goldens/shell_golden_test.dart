@@ -4,6 +4,7 @@ import 'package:hermes_android/core/widgets/hermes_shell.dart';
 
 import 'app_golden_harness.dart';
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class _FakePane extends StatelessWidget {
   const _FakePane(this.destination);
@@ -18,7 +19,7 @@ class _FakePane extends StatelessWidget {
         children: [
           for (var i = 1; i <= 4; i++)
             ListTile(
-              leading: const Icon(Icons.chat_bubble_outline),
+              leading: const Icon(HermesIcons.chatBubble),
               title: Text('Conversation $i'),
               subtitle: const Text('Last message preview'),
             ),

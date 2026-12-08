@@ -19,6 +19,7 @@ import 'html_artifact_preview.dart';
 import 'user_image_thumbnail.dart';
 import '../expressive/loading.dart';
 import '../expressive/spring_widgets.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Download a gateway path and hand it to the system share sheet. Shared by
 /// [MediaArtifactCard] and inline `media-artifact://` markdown links.
@@ -446,8 +447,8 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                   key: Key('media-card-menu-revision-${revision.n}'),
                   leading: Icon(
                     revision.n == design.n
-                        ? Icons.radio_button_checked
-                        : Icons.history,
+                        ? HermesIcons.radioButtonCheckedFill
+                        : HermesIcons.history,
                   ),
                   title: Text(l10n.design_artifact_revision(revision.n)),
                   subtitle: Text(
@@ -534,14 +535,14 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       case 'bmp':
       case 'tiff':
       case 'svg':
-        return Icons.image_outlined;
+        return HermesIcons.image;
       case 'mp4':
       case 'mov':
       case 'avi':
       case 'mkv':
       case 'webm':
       case '3gp':
-        return Icons.movie_outlined;
+        return HermesIcons.movie;
       case 'mp3':
       case 'm2a':
       case 'wav':
@@ -549,14 +550,14 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
       case 'opus':
       case 'm4a':
       case 'flac':
-        return Icons.audio_file_outlined;
+        return HermesIcons.audioFile;
       case 'pdf':
-        return Icons.picture_as_pdf_outlined;
+        return HermesIcons.pictureAsPdf;
       case 'apk':
       case 'ipa':
-        return Icons.android;
+        return HermesIcons.android;
       default:
-        return Icons.insert_drive_file_outlined;
+        return HermesIcons.insertDriveFile;
     }
   }
 
@@ -849,7 +850,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                         child: IconButton.filledTonal(
                           key: const Key('media-card-maximize'),
                           tooltip: l10n.media_card_maximize,
-                          icon: const Icon(Icons.fullscreen),
+                          icon: const Icon(HermesIcons.fullscreen),
                           onPressed: onExpand,
                         ),
                       ),
@@ -889,7 +890,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
     final download = IconButton(
       key: Key('media-card-download-${widget.ref.path}'),
       tooltip: l10n.media_card_download,
-      icon: const Icon(Icons.download_outlined),
+      icon: const Icon(HermesIcons.download),
       onPressed: loading ? null : () => unawaited(_saveAndShare()),
     );
 
@@ -934,7 +935,7 @@ class _MediaArtifactCardState extends State<MediaArtifactCard> {
                     IconButton(
                       key: const Key('media-card-maximize'),
                       tooltip: l10n.media_card_maximize,
-                      icon: const Icon(Icons.fullscreen),
+                      icon: const Icon(HermesIcons.fullscreen),
                       onPressed: () => unawaited(_showFullscreenPreview()),
                     ),
                   ],
@@ -1022,7 +1023,7 @@ class _HtmlFullscreenToolbar extends StatelessWidget {
                 IconButton(
                   key: const Key('media-card-close-preview'),
                   tooltip: closeTooltip,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(HermesIcons.close),
                   onPressed: onClose,
                 ),
                 const SizedBox(width: 4),
@@ -1040,13 +1041,13 @@ class _HtmlFullscreenToolbar extends StatelessWidget {
                 IconButton(
                   key: const Key('media-card-fullscreen-download'),
                   tooltip: l10n.media_card_download,
-                  icon: const Icon(Icons.download_outlined),
+                  icon: const Icon(HermesIcons.download),
                   onPressed: onDownload,
                 ),
                 IconButton(
                   key: const Key('media-card-open-external'),
                   tooltip: l10n.media_card_share,
-                  icon: const Icon(Icons.share_outlined),
+                  icon: const Icon(HermesIcons.share),
                   onPressed: onShare,
                 ),
               ],
@@ -1098,7 +1099,7 @@ class _FullscreenTopBar extends StatelessWidget {
                 IconButton(
                   key: const Key('media-card-close-preview'),
                   tooltip: closeTooltip,
-                  icon: const Icon(Icons.close, color: ink),
+                  icon: const Icon(HermesIcons.close, color: ink),
                   onPressed: onClose,
                 ),
                 const SizedBox(width: 4),
@@ -1117,14 +1118,14 @@ class _FullscreenTopBar extends StatelessWidget {
                   IconButton(
                     key: const Key('media-card-fullscreen-download'),
                     tooltip: l10n.media_card_download,
-                    icon: const Icon(Icons.download_outlined, color: ink),
+                    icon: const Icon(HermesIcons.download, color: ink),
                     onPressed: onDownload,
                   ),
                 if (onShare != null)
                   IconButton(
                     key: const Key('media-card-open-external'),
                     tooltip: l10n.media_card_share,
-                    icon: const Icon(Icons.share_outlined, color: ink),
+                    icon: const Icon(HermesIcons.share, color: ink),
                     onPressed: onShare,
                   ),
               ],
@@ -1219,7 +1220,7 @@ Future<MediaSheetAction?> showMediaActionsSheet(
             if (offerFullView)
               ListTile(
                 key: const Key('media-card-menu-open-full-view'),
-                leading: const Icon(Icons.fullscreen),
+                leading: const Icon(HermesIcons.fullscreen),
                 title: Text(l10n.design_artifact_open_full_view),
                 onTap: () => Navigator.of(
                   sheetContext,
@@ -1227,14 +1228,14 @@ Future<MediaSheetAction?> showMediaActionsSheet(
               ),
             ListTile(
               key: const Key('media-card-menu-download'),
-              leading: const Icon(Icons.download_outlined),
+              leading: const Icon(HermesIcons.download),
               title: Text(l10n.media_card_download),
               onTap: () =>
                   Navigator.of(sheetContext).pop(MediaSheetAction.download),
             ),
             ListTile(
               key: const Key('media-card-menu-share'),
-              leading: const Icon(Icons.share_outlined),
+              leading: const Icon(HermesIcons.share),
               title: Text(l10n.media_card_share),
               onTap: () =>
                   Navigator.of(sheetContext).pop(MediaSheetAction.share),

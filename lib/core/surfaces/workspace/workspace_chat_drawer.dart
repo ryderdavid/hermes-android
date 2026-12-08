@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../expressive/shapes.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Where the bottom drawer rests (openspec `android-canvas-chat-drawer`,
 /// design D4).
@@ -1003,11 +1004,13 @@ class _ChatHandleState extends State<_ChatHandle>
     if (trailing) {
       final rtl = Directionality.of(context) == TextDirection.rtl;
       final towardsEnd = open != rtl;
-      chevron = towardsEnd ? Icons.chevron_right : Icons.chevron_left;
+      chevron = towardsEnd ? HermesIcons.chevronRight : HermesIcons.chevronLeft;
       chevronLabel = open ? l10n.canvas_chat_hide : l10n.canvas_chat_show;
     } else {
       final expanded = controller.bottom == ChatDrawerState.expanded;
-      chevron = expanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up;
+      chevron = expanded
+          ? HermesIcons.keyboardArrowDown
+          : HermesIcons.keyboardArrowUp;
       chevronLabel = expanded
           ? l10n.canvas_chat_show_less
           : l10n.canvas_chat_expand;

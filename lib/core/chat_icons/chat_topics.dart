@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One topic a chat can be about: the Material icon name Hermes answers with,
 /// the rounded icon drawn for it, and the title words that suggest it on the
@@ -23,637 +24,637 @@ class ChatTopic {
 // dart format off
 const List<ChatTopic> chatTopics = [
   // Problems and actions.
-  ChatTopic('bug_report', Icons.bug_report_rounded, [
+  ChatTopic('bug_report', HermesIcons.bugReport, [
     'bug', 'error', 'crash', 'crashes', 'crashing', 'broken', 'failing',
     'failed', 'failure', 'exception', 'debug', 'debugging', 'regression',
     'not loading', 'not working', 'doesn\'t work', 'stuck', 'hang',
   ]),
-  ChatTopic('warning', Icons.warning_rounded, [
+  ChatTopic('warning', HermesIcons.warning, [
     'warning', 'outage', 'incident', 'down', 'danger', 'risk', 'emergency',
   ]),
-  ChatTopic('system_update', Icons.system_update_rounded, [
+  ChatTopic('system_update', HermesIcons.systemUpdate, [
     'update', 'upgrade', 'upgrading', 'install', 'installing', 'installation',
     'version', 'patch', 'changelog',
   ]),
-  ChatTopic('rocket_launch', Icons.rocket_launch_rounded, [
+  ChatTopic('rocket_launch', HermesIcons.rocketLaunch, [
     'deploy', 'deployment', 'launch', 'release', 'ship', 'shipping it',
     'publish', 'rollout',
   ]),
-  ChatTopic('cloud_sync', Icons.cloud_sync_rounded, [
+  ChatTopic('cloud_sync', HermesIcons.cloudSync, [
     'backup', 'restic', 'rsync', 'snapshot', 'restore', 'time machine',
   ]),
-  ChatTopic('sync', Icons.sync_rounded, [
+  ChatTopic('sync', HermesIcons.sync, [
     'sync', 'syncing', 'synchronise', 'synchronize', 'mirror',
   ]),
-  ChatTopic('compare_arrows', Icons.compare_arrows_rounded, [
+  ChatTopic('compare_arrows', HermesIcons.compareArrows, [
     'vs', 'versus', 'compare', 'comparison', 'comparing', 'difference',
     'alternative', 'alternatives', 'better than',
   ]),
-  ChatTopic('swap_horiz', Icons.swap_horiz_rounded, [
+  ChatTopic('swap_horiz', HermesIcons.swapHoriz, [
     'migrate', 'migration', 'convert', 'conversion', 'switch to', 'move to',
     'port to',
   ]),
-  ChatTopic('summarize', Icons.summarize_rounded, [
+  ChatTopic('summarize', HermesIcons.summarize, [
     'summary', 'summarize', 'summarise', 'tldr', 'recap', 'digest',
   ]),
-  ChatTopic('translate', Icons.translate_rounded, [
+  ChatTopic('translate', HermesIcons.translate, [
     'translate', 'translation', 'spanish', 'french', 'german', 'japanese',
     'chinese', 'localisation', 'localization', 'l10n',
   ]),
-  ChatTopic('speed', Icons.speed_rounded, [
+  ChatTopic('speed', HermesIcons.speed, [
     'performance', 'slow', 'speed', 'latency', 'optimise', 'optimize',
     'optimization', 'optimisation', 'benchmark', 'faster',
   ]),
-  ChatTopic('delete', Icons.delete_rounded, [
+  ChatTopic('delete', HermesIcons.delete, [
     'delete', 'remove', 'cleanup', 'clean up', 'uninstall', 'purge', 'prune',
   ]),
-  ChatTopic('fact_check', Icons.fact_check_rounded, [
+  ChatTopic('fact_check', HermesIcons.factCheck, [
     'audit', 'checks', 'qa', 'test', 'tests', 'testing', 'fact check',
     'validate', 'validation', 'verify',
   ]),
-  ChatTopic('rate_review', Icons.rate_review_rounded, [
+  ChatTopic('rate_review', HermesIcons.rateReview, [
     'review', 'feedback', 'critique', 'code review',
   ]),
-  ChatTopic('edit_note', Icons.edit_note_rounded, [
+  ChatTopic('edit_note', HermesIcons.editNote, [
     'write', 'writing', 'draft', 'essay', 'blog', 'article', 'rewrite',
     'copywriting', 'story', 'poem',
   ]),
-  ChatTopic('spellcheck', Icons.spellcheck_rounded, [
+  ChatTopic('spellcheck', HermesIcons.spellcheck, [
     'grammar', 'proofread', 'spelling', 'typo', 'typos',
   ]),
 
   // Servers, code and devices.
-  ChatTopic('dns', Icons.dns_rounded, [
+  ChatTopic('dns', HermesIcons.dns, [
     'server', 'dns', 'host', 'hosting', 'vps', 'nas', 'proxmox', 'homelab',
     'home lab', 'uptime', 'daemon', 'systemd', 'docker', 'container',
     'kubernetes', 'k8s', 'miniserver', 'unraid', 'truenas',
   ]),
-  ChatTopic('terminal', Icons.terminal_rounded, [
+  ChatTopic('terminal', HermesIcons.terminal, [
     'terminal', 'shell', 'bash', 'zsh', 'cli', 'command', 'commands', 'ssh',
     'tmux', 'script', 'codex',
   ]),
-  ChatTopic('code', Icons.code_rounded, [
+  ChatTopic('code', HermesIcons.code, [
     'code', 'coding', 'programming', 'refactor', 'function', 'repo',
     'repository', 'github', 'git', 'commit', 'branch', 'merge', 'flutter',
     'dart', 'python', 'rust', 'javascript', 'typescript', 'kotlin', 'swift',
     'compile', 'gradle', 'xcode', 'sdk',
   ]),
-  ChatTopic('data_object', Icons.data_object_rounded, [
+  ChatTopic('data_object', HermesIcons.dataObject, [
     'json', 'yaml', 'toml', 'schema', 'regex', 'xml',
   ]),
-  ChatTopic('api', Icons.api_rounded, [
+  ChatTopic('api', HermesIcons.api, [
     'api', 'endpoint', 'endpoints', 'webhook', 'rest', 'graphql', 'openapi',
   ]),
-  ChatTopic('hub', Icons.hub_rounded, [
+  ChatTopic('hub', HermesIcons.hub, [
     'integration', 'integrations', 'connector', 'connectors', 'mcp', 'hub',
   ]),
-  ChatTopic('account_tree', Icons.account_tree_rounded, [
+  ChatTopic('account_tree', HermesIcons.accountTree, [
     'architecture', 'structure', 'hierarchy', 'diagram', 'org chart',
     'workflow',
   ]),
-  ChatTopic('table_chart', Icons.table_chart_rounded, [
+  ChatTopic('table_chart', HermesIcons.tableChart, [
     'database', 'sql', 'postgres', 'postgresql', 'sqlite', 'mysql', 'table',
     'spreadsheet', 'csv', 'excel', 'sheets',
   ]),
-  ChatTopic('storage', Icons.storage_rounded, [
+  ChatTopic('storage', HermesIcons.storage, [
     'disk', 'drive', 'ssd', 'hdd', 'raid', 'zfs', 'volume', 'storage',
     'partition',
   ]),
-  ChatTopic('cloud', Icons.cloud_rounded, [
+  ChatTopic('cloud', HermesIcons.cloud, [
     'cloud', 'aws', 'gcp', 'azure', 's3', 'cloudflare', 'bucket',
   ]),
-  ChatTopic('vpn_lock', Icons.vpn_lock_rounded, [
+  ChatTopic('vpn_lock', HermesIcons.vpnLock, [
     'vpn', 'tailscale', 'wireguard', 'zerotier', 'headscale',
   ]),
-  ChatTopic('router', Icons.router_rounded, [
+  ChatTopic('router', HermesIcons.router, [
     'network', 'networking', 'router', 'lan', 'ip', 'port', 'ports', 'dhcp',
     'firewall', 'subnet', 'mesh', 'unifi',
   ]),
-  ChatTopic('wifi', Icons.wifi_rounded, ['wifi', 'wi-fi', 'wireless']),
-  ChatTopic('bluetooth', Icons.bluetooth_rounded, [
+  ChatTopic('wifi', HermesIcons.wifi, ['wifi', 'wi-fi', 'wireless']),
+  ChatTopic('bluetooth', HermesIcons.bluetooth, [
     'bluetooth', 'pairing', 'earbuds', 'airpods',
   ]),
-  ChatTopic('usb', Icons.usb_rounded, ['usb', 'cable', 'adapter', 'dongle']),
-  ChatTopic('signal_cellular_alt', Icons.signal_cellular_alt_rounded, [
+  ChatTopic('usb', HermesIcons.usb, ['usb', 'cable', 'adapter', 'dongle']),
+  ChatTopic('signal_cellular_alt', HermesIcons.signalCellularAlt, [
     'cellular', 'carrier', 'sim', 'esim', '5g', 'lte', 'signal strength',
     'data plan', 'roaming',
   ]),
-  ChatTopic('key', Icons.key_rounded, [
+  ChatTopic('key', HermesIcons.key, [
     'key', 'api key', 'token', 'credential', 'credentials', 'secret',
     'secrets', 'passkey', 'ssh key',
   ]),
-  ChatTopic('security', Icons.security_rounded, [
+  ChatTopic('security', HermesIcons.security, [
     'security', 'secure', 'auth', 'authentication', 'password', '2fa', 'mfa',
     'permission', 'permissions', 'encrypt', 'encryption', 'malware', 'virus',
     'phishing', 'scam',
   ]),
-  ChatTopic('lock', Icons.lock_rounded, ['lock', 'locked', 'privacy']),
-  ChatTopic('smart_toy', Icons.smart_toy_rounded, [
+  ChatTopic('lock', HermesIcons.lock, ['lock', 'locked', 'privacy']),
+  ChatTopic('smart_toy', HermesIcons.smartToy, [
     'agent', 'bot', 'assistant', 'ai', 'llm', 'gpt', 'chatgpt', 'claude',
     'hermes', 'gemini', 'ollama', 'openai', 'anthropic', 'chatbot',
   ]),
-  ChatTopic('psychology', Icons.psychology_rounded, [
+  ChatTopic('psychology', HermesIcons.psychology, [
     'prompt', 'prompts', 'reasoning', 'thinking', 'psychology', 'mindset',
   ]),
-  ChatTopic('auto_awesome', Icons.auto_awesome_rounded, [
+  ChatTopic('auto_awesome', HermesIcons.autoAwesome, [
     'generate', 'generated', 'generation', 'magic', 'ai art', 'midjourney',
     'stable diffusion',
   ]),
-  ChatTopic('memory', Icons.memory_rounded, [
+  ChatTopic('memory', HermesIcons.memory, [
     'ram', 'cpu', 'gpu', 'hardware', 'chip', 'processor', 'overclock',
   ]),
-  ChatTopic('developer_board', Icons.developer_board_rounded, [
+  ChatTopic('developer_board', HermesIcons.developerBoard, [
     'raspberry', 'arduino', 'esp32', 'esphome', 'firmware', 'microcontroller',
     'pcb', 'circuit', 'soldering',
   ]),
-  ChatTopic('auto_mode', Icons.auto_mode_rounded, [
+  ChatTopic('auto_mode', HermesIcons.autoMode, [
     'automation', 'automate', 'automations', 'routine', 'routines',
     'shortcut', 'shortcuts', 'zapier', 'n8n',
   ]),
-  ChatTopic('handyman', Icons.handyman_rounded, [
+  ChatTopic('handyman', HermesIcons.handyman, [
     'tools', 'tool', 'toolset', 'toolsets', 'skill', 'skills', 'plugin',
     'plugins',
   ]),
-  ChatTopic('extension', Icons.extension_rounded, [
+  ChatTopic('extension', HermesIcons.extension, [
     'extension', 'extensions', 'addon', 'add-on', 'mod', 'mods',
   ]),
-  ChatTopic('monitor_heart', Icons.monitor_heart_rounded, [
+  ChatTopic('monitor_heart', HermesIcons.monitorHeart, [
     'monitoring', 'monitor', 'health check', 'alerting', 'observability',
     'grafana', 'prometheus',
   ]),
-  ChatTopic('history', Icons.history_rounded, [
+  ChatTopic('history', HermesIcons.history, [
     'history', 'log', 'logs', 'audit log', 'changes',
   ]),
-  ChatTopic('dashboard', Icons.dashboard_rounded, [
+  ChatTopic('dashboard', HermesIcons.dashboard, [
     'dashboard', 'dashboards', 'overview', 'homepage', 'widget', 'widgets',
   ]),
-  ChatTopic('web', Icons.web_rounded, [
+  ChatTopic('web', HermesIcons.web, [
     'webui', 'frontend', 'front end', 'ui', 'ux', 'interface',
     'page', 'screen',
   ]),
-  ChatTopic('language', Icons.language_rounded, [
+  ChatTopic('language', HermesIcons.language, [
     'website', 'web', 'browser', 'html', 'css', 'domain', 'http', 'https',
     'chrome', 'firefox', 'safari', 'url', 'seo',
   ]),
-  ChatTopic('link', Icons.link_rounded, ['link', 'links', 'redirect']),
-  ChatTopic('rss_feed', Icons.rss_feed_rounded, [
+  ChatTopic('link', HermesIcons.link, ['link', 'links', 'redirect']),
+  ChatTopic('rss_feed', HermesIcons.rssFeed, [
     'rss', 'feed', 'feeds', 'subscribe', 'subscription feed',
   ]),
-  ChatTopic('phone_android', Icons.phone_android_rounded, [
+  ChatTopic('phone_android', HermesIcons.phoneAndroid, [
     'android', 'phone', 'apk', 'mobile', 'app', 'pixel', 'fold', 'samsung',
     'galaxy', 'oneplus',
   ]),
-  ChatTopic('phone_iphone', Icons.phone_iphone_rounded, [
+  ChatTopic('phone_iphone', HermesIcons.phoneIphone, [
     'iphone', 'ios', 'ipad', 'apple watch', 'testflight',
   ]),
-  ChatTopic('tablet_android', Icons.tablet_android_rounded, [
+  ChatTopic('tablet_android', HermesIcons.tabletAndroid, [
     'tablet', 'kindle fire', 'fire hd',
   ]),
-  ChatTopic('laptop_mac', Icons.laptop_mac_rounded, [
+  ChatTopic('laptop_mac', HermesIcons.laptopMac, [
     'mac', 'macbook', 'laptop', 'macos', 'imac', 'finder',
   ]),
-  ChatTopic('computer', Icons.computer_rounded, [
+  ChatTopic('computer', HermesIcons.computer, [
     'pc', 'desktop', 'windows', 'linux', 'ubuntu', 'debian', 'arch',
     'computer', 'monitor setup',
   ]),
-  ChatTopic('keyboard', Icons.keyboard_rounded, [
+  ChatTopic('keyboard', HermesIcons.keyboard, [
     'keyboard', 'keyboards', 'typing', 'keybinding', 'keybindings', 'hotkey',
   ]),
-  ChatTopic('watch', Icons.watch_rounded, [
+  ChatTopic('watch', HermesIcons.watch, [
     'watch', 'smartwatch', 'wear os', 'wearos', 'garmin', 'fitbit',
   ]),
-  ChatTopic('tv', Icons.tv_rounded, [
+  ChatTopic('tv', HermesIcons.tv, [
     'tv', 'television', 'chromecast', 'roku', 'apple tv', 'shield',
   ]),
-  ChatTopic('speaker', Icons.speaker_rounded, [
+  ChatTopic('speaker', HermesIcons.speaker, [
     'speaker', 'speakers', 'sonos', 'soundbar', 'hifi', 'amplifier',
   ]),
-  ChatTopic('devices', Icons.devices_rounded, ['devices', 'device', 'gadget']),
-  ChatTopic('qr_code', Icons.qr_code_rounded, ['qr', 'barcode', 'scan']),
+  ChatTopic('devices', HermesIcons.devices, ['devices', 'device', 'gadget']),
+  ChatTopic('qr_code', HermesIcons.qrCode, ['qr', 'barcode', 'scan']),
 
   // Making things.
-  ChatTopic('print', Icons.print_rounded, [
+  ChatTopic('print', HermesIcons.print, [
     'print', 'printer', 'printing', 'bambu', 'prusa', 'slicer', 'slice',
     'slicing', 'filament', '3d print', 'nozzle',
   ]),
-  ChatTopic('view_in_ar', Icons.view_in_ar_rounded, [
+  ChatTopic('view_in_ar', HermesIcons.viewInAr, [
     '3d', 'cad', 'stl', 'mesh', 'blender', 'fusion', 'onshape', 'openscad',
     'grip', 'enclosure', 'bracket',
   ]),
-  ChatTopic('straighten', Icons.straighten_rounded, [
+  ChatTopic('straighten', HermesIcons.straighten, [
     'measure', 'measurement', 'measurements', 'dimensions', 'tolerance',
     'calibrate', 'calibration',
   ]),
-  ChatTopic('construction', Icons.construction_rounded, [
+  ChatTopic('construction', HermesIcons.construction, [
     'construction', 'renovation', 'repair', 'repairs', 'diy', 'remodel',
     'drill', 'woodworking',
   ]),
-  ChatTopic('chair', Icons.chair_rounded, [
+  ChatTopic('chair', HermesIcons.chair, [
     'furniture', 'desk', 'chair', 'sofa', 'couch', 'ikea', 'shelf',
   ]),
-  ChatTopic('palette', Icons.palette_rounded, [
+  ChatTopic('palette', HermesIcons.palette, [
     'design', 'color', 'colors', 'colour', 'colours', 'theme', 'themes',
     'palette', 'style', 'styling', 'figma', 'mockup', 'logo', 'branding',
     'material you',
   ]),
-  ChatTopic('brush', Icons.brush_rounded, [
+  ChatTopic('brush', HermesIcons.brush, [
     'drawing', 'draw', 'art', 'paint', 'painting', 'sketch', 'illustration',
   ]),
-  ChatTopic('photo_camera', Icons.photo_camera_rounded, [
+  ChatTopic('photo_camera', HermesIcons.photoCamera, [
     'photo', 'camera', 'picture', 'image', 'photography', 'immich', 'lens',
     'wallpaper', 'screenshot',
   ]),
-  ChatTopic('videocam', Icons.videocam_rounded, [
+  ChatTopic('videocam', HermesIcons.videocam, [
     'video', 'youtube', 'stream', 'streaming', 'recording', 'webcam', 'obs',
   ]),
-  ChatTopic('slideshow', Icons.slideshow_rounded, [
+  ChatTopic('slideshow', HermesIcons.slideshow, [
     'slides', 'presentation', 'deck', 'keynote', 'powerpoint',
   ]),
-  ChatTopic('description', Icons.description_rounded, [
+  ChatTopic('description', HermesIcons.description, [
     'document', 'doc', 'docs', 'pdf', 'readme', 'report', 'docx', 'resume',
     'cv', 'letter',
   ]),
-  ChatTopic('sticky_note_2', Icons.sticky_note_2_rounded, [
+  ChatTopic('sticky_note_2', HermesIcons.stickyNote2, [
     'note', 'notes', 'obsidian', 'journal', 'notion', 'memo',
   ]),
 
   // Learning and ideas.
-  ChatTopic('school', Icons.school_rounded, [
+  ChatTopic('school', HermesIcons.school, [
     'learn', 'learning', 'course', 'study', 'studying', 'school', 'class',
     'lesson', 'tutorial', 'homework', 'university', 'college',
   ]),
-  ChatTopic('menu_book', Icons.menu_book_rounded, [
+  ChatTopic('menu_book', HermesIcons.menuBook, [
     'book', 'reading', 'kindle', 'novel', 'wiki', 'chapter', 'audiobook',
   ]),
-  ChatTopic('quiz', Icons.quiz_rounded, ['quiz', 'trivia', 'exam', 'puzzle']),
-  ChatTopic('science', Icons.science_rounded, [
+  ChatTopic('quiz', HermesIcons.quiz, ['quiz', 'trivia', 'exam', 'puzzle']),
+  ChatTopic('science', HermesIcons.science, [
     'science', 'experiment', 'lab', 'chemistry', 'physics', 'astronomy',
   ]),
-  ChatTopic('biotech', Icons.biotech_rounded, [
+  ChatTopic('biotech', HermesIcons.biotech, [
     'biology', 'dna', 'genetics', 'genome', 'microscope',
   ]),
-  ChatTopic('calculate', Icons.calculate_rounded, [
+  ChatTopic('calculate', HermesIcons.calculate, [
     'math', 'maths', 'calculate', 'calculation', 'formula', 'equation',
     'calculator', 'statistics',
   ]),
-  ChatTopic('lightbulb', Icons.lightbulb_rounded, [
+  ChatTopic('lightbulb', HermesIcons.lightbulb, [
     'idea', 'ideas', 'brainstorm', 'brainstorming', 'concept', 'suggestion',
     'suggestions', 'tips', 'inspiration',
   ]),
-  ChatTopic('travel_explore', Icons.travel_explore_rounded, [
+  ChatTopic('travel_explore', HermesIcons.travelExplore, [
     'research', 'explore', 'discover', 'investigate', 'deep dive',
   ]),
-  ChatTopic('flag', Icons.flag_rounded, [
+  ChatTopic('flag', HermesIcons.flag, [
     'goal', 'goals', 'okr', 'okrs', 'milestone', 'milestones', 'objective',
     'resolution',
   ]),
-  ChatTopic('timeline', Icons.timeline_rounded, [
+  ChatTopic('timeline', HermesIcons.timeline, [
     'roadmap', 'timeline', 'phases', 'gantt',
   ]),
-  ChatTopic('checklist', Icons.checklist_rounded, [
+  ChatTopic('checklist', HermesIcons.checklist, [
     'todo', 'to-do', 'checklist', 'tasks', 'task', 'backlog', 'beads',
     'chores list',
   ]),
-  ChatTopic('task_alt', Icons.task_alt_rounded, [
+  ChatTopic('task_alt', HermesIcons.taskAlt, [
     'done', 'complete', 'completed', 'finish', 'finished',
   ]),
-  ChatTopic('inventory_2', Icons.inventory_2_rounded, [
+  ChatTopic('inventory_2', HermesIcons.inventory2, [
     'inventory', 'archive', 'archives', 'organize', 'organise', 'sort',
     'sorting', 'filing', 'declutter',
   ]),
-  ChatTopic('folder', Icons.folder_rounded, [
+  ChatTopic('folder', HermesIcons.folder, [
     'folder', 'folders', 'file', 'files', 'directory', 'project files',
   ]),
-  ChatTopic('bookmark', Icons.bookmark_rounded, [
+  ChatTopic('bookmark', HermesIcons.bookmark, [
     'bookmark', 'bookmarks', 'read later', 'reading list',
   ]),
-  ChatTopic('bar_chart', Icons.bar_chart_rounded, [
+  ChatTopic('bar_chart', HermesIcons.barChart, [
     'chart', 'charts', 'graph', 'data', 'stats', 'analytics', 'metrics',
     'kpi', 'visualization', 'visualisation',
   ]),
-  ChatTopic('trending_up', Icons.trending_up_rounded, [
+  ChatTopic('trending_up', HermesIcons.trendingUp, [
     'stocks', 'stock', 'market', 'markets', 'growth', 'portfolio', 'etf',
     'investing', 'invest', 'investment',
   ]),
 
   // Money and work.
-  ChatTopic('currency_bitcoin', Icons.currency_bitcoin_rounded, [
+  ChatTopic('currency_bitcoin', HermesIcons.currencyBitcoin, [
     'bitcoin', 'crypto', 'ethereum', 'blockchain', 'wallet address',
   ]),
-  ChatTopic('request_quote', Icons.request_quote_rounded, [
+  ChatTopic('request_quote', HermesIcons.requestQuote, [
     'budget', 'budgets', 'quote', 'estimate', 'expense', 'expenses',
     'spending', 'quarterly',
   ]),
-  ChatTopic('receipt_long', Icons.receipt_long_rounded, [
+  ChatTopic('receipt_long', HermesIcons.receiptLong, [
     'receipt', 'receipts', 'tax return', 'reimbursement',
   ]),
-  ChatTopic('account_balance', Icons.account_balance_rounded, [
+  ChatTopic('account_balance', HermesIcons.accountBalance, [
     'bank', 'banking', 'finance', 'finances', 'tax', 'taxes', 'loan',
     'mortgage', 'irs', 'hmrc', 'accounting',
   ]),
-  ChatTopic('savings', Icons.savings_rounded, [
+  ChatTopic('savings', HermesIcons.savings, [
     'savings', 'save money', 'retirement', 'pension', '401k', 'ira',
   ]),
-  ChatTopic('credit_card', Icons.credit_card_rounded, [
+  ChatTopic('credit_card', HermesIcons.creditCard, [
     'credit card', 'debit', 'card', 'cards', 'apple pay', 'google pay',
   ]),
-  ChatTopic('payments', Icons.payments_rounded, [
+  ChatTopic('payments', HermesIcons.payments, [
     'money', 'payment', 'pay', 'bill', 'bills', 'invoice', 'invoices',
     'price', 'cost', 'costs', 'refund', 'salary',
   ]),
-  ChatTopic('workspace_premium', Icons.workspace_premium_rounded, [
+  ChatTopic('workspace_premium', HermesIcons.workspacePremium, [
     'subscription', 'subscriptions', 'premium', 'pricing', 'plan tier',
     'membership',
   ]),
-  ChatTopic('sell', Icons.sell_rounded, [
+  ChatTopic('sell', HermesIcons.sell, [
     'sell', 'selling', 'ebay', 'marketplace', 'listing', 'resale',
   ]),
-  ChatTopic('storefront', Icons.storefront_rounded, [
+  ChatTopic('storefront', HermesIcons.storefront, [
     'store', 'shop', 'business', 'ecommerce', 'shopify', 'etsy', 'startup',
   ]),
-  ChatTopic('campaign', Icons.campaign_rounded, [
+  ChatTopic('campaign', HermesIcons.campaign, [
     'marketing', 'campaign', 'ads', 'advertising', 'promotion',
     'social media', 'announcement',
   ]),
-  ChatTopic('gavel', Icons.gavel_rounded, [
+  ChatTopic('gavel', HermesIcons.gavel, [
     'legal', 'law', 'lawyer', 'contract', 'contracts', 'court', 'nda',
     'terms', 'lawsuit', 'license', 'licence',
   ]),
-  ChatTopic('policy', Icons.policy_rounded, [
+  ChatTopic('policy', HermesIcons.policy, [
     'policy', 'policies', 'compliance', 'gdpr', 'regulation',
   ]),
-  ChatTopic('handshake', Icons.handshake_rounded, [
+  ChatTopic('handshake', HermesIcons.handshake, [
     'deal', 'negotiation', 'negotiate', 'partnership', 'agreement',
   ]),
-  ChatTopic('work', Icons.work_rounded, [
+  ChatTopic('work', HermesIcons.work, [
     'work', 'job', 'jobs', 'career', 'interview', 'hiring', 'office',
     'manager', 'promotion review', 'linkedin',
   ]),
-  ChatTopic('support_agent', Icons.support_agent_rounded, [
+  ChatTopic('support_agent', HermesIcons.supportAgent, [
     'support', 'helpdesk', 'customer service', 'customer',
   ]),
-  ChatTopic('groups', Icons.groups_rounded, [
+  ChatTopic('groups', HermesIcons.groups, [
     'team', 'teams', 'people', 'meetup', 'community', 'club',
   ]),
-  ChatTopic('person', Icons.person_rounded, [
+  ChatTopic('person', HermesIcons.person, [
     'profile', 'person', 'contact', 'contacts', 'user', 'account', 'bio',
   ]),
 
   // Communication.
-  ChatTopic('mail', Icons.mail_rounded, [
+  ChatTopic('mail', HermesIcons.mail, [
     'email', 'mail', 'inbox', 'gmail', 'fastmail', 'newsletter', 'outlook',
   ]),
-  ChatTopic('chat', Icons.chat_rounded, [
+  ChatTopic('chat', HermesIcons.chat, [
     'message', 'messages', 'slack', 'discord', 'telegram', 'signal',
     'whatsapp', 'sms', 'imessage', 'text message',
   ]),
-  ChatTopic('forum', Icons.forum_rounded, [
+  ChatTopic('forum', HermesIcons.forum, [
     'discussion', 'thread', 'forum', 'reddit', 'debate',
   ]),
-  ChatTopic('call', Icons.call_rounded, ['call', 'calls', 'phone call']),
-  ChatTopic('notifications', Icons.notifications_rounded, [
+  ChatTopic('call', HermesIcons.call, ['call', 'calls', 'phone call']),
+  ChatTopic('notifications', HermesIcons.notifications, [
     'notification', 'notifications', 'alert', 'alerts', 'push', 'ntfy',
   ]),
-  ChatTopic('share', Icons.share_rounded, ['share', 'sharing']),
-  ChatTopic('mic', Icons.mic_rounded, [
+  ChatTopic('share', HermesIcons.share, ['share', 'sharing']),
+  ChatTopic('mic', HermesIcons.mic, [
     'voice', 'dictation', 'microphone', 'speech', 'tts', 'transcribe',
     'transcription', 'whisper',
   ]),
-  ChatTopic('record_voice_over', Icons.record_voice_over_rounded, [
+  ChatTopic('record_voice_over', HermesIcons.recordVoiceOver, [
     'talk', 'pitch', 'speaker notes', 'public speaking', 'narration',
   ]),
-  ChatTopic('newspaper', Icons.newspaper_rounded, [
+  ChatTopic('newspaper', HermesIcons.newspaper, [
     'news', 'headlines', 'press',
   ]),
-  ChatTopic('public', Icons.public_rounded, [
+  ChatTopic('public', HermesIcons.public, [
     'world', 'global', 'politics', 'election', 'country', 'geography',
   ]),
 
   // Home and life.
-  ChatTopic('sensors', Icons.sensors_rounded, [
+  ChatTopic('sensors', HermesIcons.sensors, [
     'home assistant', 'sensor', 'sensors', 'zigbee', 'zwave', 'z-wave',
     'matter', 'smart home', 'homekit', 'motion',
   ]),
-  ChatTopic('light', Icons.light_rounded, [
+  ChatTopic('light', HermesIcons.light, [
     'lights', 'lighting', 'lamp', 'bulb', 'hue', 'led',
   ]),
-  ChatTopic('thermostat', Icons.thermostat_rounded, [
+  ChatTopic('thermostat', HermesIcons.thermostat, [
     'thermostat', 'heating', 'temperature', 'hvac', 'cooling', 'heat pump',
     'nest',
   ]),
-  ChatTopic('bolt', Icons.bolt_rounded, [
+  ChatTopic('bolt', HermesIcons.bolt, [
     'power', 'energy', 'electricity', 'solar', 'ups', 'outlet', 'wattage',
   ]),
-  ChatTopic('battery_charging_full', Icons.battery_charging_full_rounded, [
+  ChatTopic('battery_charging_full', HermesIcons.batteryChargingFull, [
     'battery', 'charge', 'charging', 'charger',
   ]),
-  ChatTopic('water_drop', Icons.water_drop_rounded, [
+  ChatTopic('water_drop', HermesIcons.waterDrop, [
     'water', 'leak', 'leaking', 'plumbing', 'hose', 'sprinkler', 'rain',
     'humidity', 'pipe', 'pipes',
   ]),
-  ChatTopic('yard', Icons.yard_rounded, [
+  ChatTopic('yard', HermesIcons.yard, [
     'garden', 'gardening', 'yard', 'lawn', 'plant', 'irrigation', 'seeds',
     'vegetables', 'compost',
   ]),
-  ChatTopic('local_florist', Icons.local_florist_rounded, [
+  ChatTopic('local_florist', HermesIcons.localFlorist, [
     'flowers', 'flower', 'bouquet', 'florist',
   ]),
-  ChatTopic('eco', Icons.eco_rounded, [
+  ChatTopic('eco', HermesIcons.eco, [
     'environment', 'climate', 'sustainability', 'recycling', 'recycle',
     'carbon',
   ]),
-  ChatTopic('park', Icons.park_rounded, [
+  ChatTopic('park', HermesIcons.park, [
     'tree', 'trees', 'park', 'hiking', 'hike', 'nature', 'outdoors',
     'camping', 'trail',
   ]),
-  ChatTopic('wb_sunny', Icons.wb_sunny_rounded, [
+  ChatTopic('wb_sunny', HermesIcons.wbSunny, [
     'weather', 'forecast', 'sun', 'sunny', 'heatwave', 'uv',
   ]),
-  ChatTopic('ac_unit', Icons.ac_unit_rounded, [
+  ChatTopic('ac_unit', HermesIcons.acUnit, [
     'snow', 'winter', 'cold', 'freezer', 'frost', 'ski', 'skiing',
   ]),
-  ChatTopic('home', Icons.home_rounded, [
+  ChatTopic('home', HermesIcons.home, [
     'house', 'home', 'apartment', 'rent', 'moving', 'landlord', 'lease',
     'household', 'condo',
   ]),
-  ChatTopic('real_estate_agent', Icons.real_estate_agent_rounded, [
+  ChatTopic('real_estate_agent', HermesIcons.realEstateAgent, [
     'real estate', 'property', 'realtor', 'house hunting', 'listing price',
   ]),
-  ChatTopic('cleaning_services', Icons.cleaning_services_rounded, [
+  ChatTopic('cleaning_services', HermesIcons.cleaningServices, [
     'clean', 'cleaning', 'chores', 'laundry', 'vacuum', 'dishes',
   ]),
-  ChatTopic('pets', Icons.pets_rounded, [
+  ChatTopic('pets', HermesIcons.pets, [
     'pet', 'dog', 'cat', 'vet', 'puppy', 'kitten', 'litter', 'dog food',
   ]),
-  ChatTopic('family_restroom', Icons.family_restroom_rounded, [
+  ChatTopic('family_restroom', HermesIcons.familyRestroom, [
     'family', 'kids', 'children', 'parents', 'parenting', 'mom', 'dad',
   ]),
-  ChatTopic('child_care', Icons.child_care_rounded, [
+  ChatTopic('child_care', HermesIcons.childCare, [
     'baby', 'toddler', 'childcare', 'daycare', 'nanny',
   ]),
-  ChatTopic('favorite', Icons.favorite_rounded, [
+  ChatTopic('favorite', HermesIcons.favorite, [
     'love', 'relationship', 'dating', 'wedding', 'anniversary', 'partner',
   ]),
-  ChatTopic('card_giftcard', Icons.card_giftcard_rounded, [
+  ChatTopic('card_giftcard', HermesIcons.cardGiftcard, [
     'gift', 'gifts', 'present', 'presents', 'christmas', 'wishlist',
   ]),
-  ChatTopic('cake', Icons.cake_rounded, ['birthday', 'cake', 'birthdays']),
-  ChatTopic('celebration', Icons.celebration_rounded, [
+  ChatTopic('cake', HermesIcons.cake, ['birthday', 'cake', 'birthdays']),
+  ChatTopic('celebration', HermesIcons.celebration, [
     'party', 'celebration', 'celebrate', 'new year', 'halloween',
   ]),
-  ChatTopic('confirmation_number', Icons.confirmation_number_rounded, [
+  ChatTopic('confirmation_number', HermesIcons.confirmationNumber, [
     'ticket', 'tickets', 'concert', 'concerts', 'festival', 'theatre',
     'theater',
   ]),
-  ChatTopic('mood', Icons.mood_rounded, [
+  ChatTopic('mood', HermesIcons.mood, [
     'mood', 'feelings', 'emotion', 'emotions', 'happy', 'sad', 'anxious',
     'anxiety',
   ]),
-  ChatTopic('self_improvement', Icons.self_improvement_rounded, [
+  ChatTopic('self_improvement', HermesIcons.selfImprovement, [
     'meditation', 'mindfulness', 'wellbeing', 'well-being', 'stress',
     'habit', 'habits', 'therapy',
   ]),
-  ChatTopic('bedtime', Icons.bedtime_rounded, [
+  ChatTopic('bedtime', HermesIcons.bedtime, [
     'sleep', 'sleeping', 'bedtime', 'insomnia', 'nap',
   ]),
-  ChatTopic('medical_services', Icons.medical_services_rounded, [
+  ChatTopic('medical_services', HermesIcons.medicalServices, [
     'health', 'doctor', 'medical', 'symptoms', 'symptom', 'pain',
     'hospital', 'injury', 'diagnosis', 'blood',
   ]),
-  ChatTopic('medication', Icons.medication_rounded, [
+  ChatTopic('medication', HermesIcons.medication, [
     'medication', 'medicine', 'pill', 'pills', 'dose', 'prescription',
     'supplement', 'supplements', 'vitamin',
   ]),
-  ChatTopic('fitness_center', Icons.fitness_center_rounded, [
+  ChatTopic('fitness_center', HermesIcons.fitnessCenter, [
     'fitness', 'workout', 'gym', 'exercise', 'training', 'strength',
     'weights', 'lifting',
   ]),
-  ChatTopic('directions_run', Icons.directions_run_rounded, [
+  ChatTopic('directions_run', HermesIcons.directionsRun, [
     'running', 'marathon', 'jog', 'jogging', '5k', '10k',
   ]),
-  ChatTopic('directions_bike', Icons.directions_bike_rounded, [
+  ChatTopic('directions_bike', HermesIcons.directionsBike, [
     'bike', 'cycling', 'bicycle', 'ride', 'peloton',
   ]),
-  ChatTopic('pool', Icons.pool_rounded, ['swim', 'swimming', 'pool', 'beach']),
-  ChatTopic('sports_soccer', Icons.sports_soccer_rounded, [
+  ChatTopic('pool', HermesIcons.pool, ['swim', 'swimming', 'pool', 'beach']),
+  ChatTopic('sports_soccer', HermesIcons.sportsSoccer, [
     'soccer', 'football', 'nfl', 'sport', 'sports', 'match', 'league',
     'packers', 'score', 'playoffs',
   ]),
-  ChatTopic('sports_esports', Icons.sports_esports_rounded, [
+  ChatTopic('sports_esports', HermesIcons.sportsEsports, [
     'game', 'games', 'gaming', 'steam', 'xbox', 'playstation', 'nintendo',
     'switch game', 'minecraft',
   ]),
-  ChatTopic('music_note', Icons.music_note_rounded, [
+  ChatTopic('music_note', HermesIcons.musicNote, [
     'music', 'song', 'spotify', 'playlist', 'album', 'guitar', 'piano',
     'band', 'lyrics',
   ]),
-  ChatTopic('headphones', Icons.headphones_rounded, [
+  ChatTopic('headphones', HermesIcons.headphones, [
     'podcast', 'podcasts', 'headphones', 'listen', 'listening',
   ]),
-  ChatTopic('movie', Icons.movie_rounded, [
+  ChatTopic('movie', HermesIcons.movie, [
     'media', 'movie', 'film', 'show', 'shows', 'netflix', 'plex', 'jellyfin',
     'series', 'episode', 'anime',
   ]),
-  ChatTopic('restaurant_menu', Icons.restaurant_menu_rounded, [
+  ChatTopic('restaurant_menu', HermesIcons.restaurantMenu, [
     'recipe', 'cooking', 'cook', 'bake', 'baking', 'kitchen', 'ingredients',
   ]),
-  ChatTopic('restaurant', Icons.restaurant_rounded, [
+  ChatTopic('restaurant', HermesIcons.restaurant, [
     'food', 'restaurant', 'dinner', 'lunch', 'breakfast', 'eat', 'eating',
     'meal', 'diet', 'nutrition', 'calories',
   ]),
-  ChatTopic('local_cafe', Icons.local_cafe_rounded, [
+  ChatTopic('local_cafe', HermesIcons.localCafe, [
     'coffee', 'cafe', 'espresso', 'tea', 'latte',
   ]),
-  ChatTopic('local_bar', Icons.local_bar_rounded, [
+  ChatTopic('local_bar', HermesIcons.localBar, [
     'wine', 'beer', 'cocktail', 'cocktails', 'drinks', 'bar', 'whisky',
   ]),
-  ChatTopic('checkroom', Icons.checkroom_rounded, [
+  ChatTopic('checkroom', HermesIcons.checkroom, [
     'clothes', 'clothing', 'outfit', 'fashion', 'wardrobe', 'shoes', 'jacket',
   ]),
-  ChatTopic('content_cut', Icons.content_cut_rounded, [
+  ChatTopic('content_cut', HermesIcons.contentCut, [
     'haircut', 'hair', 'barber', 'salon',
   ]),
-  ChatTopic('shopping_cart', Icons.shopping_cart_rounded, [
+  ChatTopic('shopping_cart', HermesIcons.shoppingCart, [
     'shopping', 'buy', 'buying', 'purchase', 'order', 'orders', 'amazon',
     'groceries', 'grocery', 'cart',
   ]),
-  ChatTopic('local_shipping', Icons.local_shipping_rounded, [
+  ChatTopic('local_shipping', HermesIcons.localShipping, [
     'shipping', 'delivery', 'package', 'tracking', 'parcel', 'ups', 'fedex',
     'usps', 'courier',
   ]),
 
   // Time.
-  ChatTopic('schedule', Icons.schedule_rounded, [
+  ChatTopic('schedule', HermesIcons.schedule, [
     'schedule', 'cron', 'timer', 'reminder', 'reminders', 'recurring',
     'daily', 'nightly', 'weekly', 'hourly', 'deadline',
   ]),
-  ChatTopic('alarm', Icons.alarm_rounded, ['alarm', 'alarms', 'wake up']),
-  ChatTopic('calendar_month', Icons.calendar_month_rounded, [
+  ChatTopic('alarm', HermesIcons.alarm, ['alarm', 'alarms', 'wake up']),
+  ChatTopic('calendar_month', HermesIcons.calendarMonth, [
     'calendar', 'event', 'events', 'meeting', 'meetings', 'appointment',
     'agenda', 'plans', 'weekend',
   ]),
 
   // Getting around.
-  ChatTopic('flight', Icons.flight_rounded, [
+  ChatTopic('flight', HermesIcons.flight, [
     'flight', 'fly', 'airport', 'airline', 'trip', 'travel', 'vacation',
     'holiday', 'itinerary', 'lisbon', 'paris', 'tokyo', 'london',
   ]),
-  ChatTopic('hotel', Icons.hotel_rounded, [
+  ChatTopic('hotel', HermesIcons.hotel, [
     'hotel', 'airbnb', 'stay', 'booking', 'lodging', 'hostel',
   ]),
-  ChatTopic('luggage', Icons.luggage_rounded, [
+  ChatTopic('luggage', HermesIcons.luggage, [
     'packing', 'luggage', 'suitcase', 'carry-on',
   ]),
-  ChatTopic('map', Icons.map_rounded, [
+  ChatTopic('map', HermesIcons.map, [
     'map', 'maps', 'route', 'directions', 'navigation', 'location',
     'address', 'gps',
   ]),
-  ChatTopic('directions_car', Icons.directions_car_rounded, [
+  ChatTopic('directions_car', HermesIcons.directionsCar, [
     'car', 'cars', 'drive', 'driving', 'vehicle', 'tesla', 'ev', 'mechanic',
     'tire', 'tyres', 'tires',
   ]),
-  ChatTopic('local_gas_station', Icons.local_gas_station_rounded, [
+  ChatTopic('local_gas_station', HermesIcons.localGasStation, [
     'gas', 'fuel', 'petrol', 'diesel',
   ]),
-  ChatTopic('train', Icons.train_rounded, [
+  ChatTopic('train', HermesIcons.train, [
     'train', 'transit', 'subway', 'commute', 'metro', 'bus',
   ]),
-  ChatTopic('sailing', Icons.sailing_rounded, [
+  ChatTopic('sailing', HermesIcons.sailing, [
     'boat', 'sailing', 'sea', 'ocean', 'kayak',
   ]),
 
   // Generic, last.
-  ChatTopic('accessibility_new', Icons.accessibility_new_rounded, [
+  ChatTopic('accessibility_new', HermesIcons.accessibilityNew, [
     'accessibility', 'a11y', 'talkback', 'screen reader', 'contrast',
   ]),
-  ChatTopic('verified', Icons.verified_rounded, [
+  ChatTopic('verified', HermesIcons.verified, [
     'verified', 'verification', 'certificate', 'certificates', 'ssl', 'tls',
   ]),
-  ChatTopic('block', Icons.block_rounded, ['block', 'blocked', 'ban', 'spam']),
-  ChatTopic('emoji_events', Icons.emoji_events_rounded, [
+  ChatTopic('block', HermesIcons.block, ['block', 'blocked', 'ban', 'spam']),
+  ChatTopic('emoji_events', HermesIcons.emojiEvents, [
     'award', 'awards', 'win', 'winner', 'contest', 'competition', 'trophy',
   ]),
-  ChatTopic('volunteer_activism', Icons.volunteer_activism_rounded, [
+  ChatTopic('volunteer_activism', HermesIcons.volunteerActivism, [
     'charity', 'donate', 'donation', 'volunteer', 'volunteering',
   ]),
-  ChatTopic('star', Icons.star_rounded, ['rating', 'ratings', 'favourite']),
-  ChatTopic('tag', Icons.tag_rounded, ['hashtag', 'tags', 'label', 'labels']),
-  ChatTopic('settings', Icons.settings_rounded, [
+  ChatTopic('star', HermesIcons.star, ['rating', 'ratings', 'favourite']),
+  ChatTopic('tag', HermesIcons.tag, ['hashtag', 'tags', 'label', 'labels']),
+  ChatTopic('settings', HermesIcons.settings, [
     'settings', 'config', 'configuration', 'setup', 'set up', 'configure',
     'preferences', 'options', 'enable', 'disable',
   ]),
-  ChatTopic('tune', Icons.tune_rounded, ['tune', 'tuning', 'adjust']),
-  ChatTopic('format_list_bulleted', Icons.format_list_bulleted_rounded, [
+  ChatTopic('tune', HermesIcons.tune, ['tune', 'tuning', 'adjust']),
+  ChatTopic('format_list_bulleted', HermesIcons.formatListBulleted, [
     'list', 'lists', 'ranking', 'top 10', 'enumerate',
   ]),
-  ChatTopic('search', Icons.search_rounded, [
+  ChatTopic('search', HermesIcons.search, [
     'search', 'find', 'lookup', 'look up', 'locate', 'where is',
   ]),
-  ChatTopic('info', Icons.info_rounded, [
+  ChatTopic('info', HermesIcons.info, [
     'identify', 'info', 'information', 'about', 'what is', 'who is',
     'current',
   ]),
-  ChatTopic('help', Icons.help_rounded, [
+  ChatTopic('help', HermesIcons.help, [
     'help', 'question', 'how do', 'how to', 'why', 'explain', 'confused',
   ]),
 ];

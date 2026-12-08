@@ -11,6 +11,7 @@ import 'package:hermes_android/core/widgets/server_folder_picker.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// An in-memory directory tree served through [ServerFolderSource].
 class _FakeFolders implements ServerFolderSource {
@@ -235,7 +236,7 @@ void main() {
       final results = await _openPicker(tester, _home());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(HermesIcons.close));
       await tester.pumpAndSettle();
 
       expect(results, [null]);

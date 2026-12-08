@@ -12,6 +12,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'goldens/golden_harness.dart' show goldenMatrix;
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -75,7 +76,7 @@ void main() {
       'Quick chat',
     );
     expect(find.text('Unassigned'), findsNothing);
-    expect(find.byIcon(Icons.folder_outlined), findsNothing);
+    expect(find.byIcon(HermesIcons.folder), findsNothing);
     expect(
       tester.widget<ChatScopePill>(find.byKey(ChatScopePill.pillKey)).kind,
       ChatScopePillKind.quickChat,

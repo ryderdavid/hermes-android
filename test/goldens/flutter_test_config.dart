@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Golden tests render the bundled Google Sans Flex (UI text), real Roboto
-/// (its fallback), Material Icons and Cinzel so the images are reviewable, and compare with a small tolerance so anti-aliasing
+/// (its fallback), the Phosphor icon fonts, Material Icons (the few
+/// exceptions) and Cinzel so the images are reviewable, and compare with a small tolerance so anti-aliasing
 /// differences between macOS and Linux runners don't fail the build.
 ///
 /// Regenerate with `flutter test --update-goldens test/goldens`.
@@ -56,8 +57,16 @@ Future<void> _loadFonts() async {
     // not have; Roboto keeps them readable in the images.
     await _load('monospace', ['$dir/Roboto-Regular.ttf']);
   }
+  await _loadPhosphor();
   await _load('Cinzel', ['assets/fonts/Cinzel-Variable.ttf']);
   await _load('Google Sans Flex', ['assets/fonts/GoogleSansFlex-Variable.ttf']);
+}
+
+/// The app's Phosphor icon fonts (lib/core/theme/hermes_icons.dart).
+Future<void> _loadPhosphor() async {
+  await _load('PhosphorRegular', ['assets/fonts/phosphor/Phosphor.ttf']);
+  await _load('PhosphorFill', ['assets/fonts/phosphor/Phosphor-Fill.ttf']);
+  await _load('PhosphorBold', ['assets/fonts/phosphor/Phosphor-Bold.ttf']);
 }
 
 Future<void> _load(String family, List<String> paths) async {

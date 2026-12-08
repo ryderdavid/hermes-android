@@ -5,6 +5,7 @@ import '../models/gateway_sensitive_prompt.dart';
 import '../models/inline_request.dart';
 import '../theme/hermes_theme.dart';
 import 'inline_request_card.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Sends the value typed into a [GatewaySecretCard].
 typedef SecretCardResponder = void Function(String value);
@@ -103,7 +104,7 @@ class _GatewaySecretCardState extends State<GatewaySecretCard>
       InlineRequestPhase.answered => (
         isSudo ? l10n.inline_secret_sent : l10n.inline_secret_saved,
         InlineOutcomeTone.positive,
-        Icons.lock_outline_rounded,
+        HermesIcons.lock,
       ),
       InlineRequestPhase.skipped => (
         l10n.inline_ask_skipped,
@@ -143,7 +144,7 @@ class _GatewaySecretCardState extends State<GatewaySecretCard>
 
     final children = <Widget>[
       InlineRequestHeader(
-        icon: isSudo ? Icons.lock_outline_rounded : Icons.key_outlined,
+        icon: isSudo ? HermesIcons.lock : HermesIcons.key,
         eyebrow: l10n.inline_secret_eyebrow,
         title: request.title,
         subtitle: request.description,
@@ -178,9 +179,7 @@ class _GatewaySecretCardState extends State<GatewaySecretCard>
                   ? l10n.inline_secret_hide
                   : l10n.inline_secret_show,
               icon: Icon(
-                _visible
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
+                _visible ? HermesIcons.visibilityOff : HermesIcons.visibility,
               ),
             ),
           ),

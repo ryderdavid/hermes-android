@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import 'route_labels.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A route's own failure row as `message.complete`'s `error_surface` carries
 /// it (gateway `agent/error_surface.py`; openspec gemini-chat-routes GR11,
@@ -110,7 +111,7 @@ class RouteErrorRow extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.error_outline, color: scheme.onErrorContainer),
+                Icon(HermesIcons.error, color: scheme.onErrorContainer),
                 const SizedBox(width: HermesSpacing.sm),
                 Expanded(
                   child: Text(

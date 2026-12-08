@@ -14,6 +14,7 @@ import '../services/connection_manager.dart';
 import '../services/desktop_gateway_client.dart';
 import '../services/projects_gateway_client.dart';
 import '../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class ProjectDiscoveryPolicyTile extends StatefulWidget {
   final SavedConnection connection;
@@ -185,7 +186,7 @@ class _ProjectDiscoveryPolicyTileState
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             children: [
-              Icon(Icons.folder_outlined, color: scheme.primary),
+              Icon(HermesIcons.folder, color: scheme.primary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -214,7 +215,7 @@ class _ProjectDiscoveryPolicyTileState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else if (!_unsupported)
-                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                Icon(HermesIcons.chevronRight, color: scheme.onSurfaceVariant),
             ],
           ),
         ),

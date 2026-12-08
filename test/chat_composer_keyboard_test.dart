@@ -15,6 +15,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<void> _pumpChat(
   WidgetTester tester,
@@ -148,7 +149,7 @@ void main() {
       );
       final moveUp = find.descendant(
         of: second,
-        matching: find.byIcon(Icons.arrow_upward),
+        matching: find.byIcon(HermesIcons.arrowUpward),
       );
       await tester.ensureVisible(find.byType(ListView).last);
       await tester.pumpAndSettle();

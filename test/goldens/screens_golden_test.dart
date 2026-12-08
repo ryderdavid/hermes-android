@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/fake_voice_composer_adapter.dart';
 import '../support/fixture_gateway.dart';
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 SavedConnection _connection(String id) => SavedConnection(
   id: id,
@@ -162,7 +163,7 @@ void main() {
           settle: false,
         );
         if (pane != HermesDestination.home) {
-          await tester.tap(find.byIcon(Icons.chat_bubble_outline).last);
+          await tester.tap(find.byIcon(HermesIcons.chatBubble).last);
         }
         for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 250));

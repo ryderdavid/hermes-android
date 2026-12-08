@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../models/gateway_activity.dart';
 import '../models/gateway_insight.dart';
 import '../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The broad kind of a tool, which picks a row's icon and a group's label.
 enum ActivityKind { command, read, edit, search, web, browser, code, other }
@@ -49,16 +50,16 @@ IconData activityIconForCall(GatewayToolActivity activity) =>
 /// category have none, so the row keeps its tool-class icon.
 IconData? actionCategoryIcon(ToolActionCategory? category) =>
     switch (category) {
-      ToolActionCategory.readSkill => Icons.menu_book_outlined,
-      ToolActionCategory.inspectImage => Icons.image_search_outlined,
-      ToolActionCategory.search => Icons.manage_search,
-      ToolActionCategory.fileBug => Icons.bug_report_outlined,
-      ToolActionCategory.command => Icons.terminal,
-      ToolActionCategory.read => Icons.description_outlined,
-      ToolActionCategory.edit => Icons.edit_note,
-      ToolActionCategory.web => Icons.travel_explore,
-      ToolActionCategory.browser => Icons.public,
-      ToolActionCategory.code => Icons.code,
+      ToolActionCategory.readSkill => HermesIcons.menuBook,
+      ToolActionCategory.inspectImage => HermesIcons.imageSearch,
+      ToolActionCategory.search => HermesIcons.manageSearch,
+      ToolActionCategory.fileBug => HermesIcons.bugReport,
+      ToolActionCategory.command => HermesIcons.terminal,
+      ToolActionCategory.read => HermesIcons.description,
+      ToolActionCategory.edit => HermesIcons.editNote,
+      ToolActionCategory.web => HermesIcons.travelExplore,
+      ToolActionCategory.browser => HermesIcons.public,
+      ToolActionCategory.code => HermesIcons.code,
       ToolActionCategory.other || null => null,
     };
 
@@ -100,26 +101,26 @@ String? activityPurposeLine(GatewayToolActivity activity) {
 }
 
 IconData activityIconFor(String toolName) => switch (activityKindOf(toolName)) {
-  ActivityKind.command => Icons.terminal,
-  ActivityKind.read => Icons.description_outlined,
-  ActivityKind.edit => Icons.edit_note,
-  ActivityKind.search => Icons.manage_search,
-  ActivityKind.web => Icons.travel_explore,
-  ActivityKind.browser => Icons.public,
-  ActivityKind.code => Icons.code,
-  ActivityKind.other => Icons.build_outlined,
+  ActivityKind.command => HermesIcons.terminal,
+  ActivityKind.read => HermesIcons.description,
+  ActivityKind.edit => HermesIcons.editNote,
+  ActivityKind.search => HermesIcons.manageSearch,
+  ActivityKind.web => HermesIcons.travelExplore,
+  ActivityKind.browser => HermesIcons.public,
+  ActivityKind.code => HermesIcons.code,
+  ActivityKind.other => HermesIcons.build,
 };
 
-const IconData activityReasoningIcon = Icons.psychology_outlined;
+const IconData activityReasoningIcon = HermesIcons.psychology;
 
 /// The leading icon of a gateway notice, shared by its chat row and its
 /// detail sheet. A review uses Material's rounded `fact_check` glyph in
 /// place of the 💾 the gateway writes into the text (see
 /// [GatewayNotice.displayText]).
 IconData gatewayNoticeIcon(GatewayNoticeKind kind) => switch (kind) {
-  GatewayNoticeKind.review => Icons.fact_check_rounded,
-  GatewayNoticeKind.background => Icons.task_alt_outlined,
-  GatewayNoticeKind.route => Icons.alt_route,
+  GatewayNoticeKind.review => HermesIcons.factCheck,
+  GatewayNoticeKind.background => HermesIcons.taskAlt,
+  GatewayNoticeKind.route => HermesIcons.altRoute,
 };
 
 /// Tools whose summary is already a sentence about what the call does
@@ -204,7 +205,7 @@ class CompactionStatusRow extends StatelessWidget {
             children: [
               if (MediaQuery.disableAnimationsOf(context))
                 Icon(
-                  Icons.auto_stories_outlined,
+                  HermesIcons.autoStories,
                   size: 20,
                   color: theme.colorScheme.primary,
                 )
@@ -382,7 +383,7 @@ class ActivityRow extends StatelessWidget {
           ? ActivityRowState.completed
           : ActivityRowState.running;
     } else {
-      rowIcon = icon ?? Icons.build_outlined;
+      rowIcon = icon ?? HermesIcons.build;
       rowKind = kindLabel ?? '';
       summary = label ?? '';
     }
@@ -444,7 +445,7 @@ class ActivityRow extends StatelessWidget {
                           child: ExpressiveLoadingIndicator(contained: false),
                         )
                       : Icon(
-                          failed ? Icons.error_outline : rowIcon,
+                          failed ? HermesIcons.error : rowIcon,
                           size: 20,
                           color: color,
                         ),

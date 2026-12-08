@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../expressive/spring_widgets.dart';
 import '../l10n/l10n.dart';
 import '../models/session_scope.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 import '../theme/hermes_theme.dart';
 import 'surface_card.dart' show surfaceCardMaxWidth;
 
@@ -184,7 +185,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.shield_outlined, color: scheme.primary, size: 20),
+                Icon(HermesIcons.shield, color: scheme.primary, size: 20),
                 const SizedBox(width: HermesSpacing.sm),
                 Expanded(
                   child: Text(
@@ -281,7 +282,7 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
               // 18dp, as the answer receipt's icon (M3 icon beside one label
               // line); recorded there as a deviation.
               Icon(
-                denied ? Icons.block : Icons.shield_outlined,
+                denied ? HermesIcons.block : HermesIcons.shield,
                 size: 18,
                 color: denied ? scheme.onSurfaceVariant : scheme.primary,
               ),

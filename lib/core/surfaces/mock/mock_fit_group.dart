@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../expressive/buttons.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// How a [MockFitGroup] draws its choices in the room it has.
 enum MockFitMode { labels, icons, menu }
@@ -92,7 +93,7 @@ class MockFitGroup<T> extends StatelessWidget {
               key: b.key,
               leadingIcon: Icon(b.icon),
               trailingIcon: b.value == selected
-                  ? const Icon(Icons.check)
+                  ? const Icon(HermesIcons.check)
                   : null,
               onPressed: () => onSelected(b.value),
               child: Semantics(
@@ -124,7 +125,7 @@ class MockFitGroup<T> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down, size: 18),
+                const Icon(HermesIcons.arrowDropDown, size: 18),
               ],
             ),
           ),

@@ -8,6 +8,7 @@ import '../services/app_notices.dart';
 import '../services/project_board_client.dart';
 import '../theme/hermes_theme.dart';
 import 'project_board_parts.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The issue sheet (hmy-cc3m.5): identity, a Now panel while live, the
 /// acceptance criteria with the run's evidence, folded text, dependencies.
@@ -123,7 +124,7 @@ class _ProjectIssueViewState extends State<ProjectIssueView> {
             ),
             IconButton(
               tooltip: l10n.project_issue_copy_id,
-              icon: const Icon(Icons.content_copy_rounded, size: 20),
+              icon: const Icon(HermesIcons.contentCopy, size: 20),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: row.id));
                 appNotices.success(l10n.project_issue_copied);
@@ -162,7 +163,7 @@ class _ProjectIssueViewState extends State<ProjectIssueView> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: widget.onOpenExecution,
-              icon: const Icon(Icons.timeline_rounded),
+              icon: const Icon(HermesIcons.timeline),
               label: Text(
                 '${phaseLabel(context, card)} · ${l10n.project_issue_open_execution}',
               ),
@@ -172,7 +173,7 @@ class _ProjectIssueViewState extends State<ProjectIssueView> {
         const SizedBox(height: HermesSpacing.lg),
         if (_failed && detail == null)
           BoardStatePanel(
-            icon: Icons.error_outline_rounded,
+            icon: HermesIcons.error,
             title: l10n.project_issue_failed,
             onRetry: _read,
           )
@@ -298,7 +299,7 @@ class _NowPanel extends StatelessWidget {
               const SizedBox(height: HermesSpacing.md),
               FilledButton.icon(
                 onPressed: onOpen,
-                icon: const Icon(Icons.chevron_right_rounded),
+                icon: const Icon(HermesIcons.chevronRight),
                 iconAlignment: IconAlignment.end,
                 label: Text(l10n.project_issue_open_execution),
               ),
@@ -363,7 +364,7 @@ class _Acceptance extends StatelessWidget {
                       ),
                       child: proof != null
                           ? Icon(
-                              Icons.check_rounded,
+                              HermesIcons.check,
                               size: 16,
                               color: scheme.onPrimary,
                             )

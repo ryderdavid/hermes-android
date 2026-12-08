@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Whether targeting is on: choosing an element to point the agent at
 /// instead of using it (placement rule G5). MockStudio shows it as Comment
@@ -74,8 +75,8 @@ class TargetingModeToggle extends StatelessWidget {
   const TargetingModeToggle({
     required this.mode,
     required this.tooltip,
-    this.icon = Icons.ads_click_outlined,
-    this.selectedIcon = Icons.ads_click,
+    this.icon = HermesIcons.adsClick,
+    this.selectedIcon = HermesIcons.adsClickFill,
     super.key,
   });
 

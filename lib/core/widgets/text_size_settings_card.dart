@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/text_size_preference.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 String _sizeLabel(AppLocalizations l10n, TextSizePreference preference) {
   return switch (preference) {
@@ -121,7 +122,7 @@ class _TextSizeSettingsCardState extends State<TextSizeSettingsCard> {
             button: true,
             child: ExcludeSemantics(
               child: ListTile(
-                leading: const Icon(Icons.format_size),
+                leading: const Icon(HermesIcons.formatSize),
                 title: Text(context.l10n.text_size),
                 subtitle: Text(
                   context.l10n.text_size_label_description(
@@ -129,7 +130,7 @@ class _TextSizeSettingsCardState extends State<TextSizeSettingsCard> {
                     _sizeLabel(context.l10n, _preference),
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(HermesIcons.chevronRight),
                 onTap: _showPicker,
               ),
             ),

@@ -13,6 +13,7 @@ import '../core/screens/kanban_board_screen.dart';
 import '../core/services/kanban_board_source.dart';
 import '../core/theme/hermes_theme.dart';
 import '../l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() => runApp(const KanbanBoardPreviewApp());
 
@@ -70,7 +71,7 @@ class _KanbanBoardPreviewAppState extends State<KanbanBoardPreviewApp> {
                         PopupMenuItem(value: value, child: Text(value.name)),
                     ],
                     child: Chip(
-                      avatar: const Icon(Icons.science_outlined, size: 18),
+                      avatar: const Icon(HermesIcons.science, size: 18),
                       label: Text('Scenario: ${_scenario.name}'),
                     ),
                   ),

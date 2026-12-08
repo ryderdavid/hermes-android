@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../surfaces/surfaces_preference.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The developer switch for the surface inspector, shown in Settings → About
 /// beside the message-metadata toggle.
@@ -42,7 +43,7 @@ class _SurfaceInspectorSettingTileState
         builder: (context, enabled, _) => SwitchListTile(
           key: const Key('settings-surface-inspector'),
           secondary: TonalIcon(
-            Icons.data_object,
+            HermesIcons.dataObject,
             tone: (scheme.secondaryContainer, scheme.onSecondaryContainer),
           ),
           title: Text(context.l10n.surface_inspector_setting_title),

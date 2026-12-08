@@ -4,6 +4,7 @@ import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/services/attachment_draft_service.dart';
 import 'package:hermes_android/core/widgets/attachment_draft_tile.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   testWidgets(
@@ -77,9 +78,9 @@ void main() {
       expect(find.byTooltip('Move attachment next'), findsNWidgets(2));
       final previousButtons = find.widgetWithIcon(
         IconButton,
-        Icons.arrow_upward,
+        HermesIcons.arrowUpward,
       );
-      final nextButtons = find.widgetWithIcon(IconButton, Icons.arrow_downward);
+      final nextButtons = find.widgetWithIcon(IconButton, HermesIcons.arrowDownward);
       expect(
         tester.widget<IconButton>(previousButtons.at(0)).onPressed,
         isNull,
@@ -155,7 +156,7 @@ void main() {
     expect(attachment.value, 'Upload failed');
     expect(find.bySemanticsLabel('Retry upload'), findsOneWidget);
     expect(find.bySemanticsLabel(sensitiveName), findsNothing);
-    final retry = find.widgetWithIcon(IconButton, Icons.refresh);
+    final retry = find.widgetWithIcon(IconButton, HermesIcons.refresh);
     expect(tester.getSize(retry), const Size(48, 48));
     expect(tester.takeException(), isNull);
 
@@ -245,7 +246,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(
-        tester.getSize(find.widgetWithIcon(IconButton, Icons.close).first),
+        tester.getSize(find.widgetWithIcon(IconButton, HermesIcons.close).first),
         const Size(48, 48),
       );
     }

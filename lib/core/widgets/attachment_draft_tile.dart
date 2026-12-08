@@ -7,6 +7,7 @@ import '../models/attachment_draft.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class AttachmentDraftTile extends StatelessWidget {
   final AttachmentDraft draft;
@@ -55,24 +56,24 @@ class AttachmentDraftTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _semanticIconButton(
-              icon: Icons.arrow_upward,
+              icon: HermesIcons.arrowUpward,
               label: context.l10n.move_attachment_previous,
               onPressed: busy || index == 0 ? null : onMovePrevious,
             ),
             _semanticIconButton(
-              icon: Icons.arrow_downward,
+              icon: HermesIcons.arrowDownward,
               label: context.l10n.move_attachment_next,
               onPressed: busy || index == total - 1 ? null : onMoveNext,
             ),
             if (draft.status == AttachmentDraftStatus.failed)
               _semanticIconButton(
-                icon: Icons.refresh,
+                icon: HermesIcons.refresh,
                 label: context.l10n.retry_upload,
                 onPressed: busy ? null : onRetry,
               )
             else
               _semanticIconButton(
-                icon: Icons.close,
+                icon: HermesIcons.close,
                 label: context.l10n.remove_attachment,
                 onPressed: busy ? null : onRemove,
               ),
@@ -96,11 +97,11 @@ class AttachmentDraftTile extends StatelessWidget {
         child: ExpressiveLoadingIndicator(contained: false),
       ),
       AttachmentDraftStatus.attached => Icon(
-        Icons.check_circle_outline,
+        HermesIcons.checkCircle,
         color: HermesTokens.of(context).success,
       ),
       AttachmentDraftStatus.failed => Icon(
-        Icons.error_outline,
+        HermesIcons.error,
         color: Theme.of(context).colorScheme.error,
       ),
       AttachmentDraftStatus.ready when draft.isImage => ClipRRect(
@@ -112,10 +113,10 @@ class AttachmentDraftTile extends StatelessWidget {
           cacheWidth: 112,
           cacheHeight: 112,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+          errorBuilder: (_, _, _) => const Icon(HermesIcons.brokenImage),
         ),
       ),
-      AttachmentDraftStatus.ready => const Icon(Icons.description_outlined),
+      AttachmentDraftStatus.ready => const Icon(HermesIcons.description),
     };
   }
 

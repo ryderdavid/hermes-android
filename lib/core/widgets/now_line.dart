@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../expressive/loading.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/chat_display_items.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// What the live "Now" line under a running turn says (hmy-gz1l.1).
 ///
@@ -134,9 +135,9 @@ class _NowLineState extends State<NowLine> {
         ? Color.lerp(tokens.warning, scheme.surface, 0.86)!
         : Color.lerp(scheme.primaryContainer, scheme.surface, 0.55)!;
     final mark = stalled
-        ? Icon(Icons.hourglass_bottom_rounded, size: 20, color: accent)
+        ? Icon(HermesIcons.hourglassBottom, size: 20, color: accent)
         : motionOff
-        ? Icon(Icons.timelapse_rounded, size: 20, color: accent)
+        ? Icon(HermesIcons.timelapse, size: 20, color: accent)
         : ExpressiveLoadingIndicator(size: 20, contained: false, color: accent);
     final text = [stall ?? step, ?elapsed].join(' · ');
     return Padding(

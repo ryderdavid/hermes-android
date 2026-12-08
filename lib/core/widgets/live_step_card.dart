@@ -12,6 +12,7 @@ import '../theme/hermes_theme.dart';
 import '../utils/chat_display_items.dart';
 import 'activity_row.dart';
 import 'turn_fold.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The live card for the step a running turn is in (hmy-gz1l.1).
 ///
@@ -339,9 +340,9 @@ class _LiveStepCardState extends State<LiveStepCard>
     ];
 
     final mark = stalled
-        ? Icon(Icons.hourglass_bottom_rounded, size: 28, color: accent)
+        ? Icon(HermesIcons.hourglassBottom, size: 28, color: accent)
         : still
-        ? Icon(Icons.timelapse_rounded, size: 28, color: accent)
+        ? Icon(HermesIcons.timelapse, size: 28, color: accent)
         : ExpressiveLoadingIndicator(size: 28, contained: false, color: accent);
 
     // Folding (0 → 1): the margin, padding and background go, the top of
@@ -598,9 +599,9 @@ class _LiveStepCardState extends State<LiveStepCard>
     final a = call.activity!;
     final took = a.isTerminal ? _took(call) : null;
     final icon = a.isFailed
-        ? Icon(Icons.error_outline, size: 18, color: scheme.error)
+        ? Icon(HermesIcons.error, size: 18, color: scheme.error)
         : a.isTerminal
-        ? Icon(Icons.check_rounded, size: 18, color: scheme.primary)
+        ? Icon(HermesIcons.check, size: 18, color: scheme.primary)
         : Icon(activityIconFor(a.name), size: 18, color: scheme.onSurface);
     return InkWell(
       onTap: widget.onOpenCall == null ? null : () => widget.onOpenCall!(call),

@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One open workspace: a surface shown large, beside or over the chat.
 class SurfaceWorkspace {
@@ -365,7 +366,7 @@ class _WorkspacePane extends StatelessWidget {
     final label = title.trim().isEmpty ? l10n.surface_untitled : title.trim();
     final close = IconButton(
       key: const Key('workspace-close'),
-      icon: const Icon(Icons.close),
+      icon: const Icon(HermesIcons.close),
       tooltip: l10n.workspace_close,
       onPressed: onClose,
     );

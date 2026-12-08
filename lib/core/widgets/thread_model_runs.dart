@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/model_run.dart';
 import '../theme/hermes_theme.dart';
 import 'turn_fold.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The thread page's "Models" card (canvas artboard 32): one line per model
 /// CLI run the thread made. The model that actually answered is in large
@@ -227,7 +228,7 @@ class _RunRow extends StatelessWidget {
                 if (run.warnings.isNotEmpty &&
                     match != ModelRunMatch.different) ...[
                   Icon(
-                    Icons.warning_amber_rounded,
+                    HermesIcons.warningAmber,
                     size: 18,
                     color: tokens.warning,
                   ),
@@ -235,7 +236,7 @@ class _RunRow extends StatelessWidget {
                 ],
                 switch (match) {
                   ModelRunMatch.same => Icon(
-                    Icons.check_circle_outline,
+                    HermesIcons.checkCircle,
                     size: 20,
                     color: scheme.primary,
                   ),
@@ -244,7 +245,7 @@ class _RunRow extends StatelessWidget {
                     icon: true,
                   ),
                   ModelRunMatch.notReported => Icon(
-                    Icons.remove_circle_outline,
+                    HermesIcons.removeCircle,
                     size: 20,
                     color: tokens.muted,
                   ),
@@ -254,7 +255,11 @@ class _RunRow extends StatelessWidget {
                   value: open ? math.pi : 0,
                   builder: (context, angle, child) =>
                       Transform.rotate(angle: angle, child: child),
-                  child: Icon(Icons.expand_more, size: 18, color: tokens.muted),
+                  child: Icon(
+                    HermesIcons.expandMore,
+                    size: 18,
+                    color: tokens.muted,
+                  ),
                 ),
               ],
             ),
@@ -296,7 +301,7 @@ class _RunRow extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Icon(
-                      Icons.warning_amber_rounded,
+                      HermesIcons.warningAmber,
                       size: 16,
                       color: tokens.warning,
                     ),
@@ -376,7 +381,7 @@ class _WarningChip extends StatelessWidget {
         children: [
           if (icon) ...[
             Icon(
-              Icons.warning_amber_rounded,
+              HermesIcons.warningAmber,
               size: 14,
               color: tokens.onWarningContainer,
             ),

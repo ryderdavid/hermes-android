@@ -9,6 +9,7 @@ import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/composer_draft_store.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Answers the chat screen's initial reads with empty payloads.
 class _EmptyChatHttpClient extends http.BaseClient {
@@ -156,7 +157,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'resend me');
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.byIcon(HermesIcons.sendFill));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 

@@ -12,6 +12,7 @@ import '../theme/hermes_theme.dart';
 import '../utils/kanban_board_a2ui.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/surface_card.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Where the list pane ends and the detail pane starts, or `null` for one
 /// pane. Two panes only when the detail gets at least [minDetailWidth]; a
@@ -408,7 +409,7 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
           key: KanbanBoardScreen.refreshKey,
           tooltip: l10n.kanban_board_refresh,
           onPressed: _loading ? null : _load,
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(HermesIcons.refresh),
         ),
       ],
       bottom: _loading && _board != null && !_reduceMotion(context)
@@ -505,7 +506,7 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
         children: [
           EmptyState(
             key: KanbanBoardScreen.emptyKey,
-            icon: Icons.view_kanban_outlined,
+            icon: HermesIcons.viewKanban,
             title: l10n.kanban_board_empty_title,
             message: l10n.kanban_board_empty_body,
           ),
@@ -529,7 +530,7 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
                 key: KanbanBoardScreen.closeDetailKey,
                 tooltip: l10n.kanban_board_close_details,
                 onPressed: _clearSelection,
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(HermesIcons.close),
               ),
             ),
           );
@@ -687,7 +688,7 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
       return [
         EmptyState(
           key: KanbanBoardScreen.emptyKey,
-          icon: Icons.view_kanban_outlined,
+          icon: HermesIcons.viewKanban,
           title: l10n.kanban_board_empty_title,
           message: l10n.kanban_board_empty_body,
         ),
@@ -769,7 +770,7 @@ class _KanbanBoardScreenState extends State<KanbanBoardScreen> {
       key: KanbanBoardScreen.selectPromptKey,
       padding: const EdgeInsets.all(HermesSpacing.xl),
       children: [
-        Icon(Icons.touch_app_outlined, size: 32, color: tokens.muted),
+        Icon(HermesIcons.touchApp, size: 32, color: tokens.muted),
         const SizedBox(height: HermesSpacing.md),
         Semantics(
           header: true,
@@ -855,23 +856,23 @@ String kanbanWhen(BuildContext context, DateTime at, DateTime? readAt) {
 }
 
 IconData kanbanColumnIcon(KanbanColumn column) => switch (column) {
-  KanbanColumn.triage => Icons.filter_list_rounded,
-  KanbanColumn.todo => Icons.radio_button_unchecked_rounded,
-  KanbanColumn.scheduled => Icons.schedule_rounded,
-  KanbanColumn.ready => Icons.play_arrow_rounded,
-  KanbanColumn.running => Icons.sync_rounded,
-  KanbanColumn.blocked => Icons.block_rounded,
-  KanbanColumn.review => Icons.rate_review_outlined,
-  KanbanColumn.done => Icons.check_rounded,
+  KanbanColumn.triage => HermesIcons.filterList,
+  KanbanColumn.todo => HermesIcons.radioButtonUnchecked,
+  KanbanColumn.scheduled => HermesIcons.schedule,
+  KanbanColumn.ready => HermesIcons.playArrow,
+  KanbanColumn.running => HermesIcons.sync,
+  KanbanColumn.blocked => HermesIcons.block,
+  KanbanColumn.review => HermesIcons.rateReview,
+  KanbanColumn.done => HermesIcons.check,
 };
 
 IconData kanbanLaneIcon(KanbanLaneFilter lane) => switch (lane) {
-  KanbanLaneFilter.active => Icons.view_agenda_outlined,
-  KanbanLaneFilter.blocked => Icons.block_rounded,
-  KanbanLaneFilter.review => Icons.rate_review_outlined,
-  KanbanLaneFilter.running => Icons.sync_rounded,
-  KanbanLaneFilter.queued => Icons.queue_rounded,
-  KanbanLaneFilter.done => Icons.check_rounded,
+  KanbanLaneFilter.active => HermesIcons.viewAgenda,
+  KanbanLaneFilter.blocked => HermesIcons.block,
+  KanbanLaneFilter.review => HermesIcons.rateReview,
+  KanbanLaneFilter.running => HermesIcons.sync,
+  KanbanLaneFilter.queued => HermesIcons.queue,
+  KanbanLaneFilter.done => HermesIcons.check,
 };
 
 /// The column's expressive mark: shape and glyph differ per column, so the
@@ -955,7 +956,7 @@ class _PreviewBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.science_outlined,
+                HermesIcons.science,
                 size: 20,
                 color: scheme.onTertiaryContainer,
               ),
@@ -1402,8 +1403,8 @@ class KanbanBoardCardTile extends StatelessWidget {
                     );
                     final ownerItem = _MetaItem(
                       icon: task.isAssigned
-                          ? Icons.person_outline_rounded
-                          : Icons.person_off_outlined,
+                          ? HermesIcons.person
+                          : HermesIcons.personOff,
                       label: owner,
                       color: muted,
                     );
@@ -1651,7 +1652,7 @@ class KanbanBoardCardDetail extends StatelessWidget {
         const SizedBox(height: HermesSpacing.lg),
         if (task.latestSummary case final summary?)
           _DetailBlock(
-            icon: blocked ? Icons.block_rounded : Icons.forum_outlined,
+            icon: blocked ? HermesIcons.block : HermesIcons.forum,
             title: blocked
                 ? l10n.kanban_why_blocked
                 : l10n.kanban_board_latest_handoff,
@@ -1659,13 +1660,13 @@ class KanbanBoardCardDetail extends StatelessWidget {
           )
         else if (blocked && blockLabel != null)
           _DetailBlock(
-            icon: Icons.block_rounded,
+            icon: HermesIcons.block,
             title: l10n.kanban_why_blocked,
             body: blockLabel,
           ),
         if (task.lastFailureError case final error?)
           _DetailBlock(
-            icon: Icons.error_outline_rounded,
+            icon: HermesIcons.error,
             title: l10n.kanban_board_last_error,
             body: error,
           ),
@@ -1674,7 +1675,7 @@ class KanbanBoardCardDetail extends StatelessWidget {
         const SizedBox(height: HermesSpacing.lg),
         Row(
           children: [
-            Icon(Icons.lock_outline_rounded, size: 16, color: tokens.muted),
+            Icon(HermesIcons.lock, size: 16, color: tokens.muted),
             const SizedBox(width: HermesSpacing.sm),
             Expanded(
               child: Text(
@@ -1704,7 +1705,7 @@ class _SyntheticBadge extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.science_outlined,
+              HermesIcons.science,
               size: 14,
               color: scheme.onTertiaryContainer,
             ),
