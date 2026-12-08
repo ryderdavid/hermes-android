@@ -107,10 +107,10 @@ Bead: hermes-agent-dc5.8 (7.1, 7.5, gateway) and hmy-b9hc.3.6 (7.2-7.4, app).
 
 - [x] 7.1 [gateway] Raise the Diagram schema caps to 200 nodes and 400
   edges in v1.1. Verify with fixtures at 41 and 200 nodes.
-- [ ] 7.2 [app] Poster card above 40 nodes; "Open in canvas" creates or
+- [x] 7.2 [app] Poster card above 40 nodes; "Open in canvas" creates or
   reuses a linked canvas through `ui.canvas.create`. Verify with widget
   tests (poster at 41 nodes, native at 40, reuse on reopen).
-- [ ] 7.3 [app] Bundle `@dagrejs/dagre` into `web/canvas`, lay out converted
+- [x] 7.3 [app] Bundle `@dagrejs/dagre` into `web/canvas`, lay out converted
   diagrams once, store positions as bounds; rebuild `assets/canvas/`.
   Verify with `npx vitest run`, a Playwright test that lays out a 60-node
   graph under 250 ms, and the bundle check.
