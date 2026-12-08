@@ -148,6 +148,55 @@ class KeySlot {
   }
 }
 
+/// `outcome` of a write (keys-write contract): the gateway tests after
+/// `keys.set` / `keys.restore_previous` when it can; `keys.move_to_1password`
+/// answers `moved` or `undone`.
+enum KeyWriteOutcome { working, failing, setUntested, moved, undone, unknown }
+
+/// The answer to a write: the updated slot and what happened. Never a value.
+class KeyWriteResult {
+  const KeyWriteResult({required this.outcome, this.slot, this.message});
+
+  final KeyWriteOutcome outcome;
+  final KeySlot? slot;
+
+  /// `message` (move only): why a move was undone, in the gateway's words.
+  final String? message;
+
+  static KeyWriteResult fromJson(Map<String, dynamic> json) => KeyWriteResult(
+    outcome: switch (json['outcome']) {
+      'working' => KeyWriteOutcome.working,
+      'failing' => KeyWriteOutcome.failing,
+      'set_untested' => KeyWriteOutcome.setUntested,
+      'moved' => KeyWriteOutcome.moved,
+      'undone' => KeyWriteOutcome.undone,
+      _ => KeyWriteOutcome.unknown,
+    },
+    slot: KeySlot.fromJson(json['slot']),
+    message: KeySlot._string(json['message']),
+  );
+}
+
+/// The answer to `keys.sign_in` (gateway task 2.4, not built yet; the
+/// shape is a guess): the slot when it changed, and a page to open when
+/// the sign-in needs this device's browser.
+class KeySignIn {
+  const KeySignIn({this.slot, this.url});
+
+  final KeySlot? slot;
+  final Uri? url;
+
+  static KeySignIn fromJson(Map<String, dynamic> json) {
+    final url = Uri.tryParse(KeySlot._string(json['url']) ?? '');
+    return KeySignIn(
+      slot: json['slot'] is Map ? KeySlot.fromJson(json['slot']) : null,
+      url: url != null && (url.scheme == 'https' || url.scheme == 'http')
+          ? url
+          : null,
+    );
+  }
+}
+
 class KeyList {
   const KeyList({required this.slots, this.vault});
 
