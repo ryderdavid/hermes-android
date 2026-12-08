@@ -94,6 +94,116 @@ void main() {
     },
   );
 
+  testWidgets('ScopeDecisionCard in German shows no English (hmy-a70o)', (
+    tester,
+  ) async {
+    Future<void> pumpCard(ScopeDecisionRequest req) => tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ScopeDecisionCard(
+            key: ValueKey(req.requestId),
+            request: req,
+            onDecide: (r, decision, {chosenProjectId}) async {},
+          ),
+        ),
+      ),
+    );
+
+    const english = [
+      'Project access request',
+      'Cross-project access request',
+      'Current scope',
+      'Destination',
+      'Actor',
+      'Worker goal',
+      'Operation',
+      'Target',
+      'Allow once',
+      'Switch project',
+      'Bind project',
+      'Deny',
+      'Current project',
+      'Quick Chat',
+      'Unassigned',
+      'Main chat agent',
+    ];
+    void expectNoEnglish() {
+      final shown = tester
+          .widgetList<RichText>(find.byType(RichText))
+          .map((t) => t.text.toPlainText())
+          .join('\n');
+      for (final phrase in english) {
+        expect(shown, isNot(contains(phrase)), reason: phrase);
+      }
+    }
+
+    // A worker in a project chat, with every decision offered.
+    await pumpCard(
+      const ScopeDecisionRequest(
+        requestId: 'sd_de_worker',
+        sessionId: 'rt-1',
+        storedSessionId: 'stored-1',
+        revision: 1,
+        currentMode: 'project',
+        currentProjectId: 'p_7bd933ca',
+        destinationProjectId: 'p_other',
+        destinationProjectName: 'OtherRepo',
+        actor: 'subagent',
+        subagentId: 'worker-7',
+        subagentGoal: 'Audio vergleichen',
+        operation: 'read_file',
+        accessMode: 'read',
+        targetPath: '/projects/OtherRepo/lib/audio.dart',
+        allowedDecisions: ['bind', 'switch', 'allow_once', 'deny'],
+      ),
+    );
+    expect(find.text('Projektübergreifende Zugriffsanfrage'), findsOneWidget);
+    expect(
+      find.textContaining('Aktueller Bereich: p_7bd933ca'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Ziel: OtherRepo'), findsOneWidget);
+    expect(find.textContaining('Akteur: Worker (worker-7)'), findsOneWidget);
+    expect(find.textContaining('Auftrag des Workers: '), findsOneWidget);
+    expect(find.textContaining('Vorgang: read_file (read)'), findsOneWidget);
+    expect(find.textContaining('Pfad: /projects/OtherRepo'), findsOneWidget);
+    expect(find.text('An Projekt binden'), findsOneWidget);
+    expect(find.text('Projekt wechseln'), findsOneWidget);
+    expect(find.text('Einmal erlauben'), findsOneWidget);
+    expect(find.text('Ablehnen'), findsOneWidget);
+    expectNoEnglish();
+
+    // The main agent in a quick chat, and in an unassigned chat.
+    for (final (mode, scope) in [
+      ('quick_chat', 'Schnellchat (nicht zugewiesen)'),
+      ('unassigned', 'Nicht zugewiesen'),
+    ]) {
+      await pumpCard(
+        ScopeDecisionRequest(
+          requestId: 'sd_de_$mode',
+          sessionId: 'rt-1',
+          storedSessionId: 'stored-1',
+          revision: 1,
+          currentMode: mode,
+          destinationProjectId: 'p_other',
+          destinationProjectName: 'OtherRepo',
+          actor: 'parent',
+          operation: 'read_file',
+          accessMode: 'read',
+          targetPath: '/projects/OtherRepo/lib/audio.dart',
+          allowedDecisions: const ['bind', 'allow_once', 'deny'],
+        ),
+      );
+      expect(find.text('Projektzugriffsanfrage'), findsOneWidget);
+      expect(find.textContaining('Aktueller Bereich: $scope'), findsOneWidget);
+      expect(find.textContaining('Akteur: Haupt-Chat-Agent'), findsOneWidget);
+      expectNoEnglish();
+    }
+  });
+
   testWidgets(
     'ChatScreen renders ScopeDecisionCard on scope_decision.request and updates header on scope session.info',
     (tester) async {

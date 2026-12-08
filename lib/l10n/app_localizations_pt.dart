@@ -6794,6 +6794,63 @@ class AppLocalizationsPt extends AppLocalizations {
   String chat_title_binding(String name) {
     return 'A vincular a $name';
   }
+
+  @override
+  String get scope_decision_title_project => 'Pedido de acesso ao projeto';
+
+  @override
+  String get scope_decision_title_cross_project =>
+      'Pedido de acesso entre projetos';
+
+  @override
+  String get scope_decision_label_current_scope => 'Âmbito atual';
+
+  @override
+  String get scope_decision_label_destination => 'Destino';
+
+  @override
+  String get scope_decision_label_actor => 'Requerente';
+
+  @override
+  String get scope_decision_label_worker_goal => 'Objetivo do worker';
+
+  @override
+  String get scope_decision_label_operation => 'Operação';
+
+  @override
+  String get scope_decision_label_target => 'Caminho';
+
+  @override
+  String get scope_decision_action_allow_once => 'Permitir uma vez';
+
+  @override
+  String get scope_decision_action_switch => 'Mudar de projeto';
+
+  @override
+  String get scope_decision_action_bind => 'Vincular projeto';
+
+  @override
+  String get scope_decision_action_deny => 'Recusar';
+
+  @override
+  String get scope_decision_scope_current_project => 'Projeto atual';
+
+  @override
+  String get scope_decision_scope_quick_chat => 'Chat rápido (não atribuído)';
+
+  @override
+  String get scope_decision_scope_unassigned => 'Não atribuído';
+
+  @override
+  String get scope_decision_actor_main => 'Agente do chat principal';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return 'Worker ($id)';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => 'Worker';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12253,4 +12310,61 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String chat_title_binding(String name) {
     return 'Vinculando a $name';
   }
+
+  @override
+  String get scope_decision_title_project => 'Solicitação de acesso ao projeto';
+
+  @override
+  String get scope_decision_title_cross_project =>
+      'Solicitação de acesso entre projetos';
+
+  @override
+  String get scope_decision_label_current_scope => 'Escopo atual';
+
+  @override
+  String get scope_decision_label_destination => 'Destino';
+
+  @override
+  String get scope_decision_label_actor => 'Solicitante';
+
+  @override
+  String get scope_decision_label_worker_goal => 'Objetivo do worker';
+
+  @override
+  String get scope_decision_label_operation => 'Operação';
+
+  @override
+  String get scope_decision_label_target => 'Caminho';
+
+  @override
+  String get scope_decision_action_allow_once => 'Permitir uma vez';
+
+  @override
+  String get scope_decision_action_switch => 'Trocar de projeto';
+
+  @override
+  String get scope_decision_action_bind => 'Vincular projeto';
+
+  @override
+  String get scope_decision_action_deny => 'Negar';
+
+  @override
+  String get scope_decision_scope_current_project => 'Projeto atual';
+
+  @override
+  String get scope_decision_scope_quick_chat => 'Chat rápido (não atribuído)';
+
+  @override
+  String get scope_decision_scope_unassigned => 'Não atribuído';
+
+  @override
+  String get scope_decision_actor_main => 'Agente do chat principal';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return 'Worker ($id)';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => 'Worker';
 }

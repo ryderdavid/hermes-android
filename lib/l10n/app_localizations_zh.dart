@@ -6579,6 +6579,62 @@ class AppLocalizationsZh extends AppLocalizations {
   String chat_title_binding(String name) {
     return '正在绑定到 $name';
   }
+
+  @override
+  String get scope_decision_title_project => '项目访问请求';
+
+  @override
+  String get scope_decision_title_cross_project => '跨项目访问请求';
+
+  @override
+  String get scope_decision_label_current_scope => '当前范围';
+
+  @override
+  String get scope_decision_label_destination => '目标';
+
+  @override
+  String get scope_decision_label_actor => '请求方';
+
+  @override
+  String get scope_decision_label_worker_goal => '工作者目标';
+
+  @override
+  String get scope_decision_label_operation => '操作';
+
+  @override
+  String get scope_decision_label_target => '路径';
+
+  @override
+  String get scope_decision_action_allow_once => '允许一次';
+
+  @override
+  String get scope_decision_action_switch => '切换项目';
+
+  @override
+  String get scope_decision_action_bind => '绑定项目';
+
+  @override
+  String get scope_decision_action_deny => '拒绝';
+
+  @override
+  String get scope_decision_scope_current_project => '当前项目';
+
+  @override
+  String get scope_decision_scope_quick_chat => '快速聊天（未分配）';
+
+  @override
+  String get scope_decision_scope_unassigned => '未分配';
+
+  @override
+  String get scope_decision_actor_main => '主聊天代理';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return '工作者（$id）';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => '工作者';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11821,4 +11877,60 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String chat_title_binding(String name) {
     return '正在绑定到 $name';
   }
+
+  @override
+  String get scope_decision_title_project => '项目访问请求';
+
+  @override
+  String get scope_decision_title_cross_project => '跨项目访问请求';
+
+  @override
+  String get scope_decision_label_current_scope => '当前范围';
+
+  @override
+  String get scope_decision_label_destination => '目标';
+
+  @override
+  String get scope_decision_label_actor => '请求方';
+
+  @override
+  String get scope_decision_label_worker_goal => '工作者目标';
+
+  @override
+  String get scope_decision_label_operation => '操作';
+
+  @override
+  String get scope_decision_label_target => '路径';
+
+  @override
+  String get scope_decision_action_allow_once => '允许一次';
+
+  @override
+  String get scope_decision_action_switch => '切换项目';
+
+  @override
+  String get scope_decision_action_bind => '绑定项目';
+
+  @override
+  String get scope_decision_action_deny => '拒绝';
+
+  @override
+  String get scope_decision_scope_current_project => '当前项目';
+
+  @override
+  String get scope_decision_scope_quick_chat => '快速聊天（未分配）';
+
+  @override
+  String get scope_decision_scope_unassigned => '未分配';
+
+  @override
+  String get scope_decision_actor_main => '主聊天代理';
+
+  @override
+  String scope_decision_actor_worker(String id) {
+    return '工作者（$id）';
+  }
+
+  @override
+  String get scope_decision_actor_worker_unnamed => '工作者';
 }
