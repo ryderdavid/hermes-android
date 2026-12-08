@@ -213,10 +213,10 @@ Bead: hermes-agent-dc5.11.
 
 Bead: hmy-b9hc.4.4.
 
-- [ ] 6.1 Material Expressive conformance check of the Studio chrome
+- [x] 6.1 Material Expressive conformance check of the Studio chrome
   against `openspec/specs/material-expressive-design` before any device
   build; record deviations in design.md.
-- [ ] 6.2 Run `flutter analyze` (no issues) and the full `flutter test`;
+- [x] 6.2 Run `flutter analyze` (no issues) and the full `flutter test`;
   gateway `pytest` for the new modules and the selection tests. Record any
   pre-existing failure separately with its name and output.
 - [ ] 6.3 `needs-device-check`: on the Fold8, render the HUD fixture, switch
@@ -227,4 +227,4 @@ Bead: hmy-b9hc.4.4.
   comment and send without leaving the Studio; unfold and confirm the
   Studio sits beside the chat; scroll past poster cards with no WebView
   alive (W1).
-- [ ] 6.4 Run `openspec validate mock-studio --strict` and verify it passes.
+- [x] 6.4 Run `openspec validate mock-studio --strict` and verify it passes.
