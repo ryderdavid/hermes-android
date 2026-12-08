@@ -86,6 +86,7 @@ class McpAppWebView(
     val refusedRequests = AtomicInteger()
     val blockedNavigations = AtomicInteger()
     val deniedPermissions = AtomicInteger()
+    val ignoredDownloads = AtomicInteger()
     val dropped = ConcurrentHashMap<String, AtomicInteger>()
 
     val view: WebView = WebView(context)
@@ -138,7 +139,7 @@ class McpAppWebView(
         view.setBackgroundColor(Color.TRANSPARENT)
         (profile?.cookieManager ?: CookieManager.getInstance())
             .setAcceptThirdPartyCookies(view, false)
-        view.setDownloadListener { _, _, _, _, _ -> }
+        view.setDownloadListener { _, _, _, _, _ -> ignoredDownloads.incrementAndGet() }
         // A real touch, not something the page can produce.
         view.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_UP) {
@@ -488,33 +489,38 @@ class McpAppWebView(
                 "base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; " +
                 "require-trusted-types-for 'script'; trusted-types 'none'"
 
-        /** The host page: the view in a sandboxed frame, nothing else. */
+        /**
+         * The host page: the view in a sandboxed frame, nothing else.
+         * host.js is not deferred: it runs, and listens, before the frame
+         * exists, so a view that posts as its first statement is heard.
+         */
         const val HOST_HTML =
             "<!doctype html><html><head><meta charset=\"utf-8\">" +
                 "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
                 "<style>html,body{margin:0;height:100%;background:transparent}" +
                 "iframe{border:0;width:100%;height:100%;display:block}</style>" +
-                "<script src=\"host.js\" defer></script></head><body>" +
+                "<script src=\"host.js\"></script></head><body>" +
                 "<iframe id=\"view\" sandbox=\"allow-scripts\" referrerpolicy=\"no-referrer\" " +
                 "src=\"$VIEW_URL\" title=\"MCP App\"></iframe></body></html>"
 
         /**
          * Passes each message its window receives to native, marked with
          * whether `event.source` is the view frame's window, and posts what
-         * native sends into that frame. It holds no policy.
+         * native sends into that frame. It holds no policy. It runs before
+         * the frame element is parsed, so the frame is looked up when used.
          */
         const val HOST_JS =
             "(function(){'use strict';var b=window.hermesMcpHost;if(!b)return;" +
                 "var c=new URLSearchParams(location.search).get('channel');" +
-                "var f=document.getElementById('view');" +
+                "function w(){var f=document.getElementById('view');return f&&f.contentWindow;}" +
                 "function s(o){try{b.postMessage(JSON.stringify(o));}catch(e){}}" +
                 "window.addEventListener('message',function(e){var t;" +
                 "try{t=JSON.stringify(e.data);}catch(x){return;}if(typeof t!=='string')return;" +
-                "s({v:1,channel:c,type:'view_message',from_view:!!f&&e.source===f.contentWindow,message:t});});" +
+                "var v=w();s({v:1,channel:c,type:'view_message',from_view:!!v&&e.source===v,message:t});});" +
                 "b.onmessage=function(e){var m;try{m=JSON.parse(e.data);}catch(x){return;}" +
                 "if(!m||m.v!==1||m.channel!==c||m.type!=='post'||typeof m.message!=='string')return;" +
                 "var d;try{d=JSON.parse(m.message);}catch(x){return;}" +
-                "if(f&&f.contentWindow)f.contentWindow.postMessage(d,'*');};" +
+                "var v=w();if(v)v.postMessage(d,'*');};" +
                 "s({v:1,channel:c,type:'host_ready'});})();"
 
         private const val WEBRTC_INLINE = "<script>" + TrustedHostWebView.REMOVE_WEBRTC_SCRIPT + "</script>"
