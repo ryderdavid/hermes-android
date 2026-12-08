@@ -65,7 +65,7 @@ mapped is deleted; an updated item keeps its previous field value as the item's 
 requests a fresh biometric (BiometricPrompt, strong class, no device-credential fallback by
 default) and attaches a one-time nonce from `keys.challenge`; the gateway rejects a reused or
 expired (60 s) nonce. Hermes.app uses the macOS local authentication prompt the same way.
-`keys.remove` asks for confirmation in a dialog only (Open Question 2).
+`keys.remove` asks for confirmation in a dialog only; it unmaps the slot and keeps the vault item.
 
 ### D7. Transport
 Over the existing authenticated gateway session (Tailscale + ws ticket). No new listener or port.
@@ -96,9 +96,11 @@ works, and only then removes the line from `.env`. Never automatic.
   so and offers "Restore previous key" (from the item's previous value) for 10 minutes.
 - **Plugins declaring slots** widen the plugin API by one call.
 
-## Open Questions
+## Resolved Questions (Ryder, 2026-12-08)
 
-1. Never reveal or copy a stored key? (Default in this change: never; replace only.)
-2. Should removing a key also need biometric confirmation? (Default: dialog only.)
-3. Show the last four characters in list rows? (Default: yes, list and detail.)
-4. Should the web dashboard get the same page? (Default: later, same RPCs.)
+1. Reveal or copy a stored key: never; replace only.
+2. Removing a key: dialog only, no biometric. Remove unmaps the slot and keeps the vault item, so
+   nothing is lost and the key can be restored.
+3. Last four characters: shown in list rows and on the detail screen.
+4. Web dashboard: later, as its own small change on the same RPCs; it needs a second-factor
+   design because it has no biometric prompt.

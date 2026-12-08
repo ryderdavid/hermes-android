@@ -65,6 +65,11 @@ items it created and tagged `hermes`.
 - **WHEN** the item is created but mapping fails
 - **THEN** the item is deleted and the slot keeps its previous state
 
+#### Scenario: Remove a key
+- **WHEN** the owner removes a key and confirms the dialog
+- **THEN** the slot's mapping is removed and its owner reconnects without it, the vault item is
+  kept (so the key can be restored), and the slot shows as missing
+
 ### Requirement: Changes need fresh confirmation
 Saving, replacing or moving a key SHALL require a fresh biometric (phone) or OS (Mac) confirmation
 bound to a one-time gateway nonce that expires after 60 seconds.
