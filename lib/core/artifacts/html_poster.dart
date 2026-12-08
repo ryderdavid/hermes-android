@@ -152,17 +152,7 @@ class PlatformHtmlPosterCapturer implements HtmlPosterCapturer {
   Future<Uint8List?> capture(HtmlPosterRequest request) async {
     final page = request.trustedPage;
     try {
-      if (page != null) {
-        return await _channel.invokeMethod<Uint8List>('captureTrusted', {
-          'assetPath': page.assetPath,
-          'allowedTypes': page.allowedTypes,
-          'message': jsonEncode(page.message),
-          'width': request.width,
-          'height': request.height,
-          'background': request.background.toARGB32(),
-          'timeoutMs': kTrustedPosterCaptureTimeout.inMilliseconds,
-        });
-      }
+      if (page != null) return await _captureTrusted(request, page);
       return await _channel.invokeMethod<Uint8List>('capture', {
         'html': request.html,
         'width': request.width,
@@ -174,6 +164,36 @@ class PlatformHtmlPosterCapturer implements HtmlPosterCapturer {
       // No platform capture (tests, other platforms) or a refused one.
       return null;
     }
+  }
+}
+
+extension on PlatformHtmlPosterCapturer {
+  /// The native side draws one page at a time, and a mock's poster strip
+  /// (`captureStudio`) holds it outside this service's queue: a `busy`
+  /// reply is asked again shortly, as the strip's own capture does.
+  Future<Uint8List?> _captureTrusted(
+    HtmlPosterRequest request,
+    TrustedPosterPage page,
+  ) async {
+    // At most 4.5 s of waiting, inside the service's guard.
+    for (var attempt = 0; attempt < 15; attempt++) {
+      try {
+        return await PlatformHtmlPosterCapturer._channel
+            .invokeMethod<Uint8List>('captureTrusted', {
+              'assetPath': page.assetPath,
+              'allowedTypes': page.allowedTypes,
+              'message': jsonEncode(page.message),
+              'width': request.width,
+              'height': request.height,
+              'background': request.background.toARGB32(),
+              'timeoutMs': kTrustedPosterCaptureTimeout.inMilliseconds,
+            });
+      } on PlatformException catch (e) {
+        if (e.code != 'busy') return null;
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    }
+    return null;
   }
 }
 

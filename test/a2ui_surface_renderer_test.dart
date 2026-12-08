@@ -41,8 +41,9 @@ void main() {
     // What is registered is what the app advertises.
     final advertised =
         SurfaceClientCapabilities.advertisement()['renderers'] as Map;
-    expect(advertised.keys, ['a2ui', 'canvas', 'mock']);
+    expect(advertised.keys, ['a2ui', 'canvas', 'mock', 'vega_lite']);
     expect(registry.lookup('mock', '1'), isNotNull);
+    expect(registry.lookup('vega_lite', '5'), isNotNull);
     // Catalog 1.1 first, then version 1 (openspec `hermes-catalog-v1-1`).
     expect((advertised['a2ui'] as Map)['catalogs'], [
       for (final catalog in A2uiSurfaceRenderer().catalogs) catalog.id,
