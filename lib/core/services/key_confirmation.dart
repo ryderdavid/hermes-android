@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
 /// How a key-change confirmation ended (openspec keys-settings D6).
@@ -16,8 +18,54 @@ abstract interface class KeyConfirmer {
   Future<KeyConfirmation> confirm({required String reason});
 }
 
-/// A strong biometric with no PIN, pattern or password fallback (D6). Fails
-/// closed: any platform error is a cancel or "unavailable", never a pass.
+/// The confirmer for this platform: the native strong-only prompt on
+/// Android, local_auth elsewhere (Face ID and Touch ID are strong).
+KeyConfirmer platformKeyConfirmer() =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+    ? AndroidStrongBiometricConfirmer()
+    : StrongBiometricConfirmer();
+
+/// Android's strong-class prompt over a method channel (D6). local_auth's
+/// Android plugin accepts weak or strong biometrics, so a weak face unlock
+/// could pass; the native side (keys/StrongBiometric.kt) allows only
+/// BIOMETRIC_STRONG and must unlock a Keystore key only a strong biometric
+/// opens.
+///
+/// Contract: `authenticate` {reason} answers "confirmed", "cancelled" or
+/// "unavailable". Only "confirmed" passes; any other answer or error fails
+/// closed.
+class AndroidStrongBiometricConfirmer implements KeyConfirmer {
+  AndroidStrongBiometricConfirmer({MethodChannel? channel})
+    : _channel = channel ?? defaultChannel;
+
+  static const defaultChannel = MethodChannel(
+    'com.hermesagent.hermes_android/strong_biometric',
+  );
+
+  final MethodChannel _channel;
+
+  @override
+  Future<KeyConfirmation> confirm({required String reason}) async {
+    try {
+      final answer = await _channel.invokeMethod<String>('authenticate', {
+        'reason': reason,
+      });
+      return switch (answer) {
+        'confirmed' => KeyConfirmation.confirmed,
+        'unavailable' => KeyConfirmation.unavailable,
+        _ => KeyConfirmation.cancelled,
+      };
+    } on MissingPluginException {
+      return KeyConfirmation.unavailable;
+    } catch (_) {
+      return KeyConfirmation.cancelled;
+    }
+  }
+}
+
+/// A strong biometric with no PIN, pattern or password fallback (D6) via
+/// local_auth, for Apple platforms. Fails closed: any platform error is a
+/// cancel or "unavailable", never a pass.
 class StrongBiometricConfirmer implements KeyConfirmer {
   StrongBiometricConfirmer({LocalAuthentication? auth})
     : _auth = auth ?? LocalAuthentication();

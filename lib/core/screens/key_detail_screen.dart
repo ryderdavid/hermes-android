@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import '../models/key_slot.dart';
 import '../services/app_notices.dart';
 import '../services/key_confirmation.dart';
+import '../services/key_restore_window.dart';
 import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/activity_pane.dart' show formatActivityAge;
@@ -17,6 +18,8 @@ import 'package:hermes_android/core/theme/hermes_icons.dart';
 /// One slot (openspec keys-settings 3.2, artboard 2): its status, the last
 /// four characters, when and from where it was added, where it is stored,
 /// and Replace key, Test now and Remove key. The key itself is never shown.
+/// For 10 minutes after a replacement fails its test it also offers
+/// "Restore previous key", even once the sheet is closed (3.6).
 class KeyDetailScreen extends StatefulWidget {
   const KeyDetailScreen({
     required this.source,
@@ -24,6 +27,7 @@ class KeyDetailScreen extends StatefulWidget {
     this.onReplace,
     this.onSignIn,
     this.confirmer,
+    this.restoreWindows,
     this.now,
     super.key,
   });
@@ -40,6 +44,10 @@ class KeyDetailScreen extends StatefulWidget {
   /// The strong-biometric confirmation for the sheet and "Move to
   /// 1Password"; tests pass a fake.
   final KeyConfirmer? confirmer;
+
+  /// Failed replacements still in their restore window; defaults to
+  /// [keyRestoreWindows].
+  final KeyRestoreWindows? restoreWindows;
   final DateTime Function()? now;
 
   static const testKey = Key('key-detail-test');
@@ -47,6 +55,7 @@ class KeyDetailScreen extends StatefulWidget {
   static const moveUndoneKey = Key('key-detail-move-undone');
   static const removeKey = Key('key-detail-remove');
   static const removeConfirmKey = Key('key-detail-remove-confirm');
+  static const restoreKey = Key('key-detail-restore');
 
   @override
   State<KeyDetailScreen> createState() => _KeyDetailScreenState();
@@ -61,10 +70,33 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
   /// is left.
   String? _moveUndone;
 
+  /// Hides "Restore previous key" when its window closes.
+  Timer? _restoreExpiry;
+
+  KeyRestoreWindows get _windows => widget.restoreWindows ?? keyRestoreWindows;
+
+  KeyConfirmer get _confirmer => widget.confirmer ?? platformKeyConfirmer();
+
   @override
   void initState() {
     super.initState();
+    _watchRestoreWindow();
     unawaited(_refresh());
+  }
+
+  @override
+  void dispose() {
+    _restoreExpiry?.cancel();
+    super.dispose();
+  }
+
+  void _watchRestoreWindow() {
+    _restoreExpiry?.cancel();
+    final left = _windows.remaining(_slot.id);
+    if (left == null) return;
+    _restoreExpiry = Timer(left, () {
+      if (mounted) setState(() {});
+    });
   }
 
   Future<void> _refresh() async {
@@ -95,8 +127,48 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
           widget.source,
           slot,
           confirmer: widget.confirmer,
+          restoreWindows: widget.restoreWindows,
         ))(context, _slot);
-    if (mounted) await _refresh();
+    if (!mounted) return;
+    setState(_watchRestoreWindow);
+    await _refresh();
+  }
+
+  /// "Restore previous key" (design Risks): strong biometric, nonce, then
+  /// the gateway puts back the 1Password item's previous value.
+  Future<void> _restore() async {
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    try {
+      final confirmation = await _confirmer.confirm(
+        reason: l10n.keys_confirm_reason,
+      );
+      if (!mounted) return;
+      if (confirmation == KeyConfirmation.unavailable) {
+        appNotices.error(l10n.keys_confirm_unavailable);
+      }
+      if (confirmation != KeyConfirmation.confirmed) return;
+      final nonce = await widget.source.challenge(_slot.id);
+      final result = await widget.source.restorePrevious(_slot.id, nonce);
+      _windows.close(_slot.id);
+      if (!mounted) return;
+      setState(() => _slot = result.slot ?? _slot);
+      appNotices.success(l10n.keys_sheet_restored);
+      await _refresh();
+    } on KeysUnsupported {
+      if (mounted) appNotices.info(l10n.keys_error_unsupported);
+    } on KeysError catch (e) {
+      if (e.reason == 'nothing_to_restore') {
+        _windows.close(_slot.id);
+        if (mounted) appNotices.error(l10n.keys_error_nothing_to_restore);
+      } else {
+        _failed();
+      }
+    } catch (_) {
+      _failed();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _signIn() async {
@@ -116,10 +188,9 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
       _moveUndone = null;
     });
     try {
-      final confirmation =
-          await (widget.confirmer ?? StrongBiometricConfirmer()).confirm(
-            reason: l10n.keys_confirm_reason,
-          );
+      final confirmation = await _confirmer.confirm(
+        reason: l10n.keys_confirm_reason,
+      );
       if (!mounted) return;
       if (confirmation == KeyConfirmation.unavailable) {
         appNotices.error(l10n.keys_confirm_unavailable);
@@ -248,6 +319,15 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
                 ),
                 if (_moveUndone!.isNotEmpty) _moveUndone!,
               ],
+            ),
+          ],
+          if (isKey && _windows.remaining(slot.id) != null) ...[
+            const SizedBox(height: HermesSpacing.md),
+            FilledButton.tonalIcon(
+              key: KeyDetailScreen.restoreKey,
+              onPressed: _busy ? null : _restore,
+              icon: const Icon(HermesIcons.restore),
+              label: Text(l10n.keys_sheet_restore),
             ),
           ],
           const SizedBox(height: HermesSpacing.xl),

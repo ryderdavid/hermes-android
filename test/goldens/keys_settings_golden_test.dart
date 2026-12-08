@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/key_slot.dart';
 import 'package:hermes_android/core/screens/key_detail_screen.dart';
 import 'package:hermes_android/core/screens/keys_settings_screen.dart';
+import 'package:hermes_android/core/services/key_restore_window.dart';
 
 import '../support/fake_keys_source.dart';
 import 'golden_harness.dart';
@@ -51,6 +52,22 @@ void main() {
         variant: variant,
       );
       await matchGolden(tester, 'keys/detail_failing_${variant.name}.png');
+    });
+
+    // keys-settings 3.6: a replacement failed its test minutes ago.
+    testWidgets('key detail restore ${variant.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        KeyDetailScreen(
+          source: FakeKeysSource(),
+          slot: _slot('YNAB_API_KEY'),
+          restoreWindows: KeyRestoreWindows(clock: () => keysFixtureNow)
+            ..open('YNAB_API_KEY'),
+          now: () => keysFixtureNow,
+        ),
+        variant: variant,
+      );
+      await matchGolden(tester, 'keys/detail_restore_${variant.name}.png');
     });
   }
 }

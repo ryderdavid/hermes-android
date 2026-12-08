@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +10,7 @@ import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../models/key_slot.dart';
 import '../services/key_confirmation.dart';
+import '../services/key_restore_window.dart';
 import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
@@ -19,12 +23,18 @@ Future<KeySlot?> showKeySheet(
   required KeysSource source,
   required KeySlot slot,
   KeyConfirmer? confirmer,
+  KeyRestoreWindows? restoreWindows,
 }) {
   return showModalBottomSheet<KeySlot>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => KeySheet(source: source, slot: slot, confirmer: confirmer),
+    builder: (_) => KeySheet(
+      source: source,
+      slot: slot,
+      confirmer: confirmer,
+      restoreWindows: restoreWindows,
+    ),
   );
 }
 
@@ -37,24 +47,31 @@ enum KeySheetStep { entry, confirm, saving, saved, rejected, restored }
 /// The key lives only in the field's controller and in the one `keys.set`
 /// request; the field is cleared as soon as that request returns, whatever
 /// it answered. It is never logged or shown (obscured, no reveal toggle).
+/// A pasted key is cleared from the clipboard once saved or when the sheet
+/// closes, if the clipboard still holds it (D5).
 class KeySheet extends StatefulWidget {
   const KeySheet({
     required this.source,
     required this.slot,
     this.confirmer,
     this.restoreWindow = const Duration(minutes: 10),
+    this.restoreWindows,
     super.key,
   });
 
   final KeysSource source;
   final KeySlot slot;
 
-  /// Defaults to [StrongBiometricConfirmer].
+  /// Defaults to [platformKeyConfirmer].
   final KeyConfirmer? confirmer;
 
   /// How long "Restore previous key" is offered after a failed test
   /// (design Risks; the gateway allows 10 minutes).
   final Duration restoreWindow;
+
+  /// Where a failed replace is recorded so the detail page can offer the
+  /// restore after this sheet closes; defaults to [keyRestoreWindows].
+  final KeyRestoreWindows? restoreWindows;
 
   static const fieldKey = Key('key-sheet-field');
   static const pasteKey = Key('key-sheet-paste');
@@ -82,7 +99,14 @@ class _KeySheetState extends State<KeySheet> {
   bool _restoreOffered = false;
   Timer? _restoreTimer;
 
-  KeyConfirmer get _confirmer => widget.confirmer ?? StrongBiometricConfirmer();
+  /// A digest of the text last pasted from the clipboard, so the clipboard
+  /// can be cleared only while it still holds that key; the key itself is
+  /// not kept.
+  Digest? _pastedDigest;
+
+  KeyRestoreWindows get _windows => widget.restoreWindows ?? keyRestoreWindows;
+
+  KeyConfirmer get _confirmer => widget.confirmer ?? platformKeyConfirmer();
 
   String get _owner => _slot.owner.isEmpty ? _slot.name : _slot.owner;
 
@@ -98,6 +122,7 @@ class _KeySheetState extends State<KeySheet> {
   void dispose() {
     _restoreTimer?.cancel();
     _field.dispose();
+    unawaited(_clearPastedClipboard());
     super.dispose();
   }
 
@@ -105,7 +130,24 @@ class _KeySheetState extends State<KeySheet> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim();
     if (text == null || text.isEmpty || !mounted) return;
+    _pastedDigest = sha256.convert(utf8.encode(text));
     _field.text = text;
+  }
+
+  /// Empties the clipboard if it still holds the pasted key (D5).
+  Future<void> _clearPastedClipboard() async {
+    final pasted = _pastedDigest;
+    if (pasted == null) return;
+    _pastedDigest = null;
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      if (text == null || sha256.convert(utf8.encode(text.trim())) != pasted) {
+        return;
+      }
+      await Clipboard.setData(const ClipboardData(text: ''));
+    } catch (_) {
+      // No clipboard access: nothing to clear.
+    }
   }
 
   /// Biometric, then a nonce. Null when the owner cancelled or the device
@@ -150,6 +192,12 @@ class _KeySheetState extends State<KeySheet> {
         _field.text.trim(),
         nonce,
       );
+      unawaited(_clearPastedClipboard());
+      if (result.outcome == KeyWriteOutcome.failing && _replacing) {
+        _windows.open(_slot.id);
+      } else {
+        _windows.close(_slot.id);
+      }
       if (!mounted) return;
       _field.clear();
       setState(() {
@@ -194,6 +242,7 @@ class _KeySheetState extends State<KeySheet> {
     setState(() => _step = KeySheetStep.saving);
     try {
       final result = await widget.source.restorePrevious(_slot.id, nonce);
+      _windows.close(_slot.id);
       if (!mounted) return;
       _restoreTimer?.cancel();
       setState(() {
@@ -205,6 +254,7 @@ class _KeySheetState extends State<KeySheet> {
     } catch (e) {
       if (e is KeysError && e.reason == 'nothing_to_restore') {
         _restoreOffered = false;
+        _windows.close(_slot.id);
       }
       _fail(e, back: KeySheetStep.rejected);
     }

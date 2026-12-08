@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hermesagent.hermes_android.artifactposter.HtmlPosterCapture
+import com.hermesagent.hermes_android.keys.StrongBiometric
 import com.hermesagent.hermes_android.mcpapp.McpAppViewFactory
 import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
 import com.hermesagent.hermes_android.trustedhost.WebViewProfiles
@@ -101,6 +102,9 @@ class MainActivity : FlutterActivity() {
         // Static posters of HTML artifacts for the transcript (rule W1).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, htmlPosterChannelName)
             .setMethodCallHandler(HtmlPosterCapture(this))
+        // Strong-class biometric for Keys changes (openspec keys-settings D6).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, StrongBiometric.CHANNEL)
+            .setMethodCallHandler(StrongBiometric(this))
     }
 
     override fun onTrimMemory(level: Int) {
