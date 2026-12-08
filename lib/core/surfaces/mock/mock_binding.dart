@@ -10,6 +10,7 @@ import '../../trusted_host/trusted_host_controller.dart';
 import '../surface_store.dart';
 import '../surface_wire.dart';
 import 'mock_comments.dart';
+import 'mock_device_posters.dart';
 import 'mock_studio_protocol.dart';
 import 'mock_wire.dart';
 
@@ -208,6 +209,21 @@ class ChatMockBinding extends ChangeNotifier {
   /// Send.
   MockCommentSubmit? submit;
 
+  MockDevicePosters? _devicePosters;
+
+  /// Draws a mock's posters on the phone when the Mac's are missing
+  /// (design MS8a). Set by the chat screen; `null` keeps the text fallback.
+  MockDevicePosters? get devicePosters => _devicePosters;
+  set devicePosters(MockDevicePosters? value) {
+    if (identical(value, _devicePosters)) return;
+    _devicePosters?.dispose();
+    _devicePosters = value
+      ?..onChanged = _notify
+      ..onFailed = (surfaceId) =>
+          store.log('mock_device_poster_failed', surfaceId: surfaceId);
+    _notify();
+  }
+
   MockGateway? _gateway;
   MockGateway? get gateway => _gateway;
   set gateway(MockGateway? value) {
@@ -256,8 +272,27 @@ class ChatMockBinding extends ChangeNotifier {
         : payload.posters;
   }
 
+  /// The phone's own strip of [envelope] (design MS8a) when the Mac's
+  /// first-pack posters are missing at this revision, else `null`. Asking
+  /// arms the triggers: a wait while the Mac's are pending, or a capture now.
+  List<Uint8List>? deviceStrip(SurfaceEnvelope envelope, MockPayload payload) {
+    final device = _devicePosters;
+    if (device == null) return null;
+    final posters = postersOf(envelope, payload);
+    final pack = payload.targets.first;
+    return device.stripFor(
+      surfaceId: envelope.surfaceId,
+      tree: payload.tree,
+      rules: payload.rules,
+      pack: pack,
+      macStatus: posters.status,
+      macStripMissing: posters.strip(pack) == null,
+    );
+  }
+
   /// The PNG of one poster, read once by reference and kept; `null` when it
-  /// could not be read (the card then shows the text fallback).
+  /// could not be read (the card then shows the phone's own strip, or the
+  /// text fallback).
   Future<Uint8List?> posterBytes(String surfaceId, String posterId) {
     final gateway = _gateway;
     if (gateway == null) return Future.value(null);
@@ -268,6 +303,7 @@ class ChatMockBinding extends ChangeNotifier {
           .then<Uint8List?>((bytes) => bytes)
           .catchError((Object _) {
             store.log('mock_poster_unavailable', surfaceId: surfaceId);
+            _devicePosters?.macPosterFailed(surfaceId);
             return null;
           }),
     );
@@ -512,6 +548,7 @@ class ChatMockBinding extends ChangeNotifier {
     _disposed = true;
     store.removeListener(_onStoreChanged);
     _gateway?.supportChanges?.removeListener(_notify);
+    _devicePosters?.dispose();
     for (final comments in _comments.values) {
       comments.dispose();
     }
