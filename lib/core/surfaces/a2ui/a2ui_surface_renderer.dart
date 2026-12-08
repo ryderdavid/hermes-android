@@ -134,7 +134,10 @@ void guardA2uiMessages(
         if (!catalog.components.containsKey(type)) {
           throw const A2uiPayloadProblem('unknown_component');
         }
-        final problem = hermesComponentProblem(component as Map);
+        final problem = hermesComponentProblem(
+          component as Map,
+          version1: catalog.id == hermesCatalogV1Id,
+        );
         if (problem != null) {
           throw A2uiPayloadProblem('invalid_payload:$problem');
         }

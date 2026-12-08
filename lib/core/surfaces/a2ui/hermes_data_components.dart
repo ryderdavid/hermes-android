@@ -21,9 +21,19 @@ abstract final class HermesLimits {
   static const chartSeries = 6;
   static const chartPoints = 500;
   static const pieSlices = 12;
-  static const diagramNodes = 40;
-  static const diagramEdges = 80;
+
+  /// A `Diagram`'s lists in catalog 1.1 (design C3-D8).
+  static const diagramNodes = 200;
+  static const diagramEdges = 400;
   static const diagramGroups = 10;
+
+  /// The same lists in catalog 1, which a surface stored under it keeps.
+  static const diagramNodesV1 = 40;
+  static const diagramEdgesV1 = 80;
+
+  /// The most nodes a `Diagram` is drawn with in the card. A larger one is
+  /// a poster that opens it in the canvas (design C3-D8).
+  static const diagramInlineNodes = 40;
   static const compareOptions = 4;
   static const comparePoints = 8;
   static const decisionChoices = 5;
