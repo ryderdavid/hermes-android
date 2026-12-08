@@ -6,12 +6,12 @@ this change ("spec: keys-settings"). Depends on hermes-agent-e0r being deployed.
 
 ## 1. Gateway: slots and status
 
-- [ ] 1.1 [gateway] Credential-slot registry derived from config (D2): URL MCP `headers` refs,
+- [x] 1.1 [gateway] Credential-slot registry derived from config (D2): URL MCP `headers` refs,
   stdio MCP credential `env` names, OAuth servers, known provider keys; plugin API call to add a
   slot. Verify with config fixtures for each kind.
-- [ ] 1.2 [gateway] Status tracking (D3): record auth failures and successes from MCP calls and
+- [x] 1.2 [gateway] Status tracking (D3): record auth failures and successes from MCP calls and
   provider calls by slot; `last_used`, `last_checked`, error class. Verify a 401 marks `failing`.
-- [ ] 1.3 [gateway] `keys.list`, `keys.get`, `keys.test` RPCs (no values ever). Verify a response
+- [x] 1.3 [gateway] `keys.list`, `keys.get`, `keys.test` RPCs (no values ever). Verify a response
   never carries a value (test scans every field).
 
 ## 2. Gateway: writes
