@@ -592,6 +592,44 @@ record of what was built.
   Connect token itself must be in the gateway's secret scope (see Open
   Questions).
 
+## Live smoke 2026-12-07 (agy 1.5.25)
+
+Task 2.5, run on the Mac from the gateway worktree (`hermes-agent-m82.4`)
+with a temporary Hermes home, through route A's own code
+(`tests/tui_gateway/test_antigravity_live_smoke.py`, opt-in). Six short
+prompts on the subscription; no quota or rate-limit error occurred, so its
+shape is still unrecorded (GR11 detection stays a guess).
+
+- **Handshake.** Same model ids as 1.5.21: `gemini-4-neon` (current),
+  `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-pro-orchestrator-neon`,
+  `gemini-pro-orchestrator`, `gemini-pro-orchestrator-argon`,
+  `claude-opus-5-5`, `claude-sonnet-5-5`; levels `low` to `xhigh`. New:
+  `sessionCapabilities` `additionalDirectories` and `fork`.
+- **Sign-in (GR12).** Still no sign-in method over ACP. `session/new` and
+  `session/resume` carry `_meta.antigravity.tier` as an object `{name, id,
+  upgradeUri}` (a Google AI plan, id `g1-…-tier`). The guard now reads only
+  its `id` and `name`. How an API-key sign-in would show is still unknown.
+  `agy`'s own log names `authMethod=consumer`, but the log also names the
+  account, so Hermes does not read it.
+- **Resume (GR4).** Works: after `session/close` and a new `agy acp`
+  process, `session/resume` restored the conversation and replayed no
+  updates. 1.5.25 is now in `VERIFIED_RESUME_VERSIONS`.
+- **Turns.** Replies stream as `agent_message_chunk` (coarse chunks), the
+  second turn reuses the ACP session. An interrupt is honoured in a few
+  milliseconds (`stopReason: cancelled`); the session stays and the next
+  turn reaches it.
+- **MCP (GR7).** `agy` shows the bridge's tools to its model as
+  `mcp_<server>_<tool>`, e.g. `mcp_hermes_skills_list`, and puts that name
+  in a non-standard `name` field of `tool_call`. In `default` mode it asks
+  permission (`kind: other`, options `allow` / `deny`) before every MCP
+  call, so each Hermes tool call, card tools included, raises the chat's
+  approval card. The MCP call timeout is not visible: `agy` has a
+  per-server `timeoutSeconds` in its own `mcp_config.json`, ACP
+  `mcpServers` carries none, so the 600 s figure stays a guess.
+- **Also seen, not used.** `usage_update` (context used and size,
+  1,048,576), `session_info_update` with a generated title, and token
+  `usage` on each prompt result.
+
 ## Open Questions
 
 - ~~Route B default model.~~ Decided 2026-12-07: the Gemini 4 models
@@ -611,8 +649,11 @@ record of what was built.
   designed) or Gemini only?
 - **Images on route A.** `agy` accepts prompt images; sending them is left
   out of this change.
-- **`agy`'s MCP tool names and call timeout.** How `agy` namespaces MCP
-  tools, and whether its timeout is 600 s (a guess from the Gemini CLI),
-  are unverified.
+- **`agy`'s MCP tool names and call timeout.** Names: `mcp_hermes_<tool>`
+  (live smoke above). The call timeout is still unverified (600 s is a
+  guess from the Gemini CLI).
+- **`agy` asks before every MCP call** in its `default` mode (live smoke
+  above), so each card draw and each Hermes tool call needs a tap. Accept
+  that, or find an `agy` setting that trusts the `hermes` server only?
 - **Hermes terminal and file tools for route A.** Left out on purpose
   (GR8); say if they should ever be offered.
