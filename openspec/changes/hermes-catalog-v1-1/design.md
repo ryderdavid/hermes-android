@@ -277,3 +277,70 @@ Deviations:
   stay legible at 2dp stroke on a 360dp-wide chart; recorded as a deviation.
 - **20% band opacity.** No M3 token for chart bands; chosen near the
   hover/focus state-layer range so the line stays readable over it.
+
+### Conformance check of the build (2026-12-07, hmy-b9hc.3.7)
+
+Checked against `material-expressive-design` (in
+`openspec/changes/material-expressive-default/specs/`) before any device
+build: the source chip and the legend suffix, dashed estimates and interval
+bands, the walkthrough stepper and its highlight, the Sequence, the Diagram
+poster (with its "connections left out" line and "Open in canvas"), and the
+fail-closed Table. Vega-Lite (task 7.4) is not built yet and is not
+checked. Where the build differs from the planned table above, this table is
+what ships. "Theme" is `hermesTheme`; spacing is `HermesSpacing` (4dp grid).
+
+| Element | As built | Source or deviation |
+|---|---|---|
+| Source chip (Chart, Metric, Sparkline) | decorated box, `surfaceContainerHigh` fill, fully rounded (`HermesRadius.xxl`), 12dp sides, 6dp top and bottom (28dp tall at 100% text), `labelSmall` in `onSurfaceVariant`; wraps in a narrow tile; out of semantics (the component's label reads it); 8dp above it | Colour, type and corner as planned. **Deviation**: it is not the M3 assist chip (32dp, 8dp corners, `labelLarge`, 1dp outline). Reason: a status label that does nothing when tapped; the full corner and smaller type keep it from reading as one of the app's tappable chips (theme `chipTheme`, 8dp), and a `Chip` cuts its text off in a narrow Metric tile. The 6dp has no M3 source. On a Metric tile (`surfaceContainerHighest`) the chip's fill barely shows; its text is measured below. |
+| Legend estimate suffix | name `labelMedium`, then " estimate" / " illustration" in `labelSmall`, `onSurfaceVariant` | M3 type scale, as planned. The swatch (10dp, 3dp corners) is catalog v1's, unchanged. |
+| Estimated series, line | series colour, 2dp stroke (catalog v1's), dashed 6dp on / 4dp off | **Deviation** (planned): M3 has no dashed-line token. Series colours are scheme roles and `HermesTokens` (`hermesSeriesColors`). |
+| Estimated series, scatter | a ring: 3.25dp radius, 1.5dp stroke in the series colour, no fill (a measured dot is 4dp, filled) | **Deviation**: no M3 source; the scatter form of a dashed line, the same outer size as a dot. |
+| Estimated series, bar | the series colour at 20% with a 1.5dp dashed outline (6/4) in the series colour | **Deviation**: no M3 source; the outline carries the bar's extent (measured below). |
+| Interval band | series colour at 20% over the card, under the line, no edge | **Deviation** (planned): no M3 token. It measures 1.29–1.60:1 against the card, under the 3:1 floor for a needed graphic, and its bounds are not spoken (only the level). Filed as hmy-b9hc.3.9. |
+| Walkthrough stepper | two standard `IconButton`s (48dp target, 24dp chevrons, theme colours; disabled at the ends), position `labelMedium` in `onSurface` (live region: position and note), note `bodySmall` in `onSurfaceVariant` inset 12dp so it lines up with the chevron glyph ((48 − 24) / 2); 8dp above; arrow keys step | M3 standard icon button defaults, M3 type scale; as planned. Its height is the tallest note's, so a step does not move the card. |
+| Numbered list (reduced motion, screen reader) | header `labelMedium` `onSurfaceVariant` (semantic header); items `bodySmall`, the shown one `onSurface` w600 and selected, the others `onSurfaceVariant`; padding 12/8/12/4dp | M3 type scale, colour roles. **Deviation**: 2dp between items, no M3 source (keeps 12 notes short). |
+| Highlight | `primaryContainer` fill, `onPrimaryContainer` text, `primary` outline (Diagram node border 1.5dp grows to 2dp; Sequence 1.5dp drawn over the part), highlighted arrows and edges `primary`; the rest at 38% opacity | Roles as planned; 38% is M3's disabled-content opacity. **Deviation**: outline widths have no M3 source (the lifeline and arrow stroke). **Deviation**: dimmed text measures 2.19–2.99:1, under 4.5:1, on purpose: the frame's point is what is highlighted; each dimmed part is at full contrast in the frames that show it, in the expanded view, in the numbered list and in the screen-reader summary. |
+| Highlight change | effects spring `HermesSprings.effectsDefault` on the highlight amount; at once under reduced motion; no autoplay | material-expressive-design "Spring motion" and "Motion can be interrupted and reduced" (it turns from its current value). |
+| Sequence headers | `surfaceContainer` boxes, 8dp corners (`HermesRadius.sm`, M3 small), `titleSmall` in `onSurface`, two lines inline | As planned. |
+| Sequence messages | labels `bodySmall` in `onSurface` on the card's colour (so a lifeline does not cross the text), two lines inline, all in the expanded view; arrows 1.5dp in `onSurfaceVariant`, `sync` filled head, `async` open head, `reply` dashed 6/4, `self` a loop; lifelines 1.5dp in `outlineVariant` | Roles and type as planned. Lifelines are structure (M3: `outlineVariant` for decorative lines); arrows carry the meaning and meet 3:1. **Deviation**: row geometry (40dp one-line row, sized to the gateway's table-row `size_hint`; 10dp/4dp header padding; 2dp insets; 28dp hidden-actor gutter; 120dp expanded column; 16dp loop; 8dp arrowhead; 1.5dp strokes) has no M3 source; marked in `hermes_sequence.dart`. |
+| Sequence inline limit and expand | "N more actors" `bodySmall` `onSurfaceVariant`; `IconButton.filledTonal` (48dp) opens `Dialog.fullscreen` with `AppBar` and `CloseButton`, 16dp margins, scroll one axis at a time | M3 filled tonal icon button; 16dp: M3 compact window margin. **Deviation**: the dialog opens with Flutter's default route fade (fixed duration), not a spring; none under reduced motion. The Diagram's expanded view (catalog v1) does the same. Filed as hmy-b9hc.3.10. |
+| Diagram poster | `Card.filled` in `surfaceContainerHighest`, 20dp corners (theme, `HermesRadius.card`), 16dp padding; 24dp `account_tree_outlined` in `onSurfaceVariant`, 8dp gap, "92 nodes" `titleMedium`; summary `bodyMedium`, 3 lines inline; 8dp gaps | M3 filled card (`FilledCardTokens.ContainerColor`); 16dp: M3 card padding; 20dp: M3 Expressive large-increased (cards). **Fixed**: the card took the theme's card colour (`surfaceContainerLow`), the same as the surface card around it, so it had no visible edge; it now sets the filled card's own colour. |
+| Connections left out | "101 connections don't fit in the canvas and are left out." `bodySmall` in `onSurfaceVariant`, 8dp above | M3 type scale, colour roles. |
+| Open in canvas | `FilledButton.tonalIcon` with `open_in_new`, 16dp above; theme button (40dp tall, 24dp sides, stadium, 48dp target); disabled while opening and in an inert card; where canvases are not served, disabled with the reason in `bodySmall` `onSurfaceVariant` 4dp below; a failure is an app notice | M3 filled tonal button, as planned. |
+| Fail-closed Table | the catalog `Table` (genUI D11) with its caption "Shown as a table: …" in `labelMedium` `onSurfaceVariant`, 6dp above (the Table's own caption, unchanged); then the source chip; the summary alone (`bodyMedium`) when no table forms | Existing component, as planned. |
+
+**Fixed in this check:** the poster's card colour (above); the Sequence's
+highlight corner used a spacing token as a radius (`HermesSpacing.xs`) and
+now uses `HermesRadius.xs`, the M3 extra-small corner (4dp, same pixels);
+the poster's literal gaps are now `HermesSpacing` tokens (same pixels);
+deviation comments added where missing (chip, band, dimmed opacity,
+highlight outlines).
+
+Text and graphics contrast (`test/catalog_v1_1_contrast_test.dart`, the
+golden matrix): every text and icon in each part, measured as rendered
+against what is painted under it, through every fill and Opacity. Disabled
+buttons are exempt. Lowest ratio per part:
+
+| Part | Light (blue / gold) | Dark and black (blue / gold) | Floor |
+|---|---|---|---|
+| Source chip (chart, Metric, Sparkline, "Source not stated") | 7.56 / 7.63 | 8.43 / 8.46 | 4.5 meets |
+| Chart text (axes, legend, estimate suffix) | 8.41 / 8.50 | 10.10 / 10.12 | 4.5 meets |
+| Table fallback (cells, caption) | 8.41 / 8.50 | 10.10 / 10.12 | 4.5 meets |
+| Stepper (position, note) | 8.41 / 8.50 | 10.10 / 10.12 | 4.5 meets |
+| Stepper chevrons | 8.41 / 8.50 | 10.10 / 10.12 | 3 meets |
+| Numbered list | 8.41 / 8.50 | 10.10 / 10.12 | 4.5 meets |
+| Highlighted parts (Diagram nodes, Sequence) | 7.22 / 7.21 | 7.22 / 7.21 | 4.5 meets |
+| Dimmed parts, Diagram / Sequence | 2.20 / 2.19 · 2.28 / 2.28 | 2.71 / 2.71 · 2.99 / 2.98 | 4.5 deviation |
+| Sequence text (headers, labels, hint) | 8.41 / 8.50 | 10.10 / 10.12 | 4.5 meets |
+| Sequence expand icon | 7.20 / 7.21 | 7.20 / 7.21 | 3 meets |
+| Poster text (title, summary, left-out line, button, reason) | 7.20 / 7.21 | 7.20 / 7.21 | 4.5 meets |
+| Poster icons | 7.20 / 7.21 | 7.20 / 7.21 | 3 meets |
+| Series strokes (all six colours; dashes, rings, outlines) | 4.54 / 4.56 | 9.82 / 9.83 | 3 meets |
+| Interval band, estimated bar fill (20%) | 1.31 / 1.29 | 1.53 / 1.57 | 3 deviation |
+| Sequence arrows / highlight outline | 8.41 / 8.50 · 5.84 / 5.86 | 10.10 / 10.12 · 10.07 / 10.09 | 3 meets |
+| Dimmed arrows | 1.92 / 1.93 | 2.58 / 2.58 | 3 deviation |
+| Lifelines (`outlineVariant`) | 1.54 / 1.54 | 1.85 / 1.83 | decorative |
+| Poster card edge (`surfaceContainerHighest` on the card) | 1.17 / 1.17 | 1.40 / 1.38 | none (a container) |
+
+The estimated bar's outline is its series stroke (meets); its 20% fill is
+not needed to read it.
