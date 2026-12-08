@@ -114,7 +114,7 @@ Bead: hermes-agent-dc5.8 (7.1, 7.5, gateway) and hmy-b9hc.3.6 (7.2-7.4, app).
   diagrams once, store positions as bounds; rebuild `assets/canvas/`.
   Verify with `npx vitest run`, a Playwright test that lays out a 60-node
   graph under 250 ms, and the bundle check.
-- [ ] 7.5 [gateway] Deliver Vega-Lite views (C3-D9a): `ui_render` accepts a
+- [ ] 7.6 [gateway] Deliver Vega-Lite views (C3-D9a): `ui_render` accepts a
   `vega_lite` payload, checks it, stores and sends a `vega_lite` envelope
   (T1) to viewers that advertise it; guidance offers it for complex
   statistical views; never on a local model. Verify with gateway tests and
