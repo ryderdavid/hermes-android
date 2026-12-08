@@ -9,8 +9,8 @@ as new UI is added. Owner decision 2026-12-08 (bead `hmy-hbzn`): Phosphor, not M
 
 ### Requirement: Phosphor icon set through one class
 Every icon the app draws from an icon font SHALL come from the class `HermesIcons`
-(`lib/core/theme/hermes_icons.dart`), which maps semantic names to Phosphor glyphs from the pinned
-`phosphor_flutter` package. App code outside that file SHALL NOT name a Material `Icons.*` glyph or a
+(`lib/core/theme/hermes_icons.dart`), which maps semantic names to Phosphor glyphs from a pinned
+release of the official Phosphor fonts. App code outside that file SHALL NOT name a Material `Icons.*` glyph or a
 Phosphor glyph directly. A glyph with no good Phosphor equivalent MAY stay Material, but only as a
 `HermesIcons` name listed as an exception in the change that adds it.
 

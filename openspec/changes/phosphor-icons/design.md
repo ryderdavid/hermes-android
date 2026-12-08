@@ -1,20 +1,31 @@
 # Design: Phosphor icons app-wide
 
-## D1. Package and version
+## D1. Package, version and fonts
 
-`phosphor_flutter` **2.1.0**, the latest release on pub.dev (checked 2026-12-08). Its constraints
-are `sdk >=2.12.0 <4.0.0` and `flutter >=1.17.0`, with no other dependencies, so it works with the
-pinned Flutter 3.44.0 (`flutter pub get` and `flutter analyze` pass). Pinned exactly, as `fl_chart`
-is. Licence: MIT, Copyright (c) 2020-2021 Phosphor Icons. The app keeps its notices in `NOTICE.md`;
-the licence text is added there. Flutter also bundles the package's `LICENSE` into the generated
-licence page.
+The owner asked for `phosphor_flutter`, pinned. Its latest release is **2.1.0** (pub.dev, checked
+2026-12-08; the GitHub repository has had only README commits since). Its pubspec allows any Flutter
+from 1.17, but it does not compile on Flutter 3.44.0: its `PhosphorIconData` class `extends
+IconData`, and `IconData` is a `final class` in this Flutter
+(`packages/flutter/lib/src/widgets/icon_data.dart`). `flutter analyze` does not show it (it skips
+dependencies); the first `flutter test` that imports it fails with "The class 'IconData' can't be
+extended outside of its library because it's a final class". No earlier release avoids it, and the
+unofficial forks on pub.dev are not an owner-approved source.
 
-The package ships six fonts (thin, light, regular, bold, fill, duotone). Only regular and fill are
-used, plus none of bold yet. Release builds tree-shake icon fonts to the glyphs used, because every
-`HermesIcons` member is a `const IconData`.
+So the app uses the **official Phosphor fonts from `phosphor_flutter` 2.1.0**, copied unmodified to
+`assets/fonts/phosphor/` (regular `Phosphor.ttf`, `Phosphor-Fill.ttf`, `Phosphor-Bold.ttf`) and
+declared in `pubspec.yaml` as the families `PhosphorRegular`, `PhosphorFill` and `PhosphorBold`.
+`HermesIcons` builds plain `const IconData` values from that release's code points. The package is
+not a dependency. When an upstream release compiles again, `HermesIcons` can point at it in one file.
+This is the closest faithful version of the request; it is listed as a deviation in the report.
 
-Phosphor's `IconData` sets `matchTextDirection: true`, so glyphs mirror in right-to-left locales. The
-app ships no RTL locale today; this is noted for later.
+Licence: MIT, Copyright (c) 2020-2021 Phosphor Icons. The app keeps its notices in `NOTICE.md`; the
+licence text is added there and ships beside the fonts as `assets/fonts/phosphor/LICENSE.txt`, as the
+Google Sans Flex licence does. Release builds tree-shake icon fonts to the glyphs used, because every
+`HermesIcons` member is a `const IconData`. Thin, light and duotone are not bundled.
+
+Phosphor's own package marks every glyph `matchTextDirection: true`. `HermesIcons` keeps Material's
+behaviour instead: a glyph mirrors in right-to-left locales only when the Material icon it replaced
+did (arrows, chevrons, send, help, lists, undo and a few more). The app ships no RTL locale today.
 
 ## D2. One place: `HermesIcons`
 
@@ -41,9 +52,9 @@ draw `check-circle`). They keep separate names so a later change can split them 
   (success, error, info), the composer's Stop and Send buttons, and the microphone while listening.
   Where the Material code used a filled glyph only as a style (the `_rounded` variants, the chat
   topic icons), the Phosphor glyph is regular.
-- **Bold** only where an icon must read below 18 dp. No icon needs it yet: the smallest icons are
-  12-16 dp status marks beside text, which read in regular. `HermesIcons` adds a `...Bold` name when
-  one does.
+- **Bold** only where an icon must read below 18 dp: the switch thumb's check (16 dp in M3,
+  `HermesIcons.checkBold`). The other small icons (12-16 dp status marks beside text) read in
+  regular. `HermesIcons` adds a `...Bold` name when another needs it.
 
 ## D4. Sizes and optical balance
 

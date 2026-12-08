@@ -44,6 +44,37 @@ Rounded (Copyright Google LLC, Apache License 2.0) for `android-m3e`, and
 Lucide icons (ISC License, above) for `ios-26`, `macos-26` and `web-saas`.
 The licence texts ship as `assets/mock_studio/THIRD_PARTY_LICENSES.md`.
 
+The app's icons (`lib/core/theme/hermes_icons.dart`) come from Phosphor
+Icons (<https://phosphoricons.com/>): the regular, fill and bold icon fonts
+from the `phosphor_flutter` package 2.1.0, copied unmodified to
+`assets/fonts/phosphor/` and used under the MIT License (the text also ships
+as `assets/fonts/phosphor/LICENSE.txt`):
+
+> MIT License
+>
+> Copyright (c) 2020-2021 Phosphor Icons
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
+A few glyphs with no Phosphor equivalent still come from Flutter's Material
+Icons font (Copyright Google LLC, Apache License 2.0).
+
 ## Bundled fonts
 
 Native UI text uses Google Sans Flex

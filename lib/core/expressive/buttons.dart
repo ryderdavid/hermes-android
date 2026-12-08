@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'spring_widgets.dart';
 import 'springs.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One choice in a [ConnectedButtonGroup].
 @immutable
@@ -216,7 +217,7 @@ class ConnectedButtonView extends StatelessWidget {
                         children: [
                           if (selected || icon != null) ...[
                             Icon(
-                              selected ? Icons.check : icon,
+                              selected ? HermesIcons.check : icon,
                               size: 18,
                               color: fg,
                             ),
@@ -387,7 +388,7 @@ class SplitButton extends StatelessWidget {
               child: Tooltip(
                 message: menuTooltip ?? '',
                 excludeFromSemantics: menuTooltip == null,
-                child: const Icon(Icons.arrow_drop_down),
+                child: const Icon(HermesIcons.arrowDropDown),
               ),
             ),
           ),

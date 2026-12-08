@@ -9,9 +9,10 @@ bead `hmy-hbzn`). Today the app draws about 870 icons from the legacy Material I
 
 ## What changes
 
-- **New capability `app-iconography`.** Every icon comes from Phosphor (`phosphor_flutter` 2.1.0,
-  MIT, pinned exactly), through one class, `HermesIcons` (`lib/core/theme/hermes_icons.dart`), that
-  maps semantic names to glyphs. Swapping the set later is one file.
+- **New capability `app-iconography`.** Every icon comes from Phosphor, through one class,
+  `HermesIcons` (`lib/core/theme/hermes_icons.dart`), that maps semantic names to glyphs. Swapping
+  the set later is one file. The glyphs are the official fonts of `phosphor_flutter` 2.1.0 (MIT),
+  bundled as app fonts: the package's Dart code does not compile on Flutter 3.44 (design D1).
 - **Weights.** Regular normally; fill for a selected, on or active state; bold only where an icon must
   read below 18 dp.
 - **Nav bar.** Home `house`, Chats `chat-circle`, Projects `folder`, Activity `lightning`, More
@@ -44,6 +45,7 @@ bead `hmy-hbzn`). Today the app draws about 870 icons from the legacy Material I
 
 ## Impact
 
-- `pubspec.yaml`: `phosphor_flutter: 2.1.0` (adds six icon fonts, tree-shaken in release builds).
+- `pubspec.yaml`: three Phosphor font families from `assets/fonts/phosphor/` (tree-shaken in release
+  builds) and their licence file.
 - Every file in `lib/` that used `Icons.*`; tests that found widgets by icon.
 - Goldens with icons in them are regenerated (listed in the bead's report).

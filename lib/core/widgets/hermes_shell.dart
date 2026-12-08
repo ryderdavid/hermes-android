@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 
+import '../theme/hermes_icons.dart';
 import '../theme/hermes_theme.dart';
 
 /// A top-level destination of the Hermes app.
@@ -39,34 +40,27 @@ enum HermesDestination {
     };
   }
 
+  /// Unselected glyph: Phosphor regular (openspec `phosphor-icons` D5).
   IconData get icon {
-    switch (this) {
-      case HermesDestination.home:
-        return Icons.home_outlined;
-      case HermesDestination.chats:
-        return Icons.chat_bubble_outline;
-      case HermesDestination.projects:
-        return Icons.folder_outlined;
-      case HermesDestination.activity:
-        return Icons.bolt_outlined;
-      case HermesDestination.more:
-        return Icons.more_horiz;
-    }
+    return switch (this) {
+      HermesDestination.home => HermesIcons.home,
+      HermesDestination.chats => HermesIcons.chatBubble,
+      HermesDestination.projects => HermesIcons.folder,
+      HermesDestination.activity => HermesIcons.bolt,
+      HermesDestination.more => HermesIcons.moreHoriz,
+    };
   }
 
+  /// Selected glyph: the same shape in Phosphor fill. NavigationBar and
+  /// NavigationRail swap to it with their own selection animation.
   IconData get selectedIcon {
-    switch (this) {
-      case HermesDestination.home:
-        return Icons.home_rounded;
-      case HermesDestination.chats:
-        return Icons.chat_bubble_rounded;
-      case HermesDestination.projects:
-        return Icons.folder_rounded;
-      case HermesDestination.activity:
-        return Icons.bolt_rounded;
-      case HermesDestination.more:
-        return Icons.more_horiz_rounded;
-    }
+    return switch (this) {
+      HermesDestination.home => HermesIcons.homeFill,
+      HermesDestination.chats => HermesIcons.chatBubbleFill,
+      HermesDestination.projects => HermesIcons.folderFill,
+      HermesDestination.activity => HermesIcons.boltFill,
+      HermesDestination.more => HermesIcons.moreHorizFill,
+    };
   }
 }
 

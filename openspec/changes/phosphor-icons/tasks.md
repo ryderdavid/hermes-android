@@ -5,7 +5,7 @@ close it with "spec: phosphor-icons").
 
 ## 1. App
 
-- [ ] 1.1 Add `phosphor_flutter` 2.1.0, pinned; add its MIT licence to `NOTICE.md` (D1)
+- [ ] 1.1 Bundle the Phosphor fonts of `phosphor_flutter` 2.1.0 (the package itself does not compile on Flutter 3.44); add the MIT licence to `NOTICE.md` and beside the fonts (D1)
   Verify: `flutter pub get`; `flutter analyze` reports "No issues found!"
 - [ ] 1.2 `HermesIcons` in `lib/core/theme/hermes_icons.dart` with every name in the mapping table (D2, D3)
 - [ ] 1.3 Phase a: nav bar and app shell (`hermes_shell.dart`, `main.dart`, theme and expressive kit), including `ActionIconThemeData` (D5, D6)
