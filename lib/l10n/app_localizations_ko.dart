@@ -3730,6 +3730,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_diagram_canvas_failed => '캔버스를 열 수 없습니다.';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '연결 $count개는 캔버스에 들어가지 않아 제외됩니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

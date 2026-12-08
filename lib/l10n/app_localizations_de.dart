@@ -3863,6 +3863,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Canvas konnte nicht geöffnet werden.';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Verbindungen passen nicht in den Canvas und fehlen dort.',
+      one: '$count Verbindung passt nicht in den Canvas und fehlt dort.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

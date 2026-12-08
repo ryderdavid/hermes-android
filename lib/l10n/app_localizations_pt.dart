@@ -3847,6 +3847,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_diagram_canvas_failed => 'Não foi possível abrir a tela.';
 
   @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ligações não cabem na tela e ficam de fora.',
+      one: '$count ligação não cabe na tela e fica de fora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10240,6 +10251,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_diagram_canvas_failed => 'Não foi possível abrir a tela.';
+
+  @override
+  String surface_diagram_edges_left_out(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conexões não cabem na tela e ficam de fora.',
+      one: '$count conexão não cabe na tela e fica de fora.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String surface_sequence_more_actors(int count) {

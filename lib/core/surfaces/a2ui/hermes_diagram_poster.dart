@@ -11,7 +11,8 @@ import 'hermes_surface_scope.dart';
 /// What stands in the card for a `Diagram` over 40 nodes (design C3-D8):
 /// the node count, the summary and "Open in canvas", which opens the
 /// diagram as a linked canvas, created the first time and the same one
-/// after that.
+/// after that. When some edges do not fit in a canvas, it says how many
+/// are left out.
 ///
 /// M3 filled `Card` with a filled tonal button (`FilledButton.tonalIcon`) (proposal "Material 3
 /// Expressive components and tokens"); colours, type and shape come from
@@ -40,6 +41,26 @@ class HermesDiagramPoster extends StatefulWidget {
 
 class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
   bool _opening = false;
+
+  /// The diagram's edges the canvas cannot hold.
+  late int _edgesLeftOut = _countLeftOut();
+
+  int _countLeftOut() => DiagramCanvasFill.of(
+    nodes: widget.nodes,
+    edges: widget.edges,
+    groups: widget.groups,
+    down: widget.down,
+  ).edgesLeftOut;
+
+  @override
+  void didUpdateWidget(HermesDiagramPoster oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.nodes, widget.nodes) ||
+        !identical(oldWidget.edges, widget.edges) ||
+        !identical(oldWidget.groups, widget.groups)) {
+      _edgesLeftOut = _countLeftOut();
+    }
+  }
 
   DiagramCanvasSource? _source(ChatCanvasBinding binding) {
     final surfaceId = HermesSurfaceScope.maybeOf(context)?.surfaceId;
@@ -131,6 +152,16 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
                 overflow: (scope?.expanded ?? false)
                     ? null
                     : TextOverflow.ellipsis,
+              ),
+            ],
+            if (_edgesLeftOut > 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.surface_diagram_edges_left_out(_edgesLeftOut),
+                key: const Key('diagram-poster-edges-left-out'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ],
             const SizedBox(height: 16),

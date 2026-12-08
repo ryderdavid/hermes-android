@@ -976,6 +976,7 @@
   "surface_diagram_open_in_canvas": "캔버스에서 열기",
   "surface_diagram_canvas_unavailable": "이 연결에서는 캔버스를 열 수 없습니다.",
   "surface_diagram_canvas_failed": "캔버스를 열 수 없습니다.",
+  "surface_diagram_edges_left_out": "{count, plural, other{연결 {count}개는 캔버스에 들어가지 않아 제외됩니다.}}",
   "surface_sequence_more_actors": "{count, plural, other{액터 {count}개 더}}",
   "surface_sequence_expand": "모든 액터 보기",
   "surface_a11y_sequence_actors": "액터: {actors}",

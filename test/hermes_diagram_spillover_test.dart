@@ -29,6 +29,30 @@ SurfaceEnvelope _fixture(String name) => SurfaceEnvelope.parse(
       as Map<String, dynamic>)['envelope'],
 )!;
 
+/// The gateway's 200-node fixture with its edges made up to the schema's
+/// 400, each added one from a stage to the one three after it.
+SurfaceEnvelope _fixture200With400Edges() {
+  final json =
+      jsonDecode(
+            File(
+              'test/fixtures/ui_surfaces/gateway/render/'
+              'valid_diagram_200_nodes_v1_1.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, dynamic>;
+  final envelope = json['envelope'] as Map<String, dynamic>;
+  final messages = (envelope['payload'] as Map)['messages'] as List;
+  final components =
+      ((messages.first as Map)['createSurface'] as Map)['components'] as List;
+  final diagram =
+      components.firstWhere((c) => (c as Map)['component'] == 'Diagram') as Map;
+  final edges = diagram['edges'] as List;
+  for (var i = 0; edges.length < 400; i++) {
+    edges.add({'from': 'n$i', 'to': 'n${i + 3}'});
+  }
+  return SurfaceEnvelope.parse(envelope)!;
+}
+
 /// A catalog 1.1 surface holding one Diagram of [count] nodes in a chain.
 SurfaceEnvelope _diagram(int count) => SurfaceEnvelope.parse({
   'schema': 1,
@@ -215,6 +239,29 @@ void main() {
       expect(find.text('200 nodes'), findsOneWidget);
     });
 
+    testWidgets('200 nodes and 298 edges fit the canvas: no notice', (
+      tester,
+    ) async {
+      await pumpA2ui(tester, _fixture('valid_diagram_200_nodes_v1_1'));
+      expect(
+        find.byKey(const Key('diagram-poster-edges-left-out')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('200 nodes and 400 edges say how many edges are left out', (
+      tester,
+    ) async {
+      final probe = await pumpA2ui(tester, _fixture200With400Edges());
+      expect(probe.failures, isEmpty);
+      expect(find.text('200 nodes'), findsOneWidget);
+      // 500 elements: 200 nodes, 1 group and 299 edges; 101 do not fit.
+      expect(
+        find.text("101 connections don't fit in the canvas and are left out."),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('40 nodes are drawn natively and no canvas is made', (
       tester,
     ) async {
@@ -310,6 +357,104 @@ void main() {
       },
     );
 
+    testWidgets(
+      '200 nodes and 400 edges: every node and as many edges as fit',
+      (tester) async {
+        final gateway = _Gateway();
+        final binding = ChatCanvasBinding(
+          store: SurfaceStore(),
+          gateway: gateway,
+          openWorkspace: (_) {},
+        );
+        addTearDown(binding.dispose);
+        await _pumpWithCanvas(tester, _fixture200With400Edges(), binding);
+        await tester.tap(find.byKey(const Key('diagram-poster-open')));
+        await tester.pumpAndSettle();
+        final document = gateway.documents.values.single;
+        final kinds = [for (final e in document.elements) e.kind];
+        expect(kinds, hasLength(CanvasLimits.maxElements));
+        expect(kinds.where((k) => k == CanvasKind.node), hasLength(200));
+        expect(kinds.where((k) => k == CanvasKind.group), hasLength(1));
+        expect(kinds.where((k) => k == CanvasKind.edge), hasLength(299));
+        // The fill finished: no mark is left on it.
+        expect(
+          document.elements.where(
+            (e) =>
+                (e.json['data'] as Map?)?.containsKey(diagramFillMark) ?? false,
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    testWidgets(
+      'a fill cut short after its first batch is finished on the next open',
+      (tester) async {
+        final envelope = _fixture('valid_diagram_200_nodes_v1_1');
+        final gateway = _Gateway();
+        // The app dies during the second batch: the gateway applied it, but
+        // the answer never came.
+        final dying = ChatCanvasBinding(
+          store: SurfaceStore(),
+          gateway: _DiesOnApply(gateway, after: 1),
+          openWorkspace: (_) {},
+        );
+        await _pumpWithCanvas(tester, envelope, dying);
+        await tester.tap(find.byKey(const Key('diagram-poster-open')));
+        await tester.pumpAndSettle();
+        dying.dispose();
+        appNotices.dismiss();
+        final canvasId = gateway.documents.keys.single;
+        expect(gateway.applied, hasLength(2));
+        final cut = gateway.documents[canvasId]!;
+        expect(cut.elements, hasLength(2 * CanvasLimits.maxOpsPerBatch));
+        expect(cut.elements.first.json['data'], {
+          diagramLayoutMark: 'right',
+          diagramFillMark: 'pending',
+        });
+
+        // The chat is opened again: the canvas is found unfinished, and
+        // only what is missing is sent.
+        final opened = <String>[];
+        final restarted = ChatCanvasBinding(
+          store: SurfaceStore(),
+          gateway: gateway,
+          openWorkspace: opened.add,
+        );
+        addTearDown(restarted.dispose);
+        await _pumpWithCanvas(tester, envelope, restarted);
+        await tester.tap(find.byKey(const Key('diagram-poster-open')));
+        await tester.pumpAndSettle();
+        expect(opened, [canvasId]);
+        expect(gateway.applied, hasLength(3));
+        final document = gateway.documents[canvasId]!;
+        // 200 nodes, 1 group, 298 edges, each once, and the mark removed.
+        expect(document.elements, hasLength(499));
+        expect({for (final e in document.elements) e.id}, hasLength(499));
+        expect(document.elements.first.json['data'], {
+          diagramLayoutMark: 'right',
+        });
+        expect(
+          CanvasDocument.ofPayload(
+            restarted.store.envelope(canvasId)!.payload,
+          )!.elements,
+          hasLength(499),
+        );
+
+        // Finished now: a later open sends nothing.
+        final later = ChatCanvasBinding(
+          store: SurfaceStore(),
+          gateway: gateway,
+          openWorkspace: (_) {},
+        );
+        addTearDown(later.dispose);
+        await _pumpWithCanvas(tester, envelope, later);
+        await tester.tap(find.byKey(const Key('diagram-poster-open')));
+        await tester.pumpAndSettle();
+        expect(gateway.applied, hasLength(3));
+      },
+    );
+
     testWidgets('a failed create says so and the next tap tries again', (
       tester,
     ) async {
@@ -361,7 +506,9 @@ void main() {
         ],
         down: false,
       );
-      final batches = diagramCanvasBatches(source);
+      final fill = diagramCanvasFill(source);
+      expect(fill.edgesLeftOut, 400 - (500 - 201));
+      final batches = fill.batches();
       expect(
         batches.every((b) => b.length <= CanvasLimits.maxOpsPerBatch),
         isTrue,
@@ -382,6 +529,108 @@ void main() {
       expect(document.elements.first.json['data'], {
         diagramLayoutMark: 'right',
       });
+    });
+
+    test('resume a cut fill: only what is missing, not what the owner '
+        'removed', () {
+      final source = DiagramCanvasSource(
+        surfaceId: 's_d1a9a40000aa',
+        componentId: 'root',
+        title: 'Chain',
+        nodes: nodes(300),
+        edges: [
+          for (var i = 1; i < 300; i++)
+            HermesDiagramEdge('n${i - 1}', 'n$i', null, true),
+        ],
+        groups: const [],
+      );
+      final fill = diagramCanvasFill(source);
+      expect(fill.edgesLeftOut, 300 + 299 - 500);
+      final batches = fill.batches();
+      expect(batches, hasLength(3));
+      var document = CanvasDocument.parse({'schema': 1, 'elements': []})!;
+      document = document.apply(batches.first).document;
+      // The owner deletes a node of the first batch before the fill goes on.
+      document = document.apply([
+        {'op': 'delete', 'id': 'n5'},
+      ]).document;
+      final rest = fill.batches({
+        for (final e in document.elements) e.id: e.json,
+      });
+      for (final batch in rest) {
+        document = document.apply(batch).document;
+      }
+      final ids = {for (final e in document.elements) e.id};
+      expect(ids, isNot(contains('n5')));
+      expect(ids, contains('n299'));
+      expect(
+        document.elements
+            .where((e) => e.json['data'] is Map)
+            .every(
+              (e) => !(e.json['data'] as Map).containsKey(diagramFillMark),
+            ),
+        isTrue,
+      );
+    });
+
+    test('a fill of one batch carries no mark', () {
+      final fill = diagramCanvasFill(
+        DiagramCanvasSource(
+          surfaceId: 's_d1a9a40000aa',
+          componentId: 'root',
+          title: 'Small',
+          nodes: nodes(41),
+          edges: const [],
+          groups: const [],
+        ),
+      );
+      final batches = fill.batches();
+      expect(batches, hasLength(1));
+      expect(batches.single.every((op) => op['op'] == 'create'), isTrue);
+    });
+
+    test('long labels: edges stop under the document byte limit', () {
+      // The longest ids and labels the schema allows, in 4-byte characters.
+      String id(int i) => 'n${i}_'.padRight(48, 'x');
+      final fill = diagramCanvasFill(
+        DiagramCanvasSource(
+          surfaceId: 's_d1a9a40000aa',
+          componentId: 'root',
+          title: 'Wide',
+          nodes: [
+            for (var i = 0; i < 200; i++)
+              HermesDiagramNode(id(i), '𝔸' * 120, HermesTone.neutral, 'box'),
+          ],
+          edges: [
+            for (var i = 0; i < 400; i++)
+              HermesDiagramEdge(
+                id(i % 200),
+                id((i + 1) % 200),
+                '𝔸' * 80,
+                true,
+              ),
+          ],
+          groups: const [],
+        ),
+      );
+      var document = CanvasDocument.parse({'schema': 1, 'elements': []})!;
+      for (final batch in fill.batches()) {
+        document = document.apply(batch).document;
+      }
+      expect(
+        document.elements.where((e) => e.kind == CanvasKind.node),
+        hasLength(200),
+      );
+      expect(
+        utf8.encode(jsonEncode(document.toJson())).length,
+        lessThanOrEqualTo(CanvasLimits.maxDocumentBytes),
+      );
+      // Fewer edges than the element limit would allow.
+      expect(fill.edgesLeftOut, greaterThan(400 - (500 - 200)));
+      expect(
+        document.elements.where((e) => e.kind == CanvasKind.edge),
+        hasLength(400 - fill.edgesLeftOut),
+      );
     });
 
     test('link one diagram to one canvas by a stable request id', () {
@@ -442,6 +691,60 @@ class _FailingOnce implements CanvasGateway, CanvasGatewayExtras {
     requestId: requestId,
     ops: ops,
   );
+
+  @override
+  Future<CanvasWatchResult> watch(String surfaceId) => inner.watch(surfaceId);
+  @override
+  Future<void> unwatch(String surfaceId) => inner.unwatch(surfaceId);
+  @override
+  Future<CanvasImageResult> getImage(String surfaceId, String imageId) =>
+      inner.getImage(surfaceId, imageId);
+  @override
+  Future<CanvasImageResult> putImage(String surfaceId, Uint8List bytes) =>
+      inner.putImage(surfaceId, bytes);
+}
+
+/// Lets [after] `ui.canvas.apply` calls through; the next is applied by the
+/// gateway, but its answer is lost (the app died). Later calls fail too.
+class _DiesOnApply implements CanvasGateway, CanvasGatewayExtras {
+  _DiesOnApply(this.inner, {required this.after});
+  final _Gateway inner;
+  final int after;
+  var _calls = 0;
+
+  @override
+  bool get canCreateCanvas => inner.canCreateCanvas;
+  @override
+  bool get takesSelection => false;
+  @override
+  bool get canvasSupported => true;
+  @override
+  Listenable get supportChanges => inner;
+
+  @override
+  Future<SurfaceEnvelope> createCanvas({
+    required String title,
+    required String requestId,
+  }) => inner.createCanvas(title: title, requestId: requestId);
+
+  @override
+  Future<int> apply({
+    required String surfaceId,
+    required int baseRevision,
+    required String requestId,
+    required List<Map<String, dynamic>> ops,
+  }) async {
+    final call = ++_calls;
+    if (call > after + 1) throw StateError('gone');
+    final revision = await inner.apply(
+      surfaceId: surfaceId,
+      baseRevision: baseRevision,
+      requestId: requestId,
+      ops: ops,
+    );
+    if (call > after) throw StateError('gone');
+    return revision;
+  }
 
   @override
   Future<CanvasWatchResult> watch(String surfaceId) => inner.watch(surfaceId);

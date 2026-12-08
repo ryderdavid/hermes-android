@@ -976,6 +976,7 @@
   "surface_diagram_open_in_canvas": "Abrir na tela",
   "surface_diagram_canvas_unavailable": "Esta conexão não consegue abrir telas.",
   "surface_diagram_canvas_failed": "Não foi possível abrir a tela.",
+  "surface_diagram_edges_left_out": "{count, plural, one{{count} conexão não cabe na tela e fica de fora.} other{{count} conexões não cabem na tela e ficam de fora.}}",
   "surface_sequence_more_actors": "{count, plural, one{mais {count} ator} other{mais {count} atores}}",
   "surface_sequence_expand": "Mostrar todos os atores",
   "surface_a11y_sequence_actors": "Atores: {actors}",
