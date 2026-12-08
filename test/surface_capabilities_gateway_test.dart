@@ -73,6 +73,11 @@ void main() {
             'versions': ['1'],
             'packs': mockPackVersions,
           },
+          // hermes-catalog-v1-1 C3-D9a: Vega-Lite views by the Vega-Lite
+          // major, with no catalogs.
+          'vega_lite': {
+            'versions': ['5'],
+          },
         },
         'max_payload_bytes': 262144,
         // surface-streaming 3.4: inside `surfaces`, where an older gateway
