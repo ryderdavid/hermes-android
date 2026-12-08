@@ -193,8 +193,8 @@ the owner's order.
 | 1. Claude Opus 5.5 / Sonnet 5.5 | Express | 14/20 (70%) | 0.40 | 6.1 s | no clear win: lower Pass@1 |
 | 2. Codex gpt-6.2-sol | Direct JSON | 7/10 (70%) | 0.30 | 12.8 s | default (stays until the owner sets the threshold) |
 | 2. Codex gpt-6.2-sol | Express | 9/10 (90%) | 0.10 | 10.0 s | 22% faster: a clear win only if the proposed 20% line is adopted; not applied |
-| 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Direct JSON | | | | default |
-| 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Express | | | | |
+| 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Direct JSON | | | | not measured (owner decision 2026-12-07, below) |
+| 3. Antigravity gemini-4-neon (after `surface-mcp-bridge`) | Express | | | | default by owner decision 2026-12-07, not by measurement |
 
 Measured 2026-12-07 (hermes-agent-dc5.1): harness `evals/surface_payload_form/`
 in hermes-agent, 10 cards, one run per card per form, streaming off, gateway
@@ -229,6 +229,22 @@ Pooled: Claude DJ 35/40, 0.17, 4.2 s (accepted 7.5 s) vs Express 37/40, 0.07,
 under either 20% reading (fewer repairs; never 20% faster). Not statistically
 significant (Fisher p = 0.71 Claude, 0.49 Codex); the guide fixes between
 passes explain some of the gain. The switch waits on the owner.
+
+Owner decision (2026-12-07, hermes-agent-dc5.37): Express is the default
+payload form for every cloud model: Claude, Codex, Antigravity and any other
+provider that is not local. A local model keeps Direct JSON, and normally
+gets no surface tools at all (the local-model guardrail). An entry in
+`ui_surfaces.payload_forms` still wins per provider. The default lives in
+gateway code (`ui_surfaces/payload_form.py`), not the live config; the owner
+will change it if a provider feels slow. For Antigravity this replaces the
+measurement: the Antigravity Step 0 (hermes-agent-dc5.23) was not run. Only
+a smoke of one card (`savings_calc`, one run per form, agy 1.5.25 on
+gemini-4-neon through the surfaces MCP bridge) was taken while the route was
+built: both valid on the first call, 18.6 s Direct JSON vs 20.1 s Express to
+the accepted card; in the Direct JSON arm agy wrote Express anyway, so the
+form named in the bridge's MCP instructions may not reach the model. Too
+small to apply GB-D5. Route and runs: hermes-agent
+`evals/surface_payload_form/acp_bridge.py`, `runs/antigravity/smoke/`.
 
 | Fold8 measure | Budget (Report 3 W6) | Cold | Warm | Notes |
 |---|---|---|---|---|
