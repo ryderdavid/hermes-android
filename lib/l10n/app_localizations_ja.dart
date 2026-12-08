@@ -6833,9 +6833,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'この Hermes はまだキーを一覧表示できません。ここで管理するにはゲートウェイを更新してください。';
 
   @override
-  String get keys_not_available_yet => 'まだ利用できません。';
-
-  @override
   String get keys_owner_mcp => 'MCP サーバー';
 
   @override
@@ -6928,5 +6925,159 @@ class AppLocalizationsJa extends AppLocalizations {
       other: 'ツール $count 個',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return '$name のキーを置き換え';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return '$name のキーを追加';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return '$owner の新しいキーを貼り付けてください。キーは Hermes に直接送られ、二度と表示されません。';
+  }
+
+  @override
+  String get keys_sheet_field_label => '新しいキー';
+
+  @override
+  String get keys_sheet_field_hint => 'キーを貼り付け';
+
+  @override
+  String get keys_sheet_paste => '貼り付け';
+
+  @override
+  String get keys_sheet_nothing_pasted => 'まだ貼り付けられていません';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return '貼り付け済み · 末尾 $last4';
+  }
+
+  @override
+  String get keys_confirm_title => '本人確認';
+
+  @override
+  String get keys_confirm_body => 'キーを保存すると、Hermes がアクセスできる範囲が変わります。';
+
+  @override
+  String get keys_confirm_touch => 'センサーに触れてください';
+
+  @override
+  String get keys_confirm_reason => 'Hermes のキーを変更するには確認してください';
+
+  @override
+  String get keys_confirm_unavailable =>
+      'キーを変更するには、このスマートフォンで指紋認証または顔認証を設定してください。';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return '1Password に保存し、$owner でテストしています…';
+  }
+
+  @override
+  String get keys_sheet_saved => 'キーを保存しました';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner が受け入れました。末尾は $last4 になりました。';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return '保存しました。末尾は $last4 です。次に $owner を使うときに Hermes が確認します。';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return '古いキーは Hermes から削除されました。$owner でも無効にしてください。';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner が新しいキーを拒否しました';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return '末尾 $last4 のキーは保存されましたが、機能しません。以前のキーを復元するか、別のキーを試してください。';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return '末尾 $last4 のキーは保存されましたが、機能しません。別のキーを試してください。';
+  }
+
+  @override
+  String get keys_sheet_restore => '以前のキーを復元';
+
+  @override
+  String get keys_sheet_try_another => '別のキーを試す';
+
+  @override
+  String get keys_sheet_restoring => '以前のキーを復元しています…';
+
+  @override
+  String get keys_sheet_restored => '以前のキーを復元しました';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return '末尾は再び $last4 です。';
+  }
+
+  @override
+  String get keys_done => '完了';
+
+  @override
+  String get keys_error_nonce => '確認の有効期限が切れました。もう一度保存してください。';
+
+  @override
+  String get keys_error_write_failed => '1Password に保存できませんでした。何も変更されていません。';
+
+  @override
+  String get keys_error_not_hermes =>
+      'この 1Password アイテムは Hermes が作成したものではないため、変更しません。';
+
+  @override
+  String get keys_error_nothing_to_restore => '復元できる以前のキーはもうありません。';
+
+  @override
+  String get keys_error_unsupported =>
+      'この Hermes はまだキーを変更できません。ここでキーを変更するにはゲートウェイを更新してください。';
+
+  @override
+  String get keys_sign_in_unavailable => 'このゲートウェイではまだサインインを利用できません。';
+
+  @override
+  String get keys_sign_in_started => 'ゲートウェイでサインインを開始しました。';
+
+  @override
+  String get keys_sign_in_in_browser => 'ブラウザでサインインを完了してください。';
+
+  @override
+  String get keys_move => '1Password に移動';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes がコピーし、$owner が動作することを確認してから .env から削除します。';
+  }
+
+  @override
+  String get keys_moving => '移動しています…';
+
+  @override
+  String get keys_moved => '1Password に移動しました';
+
+  @override
+  String get keys_move_undone => '移動を元に戻しました';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner の確認に失敗したため、キーは .env に残ります。';
   }
 }

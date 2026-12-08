@@ -7023,9 +7023,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce Hermes n\'affiche pas encore les clés. Mettez à jour le gateway pour les gérer ici.';
 
   @override
-  String get keys_not_available_yet => 'Pas encore disponible.';
-
-  @override
   String get keys_owner_mcp => 'Serveur MCP';
 
   @override
@@ -7122,5 +7119,165 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '$count outil',
     );
     return '$_temp0';
+  }
+
+  @override
+  String keys_sheet_replace_title(String name) {
+    return 'Remplacer la clé $name';
+  }
+
+  @override
+  String keys_sheet_add_title(String name) {
+    return 'Ajouter la clé $name';
+  }
+
+  @override
+  String keys_sheet_body(String owner) {
+    return 'Collez une nouvelle clé de $owner. Elle va directement à Hermes et n\'est plus jamais affichée.';
+  }
+
+  @override
+  String get keys_sheet_field_label => 'Nouvelle clé';
+
+  @override
+  String get keys_sheet_field_hint => 'Collez la clé';
+
+  @override
+  String get keys_sheet_paste => 'Coller';
+
+  @override
+  String get keys_sheet_nothing_pasted => 'Rien n\'a encore été collé';
+
+  @override
+  String keys_sheet_pasted_ends_in(String last4) {
+    return 'Collée · se termine par $last4';
+  }
+
+  @override
+  String get keys_confirm_title => 'Confirmez votre identité';
+
+  @override
+  String get keys_confirm_body =>
+      'Enregistrer une clé change ce à quoi Hermes peut accéder.';
+
+  @override
+  String get keys_confirm_touch => 'Touchez le capteur';
+
+  @override
+  String get keys_confirm_reason => 'Confirmez pour modifier une clé Hermes';
+
+  @override
+  String get keys_confirm_unavailable =>
+      'Configurez une empreinte ou le déverrouillage par le visage sur ce téléphone pour modifier les clés.';
+
+  @override
+  String keys_sheet_saving(String owner) {
+    return 'Enregistrement dans 1Password et test avec $owner…';
+  }
+
+  @override
+  String get keys_sheet_saved => 'Clé enregistrée';
+
+  @override
+  String keys_sheet_accepted(String owner, String last4) {
+    return '$owner l\'a acceptée. Elle se termine maintenant par $last4.';
+  }
+
+  @override
+  String keys_sheet_untested(String owner, String last4) {
+    return 'Enregistrée. Elle se termine maintenant par $last4. Hermes la vérifiera à la prochaine utilisation de $owner.';
+  }
+
+  @override
+  String keys_sheet_revoke_old(String owner) {
+    return 'L\'ancienne clé a disparu de Hermes ; révoquez-la aussi dans $owner.';
+  }
+
+  @override
+  String keys_sheet_rejected_title(String owner) {
+    return '$owner a refusé la nouvelle clé';
+  }
+
+  @override
+  String keys_sheet_rejected_restore(String last4) {
+    return 'Elle est enregistrée et se termine par $last4, mais elle ne fonctionne pas. Restaurez la clé précédente ou essayez-en une autre.';
+  }
+
+  @override
+  String keys_sheet_rejected_body(String last4) {
+    return 'Elle est enregistrée et se termine par $last4, mais elle ne fonctionne pas. Essayez une autre clé.';
+  }
+
+  @override
+  String get keys_sheet_restore => 'Restaurer la clé précédente';
+
+  @override
+  String get keys_sheet_try_another => 'Essayer une autre clé';
+
+  @override
+  String get keys_sheet_restoring => 'Restauration de la clé précédente…';
+
+  @override
+  String get keys_sheet_restored => 'Clé précédente restaurée';
+
+  @override
+  String keys_sheet_restored_body(String last4) {
+    return 'Elle se termine de nouveau par $last4.';
+  }
+
+  @override
+  String get keys_done => 'OK';
+
+  @override
+  String get keys_error_nonce =>
+      'La confirmation a expiré. Enregistrez de nouveau.';
+
+  @override
+  String get keys_error_write_failed =>
+      'Impossible d\'enregistrer dans 1Password. Rien n\'a changé.';
+
+  @override
+  String get keys_error_not_hermes =>
+      'Hermes n\'a pas créé cet élément 1Password ; il ne le modifiera donc pas.';
+
+  @override
+  String get keys_error_nothing_to_restore =>
+      'Il n\'y a plus de clé précédente à restaurer.';
+
+  @override
+  String get keys_error_unsupported =>
+      'Ce Hermes ne peut pas encore modifier les clés. Mettez à jour la passerelle pour les modifier ici.';
+
+  @override
+  String get keys_sign_in_unavailable =>
+      'La connexion n\'est pas encore disponible sur cette passerelle.';
+
+  @override
+  String get keys_sign_in_started => 'Connexion lancée sur la passerelle.';
+
+  @override
+  String get keys_sign_in_in_browser =>
+      'Terminez la connexion dans votre navigateur.';
+
+  @override
+  String get keys_move => 'Déplacer vers 1Password';
+
+  @override
+  String keys_move_detail(String owner) {
+    return 'Hermes la copie, vérifie que $owner fonctionne toujours, puis la retire de .env.';
+  }
+
+  @override
+  String get keys_moving => 'Déplacement…';
+
+  @override
+  String get keys_moved => 'Déplacée vers 1Password';
+
+  @override
+  String get keys_move_undone => 'Déplacement annulé';
+
+  @override
+  String keys_move_undone_body(String owner) {
+    return '$owner a échoué à la vérification ; la clé reste donc dans .env.';
   }
 }

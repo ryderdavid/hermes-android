@@ -7,6 +7,7 @@ import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../models/key_slot.dart';
 import '../services/app_notices.dart';
+import '../services/key_confirmation.dart';
 import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/activity_pane.dart' show formatActivityAge;
@@ -20,8 +21,9 @@ class KeyDetailScreen extends StatefulWidget {
   const KeyDetailScreen({
     required this.source,
     required this.slot,
-    this.onReplace = keyActionNotYet,
-    this.onSignIn = keyActionNotYet,
+    this.onReplace,
+    this.onSignIn,
+    this.confirmer,
     this.now,
     super.key,
   });
@@ -30,11 +32,19 @@ class KeyDetailScreen extends StatefulWidget {
 
   /// The slot as listed; refreshed from `keys.get` for the detail fields.
   final KeySlot slot;
-  final KeySlotAction onReplace;
-  final KeySlotAction onSignIn;
+
+  /// Default to [replaceKeySlot] and [signInKeySlot].
+  final KeySlotAction? onReplace;
+  final KeySlotAction? onSignIn;
+
+  /// The strong-biometric confirmation for the sheet and "Move to
+  /// 1Password"; tests pass a fake.
+  final KeyConfirmer? confirmer;
   final DateTime Function()? now;
 
   static const testKey = Key('key-detail-test');
+  static const moveKey = Key('key-detail-move');
+  static const moveUndoneKey = Key('key-detail-move-undone');
   static const removeKey = Key('key-detail-remove');
   static const removeConfirmKey = Key('key-detail-remove-confirm');
 
@@ -45,6 +55,11 @@ class KeyDetailScreen extends StatefulWidget {
 class _KeyDetailScreenState extends State<KeyDetailScreen> {
   late KeySlot _slot = widget.slot;
   bool _busy = false;
+  bool _moving = false;
+
+  /// The gateway's words when a move was undone (D8); shown until the page
+  /// is left.
+  String? _moveUndone;
 
   @override
   void initState() {
@@ -70,6 +85,69 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
       _failed();
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _replace() async {
+    await (widget.onReplace ??
+        (context, slot) => replaceKeySlot(
+          context,
+          widget.source,
+          slot,
+          confirmer: widget.confirmer,
+        ))(context, _slot);
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _signIn() async {
+    await (widget.onSignIn ??
+        (context, slot) =>
+            signInKeySlot(context, widget.source, slot))(context, _slot);
+    if (mounted) await _refresh();
+  }
+
+  /// "Move to 1Password" (D8): strong biometric, nonce, then the gateway
+  /// copies, maps, checks the owner and only then drops the `.env` line.
+  Future<void> _move() async {
+    final l10n = context.l10n;
+    setState(() {
+      _busy = true;
+      _moving = true;
+      _moveUndone = null;
+    });
+    try {
+      final confirmation =
+          await (widget.confirmer ?? StrongBiometricConfirmer()).confirm(
+            reason: l10n.keys_confirm_reason,
+          );
+      if (!mounted) return;
+      if (confirmation == KeyConfirmation.unavailable) {
+        appNotices.error(l10n.keys_confirm_unavailable);
+      }
+      if (confirmation != KeyConfirmation.confirmed) return;
+      final nonce = await widget.source.challenge(_slot.id);
+      final result = await widget.source.moveTo1Password(_slot.id, nonce);
+      if (!mounted) return;
+      setState(() {
+        _slot = result.slot ?? _slot;
+        if (result.outcome == KeyWriteOutcome.moved) {
+          appNotices.success(l10n.keys_moved);
+        } else {
+          _moveUndone = result.message ?? '';
+        }
+      });
+      if (result.outcome == KeyWriteOutcome.moved) await _refresh();
+    } on KeysUnsupported {
+      if (mounted) appNotices.info(l10n.keys_error_unsupported);
+    } catch (_) {
+      _failed();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _moving = false;
+        });
+      }
     }
   }
 
@@ -157,6 +235,21 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
             ),
           ),
           _StatusPanel(slot: slot, now: widget.now?.call() ?? DateTime.now()),
+          if (_moveUndone != null) ...[
+            const SizedBox(height: HermesSpacing.md),
+            _TonePanel(
+              key: KeyDetailScreen.moveUndoneKey,
+              icon: HermesIcons.warning,
+              tone: (scheme.errorContainer, scheme.onErrorContainer),
+              title: l10n.keys_move_undone,
+              lines: [
+                l10n.keys_move_undone_body(
+                  slot.owner.isEmpty ? slot.name : slot.owner,
+                ),
+                if (_moveUndone!.isNotEmpty) _moveUndone!,
+              ],
+            ),
+          ],
           const SizedBox(height: HermesSpacing.xl),
           if (isKey && hasValue) ...[
             SegmentedListGroup(
@@ -169,11 +262,7 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
             children: [
               Expanded(
                 child: FilledButton(
-                  onPressed: _busy
-                      ? null
-                      : () => isKey
-                            ? widget.onReplace(context, slot)
-                            : widget.onSignIn(context, slot),
+                  onPressed: _busy ? null : (isKey ? _replace : _signIn),
                   child: Text(
                     !isKey
                         ? l10n.keys_sign_in
@@ -233,14 +322,26 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
               ? null
               : l10n.keys_added_from(slot.addedFrom!),
         ),
-      if (slot.source == KeySource.dotenv)
+      if (slot.source == KeySource.dotenv) ...[
         SegmentedTile(
           minHeight: 56,
           title: l10n.keys_set_in_dotenv,
           subtitle: l10n.keys_dotenv_detail,
           subtitleMaxLines: 2,
-        )
-      else
+        ),
+        // D8: never automatic; the owner moves it here.
+        SegmentedTile(
+          key: KeyDetailScreen.moveKey,
+          minHeight: 56,
+          leading: const TonalIcon(HermesIcons.lock),
+          title: _moving ? l10n.keys_moving : l10n.keys_move,
+          subtitle: l10n.keys_move_detail(
+            slot.owner.isEmpty ? slot.name : slot.owner,
+          ),
+          subtitleMaxLines: 2,
+          onTap: _busy ? null : _move,
+        ),
+      ] else
         SegmentedTile(
           minHeight: 56,
           title: slot.itemTitle == null
@@ -302,6 +403,34 @@ class _StatusPanel extends StatelessWidget {
           ),
         ),
     ];
+    return _TonePanel(
+      icon: icon,
+      tone: (fill, ink),
+      title: title,
+      lines: lines,
+    );
+  }
+}
+
+/// A rounded block on a container role: icon, title, and one paragraph.
+class _TonePanel extends StatelessWidget {
+  const _TonePanel({
+    required this.icon,
+    required this.tone,
+    required this.title,
+    required this.lines,
+    super.key,
+  });
+
+  final IconData icon;
+  final (Color, Color) tone;
+  final String title;
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (fill, ink) = tone;
     return Material(
       color: fill,
       borderRadius: BorderRadius.circular(HermesRadius.xl),

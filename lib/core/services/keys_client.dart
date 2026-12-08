@@ -14,10 +14,14 @@ class KeysUnsupported implements Exception {
 
 /// A `keys.*` call the gateway refused or failed.
 class KeysError implements Exception {
-  const KeysError(this.method, this.code, this.message);
+  const KeysError(this.method, this.code, this.message, {this.reason});
   final String method;
   final int? code;
   final String message;
+
+  /// `data.reason` of a refusal (keys-write contract), e.g.
+  /// `nonce_expired`, `write_failed`, `not_hermes_item`, `nothing_to_restore`.
+  final String? reason;
 
   @override
   String toString() => 'KeysError($method, $code): $message';
@@ -34,6 +38,24 @@ abstract class KeysSource {
 
   /// Unmaps the slot; the 1Password item is kept (Resolved Q2).
   Future<void> remove(String id);
+
+  /// A one-use, 60-second nonce for the next write (D6). Ask only after a
+  /// strong biometric succeeded: the nonce is the proof the gateway checks.
+  Future<String> challenge(String id);
+
+  /// Adds or replaces the key. [value] is sent in this one request and
+  /// nowhere else; callers drop it as soon as this returns.
+  Future<KeyWriteResult> set(String id, String value, String nonce);
+
+  /// Puts back the value a `keys.set` replaced, within 10 minutes of it.
+  Future<KeyWriteResult> restorePrevious(String id, String nonce);
+
+  /// Moves a `.env` key into 1Password (D8): `moved`, or `undone` when the
+  /// owner failed its check and the `.env` line was kept.
+  Future<KeyWriteResult> moveTo1Password(String id, String nonce);
+
+  /// Starts the owner's OAuth sign-in (`keys.sign_in`).
+  Future<KeySignIn> signIn(String id);
 }
 
 /// [KeysSource] over the gateway's JSON-RPC socket.
@@ -56,6 +78,37 @@ class GatewayKeysClient implements KeysSource {
   @override
   Future<void> remove(String id) => _request('keys.remove', {'id': id});
 
+  @override
+  Future<String> challenge(String id) async {
+    final nonce = (await _request('keys.challenge', {'id': id}))['nonce'];
+    if (nonce is! String || nonce.isEmpty) {
+      throw const FormatException('keys.challenge: no nonce');
+    }
+    return nonce;
+  }
+
+  @override
+  Future<KeyWriteResult> set(String id, String value, String nonce) async =>
+      KeyWriteResult.fromJson(
+        await _request('keys.set', {'id': id, 'value': value, 'nonce': nonce}),
+      );
+
+  @override
+  Future<KeyWriteResult> restorePrevious(String id, String nonce) async =>
+      KeyWriteResult.fromJson(
+        await _request('keys.restore_previous', {'id': id, 'nonce': nonce}),
+      );
+
+  @override
+  Future<KeyWriteResult> moveTo1Password(String id, String nonce) async =>
+      KeyWriteResult.fromJson(
+        await _request('keys.move_to_1password', {'id': id, 'nonce': nonce}),
+      );
+
+  @override
+  Future<KeySignIn> signIn(String id) async =>
+      KeySignIn.fromJson(await _request('keys.sign_in', {'id': id}));
+
   Future<KeySlot> _slot(String method, String id) async {
     final slot = KeySlot.singleFromJson(await _request(method, {'id': id}));
     if (slot == null) throw FormatException('$method: no slot');
@@ -77,7 +130,7 @@ class GatewayKeysClient implements KeysSource {
             )
           : JsonRpcError(method, 'The keys call failed');
       if (rpc.code == _unknownMethod) throw KeysUnsupported(method);
-      throw KeysError(method, rpc.code, rpc.message);
+      throw KeysError(method, rpc.code, rpc.message, reason: rpc.reason);
     }
     final result = response['result'];
     if (result is! Map) return const {};

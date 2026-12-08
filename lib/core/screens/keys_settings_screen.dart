@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
@@ -8,23 +9,60 @@ import '../models/connection.dart';
 import '../models/key_slot.dart';
 import '../services/app_notices.dart';
 import '../services/desktop_gateway_client.dart';
+import '../services/key_confirmation.dart';
 import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/activity_pane.dart' show formatActivityAge;
 import '../widgets/hermes_components.dart';
+import '../widgets/key_sheet.dart';
 import '../widgets/settings_group.dart';
 import 'key_detail_screen.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
-/// An action on a slot the Keys pages offer but a later bead builds: the
-/// add/replace sheet (keys-settings 3.3) and Sign in (3.4).
+/// An action on a slot: add or replace its key, or sign in. The pages
+/// reload the slot after it returns.
 typedef KeySlotAction =
     Future<void> Function(BuildContext context, KeySlot slot);
 
-/// Until the sheet and sign-in land, say the action is not available yet.
-Future<void> keyActionNotYet(BuildContext context, KeySlot slot) async {
-  appNotices.info(context.l10n.keys_not_available_yet);
+/// Opens the add/replace sheet (keys-settings 3.3) for [slot].
+Future<void> replaceKeySlot(
+  BuildContext context,
+  KeysSource source,
+  KeySlot slot, {
+  KeyConfirmer? confirmer,
+}) => showKeySheet(context, source: source, slot: slot, confirmer: confirmer);
+
+/// Starts [slot]'s OAuth sign-in (keys-settings 3.4) through `keys.sign_in`.
+/// A gateway without the method gets a calm notice, not an error.
+Future<void> signInKeySlot(
+  BuildContext context,
+  KeysSource source,
+  KeySlot slot, {
+  Future<bool> Function(Uri url)? openUrl,
+}) async {
+  final l10n = context.l10n;
+  try {
+    final result = await source.signIn(slot.id);
+    final url = result.url;
+    if (url != null) {
+      final opened = await (openUrl ?? _openExternally)(url);
+      if (!opened) {
+        appNotices.error(l10n.keys_action_failed);
+        return;
+      }
+      appNotices.info(l10n.keys_sign_in_in_browser);
+    } else {
+      appNotices.info(l10n.keys_sign_in_started);
+    }
+  } on KeysUnsupported {
+    appNotices.info(l10n.keys_sign_in_unavailable);
+  } catch (_) {
+    appNotices.error(l10n.keys_action_failed);
+  }
 }
+
+Future<bool> _openExternally(Uri url) =>
+    launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// Settings › Keys (openspec keys-settings 3.1, artboard 1): every slot,
 /// "Needs attention" first, then plugins and MCP servers, then model and
@@ -32,19 +70,23 @@ Future<void> keyActionNotYet(BuildContext context, KeySlot slot) async {
 class KeysSettingsScreen extends StatefulWidget {
   const KeysSettingsScreen({
     required this.source,
-    this.onReplace = keyActionNotYet,
-    this.onSignIn = keyActionNotYet,
+    this.onReplace,
+    this.onSignIn,
+    this.confirmer,
     this.now,
     super.key,
   });
 
   final KeysSource source;
 
-  /// Add or replace a key (the sheet, keys-settings 3.3).
-  final KeySlotAction onReplace;
+  /// Add or replace a key; defaults to [replaceKeySlot].
+  final KeySlotAction? onReplace;
 
-  /// Start an OAuth sign-in (keys-settings 3.4).
-  final KeySlotAction onSignIn;
+  /// Start an OAuth sign-in; defaults to [signInKeySlot].
+  final KeySlotAction? onSignIn;
+
+  /// The strong-biometric confirmation; tests pass a fake.
+  final KeyConfirmer? confirmer;
 
   /// The clock for "9m ago"; tests pin it.
   final DateTime Function()? now;
@@ -94,6 +136,24 @@ class _KeysSettingsScreenState extends State<KeysSettingsScreen> {
     }
   }
 
+  Future<void> _replace(KeySlot slot) async {
+    await (widget.onReplace ??
+        (context, slot) => replaceKeySlot(
+          context,
+          widget.source,
+          slot,
+          confirmer: widget.confirmer,
+        ))(context, slot);
+    if (mounted) unawaited(_load());
+  }
+
+  Future<void> _signIn(KeySlot slot) async {
+    await (widget.onSignIn ??
+        (context, slot) =>
+            signInKeySlot(context, widget.source, slot))(context, slot);
+    if (mounted) unawaited(_load());
+  }
+
   Future<void> _open(KeySlot slot) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -102,6 +162,7 @@ class _KeysSettingsScreenState extends State<KeysSettingsScreen> {
           slot: slot,
           onReplace: widget.onReplace,
           onSignIn: widget.onSignIn,
+          confirmer: widget.confirmer,
           now: widget.now,
         ),
       ),
@@ -296,7 +357,7 @@ class _KeysSettingsScreenState extends State<KeysSettingsScreen> {
       ),
       trailing: switch (slot.status) {
         KeyStatus.needsSignIn => OutlinedButton(
-          onPressed: () => widget.onSignIn(context, slot),
+          onPressed: () => _signIn(slot),
           child: Text(l10n.keys_sign_in),
         ),
         KeyStatus.missing => Text(
@@ -307,7 +368,7 @@ class _KeysSettingsScreenState extends State<KeysSettingsScreen> {
       },
       onTap: switch (slot.status) {
         KeyStatus.needsSignIn => null,
-        KeyStatus.missing => () => widget.onReplace(context, slot),
+        KeyStatus.missing => () => _replace(slot),
         _ => () => _open(slot),
       },
     );
