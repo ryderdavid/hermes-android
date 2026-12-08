@@ -10,6 +10,7 @@ library;
 import 'dart:convert';
 
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
+import 'mcp_app/mcp_app_wire.dart' show McpAppRenderer;
 import 'mock/mock_wire.dart' show MockRenderer, mockPackVersions;
 import 'vega_lite/vega_lite_wire.dart' show VegaLiteRenderer;
 
@@ -75,8 +76,12 @@ abstract final class SurfaceClientCapabilities {
   /// list inside `surfaces` (section 1). An older gateway ignores the key.
   static const features = [SurfaceCapabilityKey.stream];
 
-  /// The `surfaces` value for `client.capabilities`.
-  static Map<String, dynamic> advertisement() => {
+  /// The `surfaces` value for `client.capabilities`. [mcpAppServers] are
+  /// the MCP servers the owner opted in on this phone; with none, no MCP App
+  /// host is advertised (openspec `mcp-apps-host`, design M3).
+  static Map<String, dynamic> advertisement({
+    Iterable<String> mcpAppServers = const [],
+  }) => {
     'schema': schema,
     'renderers': {
       SurfaceRendererId.a2ui: {
@@ -94,6 +99,9 @@ abstract final class SurfaceClientCapabilities {
       // vega_lite: Vega-Lite views in the bundled T1 page (C3-D9a), by the
       // Vega-Lite major, with no catalogs.
       VegaLiteRenderer.id: VegaLiteRenderer.advertisement(),
+      // mcp_app: third-party MCP App views (T3), only for opted-in servers
+      // (contract §14a, "Negotiation").
+      McpAppRenderer.id: ?McpAppRenderer.advertisement(mcpAppServers),
     },
     'max_payload_bytes': maxPayloadBytes,
     // surface-streaming: this build takes the streamed parts of a card.

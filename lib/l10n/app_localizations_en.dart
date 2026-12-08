@@ -6788,4 +6788,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => 'Worker';
+
+  @override
+  String get mcp_app_open_on_mac => 'Open on the Mac';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Sent to the Mac.';
+
+  @override
+  String get mcp_app_open_on_mac_detached =>
+      'The Mac is no longer attached. The result stays here.';
+
+  @override
+  String get mcp_app_open_on_mac_failed => 'Couldn\'t open it on the Mac.';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return 'MCP Apps are off for $server on this phone.';
+  }
+
+  @override
+  String get mcp_app_view_failed => 'The interface could not be displayed.';
+
+  @override
+  String get mcp_app_view_replaced =>
+      'Another app view opened, so this one was closed.';
+
+  @override
+  String get mcp_apps_setting_title => 'MCP Apps on this phone';
+
+  @override
+  String get mcp_apps_setting_off => 'Off for every server';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'On for $count servers',
+      one: 'On for $count server',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'An MCP App runs a server\'s own code on this phone. This phone\'s WebView cannot block WebRTC from a blank frame or preconnect, so an app could send what it shows to any host, whatever network policy it declares.';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return 'Turn on MCP Apps for $server?';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return 'This applies to $server only, from the next connection. You can turn it off here at any time.';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => 'Turn on';
+
+  @override
+  String get mcp_apps_servers => 'Servers';
+
+  @override
+  String get mcp_apps_no_servers => 'This gateway has no MCP servers.';
+
+  @override
+  String get mcp_apps_load_failed =>
+      'Couldn\'t read the gateway\'s MCP servers. Servers you turned on are still listed.';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'mcp_app/mcp_app_preference.dart';
 import 'surface_local_state_store.dart';
 import 'surface_wire.dart';
 
@@ -41,9 +42,13 @@ final ValueNotifier<bool> surfacesEnabled = ValueNotifier(false);
 
 /// The `surfaces` value for `client.capabilities` while the setting is on,
 /// otherwise `null`: the app then sends exactly the frames it sent before
-/// surfaces existed.
-Map<String, dynamic>? currentSurfaceCapabilities() =>
-    surfacesEnabled.value ? SurfaceClientCapabilities.advertisement() : null;
+/// surfaces existed. MCP App servers the owner opted in are listed as the
+/// `mcp_app` renderer's `servers`.
+Map<String, dynamic>? currentSurfaceCapabilities() => surfacesEnabled.value
+    ? SurfaceClientCapabilities.advertisement(
+        mcpAppServers: mcpAppServers.value,
+      )
+    : null;
 
 /// The developer setting "Surface inspector": a long-press on a card opens
 /// its id, revision, validation state and payload. Off by default.

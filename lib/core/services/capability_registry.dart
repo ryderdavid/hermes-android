@@ -21,6 +21,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import '../surfaces/canvas/canvas_wire.dart';
+import '../surfaces/mcp_app/mcp_app_wire.dart';
 import '../surfaces/mock/mock_wire.dart';
 import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
@@ -349,6 +350,10 @@ class CapabilityRegistry extends ChangeNotifier {
   /// The gateway stores, lints and draws mocks (renderer `mock`, the
   /// `ui.mock.*` calls and events). Advertised only.
   bool get uiMock => advertisesSessionCapability(mockCapabilityKey);
+
+  /// The gateway mediates MCP App views (`ui.mcp.*`, renderer `mcp_app`,
+  /// `mcp_app_context` on `prompt.submit`). Advertised only.
+  bool get uiMcpApps => advertisesSessionCapability(mcpAppsCapabilityKey);
 
   /// The gateway takes `frame` on a mock comment (design MS8b). Advertised
   /// only: without it the app leaves the frame out.

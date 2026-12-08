@@ -21,6 +21,7 @@ import 'canvas/canvas_binding.dart';
 import 'canvas/canvas_chrome.dart';
 import 'canvas/canvas_surface_renderer.dart' show CanvasTitleActions;
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
+import 'mcp_app/mcp_app_binding.dart';
 import 'mock/mock_binding.dart';
 import 'mock/mock_comments.dart';
 import 'mock/mock_refusal_card.dart';
@@ -189,6 +190,10 @@ class ChatSurfacesBinding extends ChangeNotifier {
   /// mock: the chat's mocks (posters, refused attempts, comments). The chat
   /// screen attaches its gateway and how comments are sent.
   late final ChatMockBinding mock;
+
+  /// mcp_app: the chat's MCP App views ("Open on the Mac", the views on
+  /// screen). The chat screen attaches its gateway.
+  final ChatMcpAppBinding mcpApps = ChatMcpAppBinding();
 
   /// The chat's one T1 host page, shared by its T1 workspaces and kept for
   /// a minute after one closes (placement rule W3). The workspace host
@@ -588,6 +593,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
     unawaited(_reseedOpenAsks());
     // canvas: watches are per connection, and unsaved edits are sent now.
     canvas.onSessionBound();
+    // mcp_app: a reconnect may have changed which desktop hosts are attached.
+    mcpApps.onSessionBound();
   }
 
   /// Asks the gateway which forms are still waiting for an answer and shows
@@ -710,10 +717,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
       // mock: the scope gives the mock renderer this chat's binding.
       child: MockScope(
         binding: mock,
-        child: SurfaceCardHost(
-          key: ValueKey<String>(item.id),
-          binding: this,
-          item: item,
+        // mcp_app: the scope gives the mcp_app renderer this chat's binding.
+        child: McpAppScope(
+          binding: mcpApps,
+          child: SurfaceCardHost(
+            key: ValueKey<String>(item.id),
+            binding: this,
+            item: item,
+          ),
         ),
       ),
     );
@@ -789,50 +800,57 @@ class ChatSurfacesBinding extends ChangeNotifier {
             // workspaces (placement rule W3).
             child: T1HostPoolScope(
               pool: t1Hosts,
-              child: _SurfaceRetainer(
-                store: store,
-                surfaceId: surfaceId,
-                child: ListenableBuilder(
-                  listenable: store,
-                  builder: (context, _) {
-                    final current = store.entry(surfaceId);
-                    final envelope = current?.envelope;
-                    final renderer = envelope == null
-                        ? null
-                        : registry.lookup(
-                            envelope.renderer,
-                            envelope.rendererVersion,
-                          );
-                    if (envelope == null ||
-                        !envelope.hasPayload ||
-                        renderer is! SurfaceWorkspaceRenderer) {
-                      return const SizedBox.shrink();
-                    }
-                    final closed = current!.status.isClosed;
-                    return (renderer as SurfaceWorkspaceRenderer)
-                        .buildWorkspace(
-                          context,
-                          SurfaceRenderRequest(
-                            envelope: envelope,
-                            onFailure: (reason) => store.log(
-                              'render_failed',
-                              surfaceId: surfaceId,
-                              reason: reason,
+              child: McpAppScope(
+                binding: mcpApps,
+                child: _SurfaceRetainer(
+                  store: store,
+                  surfaceId: surfaceId,
+                  child: ListenableBuilder(
+                    listenable: store,
+                    builder: (context, _) {
+                      final current = store.entry(surfaceId);
+                      final envelope = current?.envelope;
+                      final renderer = envelope == null
+                          ? null
+                          : registry.lookup(
+                              envelope.renderer,
+                              envelope.rendererVersion,
+                            );
+                      if (envelope == null ||
+                          !envelope.hasPayload ||
+                          renderer is! SurfaceWorkspaceRenderer) {
+                        return const SizedBox.shrink();
+                      }
+                      final closed = current!.status.isClosed;
+                      return (renderer as SurfaceWorkspaceRenderer)
+                          .buildWorkspace(
+                            context,
+                            SurfaceRenderRequest(
+                              envelope: envelope,
+                              onFailure: (reason) => store.log(
+                                'render_failed',
+                                surfaceId: surfaceId,
+                                reason: reason,
+                              ),
+                              onAction: closed
+                                  ? null
+                                  : (name, actionContext) => unawaited(
+                                      sendAction(
+                                        surfaceId,
+                                        name,
+                                        actionContext,
+                                      ),
+                                    ),
+                              localState: localState,
+                              layouts: layouts,
+                              onOpenLink: openLink,
+                              fileRefBuilder: fileRefBuilder,
+                              trustedImageOrigins: trustedImageOrigins,
+                              actionsEnabled: !closed,
                             ),
-                            onAction: closed
-                                ? null
-                                : (name, actionContext) => unawaited(
-                                    sendAction(surfaceId, name, actionContext),
-                                  ),
-                            localState: localState,
-                            layouts: layouts,
-                            onOpenLink: openLink,
-                            fileRefBuilder: fileRefBuilder,
-                            trustedImageOrigins: trustedImageOrigins,
-                            actionsEnabled: !closed,
-                          ),
-                        );
-                  },
+                          );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -1187,6 +1205,7 @@ class ChatSurfacesBinding extends ChangeNotifier {
     _followUp.reset();
     canvas.dispose(); // canvas: unwatch, and release every open document.
     mock.dispose();
+    mcpApps.dispose();
     t1Hosts.dispose();
     unawaited(localState.dispose());
     surfacesEnabled.removeListener(_onSupportChanged);

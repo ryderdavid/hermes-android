@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.hermesagent.hermes_android.artifactposter.HtmlPosterCapture
+import com.hermesagent.hermes_android.mcpapp.McpAppViewFactory
 import com.hermesagent.hermes_android.trustedhost.TrustedHostViewFactory
 import com.hermesagent.hermes_android.trustedhost.WebViewProfiles
 import com.hermesagent.hermes_android.trustedhost.WebViewStartUp
@@ -47,6 +48,12 @@ class MainActivity : FlutterActivity() {
         flutterEngine.platformViewsController.registry.registerViewFactory(
             TrustedHostViewFactory.VIEW_TYPE,
             TrustedHostViewFactory(flutterEngine.dartExecutor.binaryMessenger),
+        )
+        // A fresh WebView per MCP App view, T3 (openspec mcp-apps-host).
+        // See mcpapp/McpAppWebView.kt for what it refuses.
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            McpAppViewFactory.VIEW_TYPE,
+            McpAppViewFactory(flutterEngine.dartExecutor.binaryMessenger),
         )
         // Only listens: start-up runs when Dart asks, never at launch (W2).
         WebViewStartUp(this).register(flutterEngine.dartExecutor.binaryMessenger)

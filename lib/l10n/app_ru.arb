@@ -1608,5 +1608,22 @@
   "scope_decision_scope_unassigned": "Не назначено",
   "scope_decision_actor_main": "Агент основного чата",
   "scope_decision_actor_worker": "Исполнитель ({id})",
-  "scope_decision_actor_worker_unnamed": "Исполнитель"
+  "scope_decision_actor_worker_unnamed": "Исполнитель",
+  "mcp_app_open_on_mac": "Открыть на Mac",
+  "mcp_app_open_on_mac_sent": "Отправлено на Mac.",
+  "mcp_app_open_on_mac_detached": "Mac больше не подключён. Результат остаётся здесь.",
+  "mcp_app_open_on_mac_failed": "Не удалось открыть на Mac.",
+  "mcp_app_view_off": "MCP-приложения для {server} на этом телефоне выключены.",
+  "mcp_app_view_failed": "Не удалось показать интерфейс.",
+  "mcp_app_view_replaced": "Открылось другое окно приложения, поэтому это закрыто.",
+  "mcp_apps_setting_title": "MCP-приложения на этом телефоне",
+  "mcp_apps_setting_off": "Выключены для всех серверов",
+  "mcp_apps_setting_on": "{count, plural, one{Включены для {count} сервера} few{Включены для {count} серверов} many{Включены для {count} серверов} other{Включены для {count} серверов}}",
+  "mcp_apps_risk": "MCP-приложение запускает собственный код сервера на этом телефоне. WebView на этом телефоне не может заблокировать WebRTC из пустого фрейма и preconnect, поэтому приложение может отправить то, что показывает, на любой хост, какую бы сетевую политику оно ни заявило.",
+  "mcp_apps_confirm_title": "Включить MCP-приложения для {server}?",
+  "mcp_apps_confirm_scope": "Это касается только {server}, начиная со следующего подключения. Выключить можно здесь в любой момент.",
+  "mcp_apps_confirm_action": "Включить",
+  "mcp_apps_servers": "Серверы",
+  "mcp_apps_no_servers": "У этого шлюза нет MCP-серверов.",
+  "mcp_apps_load_failed": "Не удалось прочитать MCP-серверы шлюза. Включённые серверы по-прежнему показаны."
 }

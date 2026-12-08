@@ -6854,6 +6854,75 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => 'Worker';
+
+  @override
+  String get mcp_app_open_on_mac => 'Abrir no Mac';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Enviado para o Mac.';
+
+  @override
+  String get mcp_app_open_on_mac_detached =>
+      'O Mac já não está ligado. O resultado fica aqui.';
+
+  @override
+  String get mcp_app_open_on_mac_failed => 'Não foi possível abrir no Mac.';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return 'As apps MCP estão desativadas para $server neste telemóvel.';
+  }
+
+  @override
+  String get mcp_app_view_failed => 'Não foi possível mostrar a interface.';
+
+  @override
+  String get mcp_app_view_replaced =>
+      'Abriu-se outra vista de app, por isso esta foi fechada.';
+
+  @override
+  String get mcp_apps_setting_title => 'Apps MCP neste telemóvel';
+
+  @override
+  String get mcp_apps_setting_off => 'Desativadas para todos os servidores';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ativadas para $count servidores',
+      one: 'Ativadas para $count servidor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'Uma app MCP executa o código do próprio servidor neste telemóvel. A WebView deste telemóvel não consegue bloquear WebRTC a partir de um frame vazio nem o preconnect, por isso uma app pode enviar o que mostra para qualquer anfitrião, seja qual for a política de rede que declare.';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return 'Ativar as apps MCP para $server?';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return 'Aplica-se apenas a $server, a partir da próxima ligação. Pode desativar aqui a qualquer momento.';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => 'Ativar';
+
+  @override
+  String get mcp_apps_servers => 'Servidores';
+
+  @override
+  String get mcp_apps_no_servers => 'Este gateway não tem servidores MCP.';
+
+  @override
+  String get mcp_apps_load_failed =>
+      'Não foi possível ler os servidores MCP do gateway. Os servidores que ativou continuam na lista.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12373,4 +12442,73 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get scope_decision_actor_worker_unnamed => 'Worker';
+
+  @override
+  String get mcp_app_open_on_mac => 'Abrir no Mac';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Enviado para o Mac.';
+
+  @override
+  String get mcp_app_open_on_mac_detached =>
+      'O Mac não está mais conectado. O resultado continua aqui.';
+
+  @override
+  String get mcp_app_open_on_mac_failed => 'Não foi possível abrir no Mac.';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return 'Os apps MCP estão desativados para $server neste celular.';
+  }
+
+  @override
+  String get mcp_app_view_failed => 'Não foi possível exibir a interface.';
+
+  @override
+  String get mcp_app_view_replaced =>
+      'Outra visualização de app foi aberta, então esta foi fechada.';
+
+  @override
+  String get mcp_apps_setting_title => 'Apps MCP neste celular';
+
+  @override
+  String get mcp_apps_setting_off => 'Desativados para todos os servidores';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ativados para $count servidores',
+      one: 'Ativados para $count servidor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'Um app MCP executa o código do próprio servidor neste celular. O WebView deste celular não consegue bloquear WebRTC de um frame vazio nem preconnect, então um app pode enviar o que mostra para qualquer host, seja qual for a política de rede que declare.';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return 'Ativar os apps MCP para $server?';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return 'Vale só para $server, a partir da próxima conexão. Você pode desativar aqui a qualquer momento.';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => 'Ativar';
+
+  @override
+  String get mcp_apps_servers => 'Servidores';
+
+  @override
+  String get mcp_apps_no_servers => 'Este gateway não tem servidores MCP.';
+
+  @override
+  String get mcp_apps_load_failed =>
+      'Não foi possível ler os servidores MCP do gateway. Os servidores que você ativou continuam na lista.';
 }

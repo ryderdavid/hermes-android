@@ -6906,4 +6906,75 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => 'Исполнитель';
+
+  @override
+  String get mcp_app_open_on_mac => 'Открыть на Mac';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Отправлено на Mac.';
+
+  @override
+  String get mcp_app_open_on_mac_detached =>
+      'Mac больше не подключён. Результат остаётся здесь.';
+
+  @override
+  String get mcp_app_open_on_mac_failed => 'Не удалось открыть на Mac.';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return 'MCP-приложения для $server на этом телефоне выключены.';
+  }
+
+  @override
+  String get mcp_app_view_failed => 'Не удалось показать интерфейс.';
+
+  @override
+  String get mcp_app_view_replaced =>
+      'Открылось другое окно приложения, поэтому это закрыто.';
+
+  @override
+  String get mcp_apps_setting_title => 'MCP-приложения на этом телефоне';
+
+  @override
+  String get mcp_apps_setting_off => 'Выключены для всех серверов';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Включены для $count серверов',
+      many: 'Включены для $count серверов',
+      few: 'Включены для $count серверов',
+      one: 'Включены для $count сервера',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'MCP-приложение запускает собственный код сервера на этом телефоне. WebView на этом телефоне не может заблокировать WebRTC из пустого фрейма и preconnect, поэтому приложение может отправить то, что показывает, на любой хост, какую бы сетевую политику оно ни заявило.';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return 'Включить MCP-приложения для $server?';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return 'Это касается только $server, начиная со следующего подключения. Выключить можно здесь в любой момент.';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => 'Включить';
+
+  @override
+  String get mcp_apps_servers => 'Серверы';
+
+  @override
+  String get mcp_apps_no_servers => 'У этого шлюза нет MCP-серверов.';
+
+  @override
+  String get mcp_apps_load_failed =>
+      'Не удалось прочитать MCP-серверы шлюза. Включённые серверы по-прежнему показаны.';
 }

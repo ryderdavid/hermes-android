@@ -17,6 +17,7 @@ import '../theme/hermes_theme.dart';
 import 'appearance_screen.dart';
 import 'gemini_settings_screen.dart';
 import '../services/gemini_routes_client.dart';
+import 'mcp_apps_settings_screen.dart';
 import '../widgets/config_backup_card.dart';
 import '../widgets/agent_credential_card.dart';
 import '../widgets/project_discovery_policy_tile.dart';
@@ -518,6 +519,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const CoordinatorDefaultTile(),
         const SurfacesSettingTile(),
+        // mcp-apps-host 3.2: per-server opt-in for MCP App views.
+        McpAppsSettingTile(
+          source: () => DashboardMcpServerNamesSource(_client),
+        ),
       ],
     );
   }

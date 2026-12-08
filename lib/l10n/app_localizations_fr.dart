@@ -6866,4 +6866,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scope_decision_actor_worker_unnamed => 'Worker';
+
+  @override
+  String get mcp_app_open_on_mac => 'Ouvrir sur le Mac';
+
+  @override
+  String get mcp_app_open_on_mac_sent => 'Envoyé au Mac.';
+
+  @override
+  String get mcp_app_open_on_mac_detached =>
+      'Le Mac n\'est plus connecté. Le résultat reste ici.';
+
+  @override
+  String get mcp_app_open_on_mac_failed =>
+      'Impossible de l\'ouvrir sur le Mac.';
+
+  @override
+  String mcp_app_view_off(String server) {
+    return 'Les apps MCP sont désactivées pour $server sur ce téléphone.';
+  }
+
+  @override
+  String get mcp_app_view_failed => 'L\'interface n\'a pas pu être affichée.';
+
+  @override
+  String get mcp_app_view_replaced =>
+      'Une autre vue d\'app s\'est ouverte, celle-ci a donc été fermée.';
+
+  @override
+  String get mcp_apps_setting_title => 'Apps MCP sur ce téléphone';
+
+  @override
+  String get mcp_apps_setting_off => 'Désactivées pour tous les serveurs';
+
+  @override
+  String mcp_apps_setting_on(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Activées pour $count serveurs',
+      one: 'Activées pour $count serveur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcp_apps_risk =>
+      'Une app MCP exécute le code propre d\'un serveur sur ce téléphone. La WebView de ce téléphone ne peut pas bloquer WebRTC depuis un cadre vide ni le preconnect : une app pourrait donc envoyer ce qu\'elle affiche à n\'importe quel hôte, quelle que soit la politique réseau qu\'elle déclare.';
+
+  @override
+  String mcp_apps_confirm_title(String server) {
+    return 'Activer les apps MCP pour $server ?';
+  }
+
+  @override
+  String mcp_apps_confirm_scope(String server) {
+    return 'Cela s\'applique à $server seulement, dès la prochaine connexion. Vous pouvez le désactiver ici à tout moment.';
+  }
+
+  @override
+  String get mcp_apps_confirm_action => 'Activer';
+
+  @override
+  String get mcp_apps_servers => 'Serveurs';
+
+  @override
+  String get mcp_apps_no_servers => 'Cette passerelle n\'a aucun serveur MCP.';
+
+  @override
+  String get mcp_apps_load_failed =>
+      'Impossible de lire les serveurs MCP de la passerelle. Les serveurs activés restent listés.';
 }

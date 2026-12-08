@@ -1608,5 +1608,22 @@
   "scope_decision_scope_unassigned": "未割り当て",
   "scope_decision_actor_main": "メインチャットのエージェント",
   "scope_decision_actor_worker": "ワーカー（{id}）",
-  "scope_decision_actor_worker_unnamed": "ワーカー"
+  "scope_decision_actor_worker_unnamed": "ワーカー",
+  "mcp_app_open_on_mac": "Mac で開く",
+  "mcp_app_open_on_mac_sent": "Mac に送信しました。",
+  "mcp_app_open_on_mac_detached": "Mac との接続が切れました。結果はここに残ります。",
+  "mcp_app_open_on_mac_failed": "Mac で開けませんでした。",
+  "mcp_app_view_off": "このスマートフォンでは {server} の MCP アプリはオフです。",
+  "mcp_app_view_failed": "インターフェースを表示できませんでした。",
+  "mcp_app_view_replaced": "別のアプリ表示を開いたため、この表示は閉じました。",
+  "mcp_apps_setting_title": "このスマートフォンの MCP アプリ",
+  "mcp_apps_setting_off": "すべてのサーバーでオフ",
+  "mcp_apps_setting_on": "{count, plural, other{{count} 台のサーバーでオン}}",
+  "mcp_apps_risk": "MCP アプリは、サーバー独自のコードをこのスマートフォンで実行します。このスマートフォンの WebView は空のフレームからの WebRTC や preconnect をブロックできないため、アプリは宣言したネットワークポリシーに関係なく、表示内容を任意のホストに送信できます。",
+  "mcp_apps_confirm_title": "{server} の MCP アプリをオンにしますか？",
+  "mcp_apps_confirm_scope": "{server} にのみ、次回の接続から適用されます。ここでいつでもオフにできます。",
+  "mcp_apps_confirm_action": "オンにする",
+  "mcp_apps_servers": "サーバー",
+  "mcp_apps_no_servers": "このゲートウェイには MCP サーバーがありません。",
+  "mcp_apps_load_failed": "ゲートウェイの MCP サーバーを読み込めませんでした。オンにしたサーバーは引き続き表示されます。"
 }

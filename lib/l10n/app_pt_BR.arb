@@ -1608,5 +1608,22 @@
   "scope_decision_scope_unassigned": "Não atribuído",
   "scope_decision_actor_main": "Agente do chat principal",
   "scope_decision_actor_worker": "Worker ({id})",
-  "scope_decision_actor_worker_unnamed": "Worker"
+  "scope_decision_actor_worker_unnamed": "Worker",
+  "mcp_app_open_on_mac": "Abrir no Mac",
+  "mcp_app_open_on_mac_sent": "Enviado para o Mac.",
+  "mcp_app_open_on_mac_detached": "O Mac não está mais conectado. O resultado continua aqui.",
+  "mcp_app_open_on_mac_failed": "Não foi possível abrir no Mac.",
+  "mcp_app_view_off": "Os apps MCP estão desativados para {server} neste celular.",
+  "mcp_app_view_failed": "Não foi possível exibir a interface.",
+  "mcp_app_view_replaced": "Outra visualização de app foi aberta, então esta foi fechada.",
+  "mcp_apps_setting_title": "Apps MCP neste celular",
+  "mcp_apps_setting_off": "Desativados para todos os servidores",
+  "mcp_apps_setting_on": "{count, plural, one{Ativados para {count} servidor} other{Ativados para {count} servidores}}",
+  "mcp_apps_risk": "Um app MCP executa o código do próprio servidor neste celular. O WebView deste celular não consegue bloquear WebRTC de um frame vazio nem preconnect, então um app pode enviar o que mostra para qualquer host, seja qual for a política de rede que declare.",
+  "mcp_apps_confirm_title": "Ativar os apps MCP para {server}?",
+  "mcp_apps_confirm_scope": "Vale só para {server}, a partir da próxima conexão. Você pode desativar aqui a qualquer momento.",
+  "mcp_apps_confirm_action": "Ativar",
+  "mcp_apps_servers": "Servidores",
+  "mcp_apps_no_servers": "Este gateway não tem servidores MCP.",
+  "mcp_apps_load_failed": "Não foi possível ler os servidores MCP do gateway. Os servidores que você ativou continuam na lista."
 }
