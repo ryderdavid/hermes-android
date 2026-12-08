@@ -2962,6 +2962,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         !_ownerScrolling &&
         metrics.maxScrollExtent - metrics.pixels > 0.5) {
       _scheduleStreamingFollow();
+    } else if (_stickToEnd &&
+        !_ownerScrolling &&
+        metrics.maxScrollExtent - metrics.pixels > 0.5) {
+      // At its end, the transcript stays at its end whatever grows and
+      // whenever: a card or row that settles its height long after the
+      // turn (hmy-lt7.20) is followed too.
+      _scheduleEndHold();
     }
     _syncEndAffordance(metrics, clearUnreadAtEnd: false);
     return false;
@@ -3260,6 +3267,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       } else if (_scrollController.hasClients) {
         _syncEndAffordance(_scrollController.position, clearUnreadAtEnd: false);
       }
+    });
+  }
+
+  bool _endHoldScheduled = false;
+
+  void _scheduleEndHold() {
+    if (_endHoldScheduled) return;
+    _endHoldScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _endHoldScheduled = false;
+      // Asked again: the owner (or a restored position) may have moved it.
+      if (!mounted || !_stickToEnd || _ownerScrolling) return;
+      if (!_scrollController.hasClients) return;
+      final position = _scrollController.position;
+      if (position.maxScrollExtent - position.pixels <= 0.5) return;
+      _applyScrollTarget(const ChatScrollTarget.end());
     });
   }
 

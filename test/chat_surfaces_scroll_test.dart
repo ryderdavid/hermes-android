@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
+import 'package:hermes_android/core/services/chat_density_preference.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -738,6 +739,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Sum:'), findsWidgets);
     expect(position.maxScrollExtent, greaterThan(extentBefore + 50));
+    expect(position.pixels, position.maxScrollExtent);
+    expect(find.text('There it is.').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Go to end'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('at its end after a card turn, rows that grow 14 s later with '
+      'no stream or card event are followed: no drift off the end '
+      '(hmy-lt7.20)', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'verbose_mode': false,
+      ChatDensity.preferenceKey: ChatDensity.compact.storageValue,
+    });
+    chatDensitySelection.value = ChatDensity.compact;
+    addTearDown(() => chatDensitySelection.value = ChatDensity.comfortable);
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = a2uiEnvelope(
+        a2uiCalculator(),
+        title: 'Calculator',
+      );
+    final hook = TestDesktopAsyncEventHook();
+    final rows = <Map<String, dynamic>>[
+      ..._filler(),
+      {'id': 20, 'role': 'user', 'content': 'Draw a calculator'},
+      ..._cardRows(firstId: 21, name: 'calculator', title: 'Calculator'),
+      {'id': 23, 'role': 'assistant', 'content': 'There it is.'},
+    ];
+    await _pumpChat(tester, gateway: gateway, hook: hook, rows: () => rows);
+    final position = _position(tester);
+    expect(position.pixels, position.maxScrollExtent);
+    final extentBefore = position.maxScrollExtent;
+
+    // Long after the turn and every end alignment, the rows get taller in
+    // a late layout change of their own (here the bubbles' geometry; on the
+    // device, whatever settled ~14 s after the turn).
+    await tester.pump(const Duration(seconds: 14));
+    chatDensitySelection.value = ChatDensity.comfortable;
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(position.maxScrollExtent, greaterThan(extentBefore + 20));
     expect(position.pixels, position.maxScrollExtent);
     expect(find.text('There it is.').hitTestable(), findsOneWidget);
     expect(find.bySemanticsLabel('Go to end'), findsNothing);
