@@ -510,6 +510,8 @@ class MockStudioViewState extends State<MockStudioView> {
 
   Widget _anchoredCard(BoxConstraints constraints) {
     final (box, child) = _anchored!;
+    // Deviation (design.md conformance): no M3 source for a form anchored
+    // beside content; 320dp wide, kept 280dp clear of the bottom.
     const width = 320.0;
     const gap = HermesSpacing.sm;
     final maxLeft = (constraints.maxWidth - width - gap).clamp(
