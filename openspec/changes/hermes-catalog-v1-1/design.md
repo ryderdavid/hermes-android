@@ -217,6 +217,22 @@ workspace. The gateway checks the spec against the Vega-Lite JSON schema and
 rejects `data.url`, `usermeta` scripts and `signals` with `on` handlers that
 reach outside the view. *Rejected:* a native Vega-like grammar in Dart.
 
+### C3-D9a. How a Vega-Lite view reaches the app (owner decision 2026-12-07)
+
+The owner chose to ship Vega-Lite in 1.0. A Vega-Lite view is its own
+surface renderer, `vega_lite`, at trust tier T1, delivered by the existing
+`ui_render` tool (no new tool): the model passes the Hermes wrapper
+`{provenance, unit, as_of, spec}` as a `vega_lite` payload, the gateway checks
+it with `ui_surfaces/vega_lite.py`, stores it like any surface and sends the
+envelope `{renderer: "vega_lite", payload: <wrapper>, title, fallback_text,
+size_hint}`. The renderer is offered only to viewers that advertise
+`vega_lite` (versions `["5"]`, the Vega-Lite major) and never on a local
+model. The inline card is a static poster captured on the device by the
+same off-screen T1 capture the HTML artifacts use (no gateway-side
+browser); tapping it opens the live view in the workspace (C2, W1). A viewer
+without `vega_lite` gets the fallback text, and a Chart the catalog can draw
+remains the first choice for simple series (guidance, C3-D10).
+
 ### C3-D10. Guidance
 
 Two blocks are appended to the `ui_surfaces` prompt section, selected only
