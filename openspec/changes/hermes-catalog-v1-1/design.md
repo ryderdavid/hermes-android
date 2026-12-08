@@ -233,6 +233,42 @@ browser); tapping it opens the live view in the workspace (C2, W1). A viewer
 without `vega_lite` gets the fallback text, and a Chart the catalog can draw
 remains the first choice for simple series (guidance, C3-D10).
 
+### C3-D9b. The Hermes Vega-Lite theme (owner decision 2026-12-08)
+
+By default a Vega-Lite view looks like a native catalog `Chart`. The app
+builds a Vega-Lite `config` from its own theme
+(`lib/core/surfaces/vega_lite/vega_lite_theme.dart`) and sends it with every
+render, poster and live; the page compiles with it as the base config, so
+the model's own `config` and explicit encoding colours merge on top (the
+user asked for a specific look). What it maps:
+
+- Series: the catalog chart's palette in its order (`hermesSeriesColors`:
+  primary, tertiary, success, warning, secondary, danger), then the same
+  six mixed toward the surface, as a pie's slices: twelve category colours.
+  Ramps go from `surfaceContainerHighest` to the first series colour.
+- Text: axis labels and titles in `labelSmall` `onSurfaceVariant`, legend
+  and facet labels in `labelMedium` `onSurface`, titles in `titleSmall`
+  `onSurface`.
+- Lines: gridlines and domain in `outlineVariant`, horizontal gridlines
+  only, no ticks, no frame; 2dp lines, filled points, bars with 3dp top
+  corners; the legend below in square swatches.
+- Background: the card's surface (`surfaceContainerLow`).
+
+Light, dark and pure black and every seed give their own config; a theme
+change draws the live view again once the theme transition settles (300
+ms), and the poster is captured again under the new theme's key.
+
+*Deviations.* The page has no web fonts (its policy loads none), so text is
+the platform's sans serif at the chart's sizes, not Google Sans Flex. A
+line chart's legend swatch is Vega-Lite's stroked square, not the native
+filled one, and a legend keeps its title. Vega-Lite starts a quantitative
+line scale at zero where the native chart pads the data range. Category
+colours seven to twelve are below 3:1 on the light card (recorded, not
+held; a view with that many categories is read through its legend too).
+Contrast is measured in `test/vega_lite/vega_lite_contrast_test.dart`
+across the six variants: text 8.4:1 or more, series one to six 4.5:1 or
+more on light and 9.8:1 or more on dark.
+
 ### C3-D10. Guidance
 
 Two blocks are appended to the `ui_surfaces` prompt section, selected only
