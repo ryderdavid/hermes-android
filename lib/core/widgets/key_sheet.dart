@@ -49,7 +49,7 @@ class KeySheet extends StatefulWidget {
   final KeysSource source;
   final KeySlot slot;
 
-  /// Defaults to [StrongBiometricConfirmer].
+  /// Defaults to [platformKeyConfirmer].
   final KeyConfirmer? confirmer;
 
   /// How long "Restore previous key" is offered after a failed test
@@ -82,7 +82,7 @@ class _KeySheetState extends State<KeySheet> {
   bool _restoreOffered = false;
   Timer? _restoreTimer;
 
-  KeyConfirmer get _confirmer => widget.confirmer ?? StrongBiometricConfirmer();
+  KeyConfirmer get _confirmer => widget.confirmer ?? platformKeyConfirmer();
 
   String get _owner => _slot.owner.isEmpty ? _slot.name : _slot.owner;
 

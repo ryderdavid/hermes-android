@@ -116,10 +116,8 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
       _moveUndone = null;
     });
     try {
-      final confirmation =
-          await (widget.confirmer ?? StrongBiometricConfirmer()).confirm(
-            reason: l10n.keys_confirm_reason,
-          );
+      final confirmation = await (widget.confirmer ?? platformKeyConfirmer())
+          .confirm(reason: l10n.keys_confirm_reason);
       if (!mounted) return;
       if (confirmation == KeyConfirmation.unavailable) {
         appNotices.error(l10n.keys_confirm_unavailable);
