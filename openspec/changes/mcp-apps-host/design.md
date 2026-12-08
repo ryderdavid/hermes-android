@@ -28,7 +28,10 @@ this design refines it. "genUI D15" means design D15 of
   over: WebRTC from a fresh `about:blank` frame (STUN reached the
   listener) and `<link rel=preconnect>` (bare TCP). The owner accepted
   them on 2026-11-28 because the page is bundled. The test
-  `knownOpenChannels` fails when either closes.
+  `knownOpenChannels` fails when either closes. On the MCP App host the
+  blank-frame WebRTC path is closed: its CSP `frame-src` stops the
+  `about:blank` frame (measured on the tablet, WebView 138, 2026-12-07;
+  Fold8 to confirm). The trusted-host gap above is unchanged.
 - The Fastmail MCP server Hermes uses is Fastmail's hosted server
   (`https://api.fastmail.com/mcp`). Hermes cannot make it send A2UI. Home
   Assistant appears in the gateway config as a messaging platform, not as
