@@ -508,7 +508,11 @@ frames. Bead hmy-b9hc.4.11.
   is built only while it is within the viewport or a margin of half the
   viewport around it; the rest are empty placeholders with their caption.
   A new revision empties every frame and builds the visible ones again.
-  (Measured cost is in the task's Verify line.)
+  Measured 2026-12-08 in desktop Chromium under the header CSP
+  (`web/mock_studio/e2e/artboard.spec.ts`, the Coordinator Threads
+  fixture): 16 frames built and laid out in about 105 ms, adding about
+  0.8 MiB of JS heap and 3,200 DOM nodes. Not yet measured on the Fold8
+  (`needs-device-check`, task 4b.6).
 - **Comments on any frame.** Comment mode, pins, the outline and done pins
   work in every frame. A tap in Comment mode picks the nearest `data-mid`
   in the frame it lands in, and the page reports that frame
