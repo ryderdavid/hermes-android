@@ -119,6 +119,7 @@ const IconData activityReasoningIcon = Icons.psychology_outlined;
 IconData gatewayNoticeIcon(GatewayNoticeKind kind) => switch (kind) {
   GatewayNoticeKind.review => Icons.fact_check_rounded,
   GatewayNoticeKind.background => Icons.task_alt_outlined,
+  GatewayNoticeKind.route => Icons.alt_route,
 };
 
 /// Tools whose summary is already a sentence about what the call does
@@ -306,7 +307,10 @@ class ActivityRow extends StatelessWidget {
       _reasoning = false,
       _compactNotice = notice.kind == GatewayNoticeKind.review,
       icon = gatewayNoticeIcon(notice.kind),
-      label = '${notice.title} — ${notice.displayText.replaceAll('\n', ' ')}',
+      // A route note is one line of its own, with no title.
+      label = notice.kind == GatewayNoticeKind.route
+          ? notice.displayText.replaceAll('\n', ' ')
+          : '${notice.title} — ${notice.displayText.replaceAll('\n', ' ')}',
       kindLabel = null,
       state = ActivityRowState.completed;
 

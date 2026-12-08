@@ -106,8 +106,10 @@ import '../widgets/chat_title_block.dart';
 import '../widgets/markdown_code_block.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_model_sheet.dart';
+import '../widgets/route_error_row.dart';
 import '../widgets/floating_composer.dart';
 import '../utils/model_picker_filter.dart';
+import '../utils/model_routes.dart';
 import '../widgets/chat_end_affordance.dart';
 import '../surfaces/canvas/canvas_binding.dart';
 import '../surfaces/canvas/canvas_chrome.dart';
@@ -2558,6 +2560,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// Regenerate: resends [text], the stored prompt. A quote it carried goes
   /// again as part of it; the composer's own quote is neither sent nor
   /// cleared, and the raw quote never appears in the draft.
+  /// A route failure's row (after any text the model streamed first):
+  /// Retry resends the prompt, Change model opens the model sheet.
+  Widget _routeErrorReply(
+    RouteErrorSurface error, {
+    required Widget? bubble,
+    required String retryPrompt,
+  }) {
+    final row = RouteErrorRow(
+      error: error,
+      onRetry: retryPrompt.trim().isEmpty
+          ? null
+          : () => unawaited(_retryPrompt(retryPrompt)),
+      onChangeModel: () => unawaited(_showModelSelector()),
+    );
+    if (bubble == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [bubble, row],
+    );
+  }
+
   Future<void> _retryPrompt(String text) async {
     if (_sending ||
         _streaming ||
@@ -2859,7 +2882,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// insights; mirror them to a native notification while the app is away —
   /// completions as background work, reviews as gateway notices.
   void _notifyBackgroundNotice(GatewayNotice notice) {
-    if (!_appInBackground) return;
+    if (!_appInBackground || notice.kind == GatewayNoticeKind.route) return;
     final isBackground = notice.kind == GatewayNoticeKind.background;
     unawaited(
       _turnNotifications.showKind(
@@ -4708,6 +4731,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           contextWindow: _contextSampleSource == null
               ? null
               : _contextWindowView,
+          routes: parseModelRoutes(modelOptions),
         ),
       );
       if (selection != null && mounted && !_pendingReattachResync) {
@@ -4723,43 +4747,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  List<ModelChoice> _parseModelChoices(Map<String, dynamic> options) {
-    final providers = options['providers'];
-    if (providers is! List) return const [];
-    final choices = <ModelChoice>[];
-    for (final rawProvider in providers) {
-      if (rawProvider is! Map) continue;
-      final provider =
-          (rawProvider['slug'] ?? rawProvider['id'])?.toString().trim() ?? '';
-      final models = rawProvider['models'];
-      if (provider.isEmpty || models is! List) continue;
-      final providerLabel = rawProvider['name']?.toString().trim();
-      for (final rawModel in models) {
-        final model = rawModel is String
-            ? rawModel.trim()
-            : rawModel is Map
-            ? (rawModel['id'] ?? rawModel['model'] ?? rawModel['name'])
-                      ?.toString()
-                      .trim() ??
-                  ''
-            : '';
-        final displayName = rawModel is Map
-            ? (rawModel['display_name'] ?? rawModel['label'])?.toString().trim()
-            : null;
-        if (model.isNotEmpty) {
-          choices.add(
-            ModelChoice(
-              provider: provider,
-              model: model,
-              displayName: displayName == model ? null : displayName,
-              providerLabel: providerLabel == provider ? null : providerLabel,
-            ),
-          );
-        }
-      }
-    }
-    return choices;
-  }
+  List<ModelChoice> _parseModelChoices(Map<String, dynamic> options) =>
+      parseModelChoices(options);
 
   ModelChoice? _initialModelChoice(
     List<ModelChoice> choices, {
@@ -4783,7 +4772,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       // first provider: require an explicit tap before Apply is enabled.
       return null;
     }
-    return choices.isEmpty ? null : choices.first;
+    if (choices.isEmpty) return null;
+    // Never start on a row the gateway says cannot be used.
+    return choices.firstWhere(
+      (choice) => choice.available,
+      orElse: () => choices.first,
+    );
   }
 
   Future<void> _setSessionModel(ChatModelSelection selection) async {
@@ -5833,6 +5827,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _scheduleStreamingFollow();
       return;
     }
+    // A route's one-line note (Antigravity's fresh session, the Gemini API
+    // budget notices) stays in the chat; the status line shows it too.
+    if (event.type == 'status.update') {
+      final routeNotice = GatewayNotice.fromGatewayEvent(
+        event.type,
+        event.data,
+      );
+      if (routeNotice != null) _addGatewayNotice(routeNotice, event);
+    }
     final turnStatus = GatewayTurnStatus.fromGatewayEvent(
       event.type,
       event.data,
@@ -5959,6 +5962,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           event.data['rendered']?.toString() ??
           event.data['text']?.toString() ??
           '';
+      // A route's own failure (gemini-chat-routes GR11, GR15): its line,
+      // Retry and Change model, drawn as an error row.
+      final routeError = RouteErrorSurface.tryParse(
+        event.data['error_surface'],
+      );
       setState(() {
         final assistant = _completionAssistantMessage(
           event.data,
@@ -5966,10 +5974,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         );
         if (assistant != null) {
           assistant['_gateway_pending_response'] = false;
-          if (completeText.isNotEmpty) {
+          final shown = completeText.isNotEmpty
+              ? completeText
+              : routeError?.message ?? '';
+          if (shown.isNotEmpty) {
             final current = assistant['content']?.toString() ?? '';
             if (current.isEmpty) _registerMaterializedAssistantMessage();
-            assistant['content'] = completeText;
+            assistant['content'] = shown;
+          }
+          if (routeError != null) {
+            assistant[RouteErrorSurface.messageField] = routeError.toJson();
           }
         }
       });
@@ -6300,6 +6314,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     final notice = GatewayNotice.fromGatewayEvent(event.type, event.data);
     if (notice == null) return;
+    _addGatewayNotice(notice, event);
+  }
+
+  /// Draws [notice] in the chat once, in the slot it arrived in, and saves it.
+  void _addGatewayNotice(GatewayNotice notice, StreamEvent event) {
     // The notice keeps the slot it arrived in for good: after the gateway's
     // own anchor when it names a message this chat has loaded, else after
     // the newest row with a stable key (see _noticeAnchor), else by its
@@ -9089,6 +9108,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 timings: isUser ? null : _timingsFor(msg, content),
               );
               if (isUser) return bubble;
+              final routeError = RouteErrorSurface.tryParse(
+                msg[RouteErrorSurface.messageField],
+              );
+              final Widget reply = routeError == null
+                  ? bubble
+                  : _routeErrorReply(
+                      routeError,
+                      bubble: routeError.coversReply(content) ? null : bubble,
+                      retryPrompt: retryPrompt,
+                    );
               // Where the canvas drawer finds a reply on screen (design D7).
               return _CanvasReplyProbe(
                 message: replyRows?[msg['content']] ?? msg,
@@ -9097,7 +9126,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     _canvasDrawerShown &&
                     dividerRow != null &&
                     identical(replyRows?[msg['content']], dividerRow),
-                child: bubble,
+                child: reply,
               );
             },
           ),

@@ -6375,6 +6375,188 @@ class AppLocalizationsZh extends AppLocalizations {
   String mock_pin_label(int n, String label) {
     return '$n. $label';
   }
+
+  @override
+  String get gemini_settings_title => 'Gemini';
+
+  @override
+  String get gemini_settings_summary => '订阅的 Antigravity 和按量计费的 Gemini API';
+
+  @override
+  String get route_label_subscription => '订阅';
+
+  @override
+  String get route_label_metered => '按量计费';
+
+  @override
+  String get route_label_experimental => '实验性';
+
+  @override
+  String get gemini_antigravity => 'Antigravity';
+
+  @override
+  String get gemini_antigravity_summary =>
+      '通过 Mac 上的 agy CLI 使用 Gemini，由你的 Antigravity 订阅支付。';
+
+  @override
+  String get gemini_status_ready => '就绪';
+
+  @override
+  String get gemini_status_not_signed_in => '未登录';
+
+  @override
+  String get gemini_status_not_installed => '未安装';
+
+  @override
+  String get gemini_status_unknown => '尚未检查';
+
+  @override
+  String get gemini_status_unknown_detail =>
+      'Antigravity 对话开始或刷新模型列表时，Hermes 会得知此状态。';
+
+  @override
+  String get gemini_sign_in_instruction => '在 Mac 上运行一次 `agy` 以登录';
+
+  @override
+  String get gemini_install_instruction => '在 Mac 上安装 Antigravity CLI';
+
+  @override
+  String get gemini_default_model => '默认模型';
+
+  @override
+  String get gemini_agy_default => 'Antigravity 自身的默认值';
+
+  @override
+  String get gemini_idle_timeout => '空闲会话关闭时间';
+
+  @override
+  String gemini_minutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String get gemini_api => 'Gemini API';
+
+  @override
+  String get gemini_api_switch => '使用 Gemini API';
+
+  @override
+  String get gemini_paid_per_call => '按调用次数从你的 Google 开发者额度中扣费。';
+
+  @override
+  String get gemini_estimate_note => '此处显示的花费是 Hermes 的估算，不是 Google 的账单。';
+
+  @override
+  String get gemini_key_ref_label => '1Password 引用';
+
+  @override
+  String get gemini_key_ref_hint => 'op://vault/item/field';
+
+  @override
+  String get gemini_key_ref_helper => 'Hermes 从 1Password 读取密钥，只保存在内存中。';
+
+  @override
+  String get gemini_key_ref_needed => '请先输入密钥的 1Password 引用';
+
+  @override
+  String get gemini_key_ref_invalid => '引用以 op:// 开头。密钥本身绝不会被接受。';
+
+  @override
+  String get gemini_key_test => '测试';
+
+  @override
+  String get gemini_key_works => '密钥可用';
+
+  @override
+  String get gemini_key_refused => '来自 1Password 的 Gemini API 密钥被拒绝';
+
+  @override
+  String get gemini_key_unreachable => '无法连接 1Password Connect';
+
+  @override
+  String get gemini_use_for => '将 Gemini API 用于';
+
+  @override
+  String get gemini_use_chats => '对话';
+
+  @override
+  String get gemini_use_chats_detail => '你设为 Gemini API 模型的对话';
+
+  @override
+  String get gemini_use_delegation => '委派的任务';
+
+  @override
+  String get gemini_use_delegation_detail => '要求在 Gemini API 模型上运行的线程和工作进程';
+
+  @override
+  String get gemini_use_background => '后台任务';
+
+  @override
+  String get gemini_use_background_detail => '标题、摘要、压缩及其他辅助调用';
+
+  @override
+  String get gemini_budget => '每月预算（美元）';
+
+  @override
+  String get gemini_budget_note => '依据你填写的 Google 开发者额度；未经核实';
+
+  @override
+  String gemini_budget_spent(String spent, String budget) {
+    return '本月 $spent / $budget（估算）';
+  }
+
+  @override
+  String gemini_budget_semantics(String spent, String budget) {
+    return 'Gemini API 预算，本月已用 $spent / $budget（估算）';
+  }
+
+  @override
+  String get gemini_budget_reached => '已达预算';
+
+  @override
+  String gemini_budget_warning(int percent) {
+    return '已用本月预算的 $percent%';
+  }
+
+  @override
+  String gemini_tokens_this_month(int tokens, int calls) {
+    return '本月 $tokens 个令牌 · $calls 次调用';
+  }
+
+  @override
+  String get gemini_at_limit => '达到上限时';
+
+  @override
+  String get gemini_at_limit_stop => '停止';
+
+  @override
+  String get gemini_at_limit_fallback => '回退';
+
+  @override
+  String gemini_fallback_model(String model, String provider) {
+    return '回退会将对话切换到 $model（$provider）';
+  }
+
+  @override
+  String get route_reason_turn_on_gemini => '请在设置中开启 Gemini API';
+
+  @override
+  String get route_reason_link_key => '请在设置中关联 Gemini API 密钥的 1Password 引用';
+
+  @override
+  String get route_reason_not_listed => 'Gemini API 未列出此模型';
+
+  @override
+  String get route_reason_not_signed_in =>
+      'Antigravity 未登录。在 Mac 上运行一次 `agy` 以登录。';
+
+  @override
+  String model_sheet_budget_line(String spent, String budget) {
+    return '本月 $spent / $budget';
+  }
+
+  @override
+  String get route_error_change_model => '更换模型';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11413,4 +11595,186 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String mock_pin_label(int n, String label) {
     return '$n. $label';
   }
+
+  @override
+  String get gemini_settings_title => 'Gemini';
+
+  @override
+  String get gemini_settings_summary => '订阅的 Antigravity 和按量计费的 Gemini API';
+
+  @override
+  String get route_label_subscription => '订阅';
+
+  @override
+  String get route_label_metered => '按量计费';
+
+  @override
+  String get route_label_experimental => '实验性';
+
+  @override
+  String get gemini_antigravity => 'Antigravity';
+
+  @override
+  String get gemini_antigravity_summary =>
+      '通过 Mac 上的 agy CLI 使用 Gemini，由你的 Antigravity 订阅支付。';
+
+  @override
+  String get gemini_status_ready => '就绪';
+
+  @override
+  String get gemini_status_not_signed_in => '未登录';
+
+  @override
+  String get gemini_status_not_installed => '未安装';
+
+  @override
+  String get gemini_status_unknown => '尚未检查';
+
+  @override
+  String get gemini_status_unknown_detail =>
+      'Antigravity 对话开始或刷新模型列表时，Hermes 会得知此状态。';
+
+  @override
+  String get gemini_sign_in_instruction => '在 Mac 上运行一次 `agy` 以登录';
+
+  @override
+  String get gemini_install_instruction => '在 Mac 上安装 Antigravity CLI';
+
+  @override
+  String get gemini_default_model => '默认模型';
+
+  @override
+  String get gemini_agy_default => 'Antigravity 自身的默认值';
+
+  @override
+  String get gemini_idle_timeout => '空闲会话关闭时间';
+
+  @override
+  String gemini_minutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String get gemini_api => 'Gemini API';
+
+  @override
+  String get gemini_api_switch => '使用 Gemini API';
+
+  @override
+  String get gemini_paid_per_call => '按调用次数从你的 Google 开发者额度中扣费。';
+
+  @override
+  String get gemini_estimate_note => '此处显示的花费是 Hermes 的估算，不是 Google 的账单。';
+
+  @override
+  String get gemini_key_ref_label => '1Password 引用';
+
+  @override
+  String get gemini_key_ref_hint => 'op://vault/item/field';
+
+  @override
+  String get gemini_key_ref_helper => 'Hermes 从 1Password 读取密钥，只保存在内存中。';
+
+  @override
+  String get gemini_key_ref_needed => '请先输入密钥的 1Password 引用';
+
+  @override
+  String get gemini_key_ref_invalid => '引用以 op:// 开头。密钥本身绝不会被接受。';
+
+  @override
+  String get gemini_key_test => '测试';
+
+  @override
+  String get gemini_key_works => '密钥可用';
+
+  @override
+  String get gemini_key_refused => '来自 1Password 的 Gemini API 密钥被拒绝';
+
+  @override
+  String get gemini_key_unreachable => '无法连接 1Password Connect';
+
+  @override
+  String get gemini_use_for => '将 Gemini API 用于';
+
+  @override
+  String get gemini_use_chats => '对话';
+
+  @override
+  String get gemini_use_chats_detail => '你设为 Gemini API 模型的对话';
+
+  @override
+  String get gemini_use_delegation => '委派的任务';
+
+  @override
+  String get gemini_use_delegation_detail => '要求在 Gemini API 模型上运行的线程和工作进程';
+
+  @override
+  String get gemini_use_background => '后台任务';
+
+  @override
+  String get gemini_use_background_detail => '标题、摘要、压缩及其他辅助调用';
+
+  @override
+  String get gemini_budget => '每月预算（美元）';
+
+  @override
+  String get gemini_budget_note => '依据你填写的 Google 开发者额度；未经核实';
+
+  @override
+  String gemini_budget_spent(String spent, String budget) {
+    return '本月 $spent / $budget（估算）';
+  }
+
+  @override
+  String gemini_budget_semantics(String spent, String budget) {
+    return 'Gemini API 预算，本月已用 $spent / $budget（估算）';
+  }
+
+  @override
+  String get gemini_budget_reached => '已达预算';
+
+  @override
+  String gemini_budget_warning(int percent) {
+    return '已用本月预算的 $percent%';
+  }
+
+  @override
+  String gemini_tokens_this_month(int tokens, int calls) {
+    return '本月 $tokens 个令牌 · $calls 次调用';
+  }
+
+  @override
+  String get gemini_at_limit => '达到上限时';
+
+  @override
+  String get gemini_at_limit_stop => '停止';
+
+  @override
+  String get gemini_at_limit_fallback => '回退';
+
+  @override
+  String gemini_fallback_model(String model, String provider) {
+    return '回退会将对话切换到 $model（$provider）';
+  }
+
+  @override
+  String get route_reason_turn_on_gemini => '请在设置中开启 Gemini API';
+
+  @override
+  String get route_reason_link_key => '请在设置中关联 Gemini API 密钥的 1Password 引用';
+
+  @override
+  String get route_reason_not_listed => 'Gemini API 未列出此模型';
+
+  @override
+  String get route_reason_not_signed_in =>
+      'Antigravity 未登录。在 Mac 上运行一次 `agy` 以登录。';
+
+  @override
+  String model_sheet_budget_line(String spent, String budget) {
+    return '本月 $spent / $budget';
+  }
+
+  @override
+  String get route_error_change_model => '更换模型';
 }

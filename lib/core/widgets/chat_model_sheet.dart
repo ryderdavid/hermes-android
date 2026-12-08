@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
+import '../models/gemini_routes.dart';
 import '../models/context_window.dart';
 import '../utils/model_picker_filter.dart';
+import '../utils/model_routes.dart';
 import 'context_window_ring.dart';
 import 'measure_size.dart';
+import 'route_labels.dart';
 
 /// What the model sheet returns on Apply.
 @immutable
@@ -58,6 +61,7 @@ class ChatModelSheet extends StatefulWidget {
     this.providerChoiceRequired = false,
     this.recents = const [],
     this.contextWindow,
+    this.routes = const {},
     super.key,
   });
 
@@ -87,6 +91,10 @@ class ChatModelSheet extends StatefulWidget {
   /// The chat's remaining model-window space, shown as a chip on the title
   /// row once the gateway reports it. Null or unreported: no chip.
   final ValueListenable<ContextWindowView>? contextWindow;
+
+  /// Route facts per provider slug: billing labels on the group header and
+  /// a metered route's budget line under it (gemini-chat-routes).
+  final Map<String, ModelRouteInfo> routes;
 
   static const searchFieldKey = Key('model-sheet-search');
 
@@ -122,6 +130,10 @@ class ChatModelSheet extends StatefulWidget {
       ValueKey<String>('model-chip-${provider ?? '__all__'}');
   static Key headerKey(String groupId) =>
       ValueKey<String>('model-group-$groupId');
+
+  /// The budget line under a metered provider's header.
+  static Key budgetLineKey(String groupId) =>
+      ValueKey<String>('model-group-budget-$groupId');
 
   /// One level in the thinking-effort menu.
   static Key effortKey(String effort) =>
@@ -217,6 +229,17 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
   double _headerExtent(BuildContext context) =>
       math.max(40, 20 + MediaQuery.textScalerOf(context).scale(20));
 
+  /// The budget line a metered group's header adds under its title.
+  double _budgetLineExtent(BuildContext context) =>
+      4 + MediaQuery.textScalerOf(context).scale(16);
+
+  ModelRouteInfo? _routeOf(ModelGroup group) =>
+      group.provider == null ? null : widget.routes[group.provider];
+
+  double _groupHeaderExtent(BuildContext context, ModelGroup group) =>
+      _headerExtent(context) +
+      (_routeOf(group)?.budget == null ? 0 : _budgetLineExtent(context));
+
   double _searchBarHeight(BuildContext context) =>
       math.max(48, 16 + MediaQuery.textScalerOf(context).scale(24));
 
@@ -241,11 +264,11 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     if (selected == null || !_listController.hasClients) return;
     final view = _view(context);
     final row = _rowExtent(context);
-    final header = _headerExtent(context);
     final title = _extentOf(_titleKey);
     final search = _extentOf(_searchKey);
     var offset = 0.0;
     for (final group in view.groups) {
+      final header = _groupHeaderExtent(context, group);
       final index = group.items.indexWhere(selected.sameAs);
       if (index >= 0) {
         final target = offset + index * row;
@@ -856,7 +879,7 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
 
   List<Widget> _buildModelSlivers(BuildContext context, ModelPickerView view) {
     final rowExtent = _rowExtent(context);
-    final headerExtent = _headerExtent(context);
+    final l10n = context.l10n;
     return [
       for (final group in view.groups)
         SliverMainAxisGroup(
@@ -872,8 +895,20 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
                     ? group.provider
                     : null,
                 count: group.items.length,
-                extent: headerExtent,
+                extent: _groupHeaderExtent(context, group),
                 background: Theme.of(context).colorScheme.surfaceContainerLow,
+                labels: _routeOf(group)?.labels ?? const [],
+                budgetKey: ChatModelSheet.budgetLineKey(group.id),
+                budgetLine: switch (_routeOf(group)?.budget) {
+                  null => null,
+                  final budget when budget.stopped =>
+                    l10n.gemini_budget_reached,
+                  final budget => l10n.model_sheet_budget_line(
+                    formatUsd(context, budget.spentUsd),
+                    formatUsd(context, budget.monthlyUsd),
+                  ),
+                },
+                budgetReached: _routeOf(group)?.budget?.stopped ?? false,
               ),
             ),
             SliverPadding(
@@ -896,13 +931,25 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     final l10n = context.l10n;
     final selected = choice.sameAs(_selected);
     final isDefault = choice.sameAs(widget.defaultChoice);
-    final fg = selected ? scheme.onPrimaryContainer : scheme.onSurface;
+    final available = choice.available;
+    // A row that cannot be used yet reads quieter but keeps text roles (no
+    // alpha blend), so its reason still meets 4.5:1.
+    final fg = selected
+        ? scheme.onPrimaryContainer
+        : available
+        ? scheme.onSurface
+        : scheme.onSurfaceVariant;
     final muted = selected
         ? scheme.onPrimaryContainer.withValues(alpha: 0.8)
         : scheme.onSurfaceVariant;
+    final reason = choice.unavailableReason?.trim() ?? '';
     final subtitleParts = <String>[
-      if (choice.title != choice.model) choice.model,
-      if (pinned) choice.providerTitle,
+      if (!available && reason.isNotEmpty)
+        localizedRouteReason(l10n, reason)
+      else ...[
+        if (choice.title != choice.model) choice.model,
+        if (pinned) choice.providerTitle,
+      ],
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -914,9 +961,11 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => setState(() => _selected = choice),
+          // A row that cannot be used yet is not selectable.
+          onTap: available ? () => setState(() => _selected = choice) : null,
           child: Semantics(
             selected: selected,
+            enabled: available,
             inMutuallyExclusiveGroup: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -963,7 +1012,10 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (selected) Icon(Icons.check, color: scheme.primary),
+                  if (selected)
+                    Icon(Icons.check, color: scheme.primary)
+                  else if (!available)
+                    Icon(Icons.block, color: scheme.onSurfaceVariant),
                 ],
               ),
             ),
@@ -982,6 +1034,10 @@ class _GroupHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.extent,
     required this.background,
     this.subtitle,
+    this.labels = const [],
+    this.budgetLine,
+    this.budgetKey,
+    this.budgetReached = false,
   });
 
   final Key key;
@@ -990,6 +1046,15 @@ class _GroupHeaderDelegate extends SliverPersistentHeaderDelegate {
   final int count;
   final double extent;
   final Color background;
+
+  /// The route's billing labels, as text pills after the title.
+  final List<RouteLabel> labels;
+
+  /// This month's estimate against the budget (or "Budget reached"), one
+  /// line under the title.
+  final String? budgetLine;
+  final Key? budgetKey;
+  final bool budgetReached;
 
   @override
   double get minExtent => extent;
@@ -1017,24 +1082,56 @@ class _GroupHeaderDelegate extends SliverPersistentHeaderDelegate {
       alignment: Alignment.bottomLeft,
       child: Semantics(
         header: true,
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                subtitle == null
-                    ? title.toUpperCase()
-                    : '${title.toUpperCase()} · $subtitle',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          subtitle == null
+                              ? title.toUpperCase()
+                              : '${title.toUpperCase()} · $subtitle',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        ),
+                      ),
+                      for (final label in labels) ...[
+                        const SizedBox(width: 6),
+                        RouteLabelChip(label: label, dense: true),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$count',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '$count',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+            if (budgetLine != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  budgetLine!,
+                  key: budgetKey,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: budgetReached
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -1048,7 +1145,10 @@ class _GroupHeaderDelegate extends SliverPersistentHeaderDelegate {
       oldDelegate.count != count ||
       oldDelegate.extent != extent ||
       oldDelegate.background != background ||
-      oldDelegate.key != key;
+      oldDelegate.key != key ||
+      !listEquals(oldDelegate.labels, labels) ||
+      oldDelegate.budgetLine != budgetLine ||
+      oldDelegate.budgetReached != budgetReached;
 }
 
 /// A rounded-square provider monogram; tone picked from the scheme by slug

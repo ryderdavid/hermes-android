@@ -506,22 +506,68 @@ get the surface tools and the bridge.
 
 Checked against
 `openspec/changes/material-expressive-default/specs/material-expressive-design/spec.md`.
+Task 6.1's plan, written before the UI code (hmy-uca3.1) and kept as the
+record of what was built.
 
-- **Settings page:** existing `SettingsGroup`, `ListTile`,
-  `SwitchListTile`, `TonalIcon`, text fields from `hermesTheme`.
-- **Route chips:** M3 assist chips, non-interactive labels, colors from
-  `secondaryContainer` (Subscription), `tertiaryContainer` (Metered) and
-  `surfaceContainerHigh` with an outline (Experimental), so the labels
-  differ by text first and color second.
-- **Budget meter:** M3 Expressive linear progress indicator; role changes
-  at 80% and 100% are paired with text, never color alone.
-- **Stop / Fall back:** M3 segmented button, single choice.
-- **Errors:** existing `InlineErrorBanner` in Settings and the assistant
-  error row in chat.
+- **Settings page** (`lib/core/screens/gemini_settings_screen.dart`):
+  existing `SettingsGroup`, `ListTile` with `TonalIcon` (the entry in the
+  Model section is a 72 dp `ListTile` like Appearance), `SwitchListTile`,
+  `TextField` from `hermesTheme`'s input decoration, `FilledButton.tonal`
+  (Test) and `TextButton` (Save), `LargeHeader`, `ErrorState` and
+  `InlineErrorBanner`. Pickers (default models, idle timeout) are a
+  `SimpleDialog` of `ListTile`s. Gaps are `HermesSpacing` tokens.
+- **Route chips** (`lib/core/widgets/route_labels.dart`): Flutter's base
+  `Chip` (the non-interactive M3 chip: no ink, no focus), compact density,
+  `labelLarge`, `HermesRadius.sm` from `chipTheme`. Colours:
+  `secondaryContainer`/`onSecondaryContainer` (Subscription),
+  `tertiaryContainer`/`onTertiaryContainer` (Metered),
+  `surfaceContainerHigh`/`onSurfaceVariant` with an `outline` border
+  (Experimental). Labels differ by text first and colour second.
+- **Budget meter**: M3 Expressive determinate `LinearProgressIndicator`
+  (`year2023: false`): 4 dp track, 4 dp indicator–track gap and a stop
+  indicator (MDC-Android `Widget.Material3.LinearProgressIndicator`
+  `trackThickness`, `indicatorTrackGapSize`). Indicator
+  `HermesProgressRoles.linearIndicator` (primary), `tertiary` from 80%,
+  `error` at 100%; track `HermesProgressRoles.linearTrack`
+  (`LinearProgressIndicatorTokens.TrackColor`, secondaryContainer). Each
+  role change is paired with text ("80% of this month's budget used",
+  "Budget reached") and "$X of $Y this month (estimate)"; the meter is
+  spoken as "Gemini API budget, $X of $Y used this month (estimate)" with
+  the percentage as its value.
+- **Stop / Fall back**: M3 `SegmentedButton`, single choice, styled by
+  `segmentedButtonTheme` (48 dp target).
+- **Model sheet**: labels are pills after the provider header's title;
+  the budget line is one `bodySmall` line under it (`onSurfaceVariant`, or
+  `error` for "Budget reached"). An unavailable row keeps the row layout,
+  has no ink (`onTap: null`, `Semantics(enabled: false)`), shows its title
+  in `onSurfaceVariant`, its reason as the subtitle and a `block` icon.
+  No alpha blends at the call site.
+- **Errors**: the chat's route failure row
+  (`lib/core/widgets/route_error_row.dart`) is an `errorContainer` block
+  shaped like `InlineErrorBanner` (`HermesRadius.card`), the gateway's line
+  in `onErrorContainer`, and `TextButton`s Retry and Change model. Route
+  notes (fresh session, budget notices) reuse the chat's notice
+  `ActivityRow`.
 - **Motion:** none new; reduced motion unaffected.
-- **Accessibility:** 48 dp targets; the meter announces "Gemini API budget,
-  X of Y dollars used this month".
-- **Deviations:** none planned.
+- **Accessibility:** 48 dp targets (switch tiles, list tiles, the segmented
+  button and the error row's buttons, tested); contrast measured by
+  `test/gemini_routes_contrast_test.dart` across light, dark and pure
+  black, blue seed and Hermes gold (lowest value of the six):
+  route label text on its fill 7.20:1 (Subscription, Metered) and 7.56:1
+  (Experimental); the Experimental outline on the tile 4.06:1; the meter
+  on the tile 5.84:1 (primary), 5.84:1 (tertiary), 5.85:1 (error);
+  warning text 5.84:1 and "Budget reached" 5.85:1 on the tile; the error
+  row's text and buttons 7.24:1; an unavailable row's reason 8.41:1.
+- **Deviations:**
+  - The model sheet's labels are small text pills (`labelSmall`,
+    `HermesRadius.sm`), not 32 dp chips: the sticky provider header is
+    40 dp tall and the label is not an action. Same text, same colour
+    roles as the page's chips. Marked in code (`RouteLabelChip.dense`).
+  - The design named "the existing assistant error row"; the app has none
+    (a failed turn was a plain reply bubble), so the route failure row is
+    new, built from `InlineErrorBanner`'s tokens. Its text buttons take
+    `onErrorContainer` as foreground, because `primary` on
+    `errorContainer` does not reach 4.5:1 in every scheme.
 
 ## Risks / Trade-offs
 

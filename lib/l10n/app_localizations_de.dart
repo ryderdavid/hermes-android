@@ -6567,4 +6567,202 @@ class AppLocalizationsDe extends AppLocalizations {
   String mock_pin_label(int n, String label) {
     return '$n. $label';
   }
+
+  @override
+  String get gemini_settings_title => 'Gemini';
+
+  @override
+  String get gemini_settings_summary =>
+      'Antigravity im Abo und die abgerechnete Gemini API';
+
+  @override
+  String get route_label_subscription => 'Abo';
+
+  @override
+  String get route_label_metered => 'Nach Verbrauch';
+
+  @override
+  String get route_label_experimental => 'Experimentell';
+
+  @override
+  String get gemini_antigravity => 'Antigravity';
+
+  @override
+  String get gemini_antigravity_summary =>
+      'Gemini über die agy-CLI auf dem Mac, bezahlt mit deinem Antigravity-Abo.';
+
+  @override
+  String get gemini_status_ready => 'Bereit';
+
+  @override
+  String get gemini_status_not_signed_in => 'Nicht angemeldet';
+
+  @override
+  String get gemini_status_not_installed => 'Nicht installiert';
+
+  @override
+  String get gemini_status_unknown => 'Noch nicht geprüft';
+
+  @override
+  String get gemini_status_unknown_detail =>
+      'Hermes erfährt das, wenn ein Antigravity-Chat startet oder die Modellliste aktualisiert wird.';
+
+  @override
+  String get gemini_sign_in_instruction =>
+      'Führe `agy` einmal auf dem Mac aus, um dich anzumelden';
+
+  @override
+  String get gemini_install_instruction =>
+      'Installiere die Antigravity-CLI auf dem Mac';
+
+  @override
+  String get gemini_default_model => 'Standardmodell';
+
+  @override
+  String get gemini_agy_default => 'Standard von Antigravity';
+
+  @override
+  String get gemini_idle_timeout => 'Inaktive Sitzung schließen nach';
+
+  @override
+  String gemini_minutes(int minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
+  String get gemini_api => 'Gemini API';
+
+  @override
+  String get gemini_api_switch => 'Gemini API verwenden';
+
+  @override
+  String get gemini_paid_per_call =>
+      'Pro Aufruf aus deinem Google-Entwicklerguthaben bezahlt.';
+
+  @override
+  String get gemini_estimate_note =>
+      'Die Ausgaben hier sind Hermes’ Schätzung, nicht Googles Rechnung.';
+
+  @override
+  String get gemini_key_ref_label => '1Password-Referenz';
+
+  @override
+  String get gemini_key_ref_hint => 'op://vault/item/field';
+
+  @override
+  String get gemini_key_ref_helper =>
+      'Hermes liest den Schlüssel aus 1Password und hält ihn nur im Speicher.';
+
+  @override
+  String get gemini_key_ref_needed =>
+      'Gib zuerst die 1Password-Referenz des Schlüssels ein';
+
+  @override
+  String get gemini_key_ref_invalid =>
+      'Eine Referenz beginnt mit op://. Der Schlüssel selbst wird nie angenommen.';
+
+  @override
+  String get gemini_key_test => 'Testen';
+
+  @override
+  String get gemini_key_works => 'Schlüssel funktioniert';
+
+  @override
+  String get gemini_key_refused =>
+      'Der Gemini-API-Schlüssel aus 1Password wurde abgelehnt';
+
+  @override
+  String get gemini_key_unreachable => '1Password Connect ist nicht erreichbar';
+
+  @override
+  String get gemini_use_for => 'Gemini API verwenden für';
+
+  @override
+  String get gemini_use_chats => 'Chats';
+
+  @override
+  String get gemini_use_chats_detail =>
+      'Ein Chat, den du auf ein Gemini-API-Modell stellst';
+
+  @override
+  String get gemini_use_delegation => 'Delegierte Aufgaben';
+
+  @override
+  String get gemini_use_delegation_detail =>
+      'Threads und Worker, die auf einem Gemini-API-Modell laufen sollen';
+
+  @override
+  String get gemini_use_background => 'Hintergrundaufgaben';
+
+  @override
+  String get gemini_use_background_detail =>
+      'Titel, Zusammenfassungen, Komprimierung und andere Nebenaufrufe';
+
+  @override
+  String get gemini_budget => 'Monatsbudget (USD)';
+
+  @override
+  String get gemini_budget_note =>
+      'Aus deinem angegebenen Google-Entwicklerguthaben; nicht geprüft';
+
+  @override
+  String gemini_budget_spent(String spent, String budget) {
+    return '$spent von $budget in diesem Monat (Schätzung)';
+  }
+
+  @override
+  String gemini_budget_semantics(String spent, String budget) {
+    return 'Gemini-API-Budget, $spent von $budget in diesem Monat verbraucht (Schätzung)';
+  }
+
+  @override
+  String get gemini_budget_reached => 'Budget erreicht';
+
+  @override
+  String gemini_budget_warning(int percent) {
+    return '$percent % des Monatsbudgets verbraucht';
+  }
+
+  @override
+  String gemini_tokens_this_month(int tokens, int calls) {
+    return '$tokens Tokens · $calls Aufrufe in diesem Monat';
+  }
+
+  @override
+  String get gemini_at_limit => 'Beim Limit';
+
+  @override
+  String get gemini_at_limit_stop => 'Stoppen';
+
+  @override
+  String get gemini_at_limit_fallback => 'Ausweichen';
+
+  @override
+  String gemini_fallback_model(String model, String provider) {
+    return 'Ausweichen wechselt den Chat zu $model ($provider)';
+  }
+
+  @override
+  String get route_reason_turn_on_gemini =>
+      'Schalte die Gemini API in den Einstellungen ein';
+
+  @override
+  String get route_reason_link_key =>
+      'Verknüpfe in den Einstellungen die 1Password-Referenz des Gemini-API-Schlüssels';
+
+  @override
+  String get route_reason_not_listed =>
+      'Die Gemini API führt dieses Modell nicht';
+
+  @override
+  String get route_reason_not_signed_in =>
+      'Antigravity ist nicht angemeldet. Führe `agy` einmal auf dem Mac aus, um dich anzumelden.';
+
+  @override
+  String model_sheet_budget_line(String spent, String budget) {
+    return '$spent von $budget in diesem Monat';
+  }
+
+  @override
+  String get route_error_change_model => 'Modell ändern';
 }

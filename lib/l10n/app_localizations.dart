@@ -10516,6 +10516,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n}. {label}'**
   String mock_pin_label(int n, String label);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get gemini_settings_title;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Antigravity on your subscription and the metered Gemini API'**
+  String get gemini_settings_summary;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get route_label_subscription;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Metered'**
+  String get route_label_metered;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental'**
+  String get route_label_experimental;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Antigravity'**
+  String get gemini_antigravity;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini through the agy CLI on the Mac, paid by your Antigravity subscription.'**
+  String get gemini_antigravity_summary;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get gemini_status_ready;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get gemini_status_not_signed_in;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get gemini_status_not_installed;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get gemini_status_unknown;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes learns this when an Antigravity chat starts or the model list is refreshed.'**
+  String get gemini_status_unknown_detail;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Run `agy` once on the Mac to sign in'**
+  String get gemini_sign_in_instruction;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Install Antigravity CLI on the Mac'**
+  String get gemini_install_instruction;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Default model'**
+  String get gemini_default_model;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Antigravity’s own default'**
+  String get gemini_agy_default;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Close an idle session after'**
+  String get gemini_idle_timeout;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String gemini_minutes(int minutes);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API'**
+  String get gemini_api;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Gemini API'**
+  String get gemini_api_switch;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid per call from your Google developer credit.'**
+  String get gemini_paid_per_call;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Spend shown here is Hermes’ estimate, not Google’s bill.'**
+  String get gemini_estimate_note;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'1Password reference'**
+  String get gemini_key_ref_label;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'op://vault/item/field'**
+  String get gemini_key_ref_hint;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes reads the key from 1Password and keeps it in memory only.'**
+  String get gemini_key_ref_helper;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the key’s 1Password reference first'**
+  String get gemini_key_ref_needed;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'A reference starts with op://. The key itself is never accepted.'**
+  String get gemini_key_ref_invalid;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get gemini_key_test;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Key works'**
+  String get gemini_key_works;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'The Gemini API key from 1Password was refused'**
+  String get gemini_key_refused;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach 1Password Connect'**
+  String get gemini_key_unreachable;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Gemini API for'**
+  String get gemini_use_for;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get gemini_use_chats;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'A chat you set to a Gemini API model'**
+  String get gemini_use_chats_detail;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Delegated tasks'**
+  String get gemini_use_delegation;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Threads and workers asked to run on a Gemini API model'**
+  String get gemini_use_delegation_detail;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Background tasks'**
+  String get gemini_use_background;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Titles, summaries, compression and other side calls'**
+  String get gemini_use_background_detail;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget (USD)'**
+  String get gemini_budget;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'From your stated Google developer credit; not checked'**
+  String get gemini_budget_note;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {budget} this month (estimate)'**
+  String gemini_budget_spent(String spent, String budget);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API budget, {spent} of {budget} used this month (estimate)'**
+  String gemini_budget_semantics(String spent, String budget);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Budget reached'**
+  String get gemini_budget_reached;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of this month’s budget used'**
+  String gemini_budget_warning(int percent);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} tokens · {calls} calls this month'**
+  String gemini_tokens_this_month(int tokens, int calls);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'At the limit'**
+  String get gemini_at_limit;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get gemini_at_limit_stop;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Fall back'**
+  String get gemini_at_limit_fallback;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Fall back moves the chat to {model} ({provider})'**
+  String gemini_fallback_model(String model, String provider);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the Gemini API in Settings'**
+  String get route_reason_turn_on_gemini;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Link the Gemini API key’s 1Password reference in Settings'**
+  String get route_reason_link_key;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'The Gemini API does not list this model'**
+  String get route_reason_not_listed;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Antigravity is not signed in. Run `agy` once on the Mac to sign in.'**
+  String get route_reason_not_signed_in;
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {budget} this month'**
+  String model_sheet_budget_line(String spent, String budget);
+
+  /// Gemini chat routes (openspec gemini-chat-routes).
+  ///
+  /// In en, this message translates to:
+  /// **'Change model'**
+  String get route_error_change_model;
 }
 
 class _AppLocalizationsDelegate

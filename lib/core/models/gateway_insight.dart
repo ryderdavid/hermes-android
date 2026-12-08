@@ -83,7 +83,10 @@ class GatewayInterimTransition {
   }
 }
 
-enum GatewayNoticeKind { background, review }
+/// [route]: a model route's one-line note in the chat (openspec
+/// gemini-chat-routes GR4, GR15): Antigravity started a fresh session, or a
+/// Gemini API budget notice.
+enum GatewayNoticeKind { background, review, route }
 
 class GatewayNotice {
   static const _maxTextLength = 4000;
@@ -263,12 +266,31 @@ class GatewayNotice {
           ? 'Background task completed'
           : 'Background task $taskId completed',
     GatewayNoticeKind.review => 'Hermes review',
+    GatewayNoticeKind.route => '',
   };
+
+  /// The gateway's route notes, by their fixed openings
+  /// (`agent/antigravity_chat.py` FRESH_SESSION_NOTE, `agent/gemini_route.py`
+  /// budget notices). Any other status line stays a transient status.
+  static const _routeNoticeOpenings = [
+    'Antigravity started a fresh session',
+    'Gemini API budget',
+  ];
+
+  /// A route note from a `status.update` frame, or null.
+  static GatewayNotice? _routeNotice(Map<String, dynamic> data) {
+    final text = safeLine(data['text']?.toString(), _maxTextLength);
+    if (text == null) return null;
+    final trimmed = text.trim();
+    if (!_routeNoticeOpenings.any(trimmed.startsWith)) return null;
+    return GatewayNotice(kind: GatewayNoticeKind.route, text: trimmed);
+  }
 
   static GatewayNotice? fromGatewayEvent(
     String eventType,
     Map<String, dynamic> data,
   ) {
+    if (eventType == 'status.update') return _routeNotice(data);
     if (eventType != 'background.complete' && eventType != 'review.summary') {
       return null;
     }
@@ -371,6 +393,7 @@ class GatewayNotice {
     final kind = switch (json['kind']) {
       'review' => GatewayNoticeKind.review,
       'background' => GatewayNoticeKind.background,
+      'route' => GatewayNoticeKind.route,
       _ => null,
     };
     final text = safeLine(json['text']?.toString(), _maxTextLength);
