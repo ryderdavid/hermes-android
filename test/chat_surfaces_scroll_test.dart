@@ -2,6 +2,7 @@
 // across the history re-read that follows a card action, across the
 // keyboard opening, and when it is opened; scrolled up by hand, it stays
 // exactly where the owner left it.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -239,6 +240,69 @@ Future<void> _replyToAction(
   });
   await tester.pump();
 }
+
+/// A card that is read from the gateway only when [gate] completes, as a
+/// slow gateway or a card read again long after its turn.
+class _GatedSurfacesGateway extends FakeSurfacesGateway {
+  final gate = Completer<void>();
+
+  @override
+  Future<SurfaceEnvelope> getSurface(String surfaceId) async {
+    await gate.future;
+    return super.getSurface(surfaceId);
+  }
+}
+
+/// The streaming briefing card at [stage]: 0 a title only, 1 a header,
+/// 2..6 rows 1..5, 7 a chart as well.
+List<Map<String, dynamic>> _briefing(int stage) {
+  final children = [
+    'title',
+    if (stage >= 1) 'header',
+    for (var row = 1; row <= 5 && stage > row; row++) 'row$row',
+    if (stage >= 7) 'chart',
+  ];
+  return a2uiMessages([
+    a2uiCard('root', 'col'),
+    a2uiColumn('col', children),
+    a2uiText('title', 'Briefing'),
+    if (stage >= 1) a2uiText('header', 'Where the week went'),
+    for (var row = 1; row <= 5 && stage > row; row++)
+      a2uiText('row$row', 'Line item $row'),
+    if (stage >= 7)
+      {
+        'id': 'chart',
+        'component': 'Chart',
+        'kind': 'bar',
+        'series': [
+          {
+            'name': 'Hours',
+            'points': [
+              {'x': 'Mon', 'y': 3},
+              {'x': 'Tue', 'y': 5},
+              {'x': 'Wed', 'y': 4},
+            ],
+          },
+        ],
+        'summary': 'Hours by day: 3, 5 and 4.',
+      },
+  ]);
+}
+
+Map<String, dynamic> _snapshotWire(SurfaceEnvelope envelope) => {
+  'schema': 1,
+  'surface_id': envelope.surfaceId,
+  'name': envelope.name,
+  'renderer': envelope.renderer,
+  'renderer_version': envelope.rendererVersion,
+  'catalog_id': envelope.catalogId,
+  'revision': envelope.revision,
+  'title': envelope.title,
+  'fallback_text': envelope.fallbackText,
+  'status': envelope.status.wire,
+  'actions': envelope.actions,
+  'payload': envelope.payload,
+};
 
 void main() {
   setUp(() {
@@ -555,5 +619,129 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 11));
+  });
+  testWidgets('scrolled up, a card above the read paragraph streams a '
+      'header, five rows and a chart, and the paragraph moves 0px (task 5.1)', (
+    tester,
+  ) async {
+    final gateway = FakeSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = a2uiEnvelope(_briefing(0), title: 'Briefing');
+    final hook = TestDesktopAsyncEventHook();
+    final rows = <Map<String, dynamic>>[
+      ..._filler(),
+      {'id': 20, 'role': 'user', 'content': 'Brief me on the week'},
+      ..._cardRows(firstId: 21, name: 'briefing', title: 'Briefing'),
+      {
+        'id': 23,
+        'role': 'assistant',
+        'content':
+            'The paragraph being read\n${List.filled(4, 'and its lines').join('\n')}',
+      },
+      for (var i = 0; i < 8; i++)
+        {
+          'id': 30 + i,
+          'role': i.isEven ? 'user' : 'assistant',
+          'content': 'later $i\n${List.filled(6, 'filler').join('\n')}',
+        },
+    ];
+    await _pumpChat(tester, gateway: gateway, hook: hook, rows: () => rows);
+
+    // Scroll up until the card's top is just above the view and the
+    // paragraph below it is in view.
+    final card = find.byKey(const Key('surface-card-$a2uiSurfaceId'));
+    final paragraph = find.textContaining(
+      'The paragraph being read',
+      findRichText: true,
+    );
+    final viewport = tester.getRect(find.byType(Scrollable).first);
+    for (var i = 0; i < 40 && card.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 300));
+      await tester.pumpAndSettle();
+    }
+    expect(card, findsOneWidget);
+    final position = _position(tester);
+    position.jumpTo(
+      position.pixels + tester.getRect(card).top - viewport.top + 40,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(card).top, lessThan(viewport.top));
+    final before = tester.getRect(paragraph.first).top;
+    expect(before, inInclusiveRange(viewport.top, viewport.bottom - 100));
+    final cardBefore = tester.getRect(card).height;
+
+    for (var stage = 1; stage <= 7; stage++) {
+      hook.handler!(
+        StreamEvent(
+          type: SurfaceEventType.snapshot,
+          data: {
+            'surface': _snapshotWire(
+              a2uiEnvelope(
+                _briefing(stage),
+                title: 'Briefing',
+                revision: stage + 1,
+              ),
+            ),
+          },
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(
+        tester.getRect(paragraph.first).top,
+        moreOrLessEquals(before, epsilon: 0.01),
+        reason: 'stage $stage',
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(paragraph.first).top,
+      moreOrLessEquals(before, epsilon: 0.01),
+    );
+    // The card grew by its header, rows and chart, and the way back to the
+    // end is still there.
+    expect(tester.getRect(card).height, greaterThan(cardBefore + 150));
+    expect(find.text('Line item 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Go to end'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('at its end after a card turn, a card that settles its height '
+      '14 s later is followed: no drift off the end (hmy-lt7.20)', (
+    tester,
+  ) async {
+    final gateway = _GatedSurfacesGateway()
+      ..surfaces[a2uiSurfaceId] = a2uiEnvelope(
+        a2uiCalculator(),
+        title: 'Calculator',
+      );
+    final hook = TestDesktopAsyncEventHook();
+    final rows = <Map<String, dynamic>>[
+      ..._filler(),
+      {'id': 20, 'role': 'user', 'content': 'Draw a calculator'},
+      ..._cardRows(firstId: 21, name: 'calculator', title: 'Calculator'),
+      {'id': 23, 'role': 'assistant', 'content': 'There it is.'},
+    ];
+    await _pumpChat(tester, gateway: gateway, hook: hook, rows: () => rows);
+    final position = _position(tester);
+    expect(position.pixels, position.maxScrollExtent);
+    final extentBefore = position.maxScrollExtent;
+
+    // Long after the turn and every end alignment, the card is read and
+    // laid out, taller than what stood in for it.
+    await tester.pump(const Duration(seconds: 14));
+    gateway.gate.complete();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sum:'), findsWidgets);
+    expect(position.maxScrollExtent, greaterThan(extentBefore + 50));
+    expect(position.pixels, position.maxScrollExtent);
+    expect(find.text('There it is.').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Go to end'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 5));
   });
 }
