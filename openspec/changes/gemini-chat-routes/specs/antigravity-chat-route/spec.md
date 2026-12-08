@@ -177,6 +177,7 @@ use the Antigravity route, and Hermes' compression SHALL NOT run on an
 Antigravity chat.
 
 #### Scenario: Title for an Antigravity chat
-- **WHEN** a new Antigravity chat gets its title
-- **THEN** the title is made by the configured auxiliary model, not by
-  `agy`
+- **WHEN** a new Antigravity chat has no title from the owner or the
+  auxiliary model and `agy` reports a session title
+- **THEN** the chat takes `agy`'s title, and a title the owner set or the
+  auxiliary model wrote is never replaced
