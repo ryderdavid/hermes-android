@@ -7,6 +7,7 @@ import '../models/project_board.dart';
 import '../services/project_board_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/project_board_parts.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One card's journey (hmy-cc3m.6): Picked up, Worked (every attempt), Handed
 /// off, Verifying, Landed, Closed in Beads. Each step is drawn from its own
@@ -88,7 +89,7 @@ class _ProjectExecutionScreenState extends State<ProjectExecutionScreen> {
                 children: [
                   if (_failed)
                     BoardStatePanel(
-                      icon: Icons.error_outline_rounded,
+                      icon: HermesIcons.error,
                       title: l10n.project_exec_failed_read,
                       onRetry: _read,
                     )
@@ -183,10 +184,10 @@ class _Journey extends StatelessWidget {
                           dense: true,
                           leading: Icon(
                             attempt.outcome == null
-                                ? Icons.radio_button_checked_rounded
+                                ? HermesIcons.radioButtonCheckedFill
                                 : attempt.outcome == 'completed'
-                                ? Icons.check_circle_rounded
-                                : Icons.error_outline_rounded,
+                                ? HermesIcons.checkCircleFill
+                                : HermesIcons.error,
                             color:
                                 attempt.outcome == null ||
                                     attempt.outcome == 'completed'
@@ -257,8 +258,8 @@ class _Journey extends StatelessWidget {
                           children: [
                             Icon(
                               check.value
-                                  ? Icons.check_rounded
-                                  : Icons.close_rounded,
+                                  ? HermesIcons.check
+                                  : HermesIcons.close,
                               size: 16,
                               color: check.value
                                   ? scheme.primary
@@ -374,7 +375,7 @@ class _Step extends StatelessWidget {
       JourneyState.done => CircleAvatar(
         radius: 12,
         backgroundColor: scheme.primary,
-        child: Icon(Icons.check_rounded, size: 15, color: scheme.onPrimary),
+        child: Icon(HermesIcons.check, size: 15, color: scheme.onPrimary),
       ),
       JourneyState.active => ShapeMark(
         style: const MarkStyle(ExpressiveShape.cookie, MarkTone.primary),
@@ -385,7 +386,7 @@ class _Step extends StatelessWidget {
       JourneyState.failed => CircleAvatar(
         radius: 12,
         backgroundColor: scheme.error,
-        child: Icon(Icons.close_rounded, size: 15, color: scheme.onError),
+        child: Icon(HermesIcons.close, size: 15, color: scheme.onError),
       ),
       _ => Container(
         width: 24,

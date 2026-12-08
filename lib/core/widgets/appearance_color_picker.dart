@@ -7,6 +7,7 @@ import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../services/appearance_preferences.dart';
 import '../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Appearance → Color: a row of palette swatches, Pixel wallpaper-picker
 /// style, plus the Pure black switch.
@@ -63,7 +64,7 @@ class AppearanceColorPicker extends StatelessWidget {
             (wallpaperAvailable ? theme.colorScheme : null) ??
             hermesColorScheme(brightness),
         enabled: wallpaperAvailable,
-        icon: Icons.wallpaper,
+        icon: HermesIcons.wallpaper,
       ),
       _ColorOption(
         source: ColorSource.hermesGold,
@@ -98,7 +99,7 @@ class AppearanceColorPicker extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              leading: const Icon(Icons.palette_outlined),
+              leading: const Icon(HermesIcons.palette),
               title: Text(l10n.color_label),
               subtitle: Text(
                 selected == null
@@ -136,7 +137,7 @@ class AppearanceColorPicker extends StatelessWidget {
             ),
             SwitchListTile(
               key: const Key('appearance-pure-black'),
-              secondary: const Icon(Icons.contrast),
+              secondary: const Icon(HermesIcons.contrast),
               title: Text(l10n.pure_black),
               subtitle: Text(l10n.pure_black_description),
               value: appearance.pureBlack,
@@ -237,7 +238,7 @@ class _Swatch extends StatelessWidget {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
-                                  Icons.check,
+                                  HermesIcons.check,
                                   size: 16,
                                   color: scheme.onPrimaryContainer,
                                 ),

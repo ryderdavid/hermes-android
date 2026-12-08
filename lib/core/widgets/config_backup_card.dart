@@ -4,6 +4,7 @@ import '../services/config_backup.dart';
 import '../services/config_backup_service.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 /// Result of the export sheet: the passphrase the user chose.
 class ExportPassphraseChoice {
   final String passphrase;
@@ -89,7 +90,7 @@ class _ExportPassphraseSheetState extends State<ExportPassphraseSheet> {
             decoration: InputDecoration(
               labelText: context.l10n.passphrase,
               suffixIcon: IconButton(
-                icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                icon: Icon(_obscure ? HermesIcons.visibility : HermesIcons.visibilityOff),
                 onPressed: () => setState(() => _obscure = !_obscure),
                 tooltip: _obscure ? context.l10n.show_passphrase : context.l10n.hide_passphrase,
               ),
@@ -123,7 +124,7 @@ class _ExportPassphraseSheetState extends State<ExportPassphraseSheet> {
               FilledButton.icon(
                 key: const Key('export_confirm_button'),
                 onPressed: _submit,
-                icon: const Icon(Icons.lock),
+                icon: const Icon(HermesIcons.lock),
                 label: Text(context.l10n.export_label),
               ),
             ],
@@ -190,7 +191,7 @@ class _ImportOptionsSheetState extends State<ImportOptionsSheet> {
             decoration: InputDecoration(
               labelText: context.l10n.passphrase,
               suffixIcon: IconButton(
-                icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                icon: Icon(_obscure ? HermesIcons.visibility : HermesIcons.visibilityOff),
                 onPressed: () => setState(() => _obscure = !_obscure),
                 tooltip: _obscure ? context.l10n.show_passphrase : context.l10n.hide_passphrase,
               ),
@@ -243,7 +244,7 @@ class _ImportOptionsSheetState extends State<ImportOptionsSheet> {
               FilledButton.icon(
                 key: const Key('import_confirm_button'),
                 onPressed: _submit,
-                icon: const Icon(Icons.restore),
+                icon: const Icon(HermesIcons.restore),
                 label: Text(context.l10n.restore),
               ),
             ],
@@ -383,7 +384,7 @@ class _ConfigBackupCardState extends State<ConfigBackupCard> {
             Row(
               children: [
                 Icon(
-                  Icons.settings_backup_restore,
+                  HermesIcons.settingsBackupRestore,
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
@@ -411,7 +412,7 @@ class _ConfigBackupCardState extends State<ConfigBackupCard> {
                     child: OutlinedButton.icon(
                       key: const Key('config_export_button'),
                       onPressed: _runExport,
-                      icon: const Icon(Icons.upload_file),
+                      icon: const Icon(HermesIcons.uploadFile),
                       label: Text(context.l10n.export_label),
                     ),
                   ),
@@ -420,7 +421,7 @@ class _ConfigBackupCardState extends State<ConfigBackupCard> {
                     child: OutlinedButton.icon(
                       key: const Key('config_import_button'),
                       onPressed: _runImport,
-                      icon: const Icon(Icons.download),
+                      icon: const Icon(HermesIcons.download),
                       label: Text(context.l10n.import_label),
                     ),
                   ),

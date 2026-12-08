@@ -12,6 +12,7 @@ import '../widgets/chat_density_settings_card.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/text_size_settings_card.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Appearance, as its own page like Pixel's "Wallpaper & style": a live
 /// preview, the theme as a connected button group, the palette swatches and
@@ -104,19 +105,19 @@ class ThemeModeSelector extends StatelessWidget {
             ConnectedButton(
               value: ThemeMode.system,
               label: l10n.system,
-              icon: Icons.brightness_auto_outlined,
+              icon: HermesIcons.brightnessAuto,
               key: const Key('theme-mode-system'),
             ),
             ConnectedButton(
               value: ThemeMode.light,
               label: l10n.light,
-              icon: Icons.light_mode_outlined,
+              icon: HermesIcons.lightMode,
               key: const Key('theme-mode-light'),
             ),
             ConnectedButton(
               value: ThemeMode.dark,
               label: l10n.dark,
-              icon: Icons.dark_mode_outlined,
+              icon: HermesIcons.darkMode,
               key: const Key('theme-mode-dark'),
             ),
           ],
@@ -178,7 +179,7 @@ class AppearancePreview extends StatelessWidget {
               children: [
                 const ShapeMark(
                   style: MarkStyle(ExpressiveShape.cookie, MarkTone.tertiary),
-                  icon: Icons.auto_awesome,
+                  icon: HermesIcons.autoAwesome,
                   size: 32,
                 ),
                 const SizedBox(width: HermesSpacing.md),

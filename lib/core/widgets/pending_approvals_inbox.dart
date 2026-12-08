@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../services/pending_approval_inbox.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The app-wide list of approvals Hermes is waiting on (hmy-esin).
 ///
@@ -50,8 +51,8 @@ class PendingApprovalsInbox extends StatelessWidget {
                   key: rowKey(item),
                   leading: Icon(
                     item.state == PendingApprovalState.reconnecting
-                        ? Icons.sync_problem_rounded
-                        : Icons.pending_actions_rounded,
+                        ? HermesIcons.syncProblem
+                        : HermesIcons.pendingActions,
                   ),
                   title: Text(
                     item.description.trim().isEmpty
@@ -74,7 +75,7 @@ class PendingApprovalsInbox extends StatelessWidget {
                         ),
                     ].join(' · '),
                   ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: const Icon(HermesIcons.chevronRight),
                   onTap: () => onOpen(item),
                 ),
             const SizedBox(height: 8),

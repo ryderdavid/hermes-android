@@ -64,6 +64,7 @@ import '../chat_icons/chat_icon_labeller.dart';
 import '../chat_icons/chat_icon_store.dart';
 import '../chat_icons/chat_mark.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Builds the Projects repository for a connection. Injectable for tests.
 typedef ProjectsRepositoryFactory =
@@ -1773,7 +1774,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           padding: const WidgetStatePropertyAll(
             EdgeInsets.only(left: 16, right: 4),
           ),
-          leading: Icon(Icons.search, color: scheme.onSurfaceVariant),
+          leading: Icon(HermesIcons.search, color: scheme.onSurfaceVariant),
           onTap: () => _openWorkspaceSessionView(WorkspaceSessionView.search),
           // Read-only: tapping hands off to the Chats search field.
           keyboardType: TextInputType.none,
@@ -1786,7 +1787,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
               icon: Badge(
                 isLabelVisible: _inboxActionCount > 0,
                 label: Text('$_inboxActionCount'),
-                child: const Icon(Icons.inbox_outlined),
+                child: const Icon(HermesIcons.inbox),
               ),
             ),
             Semantics(
@@ -1862,7 +1863,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                 ? FloatingActionButton.extended(
                     key: kWorkspaceNewChatButtonKey,
                     onPressed: () => unawaited(_startNewChat()),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(HermesIcons.add),
                     label: Text(context.l10n.new_label),
                   )
                 : null,

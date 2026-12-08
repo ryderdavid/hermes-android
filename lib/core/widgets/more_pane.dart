@@ -23,6 +23,7 @@ import '../theme/hermes_theme.dart';
 import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 /// Whether a More entry can be opened right now, and why not when it cannot.
 enum MoreEntryAvailability {
   /// Usable now.
@@ -99,19 +100,19 @@ List<MoreSection> buildMoreSections({
           id: 'unassigned',
           title: l10n.unassigned_chats,
           subtitle: l10n.chats_that_are_not_assigned_to_a_project,
-          icon: Icons.inbox_outlined,
+          icon: HermesIcons.inbox,
         ),
         MoreEntry(
           id: 'archived-quick',
           title: l10n.archived_quick_chats,
           subtitle: l10n.review_or_promote_quick_chats_past_their_retention_period,
-          icon: Icons.archive_outlined,
+          icon: HermesIcons.archive,
         ),
         MoreEntry(
           id: 'files',
           title: l10n.files,
           subtitle: l10n.browse_the_miniserver_folders_behind_your_projects,
-          icon: Icons.folder_open_outlined,
+          icon: HermesIcons.folderOpen,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
         ),
@@ -119,7 +120,7 @@ List<MoreSection> buildMoreSections({
           id: 'assets',
           title: l10n.assets,
           subtitle: l10n.artifacts_attachments_and_generated_media,
-          icon: Icons.image_outlined,
+          icon: HermesIcons.image,
           availability: MoreEntryAvailability.unavailable,
           unavailableReason:
               l10n.needs_a_server_authoritative_assets_index_in_the_hermes_gateway,
@@ -133,7 +134,7 @@ List<MoreSection> buildMoreSections({
           id: 'pin-batch-undo',
           title: l10n.pin_batch_and_undo,
           subtitle: l10n.cross_device_ordering_and_reversible_bulk_organization,
-          icon: Icons.push_pin_outlined,
+          icon: HermesIcons.pushPin,
           availability: MoreEntryAvailability.unavailable,
           unavailableReason:
               l10n.needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in,
@@ -142,7 +143,7 @@ List<MoreSection> buildMoreSections({
           id: 'ai-filing',
           title: l10n.ai_assisted_filing,
           subtitle: l10n.suggest_projects_and_learn_from_your_corrections,
-          icon: Icons.auto_fix_high_outlined,
+          icon: HermesIcons.autoFixHigh,
           availability: MoreEntryAvailability.unavailable,
           unavailableReason:
               l10n.needs_a_correction_aware_filing_contract_in_the_hermes_gateway,
@@ -156,7 +157,7 @@ List<MoreSection> buildMoreSections({
           id: 'cron',
           title: l10n.cron,
           subtitle: l10n.scheduled_jobs_and_their_last_runs,
-          icon: Icons.schedule_outlined,
+          icon: HermesIcons.schedule,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
         ),
@@ -164,7 +165,7 @@ List<MoreSection> buildMoreSections({
           id: 'skills',
           title: l10n.skills_and_tools,
           subtitle: l10n.what_hermes_knows_how_to_do,
-          icon: Icons.auto_awesome_outlined,
+          icon: HermesIcons.autoAwesome,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
         ),
@@ -172,7 +173,7 @@ List<MoreSection> buildMoreSections({
           id: 'memory',
           title: l10n.memory,
           subtitle: l10n.durable_facts_hermes_keeps_about_you,
-          icon: Icons.psychology_outlined,
+          icon: HermesIcons.psychology,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
         ),
@@ -185,14 +186,14 @@ List<MoreSection> buildMoreSections({
           id: 'settings',
           title: l10n.settings,
           subtitle: l10n.connection_appearance_and_device_preferences,
-          icon: Icons.settings_outlined,
+          icon: HermesIcons.settings,
         ),
         MoreEntry(
           id: 'dashboard',
           title: l10n.open_the_hermes_dashboard,
           subtitle:
               l10n.everything_not_yet_native_in_the_authenticated_web_dashboard,
-          icon: Icons.open_in_new,
+          icon: HermesIcons.openInNew,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
         ),

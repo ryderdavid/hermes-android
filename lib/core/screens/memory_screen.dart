@@ -13,6 +13,7 @@ import '../services/connection_manager.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class MemoryScreen extends StatefulWidget {
   final SavedConnection connection;
@@ -131,7 +132,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(HermesIcons.refresh),
             tooltip: context.l10n.refresh,
             onPressed: _loading ? null : _loadMemory,
           ),
@@ -164,7 +165,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.psychology,
+              HermesIcons.psychology,
               size: 48,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

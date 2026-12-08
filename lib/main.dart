@@ -1378,6 +1378,7 @@ class HomeScreenState extends State<HomeScreen> {
           ),
         ),
         trailing: PopupMenuButton<String>(
+          icon: const Icon(HermesIcons.moreVert),
           onSelected: (v) async {
             if (v == 'delete') {
               try {
