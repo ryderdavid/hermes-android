@@ -3826,6 +3826,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get surface_diagram_expand => 'Expandir diagrama';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nós',
+      one: '$count nó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => 'Abrir na tela';
+
+  @override
+  String get surface_diagram_canvas_unavailable =>
+      'Esta ligação não consegue abrir telas.';
+
+  @override
+  String get surface_diagram_canvas_failed => 'Não foi possível abrir a tela.';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10198,6 +10219,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get surface_diagram_expand => 'Expandir diagrama';
+
+  @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nós',
+      one: '$count nó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => 'Abrir na tela';
+
+  @override
+  String get surface_diagram_canvas_unavailable =>
+      'Esta conexão não consegue abrir telas.';
+
+  @override
+  String get surface_diagram_canvas_failed => 'Não foi possível abrir a tela.';
 
   @override
   String surface_sequence_more_actors(int count) {

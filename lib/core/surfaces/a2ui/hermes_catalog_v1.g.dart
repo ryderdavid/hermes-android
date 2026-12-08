@@ -4,7 +4,7 @@
 
 /// sha256 of the catalog document this file was generated from.
 const String hermesCatalogV1Sha256 =
-    'c5ee77276fc3b7f00250d43a9b145781048390e1c1d6252850a109602f3fecc7';
+    '34a213c2863a6bc0eafd582ff02a9f281d9810967d255eedef8f3ed7f5efccbe';
 
 /// The Hermes A2UI catalog document, exactly as the gateway publishes it.
 const String hermesCatalogV1Json = r'''
@@ -1359,7 +1359,7 @@ const String hermesCatalogV1Json = r'''
     },
     "Diagram": {
       "type": "object",
-      "description": "A small node-and-arrow diagram for structure or flow: a pipeline, a dependency graph, a decision path. Give nodes, edges and optionally groups; the app lays it out, so there are no coordinates. Up to 40 nodes, 80 edges and 10 groups. Use it when relationships are the point; use a canvas (canvas_edit) when the user should rearrange or keep the diagram, a Sequence for messages between actors in time order, and a Column of StatusRow for a plain list of steps. 'summary' is required: it is the text alternative a screen reader reads.",
+      "description": "A node-and-arrow diagram for structure or flow: a pipeline, a dependency graph, a decision path. Give nodes, edges and optionally groups; the app lays it out, so there are no coordinates. Up to 200 nodes, 400 edges and 10 groups. The app draws a diagram of up to 40 nodes in the card; a bigger one shows as a card with its summary that opens the diagram in the canvas, so keep a diagram meant to be read in place to 40 nodes. Use it when relationships are the point; use a canvas (canvas_edit) when the user should rearrange or keep the diagram, a Sequence for messages between actors in time order, and a Column of StatusRow for a plain list of steps. 'summary' is required: it is the text alternative a screen reader reads.",
       "properties": {
         "component": {
           "const": "Diagram"
@@ -1367,8 +1367,8 @@ const String hermesCatalogV1Json = r'''
         "nodes": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 40,
-          "description": "The nodes. Ids are unique.",
+          "maxItems": 200,
+          "description": "The nodes, up to 200. Ids are unique. Over 40, the app opens the diagram in the canvas instead of drawing it in the card.",
           "items": {
             "type": "object",
             "properties": {
@@ -1414,7 +1414,7 @@ const String hermesCatalogV1Json = r'''
         },
         "edges": {
           "type": "array",
-          "maxItems": 80,
+          "maxItems": 400,
           "description": "The connections. 'from' and 'to' are node ids. May be empty.",
           "items": {
             "type": "object",
@@ -1480,7 +1480,7 @@ const String hermesCatalogV1Json = r'''
               "members": {
                 "type": "array",
                 "minItems": 1,
-                "maxItems": 40,
+                "maxItems": 200,
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9_]{0,47}$"
@@ -1512,7 +1512,7 @@ const String hermesCatalogV1Json = r'''
               "highlight": {
                 "type": "array",
                 "minItems": 1,
-                "maxItems": 40,
+                "maxItems": 200,
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9_]{0,47}$"

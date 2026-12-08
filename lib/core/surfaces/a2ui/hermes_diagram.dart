@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../surface_layout_memory.dart';
 import 'hermes_data_components.dart' show HermesLimits;
+import 'hermes_diagram_poster.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 import 'hermes_walkthrough.dart';
@@ -294,8 +295,8 @@ List<List<String>>? _keptLayers(
     layer[id] = used.indexOf(layer[id]!);
   }
   // Kept positions that would break the bounds: start again.
-  if (ids.length > HermesLimits.diagramNodes ||
-      used.length > HermesLimits.diagramNodes) {
+  if (ids.length > HermesLimits.diagramInlineNodes ||
+      used.length > HermesLimits.diagramInlineNodes) {
     return null;
   }
 
@@ -453,7 +454,9 @@ HermesDiagramLayout _place(
 }
 
 /// A node-and-arrow diagram from typed nodes, edges and groups. The app
-/// computes the layout. A diagram that fits the card is drawn in place; a
+/// computes the layout. Over 40 nodes it is a poster that opens the diagram
+/// in the canvas instead (design C3-D8). A diagram that fits the card is
+/// drawn in place; a
 /// larger one is drawn scaled to fit, with an expand control that opens it
 /// where it pans and zooms. Inline it takes no drag (placement rule G1), so
 /// a drag on it scrolls the chat. Its `summary`, nodes and connections are
@@ -507,6 +510,24 @@ Widget buildHermesDiagram(
   ];
   final summary = props.string('summary') ?? '';
   if (nodes.isEmpty) return Text(summary);
+  // `null` when the surface does not say: the card's shape decides.
+  final down = switch (props.string('direction')) {
+    'right' => false,
+    'down' => true,
+    _ => null,
+  };
+  // Over the card's budget the diagram opens in the canvas (design C3-D8).
+  if (nodes.length > HermesLimits.diagramInlineNodes) {
+    return HermesDiagramPoster(
+      key: NodeKey(node.instanceId),
+      componentId: node.instanceId,
+      nodes: nodes,
+      edges: edges,
+      groups: groups,
+      summary: summary,
+      down: down,
+    );
+  }
 
   String name(String id) =>
       nodes.firstWhere((node) => node.id == id).label.trim();
@@ -542,12 +563,7 @@ Widget buildHermesDiagram(
       nodes: nodes,
       edges: edges,
       groups: groups,
-      // `null` when the surface does not say: the card's shape decides.
-      down: switch (props.string('direction')) {
-        'right' => false,
-        'down' => true,
-        _ => null,
-      },
+      down: down,
       title: summary.trim(),
       spoken: spoken,
       kept: _KeptLayout.of(context, node),

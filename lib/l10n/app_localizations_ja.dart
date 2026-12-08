@@ -3708,6 +3708,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_diagram_expand => '図を拡大';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のノード',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => 'キャンバスで開く';
+
+  @override
+  String get surface_diagram_canvas_unavailable => 'この接続ではキャンバスを開けません。';
+
+  @override
+  String get surface_diagram_canvas_failed => 'キャンバスを開けませんでした。';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

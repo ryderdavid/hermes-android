@@ -419,6 +419,23 @@ places where the page had to choose, and one conflict inside the contract.
       "Reload canvas". The new page gets `init` with the app's copy of the
       document, then a `hint` with the selection and viewport it had.
 
+### Diagrams opened in the canvas (2026-12-07)
+
+19. **A converted diagram is laid out once** (openspec
+    `hermes-catalog-v1-1` C3-D8). A catalog `Diagram` over 40 nodes opens
+    as a canvas the app creates (`ui.canvas.create`) and fills with
+    ordinary `group`, `node` and `edge` elements. The app places them in a
+    plain grid and marks each node and group with
+    `data: {"hermes_layout": "down" | "right"}` (the diagram's direction).
+    The first time the page holds such a document in edit mode it lays the
+    marked elements out with the bundled `@dagrejs/dagre` (a group gets the
+    box around its members) and sends the positions as one ordinary `ops`
+    edit of `update`s that also remove the mark. Nothing is marked after
+    that, so it never runs again and the owner's moves are kept. In read
+    mode the marked elements are drawn where the app put them until the
+    page can edit. No message type was added; an older page simply shows
+    the grid.
+
 ### Loading the page (for the app)
 
 - Files: `assets/canvas/index.html`, `canvas.js`, `canvas.css`,

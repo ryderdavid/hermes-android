@@ -151,7 +151,8 @@ class ChatSurfacesBinding extends ChangeNotifier {
           ..factsSheet = showCanvasFactsSheet
           ..confirmOpenRef = confirmCanvasOpenRef
           ..shareImage = shareCanvasPng
-          ..hostPool = t1Hosts;
+          ..hostPool = t1Hosts
+          ..onCreated = _placeCreatedCanvas;
     // canvas: end
     // mock: begin
     mock =
@@ -670,6 +671,14 @@ class ChatSurfacesBinding extends ChangeNotifier {
     _notify();
     openWorkspace(surface.surfaceId);
     return true;
+  }
+
+  /// A canvas the chat binding made for a diagram too large for its card
+  /// (C3-D8) is placed like one the owner created: by its time.
+  void _placeCreatedCanvas(String surfaceId) {
+    if (_disposed || _liveAnchors.containsKey(surfaceId)) return;
+    _liveAnchors[surfaceId] = -1;
+    _notify();
   }
 
   /// Canvases the gateway lists for this chat, with when each was created.

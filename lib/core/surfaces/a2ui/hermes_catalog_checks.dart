@@ -47,8 +47,12 @@ bool _danglingFrame(List<Object?> frames, Set<Object?> known) {
 
 /// The rule [component] breaks, as a short code for the log, or `null` when
 /// it is within the catalog. Components the Hermes catalog did not add are
-/// not looked at.
-String? hermesComponentProblem(Map<Object?, Object?> component) {
+/// not looked at. A surface written under catalog 1 ([version1]) keeps that
+/// catalog's shorter `Diagram` lists.
+String? hermesComponentProblem(
+  Map<Object?, Object?> component, {
+  bool version1 = false,
+}) {
   switch (component['component']) {
     case 'Metric':
       if (!_enum(component['trend'], const {'up', 'down', 'flat'})) {
@@ -119,9 +123,15 @@ String? hermesComponentProblem(Map<Object?, Object?> component) {
       final frames = component['frames'] ?? const <Object?>[];
       if (nodes is! List ||
           nodes.isEmpty ||
-          nodes.length > HermesLimits.diagramNodes ||
+          nodes.length >
+              (version1
+                  ? HermesLimits.diagramNodesV1
+                  : HermesLimits.diagramNodes) ||
           edges is! List ||
-          edges.length > HermesLimits.diagramEdges ||
+          edges.length >
+              (version1
+                  ? HermesLimits.diagramEdgesV1
+                  : HermesLimits.diagramEdges) ||
           groups is! List ||
           groups.length > HermesLimits.diagramGroups ||
           frames is! List ||
