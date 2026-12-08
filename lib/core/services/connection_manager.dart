@@ -1359,7 +1359,24 @@ class _LiveStream {
 /// matching a bare Exception.
 class DashboardHttpException implements Exception {
   final int statusCode;
-  const DashboardHttpException(this.statusCode);
+
+  /// The dashboard's own `detail` text, when its error body carried one
+  /// (FastAPI's `{"detail": "..."}`). Not part of [toString].
+  final String? detail;
+  const DashboardHttpException(this.statusCode, {this.detail});
+
+  /// [detail] from an error response body, or null.
+  static String? detailOf(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      final detail = decoded is Map ? decoded['detail'] : null;
+      return detail is String && detail.trim().isNotEmpty
+          ? detail.trim()
+          : null;
+    } on FormatException {
+      return null;
+    }
+  }
 
   @override
   String toString() => 'HTTP $statusCode';
@@ -1892,7 +1909,11 @@ class DashboardClient {
       );
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('HTTP ${res.statusCode}');
+      // Same text as before ("HTTP 400"), plus the dashboard's reason.
+      throw DashboardHttpException(
+        res.statusCode,
+        detail: DashboardHttpException.detailOf(res.body),
+      );
     }
     return _decodeMapResponse(res);
   }

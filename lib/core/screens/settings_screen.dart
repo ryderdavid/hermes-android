@@ -15,6 +15,8 @@ import '../services/turn_notification_service.dart';
 import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import 'appearance_screen.dart';
+import 'gemini_settings_screen.dart';
+import '../services/gemini_routes_client.dart';
 import '../widgets/config_backup_card.dart';
 import '../widgets/agent_credential_card.dart';
 import '../widgets/project_discovery_policy_tile.dart';
@@ -217,7 +219,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // ---- Section: Model ----
         SettingsGroup(
           title: context.l10n.profile_default_model,
-          children: [_buildModelTile()],
+          children: [_buildModelTile(), _buildGeminiTile()],
         ),
         if (_successMsg != null) ...[
           Card(
@@ -454,6 +456,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Settings → Model → Gemini: both Gemini routes (gemini-chat-routes
+  /// GR20), on their own page like Appearance.
+  Widget _buildGeminiTile() {
+    return ListTile(
+      key: const Key('settings-gemini'),
+      minTileHeight: 72,
+      leading: const TonalIcon(Icons.auto_awesome_outlined),
+      title: Text(context.l10n.gemini_settings_title),
+      subtitle: Text(context.l10n.gemini_settings_summary),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GeminiSettingsScreen(
+            source: DashboardGeminiRoutesSource(_client),
+          ),
+        ),
       ),
     );
   }
