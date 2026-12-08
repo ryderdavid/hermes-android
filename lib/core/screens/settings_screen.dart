@@ -17,6 +17,7 @@ import '../theme/hermes_theme.dart';
 import 'appearance_screen.dart';
 import 'gemini_settings_screen.dart';
 import '../services/gemini_routes_client.dart';
+import 'keys_settings_screen.dart';
 import 'mcp_apps_settings_screen.dart';
 import '../widgets/config_backup_card.dart';
 import '../widgets/agent_credential_card.dart';
@@ -523,6 +524,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         McpAppsSettingTile(
           source: () => DashboardMcpServerNamesSource(_client),
         ),
+        // keys-settings 3.1: keys live on the gateway socket.
+        if ((widget.connection.desktopGatewayUrl ?? '').trim().isNotEmpty)
+          KeysSettingTile(connection: widget.connection),
       ],
     );
   }

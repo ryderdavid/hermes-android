@@ -6977,4 +6977,191 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get mcp_apps_load_failed =>
       'Не удалось прочитать MCP-серверы шлюза. Включённые серверы по-прежнему показаны.';
+
+  @override
+  String get keys_title => 'Ключи';
+
+  @override
+  String get keys_setting_summary => 'Ключи и входы для плагинов и провайдеров';
+
+  @override
+  String get keys_intro =>
+      'Ключи и входы, которые используют ваши плагины. Hermes хранит их в 1Password и больше никогда не показывает.';
+
+  @override
+  String get keys_group_attention => 'Требует внимания';
+
+  @override
+  String get keys_group_plugins => 'Плагины и серверы MCP';
+
+  @override
+  String get keys_group_providers => 'Провайдеры моделей и голоса';
+
+  @override
+  String get keys_working => 'Работает';
+
+  @override
+  String keys_ends_in(String last4) {
+    return 'заканчивается на $last4';
+  }
+
+  @override
+  String get keys_signed_in => 'Вход выполнен · обновляется сам';
+
+  @override
+  String get keys_set_untested => 'Задан · ещё не использовался';
+
+  @override
+  String get keys_set_in_dotenv => 'Задан в .env';
+
+  @override
+  String get keys_no_key => 'Нет ключа';
+
+  @override
+  String get keys_needs_sign_in => 'Нужен вход';
+
+  @override
+  String get keys_rejected => 'Ключ отклонён';
+
+  @override
+  String keys_rejected_code(String code) {
+    return 'Ключ отклонён ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => 'Ошибка входа';
+
+  @override
+  String get keys_status_unknown => 'Статус неизвестен';
+
+  @override
+  String get keys_fix => 'Исправить';
+
+  @override
+  String get keys_add => 'Добавить';
+
+  @override
+  String get keys_sign_in => 'Войти';
+
+  @override
+  String get keys_stored_in_1password => 'Хранятся в 1Password';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return 'Хранятся в 1Password · сейф $vault';
+  }
+
+  @override
+  String get keys_empty =>
+      'Ни одному плагину, серверу или провайдеру не нужен ключ.';
+
+  @override
+  String get keys_load_failed => 'Не удалось прочитать ключи шлюза';
+
+  @override
+  String get keys_unsupported =>
+      'Этот Hermes пока не показывает ключи. Обновите шлюз, чтобы управлять ими здесь.';
+
+  @override
+  String get keys_not_available_yet => 'Пока недоступно.';
+
+  @override
+  String get keys_owner_mcp => 'Сервер MCP';
+
+  @override
+  String get keys_owner_plugin => 'Плагин';
+
+  @override
+  String get keys_owner_provider => 'Провайдер';
+
+  @override
+  String get keys_section_key => 'Ключ';
+
+  @override
+  String get keys_hidden_for_good =>
+      'Скрыт навсегда. Чтобы изменить, замените его.';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return 'Добавлен $date';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return 'С устройства $device';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return 'Запись 1Password «$title»';
+  }
+
+  @override
+  String get keys_in_1password => 'В 1Password';
+
+  @override
+  String keys_vault(String vault) {
+    return 'Сейф $vault';
+  }
+
+  @override
+  String get keys_dotenv_detail => 'В файле .env шлюза, ещё не в 1Password.';
+
+  @override
+  String get keys_replace => 'Заменить ключ';
+
+  @override
+  String get keys_add_key => 'Добавить ключ';
+
+  @override
+  String get keys_test_now => 'Проверить сейчас';
+
+  @override
+  String get keys_testing => 'Проверка…';
+
+  @override
+  String get keys_remove => 'Удалить ключ';
+
+  @override
+  String keys_remove_title(String name) {
+    return 'Удалить ключ $name?';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner сразу перестанет его использовать. Запись в 1Password сохранится, ключ можно будет восстановить.';
+  }
+
+  @override
+  String get keys_remove_confirm => 'Удалить';
+
+  @override
+  String get keys_action_failed =>
+      'Не удалось связаться со шлюзом. Повторите попытку.';
+
+  @override
+  String keys_last_used(String when) {
+    return 'Последнее использование: $when.';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return 'Последняя проверка в $time.';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count инструмента',
+      many: '$count инструментов',
+      few: '$count инструмента',
+      one: '$count инструмент',
+    );
+    return '$_temp0';
+  }
 }

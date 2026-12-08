@@ -6923,6 +6923,193 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mcp_apps_load_failed =>
       'Não foi possível ler os servidores MCP do gateway. Os servidores que ativou continuam na lista.';
+
+  @override
+  String get keys_title => 'Chaves';
+
+  @override
+  String get keys_setting_summary =>
+      'Chaves e inícios de sessão de plugins e fornecedores';
+
+  @override
+  String get keys_intro =>
+      'Chaves e inícios de sessão que os seus plugins usam. O Hermes guarda-os no 1Password e nunca os volta a mostrar.';
+
+  @override
+  String get keys_group_attention => 'Requer atenção';
+
+  @override
+  String get keys_group_plugins => 'Plugins e servidores MCP';
+
+  @override
+  String get keys_group_providers => 'Fornecedores de modelos e voz';
+
+  @override
+  String get keys_working => 'A funcionar';
+
+  @override
+  String keys_ends_in(String last4) {
+    return 'termina em $last4';
+  }
+
+  @override
+  String get keys_signed_in => 'Sessão iniciada · renova-se sozinha';
+
+  @override
+  String get keys_set_untested => 'Definida · ainda não usada';
+
+  @override
+  String get keys_set_in_dotenv => 'Definida em .env';
+
+  @override
+  String get keys_no_key => 'Sem chave';
+
+  @override
+  String get keys_needs_sign_in => 'Requer início de sessão';
+
+  @override
+  String get keys_rejected => 'Chave rejeitada';
+
+  @override
+  String keys_rejected_code(String code) {
+    return 'Chave rejeitada ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => 'Falha no início de sessão';
+
+  @override
+  String get keys_status_unknown => 'Estado desconhecido';
+
+  @override
+  String get keys_fix => 'Corrigir';
+
+  @override
+  String get keys_add => 'Adicionar';
+
+  @override
+  String get keys_sign_in => 'Iniciar sessão';
+
+  @override
+  String get keys_stored_in_1password => 'Guardadas no 1Password';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return 'Guardadas no 1Password · cofre $vault';
+  }
+
+  @override
+  String get keys_empty =>
+      'Nenhum plugin, servidor ou fornecedor precisa de chave.';
+
+  @override
+  String get keys_load_failed => 'Não foi possível ler as chaves do gateway';
+
+  @override
+  String get keys_unsupported =>
+      'Este Hermes ainda não lista chaves. Atualize o gateway para as gerir aqui.';
+
+  @override
+  String get keys_not_available_yet => 'Ainda não disponível.';
+
+  @override
+  String get keys_owner_mcp => 'Servidor MCP';
+
+  @override
+  String get keys_owner_plugin => 'Plugin';
+
+  @override
+  String get keys_owner_provider => 'Fornecedor';
+
+  @override
+  String get keys_section_key => 'Chave';
+
+  @override
+  String get keys_hidden_for_good =>
+      'Oculta para sempre. Substitua-a para a alterar.';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return 'Adicionada em $date';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return 'A partir de $device';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return 'Item do 1Password “$title”';
+  }
+
+  @override
+  String get keys_in_1password => 'No 1Password';
+
+  @override
+  String keys_vault(String vault) {
+    return 'Cofre $vault';
+  }
+
+  @override
+  String get keys_dotenv_detail =>
+      'No ficheiro .env do gateway, ainda não no 1Password.';
+
+  @override
+  String get keys_replace => 'Substituir chave';
+
+  @override
+  String get keys_add_key => 'Adicionar chave';
+
+  @override
+  String get keys_test_now => 'Testar agora';
+
+  @override
+  String get keys_testing => 'A testar…';
+
+  @override
+  String get keys_remove => 'Remover chave';
+
+  @override
+  String keys_remove_title(String name) {
+    return 'Remover a chave de $name?';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner deixa de a usar de imediato. O item do 1Password é mantido, por isso pode restaurar a chave mais tarde.';
+  }
+
+  @override
+  String get keys_remove_confirm => 'Remover';
+
+  @override
+  String get keys_action_failed =>
+      'Não foi possível contactar o gateway. Tente novamente.';
+
+  @override
+  String keys_last_used(String when) {
+    return 'Última utilização: $when.';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return 'Última verificação às $time.';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '$count ferramenta',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12511,4 +12698,190 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get mcp_apps_load_failed =>
       'Não foi possível ler os servidores MCP do gateway. Os servidores que você ativou continuam na lista.';
+
+  @override
+  String get keys_title => 'Chaves';
+
+  @override
+  String get keys_setting_summary => 'Chaves e logins de plugins e provedores';
+
+  @override
+  String get keys_intro =>
+      'Chaves e logins que seus plugins usam. O Hermes os guarda no 1Password e nunca os mostra de novo.';
+
+  @override
+  String get keys_group_attention => 'Precisa de atenção';
+
+  @override
+  String get keys_group_plugins => 'Plugins e servidores MCP';
+
+  @override
+  String get keys_group_providers => 'Provedores de modelos e voz';
+
+  @override
+  String get keys_working => 'Funcionando';
+
+  @override
+  String keys_ends_in(String last4) {
+    return 'termina em $last4';
+  }
+
+  @override
+  String get keys_signed_in => 'Conectado · renova sozinho';
+
+  @override
+  String get keys_set_untested => 'Definida · ainda não usada';
+
+  @override
+  String get keys_set_in_dotenv => 'Definida em .env';
+
+  @override
+  String get keys_no_key => 'Sem chave';
+
+  @override
+  String get keys_needs_sign_in => 'Precisa de login';
+
+  @override
+  String get keys_rejected => 'Chave rejeitada';
+
+  @override
+  String keys_rejected_code(String code) {
+    return 'Chave rejeitada ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => 'Falha no login';
+
+  @override
+  String get keys_status_unknown => 'Status desconhecido';
+
+  @override
+  String get keys_fix => 'Corrigir';
+
+  @override
+  String get keys_add => 'Adicionar';
+
+  @override
+  String get keys_sign_in => 'Entrar';
+
+  @override
+  String get keys_stored_in_1password => 'Armazenadas no 1Password';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return 'Armazenadas no 1Password · cofre $vault';
+  }
+
+  @override
+  String get keys_empty =>
+      'Nenhum plugin, servidor ou provedor precisa de chave.';
+
+  @override
+  String get keys_load_failed => 'Não foi possível ler as chaves do gateway';
+
+  @override
+  String get keys_unsupported =>
+      'Este Hermes ainda não lista chaves. Atualize o gateway para gerenciá-las aqui.';
+
+  @override
+  String get keys_not_available_yet => 'Ainda não disponível.';
+
+  @override
+  String get keys_owner_mcp => 'Servidor MCP';
+
+  @override
+  String get keys_owner_plugin => 'Plugin';
+
+  @override
+  String get keys_owner_provider => 'Provedor';
+
+  @override
+  String get keys_section_key => 'Chave';
+
+  @override
+  String get keys_hidden_for_good =>
+      'Oculta para sempre. Substitua para alterar.';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return 'Adicionada em $date';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return 'De $device';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return 'Item do 1Password “$title”';
+  }
+
+  @override
+  String get keys_in_1password => 'No 1Password';
+
+  @override
+  String keys_vault(String vault) {
+    return 'Cofre $vault';
+  }
+
+  @override
+  String get keys_dotenv_detail =>
+      'No arquivo .env do gateway, ainda não no 1Password.';
+
+  @override
+  String get keys_replace => 'Substituir chave';
+
+  @override
+  String get keys_add_key => 'Adicionar chave';
+
+  @override
+  String get keys_test_now => 'Testar agora';
+
+  @override
+  String get keys_testing => 'Testando…';
+
+  @override
+  String get keys_remove => 'Remover chave';
+
+  @override
+  String keys_remove_title(String name) {
+    return 'Remover a chave de $name?';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner para de usá-la na hora. O item do 1Password é mantido, então você pode restaurar a chave depois.';
+  }
+
+  @override
+  String get keys_remove_confirm => 'Remover';
+
+  @override
+  String get keys_action_failed =>
+      'Não foi possível acessar o gateway. Tente de novo.';
+
+  @override
+  String keys_last_used(String when) {
+    return 'Último uso: $when.';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return 'Última verificação às $time.';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '$count ferramenta',
+    );
+    return '$_temp0';
+  }
 }

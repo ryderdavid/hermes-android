@@ -6703,6 +6703,185 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcp_apps_load_failed => '无法读取网关的 MCP 服务器。已开启的服务器仍会列出。';
+
+  @override
+  String get keys_title => '密钥';
+
+  @override
+  String get keys_setting_summary => '插件和服务商的密钥与登录';
+
+  @override
+  String get keys_intro => '插件使用的密钥和登录。Hermes 将其保存在 1Password 中，且不再显示。';
+
+  @override
+  String get keys_group_attention => '需要处理';
+
+  @override
+  String get keys_group_plugins => '插件和 MCP 服务器';
+
+  @override
+  String get keys_group_providers => '模型和语音服务商';
+
+  @override
+  String get keys_working => '正常';
+
+  @override
+  String keys_ends_in(String last4) {
+    return '尾号 $last4';
+  }
+
+  @override
+  String get keys_signed_in => '已登录 · 自动续期';
+
+  @override
+  String get keys_set_untested => '已设置 · 尚未使用';
+
+  @override
+  String get keys_set_in_dotenv => '在 .env 中设置';
+
+  @override
+  String get keys_no_key => '无密钥';
+
+  @override
+  String get keys_needs_sign_in => '需要登录';
+
+  @override
+  String get keys_rejected => '密钥被拒绝';
+
+  @override
+  String keys_rejected_code(String code) {
+    return '密钥被拒绝 ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => '登录失败';
+
+  @override
+  String get keys_status_unknown => '状态未知';
+
+  @override
+  String get keys_fix => '修复';
+
+  @override
+  String get keys_add => '添加';
+
+  @override
+  String get keys_sign_in => '登录';
+
+  @override
+  String get keys_stored_in_1password => '存储在 1Password 中';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return '存储在 1Password 中 · $vault 保险库';
+  }
+
+  @override
+  String get keys_empty => '没有插件、服务器或服务商需要密钥。';
+
+  @override
+  String get keys_load_failed => '无法读取网关的密钥';
+
+  @override
+  String get keys_unsupported => '此 Hermes 尚不能列出密钥。请更新网关以在此管理密钥。';
+
+  @override
+  String get keys_not_available_yet => '暂不可用。';
+
+  @override
+  String get keys_owner_mcp => 'MCP 服务器';
+
+  @override
+  String get keys_owner_plugin => '插件';
+
+  @override
+  String get keys_owner_provider => '服务商';
+
+  @override
+  String get keys_section_key => '密钥';
+
+  @override
+  String get keys_hidden_for_good => '永久隐藏。如需更改，请替换。';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return '添加于 $date';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return '来自 $device';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return '1Password 项目“$title”';
+  }
+
+  @override
+  String get keys_in_1password => '在 1Password 中';
+
+  @override
+  String keys_vault(String vault) {
+    return '$vault 保险库';
+  }
+
+  @override
+  String get keys_dotenv_detail => '在网关的 .env 文件中，尚未存入 1Password。';
+
+  @override
+  String get keys_replace => '替换密钥';
+
+  @override
+  String get keys_add_key => '添加密钥';
+
+  @override
+  String get keys_test_now => '立即测试';
+
+  @override
+  String get keys_testing => '正在测试…';
+
+  @override
+  String get keys_remove => '移除密钥';
+
+  @override
+  String keys_remove_title(String name) {
+    return '移除 $name 的密钥？';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner 将立即停止使用它。1Password 项目会保留，之后可以恢复该密钥。';
+  }
+
+  @override
+  String get keys_remove_confirm => '移除';
+
+  @override
+  String get keys_action_failed => '无法连接网关，请重试。';
+
+  @override
+  String keys_last_used(String when) {
+    return '上次使用：$when。';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return '上次检查于 $time。';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -12069,4 +12248,183 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mcp_apps_load_failed => '无法读取网关的 MCP 服务器。已开启的服务器仍会列出。';
+
+  @override
+  String get keys_title => '密钥';
+
+  @override
+  String get keys_setting_summary => '插件和服务商的密钥与登录';
+
+  @override
+  String get keys_intro => '插件使用的密钥和登录。Hermes 将其保存在 1Password 中，且不再显示。';
+
+  @override
+  String get keys_group_attention => '需要处理';
+
+  @override
+  String get keys_group_plugins => '插件和 MCP 服务器';
+
+  @override
+  String get keys_group_providers => '模型和语音服务商';
+
+  @override
+  String get keys_working => '正常';
+
+  @override
+  String keys_ends_in(String last4) {
+    return '尾号 $last4';
+  }
+
+  @override
+  String get keys_signed_in => '已登录 · 自动续期';
+
+  @override
+  String get keys_set_untested => '已设置 · 尚未使用';
+
+  @override
+  String get keys_set_in_dotenv => '在 .env 中设置';
+
+  @override
+  String get keys_no_key => '无密钥';
+
+  @override
+  String get keys_needs_sign_in => '需要登录';
+
+  @override
+  String get keys_rejected => '密钥被拒绝';
+
+  @override
+  String keys_rejected_code(String code) {
+    return '密钥被拒绝 ($code)';
+  }
+
+  @override
+  String get keys_sign_in_failed => '登录失败';
+
+  @override
+  String get keys_status_unknown => '状态未知';
+
+  @override
+  String get keys_fix => '修复';
+
+  @override
+  String get keys_add => '添加';
+
+  @override
+  String get keys_sign_in => '登录';
+
+  @override
+  String get keys_stored_in_1password => '存储在 1Password 中';
+
+  @override
+  String keys_stored_in_vault(String vault) {
+    return '存储在 1Password 中 · $vault 保险库';
+  }
+
+  @override
+  String get keys_empty => '没有插件、服务器或服务商需要密钥。';
+
+  @override
+  String get keys_load_failed => '无法读取网关的密钥';
+
+  @override
+  String get keys_unsupported => '此 Hermes 尚不能列出密钥。请更新网关以在此管理密钥。';
+
+  @override
+  String get keys_not_available_yet => '暂不可用。';
+
+  @override
+  String get keys_owner_mcp => 'MCP 服务器';
+
+  @override
+  String get keys_owner_plugin => '插件';
+
+  @override
+  String get keys_owner_provider => '服务商';
+
+  @override
+  String get keys_section_key => '密钥';
+
+  @override
+  String get keys_hidden_for_good => '永久隐藏。如需更改，请替换。';
+
+  @override
+  String get keys_masked_unknown => '•••• •••• ••••';
+
+  @override
+  String keys_added_on(String date) {
+    return '添加于 $date';
+  }
+
+  @override
+  String keys_added_from(String device) {
+    return '来自 $device';
+  }
+
+  @override
+  String keys_item_named(String title) {
+    return '1Password 项目“$title”';
+  }
+
+  @override
+  String get keys_in_1password => '在 1Password 中';
+
+  @override
+  String keys_vault(String vault) {
+    return '$vault 保险库';
+  }
+
+  @override
+  String get keys_dotenv_detail => '在网关的 .env 文件中，尚未存入 1Password。';
+
+  @override
+  String get keys_replace => '替换密钥';
+
+  @override
+  String get keys_add_key => '添加密钥';
+
+  @override
+  String get keys_test_now => '立即测试';
+
+  @override
+  String get keys_testing => '正在测试…';
+
+  @override
+  String get keys_remove => '移除密钥';
+
+  @override
+  String keys_remove_title(String name) {
+    return '移除 $name 的密钥？';
+  }
+
+  @override
+  String keys_remove_body(String owner) {
+    return '$owner 将立即停止使用它。1Password 项目会保留，之后可以恢复该密钥。';
+  }
+
+  @override
+  String get keys_remove_confirm => '移除';
+
+  @override
+  String get keys_action_failed => '无法连接网关，请重试。';
+
+  @override
+  String keys_last_used(String when) {
+    return '上次使用：$when。';
+  }
+
+  @override
+  String keys_last_checked_at(String time) {
+    return '上次检查于 $time。';
+  }
+
+  @override
+  String keys_tool_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
 }
