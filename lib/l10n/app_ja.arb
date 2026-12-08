@@ -1583,5 +1583,6 @@
   "route_reason_not_listed": "Gemini API にこのモデルはありません",
   "route_reason_not_signed_in": "Antigravity にサインインしていません。Mac で `agy` を一度実行してサインインしてください。",
   "model_sheet_budget_line": "今月 {budget} 中 {spent}",
-  "route_error_change_model": "モデルを変更"
+  "route_error_change_model": "モデルを変更",
+  "vega_lite_open_live_hint": "ライブチャートを開きます。範囲を選んで絞り込めます"
 }

@@ -11,6 +11,7 @@ import 'dart:convert';
 
 import 'canvas/canvas_wire.dart' show CanvasRenderer;
 import 'mock/mock_wire.dart' show MockRenderer, mockPackVersions;
+import 'vega_lite/vega_lite_wire.dart' show VegaLiteRenderer;
 
 /// RPC method names (contract sections 4 and 5).
 abstract final class SurfaceRpc {
@@ -90,6 +91,9 @@ abstract final class SurfaceClientCapabilities {
         'versions': MockRenderer.versions.toList(),
         'packs': mockPackVersions,
       },
+      // vega_lite: Vega-Lite views in the bundled T1 page (C3-D9a), by the
+      // Vega-Lite major, with no catalogs.
+      VegaLiteRenderer.id: VegaLiteRenderer.advertisement(),
     },
     'max_payload_bytes': maxPayloadBytes,
     // surface-streaming: this build takes the streamed parts of a card.

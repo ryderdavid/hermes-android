@@ -6769,6 +6769,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Mudar modelo';
+
+  @override
+  String get vega_lite_open_live_hint =>
+      'Abre o gráfico interativo, onde pode selecionar e filtrar';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12203,4 +12207,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get route_error_change_model => 'Mudar modelo';
+
+  @override
+  String get vega_lite_open_live_hint =>
+      'Abre o gráfico interativo, onde você pode selecionar e filtrar';
 }

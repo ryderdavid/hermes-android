@@ -1583,5 +1583,6 @@
   "route_reason_not_listed": "Gemini API не предлагает эту модель",
   "route_reason_not_signed_in": "Вход в Antigravity не выполнен. Запустите `agy` один раз на Mac, чтобы войти.",
   "model_sheet_budget_line": "{spent} из {budget} в этом месяце",
-  "route_error_change_model": "Сменить модель"
+  "route_error_change_model": "Сменить модель",
+  "vega_lite_open_live_hint": "Открывает интерактивный график, где можно выделять и фильтровать"
 }

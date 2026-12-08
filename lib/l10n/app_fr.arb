@@ -1583,5 +1583,6 @@
   "route_reason_not_listed": "L’API Gemini ne propose pas ce modèle",
   "route_reason_not_signed_in": "Antigravity n’est pas connecté. Lancez `agy` une fois sur le Mac pour vous connecter.",
   "model_sheet_budget_line": "{spent} sur {budget} ce mois-ci",
-  "route_error_change_model": "Changer de modèle"
+  "route_error_change_model": "Changer de modèle",
+  "vega_lite_open_live_hint": "Ouvre le graphique interactif, où vous pouvez sélectionner et filtrer"
 }

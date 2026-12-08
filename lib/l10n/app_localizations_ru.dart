@@ -6822,4 +6822,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Сменить модель';
+
+  @override
+  String get vega_lite_open_live_hint =>
+      'Открывает интерактивный график, где можно выделять и фильтровать';
 }

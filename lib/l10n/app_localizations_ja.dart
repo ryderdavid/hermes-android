@@ -6601,4 +6601,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'モデルを変更';
+
+  @override
+  String get vega_lite_open_live_hint => 'ライブチャートを開きます。範囲を選んで絞り込めます';
 }

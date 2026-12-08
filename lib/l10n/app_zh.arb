@@ -1583,5 +1583,6 @@
   "route_reason_not_listed": "Gemini API 未列出此模型",
   "route_reason_not_signed_in": "Antigravity 未登录。在 Mac 上运行一次 `agy` 以登录。",
   "model_sheet_budget_line": "本月 {spent} / {budget}",
-  "route_error_change_model": "更换模型"
+  "route_error_change_model": "更换模型",
+  "vega_lite_open_live_hint": "打开实时图表，可在其中框选和筛选"
 }

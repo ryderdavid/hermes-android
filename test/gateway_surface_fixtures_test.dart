@@ -97,6 +97,15 @@ void main() {
     });
     // And the mock renderer with its packs (contract part "Mock", M1).
     expect((renderers.remove('mock') as Map)['versions'], ['1']);
+    // And Vega-Lite views by the Vega-Lite major, with no catalogs, as the
+    // vega_lite_render/valid_view fixture's viewer advertises them.
+    final vegaViewer = _map(
+      _read('vega_lite_render/valid_view.json')['viewer_surfaces'],
+    );
+    expect(
+      renderers.remove('vega_lite'),
+      _map(vegaViewer['renderers'])['vega_lite'],
+    );
     // It also lists the streamed parts it takes (surface-streaming 3.4), as
     // section 1 of the contract shows; the fixture predates the key.
     final surfaces = {...advertised, 'renderers': renderers};

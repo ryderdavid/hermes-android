@@ -6557,6 +6557,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get route_error_change_model => '更换模型';
+
+  @override
+  String get vega_lite_open_live_hint => '打开实时图表，可在其中框选和筛选';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11777,4 +11780,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get route_error_change_model => '更换模型';
+
+  @override
+  String get vega_lite_open_live_hint => '打开实时图表，可在其中框选和筛选';
 }

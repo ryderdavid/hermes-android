@@ -10846,6 +10846,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change model'**
   String get route_error_change_model;
+
+  /// Screen reader hint on the inline poster of a Vega-Lite chart (openspec hermes-catalog-v1-1, C3-D9a): a tap opens the live view in the workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the live chart, where you can brush and filter'**
+  String get vega_lite_open_live_hint;
 }
 
 class _AppLocalizationsDelegate

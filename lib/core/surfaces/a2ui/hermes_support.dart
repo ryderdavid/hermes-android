@@ -142,9 +142,15 @@ enum HermesTone {
 
 /// The colours data series are drawn in, in order. All come from the colour
 /// scheme and its tokens, so they follow light, dark and pure black.
-List<Color> hermesSeriesColors(BuildContext context) {
-  final scheme = Theme.of(context).colorScheme;
-  final tokens = HermesTokens.of(context);
+List<Color> hermesSeriesColors(BuildContext context) =>
+    hermesSeriesColorsOf(Theme.of(context));
+
+/// [hermesSeriesColors] of [theme], for code that has a theme and no
+/// context (the Vega-Lite theme).
+List<Color> hermesSeriesColorsOf(ThemeData theme) {
+  final scheme = theme.colorScheme;
+  final tokens =
+      theme.extension<HermesTokens>() ?? HermesTokens.fromScheme(scheme);
   return [
     scheme.primary,
     scheme.tertiary,
@@ -157,11 +163,15 @@ List<Color> hermesSeriesColors(BuildContext context) {
 
 /// Colour [index] of [count] slices: the series colours, then the same ones
 /// mixed toward the surface so twelve slices stay distinct.
-Color hermesSliceColor(BuildContext context, int index) {
-  final base = hermesSeriesColors(context);
+Color hermesSliceColor(BuildContext context, int index) =>
+    hermesSliceColorOf(Theme.of(context), index);
+
+/// [hermesSliceColor] of [theme].
+Color hermesSliceColorOf(ThemeData theme, int index) {
+  final base = hermesSeriesColorsOf(theme);
   final color = base[index % base.length];
   if (index < base.length) return color;
-  return Color.lerp(color, Theme.of(context).colorScheme.surface, 0.45)!;
+  return Color.lerp(color, theme.colorScheme.surface, 0.45)!;
 }
 
 /// Whether surfaces should hold still (the system asks for reduced motion).

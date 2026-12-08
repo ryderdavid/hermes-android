@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.view.Choreographer
 import android.view.View
 import android.view.ViewGroup
@@ -26,7 +27,9 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.security.SecureRandom
 import kotlin.math.roundToInt
+import org.json.JSONObject
 
 /**
  * Captures the static poster of an HTML artifact for the transcript
@@ -42,6 +45,8 @@ import kotlin.math.roundToInt
  * drawn once the page finished loading plus two frames, then removed and
  * destroyed. A capture that takes longer than its timeout fails.
  *
+ * `captureTrusted` draws a bundled T1 page the same way ([TrustedCapture]).
+ *
  * `captureStudio` (openspec `mock-studio` MS8a) draws a mock's poster the
  * same way when the Mac's posters are missing: the bundled Studio poster
  * page ([StudioPosterPage]) in the T1 profile, drawn once the page marks
@@ -49,13 +54,178 @@ import kotlin.math.roundToInt
  */
 class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val main = Handler(Looper.getMainLooper())
-    private var active: Capture? = null
+
+    /** The capture running now, of either kind: one at a time. */
+    private var active: Any? = null
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "capture" -> capture(call, result)
+            "captureTrusted" -> captureTrusted(call, result)
             "captureStudio" -> captureStudio(call, result)
             else -> result.notImplemented()
+        }
+    }
+
+    /**
+     * The poster of a bundled T1 page (a Vega-Lite view, openspec
+     * hermes-catalog-v1-1 C3-D9a): the page is loaded in a [TrustedHostWebView]
+     * with every guarantee the live view has (bundled files only, the response
+     * CSP, the origin-scoped bridge, no network) and the T1 profile, attached
+     * off screen like an HTML artifact's capture. When the page says `ready`
+     * it is sent [message] with `v` and its channel added; it is drawn two
+     * frames after it answers `rendered`. `error`, a dead renderer or the
+     * timeout end the capture with no poster.
+     */
+    private fun captureTrusted(call: MethodCall, result: MethodChannel.Result) {
+        val assetPath = call.argument<String>("assetPath").orEmpty()
+        val types = call.argument<List<String>>("allowedTypes").orEmpty().toSet()
+        val message = call.argument<String>("message")
+        val width = call.argument<Number>("width")?.toDouble() ?: 0.0
+        val height = call.argument<Number>("height")?.toDouble() ?: 0.0
+        val background = call.argument<Number>("background")?.toLong()?.toInt() ?: 0
+        val timeoutMs = call.argument<Number>("timeoutMs")?.toLong() ?: 6000L
+        val allowed = TrustedHostViewFactory.ALLOWED_ASSET_ROOTS.any { assetPath.startsWith(it) }
+        val json = try {
+            message?.let { JSONObject(it) }
+        } catch (_: Exception) {
+            null
+        }
+        if (!allowed || json == null || width <= 0 || height <= 0 || "rendered" !in types) {
+            result.error("bad_args", "assetPath, message, width and height are required", null)
+            return
+        }
+        if (active != null) {
+            result.error("busy", "one capture at a time", null)
+            return
+        }
+        val density = activity.resources.displayMetrics.density
+        val widthPx = (width * density).roundToInt().coerceIn(1, MAX_EDGE_PX)
+        val heightPx = (height * density).roundToInt().coerceIn(1, MAX_EDGE_PX)
+        val capture = TrustedCapture(widthPx, heightPx, background, result)
+        active = capture
+        try {
+            capture.start(assetPath, types, json, timeoutMs)
+        } catch (e: Exception) {
+            capture.finish(null)
+        }
+    }
+
+    private inner class TrustedCapture(
+        private val widthPx: Int,
+        private val heightPx: Int,
+        private val background: Int,
+        private val result: MethodChannel.Result,
+    ) : TrustedHostWebView.Callbacks {
+        private var host: TrustedHostWebView? = null
+        private var frame: FrameLayout? = null
+        private var message: JSONObject? = null
+        private var channel: String = ""
+        private var done = false
+        private val timeout = Runnable { finish(null) }
+
+        fun start(assetPath: String, types: Set<String>, message: JSONObject, timeoutMs: Long) {
+            val assets = activity.applicationContext.assets
+            val loader = FlutterInjector.instance().flutterLoader()
+            val view = TrustedHostWebView(
+                activity,
+                { path -> assets.open(loader.getLookupKeyForAsset(path)) },
+                this,
+                profileName = TrustedHostViewFactory.PROFILES.getValue("t1"),
+            )
+            host = view
+            channel = newChannelId()
+            this.message = message.put("v", TrustedHostWebView.PROTOCOL_VERSION).put("channel", channel)
+            view.view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            view.view.isFocusable = false
+            view.view.isVerticalScrollBarEnabled = false
+            view.view.isHorizontalScrollBarEnabled = false
+            // Off screen and hidden from accessibility, but attached, so the
+            // page is laid out and drawn as it would be live.
+            val layout = FrameLayout(activity).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                translationX = -(widthPx + OFFSCREEN_GAP_PX).toFloat()
+                addView(view.view, FrameLayout.LayoutParams(widthPx, heightPx))
+            }
+            frame = layout
+            (activity.window.decorView as ViewGroup).addView(layout, ViewGroup.LayoutParams(widthPx, heightPx))
+            main.postDelayed(timeout, timeoutMs)
+            if (!view.load(assetPath, channel, types)) finish(null)
+        }
+
+        override fun onMessage(json: String) {
+            main.post {
+                if (done) return@post
+                val type = try {
+                    JSONObject(json).optString("type")
+                } catch (_: Exception) {
+                    ""
+                }
+                when (type) {
+                    "ready" -> {
+                        val text = message?.toString()
+                        if (text == null || host?.send(text) != true) finish(null)
+                    }
+                    "rendered" -> {
+                        // Two frames after the page drew, so its paint has landed.
+                        val choreographer = Choreographer.getInstance()
+                        choreographer.postFrameCallback {
+                            choreographer.postFrameCallback { draw() }
+                        }
+                    }
+                    "error" -> finish(null)
+                }
+            }
+        }
+
+        override fun onRenderProcessGone() {
+            main.post { finish(null) }
+        }
+
+        private fun draw() {
+            val view = host?.view ?: return
+            if (done) return
+            val bitmap = try {
+                Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888).also {
+                    val canvas = Canvas(it)
+                    canvas.drawColor(background)
+                    view.draw(canvas)
+                }
+            } catch (e: Throwable) {
+                finish(null)
+                return
+            }
+            release()
+            Thread {
+                val png = try {
+                    ByteArrayOutputStream().use { out ->
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                        out.toByteArray()
+                    }
+                } catch (e: Throwable) {
+                    null
+                } finally {
+                    bitmap.recycle()
+                }
+                main.post { finish(png) }
+            }.start()
+        }
+
+        private fun release() {
+            main.removeCallbacks(timeout)
+            val view = host ?: return
+            host = null
+            frame?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            frame = null
+            view.destroy()
+        }
+
+        fun finish(png: ByteArray?) {
+            if (done) return
+            done = true
+            release()
+            if (active === this) active = null
+            result.success(png)
         }
     }
 
@@ -304,6 +474,12 @@ class HtmlPosterCapture(private val activity: Activity) : MethodChannel.MethodCa
     }
 
     private companion object {
+        /** 256 random bits, base64url without padding, as Dart makes channel ids. */
+        fun newChannelId(): String {
+            val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+            return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+        }
+
         /** Bounds the bitmap: 4096 x 4096 ARGB is 64 MiB. */
         const val MAX_EDGE_PX = 4096
         const val OFFSCREEN_GAP_PX = 64
