@@ -6560,6 +6560,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vega_lite_open_live_hint => '打开实时图表，可在其中框选和筛选';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '已绑定到 $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '已切换到 $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '已允许一次';
+
+  @override
+  String get scope_decision_receipt_denied => '已拒绝';
+
+  @override
+  String chat_title_binding(String name) {
+    return '正在绑定到 $name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11783,4 +11804,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get vega_lite_open_live_hint => '打开实时图表，可在其中框选和筛选';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '已绑定到 $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '已切换到 $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '已允许一次';
+
+  @override
+  String get scope_decision_receipt_denied => '已拒绝';
+
+  @override
+  String chat_title_binding(String name) {
+    return '正在绑定到 $name';
+  }
 }

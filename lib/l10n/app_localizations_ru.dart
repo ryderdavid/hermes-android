@@ -6826,4 +6826,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get vega_lite_open_live_hint =>
       'Открывает интерактивный график, где можно выделять и фильтровать';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Привязано к $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Переключено на $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Разрешено один раз';
+
+  @override
+  String get scope_decision_receipt_denied => 'Отклонено';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Привязка к $name';
+  }
 }

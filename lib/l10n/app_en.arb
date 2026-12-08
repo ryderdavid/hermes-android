@@ -4161,5 +4161,15 @@
   "route_error_change_model": "Change model",
   "@route_error_change_model": {"description": "Gemini chat routes (openspec gemini-chat-routes)."},
   "vega_lite_open_live_hint": "Opens the live chart, where you can brush and filter",
-  "@vega_lite_open_live_hint": {"description": "Screen reader hint on the inline poster of a Vega-Lite chart (openspec hermes-catalog-v1-1, C3-D9a): a tap opens the live view in the workspace."}
+  "@vega_lite_open_live_hint": {"description": "Screen reader hint on the inline poster of a Vega-Lite chart (openspec hermes-catalog-v1-1, C3-D9a): a tap opens the live view in the workspace."},
+  "scope_decision_receipt_bound": "Bound to {project}",
+  "@scope_decision_receipt_bound": {"description": "Settled project access card (hmy-06un).", "placeholders": {"project": {"type": "String"}}},
+  "scope_decision_receipt_switched": "Switched to {project}",
+  "@scope_decision_receipt_switched": {"description": "Settled project access card (hmy-06un).", "placeholders": {"project": {"type": "String"}}},
+  "scope_decision_receipt_allowed_once": "Allowed once",
+  "@scope_decision_receipt_allowed_once": {"description": "Settled project access card (hmy-06un)."},
+  "scope_decision_receipt_denied": "Denied",
+  "@scope_decision_receipt_denied": {"description": "Settled project access card (hmy-06un)."},
+  "chat_title_binding": "Binding to {name}",
+  "@chat_title_binding": {"description": "Chat header scope pill while the chat binds to its project, read by screen readers (chat-header-scope-pill).", "placeholders": {"name": {"type": "String"}}}
 }

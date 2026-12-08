@@ -1584,5 +1584,10 @@
   "route_reason_not_signed_in": "Antigravity에 로그인되어 있지 않습니다. Mac에서 `agy`를 한 번 실행해 로그인하세요.",
   "model_sheet_budget_line": "이번 달 {budget} 중 {spent}",
   "route_error_change_model": "모델 변경",
-  "vega_lite_open_live_hint": "범위를 선택하고 필터링할 수 있는 라이브 차트를 엽니다"
+  "vega_lite_open_live_hint": "범위를 선택하고 필터링할 수 있는 라이브 차트를 엽니다",
+  "scope_decision_receipt_bound": "{project}에 연결됨",
+  "scope_decision_receipt_switched": "{project}(으)로 전환됨",
+  "scope_decision_receipt_allowed_once": "한 번 허용됨",
+  "scope_decision_receipt_denied": "거부됨",
+  "chat_title_binding": "{name}에 연결 중"
 }

@@ -4,7 +4,11 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../expressive/spring_widgets.dart';
+import '../l10n/l10n.dart';
 import '../models/session_scope.dart';
+import '../theme/hermes_theme.dart';
+import 'surface_card.dart' show surfaceCardMaxWidth;
 
 typedef ScopeDecisionSubmit =
     Future<void> Function(
@@ -110,23 +114,70 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
     _ => decision,
   };
 
+  String _title() => widget.request.currentMode == 'project'
+      ? 'Cross-project access request'
+      : 'Project access request';
+
+  /// What the settled card says (hmy-06un): the decision, in past tense.
+  String _receiptLabel(BuildContext context, String decision) {
+    final l10n = context.l10n;
+    return switch (decision) {
+      'bind' => l10n.scope_decision_receipt_bound(_destinationLabel()),
+      'switch' => l10n.scope_decision_receipt_switched(_destinationLabel()),
+      'allow_once' => l10n.scope_decision_receipt_allowed_once,
+      'deny' => l10n.scope_decision_receipt_denied,
+      _ => decision,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final req = widget.request;
+    final settled = _effectiveDecision;
+    // The standard surface card frame (SurfaceCard): the same insets, the
+    // readable measure at the start of the row, and the theme's card.
+    return Padding(
+      key: Key('scope-decision-card-${req.requestId}'),
+      padding: const EdgeInsets.fromLTRB(
+        HermesSpacing.lg,
+        HermesSpacing.xs,
+        HermesSpacing.lg,
+        HermesSpacing.sm,
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: surfaceCardMaxWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Decided: the card folds away on a spatial spring and a
+              // one-line receipt takes its place, as an answered form keeps
+              // only its receipt. Under reduced motion both change at once.
+              SpringReveal(open: settled == null, child: _buildLive(context)),
+              SpringReveal(
+                open: settled != null,
+                child: settled == null
+                    ? const SizedBox.shrink()
+                    : _buildReceipt(context, settled),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLive(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final req = widget.request;
-    final settled = _effectiveDecision;
-
     return Card(
-      key: Key('scope-decision-card-${req.requestId}'),
-      elevation: 0,
-      color: scheme.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(HermesSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -134,21 +185,20 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
             Row(
               children: [
                 Icon(Icons.shield_outlined, color: scheme.primary, size: 20),
-                const SizedBox(width: 8),
+                const SizedBox(width: HermesSpacing.sm),
                 Expanded(
                   child: Text(
-                    req.currentMode == 'project'
-                        ? 'Cross-project access request'
-                        : 'Project access request',
+                    _title(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: scheme.onSurface,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: HermesSpacing.md),
             _DetailRow(label: 'Current scope', value: _currentScopeLabel()),
             _DetailRow(label: 'Destination', value: _destinationLabel()),
             _DetailRow(label: 'Actor', value: _actorLabel()),
@@ -161,54 +211,91 @@ class _ScopeDecisionCardState extends State<ScopeDecisionCard> {
             if (req.targetPath.isNotEmpty)
               _DetailRow(label: 'Target', value: req.targetPath),
             if (_error != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: HermesSpacing.sm),
               Text(
                 _error!,
                 style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
               ),
             ],
-            const SizedBox(height: 14),
-            if (settled != null)
-              Chip(
-                label: Text('Decision: ${_decisionLabel(settled)}'),
-                backgroundColor: scheme.secondaryContainer,
-                labelStyle: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.onSecondaryContainer,
-                ),
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final decision in req.allowedDecisions)
-                    if (decision == 'deny')
-                      OutlinedButton(
-                        key: Key('scope-decision-btn-$decision'),
-                        onPressed: _submitting
-                            ? null
-                            : () => _handleTap(decision),
-                        child: Text(_decisionLabel(decision)),
-                      )
-                    else if (decision == 'bind' || decision == 'switch')
-                      FilledButton(
-                        key: Key('scope-decision-btn-$decision'),
-                        onPressed: _submitting
-                            ? null
-                            : () => _handleTap(decision),
-                        child: Text(_decisionLabel(decision)),
-                      )
-                    else
-                      FilledButton.tonal(
-                        key: Key('scope-decision-btn-$decision'),
-                        onPressed: _submitting
-                            ? null
-                            : () => _handleTap(decision),
-                        child: Text(_decisionLabel(decision)),
-                      ),
-                ],
-              ),
+            const SizedBox(height: HermesSpacing.md),
+            Wrap(
+              spacing: HermesSpacing.sm,
+              runSpacing: HermesSpacing.sm,
+              children: [
+                for (final decision in req.allowedDecisions)
+                  if (decision == 'deny')
+                    OutlinedButton(
+                      key: Key('scope-decision-btn-$decision'),
+                      onPressed: _submitting
+                          ? null
+                          : () => _handleTap(decision),
+                      child: Text(_decisionLabel(decision)),
+                    )
+                  else if (decision == 'bind' || decision == 'switch')
+                    FilledButton(
+                      key: Key('scope-decision-btn-$decision'),
+                      onPressed: _submitting
+                          ? null
+                          : () => _handleTap(decision),
+                      child: Text(_decisionLabel(decision)),
+                    )
+                  else
+                    FilledButton.tonal(
+                      key: Key('scope-decision-btn-$decision'),
+                      onPressed: _submitting
+                          ? null
+                          : () => _handleTap(decision),
+                      child: Text(_decisionLabel(decision)),
+                    ),
+              ],
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The settled card: one outlined line, styled as an answered form's
+  /// receipt (SurfaceCard's `_AnswerReceipt`).
+  Widget _buildReceipt(BuildContext context, String decision) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final label = _receiptLabel(context, decision);
+    final denied = decision == 'deny';
+    return Semantics(
+      container: true,
+      label: '${_title()}: $label',
+      child: ExcludeSemantics(
+        child: Container(
+          key: Key('scope-decision-receipt-${widget.request.requestId}'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: HermesSpacing.md,
+            vertical: HermesSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            border: Border.all(color: scheme.outlineVariant),
+            borderRadius: BorderRadius.circular(HermesRadius.md),
+          ),
+          child: Row(
+            children: [
+              // 18dp, as the answer receipt's icon (M3 icon beside one label
+              // line); recorded there as a deviation.
+              Icon(
+                denied ? Icons.block : Icons.shield_outlined,
+                size: 18,
+                color: denied ? scheme.onSurfaceVariant : scheme.primary,
+              ),
+              const SizedBox(width: HermesSpacing.sm),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

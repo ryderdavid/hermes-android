@@ -331,6 +331,7 @@ class TitleSemanticsStrings {
     required this.project,
     required this.unassigned,
     required this.showThreads,
+    this.binding,
   });
 
   final String Function(int count) working;
@@ -340,8 +341,13 @@ class TitleSemanticsStrings {
   final String reconnecting;
   final String disconnected;
   final String Function(String name) project;
+
+  /// Read for a chat without a project ("Quick chat").
   final String unassigned;
   final String showThreads;
+
+  /// "Binding to `project`", read while the chat binds to its project.
+  final String Function(String name)? binding;
 }
 
 String titleBlockSemanticsLabel(
@@ -350,6 +356,7 @@ String titleBlockSemanticsLabel(
   required String? project,
   required HeaderConnection connection,
   required ThreadCounts? counts,
+  bool binding = false,
 }) {
   final parts = <String>[chatName];
   switch (connection) {
@@ -361,8 +368,13 @@ String titleBlockSemanticsLabel(
       parts.add(strings.disconnected);
   }
   final projectName = headerProjectName(project);
+  final bindingLabel = strings.binding;
   parts.add(
-    projectName == null ? strings.unassigned : strings.project(projectName),
+    projectName == null
+        ? strings.unassigned
+        : binding && bindingLabel != null
+        ? bindingLabel(projectName)
+        : strings.project(projectName),
   );
   if (counts != null) {
     for (final segment in threadSummarySegments(counts)) {

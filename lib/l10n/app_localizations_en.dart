@@ -6707,4 +6707,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vega_lite_open_live_hint =>
       'Opens the live chart, where you can brush and filter';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Bound to $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Switched to $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Allowed once';
+
+  @override
+  String get scope_decision_receipt_denied => 'Denied';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Binding to $name';
+  }
 }

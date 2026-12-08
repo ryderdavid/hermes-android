@@ -6773,4 +6773,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get vega_lite_open_live_hint =>
       'Abre el gráfico en vivo, donde puedes seleccionar y filtrar';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Vinculado a $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Cambiado a $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Permitido una vez';
+
+  @override
+  String get scope_decision_receipt_denied => 'Denegado';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Vinculando a $name';
+  }
 }

@@ -6604,4 +6604,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vega_lite_open_live_hint => 'ライブチャートを開きます。範囲を選んで絞り込めます';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '$project にバインドしました';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '$project に切り替えました';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '今回のみ許可';
+
+  @override
+  String get scope_decision_receipt_denied => '拒否しました';
+
+  @override
+  String chat_title_binding(String name) {
+    return '$name にバインド中';
+  }
 }

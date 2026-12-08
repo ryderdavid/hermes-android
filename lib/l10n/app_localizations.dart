@@ -10852,6 +10852,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens the live chart, where you can brush and filter'**
   String get vega_lite_open_live_hint;
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Bound to {project}'**
+  String scope_decision_receipt_bound(String project);
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to {project}'**
+  String scope_decision_receipt_switched(String project);
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed once'**
+  String get scope_decision_receipt_allowed_once;
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get scope_decision_receipt_denied;
+
+  /// Chat header scope pill while the chat binds to its project, read by screen readers (chat-header-scope-pill).
+  ///
+  /// In en, this message translates to:
+  /// **'Binding to {name}'**
+  String chat_title_binding(String name);
 }
 
 class _AppLocalizationsDelegate

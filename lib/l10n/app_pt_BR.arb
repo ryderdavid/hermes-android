@@ -1584,5 +1584,10 @@
   "route_reason_not_signed_in": "O Antigravity não está conectado. Execute `agy` uma vez no Mac para entrar.",
   "model_sheet_budget_line": "{spent} de {budget} este mês",
   "route_error_change_model": "Mudar modelo",
-  "vega_lite_open_live_hint": "Abre o gráfico interativo, onde você pode selecionar e filtrar"
+  "vega_lite_open_live_hint": "Abre o gráfico interativo, onde você pode selecionar e filtrar",
+  "scope_decision_receipt_bound": "Vinculado a {project}",
+  "scope_decision_receipt_switched": "Mudou para {project}",
+  "scope_decision_receipt_allowed_once": "Permitido uma vez",
+  "scope_decision_receipt_denied": "Negado",
+  "chat_title_binding": "Vinculando a {name}"
 }

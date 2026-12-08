@@ -6769,4 +6769,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get vega_lite_open_live_hint =>
       'Öffnet das Live-Diagramm, in dem du Bereiche markieren und filtern kannst';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'An $project gebunden';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Zu $project gewechselt';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Einmal erlaubt';
+
+  @override
+  String get scope_decision_receipt_denied => 'Abgelehnt';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Wird an $name gebunden';
+  }
 }

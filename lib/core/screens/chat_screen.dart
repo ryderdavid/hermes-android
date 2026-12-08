@@ -658,7 +658,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   late final SessionScopeDraftStore _scopeDraftStore;
   SessionScope? _acknowledgedScope;
   SessionScopeDraftIntent? _draftScopeIntent;
-  final List<ScopeDecisionRequest> _scopeDecisionQueue = [];
+
+  /// Scope decisions are transcript items at the turn that asked
+  /// (hmy-06un), in arrival order.
+  final List<ScopeDecisionEntry> _scopeDecisionQueue = [];
   final Map<String, String> _settledScopeDecisions = {};
   int _projectNameRefreshGeneration = 0;
   Timer? _projectNameRefreshDebounce;
@@ -1773,12 +1776,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void _enqueueScopeDecision(Map<String, dynamic> data) {
     final req = ScopeDecisionRequest.fromEventData(data);
     if (req.requestId.isEmpty) return;
-    if (_scopeDecisionQueue.any((item) => item.requestId == req.requestId)) {
+    if (_scopeDecisionQueue.any(
+      (item) => item.request.requestId == req.requestId,
+    )) {
       return;
     }
+    _revealChatOverWorkspace();
+    final atEnd = _stickToEnd;
     setState(() {
-      _scopeDecisionQueue.add(req);
+      _scopeDecisionQueue.add(
+        ScopeDecisionEntry(
+          request: req,
+          createdAt: _connectionClock(),
+          anchorMessageId: _noticeAnchor(),
+        ),
+      );
     });
+    _keepEndAfterApprovalCardChange(atEnd);
   }
 
   Future<void> _handleScopeDecisionChoice(
@@ -7053,7 +7067,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ApprovalCardPhase.settled || ApprovalCardPhase.inactive => false,
         },
       ) ||
-      _inlineRequests.values.any((entry) => entry.waiting);
+      _inlineRequests.values.any((entry) => entry.waiting) ||
+      _scopeDecisionQueue.any(
+        (entry) => !_settledScopeDecisions.containsKey(entry.request.requestId),
+      );
 
   List<ChatApprovalAnchor> get _approvalAnchors => [
     for (final entry in _approvalCards.entries)
@@ -7064,6 +7081,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     // Question and secret cards (hmy-v3iy) use the same placement.
     for (final entry in _inlineRequests.values)
+      ChatApprovalAnchor(
+        requestKey: entry.key,
+        anchorMessageId: entry.anchorMessageId,
+        createdAt: entry.createdAt,
+      ),
+    // Scope decisions (hmy-06un) too.
+    for (final entry in _scopeDecisionQueue)
       ChatApprovalAnchor(
         requestKey: entry.key,
         anchorMessageId: entry.anchorMessageId,
@@ -7347,6 +7371,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final key = item.requestKey;
     if (InlineRequestEntry.isInlineKey(key)) {
       return _buildInlineRequestCard(key);
+    }
+    if (ScopeDecisionEntry.isScopeKey(key)) {
+      final scope = _scopeDecisionQueue
+          .where((entry) => entry.key == key)
+          .firstOrNull;
+      if (scope == null) return const SizedBox.shrink();
+      return ScopeDecisionCard(
+        request: scope.request,
+        settledDecision: _settledScopeDecisions[scope.request.requestId],
+        onDecide: _handleScopeDecisionChoice,
+      );
     }
     final entry = _approvalCards[key];
     if (entry == null) return const SizedBox.shrink();
@@ -7829,7 +7864,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       setState(() {
         _scopeDecisionQueue.removeWhere(
           (item) =>
-              item.requestId == requestId || item.serverRequestId == requestId,
+              item.request.requestId == requestId ||
+              item.request.serverRequestId == requestId,
         );
       });
       return;
@@ -8400,20 +8436,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               // Threads live on the composer and in the overflow menu
               // (thread-composer-tray D10): the header names the chat and
               // its project only.
-              final displayProject =
-                  (_desktopGateway != null &&
-                      widget.session.isLocalDraft &&
-                      _acknowledgedScope == null &&
-                      _storedSessionId == null &&
-                      project != null &&
-                      project.isNotEmpty)
-                  ? '$project · binding'
-                  : project;
+              // The project pill breathes while the chat binds to it
+              // (chat-header-scope-pill).
+              final binding =
+                  _desktopGateway != null &&
+                  widget.session.isLocalDraft &&
+                  _acknowledgedScope == null &&
+                  _storedSessionId == null &&
+                  project != null &&
+                  project.isNotEmpty;
               return ChatTitleBlock(
                 chatName: _sessionTitle.trim().isEmpty
                     ? l10n.untitled_chat
                     : _sessionTitle,
-                project: displayProject,
+                project: project,
+                binding: binding,
+                quickChat:
+                    _acknowledgedScope?.isQuickChat ??
+                    (widget.isQuickChat ||
+                        _draftScopeIntent?.mode == 'quick_chat'),
                 connection: connection,
                 counts: null,
                 expanded: false,
@@ -8568,15 +8609,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               const HeaderNoticeSlot(),
               for (final notification in _gatewayNotifications.values)
                 _buildGatewayNotification(notification),
-              for (final scopeReq in _scopeDecisionQueue)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                  child: ScopeDecisionCard(
-                    request: scopeReq,
-                    settledDecision: _settledScopeDecisions[scopeReq.requestId],
-                    onDecide: _handleScopeDecisionChoice,
-                  ),
-                ),
               if (_legacyTransportFallback)
                 Container(
                   key: const ValueKey('legacy-transport-notice'),

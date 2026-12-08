@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/chat_header.dart';
+import 'chat_scope_pill.dart';
 import 'thread_state.dart';
 
 class ChatTitleBlock extends StatelessWidget {
@@ -16,6 +17,8 @@ class ChatTitleBlock extends StatelessWidget {
     this.onTap,
     this.expanded = false,
     this.onToolbarHeightChanged,
+    this.binding = false,
+    this.quickChat = false,
     super.key,
   });
 
@@ -27,11 +30,15 @@ class ChatTitleBlock extends StatelessWidget {
   final bool expanded;
   final ValueChanged<double>? onToolbarHeightChanged;
 
-  static const double baseToolbarHeight = 64;
+  /// The chat is being bound to [project]: its pill breathes and the title
+  /// block announces "Binding to `project`" (chat-header-scope-pill).
+  final bool binding;
 
-  /// Folder icon before the project label on line two.
-  static const double projectIconSize = 16;
-  static const double projectIconGap = 4;
+  /// A chat without a project that is a quick chat: its pill reads "Quick
+  /// chat" rather than "Unassigned".
+  final bool quickChat;
+
+  static const double baseToolbarHeight = 64;
 
   /// Plain space between the project group and the first counter (no `•`).
   static const double projectGroupGap = 12;
@@ -92,7 +99,18 @@ class ChatTitleBlock extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
-    final projectLabel = projectName ?? l10n.unassigned;
+    // Line two leads with a scope pill: "Quick chat" without a project, the
+    // project otherwise, breathing while the chat binds to it.
+    final pillKind = projectName == null
+        ? (quickChat
+              ? ChatScopePillKind.quickChat
+              : ChatScopePillKind.unassigned)
+        : binding
+        ? ChatScopePillKind.binding
+        : ChatScopePillKind.project;
+    final projectLabel =
+        projectName ?? (quickChat ? l10n.quick_chat : l10n.unassigned);
+    final pillStyle = ChatScopePill.labelStyle(theme);
 
     double measure(String text, TextStyle? style) {
       final painter = TextPainter(
@@ -184,11 +202,13 @@ class ChatTitleBlock extends StatelessWidget {
         reconnecting: l10n.chat_connection_reconnecting,
         disconnected: l10n.chat_connection_disconnected,
         project: l10n.chat_title_project,
-        unassigned: l10n.unassigned,
+        unassigned: quickChat ? l10n.quick_chat : l10n.unassigned,
+        binding: l10n.chat_title_binding,
         showThreads: l10n.chat_title_show_threads,
       ),
       chatName: chatName,
       project: project,
+      binding: binding,
       connection: connection,
       counts: counts,
     );
@@ -204,14 +224,14 @@ class ChatTitleBlock extends StatelessWidget {
         );
         final summaryFit = fitSummaryLine(
           available: available,
-          projectWidth: measure(projectLabel, threadStyle),
+          projectWidth: measure(projectLabel, pillStyle),
           iconWidth: 0,
           segmentWidths: [
             for (final segment in segments) counterWidth(segment),
           ],
           sepWidth: counterGap,
           caretWidth: caretSize,
-          projectIconWidth: projectIconSize + projectIconGap,
+          projectIconWidth: ChatScopePill.chromeWidth,
           projectGap: projectGroupGap,
           caretOnly: counts != null && segments.isEmpty,
         );
@@ -219,7 +239,10 @@ class ChatTitleBlock extends StatelessWidget {
           lineHeight(line.name, nameStyle),
           status == null ? 0 : lineHeight(status, statusStyle),
         );
-        final summaryLineHeight = lineHeight(projectLabel, threadStyle);
+        final summaryLineHeight = math.max(
+          lineHeight(projectLabel, threadStyle),
+          lineHeight(projectLabel, pillStyle) + ChatScopePill.chromeHeight,
+        );
         final lineTwoRows = math.max(1, summaryFit.rows.length);
         final preferredHeight = math.max(
           52.0,
@@ -264,32 +287,17 @@ class ChatTitleBlock extends StatelessWidget {
           ],
         );
 
-        final projectText = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.folder_outlined,
-              key: const Key('chat-title-project-icon'),
-              size: projectIconSize,
-              color: scheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: projectIconGap),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: summaryFit.projectMaxWidth),
-              child: Text(
-                projectLabel,
-                key: Key(
-                  projectName == null
-                      ? 'chat-title-unassigned'
-                      : 'chat-title-project',
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: threadStyle,
-              ),
-            ),
-          ],
+        final projectText = ChatScopePill(
+          key: ChatScopePill.pillKey,
+          labelKey: Key(switch (pillKind) {
+            ChatScopePillKind.quickChat => 'chat-title-quick-chat',
+            ChatScopePillKind.unassigned => 'chat-title-unassigned',
+            ChatScopePillKind.project => 'chat-title-project',
+            ChatScopePillKind.binding => 'chat-title-binding',
+          }),
+          kind: pillKind,
+          label: projectLabel,
+          maxLabelWidth: summaryFit.projectMaxWidth,
         );
 
         final caret = AnimatedRotation(

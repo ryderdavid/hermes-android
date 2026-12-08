@@ -6602,4 +6602,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vega_lite_open_live_hint => '범위를 선택하고 필터링할 수 있는 라이브 차트를 엽니다';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '$project에 연결됨';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '$project(으)로 전환됨';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '한 번 허용됨';
+
+  @override
+  String get scope_decision_receipt_denied => '거부됨';
+
+  @override
+  String chat_title_binding(String name) {
+    return '$name에 연결 중';
+  }
 }

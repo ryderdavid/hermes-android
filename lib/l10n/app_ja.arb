@@ -1584,5 +1584,10 @@
   "route_reason_not_signed_in": "Antigravity にサインインしていません。Mac で `agy` を一度実行してサインインしてください。",
   "model_sheet_budget_line": "今月 {budget} 中 {spent}",
   "route_error_change_model": "モデルを変更",
-  "vega_lite_open_live_hint": "ライブチャートを開きます。範囲を選んで絞り込めます"
+  "vega_lite_open_live_hint": "ライブチャートを開きます。範囲を選んで絞り込めます",
+  "scope_decision_receipt_bound": "{project} にバインドしました",
+  "scope_decision_receipt_switched": "{project} に切り替えました",
+  "scope_decision_receipt_allowed_once": "今回のみ許可",
+  "scope_decision_receipt_denied": "拒否しました",
+  "chat_title_binding": "{name} にバインド中"
 }

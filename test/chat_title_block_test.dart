@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
+import 'package:hermes_android/core/widgets/chat_scope_pill.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 import 'package:hermes_android/core/widgets/thread_state.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -191,9 +192,10 @@ void main() {
         find.byKey(const Key('chat-title-project')),
       );
       expect(project.top, greaterThanOrEqualTo(name.bottom - 0.5));
-      final folder = find.byKey(const Key('chat-title-project-icon'));
-      expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
-      expect(tester.getRect(folder).right, lessThanOrEqualTo(project.left));
+      // The project is a pill (chat-header-scope-pill), no folder glyph.
+      final pill = tester.getRect(find.byKey(ChatScopePill.pillKey));
+      expect(pill.left, lessThan(project.left));
+      expect(find.byIcon(Icons.folder_outlined), findsNothing);
       if (connection == HeaderConnection.normal) {
         expect(find.byKey(const Key('chat-title-status')), findsNothing);
       } else {
@@ -213,10 +215,10 @@ void main() {
               : tokens.danger,
         );
       }
-      // The counters follow the project with the plain project gap.
+      // The counters follow the project pill with the plain project gap.
       final working = tester.getRect(_pair('working'));
       expect(
-        working.left - project.right,
+        working.left - pill.right,
         moreOrLessEquals(ChatTitleBlock.projectGroupGap, epsilon: 0.5),
       );
       expect(
@@ -394,7 +396,7 @@ void main() {
   ) async {
     await _pumpBar(tester, counts: finishedOnly);
     _expectAtomicCounters(tester, {'finished': 10});
-    expect(find.byKey(const Key('chat-title-project-icon')), findsOneWidget);
+    expect(find.byKey(ChatScopePill.pillKey), findsOneWidget);
     expect(find.byKey(const Key('chat-title-project')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -492,15 +494,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('unassigned chat shows Unassigned on line two', (tester) async {
+  testWidgets('unassigned chat shows an Unassigned pill on line two', (
+    tester,
+  ) async {
     await _pump(tester, project: null);
     expect(find.byKey(const Key('chat-title-project')), findsNothing);
     final label = tester.widget<Text>(
       find.byKey(const Key('chat-title-unassigned')),
     );
     expect(label.data, 'Unassigned');
-    final folder = find.byKey(const Key('chat-title-project-icon'));
-    expect(tester.widget<Icon>(folder).icon, Icons.folder_outlined);
+    expect(find.byKey(ChatScopePill.pillKey), findsOneWidget);
+    expect(find.byIcon(Icons.folder_outlined), findsNothing);
     expect(find.textContaining('•'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -580,7 +584,7 @@ void main() {
       if (caret.evaluate().isEmpty) sawCaretDrop = true;
       if (find.byKey(const Key('chat-title-project')).evaluate().isEmpty) {
         expect(sawCaretDrop, isTrue);
-        expect(find.byKey(const Key('chat-title-project-icon')), findsNothing);
+        expect(find.byKey(ChatScopePill.pillKey), findsNothing);
         sawProjectDrop = true;
       }
       if (height > originalHeight + 0.5) {
