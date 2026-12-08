@@ -10,6 +10,7 @@ import '../models/gateway_approval.dart';
 import '../models/session_scope.dart';
 import 'capability_registry.dart';
 import 'context_window_tracker.dart';
+import 'gateway_reconnect_gate.dart';
 import 'connection_manager.dart';
 import 'gateway_turn_coordinator.dart';
 import 'gateway_turn_journal.dart';
@@ -57,7 +58,20 @@ class DesktopGatewayClient {
   WsClient? _ws;
   Future<WsClient>? _socketInFlight;
   Timer? _reconnectTimer;
-  int _reconnectAttempts = 0;
+
+  /// Shared with every other owner of a socket to this gateway: one
+  /// backoff for all of them (hmy-7n9f).
+  late final GatewayReconnectGate _gate = GatewayReconnectGate.forEndpoint(
+    _baseUrl,
+  );
+
+  /// Ends this client's wait in the gate early; set while it waits.
+  void Function()? _releaseGateWait;
+
+  /// Sockets this client opened for itself (not the coordinator's): all but
+  /// the current one are closed when a new one becomes current, and all of
+  /// them on [close], so none is left live and unowned.
+  final Set<WsClient> _ownedSockets = Set.identity();
   final Map<String, Future<_DesktopGatewayBinding>> _bindingInFlight = {};
   bool _closed = false;
   final Map<String, String> _gatewaySessionIds = {};
@@ -443,6 +457,19 @@ class DesktopGatewayClient {
     }
 
     final client = await _ensureSocket();
+    // The fresh socket's own rebind (_rebindStoredSessions) may already have
+    // resumed this session while _ensureSocket waited: reuse it rather than
+    // resuming a second time.
+    final rebound = _gatewaySessionIds[mobileSessionId];
+    if (rebound != null && identical(_ws, client) && client.isConnected) {
+      _validateBindingAgainstIntent(
+        mobileSessionId,
+        scope: _sessionScopes[mobileSessionId],
+        info: _sessionInfos[mobileSessionId],
+        requestedWorkingDirectory: requestedWorkingDirectory,
+      );
+      return _DesktopGatewaySession(client, rebound);
+    }
     final binding = await _resumeOrCreateSingle(
       client,
       mobileSessionId,
@@ -524,6 +551,10 @@ class DesktopGatewayClient {
           : DesktopConnectionState.reconnecting,
     );
     existing?.close();
+    // The dead socket must not stay current while the new one waits in the
+    // gate: _rebindStoredSessions treats any other current socket as a
+    // replacement and stops.
+    if (identical(_ws, existing)) _ws = null;
     _gatewaySessionIds.clear();
     _serverRequests.clear();
     _serverRequestClients.clear();
@@ -536,18 +567,135 @@ class DesktopGatewayClient {
     // instead of staying short-circuited until app restart. gateway.ready
     // on the new socket re-populates protocol/advertisement.
     _capabilities.reset();
-    final ticket = await _dashboard.mintWebSocketTicket();
-    if (_closed) throw StateError('DesktopGatewayClient is closed.');
-    final client = WsClient(_baseUrl, ticket: ticket, profile: _gatewayProfile);
-    _installAsyncEventBridge(client);
+    final WsClient client;
+    try {
+      client = await _openGatedSocket(
+        configure: _installReconnectListener,
+        owned: true,
+      );
+    } catch (_) {
+      _connectionListener?.call(DesktopConnectionState.disconnected);
+      rethrow;
+    }
+    try {
+      if (_closed) {
+        client.close();
+        throw StateError('DesktopGatewayClient is closed.');
+      }
+      if (!client.isConnected) {
+        // Dropped before _ws was assigned, so the drop listener could not
+        // schedule this: the gate already counted the failure and spaces
+        // the retry.
+        _scheduleReconnect();
+        throw JsonRpcError(
+          'connect',
+          'Connection closed before gateway.ready',
+          reason: 'connection_closed',
+        );
+      }
+      _ws = client;
+      _closeSupersededSockets(client);
+      // connect() returns when the socket opens; client.capabilities goes
+      // out on gateway.ready. A session.resume sent before that builds an
+      // agent without the surface and canvas tools for the whole session.
+      await client.waitForClientCapabilities();
+      if (_closed) throw StateError('DesktopGatewayClient is closed.');
+      return client;
+    } catch (_) {
+      client.close();
+      if (identical(_ws, client)) _ws = null;
+      _connectionListener?.call(DesktopConnectionState.disconnected);
+      rethrow;
+    }
+  }
+
+  /// Mints a ticket and opens a socket through this gateway's shared
+  /// [GatewayReconnectGate]: once the backoff earned by any owner's
+  /// failures has passed. Returns a connected client. [configure] runs
+  /// before connect, after the health watcher is installed. [owned] marks
+  /// a socket for this client itself (see [_ownedSockets]); the
+  /// coordinator's sockets are its own to close.
+  Future<WsClient> _openGatedSocket({
+    void Function(WsClient)? configure,
+    bool owned = false,
+  }) {
+    return _gate.run(onWait: (release) => _releaseGateWait = release, (
+      round,
+    ) async {
+      _releaseGateWait = null;
+      if (_closed) throw StateError('DesktopGatewayClient is closed.');
+      try {
+        final ticket = await _dashboard.mintWebSocketTicket();
+        if (_closed) throw StateError('DesktopGatewayClient is closed.');
+        final client = WsClient(
+          _baseUrl,
+          ticket: ticket,
+          profile: _gatewayProfile,
+        );
+        if (owned) _ownedSockets.add(client);
+        _installAsyncEventBridge(client);
+        _watchSocketHealth(client, round);
+        configure?.call(client);
+        await client.connect();
+        if (_closed) {
+          client.close();
+          throw StateError('DesktopGatewayClient is closed.');
+        }
+        return client;
+      } catch (_) {
+        if (!_closed) _gate.recordFailure(round);
+        rethrow;
+      }
+    });
+  }
+
+  /// Reports [client]'s fate to the gate: a socket that stays up for
+  /// `stableAfter` clears the backoff; one dropped sooner by the server or
+  /// transport (not by its owner's close) is a failure, so a gateway that
+  /// accepts and then drops sockets is retried ever more slowly instead of
+  /// at the minimum delay after each brief open.
+  void _watchSocketHealth(WsClient client, int round) {
+    Timer? settling;
+    final inherited = client.onConnectionChanged;
+    client.onConnectionChanged = (connected) {
+      if (connected) {
+        settling?.cancel();
+        settling = Timer(GatewayReconnectGate.stableAfter, () {
+          settling = null;
+          if (client.isConnected) _gate.recordSuccess();
+        });
+      } else {
+        final young = settling != null;
+        settling?.cancel();
+        settling = null;
+        _ownedSockets.remove(client);
+        if (young && !client.closedByClient) _gate.recordFailure(round);
+      }
+      inherited?.call(connected);
+    };
+  }
+
+  /// Closes every socket this client opened for itself except [current].
+  /// A socket must never stay live once it is no longer the one in use: it
+  /// would keep heartbeating, holding a gateway descriptor, with no owner.
+  void _closeSupersededSockets(WsClient current) {
+    for (final socket in _ownedSockets.toList(growable: false)) {
+      if (identical(socket, current)) continue;
+      _ownedSockets.remove(socket);
+      socket.close();
+    }
+  }
+
+  void _installReconnectListener(WsClient client) {
     final inheritedConnectionListener = client.onConnectionChanged;
     client.onConnectionChanged = (connected) {
       inheritedConnectionListener?.call(connected);
       if (connected) {
         // Fires inside connect() before _ws is assigned, so no identical()
         // guard is possible here. The single-flight in _ensureSocket keeps
-        // loser sockets from being built concurrently.
-        _reconnectAttempts = 0;
+        // loser sockets from being built concurrently. Backoff is not reset
+        // here: a socket that opens and dies at once is still a failure
+        // (see _watchSocketHealth).
         _reconnectTimer?.cancel();
         _reconnectTimer = null;
         // The drop cleared every runtime binding and the server forgot the
@@ -574,38 +722,17 @@ class DesktopGatewayClient {
         _scheduleReconnect();
       }
     };
-    try {
-      await client.connect();
-      if (_closed) {
-        client.close();
-        throw StateError('DesktopGatewayClient is closed.');
-      }
-      _ws = client;
-      // connect() returns when the socket opens; client.capabilities goes
-      // out on gateway.ready. A session.resume sent before that builds an
-      // agent without the surface and canvas tools for the whole session.
-      await client.waitForClientCapabilities();
-      if (_closed) throw StateError('DesktopGatewayClient is closed.');
-      return client;
-    } catch (_) {
-      client.close();
-      if (identical(_ws, client)) _ws = null;
-      _connectionListener?.call(DesktopConnectionState.disconnected);
-      rethrow;
-    }
   }
 
-  /// Exponential-backoff reconnect loop, started when a previously-live
-  /// socket drops. Runs independently of the UI: the socket is back before
-  /// the user opens the chat again. Retries until success or client close;
-  /// detached-turn recovery has no safe deadline after which a reply may be
-  /// abandoned. The delay remains capped so a long outage does not spin.
+  /// Reconnect loop, started when a previously-live socket drops. Runs
+  /// independently of the UI: the socket is back before the user opens the
+  /// chat again. Retries until success or client close; detached-turn
+  /// recovery has no safe deadline after which a reply may be abandoned.
+  /// The jitter spreads owners out after a restart; the capped exponential
+  /// backoff comes from the shared gate that [_ensureSocket] waits on.
   void _scheduleReconnect() {
     if (_closed || _reconnectTimer != null) return;
-    _reconnectAttempts++;
-    final exponent = _reconnectAttempts.clamp(1, 5);
-    final delay = Duration(seconds: (1 << (exponent - 1)).clamp(2, 30));
-    _reconnectTimer = Timer(delay, () async {
+    _reconnectTimer = Timer(GatewayReconnectGate.reconnectJitter(), () async {
       _reconnectTimer = null;
       if (_closed) return;
       _connectionListener?.call(DesktopConnectionState.reconnecting);
@@ -948,16 +1075,10 @@ class DesktopGatewayClient {
             connectionId: _connectionId,
             endpointDigest: _endpointDigest(_baseUrl),
             journal: journal ?? GatewayTurnJournal(),
-            freshSocketFactory: () async {
-              final ticket = await _dashboard.mintWebSocketTicket();
-              final client = WsClient(
-                _baseUrl,
-                ticket: ticket,
-                profile: _gatewayProfile,
-              );
-              _installAsyncEventBridge(client);
-              return client;
-            },
+            // Through the shared gate like every other socket, so the
+            // coordinator cannot bypass the backoff. The client comes back
+            // connected; the coordinator's own connect() is then a no-op.
+            freshSocketFactory: _openGatedSocket,
           )
           ..onRuntimeBound = (localSessionId, runtimeSessionId) {
             _gatewaySessionIds[localSessionId] = runtimeSessionId;
@@ -2283,8 +2404,15 @@ class DesktopGatewayClient {
     _connectionListener = null;
     _runningTurnListener = null;
     _projects = null;
+    _releaseGateWait?.call();
+    _releaseGateWait = null;
     _ws?.close();
     _ws = null;
+    // Including one still connecting: it closes as soon as connect returns.
+    for (final socket in _ownedSockets.toList(growable: false)) {
+      socket.close();
+    }
+    _ownedSockets.clear();
     _contextWindows.clear();
     _gatewaySessionIds.clear();
     _storedSessionIds.clear();
