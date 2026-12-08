@@ -642,8 +642,6 @@ class _SurfaceCardState extends State<SurfaceCard> {
   }
 }
 
-/// What an answered form was submitted with, as one line under the form:
-/// the words on the button that was pressed, then the submitted values.
 /// The chip under a card Hermes drew from an MCP tool's result, naming the
 /// server it came from (openspec `mcp-apps-host`, task 1.3). Styled as the
 /// catalog 1.1 footer chip: an M3 assist chip that does nothing when tapped,
@@ -698,6 +696,8 @@ class SurfaceSourceChip extends StatelessWidget {
   }
 }
 
+/// What an answered form was submitted with, as one line under the form:
+/// the words on the button that was pressed, then the submitted values.
 class _AnswerReceipt extends StatelessWidget {
   const _AnswerReceipt({required this.envelope, required this.answer});
 
