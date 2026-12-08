@@ -127,6 +127,40 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('a heading too wide for its column is one ellipsized line, '
+        'not a word broken mid-way (hmy-b9hc.3.11)', (tester) async {
+      final handle = tester.ensureSemantics();
+      final probe = await _pump(tester, wideSequenceSurface());
+      _expectDrawn(tester, probe);
+      final grid = find.byKey(const Key('surface-sequence-grid'));
+      Text heading(String label) => tester.widget<Text>(
+        find.descendant(of: grid, matching: find.text(label)),
+      );
+      RenderParagraph paragraph(String label) =>
+          tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.descendant(of: grid, matching: find.text(label)),
+              matching: find.byType(RichText),
+            ),
+          );
+      // "Payments" does not fit an 80dp column at 412dp.
+      expect(heading('Payments').softWrap, isFalse);
+      expect(heading('Payments').maxLines, 1);
+      expect(heading('Payments').overflow, TextOverflow.ellipsis);
+      // One line, as tall as a one-word heading that fits.
+      expect(paragraph('Payments').size.height, paragraph('Cart').size.height);
+      expect(paragraph('Payments').didExceedMaxLines, isTrue);
+      // A heading that fits still wraps between words.
+      expect(heading('Cart').softWrap, isTrue);
+      expect(heading('Cart').maxLines, 2);
+      // The full name is still heard.
+      expect(
+        find.bySemanticsLabel('Actors: App, API, Cart, Payments, Bank, Mailer'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
     testWidgets('wide sequence on a 412dp phone: four columns and a "2 more '
         'actors" hint; the expanded view shows all six and scrolls '
         'sideways', (tester) async {

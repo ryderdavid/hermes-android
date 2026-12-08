@@ -3657,6 +3657,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_a11y_interval => '구간 포함';
 
   @override
+  String surface_a11y_interval_bounds(String lo, String hi) {
+    return '구간 $lo~$hi';
+  }
+
+  @override
   String surface_chart_table_note(String reason) {
     return '표로 표시: $reason';
   }

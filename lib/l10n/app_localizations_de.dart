@@ -3784,6 +3784,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get surface_a11y_interval => 'mit Intervall';
 
   @override
+  String surface_a11y_interval_bounds(String lo, String hi) {
+    return 'Intervall $lo bis $hi';
+  }
+
+  @override
   String surface_chart_table_note(String reason) {
     return 'Als Tabelle gezeigt: $reason';
   }

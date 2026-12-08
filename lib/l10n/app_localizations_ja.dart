@@ -3654,6 +3654,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surface_a11y_interval => '区間あり';
 
   @override
+  String surface_a11y_interval_bounds(String lo, String hi) {
+    return '区間 $lo〜$hi';
+  }
+
+  @override
   String surface_chart_table_note(String reason) {
     return '表として表示: $reason';
   }

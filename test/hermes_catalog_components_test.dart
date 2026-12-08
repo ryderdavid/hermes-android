@@ -552,6 +552,30 @@ void main() {
       expect(find.byKey(const Key('surface-diagram-expand')), findsNothing);
     });
 
+    testWidgets('the expand control covers no part of the drawing '
+        '(hmy-b9hc.3.11)', (tester) async {
+      // The walkthrough diagram on a 412dp phone, whose end node sat under
+      // the floating button, and the twelve steps.
+      for (final surface in [framesDiagramSurface(), wide()]) {
+        final probe = await _pump(tester, surface);
+        _expectDrawn(tester, probe);
+        final drawing = tester.getRect(
+          find.byKey(const Key('surface-diagram-fit')),
+        );
+        final expand = tester.getRect(
+          find.byKey(const Key('surface-diagram-expand')),
+        );
+        expect(
+          drawing.overlaps(expand),
+          isFalse,
+          reason: '${surface.surfaceId}: $drawing, $expand',
+        );
+        // It sits under the drawing, at the end.
+        expect(expand.top, greaterThanOrEqualTo(drawing.bottom));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
     testWidgets('a vertical or diagonal drag on an inline diagram scrolls the '
         'chat', (tester) async {
       // Top to bottom, the twelve steps are taller than the inline box,

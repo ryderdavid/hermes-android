@@ -1442,6 +1442,18 @@
     }
   },
   "surface_a11y_interval": "with an interval",
+  "surface_a11y_interval_bounds": "interval {lo} to {hi}",
+  "@surface_a11y_interval_bounds": {
+    "description": "Read after a chart point whose value carries an interval: the interval's low and high bounds, already formatted as numbers.",
+    "placeholders": {
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
   "surface_chart_table_note": "Shown as a table: {reason}",
   "@surface_chart_table_note": {
     "description": "One line under a chart drawn as a table because it could not be drawn as a chart. reason is one of the surface_chart_unfit_* strings.",

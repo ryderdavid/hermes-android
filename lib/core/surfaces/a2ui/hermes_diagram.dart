@@ -6,6 +6,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
+import '../../expressive/spring_route.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../surface_layout_memory.dart';
@@ -805,7 +806,9 @@ class _DiagramView extends StatelessWidget {
       math.min(layout.size.width * scale, maxWidth),
       math.min(layout.size.height * scale, maxBoxHeight),
     );
-    return Stack(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Align(
           alignment: alignment,
@@ -830,12 +833,12 @@ class _DiagramView extends StatelessWidget {
             ),
           ),
         ),
-        // The floating expand button of the poster card (design.md,
-        // Material Expressive conformance): filled tonal, 48dp target,
-        // placed as the media card places its own.
-        PositionedDirectional(
-          top: HermesSpacing.sm,
-          end: HermesSpacing.sm,
+        // The expand button: filled tonal, 48dp target, in its own row
+        // under the drawing at the end, as the Sequence's is. Floated over
+        // the drawing it covered nodes (hmy-b9hc.3.11).
+        const SizedBox(height: HermesSpacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
           child: IconButton.filledTonal(
             key: const Key('surface-diagram-expand'),
             tooltip: context.l10n.surface_diagram_expand,
@@ -847,15 +850,13 @@ class _DiagramView extends StatelessWidget {
     );
   }
 
-  /// Opens the diagram where it pans and zooms, at full size. Under reduced
-  /// motion it opens and closes without the dialog's fade.
+  /// Opens the diagram where it pans and zooms, at full size. It fades in
+  /// and out on the effects spring, and at once under reduced motion
+  /// (hmy-b9hc.3.10).
   void _expand(BuildContext context, HermesDiagramLayout layout, bool down) {
     unawaited(
-      showDialog<void>(
+      showSpringDialog<void>(
         context: context,
-        animationStyle: hermesReducedMotion(context)
-            ? AnimationStyle.noAnimation
-            : null,
         builder: (context) => _ExpandedDiagram(
           title: title,
           spoken: spoken,
