@@ -35,6 +35,9 @@ this change ("spec: keys-settings"). Depends on hermes-agent-e0r being deployed.
 - [x] 3.4 [app] Sign in action for OAuth slots.
 - [x] 3.5 [app] "Move to 1Password" action for keys still in `.env` (D8), calling
   `keys.move_to_1password` with biometric confirmation; shows the undone state on a failed check.
+- [ ] 3.6 [app] Strong-class biometric enforced natively (BIOMETRIC_STRONG; no weak face unlock);
+  "Restore previous key" also on the detail page within 10 minutes; clipboard cleared after a
+  pasted key is saved (D5, D6).
 
 ## 4. Desktop
 

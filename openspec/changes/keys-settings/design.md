@@ -59,6 +59,8 @@ mapped is deleted; an updated item keeps its previous field value as the item's 
 - `keys.set` takes the value; no RPC returns a value. Responses carry `last4` only.
 - Values never appear in logs, audit lines, transcripts, crash reports or the model's context.
 - The value is held in memory only for the duration of the write.
+- After a pasted key is saved (or the sheet is closed), the app clears the clipboard if it still
+  holds that key.
 
 ### D6. Confirmation
 `keys.set`, `keys.replace` and `keys.move_to_1password` require a confirmation proof: the app
