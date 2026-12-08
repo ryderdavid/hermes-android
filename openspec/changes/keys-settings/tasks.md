@@ -29,11 +29,11 @@ this change ("spec: keys-settings"). Depends on hermes-agent-e0r being deployed.
 - [x] 3.1 [app] Settings › Keys list screen per the mock (artboard 1), using LargeHeader,
   SettingsGroup and TonalIcon; goldens light and dark.
 - [x] 3.2 [app] Slot detail screen (artboard 2). Goldens light and dark.
-- [ ] 3.3 [app] Add/replace bottom sheet with obscured field, Paste, biometric confirmation and the
+- [x] 3.3 [app] Add/replace bottom sheet with obscured field, Paste, biometric confirmation and the
   saving → saved states (artboard 3); "Restore previous key" on a failed test. Widget tests for
   each state.
-- [ ] 3.4 [app] Sign in action for OAuth slots.
-- [ ] 3.5 [app] "Move to 1Password" action for keys still in `.env` (D8), calling
+- [x] 3.4 [app] Sign in action for OAuth slots.
+- [x] 3.5 [app] "Move to 1Password" action for keys still in `.env` (D8), calling
   `keys.move_to_1password` with biometric confirmation; shows the undone state on a failed check.
 
 ## 4. Desktop
