@@ -1583,5 +1583,9 @@
   "route_reason_not_listed": "Gemini API 未列出此模型",
   "route_reason_not_signed_in": "Antigravity 未登录。在 Mac 上运行一次 `agy` 以登录。",
   "model_sheet_budget_line": "本月 {spent} / {budget}",
-  "route_error_change_model": "更换模型"
+  "route_error_change_model": "更换模型",
+  "scope_decision_receipt_bound": "已绑定到 {project}",
+  "scope_decision_receipt_switched": "已切换到 {project}",
+  "scope_decision_receipt_allowed_once": "已允许一次",
+  "scope_decision_receipt_denied": "已拒绝"
 }

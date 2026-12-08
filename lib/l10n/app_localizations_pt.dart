@@ -6769,6 +6769,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Mudar modelo';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Vinculado a $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Mudou para $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Permitido uma vez';
+
+  @override
+  String get scope_decision_receipt_denied => 'Recusado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12203,4 +12219,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get route_error_change_model => 'Mudar modelo';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Vinculado a $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Mudou para $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Permitido uma vez';
+
+  @override
+  String get scope_decision_receipt_denied => 'Negado';
 }

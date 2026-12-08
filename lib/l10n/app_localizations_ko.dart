@@ -6599,4 +6599,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get route_error_change_model => '모델 변경';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '$project에 연결됨';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '$project(으)로 전환됨';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '한 번 허용됨';
+
+  @override
+  String get scope_decision_receipt_denied => '거부됨';
 }

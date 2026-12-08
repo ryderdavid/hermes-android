@@ -1583,5 +1583,9 @@
   "route_reason_not_listed": "L’API Gemini ne propose pas ce modèle",
   "route_reason_not_signed_in": "Antigravity n’est pas connecté. Lancez `agy` une fois sur le Mac pour vous connecter.",
   "model_sheet_budget_line": "{spent} sur {budget} ce mois-ci",
-  "route_error_change_model": "Changer de modèle"
+  "route_error_change_model": "Changer de modèle",
+  "scope_decision_receipt_bound": "Lié à {project}",
+  "scope_decision_receipt_switched": "Passé à {project}",
+  "scope_decision_receipt_allowed_once": "Autorisé une fois",
+  "scope_decision_receipt_denied": "Refusé"
 }

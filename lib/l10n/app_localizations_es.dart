@@ -6769,4 +6769,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Cambiar modelo';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Vinculado a $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Cambiado a $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Permitido una vez';
+
+  @override
+  String get scope_decision_receipt_denied => 'Denegado';
 }

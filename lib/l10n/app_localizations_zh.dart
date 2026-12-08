@@ -6557,6 +6557,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get route_error_change_model => '更换模型';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '已绑定到 $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '已切换到 $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '已允许一次';
+
+  @override
+  String get scope_decision_receipt_denied => '已拒绝';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11777,4 +11793,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get route_error_change_model => '更换模型';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '已绑定到 $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '已切换到 $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '已允许一次';
+
+  @override
+  String get scope_decision_receipt_denied => '已拒绝';
 }

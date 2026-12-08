@@ -6601,4 +6601,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'モデルを変更';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '$project にバインドしました';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '$project に切り替えました';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '今回のみ許可';
+
+  @override
+  String get scope_decision_receipt_denied => '拒否しました';
 }

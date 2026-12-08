@@ -256,6 +256,34 @@ class ScopeDecisionRequest {
   }
 }
 
+/// A scope decision drawn as a transcript item at the turn that asked
+/// (hmy-06un), placed like approval and question cards
+/// (`ChatApprovalAnchor`).
+class ScopeDecisionEntry {
+  const ScopeDecisionEntry({
+    required this.request,
+    required this.createdAt,
+    this.anchorMessageId,
+  });
+
+  /// Keeps these keys apart from approval request ids and the `ask:` and
+  /// `secret:` keys, which share the transcript's card placement.
+  static const keyPrefix = 'scope:';
+
+  static String keyFor(String requestId) => '$keyPrefix$requestId';
+
+  static bool isScopeKey(String key) => key.startsWith(keyPrefix);
+
+  final ScopeDecisionRequest request;
+  final DateTime createdAt;
+
+  /// The tool call (or stored row) that was newest when the request
+  /// arrived; the card goes directly below it.
+  final String? anchorMessageId;
+
+  String get key => keyFor(request.requestId);
+}
+
 /// Profile-scoped Project folders discovery policy (`desktop.repo_scan_*`).
 /// Membership here populates the trusted owner picker only and grants NO chat access.
 class ProjectDiscoveryPolicy {

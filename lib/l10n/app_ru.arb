@@ -1583,5 +1583,9 @@
   "route_reason_not_listed": "Gemini API не предлагает эту модель",
   "route_reason_not_signed_in": "Вход в Antigravity не выполнен. Запустите `agy` один раз на Mac, чтобы войти.",
   "model_sheet_budget_line": "{spent} из {budget} в этом месяце",
-  "route_error_change_model": "Сменить модель"
+  "route_error_change_model": "Сменить модель",
+  "scope_decision_receipt_bound": "Привязано к {project}",
+  "scope_decision_receipt_switched": "Переключено на {project}",
+  "scope_decision_receipt_allowed_once": "Разрешено один раз",
+  "scope_decision_receipt_denied": "Отклонено"
 }

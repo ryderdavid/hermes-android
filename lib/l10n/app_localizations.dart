@@ -10846,6 +10846,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change model'**
   String get route_error_change_model;
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Bound to {project}'**
+  String scope_decision_receipt_bound(String project);
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to {project}'**
+  String scope_decision_receipt_switched(String project);
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed once'**
+  String get scope_decision_receipt_allowed_once;
+
+  /// Settled project access card (hmy-06un).
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get scope_decision_receipt_denied;
 }
 
 class _AppLocalizationsDelegate

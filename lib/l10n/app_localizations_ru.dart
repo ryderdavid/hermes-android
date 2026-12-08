@@ -6822,4 +6822,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Сменить модель';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Привязано к $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Переключено на $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Разрешено один раз';
+
+  @override
+  String get scope_decision_receipt_denied => 'Отклонено';
 }
