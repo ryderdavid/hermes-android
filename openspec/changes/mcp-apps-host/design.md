@@ -100,7 +100,7 @@ the host. Hermes' rules (Report 3 §03):
 
 | View → host | Rule |
 |---|---|
-| `tools/call` | Same server, visibility includes `app`. Read-only runs directly; others go through the approval policy as "<server>'s view wants to run <tool>"; destructive always held. |
+| `tools/call` | Same server, visibility includes `app` (omitted visibility = `["model", "app"]`, the spec default). Read-only runs directly; others go through the approval policy as "<server>'s view wants to run <tool>"; destructive always held. |
 | `ui/message` | Only within 5 s of a real gesture in that view; becomes a hidden turn `[app message · <server>]`, untrusted. |
 | `ui/update-model-context` | Stored on the surface, about 4 KB cap, shown in the inspector, sent as labelled untrusted context only when the surface is displayed or selected. |
 | `ui/open-link` | After a gesture; http, https, mailto, tel only (the allowlist `A2uiOpenUrlFunction` already enforces). |

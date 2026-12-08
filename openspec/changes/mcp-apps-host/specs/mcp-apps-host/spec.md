@@ -73,8 +73,9 @@ it is closed.
 
 ### Requirement: Tool calls from a view are mediated and limited
 A view SHALL reach tools only through the host. The gateway SHALL allow a
-view to call only tools of its own server that are marked as callable by
-apps, and SHALL apply the existing approval rules to each call. A tool
+view to call only tools of its own server that are callable by apps
+(MCP Apps visibility), and SHALL apply the existing approval rules to each
+call. A tool
 marked read-only MAY run without a prompt; every other call SHALL go
 through the existing approval policy, and a tool marked destructive SHALL
 always be held for the owner's approval.
@@ -88,9 +89,15 @@ always be held for the owner's approval.
 - **THEN** the call is refused and the view receives an error
 
 #### Scenario: Tool not marked for apps
-- **WHEN** a view asks for a tool of its own server that is not marked as
-  callable by apps
+- **WHEN** a view asks for a tool of its own server whose declared
+  visibility does not include `app`
 - **THEN** the call is refused
+
+#### Scenario: Tool with no declared visibility
+- **WHEN** a view asks for a tool of its own server that declares no
+  `_meta.ui` visibility
+- **THEN** the call is treated as app-callable and goes through the same
+  approval rules as any other call
 
 #### Scenario: Call that needs approval
 - **WHEN** a view calls a tool that needs the owner's approval
