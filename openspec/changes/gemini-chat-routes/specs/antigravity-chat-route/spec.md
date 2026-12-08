@@ -114,11 +114,20 @@ SHALL stay open; only a forced termination SHALL close it.
 
 ### Requirement: Antigravity's permission requests use the chat's approvals
 The gateway SHALL run `agy` in its `default` mode and SHALL never select
-`accept-edits` or `auto`. Each permission request SHALL appear as an
-approval in the chat with the choices allow once or deny, and nothing
-SHALL be remembered beyond that request. Where no one can answer, the
+`accept-edits` or `auto`. A permission request for one of the chat's
+own Hermes tools offered over the bridge SHALL be allowed once without a
+card, because Hermes's own approval policy judges that call inside the
+tool (owner decision 2026-12-07, GR6). Every other permission request SHALL
+appear as an approval in the chat with the choices allow once or deny, and
+nothing SHALL be remembered beyond that request. Where no one can answer, the
 request SHALL be denied unless the chat's own approval setting would
 approve it.
+
+#### Scenario: A Hermes tool call needs no extra tap
+- **WHEN** `agy` asks permission to call `mcp_hermes_skills_list` in a chat
+  whose bridge offers `skills_list`
+- **THEN** the call is allowed once with no card, and a call to another MCP
+  server or a file edit still raises the chat's approval card
 
 #### Scenario: agy asks to edit a file
 - **WHEN** Gemini asks to edit a file in the workspace

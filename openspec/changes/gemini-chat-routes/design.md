@@ -221,7 +221,7 @@ does not touch them.
 | `stopReason: max_tokens` | turn complete, with "Antigravity stopped at its output limit" |
 | `stopReason: refusal` | turn error: "Antigravity declined this request" |
 | `stopReason: cancelled` | turn interrupted |
-| `session/request_permission` | the chat's own approval card (GR6) |
+| `session/request_permission` | the chat's own approval card; allow without a card for the chat's own `hermes` server (GR6) |
 | `config_option_update` moving model or level | a warning on the turn: "Antigravity switched the model from X to Y" |
 | `session_info_update` with a title | the chat's title, only over no title or Hermes' placeholder (never the owner's or the title model's) |
 | `usage_update` `{used, size}` | the chat's context ring (context in use and window) |
@@ -262,6 +262,22 @@ does not touch them.
   The chat's own approval setting applies: where the chat would
   auto-approve a dangerous command, the request is answered once; where no
   one can answer, it is denied.
+- One exception (owner decision 2026-12-07): a request for a call to the
+  chat's own bridge server (`hermes`, GR7) is answered allow once, with no
+  card. Hermes' own approval layer still applies inside each such call
+  (`approvals.mode`, e.g. `smart` with its classifier, and any guard in the
+  handler that asks through the chat's card, GR7). Requests for any other
+  MCP server, for `agy`'s file edits and for its commands keep the card.
+- How the `hermes` server is recognised: `agy` 1.5.25 names no MCP server in
+  a permission request or `tool_call`, only the tool, as
+  `mcp_<server>_<tool>` in `tool_call`'s `name` field (a request without a
+  `name` takes the one `agy` reported for the same `toolCallId`). Hermes
+  allows only `kind: other` and exactly `mcp_hermes_<tool>` where `<tool>`
+  is one the bridge offers this chat; a chat with no bridge allows nothing
+  this way. Remaining risk: a server from the owner's own `agy` settings
+  also named `hermes`, or one named `hermes_x` with a tool `y` where `x_y`
+  is an offered tool, looks the same. If a later `agy` reports the server
+  name, Hermes should match on it.
 - What `agy` lets through without asking is decided by `agy` and the
   owner's `agy` settings. The design states this limit plainly in
   `docs/gemini-routes.md`.
@@ -632,8 +648,9 @@ shape is still unrecorded (GR11 detection stays a guess).
   `mcp_<server>_<tool>`, e.g. `mcp_hermes_skills_list`, and puts that name
   in a non-standard `name` field of `tool_call`. In `default` mode it asks
   permission (`kind: other`, options `allow` / `deny`) before every MCP
-  call, so each Hermes tool call, card tools included, raises the chat's
-  approval card. The MCP call timeout is not visible: `agy` has a
+  call, so each Hermes tool call, card tools included, raised the chat's
+  approval card (since `hermes-agent-m82.12` these are answered allow
+  without a card, GR6). The MCP call timeout is not visible: `agy` has a
   per-server `timeoutSeconds` in its own `mcp_config.json`, ACP
   `mcpServers` carries none, so the 600 s figure stays a guess.
 - **Also seen, not used then** (used since `hermes-agent-m82.11`, GR5).
@@ -662,8 +679,8 @@ shape is still unrecorded (GR11 detection stays a guess).
 - **`agy`'s MCP tool names and call timeout.** Names: `mcp_hermes_<tool>`
   (live smoke above). The call timeout is still unverified (600 s is a
   guess from the Gemini CLI).
-- **`agy` asks before every MCP call** in its `default` mode (live smoke
-  above), so each card draw and each Hermes tool call needs a tap. Accept
-  that, or find an `agy` setting that trusts the `hermes` server only?
+- ~~**`agy` asks before every MCP call.**~~ Decided 2026-12-07: Hermes
+  answers allow for its own `hermes` server without a card; Hermes' own
+  approvals still apply inside each call (GR6).
 - **Hermes terminal and file tools for route A.** Left out on purpose
   (GR8); say if they should ever be offered.
