@@ -134,15 +134,15 @@ Bead: hermes-agent-dc5.9.
 
 Bead: hmy-b9hc.3.7 (app); gateway checks close with hermes-agent-dc5.6.
 
-- [ ] 9.1 [app] Material Expressive conformance check of the chip, dashed
+- [x] 9.1 [app] Material Expressive conformance check of the chip, dashed
   series, bands, stepper, Sequence and poster against
   `material-expressive-design`, before any device build; record deviations
   in design.md.
-- [ ] 9.2 [app] `flutter analyze` (no issues) and the full `flutter test`,
+- [x] 9.2 [app] `flutter analyze` (no issues) and the full `flutter test`,
   with any pre-existing failure recorded by exact name.
 - [ ] 9.3 [gateway] Gateway test suite for `ui_surfaces/` and `tests/`
   surface tests.
 - [ ] 9.4 `needs-device-check`: on the Fold8, a chart with an estimate band,
   a Sequence at cover and unfolded widths, frames with TalkBack, and a
   92-node diagram opened in the canvas.
-- [ ] 9.5 Run `openspec validate hermes-catalog-v1-1 --strict`.
+- [x] 9.5 Run `openspec validate hermes-catalog-v1-1 --strict`.
