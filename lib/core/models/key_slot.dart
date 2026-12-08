@@ -56,7 +56,7 @@ class KeySlot {
   final DateTime? lastUsed;
   final DateTime? lastChecked;
 
-  /// `error_class`, e.g. `http_401`; never the message body.
+  /// `last_error_class` (gateway name; `error_class` also read), e.g. `http_401`; never the message body.
   final String? errorClass;
 
   // Detail-only fields (`keys.get`), shown when present.
@@ -109,7 +109,8 @@ class KeySlot {
       last4: last4 == null || last4.length > 4 ? null : last4,
       lastUsed: _time(json['last_used']),
       lastChecked: _time(json['last_checked']),
-      errorClass: _string(json['error_class']),
+      errorClass:
+          _string(json['last_error_class']) ?? _string(json['error_class']),
       addedAt: _time(json['added_at']),
       addedFrom: _string(json['added_from']),
       itemTitle: _string(json['item_title']),
