@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -22,6 +23,10 @@ const double kPosterWidthStep = 16;
 
 /// The longest a capture may take, page load included.
 const Duration kPosterCaptureTimeout = Duration(seconds: 3);
+
+/// The longest a bundled page's capture may take: the Vega-Lite page parses
+/// about 800 KB of script before it draws.
+const Duration kTrustedPosterCaptureTimeout = Duration(seconds: 6);
 
 /// [width] rounded up to the poster width bucket.
 double posterWidthBucket(double width) =>
@@ -86,13 +91,47 @@ class HtmlPosterRequest {
     required this.width,
     required this.height,
     required this.background,
-  });
+  }) : trustedPage = null;
+
+  /// A poster of a bundled T1 page (a Vega-Lite view, C3-D9a) instead of a
+  /// document: the page is loaded in an offscreen trusted host view, in the
+  /// T1 profile, and drawn once it answers [TrustedPosterPage.message] with
+  /// `rendered`; an `error` fails the capture.
+  const HtmlPosterRequest.trusted({
+    required TrustedPosterPage this.trustedPage,
+    required this.width,
+    required this.height,
+    required this.background,
+  }) : html = '';
 
   /// The document exactly as the live view loads it ([serveArtifactHtml]).
   final String html;
+
+  /// Set for a bundled page's poster; [html] is then empty.
+  final TrustedPosterPage? trustedPage;
   final double width;
   final double height;
   final Color background;
+}
+
+/// Which bundled page a trusted poster loads and what it is told.
+@immutable
+class TrustedPosterPage {
+  const TrustedPosterPage({
+    required this.assetPath,
+    required this.allowedTypes,
+    required this.message,
+  });
+
+  /// The page's Flutter asset key, such as `assets/vega_lite/index.html`.
+  final String assetPath;
+
+  /// The message types the page may send (its protocol).
+  final List<String> allowedTypes;
+
+  /// Sent once the page says `ready`; the native side adds `v` and the
+  /// channel.
+  final Map<String, dynamic> message;
 }
 
 /// Draws one poster in an offscreen WebView and destroys the WebView;
@@ -111,7 +150,19 @@ class PlatformHtmlPosterCapturer implements HtmlPosterCapturer {
 
   @override
   Future<Uint8List?> capture(HtmlPosterRequest request) async {
+    final page = request.trustedPage;
     try {
+      if (page != null) {
+        return await _channel.invokeMethod<Uint8List>('captureTrusted', {
+          'assetPath': page.assetPath,
+          'allowedTypes': page.allowedTypes,
+          'message': jsonEncode(page.message),
+          'width': request.width,
+          'height': request.height,
+          'background': request.background.toARGB32(),
+          'timeoutMs': kTrustedPosterCaptureTimeout.inMilliseconds,
+        });
+      }
       return await _channel.invokeMethod<Uint8List>('capture', {
         'html': request.html,
         'width': request.width,
@@ -254,7 +305,7 @@ class HtmlPosterService {
         // this only guards against a reply that never comes.
         png = await capturer
             .capture(request())
-            .timeout(kPosterCaptureTimeout * 2, onTimeout: () => null);
+            .timeout(kTrustedPosterCaptureTimeout * 2, onTimeout: () => null);
       } catch (_) {
         png = null;
       }

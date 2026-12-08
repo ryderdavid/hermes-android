@@ -34,7 +34,7 @@ class TrustedHostViewFactory(
         const val VIEW_TYPE = "hermes/trusted_host_view"
 
         /** The only bundled directories a trusted host page may come from. */
-        val ALLOWED_ASSET_ROOTS = listOf("assets/canvas/")
+        val ALLOWED_ASSET_ROOTS = listOf("assets/canvas/", "assets/vega_lite/")
 
         /** Storage profiles by trust tier (placement rule W4). */
         val PROFILES = mapOf(
