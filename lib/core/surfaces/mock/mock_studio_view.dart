@@ -63,8 +63,13 @@ class MockStudioViewState extends State<MockStudioView> {
   late final StreamSubscription<void> _resumeSub;
   bool _released = false;
 
-  /// The width class the owner chose; `null` follows the Studio's width.
+  /// The width class the owner chose; `null` follows the Studio's width
+  /// (compact on the artboard).
   MockWidthClass? _chosenWidth;
+
+  /// Artboard or single view as the owner chose (design MS8b); `null`
+  /// follows the window: the artboard from 840dp.
+  bool? _chosenArtboard;
 
   /// The comments of this mock, kept by the chat's binding.
   MockComments? _comments;
@@ -218,6 +223,14 @@ class MockStudioViewState extends State<MockStudioView> {
     setState(() {});
   }
 
+  void _setArtboard(bool on) {
+    session.select(null);
+    setState(() {
+      _chosenArtboard = on;
+      _anchored = null;
+    });
+  }
+
   void _setCommentMode(bool on) {
     session.setCommentMode(on);
     if (!on) session.select(null);
@@ -267,7 +280,7 @@ class MockStudioViewState extends State<MockStudioView> {
         return;
       }
     }
-    _openCommentBox(pick.mid, pick.label, box: pick.box);
+    _openCommentBox(pick.mid, pick.label, box: pick.box, frame: pick.frame);
   }
 
   Future<void> _sheet(WidgetBuilder builder) => showModalBottomSheet<void>(
@@ -281,14 +294,18 @@ class MockStudioViewState extends State<MockStudioView> {
 
   /// The comment box for one part: a card beside it at 840dp and wider, a
   /// bottom sheet docked above the keyboard below.
+  /// [frame] is the artboard frame it was picked in; without one, the frame
+  /// the single view shows.
   void _openCommentBox(
     String mid,
     String label, {
     Rect? box,
     MockComment? editing,
+    MockFrame? frame,
   }) {
     final shownLabel = label.isEmpty ? mid : label;
-    session.select(mid);
+    final madeOn = frame ?? session.view.frame;
+    session.select(mid, frame: frame);
     if (_wide && box != null && editing == null) {
       setState(
         () => _anchored = (
@@ -300,7 +317,7 @@ class MockStudioViewState extends State<MockStudioView> {
             onCancel: _closeAnchored,
             onConfirm: (text, sendNow) {
               _closeAnchored();
-              _confirm(mid, label, text, sendNow);
+              _confirm(mid, label, text, sendNow, madeOn);
             },
           ),
         ),
@@ -319,7 +336,7 @@ class MockStudioViewState extends State<MockStudioView> {
             if (editing != null) {
               _comments?.edit(editing.id, text);
             } else {
-              _confirm(mid, label, text, sendNow);
+              _confirm(mid, label, text, sendNow, madeOn);
             }
           },
         ),
@@ -334,14 +351,25 @@ class MockStudioViewState extends State<MockStudioView> {
     setState(() => _anchored = null);
   }
 
-  void _confirm(String mid, String label, String text, bool sendNow) {
+  void _confirm(
+    String mid,
+    String label,
+    String text,
+    bool sendNow,
+    MockFrame frame,
+  ) {
     final comments = _comments;
     if (comments == null) return;
     if (sendNow != _sendNow) {
       _sendNow = sendNow;
       unawaited(widget.binding?.commentStore.writeSendNow(sendNow));
     }
-    final draft = comments.add(mid: mid, label: label, text: text);
+    final draft = comments.add(
+      mid: mid,
+      label: label,
+      text: text,
+      frame: frame,
+    );
     if (sendNow) unawaited(_send(which: [draft.id]));
   }
 
@@ -549,11 +577,15 @@ class MockStudioViewState extends State<MockStudioView> {
     final comments = _comments;
     return LayoutBuilder(
       builder: (context, constraints) {
+        final artboard = _chosenArtboard ?? _wide;
         if (constraints.maxWidth.isFinite) {
           session.setView(
             session.view.copyWith(
               widthClass:
-                  _chosenWidth ?? MockWidthClass.forWidth(constraints.maxWidth),
+                  _chosenWidth ??
+                  (artboard
+                      ? MockWidthClass.compact
+                      : MockWidthClass.forWidth(constraints.maxWidth)),
             ),
           );
         }
@@ -561,6 +593,18 @@ class MockStudioViewState extends State<MockStudioView> {
         if (!platforms.contains(session.view.pack)) {
           session.setView(session.view.copyWith(pack: platforms.first));
         }
+        final l10n = context.l10n;
+        session.setArtboard(
+          on: artboard,
+          packs: platforms,
+          stateLabels: {
+            MockState.populated.name: l10n.mock_state_populated,
+            MockState.loading.name: l10n.mock_state_loading,
+            MockState.empty.name: l10n.mock_state_empty,
+            MockState.error.name: l10n.mock_state_error,
+          },
+          packLabels: {for (final p in platforms) p: mockPackLabels[p] ?? p},
+        );
         final menu = [
           for (final pack in mockPacks)
             if (!platforms.contains(pack)) pack,
@@ -582,6 +626,8 @@ class MockStudioViewState extends State<MockStudioView> {
                 ? _keepPlatforms
                 : null,
             findings: binding?.findingsFor(widget.envelope).length ?? 0,
+            artboard: artboard,
+            onArtboard: _setArtboard,
           ),
         );
         return Column(

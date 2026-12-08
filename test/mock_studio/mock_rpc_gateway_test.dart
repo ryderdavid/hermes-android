@@ -96,6 +96,67 @@ void main() {
     });
   });
 
+  // design MS8b: a comment's frame only to a gateway that takes it.
+  const framed = {
+    'surface_id': 's_m0c4d1e5f6a7',
+    'revision': 2,
+    'comments': [
+      {
+        'n': 1,
+        'element_id': 'row_2',
+        'label': 'Rotate the key',
+        'frame': {'state': 'error', 'pack': 'ios-26'},
+      },
+    ],
+  };
+
+  test(
+    'a comment keeps its frame on a gateway with ui.mock.comment_frame',
+    () async {
+      final (gateway, client) = await _connect([
+        SurfaceCapabilityKey.surfaces,
+        mockCapabilityKey,
+        mockCommentFrameCapabilityKey,
+      ]);
+      await waitFor(() => client.capabilities.uiMockCommentFrame);
+      await client.submitPrompt(
+        sessionId: _mobileId,
+        text: '1. the retry is too small',
+        onEvent: (_) {},
+        onSent: () {},
+        surfaceContext: framed,
+      );
+      expect(
+        (gateway.requestsFor('prompt.submit').single['params']
+            as Map)['surface_context'],
+        framed,
+      );
+    },
+  );
+
+  test(
+    'a gateway without ui.mock.comment_frame gets the comment, no frame',
+    () async {
+      final (gateway, client) = await _connect([
+        SurfaceCapabilityKey.surfaces,
+        mockCapabilityKey,
+      ]);
+      await waitFor(() => client.capabilities.uiMock);
+      await client.submitPrompt(
+        sessionId: _mobileId,
+        text: '1. the retry is too small',
+        onEvent: (_) {},
+        onSent: () {},
+        surfaceContext: framed,
+      );
+      expect(
+        (gateway.requestsFor('prompt.submit').single['params']
+            as Map)['surface_context'],
+        _comments,
+      );
+    },
+  );
+
   test(
     'a gateway without ui.mock or ui.canvas.selection gets no context',
     () async {

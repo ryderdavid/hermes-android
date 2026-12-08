@@ -208,6 +208,45 @@ Bead: hmy-b9hc.4.3.
   capture; a later Mac poster replaces it; the cache is reused on reopen)
   and `flutter build apk --debug`. Bead: hmy-b9hc.4.10.
 
+## 4b. App: artboard (design.md MS8b)
+
+Bead: hmy-b9hc.4.11.
+
+- [ ] 4b.1 Page: an artboard mode in `web/mock_studio` that draws one
+  frame per state × target pack (at most 16) in one document, each a
+  closed shadow root built by the existing renderer, with captions,
+  zoom and pan (pinch, double-tap, wheel), lazy building of frames
+  outside the viewport, Comment mode picks that report their frame, and
+  pins and the outline per frame at a fixed screen size. New bridge
+  message `artboard`; `frame` on `pick`, `select` and pins. Rebuild
+  `assets/mock_studio` with `build.sh` (bundle check). Verify with vitest
+  (frame layout, the cap, fit and zoom, lazy building, pin mapping per
+  frame, picks with their frame, a drag is not a tap) and a Playwright
+  test under the header CSP that draws 16 frames and records time and
+  heap.
+- [ ] 4b.2 Studio chrome: the Artboard toggle, the default by window
+  width (840dp), the owner's choice holding, the state switcher hidden in
+  artboard. Verify with widget tests (toggle sends the mode; default at
+  412dp and 900dp; choice survives a width change; TalkBack label and
+  state).
+- [ ] 4b.3 Comments carry their frame: recorded from the pick (artboard)
+  or the view (single), kept with drafts, sent as
+  `surface_context.comments[].frame` only when the gateway advertises
+  `ui.mock.comment_frame`, drawn in their frame. Verify with widget and
+  unit tests (the frame reaches the send; it is dropped without the
+  capability; drafts keep it).
+- [ ] 4b.4 Page goldens of the artboard in the app's light, dark and black
+  appearances (Playwright, as the 3.3 page goldens). New strings in every
+  `lib/l10n/app_*.arb`, `flutter gen-l10n`; `flutter analyze`;
+  `tools/check_no_hardcoded_colors.sh`.
+- [ ] 4b.5 Gateway (hermes-agent, separate bead): accept
+  `comments[].frame {state, pack}` in `ui_surfaces/selection.py`, print it
+  in the mock block, advertise `ui.mock.comment_frame`. Verify with tests
+  mirroring the comment tests. Not done in hmy-b9hc.4.11.
+- [ ] 4b.6 `needs-device-check`: on the unfolded Fold8 the Studio opens as
+  an artboard beside the chat; pinch, pan and double-tap; comment on a
+  frame other than populated; fold and see the single view.
+
 ## 5. Fixtures
 
 Bead: hermes-agent-dc5.11.

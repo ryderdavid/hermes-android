@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "Weitere Plattformen",
   "mock_keep_platforms": "Plattformen behalten",
   "mock_comment": "Kommentieren",
+  "mock_artboard": "Zeichenfläche",
   "mock_revision_chip": "r{revision} · {bytes} B",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "Mock-Details",

@@ -19,6 +19,7 @@ class MockComment {
     this.n,
     this.reopens,
     this.partRemoved = false,
+    this.frame,
   });
 
   /// Local id of an unsent comment (its number is not known until it is
@@ -35,6 +36,9 @@ class MockComment {
   /// Its part was removed by a later revision: it is sent without a part.
   final bool partRemoved;
 
+  /// The frame (state and pack) it was made on (design MS8b).
+  final MockFrame? frame;
+
   MockComment copyWith({String? text, int? n}) => MockComment(
     id: id,
     mid: mid,
@@ -43,6 +47,7 @@ class MockComment {
     n: n ?? this.n,
     reopens: reopens,
     partRemoved: partRemoved,
+    frame: frame,
   );
 
   Map<String, dynamic> toJson() => {
@@ -53,6 +58,7 @@ class MockComment {
     'n': ?n,
     'reopens': ?reopens,
     if (partRemoved) 'part_removed': true,
+    'frame': ?frame?.toWire(),
   };
 
   static MockComment? fromJson(Object? raw) {
@@ -67,6 +73,7 @@ class MockComment {
       n: raw['n'] is int ? raw['n'] as int : null,
       reopens: raw['reopens'] is int ? raw['reopens'] as int : null,
       partRemoved: raw['part_removed'] == true,
+      frame: MockFrame.fromWire(raw['frame']),
     );
   }
 }
@@ -82,11 +89,15 @@ class MockSentComment {
     required this.text,
     required this.done,
     this.reply,
+    this.frame,
   });
 
   final int n;
   final String mid;
   final String label;
+
+  /// The frame it was made on, when this device sent it.
+  final MockFrame? frame;
 
   /// Empty when another device sent it.
   final String text;
@@ -310,6 +321,7 @@ class MockComments extends ChangeNotifier {
             label: comment.label,
             text: comment.text,
             partRemoved: true,
+            frame: comment.frame,
           ),
         );
         changed = true;
@@ -353,6 +365,7 @@ class MockComments extends ChangeNotifier {
             text: _sent[n]?.text ?? '',
             done: _resolved.containsKey(n) || (_gateway[n]?.done ?? false),
             reply: _resolved[n] ?? _gateway[n]?.reply,
+            frame: _sent[n]?.frame,
           ),
     ];
   }
@@ -383,12 +396,13 @@ class MockComments extends ChangeNotifier {
   List<MockPin> pins({bool studioOpen = false}) {
     final out = <MockPin>[
       for (final d in _drafts)
-        if (!d.partRemoved) MockPin(draftNumber(d), d.mid, 'unsent'),
-      for (final c in open) MockPin(c.n, c.mid, 'open'),
+        if (!d.partRemoved)
+          MockPin(draftNumber(d), d.mid, 'unsent', frame: d.frame),
+      for (final c in open) MockPin(c.n, c.mid, 'open', frame: c.frame),
     ];
     for (final c in done) {
       if (_hidden.contains(c.n) && !_showDone) continue;
-      out.add(MockPin(c.n, c.mid, 'done'));
+      out.add(MockPin(c.n, c.mid, 'done', frame: c.frame));
       if (studioOpen) _seen.add(c.n);
     }
     return out;
@@ -400,12 +414,14 @@ class MockComments extends ChangeNotifier {
     required String mid,
     required String label,
     required String text,
+    MockFrame? frame,
   }) {
     final comment = MockComment(
       id: _newId(),
       mid: mid,
       label: _clip(label, mockMaxLabelChars),
       text: _clip(text.trim(), mockMaxCommentChars),
+      frame: frame,
     );
     _drafts.add(comment);
     _save();
@@ -441,6 +457,7 @@ class MockComments extends ChangeNotifier {
         label: comment.label,
         text: comment.text.isEmpty ? comment.label : comment.text,
         reopens: n,
+        frame: comment.frame,
       ),
     );
     _save();
@@ -472,7 +489,14 @@ class MockComments extends ChangeNotifier {
     ];
     final withPart = [
       for (final c in numbered)
-        if (!c.partRemoved) {'n': c.n, 'element_id': c.mid, 'label': c.label},
+        if (!c.partRemoved)
+          {
+            'n': c.n,
+            'element_id': c.mid,
+            'label': c.label,
+            // Dropped on the way for a gateway that does not take it.
+            'frame': ?c.frame?.toWire(),
+          },
     ];
     return MockSend(
       lines.join('\n'),
@@ -520,6 +544,7 @@ class MockComments extends ChangeNotifier {
           text: c.text,
           reopens: c.reopens,
           partRemoved: c.partRemoved,
+          frame: c.frame,
         ),
     ]);
     _save();

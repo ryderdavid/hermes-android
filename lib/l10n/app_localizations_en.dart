@@ -6362,6 +6362,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mock_comment => 'Comment';
 
   @override
+  String get mock_artboard => 'Artboard';
+
+  @override
   String mock_revision_chip(int revision, int bytes) {
     return 'r$revision · $bytes B';
   }

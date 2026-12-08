@@ -479,6 +479,69 @@ the card on its text fallback. Bead hmy-b9hc.4.10.
   like the Mac's. When the Mac's posters arrive later, they replace it:
   each slot shows the phone's poster until the Mac's has loaded.
 
+### MS8b. Artboard: every state and platform on one live page (owner, 2026-12-08)
+
+The owner compared how Claude Design, Google Stitch and tldraw show many
+screens and chose their common answer: one live canvas page holding many
+frames. Bead hmy-b9hc.4.11.
+
+- **What it shows.** The Studio's one live page lays the mock out as
+  frames, one per state (populated, loading, empty, error) and target
+  platform (the mock's packs, MS4a, plus any the owner added in the
+  Studio): states run across, platforms down, each frame captioned
+  "State · Platform". Every frame draws at the chosen width class
+  (compact unless the owner picks another) and the app's light or dark
+  theme. Frames are the size of a device screen at that width (compact
+  412 × 892, medium 720 × 1024, expanded 1024 × 768 CSS px) and clip what
+  does not fit; the single view still scrolls a whole screen.
+- **Zoom and pan.** The artboard opens zoomed to fit every frame. One
+  finger or the mouse pans; two fingers pinch to zoom about their midpoint;
+  Ctrl or pinch on a trackpad zooms about the pointer; a double-tap zooms
+  to 100% at that point, and from 100% or closer back to fit. Zoom runs
+  from half the fit scale to 200%. A drag or pinch never counts as a tap.
+- **One WebView.** The artboard is drawn by the same bundled Studio page in
+  the same trusted host view: each frame is its own closed shadow root
+  built with element and CSSOM APIs (MS1), all in one document. No view
+  per frame, no CSP change. It stays out of the transcript (W1); poster
+  cards are unchanged (MS8).
+- **Bounded and lazy.** At most 16 frames (4 states × 4 packs). A frame
+  is built only while it is within the viewport or a margin of half the
+  viewport around it; the rest are empty placeholders with their caption.
+  A new revision empties every frame and builds the visible ones again.
+  Measured 2026-12-08 in desktop Chromium under the header CSP
+  (`web/mock_studio/e2e/artboard.spec.ts`, the Coordinator Threads
+  fixture): 16 frames built and laid out in about 105 ms, adding about
+  0.8 MiB of JS heap and 3,200 DOM nodes. Not yet measured on the Fold8
+  (`needs-device-check`, task 4b.6).
+- **Comments on any frame.** Comment mode, pins, the outline and done pins
+  work in every frame. A tap in Comment mode picks the nearest `data-mid`
+  in the frame it lands in, and the page reports that frame
+  (`{state, pack}`) with the pick. A comment records the frame it was made
+  on; in single view that is the state and pack on screen. A pin draws on
+  its part in its own frame; a comment with no frame (made before this
+  change, or on a pack no longer shown) draws once, in the first frame
+  that shows its part. Pins keep their screen size at any zoom.
+- **The frame rides with the comment.** Each entry of
+  `surface_context.comments` gains an optional `frame: {state, pack}`.
+  The gateway's C9b parser today refuses unknown keys in a comment and
+  with them the whole message, so the app sends `frame` only to a gateway
+  that advertises `ui.mock.comment_frame`, and drops it otherwise (the
+  comment is still sent). The gateway change, which this bead describes
+  but does not make: accept `frame` with `state` one of the four states and
+  `pack` one of the four pack ids (nothing else), print it on the comment's
+  line in the `[surface selection]` block (`comment 1: row_2 "label"
+  (frame: error, ios-26)`), keep the block marked untrusted, and advertise
+  `ui.mock.comment_frame`.
+- **The toggle.** The Studio chrome has an Artboard toggle icon button
+  beside the Comment toggle. Until the owner touches it, the Studio opens
+  as an artboard when the window is 840dp or wider (the unfolded Fold) and
+  as the single view below, and follows the window across fold and unfold.
+  Once touched, the owner's choice holds while the Studio is open. In
+  artboard the state switcher is hidden (every state is on the board); the
+  platform, width, revision and findings controls stay. "Comment on a
+  part…" lists the parts of the state and platform the single view shows,
+  and records that frame.
+
 ### MS9. Persistence and export
 
 Stored per revision (within the existing 50-revision cap): the fragment
@@ -559,6 +622,8 @@ the point. The Studio **chrome** around it follows
 | Waive action | trailing `TextButton` "Waive for this mock" on a finding row, then an `AlertDialog` with a required `TextField` for the reason | `primary` label, `labelLarge`; dialog `surfaceContainerHigh`, `HermesRadius.xl` | 48dp target; waived rules then listed in the inspector with their reason and a remove action |
 | Poster card | existing surface card | `surfaceContainer`, `HermesRadius.lgPlus` | poster image with `fallback_text` as its semantics label |
 | Selection outline (in page) | page CSS | outline uses the app's `primary` passed in as a CSS variable | animates with a spring-shaped CSS transition, none under reduced motion |
+| Artboard toggle (MS8b) | standard toggle `IconButton` with the artboard icon | on: `primary` icon, filled icon; off: `onSurfaceVariant`, outlined icon | 48dp; TalkBack: button, toggled, "Artboard" |
+| Artboard (in page) | page CSS | board background the app's `surface` (black in the pure black theme), frame captions `labelMedium`-sized in `onSurfaceVariant`, frame edge 1px `outlineVariant`, all passed in as CSS variables | pins keep their 24px size at any zoom; zoom changes are immediate (they follow the fingers) |
 
 Deviations: none planned. If `ConnectedButtonGroup` cannot fit four
 segments at 360dp with 200% text, the pack switcher falls back to a menu

@@ -350,6 +350,11 @@ class CapabilityRegistry extends ChangeNotifier {
   /// `ui.mock.*` calls and events). Advertised only.
   bool get uiMock => advertisesSessionCapability(mockCapabilityKey);
 
+  /// The gateway takes `frame` on a mock comment (design MS8b). Advertised
+  /// only: without it the app leaves the frame out.
+  bool get uiMockCommentFrame =>
+      advertisesSessionCapability(mockCommentFrameCapabilityKey);
+
   /// The gateway takes `client_send_id` on `prompt.submit` (hmy-mf90). Read
   /// from this connection only: an older gateway at the same address refuses
   /// the unknown param, and the message with it.

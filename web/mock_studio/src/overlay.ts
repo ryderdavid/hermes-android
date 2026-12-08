@@ -24,11 +24,12 @@ export class Overlay {
     doc.body.appendChild(this.layer);
   }
 
-  /** The app's primary and on-primary colours, as `#rrggbb`. */
-  setAccent(primary: unknown, onPrimary: unknown): void {
+  /** The app's primary and on-primary colours, and any [more] page colours by variable, as `#rrggbb`. */
+  setAccent(primary: unknown, onPrimary: unknown, more: Record<string, unknown> = {}): void {
     const style = this.doc.documentElement.style;
-    if (typeof primary === 'string' && HEX.test(primary)) style.setProperty('--hermes-primary', primary);
-    if (typeof onPrimary === 'string' && HEX.test(onPrimary)) style.setProperty('--hermes-on-primary', onPrimary);
+    for (const [name, value] of Object.entries({ '--hermes-primary': primary, '--hermes-on-primary': onPrimary, ...more })) {
+      if (typeof value === 'string' && HEX.test(value)) style.setProperty(name, value);
+    }
   }
 
   setReducedMotion(on: boolean): void {

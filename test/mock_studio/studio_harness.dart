@@ -113,12 +113,14 @@ class StudioHarness {
     WidgetTester tester,
     String mid, {
     Rect box = const Rect.fromLTWH(16, 120, 300, 56),
+    Map<String, String>? frame,
   }) async {
     page.say('pick', {
       'surface_id': envelope.surfaceId,
       'mid': mid,
       'label': 'Label of $mid',
       'box': {'x': box.left, 'y': box.top, 'w': box.width, 'h': box.height},
+      'frame': ?frame,
     });
     await tester.pump();
     await tester.pumpAndSettle();

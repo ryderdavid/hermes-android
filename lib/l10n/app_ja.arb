@@ -1487,6 +1487,7 @@
   "mock_more_platforms": "他のプラットフォーム",
   "mock_keep_platforms": "プラットフォームを保持",
   "mock_comment": "コメント",
+  "mock_artboard": "アートボード",
   "mock_revision_chip": "r{revision} · {bytes} B",
   "mock_revision_chip_first": "r{revision}",
   "mock_inspector_title": "モックの詳細",

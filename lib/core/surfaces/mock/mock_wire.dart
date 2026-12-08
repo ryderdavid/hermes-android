@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show immutable;
+
 /// The `mock` renderer's wire format (hermes-agent `docs/ui-surfaces.md`,
 /// "Mock", M2; openspec `mock-studio`). The gateway sends a sanitized node
 /// tree and rule list, never markup; the app only passes them to the
@@ -50,12 +52,31 @@ abstract final class MockEventType {
 /// The gateway's capability key for mocks (`session.info.capabilities`).
 const mockCapabilityKey = 'ui.mock';
 
+/// The gateway takes `frame` on each comment of a mock's `surface_context`
+/// (design MS8b). Without it a comment's frame is left out: the gateway
+/// refuses unknown keys, and the message with them.
+const mockCommentFrameCapabilityKey = 'ui.mock.comment_frame';
+
 /// The most comments one send carries (C9b `MAX_SELECTED`), and the longest
 /// label (`MAX_LABEL_CHARS`).
 const int mockMaxCommentsPerSend = 20;
 const int mockMaxLabelChars = 200;
 const int mockMaxCommentChars = 1000;
 const int mockMaxWaiverReasonChars = 200;
+
+/// [context] with no `frame` on its comments, for a gateway without
+/// [mockCommentFrameCapabilityKey]; any other context unchanged.
+Map<String, dynamic>? mockContextWithoutFrames(Map<String, dynamic>? context) {
+  final comments = context?['comments'];
+  if (context == null || comments is! List) return context;
+  return {
+    ...context,
+    'comments': [
+      for (final c in comments)
+        if (c is Map) ({...c}..remove('frame')) else c,
+    ],
+  };
+}
 
 /// One poster reference of a mock (M8): fetched with [MockRpc.posterGet].
 class MockPoster {
@@ -204,6 +225,36 @@ enum MockWidthClass {
       : expanded;
 }
 
+/// One frame of the artboard, and the frame a comment was made on (design
+/// MS8b): a state of the mock in one pack.
+@immutable
+class MockFrame {
+  const MockFrame(this.state, this.pack);
+
+  final MockState state;
+  final String pack;
+
+  Map<String, dynamic> toWire() => {'state': state.name, 'pack': pack};
+
+  /// The frame in [raw], or `null` when it is not one this build knows.
+  static MockFrame? fromWire(Object? raw) {
+    if (raw is! Map) return null;
+    final pack = raw['pack'];
+    final state = MockState.values.asNameMap()[raw['state']];
+    if (state == null || pack is! String || !mockPacks.contains(pack)) {
+      return null;
+    }
+    return MockFrame(state, pack);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is MockFrame && other.state == state && other.pack == pack;
+
+  @override
+  int get hashCode => Object.hash(state, pack);
+}
+
 /// What the Studio shows a mock as: view state, never a new revision.
 class MockView {
   const MockView({
@@ -229,6 +280,9 @@ class MockView {
     widthClass: widthClass ?? this.widthClass,
     dark: dark ?? this.dark,
   );
+
+  /// The frame the single view shows.
+  MockFrame get frame => MockFrame(state, pack);
 
   Map<String, dynamic> toWire() => {
     'pack': pack,

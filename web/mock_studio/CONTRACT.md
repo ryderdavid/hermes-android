@@ -36,6 +36,23 @@ populated content as skeleton bars (`data-derived-loading`).
 Width classes draw at 412, 720 and 1024 CSS px (the poster worker's
 sizes), scaled down with `zoom` when the viewport is narrower.
 
+## Artboard
+
+With `artboard {on: true}` the page hides the single view and shows the
+mock as frames (design MS8b, `src/artboard.ts`): one per state and pack,
+states across, packs down, at most 16, each its own closed shadow root
+built as above, at the width class's device size (412 x 892, 720 x 1024,
+1024 x 768) and clipped there, captioned from the app's `labels`. The
+board opens fitted and zooms from half the fit scale to 200% (pinch,
+Ctrl+wheel, double-tap to 100% and back to fit) and pans (drag, wheel). A
+drag or pinch never becomes a click. Only frames within the viewport and
+half its size around it are built; a new revision empties every frame
+and builds the visible ones again. Pins and the outline are drawn per
+frame at a fixed screen size. A pin with a `frame` on the board draws
+there if that frame shows its part; any other draws once in the first
+frame that shows its part. In Comment mode a double-tap on a frame does
+not zoom (its first tap picks).
+
 ## Bridge messages
 
 Every message is a JSON object with `v: 1`, the page's `channel` and a
@@ -47,11 +64,12 @@ App to page:
 
 | type | fields |
 |---|---|
-| `render` | `surface_id`, `revision` (≥ 1), `tree`, `rules`, `view {pack, state, width_class, theme}`, optional `accent {primary, on_primary}` (`#rrggbb`), `reduced_motion` |
+| `render` | `surface_id`, `revision` (≥ 1), `tree`, `rules`, `view {pack, state, width_class, theme}`, optional `accent {primary, on_primary, board, on_surface_variant, outline_variant}` (`#rrggbb`), `reduced_motion` |
 | `view` | `surface_id`, `pack`, `state`, `width_class`, `theme` |
 | `comment_mode` | `surface_id`, `on` |
-| `select` | `surface_id`, `mid` or `null` (outline a part chosen from the parts list) |
-| `pins` | `surface_id`, `pins: [{n, mid, status: unsent/open/done}]` (≤ 200) |
+| `select` | `surface_id`, `mid` or `null` (outline a part chosen from the parts list), optional `frame {state, pack}` (that frame on the artboard) |
+| `pins` | `surface_id`, `pins: [{n, mid, status: unsent/open/done, frame?: {state, pack}}]` (≤ 200; a pin with a bad `frame` refuses the message) |
+| `artboard` | `surface_id`, `on`; with `on`: `packs` (≤ 4), `states`, `labels {states: {state: text}, packs: {pack: text}}` (each ≤ 64 characters) |
 
 Page to app:
 
@@ -59,7 +77,7 @@ Page to app:
 |---|---|
 | `ready` | `engine: "mock_studio"`, `engine_version` |
 | `rendered` | `surface_id`, `revision`, `path` (`adopted` or `inline`), `parts: [{mid, label}]` (labelled parts shown in this state, ≤ 400) |
-| `pick` | `surface_id`, `mid`, `label` (≤ 200 characters), `box {x, y, w, h}` (CSS px in the viewport); only in Comment mode |
+| `pick` | `surface_id`, `mid`, `label` (≤ 200 characters), `box {x, y, w, h}` (CSS px in the viewport), on the artboard `frame {state, pack}`; only in Comment mode |
 | `error` | `message`: a short code (`bad_render`, `bad_view`, `tree_refused`, `render_failed`) |
 
 Links and buttons in a mock never navigate or submit. The outline and pins
@@ -70,6 +88,7 @@ app's primary colour.
 
 `npx vitest run` (page unit tests), `npx playwright test` (32 page goldens:
 both crafted fixtures in every pack at compact and expanded width, light
-and dark; live-page checks under the header CSP), `node
+and dark; 3 artboard goldens, light, dark and black; live-page and
+artboard checks under the header CSP, with the 16-frame cost), `node
 scripts/check-bundle.mjs`. `node scripts/spike-desktop.mjs` repeats the
 task 3.1 spike in desktop Chromium.

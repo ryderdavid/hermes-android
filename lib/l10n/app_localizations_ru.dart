@@ -6480,6 +6480,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mock_comment => 'Комментировать';
 
   @override
+  String get mock_artboard => 'Монтажная область';
+
+  @override
   String mock_revision_chip(int revision, int bytes) {
     return 'r$revision · $bytes Б';
   }
