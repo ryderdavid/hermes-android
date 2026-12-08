@@ -61,8 +61,11 @@ import org.json.JSONObject
  *    D15 found that WebRTC from a fresh blank frame and `preconnect` are
  *    not closed by this WebView; the per-server opt-in states that).
  *  - File and content access, geolocation, camera, microphone, new
- *    windows, downloads, file choosers, dialogs and every navigation but
- *    the view's first load are refused.
+ *    windows, downloads, file choosers and dialogs are refused. Navigation
+ *    of the view frame is stopped by the host page's `frame-src`: this
+ *    WebView does not call shouldOverrideUrlLoading for that subframe
+ *    (hmy-b9hc.5.3, Fire tablet WebView 138). The override below still
+ *    refuses the main frame and any WebView that does call it.
  *
  * The time since the last real touch on the view is measured here and sent
  * with each message; the page cannot set it.
