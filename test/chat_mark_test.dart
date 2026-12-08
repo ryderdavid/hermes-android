@@ -11,6 +11,7 @@ import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Widget _app(Widget child) => MaterialApp(
   theme: hermesTheme(Brightness.light),
@@ -69,7 +70,7 @@ void main() {
         ),
       ),
     );
-    expect(mark(tester).icon, Icons.water_drop_rounded);
+    expect(mark(tester).icon, HermesIcons.waterDrop);
     expect(mark(tester).style, chatMarkStyle('s1'));
 
     chatIconSelection.value = const ChatIconSettings(
@@ -117,14 +118,14 @@ void main() {
       ),
     );
     // The on-device match shows while Hermes is asked.
-    expect(mark(tester).icon, Icons.water_drop_rounded);
+    expect(mark(tester).icon, HermesIcons.waterDrop);
     await tester.pump(const Duration(milliseconds: 20));
     expect(asked, hasLength(1));
     expect(asked.single, contains(garden));
 
     answer.complete('{"s1":"yard"}');
     await tester.pumpAndSettle();
-    expect(mark(tester).icon, Icons.yard_rounded);
+    expect(mark(tester).icon, HermesIcons.yard);
   });
 
   testWidgets('a title with no match holds a breathing chat glyph while '
@@ -221,13 +222,13 @@ void main() {
           sessionId: 's1',
           title: garden,
           letterStyle: MarkStyle.unassigned,
-          letterIcon: Icons.push_pin,
-          badge: Icons.push_pin,
+          letterIcon: HermesIcons.pushPinFill,
+          badge: HermesIcons.pushPinFill,
         ),
       ),
     );
-    expect(find.byIcon(Icons.push_pin), findsOneWidget);
-    expect(find.byIcon(Icons.water_drop_rounded), findsOneWidget);
+    expect(find.byIcon(HermesIcons.pushPinFill), findsOneWidget);
+    expect(find.byIcon(HermesIcons.waterDrop), findsOneWidget);
   });
 
   testWidgets('a busy mark morphs its background while the icon stays still', (
@@ -248,7 +249,7 @@ void main() {
     );
     expect(mark(tester).busy, isTrue);
     // The inner icon is still there, on top of the morphing background.
-    expect(find.byIcon(Icons.water_drop_rounded), findsOneWidget);
+    expect(find.byIcon(HermesIcons.waterDrop), findsOneWidget);
     expect(morphPaints(), findsOneWidget);
 
     Duration progress() =>

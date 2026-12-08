@@ -6,6 +6,7 @@ import 'package:hermes_android/core/utils/chat_header.dart';
 import 'package:hermes_android/core/widgets/chat_title_block.dart';
 
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The chat app bar on a narrow (320dp) phone with the thread-status
 /// counters on line two (approved mock: thread-status-header-v3). Reduced
@@ -33,7 +34,7 @@ class _Bar extends StatelessWidget {
                 title: title,
                 letterStyle: MarkStyle.unassigned,
                 letterLabel: title,
-                letterIcon: Icons.chat_bubble_outline,
+                letterIcon: HermesIcons.chatBubble,
                 size: 40,
               ),
               const SizedBox(width: 12),
@@ -49,7 +50,10 @@ class _Bar extends StatelessWidget {
             ],
           ),
           actions: [
-            IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(HermesIcons.moreVert),
+            ),
           ],
         ),
       ),

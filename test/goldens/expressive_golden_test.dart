@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class _Gallery extends StatelessWidget {
   const _Gallery();
@@ -73,7 +74,7 @@ class _Gallery extends StatelessWidget {
               SegmentedTile(
                 title: 'Color & theme',
                 subtitle: 'Wallpaper colors',
-                leading: const TonalIcon(Icons.palette_outlined),
+                leading: const TonalIcon(HermesIcons.palette),
                 onTap: () {},
               ),
             ],

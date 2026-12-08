@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/keyboard_inset_guard.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // The floating composer over the Android system navigation (hmy-qwu,
 // hmy-f7t): the card and its controls clear the real navigation inset
@@ -140,7 +141,7 @@ class _HarnessState extends State<_Harness> {
                       IconButton(
                         key: _sendKey,
                         onPressed: () {},
-                        icon: const Icon(Icons.send),
+                        icon: const Icon(HermesIcons.sendFill),
                       ),
                     ],
                   ),

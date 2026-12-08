@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A scaffold with the surfaces pure black must keep apart: background,
 /// a card, a filled field and a sheet-coloured container.
@@ -18,7 +19,7 @@ class _SurfaceSampler extends StatelessWidget {
         children: [
           const Card(
             child: ListTile(
-              leading: Icon(Icons.palette_outlined),
+              leading: Icon(HermesIcons.palette),
               title: Text('Card on background'),
               subtitle: Text('surfaceContainer'),
             ),

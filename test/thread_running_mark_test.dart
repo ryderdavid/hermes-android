@@ -7,6 +7,7 @@ import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/thread_cards.dart';
 import 'package:hermes_android/core/widgets/thread_state.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 final _now = DateTime.utc(2026, 11, 29, 12);
 
@@ -67,18 +68,18 @@ void main() {
     expect(
       find.descendant(
         of: _row('done'),
-        matching: find.byIcon(Icons.check_rounded),
+        matching: find.byIcon(HermesIcons.check),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: _row('fail'),
-        matching: find.byIcon(Icons.priority_high_rounded),
+        matching: find.byIcon(HermesIcons.priorityHigh),
       ),
       findsOneWidget,
     );
-    for (final icon in [Icons.check_rounded, Icons.priority_high_rounded]) {
+    for (final icon in [HermesIcons.check, HermesIcons.priorityHigh]) {
       expect(
         find.descendant(of: _row('run'), matching: find.byIcon(icon)),
         findsNothing,

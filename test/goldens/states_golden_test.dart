@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 
 import 'golden_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   for (final variant in goldenMatrix) {
@@ -32,7 +33,7 @@ void main() {
           appBar: AppBar(title: const Text('Chats')),
           body: Center(
             child: EmptyState(
-              icon: Icons.chat_bubble_outline,
+              icon: HermesIcons.chatBubble,
               title: 'No chats yet',
               message: 'Start a conversation with Hermes.',
               actionLabel: 'New chat',

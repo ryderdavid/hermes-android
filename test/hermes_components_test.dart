@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -191,7 +192,7 @@ void main() {
       await _pump(
         tester,
         EmptyState(
-          icon: Icons.folder_outlined,
+          icon: HermesIcons.folder,
           title: 'No projects yet',
           message: 'Projects group related chats, files, and activity.',
           actionLabel: 'Create a project',
@@ -213,7 +214,7 @@ void main() {
       await _pump(
         tester,
         const EmptyState(
-          icon: Icons.check_circle_outline,
+          icon: HermesIcons.checkCircle,
           title: 'Nothing needs you',
           message: 'Hermes has no blocked work right now.',
         ),
@@ -229,7 +230,7 @@ void main() {
       await _pump(
         tester,
         const EmptyState(
-          icon: Icons.folder_outlined,
+          icon: HermesIcons.folder,
           title: 'No projects yet',
           message: 'Projects group related chats, files, and activity.',
         ),
@@ -350,7 +351,7 @@ void main() {
             StatusChip(status: HermesStatus.blocked),
             HermesCard(child: Text('Card')),
             EmptyState(
-              icon: Icons.inbox_outlined,
+              icon: HermesIcons.inbox,
               title: 'Empty',
               message: 'Nothing here.',
             ),

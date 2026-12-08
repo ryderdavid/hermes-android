@@ -15,6 +15,7 @@ import 'support/animation_settle.dart';
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'support/app_notice_host.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Session _session(
   String id,
@@ -672,7 +673,7 @@ void main() {
         expect(find.text(richSession.preview), findsOneWidget);
         expect(find.text('Project label'), findsOneWidget);
         expect(find.text('Running'), findsOneWidget);
-        expect(find.byIcon(Icons.push_pin_outlined), findsOneWidget);
+        expect(find.byIcon(HermesIcons.pushPin), findsOneWidget);
         expect(find.text('Unrelated'), findsOneWidget);
         await tester.tap(find.text('Authoritative title'));
         expect(opened.single.title, 'Authoritative title');
@@ -1071,8 +1072,8 @@ void main() {
       expect(find.text('Hermes Android'), findsOneWidget);
       // The Unassigned chip plus the row meta-chip are both present; the
       // row-level marker is the inbox icon.
-      expect(find.byIcon(Icons.inbox_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
+      expect(find.byIcon(HermesIcons.inbox), findsOneWidget);
+      expect(find.byIcon(HermesIcons.folder), findsOneWidget);
     });
 
     testWidgets('shows the pinned marker', (tester) async {
@@ -1083,7 +1084,7 @@ void main() {
         ],
       );
 
-      expect(find.byIcon(Icons.push_pin_outlined), findsOneWidget);
+      expect(find.byIcon(HermesIcons.pushPin), findsOneWidget);
     });
   });
 

@@ -16,6 +16,7 @@ import 'package:hermes_android/core/widgets/space_migration_preview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'support/app_notice_host.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Map<String, dynamic> _projectJson({
   required String id,
@@ -717,7 +718,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('project-folder-pick')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(HermesIcons.close));
     await tester.pumpAndSettle();
 
     expect(find.text('New project'), findsOneWidget);

@@ -9,6 +9,7 @@ import 'package:hermes_android/core/services/pending_approval_inbox.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Every toast is the pill under the header (hmy-r4d6).
 void main() {
@@ -152,7 +153,7 @@ void main() {
       await tester.pumpAndSettle();
       final pill = find.byKey(ApprovalNoticeHost.toastKey);
       expect(pill, findsOneWidget);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(HermesIcons.check), findsOneWidget);
       expect(find.byKey(ApprovalNoticeHost.toastDismissKey), findsNothing);
       final scheme = Theme.of(tester.element(pill)).colorScheme;
       expect(tester.widget<Material>(pill).color, scheme.primaryContainer);
@@ -185,7 +186,7 @@ void main() {
       notices.error("Couldn't load models for this profile");
       await tester.pumpAndSettle();
       final pill = find.byKey(ApprovalNoticeHost.toastKey);
-      expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+      expect(find.byIcon(HermesIcons.error), findsOneWidget);
       final scheme = Theme.of(tester.element(pill)).colorScheme;
       expect(tester.widget<Material>(pill).color, scheme.errorContainer);
       expect(tester.getSize(pill).height, greaterThanOrEqualTo(56));

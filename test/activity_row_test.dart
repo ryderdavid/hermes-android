@@ -8,6 +8,7 @@ import 'package:hermes_android/core/widgets/activity_row.dart';
 
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 GatewayToolActivity _tool(
   String name,
@@ -48,7 +49,7 @@ void main() {
 
     expect(find.text('Running the test suite'), findsOneWidget);
     expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
-    expect(find.byIcon(Icons.terminal), findsOneWidget);
+    expect(find.byIcon(HermesIcons.terminal), findsOneWidget);
     final fade = _toolFade();
     expect(fade, findsOneWidget);
     double opacity() => tester.widget<FadeTransition>(fade).opacity.value;
@@ -96,7 +97,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.terminal), findsOneWidget);
+    expect(find.byIcon(HermesIcons.terminal), findsOneWidget);
     expect(_toolFade(), findsNothing);
     expect(
       tester.getSemantics(find.byType(ActivityRow)).label,
@@ -123,7 +124,7 @@ void main() {
     );
     expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     expect(_toolFade(), findsNothing);
-    expect(find.byIcon(Icons.description_outlined), findsOneWidget);
+    expect(find.byIcon(HermesIcons.description), findsOneWidget);
     final context = tester.element(find.byType(ActivityRow));
     expect(_label(tester).style!.color, HermesTokens.of(context).muted);
   });
@@ -144,7 +145,7 @@ void main() {
 
     expect(find.textContaining('Failed'), findsNothing);
     expect(find.textContaining('Stopped: '), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(find.byIcon(HermesIcons.error), findsNothing);
     expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
     final context = tester.element(find.byType(ActivityRow));
     expect(_label(tester).style!.color, HermesTokens.of(context).muted);
@@ -173,11 +174,11 @@ void main() {
       find.text('Failed: Checking the current window state'),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(HermesIcons.error), findsOneWidget);
     final context = tester.element(find.byType(ActivityRow));
     final danger = HermesTokens.of(context).danger;
     expect(_label(tester).style!.color, danger);
-    expect(tester.widget<Icon>(find.byIcon(Icons.error_outline)).color, danger);
+    expect(tester.widget<Icon>(find.byIcon(HermesIcons.error)).color, danger);
   });
 
   testWidgets('a call without a summary keeps the bare tool name', (
@@ -221,7 +222,7 @@ void main() {
       ),
       const ActivityRow.reasoning(headline: 'Checking the service binding'),
       const ActivityRow(
-        icon: Icons.fact_check_rounded,
+        icon: HermesIcons.factCheck,
         label: 'Hermes review — saved a note',
         kindLabel: 'Notice',
       ),
@@ -325,8 +326,8 @@ void main() {
       expect(rects[i].width, 800);
     }
     // Same glyph slot, insets and text style as the tool rows.
-    final toolIcon = tester.getRect(find.byIcon(Icons.terminal));
-    final reviewIcons = find.byIcon(Icons.fact_check_rounded);
+    final toolIcon = tester.getRect(find.byIcon(HermesIcons.terminal));
+    final reviewIcons = find.byIcon(HermesIcons.factCheck);
     expect(reviewIcons, findsNWidgets(2));
     expect(tester.getRect(reviewIcons.first).left, toolIcon.left);
     expect(tester.getRect(reviewIcons.first).size, toolIcon.size);
@@ -424,7 +425,7 @@ void main() {
     ]);
     expect(find.text('Checking the service binding'), findsOneWidget);
     expect(find.text('Thinking'), findsNWidgets(2));
-    expect(find.byIcon(Icons.psychology_outlined), findsNWidgets(2));
+    expect(find.byIcon(HermesIcons.psychology), findsNWidgets(2));
     expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
   });
 

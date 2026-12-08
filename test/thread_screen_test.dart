@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 final _now = DateTime.utc(2026, 11, 11, 14, 34);
 
@@ -546,7 +547,7 @@ void main() {
           matching: find.byType(Icon),
         ),
       );
-      expect(icon.icon, Icons.check_circle_outline);
+      expect(icon.icon, HermesIcons.checkCircle);
       final context = tester.element(find.byType(ThreadScreen));
       expect(
         tester

@@ -12,6 +12,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/approval_code_view.dart';
 import 'package:hermes_android/core/widgets/terminal_approval_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 final _now = DateTime.utc(2026, 11, 30, 12);
 
@@ -224,10 +225,10 @@ void main() {
   });
 
   for (final (outcome, label, icon) in [
-    (ApprovalOutcome.once, 'Approved once', Icons.check_rounded),
-    (ApprovalOutcome.session, 'Approved for this session', Icons.check_rounded),
-    (ApprovalOutcome.always, 'Always allowed', Icons.check_rounded),
-    (ApprovalOutcome.deny, 'Denied', Icons.close_rounded),
+    (ApprovalOutcome.once, 'Approved once', HermesIcons.check),
+    (ApprovalOutcome.session, 'Approved for this session', HermesIcons.check),
+    (ApprovalOutcome.always, 'Always allowed', HermesIcons.check),
+    (ApprovalOutcome.deny, 'Denied', HermesIcons.close),
   ]) {
     testWidgets('"$label": the card stays in place, outlined with no fill, '
         'an outcome chip and "by you" replace the buttons', (tester) async {
@@ -320,7 +321,7 @@ void main() {
 
       expect(find.text(label), findsOneWidget);
       expect(find.byKey(TerminalApprovalCard.decidedByKey), findsNothing);
-      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      expect(find.byIcon(HermesIcons.check), findsNothing);
       expect(_choice(GatewayApprovalChoice.once), findsNothing);
     });
   }

@@ -7,6 +7,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 import 'package:hermes_android/core/widgets/route_error_row.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// `message.complete`'s error_surface for a route A failure, as
 /// agent/error_surface.py builds it from antigravity_failures.route_error.
@@ -148,7 +149,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining(' — '), findsNothing);
-      expect(find.byIcon(Icons.alt_route), findsOneWidget);
+      expect(find.byIcon(HermesIcons.altRoute), findsOneWidget);
     });
   });
 }

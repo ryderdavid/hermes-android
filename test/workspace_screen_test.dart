@@ -34,6 +34,7 @@ import 'support/animation_settle.dart';
 import 'support/inert_turn_application_session.dart';
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Session _session({required String id, required String title}) {
   return Session(
@@ -418,7 +419,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(HermesCard),
-        matching: find.byIcon(Icons.folder_outlined),
+        matching: find.byIcon(HermesIcons.folder),
       ),
       findsOneWidget,
     );

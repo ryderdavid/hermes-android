@@ -25,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
   setUp(() {
@@ -108,7 +109,9 @@ void main() {
       await tester.enterText(composer, 'Draft during reconnect');
       expect(
         tester
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+            )
             .onPressed,
         isNull,
       );
@@ -800,7 +803,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(history.messageRequestCount, 2);
       expect(asyncHook.handler, isNotNull);
-      final sendButton = find.widgetWithIcon(IconButton, Icons.send);
+      final sendButton = find.widgetWithIcon(IconButton, HermesIcons.sendFill);
       expect(
         tester.widget<IconButton>(sendButton).onPressed,
         isNull,

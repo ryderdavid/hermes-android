@@ -10,6 +10,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 final _now = DateTime.utc(2026, 12, 5, 14, 34);
 
@@ -252,8 +253,8 @@ void main() {
         find.textContaining('gemini-4-hydrogen', findRichText: true),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
-      expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+      expect(find.byIcon(HermesIcons.checkCircle), findsOneWidget);
+      expect(find.byIcon(HermesIcons.removeCircle), findsOneWidget);
     });
 
     testWidgets('a tap opens where the answer came from, warnings and run '

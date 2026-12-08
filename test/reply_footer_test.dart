@@ -13,6 +13,7 @@ import 'package:hermes_android/core/widgets/message_selection_area.dart';
 import 'package:hermes_android/core/widgets/reply_footer.dart';
 import 'package:hermes_android/core/widgets/reply_line_icon.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Widget _app(
   Widget child, {
@@ -125,7 +126,7 @@ void main() {
         ),
       );
       expect(find.byTooltip('Search the web'), findsNothing);
-      expect(find.byIcon(Icons.travel_explore_rounded), findsNothing);
+      expect(find.byIcon(HermesIcons.travelExplore), findsNothing);
       final copy = tester.getRect(find.byKey(ReplyFooter.copyKey));
       final branch = tester.getRect(find.byKey(ReplyFooter.branchKey));
       final reply = tester.getRect(find.byKey(ReplyFooter.replyKey));
@@ -190,8 +191,10 @@ void main() {
       );
       final reply = find.byKey(ReplyFooter.replyKey);
       // No filled, tapered Material reply silhouette anywhere.
+      // The Reply glyph is the custom Lucide drawing, not an icon font.
       expect(find.byIcon(Icons.reply_rounded), findsNothing);
       expect(find.byIcon(Icons.reply), findsNothing);
+      expect(find.byIcon(HermesIcons.reply), findsNothing);
       expect(
         find.descendant(of: reply, matching: find.byType(Icon)),
         findsNothing,
@@ -203,8 +206,8 @@ void main() {
       expect(glyph, findsOneWidget);
       expect(tester.getSize(glyph), const Size.square(18));
       expect(tester.getSize(reply), const Size.square(48));
-      expect(find.byIcon(Icons.content_copy_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.call_split_rounded), findsOneWidget);
+      expect(find.byIcon(HermesIcons.contentCopy), findsOneWidget);
+      expect(find.byIcon(HermesIcons.callSplit), findsOneWidget);
 
       // Lucide reply on its 24-unit grid: two open strokes, nominal 2.
       final paint = _replyPainter(tester).strokePaint();
@@ -251,9 +254,9 @@ void main() {
       final muted = HermesTokens.of(context).muted;
       expect(_replyPainter(tester).color, muted);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.content_copy_rounded)).color ??
+        tester.widget<Icon>(find.byIcon(HermesIcons.contentCopy)).color ??
             IconTheme.of(
-              tester.element(find.byIcon(Icons.content_copy_rounded)),
+              tester.element(find.byIcon(HermesIcons.contentCopy)),
             ).color,
         muted,
       );
@@ -369,10 +372,10 @@ void main() {
           ),
         );
         final text = tester.getRect(find.byType(MessageSelectionArea));
-        final icon = tester.getRect(find.byIcon(Icons.content_copy_rounded));
+        final icon = tester.getRect(find.byIcon(HermesIcons.contentCopy));
         expect(icon.left, closeTo(text.left, 0.01));
         expect(icon.top, greaterThan(text.bottom));
-        final branch = tester.getRect(find.byIcon(Icons.call_split_rounded));
+        final branch = tester.getRect(find.byIcon(HermesIcons.callSplit));
         final search = tester.getRect(find.byType(ReplyLineIcon));
         // Mock v4: glyphs repeat every 41dp (was 43dp).
         expect(ReplyFooter.glyphPitch, 41);
@@ -430,7 +433,7 @@ void main() {
           ),
         );
         final prose = tester.getRect(find.byType(MessageSelectionArea).first);
-        final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
+        final copy = tester.getRect(find.byIcon(HermesIcons.contentCopy));
         final search = tester.getRect(find.byType(ReplyLineIcon));
         final target = tester.getRect(find.byKey(ReplyFooter.copyKey));
         final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
@@ -498,7 +501,7 @@ void main() {
         ),
       );
       expect(find.byKey(ReplyFooter.branchKey), findsNothing);
-      final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
+      final copy = tester.getRect(find.byIcon(HermesIcons.contentCopy));
       final search = tester.getRect(find.byType(ReplyLineIcon));
       final time = tester.getRect(find.byKey(ReplyFooter.timeKey));
       expect(search.left - copy.left, closeTo(41, 0.01));
@@ -529,7 +532,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       final prose = tester.getRect(find.byType(MessageSelectionArea));
-      final copy = tester.getRect(find.byIcon(Icons.content_copy_rounded));
+      final copy = tester.getRect(find.byIcon(HermesIcons.contentCopy));
       expect(copy.top - prose.bottom, closeTo(ReplyFooter.glyphTop, 0.01));
       final targets = [
         ReplyFooter.copyKey,
@@ -606,8 +609,8 @@ void main() {
       ),
     );
     final glyphs = {
-      ReplyFooter.copyKey: find.byIcon(Icons.content_copy_rounded),
-      ReplyFooter.branchKey: find.byIcon(Icons.call_split_rounded),
+      ReplyFooter.copyKey: find.byIcon(HermesIcons.contentCopy),
+      ReplyFooter.branchKey: find.byIcon(HermesIcons.callSplit),
       ReplyFooter.replyKey: find.byType(ReplyLineIcon),
     };
 

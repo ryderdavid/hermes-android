@@ -18,6 +18,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _composerKey = Key('chat-message-composer');
 
@@ -334,7 +335,9 @@ void main() {
     await tester.enterText(find.byKey(_composerKey), 'Original prompt');
     // Keep the original callback to probe duplicate invocation while setup waits.
     final send = tester
-        .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send))
+        .widget<IconButton>(
+          find.widgetWithIcon(IconButton, HermesIcons.sendFill),
+        )
         .onPressed!;
     send();
     send();
