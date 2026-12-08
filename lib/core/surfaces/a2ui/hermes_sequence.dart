@@ -6,6 +6,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
+import '../../expressive/spring_route.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'hermes_support.dart';
@@ -291,15 +292,12 @@ class _SequenceView extends StatelessWidget {
   }
 
   /// Opens every column at full size, where it scrolls sideways and down
-  /// (one axis each; placement rule G2). Under reduced motion it opens and
-  /// closes without the dialog's fade.
+  /// (one axis each; placement rule G2). It fades in and out on the effects
+  /// spring, and at once under reduced motion (hmy-b9hc.3.10).
   void _expand(BuildContext context) {
     unawaited(
-      showDialog<void>(
+      showSpringDialog<void>(
         context: context,
-        animationStyle: hermesReducedMotion(context)
-            ? AnimationStyle.noAnimation
-            : null,
         builder: (context) => Dialog.fullscreen(
           child: Scaffold(
             appBar: AppBar(

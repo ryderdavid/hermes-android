@@ -6,6 +6,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
+import '../../expressive/spring_route.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import '../surface_layout_memory.dart';
@@ -847,15 +848,13 @@ class _DiagramView extends StatelessWidget {
     );
   }
 
-  /// Opens the diagram where it pans and zooms, at full size. Under reduced
-  /// motion it opens and closes without the dialog's fade.
+  /// Opens the diagram where it pans and zooms, at full size. It fades in
+  /// and out on the effects spring, and at once under reduced motion
+  /// (hmy-b9hc.3.10).
   void _expand(BuildContext context, HermesDiagramLayout layout, bool down) {
     unawaited(
-      showDialog<void>(
+      showSpringDialog<void>(
         context: context,
-        animationStyle: hermesReducedMotion(context)
-            ? AnimationStyle.noAnimation
-            : null,
         builder: (context) => _ExpandedDiagram(
           title: title,
           spoken: spoken,
