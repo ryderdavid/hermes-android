@@ -173,8 +173,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get autonomous_agents => 'Agentes autônomos';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Recuperação em segundo plano indisponível — transporte legado';
+  String get legacy_notice_recovery_off =>
+      'A recuperação em segundo plano está desativada neste chat';
 
   @override
   String get background_task_completed => 'Tarefa em segundo plano concluída';
@@ -1995,8 +1995,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Isto exclui o projeto permanentemente. Os chats não serão excluídos; voltarão para “Não atribuído”.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'Este servidor não oferece recuperação em segundo plano — os chats rodam ao vivo';
+  String get legacy_notice_live_only =>
+      'As respostas não são retomadas em segundo plano';
 
   @override
   String get this_week => 'Esta semana';
@@ -6940,8 +6940,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get autonomous_agents => 'Agentes autônomos';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Recuperação em segundo plano indisponível — transporte legado';
+  String get legacy_notice_recovery_off =>
+      'A recuperação em segundo plano está desativada neste chat';
 
   @override
   String get background_task_completed => 'Tarefa em segundo plano concluída';
@@ -8693,8 +8693,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Isto exclui o projeto permanentemente. Os chats não serão excluídos; voltarão para “Não atribuído”.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'Este servidor não oferece recuperação em segundo plano — os chats rodam ao vivo';
+  String get legacy_notice_live_only =>
+      'As respostas não são retomadas em segundo plano';
 
   @override
   String get this_week => 'Esta semana';

@@ -167,8 +167,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get autonomous_agents => '자율 에이전트';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '백그라운드 복구를 사용할 수 없음 — 레거시 전송';
+  String get legacy_notice_recovery_off => '이 채팅에서는 백그라운드 복구가 꺼져 있습니다';
 
   @override
   String get background_task_completed => '백그라운드 작업 완료';
@@ -1942,8 +1941,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 프로젝트를 영구적으로 삭제합니다. 채팅은 삭제되지 않으며 미할당 상태로 돌아갑니다.';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '이 서버는 백그라운드 복구를 제공하지 않습니다 — 채팅이 실시간으로 실행됩니다';
+  String get legacy_notice_live_only => '답장은 백그라운드에서 재개되지 않습니다';
 
   @override
   String get this_week => '이번 주';

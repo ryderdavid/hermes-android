@@ -167,8 +167,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autonomous_agents => '自主智能体';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '后台恢复不可用 — 旧版传输';
+  String get legacy_notice_recovery_off => '此聊天已关闭后台恢复';
 
   @override
   String get background_task_completed => '后台任务完成';
@@ -1924,8 +1923,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '此服务器不提供后台恢复功能 —— 聊天实时运行';
+  String get legacy_notice_live_only => '回复不会在后台继续';
 
   @override
   String get this_week => '本周';
@@ -6722,8 +6720,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get autonomous_agents => '自主智能体';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '后台恢复不可用 — 旧版传输';
+  String get legacy_notice_recovery_off => '此聊天已关闭后台恢复';
 
   @override
   String get background_task_completed => '后台任务完成';
@@ -8410,8 +8407,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '此服务器不提供后台恢复功能 —— 聊天实时运行';
+  String get legacy_notice_live_only => '回复不会在后台继续';
 
   @override
   String get this_week => '本周';

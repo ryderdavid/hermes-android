@@ -51,9 +51,16 @@ class GatewayTurnCoordinatorException implements Exception {
   /// than a failure.
   final bool stockGateway;
 
+  /// True when that stock greeting advertises `replay_epoch`: the gateway
+  /// replays missed events to a reconnecting client and `session.resume`
+  /// reattaches a running turn, so a reply still survives the app leaving
+  /// even without the durable contract (hmy-wst5).
+  final bool reconnectReplay;
+
   const GatewayTurnCoordinatorException(
     this.failure, {
     this.stockGateway = false,
+    this.reconnectReplay = false,
   });
 
   @override
@@ -1013,6 +1020,8 @@ class GatewayTurnCoordinator {
         throw GatewayTurnCoordinatorException(
           failure,
           stockGateway: cleanAbsence,
+          reconnectReplay:
+              cleanAbsence && _readyOffersReconnectReplay(readyFrame),
         );
       }
       final openResponse = await client.send('session.open', <String, dynamic>{
@@ -1992,6 +2001,15 @@ bool _readyLacksRecoveryContractCleanly(
   final capabilities = payload['capabilities'];
   return capabilities is Map<String, dynamic> &&
       !capabilities.containsKey('turn_recovery');
+}
+
+/// Whether `gateway.ready` carries the gateway's own reconnect replay
+/// (`replay_epoch`, with `session.resume` reattaching a running turn).
+bool _readyOffersReconnectReplay(Map<String, dynamic> frame) {
+  final params = frame['params'];
+  if (params is! Map<String, dynamic>) return false;
+  final payload = params['payload'];
+  return payload is Map<String, dynamic> && payload['replay_epoch'] != null;
 }
 
 int _causalTimestamp(int? durablePrior, int current) =>
