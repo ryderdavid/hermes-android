@@ -527,6 +527,62 @@ Deviations: none planned. If `ConnectedButtonGroup` cannot fit four
 segments at 360dp with 200% text, the pack switcher falls back to a menu
 button; that would be recorded as a deviation with its reason.
 
+### Conformance check of the build (2026-12-07, hmy-b9hc.4.4)
+
+Checked against `material-expressive-design` (in
+`openspec/changes/material-expressive-default/specs/`) before any device
+build: the poster card, the refused-first-render card, the Studio chrome,
+the comment box and done detail (card and sheet), the tray, the Review
+sheet, the inspector and waive dialog, and the page's pins and outline.
+Where the build differs from the planned table above, this table is what
+ships. "Kit" is `lib/core/expressive/`; "theme" is `hermesTheme`.
+
+| Element | As built | Source or deviation |
+|---|---|---|
+| Platform, width and state groups | kit `ConnectedButtonGroup`: 40dp visual, 48dp target, 2dp gap, inner corners 8dp, outer fully round; selected `secondary`/`onSecondary` with an 18dp check, unselected `surfaceContainerHighest`/`onSurfaceVariant`; `labelLarge` w600; shape on `spatialFast`, fill on `effectsDefault` | kit values (M3 Expressive connected button group, small size). The planned `secondaryContainer`/`onSecondaryContainer` is not what the kit paints; the kit is shared with the rest of the app and wins. |
+| Groups at 360dp, 200% text | each group scrolls sideways in its row | **Deviation**: the plan was a menu fallback. Reason (hmy-b9hc.4.3): every option stays one tap away and nothing is cut off; the single-target chip (MS4a) removes the case for most projects. No cue shows that a row scrolls. Owner decision filed as hmy-b9hc.4.9. |
+| Single target chip, revision chip | `ActionChip` on `surfaceContainerHigh`, 8dp corners (theme `chipTheme`), padded to a 48dp target; platform label `labelLarge` with an 18dp drop-down icon; revision label `labelMedium` ("r4 · 264 B") | `ActionChip` is Flutter's M3 assist chip (its API docs: "Assist and Suggestion chips"; Flutter has no `AssistChip` class), so it is the planned component, not a stand-in. 18dp chip icon: M3 chip icon size (`_ActionChipDefaultsM3` icon size 18). **Deviation**: the M3 flat assist chip has no fill and a 1dp outline; the fill and `labelMedium` (M3 chip label is `labelLarge`) follow the planned table, so the chips read as status beside the groups. |
+| More platforms, findings | `IconButton` (48dp target), `MenuAnchor` of `MenuItemButton`s (48dp rows); findings icon in `error` with `Badge.count` (`error`/`onError`) | M3 standard icon button, menu and large badge defaults. |
+| Keep platforms | `TextButton`, `primary`, `labelLarge`, 48dp target | M3 text button defaults. |
+| Comment toggle | `IconButton`, 48 × 48dp minimum, 24dp icon; on: `primary` fill, `onPrimary` icon, filled icon; off: no fill, `onSurfaceVariant`, outlined icon; fill colour on `HermesSprings.effectsFast`; TalkBack: button, toggled, "Comment" | **Deviation**: M3 toggle icon buttons come in one style per variant (standard: selected icon `primary`, no fill; filled: unselected `surfaceContainerHighest`). This mixes standard-off with filled-on, as the planned table says, because Comment mode changes what a tap does and "on" has to be seen at a glance. |
+| Chrome strip | 12dp side and 8dp vertical padding; 8dp between controls, 4dp between rows (`HermesSpacing`) | **Deviation**: M3 gives 16dp as the compact window margin and no value for spacing inside a control strip. Reason: at 412dp the four-segment state group is about 378dp wide (measured on the golden), and 16dp margins would leave it 2dp to spare. |
+| Comment box, sheet | `ModalBottomSheet`, drag handle, `surfaceContainerHigh`, 28dp top corners (theme `bottomSheetTheme`); label `titleMedium` as a header; `TextField` `bodyLarge`, filled `surfaceContainerHighest`, 1000-character counter; `CheckboxListTile` "Send now"; `TextButton` Cancel and `FilledButton` Add/Send | 28dp: M3 bottom sheet corner (extra-large). Components and roles as planned; the planned `HermesRadius.xl` applies to the card only. Body padding 24dp sides, 8dp top, 16dp bottom above the keyboard: **deviation**, M3 gives no content padding for a sheet; 24dp is the M3 dialog's content padding, used for the same role. |
+| Comment box and done detail, card (840dp and wider) | `Card`, `surfaceContainerHigh`, 24dp corners (`HermesRadius.xl`), 16dp padding, 320dp wide, 8dp from the part, kept on screen | Colour, corners: planned table. 16dp: M3 card padding. **Deviation**: 320dp width and the 280dp height used to keep it on screen have no M3 source (no M3 component anchors a form beside content); hand-chosen to hold the field, the checkbox row and two buttons. |
+| Done detail | part `titleMedium`; "Your comment"/"Reply" `labelLarge`; texts `bodyMedium`, the reply as plain text; `TextButton` "New comment" and Reopen | planned table. |
+| Tray | `Material` bar, `surfaceContainerHigh`; 16dp sides, 4dp vertical; count `labelLarge` (live region), note `bodySmall` `onSurfaceVariant`; `TextButton` Review, `FilledButton` Send (disabled above 20 or without `ui.mock`) | 16dp: M3 compact window margin. **Deviation**: M3 has no component for a comment tray (a bottom app bar is 80dp with icons); this is a custom bar from roles and the type scale, 56dp tall (48dp buttons plus 4dp). |
+| Review sheet | `ModalBottomSheet`, `surfaceContainer`; title `titleLarge`; section headers `titleSmall` in `primary`; `ListTile` rows (56dp minimum, theme) with edit and delete `IconButton`s (48dp); note `TextField`; `SwitchListTile` "Show done pins"; `Divider` (`outlineVariant`, 1dp); "Comment on a part…" row | 56dp: M3 one-line list item. **Deviation**: row titles are `bodyMedium`, as the planned table says, where the M3 list headline is `bodyLarge`; the rows carry a number, the part's label and the comment, and the smaller size keeps a batch of 20 short. **Fixed**: the comment rows were inset 16dp while the headers, note field, switch and "Comment on a part…" were inset 24dp; all rows now use 24dp. |
+| Inspector | sheet as the comment box; title `titleLarge`; "Refused by lint rules" `titleSmall` in `error`; finding rows: `error` icon, rule id, rule text and ids in `bodyMedium`, trailing `TextButton` "Waive for this mock" (48dp); waived rules with reason and a 48dp remove `IconButton` | roles from the scheme; the planned `onErrorContainer` is not used (no error container is drawn). **Fixed**: the "Waived rules" header was indented 24dp more than everything else in the sheet (it added the sheet's margin a second time). |
+| Waive dialog | `AlertDialog`, `surfaceContainerHigh`, 28dp corners (theme `dialogTheme`); reason `TextField` (1–200 characters) ; `TextButton` Cancel, `FilledButton` Waive (disabled until a reason) | 28dp: M3 dialog corner (extra-large); the planned `HermesRadius.xl` is superseded by the theme's M3 value. |
+| Poster card | inside `SurfaceCard`: theme `Card`, `surfaceContainerLow`, 20dp corners (`HermesRadius.card`), 16dp padding, title `titleMedium` w600; three posters with 12dp corners (`HermesRadius.md`), 8dp apart, height from the poster aspect, labels `labelSmall` in `onSurfaceVariant`; one tap target (the strip) with `fallback_text` as its label; fallback: text `bodyMedium` and `FilledButton.tonalIcon` "Open Studio" | 20dp: M3 Expressive large-increased corner (cards). The planned `surfaceContainer` is not what ships: the poster card is an ordinary surface card and takes the app's card colour. |
+| Refused-first-render card | the same `Card`, padding and title as a surface card; `error` icon (24dp) with "Refused by lint rules" and the rule ids in `bodyMedium`; `TextButton.icon` "Lint findings" with `Badge.count` | as the surface card and the badges above. |
+| Pins (page CSS) | numbered 24px disc, 2px ring, text 600 12px system font; unsent: `primary` fill, `onPrimary` number; open: `onPrimary` fill, `primary` number; done: as unsent with a check | colours: the app's `primary`/`onPrimary`, passed in. **Deviation**: no M3 component for a numbered annotation pin (the large badge is 16dp with `labelSmall`); 24px holds a two-digit number. **Deviation**: pins take no taps (`pointer-events: none`, so they never block a pick); a tap lands on the part under the pin, which opens its comment in Comment mode, and Review lists every comment for TalkBack. The planned 48dp pin hit area is not built. **Fixed**: the done check sat half outside the disc in `onPrimary` with no fill, so on a light mock it could vanish (a state mark needs 3:1); it now sits on its own 14px `primary` disc with a 1px `onPrimary` ring. |
+| Selection outline (page CSS) | 2px `primary`, 6px corners, 2px outside the part; moves and resizes on the fast spatial spring as a CSS `linear()` curve over 350ms; none under reduced motion (the app's flag and `prefers-reduced-motion`) | **Fixed**: it moved on a 220ms `cubic-bezier(0.2, 0, 0, 1)` ease, not a spring. The curve now samples `HermesSprings.spatialFast` (stiffness 800, damping ratio 0.6) over 350ms, the duration m3.material.io gives for that spring in "Web: Convert springs to curves". **Deviation**: 2px and 6px have no M3 source for an outline drawn on content. |
+
+Text contrast (`test/mock_studio/mock_studio_contrast_test.dart`, the golden
+matrix): every text and icon in each part, measured as rendered against the
+fill painted under it. Disabled buttons are exempt. Lowest ratio per part:
+
+| Part | Light (blue / gold) | Dark and black (blue / gold) | Floor |
+|---|---|---|---|
+| Chrome text (groups, chips, Keep platforms, badge) | 6.15 / 6.13 | 7.21 / 7.31 | 4.5 meets |
+| Chrome icons (Comment, More platforms, findings, check) | 6.16 / 6.13 | 7.70 / 7.65 | 3 meets |
+| Tray (count, note, Review, Send) | 5.25 / 5.26 | 7.70 / 7.73 | 4.5 meets |
+| Comment box and done detail, card | 5.25 / 5.26 | 7.21 / 7.31 | 4.5 meets |
+| Comment box and done detail, sheet | 5.25 / 5.26 | 7.21 / 7.31 | 4.5 meets |
+| Review sheet text | 5.54 / 5.55 | 7.21 / 7.31 | 4.5 meets |
+| Review sheet icons | 7.97 / 8.05 | 9.65 / 9.68 | 3 meets |
+| Inspector text | 5.25 / 5.26 | 8.41 / 8.43 | 4.5 meets |
+| Inspector icons | 5.26 / 5.26 | 8.46 / 8.44 | 3 meets |
+| Waive dialog | 5.00 / 4.99 | 7.19 / 7.29 | 4.5 meets |
+| Poster card, strip and fallback (text / icons) | 7.20 / 7.21 | 7.20 / 7.21 | meets |
+| Refusal card text | 5.84 / 5.86 | 7.72 / 7.72 | 4.5 meets |
+| Refusal card icons | 5.84 / 5.86 | 10.07 / 10.09 | 3 meets |
+| Pin numbers (`onPrimary` on `primary`, and swapped) | 6.45 / 6.46 | 7.70 / 7.73 | 4.5 meets |
+
+Pins and the outline also sit on the mock itself, whose colours come from
+its pack and the model; no ratio can be promised there. The 2px ring and
+the done check's own ring are what keep them apart from it.
+
 ## Migration Plan
 
 New renderer and tools behind `ui.mock`. Old clients never see them.
