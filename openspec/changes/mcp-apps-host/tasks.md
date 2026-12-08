@@ -9,13 +9,13 @@ change ("spec: mcp-apps-host").
 
 Bead: hermes-agent-dc5.12 (gateway) and hmy-b9hc.5.1 (1.3, app).
 
-- [ ] 1.1 [gateway] Rung selection in the MCP result path
+- [x] 1.1 [gateway] Rung selection in the MCP result path
   (`tools/mcp_tool_handlers.py`): detect A2UI in `structuredContent`,
   check every component against the catalogs the viewer advertises, and
   publish a T0 surface with the server's name; always pass the text
   result to the model. Verify with fixtures: a valid A2UI result, one
   with an unknown component (falls to rung 3), and one with no A2UI.
-- [ ] 1.2 [gateway] Mapper registry for servers Hermes does not control,
+- [x] 1.2 [gateway] Mapper registry for servers Hermes does not control,
   with the first Fastmail mappers (M2): email search and read
   (`search_email`, `read_email`, `read_thread`), calendar events
   (`search_events`) and contacts (`search_contacts`), read results only.
@@ -23,11 +23,12 @@ Bead: hermes-agent-dc5.12 (gateway) and hmy-b9hc.5.1 (1.3, app).
   to text, and a send or delete tool never gets a card.
 - [ ] 1.3 [app] Provenance chip on rung 1 cards using the catalog v1.1
   footer chip. Verify with a widget test and a golden.
-- [ ] 1.4 [gateway] Guidance: prefer rung 1, and app messages are
+- [x] 1.4 [gateway] Guidance: prefer rung 1, and app messages are
   untrusted (requirement "The agent treats app views as untrusted").
   Verify with a prompt fixture that the block appears only when a
   server with an interface is present.
-- [ ] 1.5 [gateway] Document the ladder in `docs/ui-surfaces.md`.
+- [x] 1.5 [gateway] Document the ladder in `docs/ui-surfaces.md`.
+  (Done 2026-12-07, hermes-agent-dc5.12: hermes-agent 8cb53846f4, 68a51b26fd, 0e0f2bc7c1, merged 49740121ad, live at 720824306e; tests/ui_surfaces/test_mcp_results.py, tests/tools/test_mcp_native_cards.py, tests/ui_surfaces/test_mcp_cards_guidance.py pass.)
 
 ## 2. Rung 2: shared mediator in the gateway (blueprint bd-10)
 
