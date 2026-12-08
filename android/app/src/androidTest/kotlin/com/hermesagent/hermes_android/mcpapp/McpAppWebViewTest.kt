@@ -72,7 +72,26 @@ class McpAppWebViewTest {
         assertTrue(first.fromView)
         assertEquals("ui/initialize", JSONObject(first.text).getString("method"))
         // The view's network: nothing declared, so nothing goes out.
-        assertTrue(view.view.settings.blockNetworkLoads)
+        instrumentation.runOnMainSync { assertTrue(view.view.settings.blockNetworkLoads) }
+    }
+
+    /**
+     * A view whose first statement posts `ui/initialize` is heard every
+     * time: the host page listens before its view frame exists. (With the
+     * listener in a deferred script the message was lost on some loads.)
+     */
+    @Test
+    fun aViewThatPostsAtOnceIsAlwaysHeard() {
+        val html = "<!doctype html><script>" +
+            "parent.postMessage({jsonrpc:'2.0',id:1,method:'ui/initialize',params:{}},'*');" +
+            "</script>"
+        repeat(8) { round ->
+            val arrived = CountDownLatch(1)
+            val view = host { if (it.fromView) arrived.countDown() }
+            instrumentation.runOnMainSync { assertTrue(view.load(html, emptyMap(), CHANNEL)) }
+            assertTrue("round $round: ui/initialize was lost", arrived.await(15, TimeUnit.SECONDS))
+            instrumentation.runOnMainSync { view.destroy() }
+        }
     }
 
     @Test
