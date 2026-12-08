@@ -3837,6 +3837,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get surface_diagram_expand => 'Agrandir le diagramme';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nœuds',
+      one: '$count nœud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => 'Ouvrir dans le canevas';
+
+  @override
+  String get surface_diagram_canvas_unavailable =>
+      'Cette connexion ne peut pas ouvrir de canevas.';
+
+  @override
+  String get surface_diagram_canvas_failed =>
+      'Impossible d\'ouvrir le canevas.';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

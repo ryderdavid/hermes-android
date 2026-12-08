@@ -16,6 +16,7 @@ import 'canvas_document.dart';
 import 'canvas_gateway.dart';
 import 'canvas_images.dart';
 import 'canvas_wire.dart';
+import 'diagram_canvas.dart';
 
 /// Whether the page may send edits.
 enum CanvasMode {
@@ -234,6 +235,10 @@ class ChatCanvasBinding extends ChangeNotifier {
 
   /// Opens a surface in the workspace host.
   void Function(String surfaceId)? openWorkspace;
+
+  /// A canvas this binding created arrived in the store: the chat places
+  /// it in the transcript, as it does one the owner created.
+  void Function(String surfaceId)? onCreated;
 
   /// The gateway accepted [action] (`ask_about`, `start_thread`) on a
   /// canvas: a reply is on its way in the chat. Set by the screen.
@@ -468,6 +473,97 @@ class ChatCanvasBinding extends ChangeNotifier {
       store.log('canvas_create_failed');
       return null;
     }
+  }
+
+  // ── Diagrams too large for their card (C3-D8) ────────────────────────
+
+  /// The canvas linked to each diagram, by its create request id, once
+  /// asked for in this chat.
+  final Map<String, Future<String?>> _diagramCanvases = {};
+
+  /// Opens the canvas linked to a diagram too large for its card. The first
+  /// time it is created (`ui.canvas.create`) and filled with the diagram's
+  /// nodes, groups and edges; the page lays them out once. After that the
+  /// same canvas opens again, with whatever the owner moved. Completes with
+  /// false when there is no canvas to open.
+  Future<bool> openDiagram(DiagramCanvasSource source) async {
+    final key = source.requestId;
+    final linking = _diagramCanvases[key] ??= _linkDiagram(source);
+    final surfaceId = await linking;
+    if (surfaceId == null) {
+      // Not made or not filled: the next tap tries again.
+      if (identical(_diagramCanvases[key], linking)) {
+        _diagramCanvases.remove(key);
+      }
+      return false;
+    }
+    if (_disposed) return false;
+    openWorkspace?.call(surfaceId);
+    return true;
+  }
+
+  Future<String?> _linkDiagram(DiagramCanvasSource source) async {
+    final gateway = _gateway;
+    if (gateway == null || gateway is! CanvasGatewayExtras || !supported) {
+      return null;
+    }
+    final creator = gateway as CanvasGatewayExtras;
+    if (!creator.canCreateCanvas) return null;
+    final SurfaceEnvelope surface;
+    try {
+      // The same request id returns the canvas made for it before.
+      surface = await creator.createCanvas(
+        title: source.title,
+        requestId: source.requestId,
+      );
+    } catch (_) {
+      store.log('diagram_canvas_failed', reason: 'create');
+      return null;
+    }
+    if (_disposed) return null;
+    final surfaceId = surface.surfaceId;
+    store
+      ..log('diagram_canvas_linked', surfaceId: surfaceId)
+      ..applySnapshot(surface);
+    onCreated?.call(surfaceId);
+    var held = store.envelope(surfaceId) ?? surface;
+    // Filled already (this is a reopen): it is the owner's canvas now.
+    if (CanvasDocument.ofPayload(held.payload)?.elements.isNotEmpty ?? true) {
+      return surfaceId;
+    }
+    var revision = held.revision;
+    for (final (index, ops) in diagramCanvasBatches(source).indexed) {
+      final int next;
+      try {
+        next = await gateway.apply(
+          surfaceId: surfaceId,
+          baseRevision: revision,
+          requestId: '${source.requestId}_fill_$index',
+          ops: ops,
+        );
+      } catch (_) {
+        store.log(
+          'diagram_canvas_failed',
+          surfaceId: surfaceId,
+          reason: 'fill',
+        );
+        return null;
+      }
+      if (_disposed) return null;
+      // The store's copy follows at once, as for the page's own edits; the
+      // gateway's patch for this revision then arrives as a duplicate.
+      held = store.envelope(surfaceId) ?? held;
+      if (next > revision && held.revision == revision) {
+        store.applyEvent(SurfaceEventType.patch, {
+          'surface_id': surfaceId,
+          'base_revision': revision,
+          'revision': next,
+          'ops': ops,
+        });
+      }
+      revision = next;
+    }
+    return surfaceId;
   }
 
   @override

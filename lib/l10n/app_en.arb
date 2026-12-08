@@ -1472,6 +1472,18 @@
   "surface_a11y_diagram_edge": "{from} to {to}",
   "surface_a11y_diagram_group": "Group {name}: {members}",
   "surface_diagram_expand": "Expand diagram",
+  "surface_diagram_poster_nodes": "{count, plural, one{{count} node} other{{count} nodes}}",
+  "@surface_diagram_poster_nodes": {
+    "description": "On the card that stands for a Diagram over 40 nodes: how many nodes it has (hermes-catalog-v1-1 C3-D8).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surface_diagram_open_in_canvas": "Open in canvas",
+  "surface_diagram_canvas_unavailable": "This connection can't open canvases.",
+  "surface_diagram_canvas_failed": "Couldn't open the canvas.",
   "surface_sequence_more_actors": "{count, plural, one{{count} more actor} other{{count} more actors}}",
   "@surface_sequence_more_actors": {
     "description": "Under a Sequence on a phone that shows only its first four actors: how many more the expanded view shows (hermes-catalog-v1-1 C3-D7).",

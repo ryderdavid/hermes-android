@@ -6292,6 +6292,30 @@ abstract class AppLocalizations {
   /// **'Expand diagram'**
   String get surface_diagram_expand;
 
+  /// On the card that stands for a Diagram over 40 nodes: how many nodes it has (hermes-catalog-v1-1 C3-D8).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} node} other{{count} nodes}}'**
+  String surface_diagram_poster_nodes(int count);
+
+  /// No description provided for @surface_diagram_open_in_canvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in canvas'**
+  String get surface_diagram_open_in_canvas;
+
+  /// No description provided for @surface_diagram_canvas_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This connection can\'t open canvases.'**
+  String get surface_diagram_canvas_unavailable;
+
+  /// No description provided for @surface_diagram_canvas_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the canvas.'**
+  String get surface_diagram_canvas_failed;
+
   /// Under a Sequence on a phone that shows only its first four actors: how many more the expanded view shows (hermes-catalog-v1-1 C3-D7).
   ///
   /// In en, this message translates to:

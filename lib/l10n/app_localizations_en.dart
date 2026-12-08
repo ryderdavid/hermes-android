@@ -3793,6 +3793,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surface_diagram_expand => 'Expand diagram';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nodes',
+      one: '$count node',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => 'Open in canvas';
+
+  @override
+  String get surface_diagram_canvas_unavailable =>
+      'This connection can\'t open canvases.';
+
+  @override
+  String get surface_diagram_canvas_failed => 'Couldn\'t open the canvas.';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

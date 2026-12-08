@@ -3711,6 +3711,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get surface_diagram_expand => '다이어그램 확대';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '노드 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => '캔버스에서 열기';
+
+  @override
+  String get surface_diagram_canvas_unavailable => '이 연결에서는 캔버스를 열 수 없습니다.';
+
+  @override
+  String get surface_diagram_canvas_failed => '캔버스를 열 수 없습니다.';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

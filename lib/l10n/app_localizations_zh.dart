@@ -3674,6 +3674,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surface_diagram_expand => '展开图表';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个节点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => '在画布中打开';
+
+  @override
+  String get surface_diagram_canvas_unavailable => '此连接无法打开画布。';
+
+  @override
+  String get surface_diagram_canvas_failed => '无法打开画布。';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9851,6 +9870,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get surface_diagram_expand => '展开图表';
+
+  @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个节点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => '在画布中打开';
+
+  @override
+  String get surface_diagram_canvas_unavailable => '此连接无法打开画布。';
+
+  @override
+  String get surface_diagram_canvas_failed => '无法打开画布。';
 
   @override
   String surface_sequence_more_actors(int count) {

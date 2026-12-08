@@ -3849,6 +3849,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get surface_diagram_expand => 'Развернуть диаграмму';
 
   @override
+  String surface_diagram_poster_nodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count узла',
+      many: '$count узлов',
+      few: '$count узла',
+      one: '$count узел',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surface_diagram_open_in_canvas => 'Открыть на холсте';
+
+  @override
+  String get surface_diagram_canvas_unavailable =>
+      'Это подключение не может открывать холсты.';
+
+  @override
+  String get surface_diagram_canvas_failed => 'Не удалось открыть холст.';
+
+  @override
   String surface_sequence_more_actors(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
