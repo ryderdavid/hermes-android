@@ -66,6 +66,8 @@ class MockSurfaceRenderer implements SurfaceRenderer, SurfaceWorkspaceRenderer {
               .postersOf(envelope, payload)
               .strip(payload.targets.first),
           load: (posterId) => binding.posterBytes(envelope.surfaceId, posterId),
+          // The phone's own strip while the Mac's is missing (MS8a).
+          captured: binding.deviceStrip(envelope, payload),
           onOpen: open == null ? null : () => open(envelope.surfaceId),
         );
       },

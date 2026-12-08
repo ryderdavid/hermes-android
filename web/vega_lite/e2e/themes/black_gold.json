@@ -1,0 +1,121 @@
+{
+  "dark": true,
+  "config": {
+    "background": "#1f1b13",
+    "font": "sans-serif",
+    "padding": 4,
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#cfc6b4",
+      "labelFont": "sans-serif",
+      "labelFontSize": 11.0,
+      "labelFontWeight": 500,
+      "titleColor": "#cfc6b4",
+      "titleFont": "sans-serif",
+      "titleFontSize": 11.0,
+      "titleFontWeight": 500,
+      "domainColor": "#4c4639",
+      "gridColor": "#4c4639",
+      "gridWidth": 1,
+      "tickColor": "#cfc6b4",
+      "ticks": false,
+      "labelPadding": 6
+    },
+    "axisX": {
+      "grid": false
+    },
+    "axisY": {
+      "domain": false
+    },
+    "legend": {
+      "labelColor": "#eae1d4",
+      "labelFont": "sans-serif",
+      "labelFontSize": 12.0,
+      "labelFontWeight": 500,
+      "titleColor": "#cfc6b4",
+      "titleFont": "sans-serif",
+      "titleFontSize": 11.0,
+      "titleFontWeight": 500,
+      "orient": "bottom",
+      "direction": "horizontal",
+      "symbolType": "square",
+      "symbolSize": 100,
+      "symbolStrokeWidth": 0
+    },
+    "header": {
+      "labelColor": "#eae1d4",
+      "labelFont": "sans-serif",
+      "labelFontSize": 12.0,
+      "labelFontWeight": 500,
+      "titleColor": "#cfc6b4",
+      "titleFont": "sans-serif",
+      "titleFontSize": 11.0,
+      "titleFontWeight": 500
+    },
+    "title": {
+      "color": "#eae1d4",
+      "subtitleColor": "#cfc6b4",
+      "font": "sans-serif",
+      "fontSize": 14.0,
+      "fontWeight": 500,
+      "anchor": "start"
+    },
+    "range": {
+      "category": [
+        "#e2c46d",
+        "#accfae",
+        "#83d95b",
+        "#f6c124",
+        "#d4c5a1",
+        "#ffb4ab",
+        "#7c6c3c",
+        "#5f7260",
+        "#487732",
+        "#876a14",
+        "#756c59",
+        "#8c635e"
+      ],
+      "ramp": [
+        "#38342b",
+        "#e2c46d"
+      ],
+      "heatmap": [
+        "#38342b",
+        "#e2c46d"
+      ],
+      "diverging": [
+        "#ffb4ab",
+        "#38342b",
+        "#e2c46d"
+      ]
+    },
+    "mark": {
+      "color": "#e2c46d"
+    },
+    "line": {
+      "strokeWidth": 2
+    },
+    "point": {
+      "filled": true,
+      "size": 50
+    },
+    "circle": {
+      "size": 50
+    },
+    "square": {
+      "size": 50
+    },
+    "bar": {
+      "cornerRadiusEnd": 3
+    },
+    "text": {
+      "color": "#eae1d4",
+      "font": "sans-serif"
+    },
+    "rule": {
+      "color": "#cfc6b4"
+    }
+  }
+}

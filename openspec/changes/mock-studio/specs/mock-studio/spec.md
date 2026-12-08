@@ -388,6 +388,39 @@ full screen below 840dp, beside the chat at 840dp and wider.
 - **THEN** the card shows the mock's text fallback and an Open Studio
   action, and the live Studio still works
 
+### Requirement: The phone draws missing posters itself
+When a mock's Mac posters are missing (pending past 10 seconds,
+unavailable, or failing to fetch), the app SHALL draw the poster strip on
+the phone from the same bundled Studio poster page and pack, with no
+script from the mock, and show it like a fetched poster. It SHALL cache
+the strip on the device per mock revision and never send it to the
+gateway. Mac posters that arrive later SHALL replace it.
+
+#### Scenario: Mac posters late
+- **WHEN** a mock's posters are still pending 10 seconds after its card
+  appeared
+- **THEN** the phone draws one poster per state (populated, empty, error)
+  of the first target pack at the Mac poster's size, and the card shows
+  the strip in place of the text fallback
+
+#### Scenario: Poster fetch fails
+- **WHEN** the gateway lists posters but fetching one fails
+- **THEN** the phone draws the strip and the card shows it
+
+#### Scenario: Mac posters arrive later
+- **WHEN** the card shows the phone's strip and `ui.mock.posters` then
+  reports the revision's posters ready
+- **THEN** the card shows the Mac's posters instead
+
+#### Scenario: Chat opened again
+- **WHEN** a chat whose mock the phone drew is opened again and the Mac's
+  posters are still missing
+- **THEN** the card shows the cached strip without drawing it again
+
+#### Scenario: Drawing fails
+- **WHEN** the phone cannot draw the strip
+- **THEN** the card shows the text fallback and Open Studio
+
 ### Requirement: Mocks persist as fragments and patches
 For each revision the gateway SHALL store the sanitized fragment, the
 target pack and the operations that produced it. Posters and exports

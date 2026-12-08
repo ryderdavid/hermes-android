@@ -171,8 +171,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autonomous_agents => 'Автономные агенты';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Восстановление в фоне недоступно — устаревший транспорт';
+  String get legacy_notice_recovery_off =>
+      'Фоновое восстановление для этого чата выключено';
 
   @override
   String get background_task_completed => 'Фоновая задача завершена';
@@ -1990,8 +1990,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Это навсегда удалит проект. Чаты не будут удалены — они вернутся в «Неназначенные».';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'Этот сервер не поддерживает фоновое восстановление — чаты работают в реальном времени';
+  String get legacy_notice_live_only => 'Ответы не возобновляются в фоне';
 
   @override
   String get this_week => 'На этой неделе';
@@ -6822,4 +6821,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Сменить модель';
+
+  @override
+  String get vega_lite_open_live_hint =>
+      'Открывает интерактивный график, где можно выделять и фильтровать';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Привязано к $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Переключено на $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Разрешено один раз';
+
+  @override
+  String get scope_decision_receipt_denied => 'Отклонено';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Привязка к $name';
+  }
 }

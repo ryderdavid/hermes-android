@@ -48,7 +48,7 @@
   "auto_archives_after_72_hours": "Se archiva solo a las 72 horas",
   "automation": "Automatización",
   "autonomous_agents": "Agentes autónomos",
-  "background_recovery_unavailable_legacy_transport": "Recuperación en segundo plano no disponible: transporte heredado",
+  "legacy_notice_recovery_off": "La recuperación en segundo plano está desactivada en este chat",
   "background_task_completed": "Tarea en segundo plano completada",
   "background_task_completed_description": "Un comando de terminal en segundo plano ha terminado.",
   "backup_restore": "Copia de seguridad y restauración",
@@ -524,7 +524,7 @@
   "this_creates_a_permanent_rule_in_hermes_review_the_full": "Esto crea una regla permanente en Hermes. Revisa el comando completo antes de confirmar.",
   "this_gateway_does_not_host_projects_yet_update_the_gateway": "Este Gateway aún no aloja proyectos. Actualiza el Gateway para organizar chats en todos tus dispositivos.",
   "this_permanently_deletes_the_project_chats_will_not_be_deleted": "Esto elimina el proyecto de forma permanente. Los chats no se eliminarán; volverán a «Sin asignar».",
-  "this_server_doesn_t_offer_background_recovery_chats_run_live": "Este servidor no ofrece recuperación en segundo plano; los chats se ejecutan en vivo",
+  "legacy_notice_live_only": "Las respuestas no se reanudan en segundo plano",
   "this_week": "Esta semana",
   "titles_previews_and_models": "Títulos, vistas previas y modelos",
   "trigger_now": "Ejecutar ahora",
@@ -1583,5 +1583,11 @@
   "route_reason_not_listed": "La API de Gemini no incluye este modelo",
   "route_reason_not_signed_in": "Antigravity no tiene la sesión iniciada. Ejecuta `agy` una vez en el Mac para iniciar sesión.",
   "model_sheet_budget_line": "{spent} de {budget} este mes",
-  "route_error_change_model": "Cambiar modelo"
+  "route_error_change_model": "Cambiar modelo",
+  "vega_lite_open_live_hint": "Abre el gráfico en vivo, donde puedes seleccionar y filtrar",
+  "scope_decision_receipt_bound": "Vinculado a {project}",
+  "scope_decision_receipt_switched": "Cambiado a {project}",
+  "scope_decision_receipt_allowed_once": "Permitido una vez",
+  "scope_decision_receipt_denied": "Denegado",
+  "chat_title_binding": "Vinculando a {name}"
 }

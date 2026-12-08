@@ -167,8 +167,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autonomous_agents => '自律エージェント';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'バックグラウンド復旧は利用不可 — レガシー通信方式';
+  String get legacy_notice_recovery_off => 'このチャットではバックグラウンド復旧がオフです';
 
   @override
   String get background_task_completed => 'バックグラウンドタスク完了';
@@ -1941,8 +1940,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'プロジェクトを完全に削除します。チャットは削除されず、未割り当てに戻ります。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'このサーバーはバックグラウンド復旧に対応していません — チャットはライブで実行されます';
+  String get legacy_notice_live_only => '返信はバックグラウンドで再開されません';
 
   @override
   String get this_week => '今週';
@@ -6601,4 +6599,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'モデルを変更';
+
+  @override
+  String get vega_lite_open_live_hint => 'ライブチャートを開きます。範囲を選んで絞り込めます';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '$project にバインドしました';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '$project に切り替えました';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '今回のみ許可';
+
+  @override
+  String get scope_decision_receipt_denied => '拒否しました';
+
+  @override
+  String chat_title_binding(String name) {
+    return '$name にバインド中';
+  }
 }

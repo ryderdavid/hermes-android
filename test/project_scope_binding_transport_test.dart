@@ -936,6 +936,61 @@ void main() {
   );
 
   test(
+    'a scope card restored under its consent id answers by RPC, not a response frame',
+    () async {
+      final gw = _LoopbackScopeGateway();
+      await gw.start();
+      final client = gw.newClient();
+      final received = <ScopeDecisionRequest>[];
+      final eventCompleter = Completer<void>();
+      try {
+        client.setAsyncEventListener((mobileId, event) {
+          if (event.type == 'scope_decision.request' &&
+              !eventCompleter.isCompleted) {
+            received.add(ScopeDecisionRequest.fromEventData(event.data));
+            eventCompleter.complete();
+          }
+        });
+        await client.ensureSession(
+          'chat-consent',
+          workingDirectory: _LoopbackScopeGateway.voiceBarCwd,
+        );
+        final storedId = client.storedSessionKeyFor('chat-consent')!;
+        final runtimeId = gw.sessionsByStored[storedId]!.runtimeSessionId;
+
+        // The gateway's consent snapshot: its JSON-RPC id is the consent id.
+        gw.pushScopeDecision(
+          serverRequestId: 'scr_restored_1',
+          requestId: 'scr_restored_1',
+          runtimeSessionId: runtimeId,
+          storedSessionId: storedId,
+          actor: 'parent',
+        );
+        await eventCompleter.future.timeout(const Duration(seconds: 5));
+
+        await client.respondToScopeDecision(
+          requestId: received.single.requestId,
+          serverRequestId: received.single.serverRequestId,
+          decision: 'switch',
+          sessionId: 'chat-consent',
+          revision: 1,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        expect(gw.serverRequestResponses, isEmpty);
+        final rpc = gw.rpcs.lastWhere(
+          (rpc) => rpc.method == 'scope.decision.respond',
+        );
+        expect(rpc.params['request_id'], 'scr_restored_1');
+        expect(rpc.params['decision'], 'switch');
+      } finally {
+        client.close();
+        await gw.close();
+      }
+    },
+  );
+
+  test(
     'projects.discovery_policy.get and .set manage repo scan roots',
     () async {
       final gw = _LoopbackScopeGateway();

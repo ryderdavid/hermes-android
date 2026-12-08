@@ -34,7 +34,11 @@ class TrustedHostViewFactory(
         const val VIEW_TYPE = "hermes/trusted_host_view"
 
         /** The only bundled directories a trusted host page may come from. */
-        val ALLOWED_ASSET_ROOTS = listOf("assets/canvas/")
+        // Bundled trusted pages the native load accepts: the canvas, the
+        // Mock Studio (hmy-b9hc.4.2/4.3; the Studio was refused here until
+        // 2026-12-08, found by hmy-b9hc.4.10) and the Vega-Lite page
+        // (hmy-b9hc.3.6).
+        val ALLOWED_ASSET_ROOTS = listOf("assets/canvas/", "assets/mock_studio/", "assets/vega_lite/")
 
         /** Storage profiles by trust tier (placement rule W4). */
         val PROFILES = mapOf(

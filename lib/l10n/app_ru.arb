@@ -48,7 +48,7 @@
   "auto_archives_after_72_hours": "Автоархивация через 72 часа",
   "automation": "Автоматизация",
   "autonomous_agents": "Автономные агенты",
-  "background_recovery_unavailable_legacy_transport": "Восстановление в фоне недоступно — устаревший транспорт",
+  "legacy_notice_recovery_off": "Фоновое восстановление для этого чата выключено",
   "background_task_completed": "Фоновая задача завершена",
   "background_task_completed_description": "Команда терминала в фоне завершена.",
   "backup_restore": "Резервное копирование и восстановление",
@@ -524,7 +524,7 @@
   "this_creates_a_permanent_rule_in_hermes_review_the_full": "Это создаст постоянное правило в Hermes. Проверьте полную команду перед подтверждением.",
   "this_gateway_does_not_host_projects_yet_update_the_gateway": "Этот шлюз пока не размещает проекты. Обновите шлюз, чтобы упорядочивать чаты на всех устройствах.",
   "this_permanently_deletes_the_project_chats_will_not_be_deleted": "Это навсегда удалит проект. Чаты не будут удалены — они вернутся в «Неназначенные».",
-  "this_server_doesn_t_offer_background_recovery_chats_run_live": "Этот сервер не поддерживает фоновое восстановление — чаты работают в реальном времени",
+  "legacy_notice_live_only": "Ответы не возобновляются в фоне",
   "this_week": "На этой неделе",
   "titles_previews_and_models": "Заголовки, предпросмотры и модели",
   "trigger_now": "Запустить сейчас",
@@ -1583,5 +1583,11 @@
   "route_reason_not_listed": "Gemini API не предлагает эту модель",
   "route_reason_not_signed_in": "Вход в Antigravity не выполнен. Запустите `agy` один раз на Mac, чтобы войти.",
   "model_sheet_budget_line": "{spent} из {budget} в этом месяце",
-  "route_error_change_model": "Сменить модель"
+  "route_error_change_model": "Сменить модель",
+  "vega_lite_open_live_hint": "Открывает интерактивный график, где можно выделять и фильтровать",
+  "scope_decision_receipt_bound": "Привязано к {project}",
+  "scope_decision_receipt_switched": "Переключено на {project}",
+  "scope_decision_receipt_allowed_once": "Разрешено один раз",
+  "scope_decision_receipt_denied": "Отклонено",
+  "chat_title_binding": "Привязка к {name}"
 }

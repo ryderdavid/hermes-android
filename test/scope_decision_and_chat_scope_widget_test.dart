@@ -49,6 +49,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ScopeDecisionCard(
               request: req,
@@ -81,7 +83,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(calls, ['sd_worker_99:deny']);
-      expect(find.text('Decision: Deny'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('scope-decision-receipt-sd_worker_99')),
+          matching: find.text('Denied'),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('scope-decision-btn-deny')), findsNothing);
     },
   );

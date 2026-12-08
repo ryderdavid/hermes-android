@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/legacy_transport_notice.dart';
 import 'package:hermes_android/core/models/gateway_turn_contract.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/models/projects_tree_overview.dart';
@@ -818,7 +819,7 @@ void main() {
       );
 
       expect(
-        find.text('Background recovery unavailable — legacy transport'),
+        find.text('Background recovery is off for this chat'),
         findsOneWidget,
       );
       await tester.enterText(find.byType(TextField), 'Legacy once');
@@ -829,7 +830,7 @@ void main() {
       expect(session.submitCount, 0);
       expect(session.stageCount, 0);
       expect(
-        find.text('Background recovery unavailable — legacy transport'),
+        find.text('Background recovery is off for this chat'),
         findsOneWidget,
       );
     },
@@ -862,19 +863,63 @@ void main() {
       );
 
       expect(
-        find.text(
-          "This server doesn't offer background recovery — chats run live",
-        ),
+        find.text("Replies won't resume in the background"),
         findsOneWidget,
       );
       expect(
-        find.text('Background recovery unavailable — legacy transport'),
+        find.text('Background recovery is off for this chat'),
         findsNothing,
       );
       await tester.enterText(find.byType(TextField), 'Stock send');
       await tester.tap(find.byTooltip('Send'));
       await tester.pumpAndSettle();
 
+      expect(legacySubmitCount, 1);
+      expect(session.submitCount, 0);
+
+      // One calm, dismissible line (hmy-wst5): gone once dismissed.
+      await tester.tap(find.byKey(LegacyTransportNoticeRow.dismissKey));
+      await tester.pump();
+      expect(find.text("Replies won't resume in the background"), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'stock gateway that replays on reconnect shows no recovery notice',
+    (tester) async {
+      final session = _FakeTurnSession(
+        const <Object>[],
+        recoverError: const GatewayTurnCoordinatorException(
+          GatewayTurnCoordinatorFailure.unsupportedCapability,
+          stockGateway: true,
+          reconnectReplay: true,
+        ),
+      );
+      var legacySubmitCount = 0;
+      await _pumpChat(
+        tester,
+        turnSession: session,
+        testRemotePromptSubmit:
+            ({
+              required sessionId,
+              required text,
+              required onEvent,
+              required onSent,
+            }) async {
+              onSent();
+              legacySubmitCount += 1;
+            },
+      );
+
+      expect(find.text("Replies won't resume in the background"), findsNothing);
+      expect(
+        find.text('Background recovery is off for this chat'),
+        findsNothing,
+      );
+      // Still on the legacy transport: the send goes there, once.
+      await tester.enterText(find.byType(TextField), 'Replay send');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
       expect(legacySubmitCount, 1);
       expect(session.submitCount, 0);
     },
@@ -984,7 +1029,7 @@ void main() {
         );
 
         expect(
-          find.text('Background recovery unavailable — legacy transport'),
+          find.text('Background recovery is off for this chat'),
           findsNothing,
         );
         expect(

@@ -173,8 +173,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autonomous_agents => 'Agentes autónomos';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      'Recuperación en segundo plano no disponible: transporte heredado';
+  String get legacy_notice_recovery_off =>
+      'La recuperación en segundo plano está desactivada en este chat';
 
   @override
   String get background_task_completed => 'Tarea en segundo plano completada';
@@ -1995,8 +1995,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esto elimina el proyecto de forma permanente. Los chats no se eliminarán; volverán a «Sin asignar».';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      'Este servidor no ofrece recuperación en segundo plano; los chats se ejecutan en vivo';
+  String get legacy_notice_live_only =>
+      'Las respuestas no se reanudan en segundo plano';
 
   @override
   String get this_week => 'Esta semana';
@@ -6769,4 +6769,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get route_error_change_model => 'Cambiar modelo';
+
+  @override
+  String get vega_lite_open_live_hint =>
+      'Abre el gráfico en vivo, donde puedes seleccionar y filtrar';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return 'Vinculado a $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return 'Cambiado a $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => 'Permitido una vez';
+
+  @override
+  String get scope_decision_receipt_denied => 'Denegado';
+
+  @override
+  String chat_title_binding(String name) {
+    return 'Vinculando a $name';
+  }
 }

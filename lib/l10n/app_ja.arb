@@ -48,7 +48,7 @@
   "auto_archives_after_72_hours": "72時間後に自動アーカイブ",
   "automation": "自動化",
   "autonomous_agents": "自律エージェント",
-  "background_recovery_unavailable_legacy_transport": "バックグラウンド復旧は利用不可 — レガシー通信方式",
+  "legacy_notice_recovery_off": "このチャットではバックグラウンド復旧がオフです",
   "background_task_completed": "バックグラウンドタスク完了",
   "background_task_completed_description": "バックグラウンドのターミナルコマンドが完了しました。",
   "backup_restore": "バックアップと復元",
@@ -524,7 +524,7 @@
   "this_creates_a_permanent_rule_in_hermes_review_the_full": "Hermesに永続的なルールを作成します。確認する前にコマンド全体を確認してください。",
   "this_gateway_does_not_host_projects_yet_update_the_gateway": "このゲートウェイはまだプロジェクトをホストしていません。端末間でチャットを整理するにはゲートウェイを更新してください。",
   "this_permanently_deletes_the_project_chats_will_not_be_deleted": "プロジェクトを完全に削除します。チャットは削除されず、未割り当てに戻ります。",
-  "this_server_doesn_t_offer_background_recovery_chats_run_live": "このサーバーはバックグラウンド復旧に対応していません — チャットはライブで実行されます",
+  "legacy_notice_live_only": "返信はバックグラウンドで再開されません",
   "this_week": "今週",
   "titles_previews_and_models": "タイトル・プレビュー・モデル",
   "trigger_now": "今すぐ実行",
@@ -1583,5 +1583,11 @@
   "route_reason_not_listed": "Gemini API にこのモデルはありません",
   "route_reason_not_signed_in": "Antigravity にサインインしていません。Mac で `agy` を一度実行してサインインしてください。",
   "model_sheet_budget_line": "今月 {budget} 中 {spent}",
-  "route_error_change_model": "モデルを変更"
+  "route_error_change_model": "モデルを変更",
+  "vega_lite_open_live_hint": "ライブチャートを開きます。範囲を選んで絞り込めます",
+  "scope_decision_receipt_bound": "{project} にバインドしました",
+  "scope_decision_receipt_switched": "{project} に切り替えました",
+  "scope_decision_receipt_allowed_once": "今回のみ許可",
+  "scope_decision_receipt_denied": "拒否しました",
+  "chat_title_binding": "{name} にバインド中"
 }

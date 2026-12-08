@@ -124,3 +124,6 @@ flutter:
     # web/mock_studio; the gateway's poster worker loads a copy).
     - assets/mock_studio/
     - assets/mock_studio/packs/
+    # The Vega-Lite page (vega, vega-lite, vega-interpreter), loaded only by
+    # the trusted host for a Vega-Lite surface (built in web/vega_lite).
+    - assets/vega_lite/

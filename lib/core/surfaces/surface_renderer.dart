@@ -48,6 +48,7 @@ class SurfaceRenderRequest {
     this.fileRefBuilder,
     this.framed = false,
     this.trustedImageOrigins = const {},
+    this.onOpenWorkspace,
   });
 
   /// The surface to draw. Its payload is present.
@@ -94,6 +95,11 @@ class SurfaceRenderRequest {
   /// Opens a file reference the owner tapped: its path and kind (`file`,
   /// `image` or `artifact`). `null` when the chat offers no way to.
   final SurfaceFileRefBuilder? fileRefBuilder;
+
+  /// Opens this surface in the workspace, as the card's Expand does, for a
+  /// [SurfaceWorkspaceRenderer] whose body opens it on a tap (a poster).
+  /// `null` when no workspace is offered.
+  final VoidCallback? onOpenWorkspace;
 }
 
 /// Draws the payload of one renderer id. Implementations hide the package

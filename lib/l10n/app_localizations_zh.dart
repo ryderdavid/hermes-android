@@ -167,8 +167,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autonomous_agents => '自主智能体';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '后台恢复不可用 — 旧版传输';
+  String get legacy_notice_recovery_off => '此聊天已关闭后台恢复';
 
   @override
   String get background_task_completed => '后台任务完成';
@@ -1924,8 +1923,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '此服务器不提供后台恢复功能 —— 聊天实时运行';
+  String get legacy_notice_live_only => '回复不会在后台继续';
 
   @override
   String get this_week => '本周';
@@ -6557,6 +6555,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get route_error_change_model => '更换模型';
+
+  @override
+  String get vega_lite_open_live_hint => '打开实时图表，可在其中框选和筛选';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '已绑定到 $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '已切换到 $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '已允许一次';
+
+  @override
+  String get scope_decision_receipt_denied => '已拒绝';
+
+  @override
+  String chat_title_binding(String name) {
+    return '正在绑定到 $name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6722,8 +6744,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get autonomous_agents => '自主智能体';
 
   @override
-  String get background_recovery_unavailable_legacy_transport =>
-      '后台恢复不可用 — 旧版传输';
+  String get legacy_notice_recovery_off => '此聊天已关闭后台恢复';
 
   @override
   String get background_task_completed => '后台任务完成';
@@ -8410,8 +8431,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '这将永久删除该项目。聊天记录不会被删除；它们将返回至未分配状态。';
 
   @override
-  String get this_server_doesn_t_offer_background_recovery_chats_run_live =>
-      '此服务器不提供后台恢复功能 —— 聊天实时运行';
+  String get legacy_notice_live_only => '回复不会在后台继续';
 
   @override
   String get this_week => '本周';
@@ -11777,4 +11797,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get route_error_change_model => '更换模型';
+
+  @override
+  String get vega_lite_open_live_hint => '打开实时图表，可在其中框选和筛选';
+
+  @override
+  String scope_decision_receipt_bound(String project) {
+    return '已绑定到 $project';
+  }
+
+  @override
+  String scope_decision_receipt_switched(String project) {
+    return '已切换到 $project';
+  }
+
+  @override
+  String get scope_decision_receipt_allowed_once => '已允许一次';
+
+  @override
+  String get scope_decision_receipt_denied => '已拒绝';
+
+  @override
+  String chat_title_binding(String name) {
+    return '正在绑定到 $name';
+  }
 }

@@ -1,0 +1,27 @@
+{
+  "name": "hermes-vega-lite-page",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Vega-Lite page hosted in the Hermes app's trusted WebView (T1), live in the workspace and for the inline poster. See CONTRACT.md.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "vega": "5.33.1",
+    "vega-interpreter": "1.2.1",
+    "vega-lite": "5.23.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@types/node": "26.6.11",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

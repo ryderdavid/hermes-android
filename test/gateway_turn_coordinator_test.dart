@@ -2647,9 +2647,10 @@ void main() {
                     'failure',
                     GatewayTurnCoordinatorFailure.unsupportedCapability,
                   )
+                  .having((error) => error.stockGateway, 'stockGateway', isTrue)
                   .having(
-                    (error) => error.stockGateway,
-                    'stockGateway',
+                    (error) => error.reconnectReplay,
+                    'reconnectReplay',
                     isTrue,
                   ),
             ),
@@ -2690,7 +2691,12 @@ void main() {
                   'failure',
                   GatewayTurnCoordinatorFailure.unsupportedCapability,
                 )
-                .having((error) => error.stockGateway, 'stockGateway', isTrue),
+                .having((error) => error.stockGateway, 'stockGateway', isTrue)
+                .having(
+                  (error) => error.reconnectReplay,
+                  'reconnectReplay',
+                  isFalse,
+                ),
           ),
         );
       } finally {

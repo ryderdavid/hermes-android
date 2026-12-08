@@ -48,7 +48,7 @@
   "auto_archives_after_72_hours": "Automatische Archivierung nach 72 Stunden",
   "automation": "Automatisierung",
   "autonomous_agents": "Autonome Agenten",
-  "background_recovery_unavailable_legacy_transport": "Hintergrund-Wiederherstellung nicht verfügbar — Legacy-Transport",
+  "legacy_notice_recovery_off": "Hintergrund-Wiederherstellung ist für diesen Chat aus",
   "background_task_completed": "Hintergrundaufgabe abgeschlossen",
   "background_task_completed_description": "Ein Terminal-Befehl im Hintergrund ist abgeschlossen.",
   "backup_restore": "Backup und Wiederherstellung",
@@ -524,7 +524,7 @@
   "this_creates_a_permanent_rule_in_hermes_review_the_full": "Dies erstellt eine dauerhafte Regel in Hermes. Überprüfe den vollständigen Befehl, bevor du bestätigst.",
   "this_gateway_does_not_host_projects_yet_update_the_gateway": "Dieses Gateway hostet noch keine Projekte. Aktualisiere das Gateway, um Chats geräteübergreifend zu organisieren.",
   "this_permanently_deletes_the_project_chats_will_not_be_deleted": "Dies löscht das Projekt dauerhaft. Chats werden nicht gelöscht; sie kehren zu „Nicht zugewiesen“ zurück.",
-  "this_server_doesn_t_offer_background_recovery_chats_run_live": "Dieser Server bietet keine Hintergrund-Wiederherstellung — Chats laufen live",
+  "legacy_notice_live_only": "Antworten werden im Hintergrund nicht fortgesetzt",
   "this_week": "Diese Woche",
   "titles_previews_and_models": "Titel, Vorschauen und Modelle",
   "trigger_now": "Jetzt auslösen",
@@ -1583,5 +1583,11 @@
   "route_reason_not_listed": "Die Gemini API führt dieses Modell nicht",
   "route_reason_not_signed_in": "Antigravity ist nicht angemeldet. Führe `agy` einmal auf dem Mac aus, um dich anzumelden.",
   "model_sheet_budget_line": "{spent} von {budget} in diesem Monat",
-  "route_error_change_model": "Modell ändern"
+  "route_error_change_model": "Modell ändern",
+  "vega_lite_open_live_hint": "Öffnet das Live-Diagramm, in dem du Bereiche markieren und filtern kannst",
+  "scope_decision_receipt_bound": "An {project} gebunden",
+  "scope_decision_receipt_switched": "Zu {project} gewechselt",
+  "scope_decision_receipt_allowed_once": "Einmal erlaubt",
+  "scope_decision_receipt_denied": "Abgelehnt",
+  "chat_title_binding": "Wird an {name} gebunden"
 }

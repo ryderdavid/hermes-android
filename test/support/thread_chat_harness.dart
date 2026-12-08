@@ -13,6 +13,7 @@ import 'package:hermes_android/core/services/reply_branch.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/scope_decision_card.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 
@@ -154,6 +155,8 @@ Future<ThreadChat> pumpThreadChat(
   openBranchedChat,
   GatewayTurnApplicationSession? turnApplicationSession,
   ValueListenable<ContextWindowSample?>? contextWindow,
+  ScopeDecisionSubmit? scopeDecisionSubmit,
+  bool isQuickChat = false,
 }) async {
   final threadsGateway = gateway ?? FakeThreadsGateway();
   final client = ThreadChatHttpClient(messages);
@@ -198,6 +201,8 @@ Future<ThreadChat> pumpThreadChat(
         testReplyBranchRequest: replyBranchRequest,
         testOpenBranchedChat: openBranchedChat,
         projectName: projectName,
+        testScopeDecisionSubmit: scopeDecisionSubmit,
+        isQuickChat: isQuickChat,
       ),
     ),
   );

@@ -121,12 +121,50 @@ void main() {
       expect(
         turnRecoveryFailureIsStockGateway(
           const GatewayTurnCoordinatorException(
-            GatewayTurnCoordinatorFailure
-                .unsupportedCapabilityWithPendingTurns,
+            GatewayTurnCoordinatorFailure.unsupportedCapabilityWithPendingTurns,
             stockGateway: true,
           ),
         ),
         isFalse,
+      );
+    });
+  });
+
+  group('legacyTransportNoticeFor', () {
+    test('a stock gateway that replays on reconnect needs no notice', () {
+      expect(
+        legacyTransportNoticeFor(
+          const GatewayTurnCoordinatorException(
+            GatewayTurnCoordinatorFailure.unsupportedCapability,
+            stockGateway: true,
+            reconnectReplay: true,
+          ),
+        ),
+        LegacyTransportNotice.none,
+      );
+    });
+
+    test('a stock gateway without replay runs live only', () {
+      expect(
+        legacyTransportNoticeFor(
+          const GatewayTurnCoordinatorException(
+            GatewayTurnCoordinatorFailure.unsupportedCapability,
+            stockGateway: true,
+          ),
+        ),
+        LegacyTransportNotice.liveOnly,
+      );
+    });
+
+    test('a failed negotiation says recovery is off, replay or not', () {
+      expect(
+        legacyTransportNoticeFor(
+          const GatewayTurnCoordinatorException(
+            GatewayTurnCoordinatorFailure.unsupportedCapability,
+            reconnectReplay: true,
+          ),
+        ),
+        LegacyTransportNotice.unavailable,
       );
     });
   });
