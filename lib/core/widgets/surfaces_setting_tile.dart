@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import '../surfaces/surfaces_preference.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The Settings switch for "Let Hermes show interactive cards".
 ///
@@ -39,7 +40,7 @@ class _SurfacesSettingTileState extends State<SurfacesSettingTile> {
       valueListenable: surfacesEnabled,
       builder: (context, enabled, _) => SwitchListTile(
         key: const Key('settings-ui-surfaces'),
-        secondary: const TonalIcon(Icons.dashboard_customize_outlined),
+        secondary: const TonalIcon(HermesIcons.dashboardCustomize),
         title: Text(context.l10n.surfaces_setting_title),
         subtitle: Text(context.l10n.surfaces_setting_subtitle),
         value: enabled,

@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'mock_fit_group.dart';
 import 'mock_wire.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The platform names the Studio shows for each pack.
 const Map<String, String> mockPackLabels = {
@@ -19,26 +20,26 @@ const Map<String, String> mockPackLabels = {
 /// The icons the switchers fall back to when their labels don't fit
 /// (hmy-b9hc.4.9; the Material Symbols names are in design.md).
 const Map<String, IconData> mockPackIcons = {
-  'android-m3e': Icons.android,
-  'ios-26': Icons.phone_iphone,
-  'macos-26': Icons.laptop_mac,
-  'web-saas': Icons.language,
+  'android-m3e': HermesIcons.android,
+  'ios-26': HermesIcons.phoneIphone,
+  'macos-26': HermesIcons.laptopMac,
+  'web-saas': HermesIcons.language,
 };
 
 const Map<MockWidthClass, IconData> mockWidthIcons = {
-  MockWidthClass.compact: Icons.smartphone,
-  MockWidthClass.medium: Icons.tablet,
-  MockWidthClass.expanded: Icons.desktop_windows,
+  MockWidthClass.compact: HermesIcons.smartphone,
+  MockWidthClass.medium: HermesIcons.tablet,
+  MockWidthClass.expanded: HermesIcons.desktopWindows,
 };
 
 const Map<MockState, IconData> mockStateIcons = {
-  MockState.populated: Icons.view_agenda_outlined,
-  MockState.loading: Icons.hourglass_empty,
-  MockState.empty: Icons.inbox_outlined,
-  MockState.error: Icons.error_outline,
+  MockState.populated: HermesIcons.viewAgenda,
+  MockState.loading: HermesIcons.hourglassEmpty,
+  MockState.empty: HermesIcons.inbox,
+  MockState.error: HermesIcons.error,
 };
 
-IconData _packIcon(String pack) => mockPackIcons[pack] ?? Icons.devices;
+IconData _packIcon(String pack) => mockPackIcons[pack] ?? HermesIcons.devices;
 
 /// The Studio's native controls above the mock (design MS4, MS4a, MS7, the
 /// Material Expressive conformance table): platform, width and state
@@ -168,7 +169,10 @@ class MockStudioChrome extends StatelessWidget {
               key: const Key('mock-findings'),
               tooltip: l10n.mock_findings_open,
               color: Theme.of(context).colorScheme.error,
-              icon: Badge.count(count: findings, child: const Icon(Icons.rule)),
+              icon: Badge.count(
+                count: findings,
+                child: const Icon(HermesIcons.rule),
+              ),
               onPressed: onInspect,
             ),
         ],
@@ -200,7 +204,7 @@ class MockStudioChrome extends StatelessWidget {
             : IconButton(
                 key: const Key('mock-more-platforms'),
                 tooltip: l10n.mock_more_platforms,
-                icon: const Icon(Icons.more_horiz),
+                icon: const Icon(HermesIcons.moreHoriz),
                 onPressed: () =>
                     controller.isOpen ? controller.close() : controller.open(),
               ),
@@ -271,7 +275,7 @@ class _TargetChip extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     label,
-                    const Icon(Icons.arrow_drop_down, size: 18),
+                    const Icon(HermesIcons.arrowDropDown, size: 18),
                   ],
                 )
               : label,
@@ -321,8 +325,8 @@ class MockCommentToggle extends StatelessWidget {
             foregroundColor: on ? scheme.onPrimary : scheme.onSurfaceVariant,
             minimumSize: const Size(48, 48),
           ),
-          icon: const Icon(Icons.add_comment_outlined),
-          selectedIcon: const Icon(Icons.add_comment),
+          icon: const Icon(HermesIcons.addComment),
+          selectedIcon: const Icon(HermesIcons.addCommentFill),
           onPressed: () => onChanged(!on),
         ),
       ),

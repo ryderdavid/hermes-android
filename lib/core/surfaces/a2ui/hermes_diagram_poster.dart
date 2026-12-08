@@ -8,6 +8,7 @@ import '../canvas/canvas_wire.dart';
 import '../canvas/diagram_canvas.dart';
 import 'hermes_diagram.dart';
 import 'hermes_surface_scope.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// What stands in the card for a `Diagram` over 40 nodes (design C3-D8):
 /// the node count, the summary and "Open in canvas", which opens the
@@ -113,7 +114,7 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
         onPressed: source == null || _opening || inert
             ? null
             : () => _open(binding!, source),
-        icon: const Icon(Icons.open_in_new),
+        icon: const Icon(HermesIcons.openInNew),
         label: Text(l10n.surface_diagram_open_in_canvas),
       );
     }
@@ -134,10 +135,7 @@ class _HermesDiagramPosterState extends State<HermesDiagramPoster> {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.account_tree_outlined,
-                  color: scheme.onSurfaceVariant,
-                ),
+                Icon(HermesIcons.accountTree, color: scheme.onSurfaceVariant),
                 const SizedBox(width: HermesSpacing.sm),
                 Expanded(
                   child: Text(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'canvas_document.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The colour of a tone name (`ok`, `warn`, `bad`, `info`, `neutral`), from
 /// the theme's roles.
@@ -119,7 +120,7 @@ class CanvasPreview extends StatelessWidget {
         padding: const EdgeInsets.all(HermesSpacing.xl),
         child: Row(
           children: [
-            Icon(Icons.draw_outlined, color: tokens.muted),
+            Icon(HermesIcons.draw, color: tokens.muted),
             const SizedBox(width: HermesSpacing.md),
             Expanded(
               child: Text(
@@ -278,7 +279,7 @@ class CanvasFactChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               stale
-                  ? Icon(Icons.history, size: 12, color: tone)
+                  ? Icon(HermesIcons.history, size: 12, color: tone)
                   : Container(
                       width: 8,
                       height: 8,

@@ -19,6 +19,7 @@ import 'hermes_sequence.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 import '../../expressive/loading.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
 ///
@@ -673,9 +674,9 @@ Widget _buildMetric(
   final delta = _nonEmpty(props.string('delta'));
   final caption = _nonEmpty(props.string('caption'));
   final (IconData? arrow, String? trendWord) = switch (props.string('trend')) {
-    'up' => (Icons.arrow_upward, l10n.surface_a11y_trend_up),
-    'down' => (Icons.arrow_downward, l10n.surface_a11y_trend_down),
-    'flat' => (Icons.arrow_forward, l10n.surface_a11y_trend_flat),
+    'up' => (HermesIcons.arrowUpward, l10n.surface_a11y_trend_up),
+    'down' => (HermesIcons.arrowDownward, l10n.surface_a11y_trend_down),
+    'flat' => (HermesIcons.arrowForward, l10n.surface_a11y_trend_flat),
     _ => (null, null),
   };
   final note = HermesSourceNote.of(props);
@@ -764,28 +765,28 @@ Widget _buildStatusRow(
   final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   final (Widget mark, Color textColor, String word) = switch (status) {
     'ok' => (
-      Icon(Icons.check_circle, size: 20, color: tokens.success),
+      Icon(HermesIcons.checkCircleFill, size: 20, color: tokens.success),
       theme.colorScheme.onSurface,
       l10n.surface_a11y_status_ok,
     ),
     'warning' => (
-      Icon(Icons.warning_amber_rounded, size: 20, color: tokens.warning),
+      Icon(HermesIcons.warningAmber, size: 20, color: tokens.warning),
       theme.colorScheme.onSurface,
       l10n.surface_a11y_status_warning,
     ),
     'error' => (
-      Icon(Icons.error, size: 20, color: tokens.danger),
+      Icon(HermesIcons.errorFill, size: 20, color: tokens.danger),
       tokens.danger,
       l10n.surface_a11y_status_error,
     ),
     'info' => (
-      Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
+      Icon(HermesIcons.info, size: 20, color: theme.colorScheme.primary),
       theme.colorScheme.onSurface,
       l10n.surface_a11y_status_info,
     ),
     'running' => (
       still
-          ? Icon(Icons.sync, size: 20, color: tokens.running)
+          ? Icon(HermesIcons.sync, size: 20, color: tokens.running)
           : Padding(
               padding: const EdgeInsets.all(3),
               child: ExpressiveLoadingIndicator(
@@ -797,7 +798,7 @@ Widget _buildStatusRow(
       l10n.surface_a11y_status_running,
     ),
     _ => (
-      Icon(Icons.radio_button_unchecked, size: 20, color: tokens.muted),
+      Icon(HermesIcons.radioButtonUnchecked, size: 20, color: tokens.muted),
       tokens.muted,
       l10n.surface_a11y_status_pending,
     ),

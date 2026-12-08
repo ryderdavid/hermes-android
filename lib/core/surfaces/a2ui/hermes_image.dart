@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'hermes_surface_scope.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The largest inline (`data:`) image a surface draws, in decoded bytes.
 const hermesInlineImageMaxBytes = 2 * 1024 * 1024;
@@ -357,7 +358,7 @@ class _Placeholder extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.image_outlined,
+              HermesIcons.image,
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),

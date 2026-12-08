@@ -21,6 +21,7 @@ import '../l10n/app_localizations.dart';
 import 'kanban_workflow/kanban_workflow_fixture.dart';
 import 'kanban_workflow/kanban_workflow_models.dart';
 import 'kanban_workflow/kanban_workflow_view.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() => runApp(
   KanbanWorkflowPreviewApp(
@@ -157,6 +158,7 @@ class KanbanWorkflowReplayMenu extends StatelessWidget {
     return ListenableBuilder(
       listenable: replay,
       builder: (context, _) => PopupMenuButton<Object>(
+        icon: const Icon(HermesIcons.moreVert),
         key: key_,
         tooltip: 'Replay step',
         onSelected: (value) {
@@ -179,7 +181,7 @@ class KanbanWorkflowReplayMenu extends StatelessWidget {
         ],
         child: Chip(
           avatar: Icon(
-            replay.readsFail ? Icons.cloud_off_rounded : Icons.science_outlined,
+            replay.readsFail ? HermesIcons.cloudOff : HermesIcons.science,
             size: 18,
           ),
           label: Text('Step ${replay.step.index + 1}: ${replay.step.name}'),

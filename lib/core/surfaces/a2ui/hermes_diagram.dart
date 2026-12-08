@@ -15,6 +15,7 @@ import 'hermes_diagram_poster.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 import 'hermes_walkthrough.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One node of a diagram, as the payload names it.
 class HermesDiagramNode {
@@ -842,7 +843,7 @@ class _DiagramView extends StatelessWidget {
           child: IconButton.filledTonal(
             key: const Key('surface-diagram-expand'),
             tooltip: context.l10n.surface_diagram_expand,
-            icon: const Icon(Icons.fullscreen),
+            icon: const Icon(HermesIcons.fullscreen),
             onPressed: () => _expand(context, layout, down),
           ),
         ),

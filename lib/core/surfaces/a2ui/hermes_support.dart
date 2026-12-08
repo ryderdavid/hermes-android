@@ -2,6 +2,7 @@ import 'package:a2ui_core/a2ui_core.dart' show ResolvedBinding;
 import 'package:flutter/material.dart';
 
 import '../../theme/hermes_theme.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// [value] with every binding inside it replaced by its current value, at
 /// any depth. Action closures and child nodes are left as they are.
@@ -133,10 +134,10 @@ enum HermesTone {
 
   IconData? get icon => switch (this) {
     neutral => null,
-    ok => Icons.check_circle,
-    warn => Icons.warning_amber_rounded,
-    bad => Icons.error,
-    info => Icons.info,
+    ok => HermesIcons.checkCircleFill,
+    warn => HermesIcons.warningAmber,
+    bad => HermesIcons.errorFill,
+    info => HermesIcons.infoFill,
   };
 }
 
