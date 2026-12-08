@@ -1022,11 +1022,14 @@ class DesktopGatewayClient {
         // Only to a gateway that said it takes one: any other refuses the
         // unknown param, and the message with it.
         // A mock's comments ride the same param on a gateway with
-        // `ui.mock` (hermes-agent docs/ui-surfaces.md M9).
+        // `ui.mock` (hermes-agent docs/ui-surfaces.md M9), with the frame
+        // each was made on only where the gateway takes it (design MS8b).
         surfaceContext:
             _capabilities.uiCanvasSelection ||
                 (_capabilities.uiMock && surfaceContext?['comments'] != null)
-            ? surfaceContext
+            ? (_capabilities.uiMockCommentFrame
+                  ? surfaceContext
+                  : mockContextWithoutFrames(surfaceContext))
             : null,
         clientSendId: _capabilities.promptClientSendId ? clientSendId : null,
         expectedScopeRevision: scope?.revision,
