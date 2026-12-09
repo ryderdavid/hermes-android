@@ -93,8 +93,9 @@ abstract final class ExpressiveMenu {
   /// Space between sections: plain surface, no divider line.
   static const double sectionGap = 8;
 
-  /// Default menu width (M3 menus run 112 to 280dp).
-  static const double width = 240;
+  /// M3 menu width limits; a menu sizes to its widest item between them.
+  static const double minWidth = 112;
+  static const double maxWidth = 280;
 
   /// Space between the trigger and the menu.
   static const double anchorGap = 4;
@@ -104,7 +105,10 @@ abstract final class ExpressiveMenu {
   static const Duration closeDuration = Duration(milliseconds: 120);
 
   /// Style for a [MenuItemButton] in an Expressive menu. [selected] fills it
-  /// with the tertiary container, text on-container at full strength.
+  /// with the secondary container, text on-container at full strength: the
+  /// app's selection colour (navigation indicator, segmented buttons). The
+  /// M3E menu spec names tertiaryContainer, which against this app's blue
+  /// schemes reads as a foreign pink; recorded deviation (real-menu-dock).
   static ButtonStyle itemStyle(BuildContext context, {bool selected = false}) {
     final scheme = Theme.of(context).colorScheme;
     return MenuItemButton.styleFrom(
@@ -113,10 +117,12 @@ abstract final class ExpressiveMenu {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(itemRadius)),
       ),
-      backgroundColor: selected ? scheme.tertiaryContainer : null,
-      foregroundColor: selected ? scheme.onTertiaryContainer : scheme.onSurface,
+      backgroundColor: selected ? scheme.secondaryContainer : null,
+      foregroundColor: selected
+          ? scheme.onSecondaryContainer
+          : scheme.onSurface,
       iconColor: selected
-          ? scheme.onTertiaryContainer
+          ? scheme.onSecondaryContainer
           : scheme.onSurfaceVariant,
     );
   }
@@ -134,7 +140,6 @@ typedef ExpressiveMenuBuilder =
 Future<void> showExpressiveMenu(
   BuildContext trigger, {
   required ExpressiveMenuBuilder sections,
-  double width = ExpressiveMenu.width,
   Key? menuKey,
 }) {
   final navigator = Navigator.of(trigger, rootNavigator: true);
@@ -144,7 +149,6 @@ Future<void> showExpressiveMenu(
     _ExpressiveMenuRoute(
       anchor: box.localToGlobal(Offset.zero, ancestor: overlay) & box.size,
       sections: sections,
-      width: width,
       menuKey: menuKey,
       textDirection: Directionality.of(trigger),
       barrierLabel: MaterialLocalizations.of(trigger).modalBarrierDismissLabel,
@@ -157,7 +161,6 @@ class _ExpressiveMenuRoute extends PopupRoute<void> {
   _ExpressiveMenuRoute({
     required this.anchor,
     required this.sections,
-    required this.width,
     required this.menuKey,
     required this.textDirection,
     required this.barrierLabel,
@@ -166,7 +169,6 @@ class _ExpressiveMenuRoute extends PopupRoute<void> {
 
   final Rect anchor;
   final ExpressiveMenuBuilder sections;
-  final double width;
   final Key? menuKey;
   final TextDirection textDirection;
   final bool reducedMotion;
@@ -231,22 +233,28 @@ class _ExpressiveMenuRoute extends PopupRoute<void> {
               (false, true) => Alignment.bottomLeft,
             },
             beginScaleY: 0.8,
-            child: SizedBox(
-              width: width,
-              child: ExpressiveMenuSurface(
-                key: menuKey,
-                child: Padding(
-                  padding: const EdgeInsets.all(ExpressiveMenu.inset),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < groups.length; i++) ...[
-                        if (i > 0)
-                          const SizedBox(height: ExpressiveMenu.sectionGap),
-                        ...groups[i],
+            // Sized to the widest item, within the M3 width limits.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: ExpressiveMenu.minWidth,
+                maxWidth: ExpressiveMenu.maxWidth,
+              ),
+              child: IntrinsicWidth(
+                child: ExpressiveMenuSurface(
+                  key: menuKey,
+                  child: Padding(
+                    padding: const EdgeInsets.all(ExpressiveMenu.inset),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < groups.length; i++) ...[
+                          if (i > 0)
+                            const SizedBox(height: ExpressiveMenu.sectionGap),
+                          ...groups[i],
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

@@ -1,10 +1,14 @@
 ## ADDED Requirements
 
-### Requirement: Home dock uses the composer's parts
-Home's dock SHALL be built from the chat composer's own frame (margins and navigation reserve)
-and surface (colour, outline, corner and shadow), as a pill for "Ask Hermes" and a circle for
-search, so it cannot drift from the composer.
+### Requirement: Home composer is the chat composer
+Home SHALL show the chat's own composer, folded to its one row, as a launcher, with search added
+to its trailing controls as one of the composer's buttons, so its shape, colours, shadow and tap
+effects are the chat composer's.
 
-#### Scenario: Dock matches the composer
-- **WHEN** the composer's surface styling changes
-- **THEN** Home's dock pill and search button change with it
+#### Scenario: Ask Hermes
+- **WHEN** the user taps the composer's field on Home
+- **THEN** an unfiled Quick chat opens with the keyboard up
+
+#### Scenario: Mic and attach
+- **WHEN** the user taps the composer's mic or + on Home
+- **THEN** an unfiled Quick chat opens already listening, or picking an attachment

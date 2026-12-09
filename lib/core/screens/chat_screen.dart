@@ -350,6 +350,17 @@ class _PendingClarifyPrompt {
 /// to read on the unfolded screen.
 const double kChatReadingWidth = 720;
 
+/// What a chat starts as it opens, besides showing the transcript.
+enum ChatOpenAction {
+  none,
+
+  /// Start dictation in the composer.
+  voice,
+
+  /// Open the attachment picker.
+  attach,
+}
+
 class ChatScreen extends StatefulWidget {
   final SavedConnection connection;
   final Session session;
@@ -377,6 +388,10 @@ class ChatScreen extends StatefulWidget {
   /// Optional text supplied by Android's share sheet. It only prefills the
   /// composer; sending remains an explicit user action.
   final String? initialComposerText;
+
+  /// What the chat starts as it opens: Home's launcher composer opens a new
+  /// chat already listening (its mic) or picking an attachment (its +).
+  final ChatOpenAction openAction;
 
   /// Validated app-private files supplied by Android's share sheet.
   final List<AttachmentDraft> initialAttachmentDrafts;
@@ -515,6 +530,7 @@ class ChatScreen extends StatefulWidget {
     this.autofocusComposer = false,
     this.initialComposerText,
     this.initialAttachmentDrafts = const [],
+    this.openAction = ChatOpenAction.none,
     this.turnApplicationController,
     this.testTurnApplicationSession,
     this.testApiClient,
@@ -1021,6 +1037,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (widget.autofocusComposer) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _composerFocus.requestFocus();
+      });
+    }
+    if (widget.openAction != ChatOpenAction.none) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        switch (widget.openAction) {
+          case ChatOpenAction.voice:
+            unawaited(_startVoiceInput());
+          case ChatOpenAction.attach:
+            unawaited(_showAttachmentPicker());
+          case ChatOpenAction.none:
+            break;
+        }
       });
     }
     if (widget.testThreadsGateway != null) _threads.onSessionBound();

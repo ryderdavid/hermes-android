@@ -5,111 +5,13 @@ import '../models/hermes_project.dart';
 import '../models/session.dart';
 import '../theme/hermes_icons.dart';
 import '../theme/hermes_theme.dart';
-import 'floating_composer.dart';
 
-/// Identifies Home's composer field in the dock.
-const Key kHomeDockComposeKey = Key('home-dock-compose');
+/// Identifies Home's composer: the chat's own [ChatComposer], folded, as a
+/// launcher (OpenSpec real-menu-dock). It replaces the earlier dock.
+const Key kHomeComposerKey = Key('home-composer');
 
-/// Identifies Home's search button in the dock.
+/// Identifies Home's search button, a trailing control of its composer.
 const Key kHomeDockSearchKey = Key('home-dock-search');
-
-/// Home's bottom dock (OpenSpec app-shell-polish, "Home dock"): a wide
-/// composer field that starts a new chat, and a round search button. It sits
-/// low, where the thumb is, and replaces Home's floating action button.
-///
-/// Hermes's own pattern, recorded as a deviation: M3E's nearest parts are
-/// the search bar and the docked toolbar.
-class HomeDock extends StatelessWidget {
-  /// The dock row: the composer card's padding around one 44dp control row.
-  static const double height =
-      2 * FloatingComposerCard.cardPadding + FloatingComposerCard.controlSize;
-
-  /// The dock with the composer card's margins, before any navigation inset.
-  static const double layerHeight =
-      FloatingComposerCard.topMargin +
-      height +
-      FloatingComposerCard.bottomMargin;
-
-  final VoidCallback onCompose;
-  final VoidCallback onSearch;
-
-  /// Key for the composer field, so a host can name it.
-  final Key composeKey;
-
-  const HomeDock({
-    required this.onCompose,
-    required this.onSearch,
-    this.composeKey = kHomeDockComposeKey,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    // The chat composer's own frame and surface, in a pill and a circle.
-    return FloatingComposerFrame(
-      child: SizedBox(
-        height: height,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Semantics(
-                button: true,
-                label: l10n.ask_hermes,
-                excludeSemantics: true,
-                child: FloatingComposerSurface(
-                  key: composeKey,
-                  onTap: onCompose,
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 20,
-                    end: FloatingComposerCard.cardPadding,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.ask_hermes,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      SizedBox.square(
-                        dimension: FloatingComposerCard.controlSize,
-                        child: Icon(
-                          HermesIcons.mic,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: HermesSpacing.sm),
-            SizedBox.square(
-              dimension: height,
-              child: FloatingComposerSurface(
-                circle: true,
-                child: IconButton(
-                  key: kHomeDockSearchKey,
-                  tooltip: l10n.search_chats_and_projects,
-                  onPressed: onSearch,
-                  icon: Icon(HermesIcons.search, color: scheme.onSurface),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// Identifies the sheet's way into the full chat search.
 const Key kHomeSearchAllChatsKey = Key('home-search-all-chats');
