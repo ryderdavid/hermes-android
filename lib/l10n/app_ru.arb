@@ -1704,6 +1704,7 @@
   "keys_done": "Готово",
   "keys_error_nonce": "Подтверждение истекло. Сохраните ещё раз.",
   "keys_error_write_failed": "Не удалось сохранить в 1Password. Ничего не изменилось.",
+  "keys_error_move_failed": "Не удалось сохранить ключ в 1Password. Ничего не изменилось; ключ по-прежнему в .env.",
   "keys_error_not_hermes": "Эту запись 1Password создал не Hermes, поэтому он её не меняет.",
   "keys_error_nothing_to_restore": "Прежнего ключа для восстановления больше нет.",
   "keys_error_unsupported": "Этот Hermes пока не умеет менять ключи. Обновите шлюз, чтобы менять их здесь.",

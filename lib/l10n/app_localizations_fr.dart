@@ -7237,6 +7237,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer dans 1Password. Rien n\'a changé.';
 
   @override
+  String get keys_error_move_failed =>
+      'Impossible d\'enregistrer la clé dans 1Password. Rien n\'a changé ; elle est toujours dans .env.';
+
+  @override
   String get keys_error_not_hermes =>
       'Hermes n\'a pas créé cet élément 1Password ; il ne le modifiera donc pas.';
 

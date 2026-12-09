@@ -1704,6 +1704,7 @@
   "keys_done": "Concluído",
   "keys_error_nonce": "A confirmação expirou. Salve de novo.",
   "keys_error_write_failed": "Não foi possível salvar no 1Password. Nada mudou.",
+  "keys_error_move_failed": "Não foi possível salvar a chave no 1Password. Nada mudou; ela continua no .env.",
   "keys_error_not_hermes": "O Hermes não criou este item do 1Password, então não vai alterá-lo.",
   "keys_error_nothing_to_restore": "Não há mais uma chave anterior para restaurar.",
   "keys_error_unsupported": "Este Hermes ainda não altera chaves. Atualize o gateway para alterá-las aqui.",

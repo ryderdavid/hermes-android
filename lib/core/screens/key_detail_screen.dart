@@ -161,6 +161,8 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
       if (e.reason == 'nothing_to_restore') {
         _windows.close(_slot.id);
         if (mounted) appNotices.error(l10n.keys_error_nothing_to_restore);
+      } else if (e.reason == 'write_failed') {
+        if (mounted) appNotices.error(l10n.keys_error_write_failed);
       } else {
         _failed();
       }
@@ -210,6 +212,13 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
       if (result.outcome == KeyWriteOutcome.moved) await _refresh();
     } on KeysUnsupported {
       if (mounted) appNotices.info(l10n.keys_error_unsupported);
+    } on KeysError catch (e) {
+      // A refusal is the gateway answering, not an unreachable gateway.
+      if (e.reason == 'write_failed') {
+        if (mounted) appNotices.error(l10n.keys_error_move_failed);
+      } else {
+        _failed();
+      }
     } catch (_) {
       _failed();
     } finally {

@@ -7040,6 +7040,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keys_error_write_failed => '1Password に保存できませんでした。何も変更されていません。';
 
   @override
+  String get keys_error_move_failed =>
+      'キーを 1Password に保存できませんでした。何も変更されていません。キーは .env に残っています。';
+
+  @override
   String get keys_error_not_hermes =>
       'この 1Password アイテムは Hermes が作成したものではないため、変更しません。';
 

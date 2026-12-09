@@ -1704,6 +1704,7 @@
   "keys_done": "Fertig",
   "keys_error_nonce": "Die Bestätigung ist abgelaufen. Speichere erneut.",
   "keys_error_write_failed": "Speichern in 1Password fehlgeschlagen. Nichts wurde geändert.",
+  "keys_error_move_failed": "Der Schlüssel konnte nicht in 1Password gespeichert werden. Nichts wurde geändert; er ist weiterhin in .env.",
   "keys_error_not_hermes": "Hermes hat diesen 1Password-Eintrag nicht erstellt und ändert ihn deshalb nicht.",
   "keys_error_nothing_to_restore": "Es gibt keinen vorherigen Schlüssel mehr zum Wiederherstellen.",
   "keys_error_unsupported": "Dieses Hermes kann noch keine Schlüssel ändern. Aktualisiere das Gateway, um Schlüssel hier zu ändern.",

@@ -1704,6 +1704,7 @@
   "keys_done": "OK",
   "keys_error_nonce": "La confirmation a expiré. Enregistrez de nouveau.",
   "keys_error_write_failed": "Impossible d'enregistrer dans 1Password. Rien n'a changé.",
+  "keys_error_move_failed": "Impossible d'enregistrer la clé dans 1Password. Rien n'a changé ; elle est toujours dans .env.",
   "keys_error_not_hermes": "Hermes n'a pas créé cet élément 1Password ; il ne le modifiera donc pas.",
   "keys_error_nothing_to_restore": "Il n'y a plus de clé précédente à restaurer.",
   "keys_error_unsupported": "Ce Hermes ne peut pas encore modifier les clés. Mettez à jour la passerelle pour les modifier ici.",

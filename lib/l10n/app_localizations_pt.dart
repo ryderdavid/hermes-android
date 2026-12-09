@@ -7223,6 +7223,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível guardar no 1Password. Nada mudou.';
 
   @override
+  String get keys_error_move_failed =>
+      'Não foi possível guardar a chave no 1Password. Nada mudou; continua no .env.';
+
+  @override
   String get keys_error_not_hermes =>
       'O Hermes não criou este item do 1Password, por isso não o altera.';
 
@@ -13151,6 +13155,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get keys_error_write_failed =>
       'Não foi possível salvar no 1Password. Nada mudou.';
+
+  @override
+  String get keys_error_move_failed =>
+      'Não foi possível salvar a chave no 1Password. Nada mudou; ela continua no .env.';
 
   @override
   String get keys_error_not_hermes =>

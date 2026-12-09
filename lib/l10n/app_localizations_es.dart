@@ -7223,6 +7223,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo guardar en 1Password. No cambió nada.';
 
   @override
+  String get keys_error_move_failed =>
+      'No se pudo guardar la clave en 1Password. No cambió nada; sigue en .env.';
+
+  @override
   String get keys_error_not_hermes =>
       'Hermes no creó este elemento de 1Password, así que no lo cambiará.';
 

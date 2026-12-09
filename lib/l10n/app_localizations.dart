@@ -11567,6 +11567,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save to 1Password. Nothing changed.'**
   String get keys_error_write_failed;
 
+  /// keys.move_to_1password failed and was rolled back; the key stays in .env. Keep 1Password and .env untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t store the key in 1Password. Nothing changed; it\'s still in .env.'**
+  String get keys_error_move_failed;
+
   /// keys.set refused: the vault item is not tagged hermes.
   ///
   /// In en, this message translates to:

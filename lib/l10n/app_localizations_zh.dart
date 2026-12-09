@@ -6992,6 +6992,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keys_error_write_failed => '无法保存到 1Password。未做任何更改。';
 
   @override
+  String get keys_error_move_failed => '无法将密钥保存到 1Password。未做任何更改；密钥仍在 .env 中。';
+
+  @override
   String get keys_error_not_hermes => '此 1Password 项目不是 Hermes 创建的，因此不会更改它。';
 
   @override
@@ -12683,6 +12686,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get keys_error_write_failed => '无法保存到 1Password。未做任何更改。';
+
+  @override
+  String get keys_error_move_failed => '无法将密钥保存到 1Password。未做任何更改；密钥仍在 .env 中。';
 
   @override
   String get keys_error_not_hermes => '此 1Password 项目不是 Hermes 创建的，因此不会更改它。';

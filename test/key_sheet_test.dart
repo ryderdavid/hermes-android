@@ -493,6 +493,58 @@ void main() {
       expect(find.byKey(KeyDetailScreen.moveKey), findsOneWidget);
     });
 
+    testWidgets('a write_failed refusal says the key is still in .env', (
+      tester,
+    ) async {
+      _tallView(tester);
+      final source = FakeKeysSource(
+        moveError: const KeysError(
+          'keys.move_to_1password',
+          5421,
+          'Could not move the key; .env is unchanged',
+          reason: 'write_failed',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          KeyDetailScreen(
+            source: source,
+            slot: dotenv(),
+            confirmer: FakeKeyConfirmer(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(KeyDetailScreen.moveKey));
+      await tester.pumpAndSettle();
+      expect(
+        appNotices.toast?.message,
+        "Couldn't store the key in 1Password. Nothing changed; it's still in .env.",
+      );
+      expect(find.byKey(KeyDetailScreen.moveKey), findsOneWidget);
+    });
+
+    testWidgets('an unreachable gateway still says so', (tester) async {
+      _tallView(tester);
+      final source = FakeKeysSource(moveError: StateError('socket closed'));
+      await tester.pumpWidget(
+        _app(
+          KeyDetailScreen(
+            source: source,
+            slot: dotenv(),
+            confirmer: FakeKeyConfirmer(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(KeyDetailScreen.moveKey));
+      await tester.pumpAndSettle();
+      expect(
+        appNotices.toast?.message,
+        "Couldn't reach the gateway. Try again.",
+      );
+    });
+
     testWidgets('a cancelled prompt moves nothing', (tester) async {
       _tallView(tester);
       final source = FakeKeysSource();
@@ -616,6 +668,29 @@ void main() {
         "There's no previous key to restore any more.",
       );
       expect(find.byKey(KeyDetailScreen.restoreKey), findsNothing);
+    });
+
+    testWidgets('a write_failed refusal names 1Password, not the gateway', (
+      tester,
+    ) async {
+      _tallView(tester);
+      windows.open('MCP_FASTMAIL_API_KEY');
+      final source = FakeKeysSource(
+        restoreError: const KeysError(
+          'keys.restore_previous',
+          5421,
+          'refused',
+          reason: 'write_failed',
+        ),
+      );
+      await tester.pumpWidget(detail(source, FakeKeyConfirmer()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(KeyDetailScreen.restoreKey));
+      await tester.pumpAndSettle();
+      expect(
+        appNotices.toast?.message,
+        "Couldn't save to 1Password. Nothing changed.",
+      );
     });
 
     testWidgets('a later key that works closes the window', (tester) async {

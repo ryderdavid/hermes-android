@@ -7277,6 +7277,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить в 1Password. Ничего не изменилось.';
 
   @override
+  String get keys_error_move_failed =>
+      'Не удалось сохранить ключ в 1Password. Ничего не изменилось; ключ по-прежнему в .env.';
+
+  @override
   String get keys_error_not_hermes =>
       'Эту запись 1Password создал не Hermes, поэтому он её не меняет.';
 
