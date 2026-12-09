@@ -43,3 +43,17 @@ expanded windows, and SHALL show the chat list beside the open chat on expanded 
 #### Scenario: Unfold
 - **WHEN** the person unfolds the phone with Chats open
 - **THEN** the list and the chat show side by side
+
+### Requirement: Feature parity with the Flutter client
+The Compose client SHALL offer every feature of the Flutter client it replaces: agent threads,
+project boards, canvas artifacts, A2UI surfaces, Vega-Lite charts, MCP Apps, remote files,
+spaces, Gemini routes, turn recovery, encrypted config backup, dictation, read-aloud and the
+Flutter settings.
+
+#### Scenario: Backup moves between clients
+- **WHEN** a person exports an encrypted config backup from the Flutter client
+- **THEN** the Compose client restores its servers and settings from that file with the same passphrase
+
+#### Scenario: Agent UI renders safely
+- **WHEN** the agent sends an HTML artifact, A2UI surface or MCP App
+- **THEN** it renders inside a sandboxed WebView that cannot read the app's secrets or reach hosts its trust tier forbids

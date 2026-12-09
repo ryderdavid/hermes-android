@@ -40,8 +40,16 @@ emphasized styles in Google Sans Flex; shape scale 4/8/12/16/28dp; `NavigationSu
 marks; connected `ButtonGroup`s; `SplitButton`; `FloatingActionButtonMenu`; `HorizontalFloatingToolbar`;
 segmented list groups (24dp outer, 4dp inner corners, 2dp gaps).
 
-## Not in the first cut
+## Parity features (owner goal, 2026-12-09: complete rewrite)
 
-Canvas artifacts, A2UI surfaces and MCP Apps WebViews, threads/subagent screens, project
-boards (Beads), turn-recovery v2, encrypted config backup, TTS and dictation. Each gets its
-own change once the core client is in daily use.
+The first cut left these out; the owner's goal is a complete rewrite, so they are in scope:
+
+- Agent threads (subagent runs) and project boards (Beads kanban, issue view, execution).
+- Canvas artifacts, A2UI surfaces, Vega-Lite charts and MCP Apps, rendered in a sandboxed
+  WebView host with the same trust tiers as the Flutter client.
+- Remote files browser, chat spaces, Gemini routes settings.
+- Turn recovery: a turn interrupted by a dropped socket resumes or settles on reconnect.
+- Encrypted config backup and restore, compatible with the Flutter backup format.
+- Dictation in the composer and read-aloud (TTS) with a voice picker.
+- Settings parity: notification kinds and hidden content, session sources filter, message
+  metadata toggle, update check against fork releases.
