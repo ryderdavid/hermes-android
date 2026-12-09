@@ -1,46 +1,19 @@
-import 'package:flutter/animation.dart';
 import 'package:flutter/physics.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 Expressive motion: springs instead of fixed-duration easing.
 ///
-/// Spatial springs move position, size and shape and may overshoot; effects
-/// springs change colour and opacity and never overshoot. Values follow the
-/// Expressive motion scheme (damping ratio, stiffness).
+/// The springs are material_ui's [Springs], the expressive motion scheme of
+/// the Material spring tokens. Spatial springs move position, size and shape
+/// and may overshoot; effects springs change colour and opacity and never
+/// overshoot. The names here are short aliases the app has always used.
 abstract final class HermesSprings {
-  static const spatialFast = SpringDescription(
-    mass: 1,
-    stiffness: 800,
-    damping: _d * 0.6 * 28.284271247461902,
-  );
-  static const spatialDefault = SpringDescription(
-    mass: 1,
-    stiffness: 380,
-    damping: _d * 0.8 * 19.493588689617926,
-  );
-  static const spatialSlow = SpringDescription(
-    mass: 1,
-    stiffness: 200,
-    damping: _d * 0.8 * 14.142135623730951,
-  );
-  static const effectsFast = SpringDescription(
-    mass: 1,
-    stiffness: 3800,
-    damping: _d * 1.0 * 61.644140029689765,
-  );
-  static const effectsDefault = SpringDescription(
-    mass: 1,
-    stiffness: 1600,
-    damping: _d * 1.0 * 40,
-  );
-  static const effectsSlow = SpringDescription(
-    mass: 1,
-    stiffness: 800,
-    damping: _d * 1.0 * 28.284271247461902,
-  );
-
-  // damping = ratio · 2 · √(stiffness · mass); √stiffness is precomputed above
-  // so the descriptions stay const.
-  static const double _d = 2;
+  static const spatialFast = Springs.expressiveFastSpatial;
+  static const spatialDefault = Springs.expressiveDefaultSpatial;
+  static const spatialSlow = Springs.expressiveSlowSpatial;
+  static const effectsFast = Springs.expressiveFastEffects;
+  static const effectsDefault = Springs.expressiveDefaultEffects;
+  static const effectsSlow = Springs.expressiveSlowEffects;
 
   // Implicit animations (AnimatedContainer, AnimatedSize, ensureVisible)
   // take a curve and a duration. Each curve below spans exactly its
@@ -73,6 +46,9 @@ abstract final class HermesSprings {
 }
 
 /// A [Curve] that follows a unit spring from 0 to 1, for implicit animations.
+///
+/// material_ui gives the spring tokens ([Springs]) but no curve form of them,
+/// and implicit animations only take a curve; this is that adapter.
 ///
 /// The curve's time is normalised: `transform(1)` is pinned to 1 so the
 /// animation always lands. [settleSeconds] must equal the duration of the
