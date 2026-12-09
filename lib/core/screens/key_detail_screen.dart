@@ -13,6 +13,7 @@ import '../services/keys_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/activity_pane.dart' show formatActivityAge;
 import 'keys_settings_screen.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One slot (openspec keys-settings 3.2, artboard 2): its status, the last
@@ -287,7 +288,10 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
       KeyOwnerKind.provider => l10n.keys_owner_provider,
     };
     return Scaffold(
-      appBar: AppBar(),
+      // The large flexible bar carries the key's name; its icon and owner
+      // stay in the content, because the bar has no slot for a 56dp icon
+      // beside the headline.
+      appBar: largeFlexibleAppBar(context, title: slot.name),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           HermesSpacing.lg,
@@ -303,12 +307,13 @@ class _KeyDetailScreenState extends State<KeyDetailScreen> {
                 TonalIcon(keySlotIcon(slot), size: 56),
                 const SizedBox(width: HermesSpacing.lg),
                 Expanded(
-                  child: LargeHeader(
-                    title: slot.name,
-                    subtitle: slot.toolCount == null
+                  child: Text(
+                    slot.toolCount == null
                         ? ownerLabel
                         : '$ownerLabel · ${l10n.keys_tool_count(slot.toolCount!)}',
-                    padding: EdgeInsets.zero,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],

@@ -12,6 +12,7 @@ import '../widgets/chat_density_settings_card.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/text_size_settings_card.dart';
 import '../widgets/approval_notice.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Appearance, as its own page like Pixel's "Wallpaper & style": a live
@@ -32,7 +33,7 @@ class AppearanceScreen extends StatelessWidget {
     final prefs = app.widget.connManager.prefs;
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: largeFlexibleAppBar(context, title: l10n.appearance),
       body: HeaderNoticeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -42,10 +43,6 @@ class AppearanceScreen extends StatelessWidget {
             HermesSpacing.xl,
           ),
           children: [
-            LargeHeader(
-              title: l10n.appearance,
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
-            ),
             const AppearancePreview(),
             const SizedBox(height: HermesSpacing.xl),
             SettingsGroup(
@@ -98,9 +95,9 @@ class ThemeModeSelector extends StatelessWidget {
           height: 48,
           semanticsLabel: l10n.theme_label,
           selected: appearance.themeMode,
-          onSelected: (mode) async => AppearancePreferences(
-            await SharedPreferences.getInstance(),
-          ).setThemeMode(mode),
+          onSelected: (mode) async =>
+              AppearancePreferences(await SharedPreferences.getInstance())
+                  .setThemeMode(mode),
           buttons: [
             ConnectedButton(
               value: ThemeMode.system,
