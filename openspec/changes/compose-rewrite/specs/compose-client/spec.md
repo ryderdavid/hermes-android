@@ -1,0 +1,45 @@
+## ADDED Requirements
+
+### Requirement: Native Compose client
+The app SHALL be available as a native Jetpack Compose client that installs beside the
+Flutter app, speaks the same gateway protocol, and is built from Material 3 Expressive
+components with dynamic colour, the expressive motion scheme and the emphasized type scale.
+
+#### Scenario: Side-by-side install
+- **WHEN** the Compose APK is installed on a phone that has the Flutter app
+- **THEN** both apps are present and neither replaces the other
+
+#### Scenario: Wallpaper colour
+- **WHEN** the colour source is System on Android 12 or later
+- **THEN** the Compose client takes its scheme from the wallpaper; otherwise from the chosen seed
+
+### Requirement: Server setup
+The client SHALL let a person add, edit and delete gateways (label, address, port, API key and
+optional dashboard and desktop-gateway details), verify a gateway before saving it, keep
+secrets in Keystore-sealed storage, and reopen the last server at launch.
+
+#### Scenario: Bad key
+- **WHEN** the person saves a gateway whose key is refused
+- **THEN** the form shows that the key was refused and nothing is saved
+
+### Requirement: Chat
+The client SHALL stream replies (socket or SSE), show tool activity, reasoning and markdown
+with code blocks, show approval, question and secret requests as cards answered only by an
+explicit tap, let the person stop a turn, pick a model, attach images and files, and keep a
+turn running when the person leaves the chat.
+
+#### Scenario: Leave during a turn
+- **WHEN** the person leaves a chat while a reply streams and comes back
+- **THEN** the reply has kept streaming and the transcript shows it
+
+#### Scenario: Approval
+- **WHEN** the agent asks for approval
+- **THEN** a card offers Deny, Approve once, This session and Always (or only Deny and Approve once when the gateway limits it), and nothing is approved without a tap
+
+### Requirement: Adaptive layout
+The client SHALL use a navigation bar on compact windows and a navigation rail on medium and
+expanded windows, and SHALL show the chat list beside the open chat on expanded windows.
+
+#### Scenario: Unfold
+- **WHEN** the person unfolds the phone with Chats open
+- **THEN** the list and the chat show side by side
