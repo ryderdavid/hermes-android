@@ -159,15 +159,23 @@ void main() {
       tester.widget(_choice(GatewayApprovalChoice.deny)),
       isA<OutlinedButton>(),
     );
-    final approve = tester.widget<FilledButton>(
-      _choice(GatewayApprovalChoice.once),
-    );
-    final style = approve.style ?? const ButtonStyle();
-    final themed = Theme.of(tester.element(_choice(GatewayApprovalChoice.once)))
-        .filledButtonTheme
-        .style!;
     expect(
-      (style.shape ?? themed.shape)!.resolve(const {}),
+      tester.widget(_choice(GatewayApprovalChoice.once)),
+      isA<FilledButton>(),
+    );
+    // Fully rounded as drawn: the theme's Expressive variant gives the
+    // shape, so read it from the rendered surface.
+    expect(
+      tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: _choice(GatewayApprovalChoice.once),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .shape,
       isA<StadiumBorder>(),
     );
     for (final choice in [

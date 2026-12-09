@@ -1,5 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 
@@ -10,14 +11,15 @@ import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Accessible floating action that returns a chat to its current end.
 ///
-/// An M3 extended FAB with an arrow_downward icon. Its label says what is
+/// material_3_expressive's small (56dp) extended FAB in the primary
+/// container colour, with an arrow_downward icon. Its label says what is
 /// below: "N new" for messages, "New activity" for anything else that
 /// arrived while the owner read above it (hmy-cf2g), else "Latest".
 class ChatEndAffordance extends StatelessWidget {
   static const buttonKey = Key('chat-go-to-end');
-  static const countKey = Key('chat-new-message-count');
 
-  /// The extended floating action button's height.
+  /// The extended floating action button's height: the library's small
+  /// extended FAB.
   static const height = 56.0;
 
   final int newMessageCount;
@@ -51,19 +53,22 @@ class ChatEndAffordance extends StatelessWidget {
       value: semanticsValue,
       button: true,
       excludeSemantics: true,
-      child: FloatingActionButton.extended(
-        key: buttonKey,
-        heroTag: null,
-        onPressed: onPressed,
-        icon: const Icon(HermesIcons.arrowDownward),
-        // The button's width follows its label on the kit's shape spring
-        // ("Latest" → "1 new"), not in one jump.
-        label: AnimatedSize(
-          duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
-              ? Duration.zero
-              : HermesSprings.shapeDuration,
-          curve: HermesSprings.shape,
-          child: Text(indicatorText, key: countKey),
+      onTap: onPressed,
+      // The button's width follows its label on the kit's shape spring
+      // ("Latest" → "1 new"), not in one jump: the library's extended FAB
+      // resizes to a new label at once.
+      child: AnimatedSize(
+        duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+            ? Duration.zero
+            : HermesSprings.shapeDuration,
+        curve: HermesSprings.shape,
+        // Keep the FAB's shadow.
+        clipBehavior: Clip.none,
+        child: M3EExtendedFab(
+          key: buttonKey,
+          onPressed: onPressed,
+          icon: const Icon(HermesIcons.arrowDownward),
+          label: indicatorText,
         ),
       ),
     );
