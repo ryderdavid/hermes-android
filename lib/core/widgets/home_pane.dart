@@ -72,8 +72,12 @@ class HomePane extends StatefulWidget {
   /// Extra space below the list, for a dock drawn over the pane's bottom.
   final double bottomInset;
 
+  /// The list's scroll position, for a host that fades content above a dock.
+  final ScrollController? scrollController;
+
   const HomePane({
     this.bottomInset = 0,
+    this.scrollController,
     required this.loadSessions,
     this.loadProgressiveSessions,
     this.attention = const {},
@@ -250,6 +254,7 @@ class HomePaneState extends State<HomePane> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
+        controller: widget.scrollController,
         padding: EdgeInsets.only(
           bottom: HermesSpacing.xxl + widget.bottomInset,
         ),

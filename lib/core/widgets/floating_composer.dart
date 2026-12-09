@@ -43,6 +43,35 @@ class FloatingComposerCard extends StatelessWidget {
 
   static const double cardRadius = 28;
 
+  /// The card's boundary and shadow. Shared with Home's dock (composer pill
+  /// and search button) so the two cannot drift apart.
+  static BoxDecoration decorationFor(
+    ColorScheme scheme, {
+    BoxShape shape = BoxShape.rectangle,
+  }) => BoxDecoration(
+    color: scheme.surfaceContainerLow,
+    shape: shape,
+    borderRadius: shape == BoxShape.circle
+        ? null
+        : BorderRadius.circular(cardRadius),
+    border: Border.all(
+      color: scheme.outlineVariant.withValues(alpha: 0.35),
+      width: 0.5,
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: scheme.shadow.withValues(alpha: 0.06),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
+      ),
+      BoxShadow(
+        color: scheme.shadow.withValues(alpha: 0.10),
+        blurRadius: 24,
+        offset: const Offset(0, 10),
+      ),
+    ],
+  );
+
   /// Padding between the card's edge and its content (regular shape).
   static const double cardPadding = 6;
 
@@ -127,26 +156,7 @@ class FloatingComposerCard extends StatelessWidget {
           ),
           child: DecoratedBox(
             key: cardKey,
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(cardRadius),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.35),
-                width: 0.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: scheme.shadow.withValues(alpha: 0.06),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-                BoxShadow(
-                  color: scheme.shadow.withValues(alpha: 0.10),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
+            decoration: decorationFor(scheme),
             child: Padding(
               padding: EdgeInsets.all(compact ? 2.0 : cardPadding),
               child: child,
