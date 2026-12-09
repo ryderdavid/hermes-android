@@ -12,7 +12,7 @@ Epic `hmy-ip8t`; close beads with "spec: compose-rewrite".
 - [x] 2.2 Gateway REST and dashboard REST clients
 - [x] 2.3 Gateway socket (ticket, handshake, heartbeat, reconnect, server requests)
 - [x] 2.4 Socket and SSE chat transports, event mapping, history mapping, chat controller
-- [ ] 2.5 Unit tests for URL parsing, event mapping, history mapping and the controller
+- [x] 2.5 Unit tests for URL parsing, event mapping, history mapping and the controller
 
 ## 3. Shell (hmy-ip8t.3)
 - [ ] 3.1 Navigation 3 back stack, NavigationSuiteScaffold, list-detail on wide windows
