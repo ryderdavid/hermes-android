@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart' show M3EFab;
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/session_list_screen.dart';
 import 'package:hermes_android/core/screens/workspace_screen.dart';
@@ -324,7 +325,12 @@ void main() {
     final manager = await buildManager();
     await pumpHome(tester, manager);
 
-    await tester.tap(find.byTooltip('Add Connection'));
+    // M3EFab's tooltip is the library's, not a material Tooltip.
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is M3EFab && w.tooltip == 'Add Connection',
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Custom proxy and dashboard details'));

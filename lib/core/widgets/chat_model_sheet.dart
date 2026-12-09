@@ -12,6 +12,7 @@ import '../utils/model_routes.dart';
 import 'context_window_ring.dart';
 import 'measure_size.dart';
 import 'route_labels.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// What the model sheet returns on Apply.
@@ -694,54 +695,33 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final value = reasoningEffortShortLabel(context, _effort);
-    return MenuAnchor(
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        elevation: const WidgetStatePropertyAll(3),
-        shape: const WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(
-              Radius.circular(ExpressiveMenuSurface.radius),
-            ),
-          ),
-        ),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(vertical: 12),
-        ),
-      ),
-      menuChildren: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Semantics(
-            header: true,
-            child: Text(
-              l10n.thinking_effort,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: scheme.onSurfaceVariant,
+    return ExpressiveMenuAnchor<String>(
+      // From the action bar at the sheet's foot, the menu opens upward.
+      position: M3EMenuAnchorPosition.topStart,
+      // Every level in view at once, not scrolled under the 320dp cap.
+      maxHeight: 480,
+      selectedValue: _effort,
+      onSelected: (value) => setState(() => _effort = value),
+      entries: (context) => [
+        M3EMenuGroup(
+          label: l10n.thinking_effort,
+          children: [
+            for (final effort in widget.effortOptions)
+              M3EMenuSelectable(
+                value: effort,
+                label: reasoningEffortShortLabel(context, effort),
+                leading: ExpressiveMenu.check(
+                  selected: effort == _effort,
+                  key: ChatModelSheet.effortKey(effort),
+                ),
               ),
-            ),
-          ),
+          ],
         ),
-        for (final effort in widget.effortOptions)
-          RadioMenuButton<String>(
-            key: ChatModelSheet.effortKey(effort),
-            value: effort,
-            groupValue: _effort,
-            onChanged: (value) {
-              if (value != null) setState(() => _effort = value);
-            },
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 24),
-              child: Text(reasoningEffortShortLabel(context, effort)),
-            ),
-          ),
       ],
-      builder: (context, controller, _) {
-        final open = controller.isOpen;
+      builder: (context, openMenu, open) {
         return OutlinedButton(
           key: ChatModelSheet.effortGroupKey,
-          onPressed: () => open ? controller.close() : controller.open(),
+          onPressed: openMenu,
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 40),
             padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
@@ -1208,10 +1188,8 @@ class _ProviderAvatar extends StatelessWidget {
         ),
         child: Text(
           letters.isEmpty ? '?' : letters,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: fg,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: fg, fontWeight: FontWeight.w700),
         ),
       ),
     );

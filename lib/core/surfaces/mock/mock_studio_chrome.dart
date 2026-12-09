@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../expressive/buttons.dart';
+import '../../expressive/menu.dart';
 import '../../expressive/spring_widgets.dart';
 import '../../expressive/springs.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';
 import 'mock_fit_group.dart';
 import 'mock_wire.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The platform names the Studio shows for each pack.
@@ -197,28 +199,31 @@ class MockStudioChrome extends StatelessWidget {
     final menu = platformMenu;
     Widget? more;
     if (menu != null && menu.isNotEmpty) {
-      more = MenuAnchor(
-        menuChildren: [
+      more = ExpressiveMenuAnchor<String>(
+        position: M3EMenuAnchorPosition.bottomStart,
+        onSelected: (pack) => onAddPlatform?.call(pack),
+        entries: (_) => [
           for (final pack in menu)
-            MenuItemButton(
-              key: Key('mock-add-platform-$pack'),
-              onPressed: () => onAddPlatform?.call(pack),
-              child: Text(mockPackLabels[pack] ?? pack),
+            M3EMenuEntry(
+              value: pack,
+              label: mockPackLabels[pack] ?? pack,
+              leading: Icon(
+                _packIcon(pack),
+                key: Key('mock-add-platform-$pack'),
+              ),
             ),
         ],
-        builder: (context, controller, _) => platforms.length == 1
+        builder: (context, open, _) => platforms.length == 1
             ? _TargetChip(
                 pack: platforms.single,
                 tooltip: l10n.mock_more_platforms,
-                onPressed: () =>
-                    controller.isOpen ? controller.close() : controller.open(),
+                onPressed: open,
               )
             : IconButton(
                 key: const Key('mock-more-platforms'),
                 tooltip: l10n.mock_more_platforms,
                 icon: const Icon(HermesIcons.moreHoriz),
-                onPressed: () =>
-                    controller.isOpen ? controller.close() : controller.open(),
+                onPressed: open,
               ),
       );
     }

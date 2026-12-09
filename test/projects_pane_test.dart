@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart' show M3EFab;
 import 'package:hermes_android/core/services/chat_space_store.dart';
 import 'package:hermes_android/core/services/projects_gateway_client.dart';
 import 'package:hermes_android/core/services/projects_repository.dart';
@@ -832,6 +833,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byType(M3EFab), findsNothing);
     expect(find.text('Create a project'), findsNothing);
     expect(gateway.projects, isEmpty);
   });

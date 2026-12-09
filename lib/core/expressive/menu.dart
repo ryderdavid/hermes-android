@@ -1,15 +1,41 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show
+        M3EMenuAnchorPosition,
+        M3EMenuNode,
+        M3EMenuPopup,
+        M3EMenuTheme,
+        M3ETheme,
+        M3EThemeData,
+        m3eOverlayRectFor;
 import 'package:material_ui/material_ui.dart';
 
-/// The Material 3 Expressive menu surface, first shipped by the chat's
-/// thread picker (chat-header-redesign D4): a `surfaceContainerHigh`
-/// container at elevation 3 with the 28dp extra-large corner. A content
-/// 56dp tall or less reads as a pill.
+import '../theme/hermes_icons.dart';
+
+// The menu model and row of material_3_expressive, so a screen that builds a
+// menu needs only the kit.
+export 'package:material_3_expressive/material_3_expressive.dart'
+    show
+        M3EMenuAnchorPosition,
+        M3EMenuDivider,
+        M3EMenuEntry,
+        M3EMenuGroup,
+        M3EMenuItem,
+        M3EMenuNode,
+        M3EMenuPopup,
+        M3EMenuSelectable,
+        M3EMenuSubmenu,
+        M3EMenuToggleable;
+
+/// The Copy pill's surface: a `surfaceContainerHigh` container at elevation
+/// 3 with the 28dp extra-large corner. A content 56dp tall or less reads as
+/// a pill.
 ///
-/// The theme has no popup or menu theme, so stock `PopupMenuButton` and
-/// `MenuAnchor` menus still draw Flutter's 4dp defaults. Use this surface
-/// for new menus instead.
+/// Menus use material_3_expressive's own menu ([showExpressiveMenu],
+/// [ExpressiveMenuButton]); this surface stays for the Copy pill, a
+/// one-action popup placed over a chat bubble rather than an anchored menu.
 class ExpressiveMenuSurface extends StatelessWidget {
   const ExpressiveMenuSurface({super.key, required this.child});
 
@@ -75,242 +101,261 @@ class ExpressiveMenuTransition extends StatelessWidget {
   }
 }
 
-/// Items and sections of a menu on an [ExpressiveMenuSurface], opened with
-/// [showExpressiveMenu]. Items are inset from the surface edge so the
-/// selected item's filled pill floats with corners concentric to the
-/// surface's.
+/// Leading slots for the entries of an Expressive menu.
+///
+/// An `M3EMenuEntry` takes no key, so a key that tests or callers use to
+/// find an entry rides on its leading widget, inside the entry's tap target.
 abstract final class ExpressiveMenu {
-  /// Padding between the surface edge and its items.
-  static const double inset = 8;
+  /// Size of a vertical menu's leading icon.
+  static const double iconSize = 20;
 
-  /// Item height.
-  static const double itemHeight = 48;
+  /// [icon] as an entry's leading widget, carrying [key].
+  static Widget icon(IconData icon, {Key? key, Color? color}) =>
+      Icon(icon, key: key, color: color);
 
-  /// Corner of an item's highlight and the selected pill: concentric with
-  /// the surface ([ExpressiveMenuSurface.radius] minus [inset]).
-  static const double itemRadius = ExpressiveMenuSurface.radius - inset;
+  /// The leading slot of a single-select entry: a check when [selected],
+  /// otherwise the same space left empty so the labels stay aligned. The
+  /// library's own check is a Material glyph; the app's icons are Phosphor.
+  static Widget check({required bool selected, Key? key}) => selected
+      ? Icon(HermesIcons.check, key: key)
+      : SizedBox.square(key: key, dimension: iconSize);
 
-  /// Space between sections: plain surface, no divider line.
-  static const double sectionGap = 8;
-
-  /// M3 menu width limits; a menu sizes to its widest item between them.
-  static const double minWidth = 112;
-  static const double maxWidth = 280;
-
-  /// Space between the trigger and the menu.
-  static const double anchorGap = 4;
-
-  /// Opening is quick and settles without overshoot; closing is quicker.
-  static const Duration openDuration = Duration(milliseconds: 200);
-  static const Duration closeDuration = Duration(milliseconds: 120);
-
-  /// Style for a [MenuItemButton] in an Expressive menu. [selected] fills it
-  /// with the secondary container, text on-container at full strength: the
-  /// app's selection colour (navigation indicator, segmented buttons). The
-  /// M3E menu spec names tertiaryContainer, which against this app's blue
-  /// schemes reads as a foreign pink; recorded deviation (real-menu-dock).
-  static ButtonStyle itemStyle(BuildContext context, {bool selected = false}) {
-    final scheme = Theme.of(context).colorScheme;
-    return MenuItemButton.styleFrom(
-      minimumSize: const Size(0, itemHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(itemRadius)),
-      ),
-      backgroundColor: selected ? scheme.secondaryContainer : null,
-      foregroundColor: selected
-          ? scheme.onSecondaryContainer
-          : scheme.onSurface,
-      iconColor: selected
-          ? scheme.onSecondaryContainer
-          : scheme.onSurfaceVariant,
-    );
-  }
+  /// The leading slot of a toggle entry: a checked or empty box.
+  static Widget checkbox({required bool checked, Key? key}) => Icon(
+    checked ? HermesIcons.checkBoxFill : HermesIcons.checkBoxOutlineBlank,
+    key: key,
+  );
 }
 
-/// Builds a menu's sections; call [close] before acting on a choice.
-typedef ExpressiveMenuBuilder =
-    List<List<Widget>> Function(BuildContext context, VoidCallback close);
+/// The menu's colours and motion for [context]: the library's vertical
+/// menu, with two app choices.
+///
+/// - The selected entry is filled with secondaryContainer, not the spec's
+///   tertiaryContainer, which against the app's blue schemes reads as a
+///   foreign pink (recorded deviation, openspec real-menu-dock). The library
+///   reads the selected fill from the tertiary container roles, so those two
+///   roles are remapped inside the menu only.
+/// - Under reduced motion the menu opens and closes without its spring.
+/// - On a screen narrower than the menu's 112dp minimum plus its margins,
+///   the minimum gives way (the library would otherwise fail to place it).
+/// The widest a menu can be on [context]'s screen, inside the library's
+/// screen-edge margins.
+double _menuRoom(BuildContext context, M3EMenuTheme metrics) => math.max(
+  0,
+  MediaQuery.sizeOf(context).width - 2 * metrics.screenEdgePadding,
+);
 
-/// Opens an Expressive menu under [trigger] (the button's context), its end
-/// edge on the trigger's end edge, or above it when there is no room below.
-/// It is the app's one menu, as in the thread picker and the Copy pill: one
-/// [ExpressiveMenuSurface] that unfolds from the trigger
-/// ([ExpressiveMenuTransition]). Any touch outside it, Back or Esc closes it.
-Future<void> showExpressiveMenu(
-  BuildContext trigger, {
-  required ExpressiveMenuBuilder sections,
-  Key? menuKey,
-}) {
-  final navigator = Navigator.of(trigger, rootNavigator: true);
-  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
-  final box = trigger.findRenderObject()! as RenderBox;
-  return navigator.push(
-    _ExpressiveMenuRoute(
-      anchor: box.localToGlobal(Offset.zero, ancestor: overlay) & box.size,
-      sections: sections,
-      menuKey: menuKey,
-      textDirection: Directionality.of(trigger),
-      barrierLabel: MaterialLocalizations.of(trigger).modalBarrierDismissLabel,
-      reducedMotion: MediaQuery.disableAnimationsOf(trigger),
+M3EThemeData _menuTheme(BuildContext context, {double? maxHeight}) {
+  final base = M3ETheme.of(context);
+  final scheme = base.colorScheme;
+  final room = _menuRoom(context, base.menuTheme);
+  return base.copyWith(
+    colorScheme: scheme.copyWith(
+      tertiaryContainer: scheme.secondaryContainer,
+      onTertiaryContainer: scheme.onSecondaryContainer,
+    ),
+    menuTheme: base.menuTheme.copyWith(
+      minWidth: math.min(base.menuTheme.minWidth, room),
+      maxHeight: maxHeight,
+      openInstantly: MediaQuery.disableAnimationsOf(context) ? true : null,
     ),
   );
 }
 
-class _ExpressiveMenuRoute extends PopupRoute<void> {
-  _ExpressiveMenuRoute({
-    required this.anchor,
-    required this.sections,
-    required this.menuKey,
-    required this.textDirection,
-    required this.barrierLabel,
-    required this.reducedMotion,
-  });
-
-  final Rect anchor;
-  final ExpressiveMenuBuilder sections;
-  final Key? menuKey;
-  final TextDirection textDirection;
-  final bool reducedMotion;
-
-  @override
-  final String barrierLabel;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  bool get barrierDismissible => true;
-
-  @override
-  Duration get transitionDuration =>
-      reducedMotion ? Duration.zero : ExpressiveMenu.openDuration;
-
-  @override
-  Duration get reverseTransitionDuration =>
-      reducedMotion ? Duration.zero : ExpressiveMenu.closeDuration;
-
-  void _close() {
-    if (isCurrent) navigator?.pop();
+/// Opens material_3_expressive's Material 3 Expressive menu (the
+/// [M3EMenuPopup] behind `M3EMenu` and `showM3EMenu`) at [trigger], the
+/// button's context: below it with end edges aligned by default, above it
+/// when there is no room below. A tap outside, Back or Esc closes it.
+///
+/// Resolves to the chosen entry's `value` (an `M3EMenuSelectable.value` or
+/// `M3EMenuEntry.value`), or null when the menu is dismissed or the value is
+/// not a [T]. An entry's own `onPressed` (a toggle's `onChanged`) runs
+/// first.
+///
+/// `showM3EMenu` builds its popup under the root overlay's theme, where the
+/// app's menu colours cannot reach it; this inserts the same popup with them
+/// ([_menuTheme]). [width] overrides the library's width (the trigger's
+/// plus 176dp), within the M3 112-280dp limits. [maxHeight] lifts the
+/// library's 320dp cap, past which the menu scrolls; the room on screen
+/// still limits it. [menuKey] goes on the open popup.
+Future<T?> showExpressiveMenu<T>(
+  BuildContext trigger, {
+  required List<M3EMenuNode> entries,
+  M3EMenuAnchorPosition position = M3EMenuAnchorPosition.bottomEnd,
+  T? selectedValue,
+  double? width,
+  double? maxHeight,
+  Key? menuKey,
+}) {
+  final anchor = m3eOverlayRectFor(trigger);
+  if (anchor == null) return Future<T?>.value();
+  final completer = Completer<T?>();
+  void complete(T? value) {
+    if (!completer.isCompleted) completer.complete(value);
   }
 
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) {
-    final padding = MediaQuery.paddingOf(context);
-    final groups = sections(context, _close);
-    final rtl = textDirection == TextDirection.rtl;
-    // Items are a fixed height, so the menu's height is known up front.
-    final itemCount = groups.fold<int>(0, (n, g) => n + g.length);
-    final height =
-        2 * ExpressiveMenu.inset +
-        itemCount * ExpressiveMenu.itemHeight +
-        (groups.length - 1) * ExpressiveMenu.sectionGap;
-    final below =
-        anchor.bottom + ExpressiveMenu.anchorGap + height <=
-        MediaQuery.sizeOf(context).height - padding.bottom;
-    return CustomSingleChildLayout(
-      delegate: _MenuLayout(
-        anchor: anchor,
-        padding: padding,
-        rtl: rtl,
-        below: below,
+  final theme = _menuTheme(trigger, maxHeight: maxHeight);
+  // The library's width (the trigger's plus 176dp, within its limits), kept
+  // on screen: it clamps the menu between the screen-edge margins and fails
+  // when the menu is wider than the room between them.
+  final metrics = theme.menuTheme;
+  final menuWidth = math.min(
+    (width ?? anchor.width + 176).clamp(metrics.minWidth, metrics.maxWidth),
+    _menuRoom(trigger, metrics),
+  );
+  final historyRoute = ModalRoute.of(trigger);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) => M3ETheme(
+      data: theme,
+      child: KeyedSubtree(
+        key: menuKey,
+        child: M3EMenuPopup<T>(
+          anchor: anchor,
+          children: entries,
+          position: position,
+          selectedValue: selectedValue,
+          preferredWidth: menuWidth,
+          historyRoute: historyRoute,
+          // A toggle entry reports its new state; its own onChanged acts.
+          onSelected: (value) => complete(value is T ? value : null),
+          onDismiss: () => complete(null),
+          onRemove: entry.remove,
+        ),
       ),
-      child: Builder(
-        builder: (context) {
-          return ExpressiveMenuTransition(
-            animation: animation,
-            reducedMotion: reducedMotion,
-            curve: Easing.emphasizedDecelerate,
-            reverseCurve: Easing.emphasizedAccelerate,
-            alignment: switch ((below, rtl)) {
-              (true, false) => Alignment.topRight,
-              (true, true) => Alignment.topLeft,
-              (false, false) => Alignment.bottomRight,
-              (false, true) => Alignment.bottomLeft,
-            },
-            beginScaleY: 0.8,
-            // Sized to the widest item, within the M3 width limits.
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: ExpressiveMenu.minWidth,
-                maxWidth: ExpressiveMenu.maxWidth,
-              ),
-              child: IntrinsicWidth(
-                child: ExpressiveMenuSurface(
-                  key: menuKey,
-                  child: Padding(
-                    padding: const EdgeInsets.all(ExpressiveMenu.inset),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < groups.length; i++) ...[
-                          if (i > 0)
-                            const SizedBox(height: ExpressiveMenu.sectionGap),
-                          ...groups[i],
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+    ),
+  );
+  Overlay.of(trigger, rootOverlay: true).insert(entry);
+  return completer.future;
 }
 
-class _MenuLayout extends SingleChildLayoutDelegate {
-  _MenuLayout({
-    required this.anchor,
-    required this.padding,
-    required this.rtl,
-    required this.below,
+/// Builds the widget that opens an [ExpressiveMenuAnchor]'s menu. [open]
+/// opens it; [isOpen] is true while it is showing.
+typedef ExpressiveMenuAnchorBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback open,
+  bool isOpen,
+);
+
+/// A widget that opens an Expressive menu ([showExpressiveMenu]): the app's
+/// form of material_3_expressive's `M3EMenu`, for a trigger other than an
+/// icon button (a chip, a pill).
+class ExpressiveMenuAnchor<T> extends StatefulWidget {
+  const ExpressiveMenuAnchor({
+    super.key,
+    required this.entries,
+    required this.builder,
+    this.onSelected,
+    this.selectedValue,
+    this.position = M3EMenuAnchorPosition.bottomEnd,
+    this.width,
+    this.maxHeight,
+    this.menuKey,
   });
 
-  final Rect anchor;
-  final EdgeInsets padding;
-  final bool rtl;
-  final bool below;
+  /// The menu's entries, built each time it opens.
+  final List<M3EMenuNode> Function(BuildContext context) entries;
 
-  static const double _margin = 8;
+  final ExpressiveMenuAnchorBuilder builder;
+
+  /// See [showExpressiveMenu].
+  final double? width;
+
+  /// See [showExpressiveMenu].
+  final double? maxHeight;
+
+  /// Called with the chosen entry's value; not called on dismissal.
+  final ValueChanged<T>? onSelected;
+
+  /// The value whose `M3EMenuSelectable` shows as selected.
+  final T? selectedValue;
+
+  final M3EMenuAnchorPosition position;
+
+  /// Key on the open menu.
+  final Key? menuKey;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints.loose(
-        constraints.biggest,
-      ).deflate(padding + const EdgeInsets.all(_margin));
+  State<ExpressiveMenuAnchor<T>> createState() =>
+      _ExpressiveMenuAnchorState<T>();
+}
 
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final minX = padding.left + _margin;
-    final maxX = math.max(
-      minX,
-      size.width - padding.right - _margin - childSize.width,
+class _ExpressiveMenuAnchorState<T> extends State<ExpressiveMenuAnchor<T>> {
+  bool _open = false;
+
+  Future<void> _openMenu(BuildContext trigger) async {
+    if (_open) return;
+    setState(() => _open = true);
+    final value = await showExpressiveMenu<T>(
+      trigger,
+      entries: widget.entries(context),
+      position: widget.position,
+      selectedValue: widget.selectedValue,
+      width: widget.width,
+      maxHeight: widget.maxHeight,
+      menuKey: widget.menuKey,
     );
-    final x = (rtl ? anchor.left : anchor.right - childSize.width).clamp(
-      minX,
-      maxX,
-    );
-    final y = below
-        ? anchor.bottom + ExpressiveMenu.anchorGap
-        : math.max(
-            padding.top + _margin,
-            anchor.top - ExpressiveMenu.anchorGap - childSize.height,
-          );
-    return Offset(x, y);
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (value != null) widget.onSelected?.call(value);
   }
 
   @override
-  bool shouldRelayout(_MenuLayout old) =>
-      old.anchor != anchor ||
-      old.padding != padding ||
-      old.rtl != rtl ||
-      old.below != below;
+  Widget build(BuildContext context) => Builder(
+    builder: (trigger) =>
+        widget.builder(trigger, () => unawaited(_openMenu(trigger)), _open),
+  );
+}
+
+/// An icon button that opens an Expressive menu: the app's overflow menu
+/// (in place of `PopupMenuButton`), on material_3_expressive's menu.
+class ExpressiveMenuButton<T> extends StatelessWidget {
+  const ExpressiveMenuButton({
+    super.key,
+    required this.entries,
+    this.onSelected,
+    this.icon = const Icon(HermesIcons.moreVert),
+    this.tooltip,
+    this.enabled = true,
+    this.selectedValue,
+    this.position = M3EMenuAnchorPosition.bottomEnd,
+    this.width,
+    this.menuKey,
+  });
+
+  /// The menu's entries, built each time it opens.
+  final List<M3EMenuNode> Function(BuildContext context) entries;
+
+  /// Called with the chosen entry's value; not called on dismissal.
+  final ValueChanged<T>? onSelected;
+
+  /// See [showExpressiveMenu].
+  final double? width;
+
+  final Widget icon;
+  final String? tooltip;
+  final bool enabled;
+
+  /// The value whose `M3EMenuSelectable` shows as selected.
+  final T? selectedValue;
+
+  final M3EMenuAnchorPosition position;
+
+  /// Key on the open menu.
+  final Key? menuKey;
+
+  @override
+  Widget build(BuildContext context) => ExpressiveMenuAnchor<T>(
+    entries: entries,
+    onSelected: onSelected,
+    selectedValue: selectedValue,
+    position: position,
+    width: width,
+    menuKey: menuKey,
+    builder: (context, open, _) => IconButton(
+      icon: icon,
+      tooltip: tooltip,
+      onPressed: enabled ? open : null,
+    ),
+  );
 }

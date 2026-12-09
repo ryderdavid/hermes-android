@@ -14,6 +14,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/models/projects_tree_overview.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
@@ -826,12 +827,9 @@ void main() {
       await tester.pumpAndSettle();
       final refreshItem = find.ancestor(
         of: find.text('Refresh'),
-        matching: find.byType(PopupMenuItem<String>),
+        matching: find.byType(M3EMenuItem),
       );
-      expect(
-        tester.widget<PopupMenuItem<String>>(refreshItem).enabled,
-        isFalse,
-      );
+      expect(tester.widget<M3EMenuItem>(refreshItem).enabled, isFalse);
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
 

@@ -9,10 +9,12 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/expressive/menu.dart';
 import '../core/screens/kanban_board_screen.dart';
 import '../core/services/kanban_board_source.dart';
 import '../core/theme/hermes_theme.dart';
 import '../l10n/app_localizations.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() => runApp(const KanbanBoardPreviewApp());
@@ -62,17 +64,25 @@ class _KanbanBoardPreviewAppState extends State<KanbanBoardPreviewApp> {
                 left: 16,
                 bottom: 16,
                 child: SafeArea(
-                  child: PopupMenuButton<KanbanPreviewScenario>(
-                    tooltip: 'Preview scenario',
-                    initialValue: _scenario,
+                  child: ExpressiveMenuAnchor<KanbanPreviewScenario>(
+                    position: M3EMenuAnchorPosition.topStart,
+                    selectedValue: _scenario,
                     onSelected: (value) => setState(() => _scenario = value),
-                    itemBuilder: (_) => [
+                    entries: (_) => [
                       for (final value in KanbanPreviewScenario.values)
-                        PopupMenuItem(value: value, child: Text(value.name)),
+                        M3EMenuSelectable(
+                          value: value,
+                          label: value.name,
+                          leading: ExpressiveMenu.check(
+                            selected: value == _scenario,
+                          ),
+                        ),
                     ],
-                    child: Chip(
+                    builder: (context, open, _) => ActionChip(
+                      tooltip: 'Preview scenario',
                       avatar: const Icon(HermesIcons.science, size: 18),
                       label: Text('Scenario: ${_scenario.name}'),
+                      onPressed: open,
                     ),
                   ),
                 ),

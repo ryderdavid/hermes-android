@@ -869,9 +869,12 @@ void main() {
         expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
         await tester.tap(find.byTooltip(l10n.chat_actions));
         await tester.pump();
+        // The menu's spring starts on its first frame: one more frame for
+        // the entries to build.
         await tester.pump(kThemeAnimationDuration);
-        final renameItem = tester.widget<PopupMenuItem<String>>(
-          find.widgetWithText(PopupMenuItem<String>, l10n.rename),
+        await tester.pump(kThemeAnimationDuration);
+        final renameItem = tester.widget<M3EMenuItem>(
+          find.widgetWithText(M3EMenuItem, l10n.rename),
         );
         expect(renameItem.enabled, isFalse);
         await tester.tap(find.text(l10n.rename));

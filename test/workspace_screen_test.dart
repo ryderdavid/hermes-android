@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EFab, M3EMenuDividerWidget;
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -523,15 +525,12 @@ void main() {
       await tester.tap(find.byKey(kHermesServerAvatarKey));
       await settle(tester);
 
-      expect(find.widgetWithText(MenuItemButton, 'Miniserver'), findsOneWidget);
+      expect(find.widgetWithText(M3EMenuItem, 'Miniserver'), findsOneWidget);
       expect(
-        find.widgetWithText(MenuItemButton, l10n.all_servers),
+        find.widgetWithText(M3EMenuItem, l10n.all_servers),
         findsOneWidget,
       );
-      expect(
-        find.widgetWithText(MenuItemButton, l10n.settings),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(M3EMenuItem, l10n.settings), findsOneWidget);
     });
 
     testWidgets('unfolded, a Home chat opens beside the list', (tester) async {
@@ -754,48 +753,59 @@ void main() {
       await tester.tap(find.byKey(kHermesServerAvatarKey));
       await settle(tester);
 
-      // One Expressive menu surface that unfolds from the avatar; servers
-      // and Settings separated by space, no divider line.
+      // material_3_expressive's menu, opened from the avatar: servers and
+      // Settings on two surfaces separated by space, no divider line.
       final menuFinder = find.byKey(kHermesServerMenuKey);
       expect(menuFinder, findsOneWidget);
       expect(
-        find.ancestor(
+        find.descendant(
           of: menuFinder,
-          matching: find.byType(ExpressiveMenuSurface),
-        ),
-        findsNothing,
-      );
-      expect(tester.widget(menuFinder), isA<ExpressiveMenuSurface>());
-      expect(
-        find.ancestor(
-          of: menuFinder,
-          matching: find.byType(ExpressiveMenuTransition),
+          matching: find.byType(M3EMenuPopup<Object>),
         ),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: menuFinder,
+          matching: find.byType(M3EMenuDividerWidget),
+        ),
+        findsNothing,
       );
       expect(
         find.descendant(of: menuFinder, matching: find.byType(Divider)),
         findsNothing,
       );
       // The current server is a filled pill at full strength, not disabled.
-      final current = tester.widget<MenuItemButton>(
-        find.widgetWithText(MenuItemButton, 'Miniserver'),
-      );
-      expect(current.onPressed, isNotNull);
+      final currentRow = find.widgetWithText(M3EMenuItem, 'Miniserver');
+      final current = tester.widget<M3EMenuItem>(currentRow);
+      expect(current.enabled, isTrue);
+      expect(current.onTap, isNotNull);
+      expect(current.selected, isTrue);
       final scheme = Theme.of(tester.element(find.byType(HomePane)))
           .colorScheme;
       expect(
-        current.style?.backgroundColor?.resolve({}),
-        scheme.secondaryContainer,
+        find.descendant(
+          of: currentRow,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration! as BoxDecoration).color ==
+                    scheme.secondaryContainer,
+          ),
+        ),
+        findsOneWidget,
       );
-      expect(
-        current.style?.foregroundColor?.resolve({}),
-        scheme.onSecondaryContainer,
+      final label = tester.widget<Text>(
+        find.descendant(of: currentRow, matching: find.text('Miniserver')),
       );
-      // Anchored under the avatar, end edges aligned.
+      expect(label.style?.color, scheme.onSecondaryContainer);
+      // Anchored under the avatar, end edges aligned (up to the library's
+      // screen-edge margin).
       final avatar = tester.getRect(find.byKey(kHermesServerAvatarKey));
-      final menu = tester.getRect(menuFinder);
-      expect(menu.right, moreOrLessEquals(avatar.right, epsilon: 1));
+      final menu = tester.getRect(currentRow);
+      expect(menu.right, lessThanOrEqualTo(avatar.right));
+      expect(menu.right, greaterThan(avatar.right - 24));
       expect(menu.top, greaterThanOrEqualTo(avatar.bottom));
     });
 
@@ -810,6 +820,7 @@ void main() {
 
       expect(find.byKey(kHomeComposerKey), findsOneWidget);
       expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byType(M3EFab), findsNothing);
       expect(find.byKey(kWorkspaceInboxButtonKey), findsOneWidget);
     });
   });

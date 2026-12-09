@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/capability_registry.dart';
@@ -131,7 +132,7 @@ void main() {
     );
 
     Future<void> openMenu() async {
-      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.tap(find.byType(ExpressiveMenuButton<String>));
       await tester.pumpAndSettle();
     }
 
