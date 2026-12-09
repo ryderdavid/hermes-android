@@ -37,8 +37,8 @@ Epic `hmy-ip8t`; close beads with "spec: compose-rewrite".
 - [ ] 7.2 Tag `v3.0.0-compose.1` and publish it when it first goes onto a device
 
 ## 8. Parity features (hmy-ip8t.9+)
-- [ ] 8.1 Agent threads and project boards
-- [ ] 8.2 Canvas artifacts, A2UI surfaces, Vega-Lite, MCP Apps (sandboxed WebView host)
-- [ ] 8.3 Remote files, spaces, Gemini settings, turn recovery
-- [ ] 8.4 Config backup/restore (Flutter-compatible), dictation, read-aloud, settings parity
-- [ ] 8.5 Emulator check of every parity feature against the mocks; clarify and secret cards
+- [x] 8.1 Agent threads and project boards
+- [x] 8.2 Canvas artifacts, A2UI surfaces, Vega-Lite, MCP Apps (sandboxed WebView host)
+- [x] 8.3 Remote files, spaces, Gemini settings, turn recovery
+- [x] 8.4 Config backup/restore (Flutter-compatible), dictation, read-aloud, settings parity
+- [x] 8.5 Emulator check of every parity feature against the mocks; clarify and secret cards
