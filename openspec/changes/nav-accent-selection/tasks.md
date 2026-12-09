@@ -13,4 +13,4 @@ Repository: hermes-material, branch `feat/nav-accent-selection`. Bead: `hmy-kc7f
 
 ## 2. Release
 
-- [ ] 2.1 Full checks, release 2.1.31-you.108
+- [x] 2.1 Full checks, release 2.1.31-you.108
