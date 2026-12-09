@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 
@@ -137,12 +138,17 @@ class _HermesShellState extends State<HermesShell> {
     widget.initialDestination,
   };
 
+  /// Counts selection changes; the selected icon springs only after the
+  /// first one, and the count keys the spring so it restarts every time.
+  int _selections = 0;
+
   void _select(HermesDestination destination) {
     // Re-tapping the active destination is a no-op rather than a rebuild or a
     // duplicate notification: callers use the callback for analytics/state.
     if (destination == _current) return;
     setState(() {
       _current = destination;
+      _selections++;
       _visitedDestinations.add(destination);
     });
     widget.onDestinationChanged?.call(destination);
@@ -158,7 +164,13 @@ class _HermesShellState extends State<HermesShell> {
   }
 
   Widget _icon(HermesDestination destination, {required bool selected}) {
-    final icon = Icon(selected ? destination.selectedIcon : destination.icon);
+    Widget icon = Icon(selected ? destination.selectedIcon : destination.icon);
+    if (selected && _selections > 0) {
+      icon = HermesSelectionSpring(
+        key: ValueKey('spring-${destination.name}-$_selections'),
+        child: icon,
+      );
+    }
     final badge = _badge(destination);
     if (badge == null) return icon;
     return Badge(label: (badge as Badge).label, child: icon);
@@ -243,7 +255,9 @@ class _HermesShellState extends State<HermesShell> {
       // the clamp, and 10sp covers 360dp and wider. The app's 1.15x/1.30x
       // text-size preference still scales the labels within that clamp.
       bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
+        // Merge into the app's bar theme: a bare NavigationBarThemeData here
+        // would drop its indicator, icon and colour settings.
+        data: Theme.of(context).navigationBarTheme.copyWith(
           labelTextStyle: WidgetStateProperty.resolveWith(
             (states) => _withLabelWidth(labelStyle(states), labelWidth),
           ),
@@ -318,4 +332,66 @@ TextStyle _withLabelWidth(TextStyle style, double width) {
       FontVariation('wdth', width),
     ],
   );
+}
+
+/// The tap response on a newly selected navigation destination: its icon
+/// springs from [from] to full size with a small overshoot, on the M3E fast
+/// spatial spring (damping ratio 0.6, stiffness 800). It plays once when
+/// first built, and not at all when the platform asks to reduce animations.
+class HermesSelectionSpring extends StatefulWidget {
+  static const double from = 0.85;
+  static final SpringDescription spring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 800,
+    ratio: 0.6,
+  );
+
+  final Widget child;
+
+  const HermesSelectionSpring({required this.child, super.key});
+
+  @override
+  State<HermesSelectionSpring> createState() => _HermesSelectionSpringState();
+}
+
+class _HermesSelectionSpringState extends State<HermesSelectionSpring>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    _controller.value = HermesSelectionSpring.from;
+    _controller.animateWith(
+      SpringSimulation(
+        HermesSelectionSpring.spring,
+        HermesSelectionSpring.from,
+        1,
+        0,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) =>
+          Transform.scale(scale: _controller.value, child: child),
+      child: widget.child,
+    );
+  }
 }

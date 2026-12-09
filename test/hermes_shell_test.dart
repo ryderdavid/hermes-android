@@ -167,6 +167,73 @@ void main() {
       expect(find.text('pane:home'), findsNothing);
     });
 
+    testWidgets('marks the selected destination with primary, no pill', (
+      tester,
+    ) async {
+      await _pumpShell(tester);
+      final scheme = _testTheme(Brightness.dark).colorScheme;
+      // The theme the bar actually reads, after the shell's own wrapper.
+      final bar = NavigationBarTheme.of(
+        tester.element(find.byType(NavigationDestination).first),
+      );
+      const sel = {WidgetState.selected};
+      expect(bar.indicatorColor!.a, 0);
+      expect(bar.iconTheme!.resolve(sel)!.color, scheme.primary);
+      expect(bar.iconTheme!.resolve(const {})!.color, scheme.onSurfaceVariant);
+      final label = bar.labelTextStyle!.resolve(sel)!;
+      expect(label.color, scheme.primary);
+      expect(label.fontWeight, FontWeight.w600);
+      expect(
+        bar.labelTextStyle!.resolve(const {})!.color,
+        scheme.onSurfaceVariant,
+      );
+      final rail = _testTheme(Brightness.dark).navigationRailTheme;
+      expect(rail.useIndicator, isFalse);
+      expect(rail.selectedIconTheme!.color, scheme.primary);
+      expect(rail.selectedLabelTextStyle!.fontWeight, FontWeight.w600);
+    });
+
+    testWidgets('the selected icon springs only after a tap', (tester) async {
+      await _pumpShell(tester);
+      expect(find.byType(HermesSelectionSpring), findsNothing);
+
+      await tester.tap(find.text('Projects'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byType(HermesSelectionSpring), findsOneWidget);
+      double scale() => tester
+          .widget<Transform>(
+            find.descendant(
+              of: find.byType(HermesSelectionSpring),
+              matching: find.byType(Transform),
+            ),
+          )
+          .transform
+          .storage[0];
+      expect(scale(), lessThan(1.0));
+      await tester.pumpAndSettle();
+      expect(scale(), closeTo(1.0, 0.001));
+    });
+
+    testWidgets('no spring when animations are disabled', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpShell(tester);
+      await tester.tap(find.text('Chats'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      final t = tester.widget<Transform>(
+        find.descendant(
+          of: find.byType(HermesSelectionSpring),
+          matching: find.byType(Transform),
+        ),
+      );
+      expect(t.transform.storage[0], 1.0);
+    });
+
     testWidgets('reports every destination change exactly once', (
       tester,
     ) async {
