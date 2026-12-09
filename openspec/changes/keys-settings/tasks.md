@@ -41,7 +41,7 @@ this change ("spec: keys-settings"). Depends on hermes-agent-e0r being deployed.
 
 ## 4. Desktop
 
-- [ ] 4.1 [desktop] Keys page in Hermes.app with macOS local authentication for changes.
+- [x] 4.1 [desktop] Keys page in Hermes.app with macOS local authentication for changes.
 
 ## 5. Acceptance
 
