@@ -7,7 +7,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/physics.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 
@@ -52,8 +52,8 @@ enum HermesDestination {
     };
   }
 
-  /// Selected glyph: the same shape in Phosphor fill. NavigationBar and
-  /// NavigationRail swap to it with their own selection animation.
+  /// Selected glyph: the same shape in Phosphor fill. The M3E navigation bar
+  /// and rail swap to it with their own selection animation.
   IconData get selectedIcon {
     return switch (this) {
       HermesDestination.home => HermesIcons.homeFill,
@@ -66,8 +66,10 @@ enum HermesDestination {
 }
 
 /// Builds the pane for one destination.
-typedef HermesPaneBuilder =
-    Widget Function(BuildContext context, HermesDestination destination);
+typedef HermesPaneBuilder = Widget Function(
+  BuildContext context,
+  HermesDestination destination,
+);
 
 /// Exposes whether the pane it wraps is the visible destination.
 ///
@@ -139,10 +141,6 @@ class _HermesShellState extends State<HermesShell>
     widget.initialDestination,
   };
 
-  /// Counts selection changes; the selected icon springs only after the
-  /// first one, and the count keys the spring so it restarts every time.
-  int _selections = 0;
-
   /// Drives the shared-axis X slide between main tabs (app-shell-polish):
   /// the incoming pane comes in from the side of its tab while the outgoing
   /// one leaves the other way, both fading. 260ms, emphasized decelerate.
@@ -169,7 +167,6 @@ class _HermesShellState extends State<HermesShell>
       _direction = destination.index > _current.index ? 1 : -1;
       _leaving = reduceMotion ? null : _current;
       _current = destination;
-      _selections++;
       _visitedDestinations.add(destination);
     });
     if (_leaving != null) {
@@ -225,26 +222,36 @@ class _HermesShellState extends State<HermesShell>
     );
   }
 
-  Widget? _badge(HermesDestination destination) {
+  /// The destination's icon with its attention badge, capped at
+  /// [HermesShell.maxBadgeCount]. The library's own badge slot caps at 999.
+  Widget _icon(HermesDestination destination, {required bool selected}) {
+    final Widget icon = Icon(
+      selected ? destination.selectedIcon : destination.icon,
+    );
     final count = widget.badges[destination] ?? 0;
-    if (count <= 0) return null;
-    final text = count > HermesShell.maxBadgeCount
-        ? '${HermesShell.maxBadgeCount}+'
-        : '$count';
-    return Badge(label: Text(text));
+    if (count <= 0) return icon;
+    return M3EBadge(
+      count: count,
+      maxCount: HermesShell.maxBadgeCount,
+      child: icon,
+    );
   }
 
-  Widget _icon(HermesDestination destination, {required bool selected}) {
-    Widget icon = Icon(selected ? destination.selectedIcon : destination.icon);
-    if (selected && _selections > 0) {
-      icon = HermesSelectionSpring(
-        key: ValueKey('spring-${destination.name}-$_selections'),
-        child: icon,
-      );
-    }
-    final badge = _badge(destination);
-    if (badge == null) return icon;
-    return Badge(label: (badge as Badge).label, child: icon);
+  /// What TalkBack reads for a destination: its name, any attention count,
+  /// and its position ("Tab 2 of 5"), as Flutter's own bar announced it.
+  String _semanticLabel(BuildContext context, HermesDestination destination) {
+    final count = widget.badges[destination] ?? 0;
+    return hermesNavigationSemanticLabel(
+      context,
+      label: destination.label(context.l10n),
+      index: destination.index,
+      count: HermesDestination.values.length,
+      badge: count <= 0
+          ? null
+          : count > HermesShell.maxBadgeCount
+          ? '${HermesShell.maxBadgeCount}+'
+          : '$count',
+    );
   }
 
   @override
@@ -285,19 +292,26 @@ class _HermesShellState extends State<HermesShell>
           children: [
             // Full height at the leading edge; each pane draws its own
             // header beside it (app-shell-polish, "Unfolded layout").
-            NavigationRail(
-              selectedIndex: _current.index,
-              onDestinationSelected: (index) =>
-                  _select(HermesDestination.values[index]),
-              labelType: NavigationRailLabelType.all,
-              destinations: [
-                for (final destination in HermesDestination.values)
-                  NavigationRailDestination(
-                    icon: _icon(destination, selected: false),
-                    selectedIcon: _icon(destination, selected: true),
-                    label: Text(destination.label(context.l10n)),
+            HermesNavigationTheme(
+              child: M3ENavigationRail(
+                type: M3ENavigationRailType.alwaysCollapse,
+                selectedIndex: _current.index,
+                onDestinationSelected: (index) =>
+                    _select(HermesDestination.values[index]),
+                sections: [
+                  M3ENavigationRailSection(
+                    destinations: [
+                      for (final destination in HermesDestination.values)
+                        M3ENavigationRailDestination(
+                          icon: _icon(destination, selected: false),
+                          selectedIcon: _icon(destination, selected: true),
+                          label: destination.label(context.l10n),
+                          semanticLabel: _semanticLabel(context, destination),
+                        ),
+                    ],
                   ),
-              ],
+                ],
+              ),
             ),
             VerticalDivider(width: 1, color: tokens.border),
             Expanded(child: pane),
@@ -306,48 +320,32 @@ class _HermesShellState extends State<HermesShell>
       );
     }
 
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final labelSize = screenWidth < 360 ? 9.0 : 10.0;
-    TextStyle labelStyle(Set<WidgetState> states) {
-      final base = Theme.of(
-        context,
-      ).navigationBarTheme.labelTextStyle?.resolve(states);
-      return (base ?? const TextStyle()).copyWith(fontSize: labelSize);
-    }
-
-    final labelWidth = _barLabelWidth(
-      context,
-      labelStyle(const {}),
-      screenWidth / HermesDestination.values.length,
-    );
-
     return Scaffold(
       backgroundColor: tokens.surface,
       body: pane,
       floatingActionButton: widget.floatingActionButton,
-      // Label sizes are the worst-case bases: the NavigationBar clamps its
-      // label text scaling at 1.3x internally (Flutter keeps the visual
-      // hierarchy), so 9sp fits every shipped label on a 320dp phone even at
-      // the clamp, and 10sp covers 360dp and wider. The app's 1.15x/1.30x
-      // text-size preference still scales the labels within that clamp.
-      bottomNavigationBar: NavigationBarTheme(
-        // Merge into the app's bar theme: a bare NavigationBarThemeData here
-        // would drop its indicator, icon and colour settings.
-        data: Theme.of(context).navigationBarTheme.copyWith(
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => _withLabelWidth(labelStyle(states), labelWidth),
-          ),
-        ),
-        child: NavigationBar(
+      bottomNavigationBar: HermesNavigationTheme(
+        barLabels: [
+          for (final destination in HermesDestination.values)
+            destination.label(context.l10n),
+        ],
+        child: M3ENavigationBar(
+          size: M3ENavBarSize.small,
+          // Vertical items at every bar width: five horizontal items overflow
+          // a 600-719dp bar (the library does not shrink them), and the rail
+          // takes over from 720dp.
+          autoLayout: false,
+          indicatorStyle: M3ENavBarIndicatorStyle.none,
           selectedIndex: _current.index,
           onDestinationSelected: (index) =>
               _select(HermesDestination.values[index]),
           destinations: [
             for (final destination in HermesDestination.values)
-              NavigationDestination(
+              M3ENavigationBarDestination(
                 icon: _icon(destination, selected: false),
                 selectedIcon: _icon(destination, selected: true),
                 label: destination.label(context.l10n),
+                semanticLabel: _semanticLabel(context, destination),
               ),
           ],
         ),
@@ -356,118 +354,181 @@ class _HermesShellState extends State<HermesShell>
   }
 }
 
-/// The NavigationBar's own cap on label text scaling.
-const double _barLabelMaxScale = 1.3;
+/// A navigation destination's spoken label: [label], then [badge] when
+/// there is one, then its position ("Tab 2 of 5"). The library announces
+/// only the label; Flutter's own bar and rail also gave the position.
+String hermesNavigationSemanticLabel(
+  BuildContext context, {
+  required String label,
+  required int index,
+  required int count,
+  String? badge,
+}) {
+  final position = MaterialLocalizations.of(context)
+      .tabLabel(tabIndex: index + 1, tabCount: count);
+  return [label, ?badge, position].join('\n');
+}
 
-/// The `wdth` axis value (100 = normal) that lets every bar label fit
-/// [slot] at [style], or 100 when they already fit.
+/// Hermes' selection style on the Material 3 Expressive navigation bar and
+/// rail below it (openspec `nav-accent-selection`).
 ///
-/// Google Sans Flex runs wider than Roboto, so a long translation can wrap
-/// at large text sizes on a narrow phone. Rather than shrink the text, the
-/// labels narrow along the font's width axis, only as far as needed and
-/// never past 75.
-double _barLabelWidth(BuildContext context, TextStyle style, double slot) {
-  final labels = [
-    for (final destination in HermesDestination.values)
-      destination.label(context.l10n),
-  ];
-  final scaler = MediaQuery.textScalerOf(
-    context,
-  ).clamp(maxScaleFactor: _barLabelMaxScale);
-  bool fits(double width) {
-    final narrowed = _withLabelWidth(style, width);
-    for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: narrowed),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final overflows = painter.width > slot;
-      painter.dispose();
-      if (overflows) return false;
-    }
-    return true;
-  }
+/// Owner deviation from M3E: no active indicator. The selected icon (Phosphor
+/// fill) and label take `primary`, the label semibold; unselected stays
+/// `onSurfaceVariant`. The library's own selection pop on the newly selected
+/// icon runs on the M3E fast spatial spring (stiffness 800, damping 0.6), and
+/// settles at once when the platform asks to reduce animations.
+///
+/// For a bar, pass its [barLabels]: they keep one line (see
+/// [HermesNavigationTheme.labelWidth]).
+class HermesNavigationTheme extends StatelessWidget {
+  /// Below this width the bar labels drop from 10sp to 9sp.
+  static const double narrowWidth = 360;
 
-  for (final width in const [100.0, 95.0, 90.0, 85.0, 80.0]) {
-    if (fits(width)) return width;
-  }
-  return 75;
-}
+  /// The bar's cap on label text scaling, as Flutter's own bar had: the
+  /// library scales labels without bound and would wrap them instead.
+  static const double barLabelMaxScale = 1.3;
 
-/// [style] at the `wdth` axis value [width]. The weight goes in as `wght`
-/// too, because an explicit variation list replaces Flutter's FontWeight
-/// mapping onto the variable font.
-TextStyle _withLabelWidth(TextStyle style, double width) {
-  if (width == 100) return style;
-  final weight = (style.fontWeight ?? FontWeight.w400).value.toDouble();
-  return style.copyWith(
-    fontVariations: [
-      FontVariation('wght', weight),
-      FontVariation('wdth', width),
-    ],
-  );
-}
-
-/// The tap response on a newly selected navigation destination: its icon
-/// springs from [from] to full size with a small overshoot, on the M3E fast
-/// spatial spring (damping ratio 0.6, stiffness 800). It plays once when
-/// first built, and not at all when the platform asks to reduce animations.
-class HermesSelectionSpring extends StatefulWidget {
-  static const double from = 0.85;
-  static final SpringDescription spring = SpringDescription.withDampingRatio(
-    mass: 1,
+  /// The fast spatial spring of the selection pop.
+  static const M3ESpring selectionSpring = M3ESpring(
     stiffness: 800,
-    ratio: 0.6,
+    damping: 0.6,
   );
 
   final Widget child;
 
-  const HermesSelectionSpring({required this.child, super.key});
+  /// The bar's destination labels, or empty for a rail.
+  final List<String> barLabels;
 
-  @override
-  State<HermesSelectionSpring> createState() => _HermesSelectionSpringState();
-}
+  const HermesNavigationTheme({
+    required this.child,
+    this.barLabels = const [],
+    super.key,
+  });
 
-class _HermesSelectionSpringState extends State<HermesSelectionSpring>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController.unbounded(
-    vsync: this,
-    value: 1,
-  );
-  bool _started = false;
+  /// The `wdth` axis value (100 = normal) that lets every label in [labels]
+  /// fit [slot] at [style] and [scaler], or 100 when they already fit.
+  ///
+  /// Google Sans Flex runs wider than Roboto, so a long translation would
+  /// wrap at large text sizes on a narrow phone. Rather than shrink the
+  /// text, the labels narrow along the font's width axis, only as far as
+  /// needed and never past 75. The library has no single-line rule of its
+  /// own: it wraps long labels onto a second line.
+  static double labelWidth(
+    List<String> labels,
+    TextStyle style,
+    TextScaler scaler,
+    double slot,
+  ) {
+    bool fits(double width) {
+      final narrowed = _HermesNavigationBarTheme.narrow(style, width);
+      for (final label in labels) {
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: narrowed),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final overflows = painter.width > slot;
+        painter.dispose();
+        if (overflows) return false;
+      }
+      return true;
+    }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-    _controller.value = HermesSelectionSpring.from;
-    _controller.animateWith(
-      SpringSimulation(
-        HermesSelectionSpring.spring,
-        HermesSelectionSpring.from,
-        1,
-        0,
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+    for (final width in const [100.0, 95.0, 90.0, 85.0, 80.0]) {
+      if (fits(width)) return width;
+    }
+    return 75;
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) =>
-          Transform.scale(scale: _controller.value, child: child),
-      child: widget.child,
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final scheme = Theme.of(context).colorScheme;
+    final none = scheme.surface.withAlpha(0);
+    final base = M3ETheme.of(context);
+    final rail = base.navigationRailTheme.copyWith(
+      containerColor: scheme.surface,
+      activeIndicatorColor: none,
+      activeIconAndLabel: scheme.primary,
+      activeLabelColor: scheme.primary,
+      activeLabelWeight: FontWeight.w600,
+      // The pop reads its spring from the rail theme, in the bar too.
+      iconScaleSpring: reduceMotion
+          ? const M3ESpring(stiffness: 1e6, damping: 1)
+          : selectionSpring,
+    );
+    if (barLabels.isEmpty) {
+      return M3ETheme(
+        data: base.copyWith(navigationRailTheme: rail),
+        child: child,
+      );
+    }
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: barLabelMaxScale,
+      child: Builder(
+        builder: (context) {
+          final width = MediaQuery.sizeOf(context).width;
+          final size = width < narrowWidth ? 9.0 : 10.0;
+          // Label sizes are the worst-case bases at the 1.3x clamp: 9sp fits
+          // every shipped label on a 320dp phone, 10sp covers 360dp and
+          // wider. The app's text-size preference scales within the clamp.
+          final measure = _HermesNavigationBarTheme(labelFontSize: size);
+          final fitted = labelWidth(
+            barLabels,
+            measure.labelStyle(base.typeScale, selected: true),
+            MediaQuery.textScalerOf(context),
+            width / barLabels.length,
+          );
+          return M3ETheme(
+            data: base.copyWith(
+              navigationRailTheme: rail,
+              navigationBarTheme: _HermesNavigationBarTheme(
+                labelFontSize: size,
+                labelWidth: fitted,
+              ),
+            ),
+            child: child,
+          );
+        },
+      ),
     );
   }
+}
+
+/// The library bar theme with Hermes' accent and label rules. The bar reads
+/// its selected and container colours from methods rather than fields, so
+/// they are set by overriding them.
+class _HermesNavigationBarTheme extends M3ENavigationBarTheme {
+  const _HermesNavigationBarTheme({
+    required super.labelFontSize,
+    this.labelWidth = 100,
+  }) : super(
+         labelLineHeight: labelFontSize * 1.2,
+         labelLetterSpacing: 0,
+         activeLabelWeight: FontWeight.w600,
+       );
+
+  /// The label's `wdth` axis value; 100 is the font's normal width.
+  final double labelWidth;
+
+  /// [style] narrowed to `wdth` [width]. Only the width axis is set: the
+  /// label's FontWeight still drives the font's `wght` axis.
+  static TextStyle narrow(TextStyle style, double width) {
+    if (width == 100) return style;
+    return style.copyWith(fontVariations: [FontVariation('wdth', width)]);
+  }
+
+  @override
+  Color containerColor(M3EColorScheme scheme) => scheme.surfaceContainer;
+
+  @override
+  Color selectedColor(M3EColorScheme scheme) => scheme.primary;
+
+  @override
+  Color activeLabelColor(M3EColorScheme scheme) => scheme.primary;
+
+  @override
+  TextStyle labelStyle(M3ETypeScale type, {bool selected = false}) =>
+      narrow(super.labelStyle(type, selected: selected), labelWidth);
 }
