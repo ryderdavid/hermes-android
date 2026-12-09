@@ -131,7 +131,7 @@ void main() {
       udp.close();
     });
     final address = (await NetworkInterface.list())
-        .expand((i) => i.addresses)
+        .expand<InternetAddress>((i) => i.addresses)
         .firstWhere(
           (a) => a.type == InternetAddressType.IPv4 && !a.isLoopback,
           orElse: () => InternetAddress.loopbackIPv4,

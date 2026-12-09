@@ -368,7 +368,7 @@ class ProjectsRepository {
       if (generation == _overviewGeneration) _overviewCache = overview;
       if (_overviewCache == null &&
           placementRevision != _sessionPlacementRevision) {
-        return this.overview(refresh: true);
+        return await this.overview(refresh: true);
       }
       return _overviewCache ?? ProjectsTreeOverview.empty;
     } on ProjectsUnsupportedException {
@@ -1099,7 +1099,7 @@ class ProjectsRepository {
     try {
       final tree = await client.projectSessions(id);
       if (!_closed && placementRevision != _sessionPlacementRevision) {
-        return projectSessions(id, refresh: true);
+        return await projectSessions(id, refresh: true);
       }
       final view = ProjectSessionsView(
         projectId: id,
@@ -1111,7 +1111,7 @@ class ProjectsRepository {
       return view;
     } on ProjectsUnsupportedException {
       if (!_closed && placementRevision != _sessionPlacementRevision) {
-        return projectSessions(id, refresh: true);
+        return await projectSessions(id, refresh: true);
       }
       // Only this call is missing. The Projects list stays exactly as it is:
       // flipping the whole pane into compatibility mode would hide server
@@ -1125,7 +1125,7 @@ class ProjectsRepository {
       );
     } catch (error) {
       if (!_closed && placementRevision != _sessionPlacementRevision) {
-        return projectSessions(id, refresh: true);
+        return await projectSessions(id, refresh: true);
       }
       return ProjectSessionsView(
         projectId: id,

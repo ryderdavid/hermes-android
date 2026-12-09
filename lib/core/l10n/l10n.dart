@@ -21,7 +21,7 @@ extension AppLocalizationsX on BuildContext {
 List<Locale> preferredSupportedLocales() => <Locale>[
       const Locale('en'),
       ...AppLocalizations.supportedLocales.where(
-        (final Locale locale) => locale.languageCode != 'en',
+        (Locale locale) => locale.languageCode != 'en',
       ),
     ];
 

@@ -101,7 +101,10 @@ device-build tagging rules. Do not infer delivery, installation, or release
 publication from a build request alone. This gate is for app implementation,
 not docs-only changes or standalone chat mockups.
 
-Flutter **3.44.0** (the version upstream CI pins). Run from the repo root:
+Flutter **3.50.2**, with Material from the `material_ui` package (OpenSpec
+`material-ui-library`). Upstream CI still pins 3.44.0, so upstream changes are
+merged in and then fixed up on 3.50.2; see `docs/FORK.md`. The release script
+copies its private SDK from `~/development/flutter-3.50.2`. Run from the repo root:
 
 ```bash
 flutter pub get
