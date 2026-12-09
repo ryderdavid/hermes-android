@@ -44,6 +44,15 @@ turn running when the person leaves the chat.
 - **WHEN** the agent asks for approval
 - **THEN** a card offers Deny, Approve once, This session and Always (or only Deny and Approve once when the gateway limits it), and nothing is approved without a tap
 
+
+#### Scenario: Folder outside the chat's project
+- **WHEN** the agent asks for a path outside the chat's project (the gateway's `scope_decision`)
+- **THEN** the chat shows a project access card with only the choices the gateway allows (Deny, Allow once, bind or switch the chat to that project), and the request is answered when the person taps one instead of expiring
+
+#### Scenario: New chat in a project
+- **WHEN** the person starts a chat from a project
+- **THEN** the chat is created inside that project, so the agent may work in its folders without asking
+
 ### Requirement: Adaptive layout
 The client SHALL use a navigation bar on compact windows and a navigation rail on medium and
 expanded windows, and SHALL show the chat list beside the open chat on expanded windows.
