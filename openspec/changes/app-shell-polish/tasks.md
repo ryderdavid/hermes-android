@@ -12,7 +12,7 @@ Repository: hermes-material. Epic bead `hmy-oed6` (child beads per section); clo
 ## 3. Tab transitions
 - [x] 3.1 Shared-axis X slide between tabs; none with reduced motion; state kept
 ## 4. Copy
-- [ ] 4.1 More without gateway notes; Projects without paths or count heading; Activity empty copy
+- [x] 4.1 More without gateway notes; Projects without paths or count heading; Activity empty copy
 ## 5. Unfolded
 - [x] 5.1 Full-height rail, headers in panes
 - [x] 5.2 List and chat side by side on Home and Chats

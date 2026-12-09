@@ -759,7 +759,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Projects').last);
     await settle(tester);
-    expect(find.text('0 chats'), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
 
     await tester.tap(find.text('Hermes Android'));
     await settle(tester);
@@ -850,7 +850,7 @@ void main() {
     expect(find.byType(ActivityPane), findsOneWidget);
     expect(find.textContaining('Coming'), findsNothing);
     // The empty timeline is a designed calm state, not a placeholder.
-    expect(find.text('Nothing is running'), findsOneWidget);
+    expect(find.text('Nothing running right now'), findsOneWidget);
   });
 
   testWidgets('Home renders the attention digest instead of a placeholder', (
@@ -1459,6 +1459,12 @@ void main() {
       160,
       scrollable: find.byType(Scrollable).first,
     );
+    // Centre the row so the tap cannot land on the navigation bar below it.
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Cron')),
+      alignment: 0.5,
+    );
+    await settle(tester);
     await tester.tap(find.text('Cron'), warnIfMissed: false);
     await settle(tester);
 

@@ -538,7 +538,7 @@ void main() {
       expect(
         find.descendant(
           of: _row('Project b'),
-          matching: find.text(l10n.chats_count(0)),
+          matching: find.text(l10n.no_chats_yet),
         ),
         findsOneWidget,
       );
@@ -559,7 +559,7 @@ void main() {
       expect(
         find.descendant(
           of: _row('Project a'),
-          matching: find.text(l10n.chats_count(0)),
+          matching: find.text(l10n.no_chats_yet),
         ),
         findsOneWidget,
       );

@@ -47,9 +47,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get ai_assisted_filing => 'AI 지원 정리';
-
-  @override
   String get api_key => 'API 키';
 
   @override
@@ -147,10 +144,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get archived_quick_chats => '보관된 빠른 채팅';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      '아티팩트, 첨부 파일, 생성된 미디어';
-
-  @override
   String get ask_ai_to_find_a_conversation => 'AI에게 대화 찾기 요청';
 
   @override
@@ -227,10 +220,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get browse_server_files => '서버 파일 찾아보기';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      '프로젝트 뒤에 있는 miniserver 폴더 찾아보기';
-
-  @override
   String get cancel => '취소';
 
   @override
@@ -270,6 +259,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chats_that_are_not_assigned_to_a_project => '프로젝트에 할당되지 않은 채팅';
+
+  @override
+  String get more_files_subtitle => '프로젝트의 폴더';
+
+  @override
+  String get more_archived_quick_subtitle => '복원할 수 있는 이전 빠른 채팅';
+
+  @override
+  String get more_assets_subtitle => '채팅의 첨부 파일 및 미디어';
+
+  @override
+  String get more_memory_subtitle => 'Hermes가 기억하는 나에 관한 정보';
+
+  @override
+  String get more_dashboard_subtitle => '나머지는 모두 웹 대시보드에서';
+
+  @override
+  String get not_available_yet => '아직 사용할 수 없음';
+
+  @override
+  String get activity_empty_title => '지금 실행 중인 항목 없음';
+
+  @override
+  String get activity_empty_body => '작업 중이거나 응답을 기다리는 채팅이 여기에 표시됩니다.';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -541,10 +554,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cron_run => 'Cron 실행';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '기기 간 정렬 및 되돌리기 가능한 일괄 정리';
-
-  @override
   String get current_profile_default => '현재 프로필 기본값';
 
   @override
@@ -658,9 +667,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you => 'Hermes가 기억하는 지속적인 정보';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       'Desktop과 공유되는 프로젝트 내의 지속적인 작업입니다.';
 
@@ -701,10 +707,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       '모든 대화가 이미 프로젝트에 할당되어 있습니다.';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      '아직 네이티브로 구현되지 않은 모든 기능은 인증된 웹 대시보드에서 확인하세요.';
 
   @override
   String get explain_the_attached_content_clearly => '첨부된 내용을 명확하게 설명하세요.';
@@ -1045,20 +1047,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_projects => '프로젝트';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermes 게이트웨이에 수정 인식 파일링 계약이 필요합니다.';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       '연결 가능한 Hermes 대시보드가 필요합니다. 이 연결의 호스트, 포트 및 자격 증명을 확인하세요.';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermes 게이트웨이에 서버 권한 자산 인덱스가 필요합니다.';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermes 게이트웨이에 영구 고정 순서 지정, 일괄 변경 및 실행 취소 계약이 필요합니다.';
 
   @override
   String get needs_you => '확인 필요';
@@ -1170,10 +1160,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get no_text_shared => '공유된 텍스트 없음';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '차단되었거나, 진행 중이거나, 최근에 완료된 턴이 없습니다. 작업을 시작하면 여기에 표시됩니다.';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed => '입력이 필요하거나 실패한 턴이 없습니다.';
 
   @override
@@ -1188,9 +1174,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nothing_here => '항목이 없습니다';
-
-  @override
-  String get nothing_is_running => '실행 중인 작업이 없습니다';
 
   @override
   String get nothing_needs_you => '조치가 필요한 항목이 없습니다';
@@ -1242,9 +1225,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '선택 사항입니다. 메모리/Cron/스킬/설정 탭에 사용됩니다. 기본 대시보드 포트(9119)를 로그인 없이 사용하려면 비워 두세요.';
 
   @override
-  String get organization => '조직';
-
-  @override
   String get other_answer => '다른 답변';
 
   @override
@@ -1258,9 +1238,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phone_or_tablet => '휴대전화 또는 태블릿';
-
-  @override
-  String get pin_batch_and_undo => '고정, 일괄 처리 및 실행 취소';
 
   @override
   String get plugin_notifications => '플러그인 알림';
@@ -1485,10 +1462,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get review_local_spaces => '로컬 스페이스 검토';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '보존 기간이 지난 빠른 채팅을 검토하거나 승격하세요';
 
   @override
   String get review_the_attached_content => '첨부된 콘텐츠를 검토하세요.';
@@ -1792,10 +1765,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => '전송됨, Hermes 대기 중';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      '프로젝트 제안 및 수정 사항 학습';
 
   @override
   String get summarize_the_attached_content => '첨부된 콘텐츠 요약하기';
