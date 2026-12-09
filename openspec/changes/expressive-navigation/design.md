@@ -92,6 +92,9 @@ with the clamped text scale and `wdth` narrowing). Otherwise the bar is
 compact: 64 dp, 48 dp icon-only items (narrower only below about 340 dp),
 labels in tooltips and semantics. At 412 dp: 5 × 61.6 + 12 + 12 gap +
 56 = 388 dp. At 360 dp compact: 5 × 48 + 16 + 12 + 56 = 324 dp.
+Labelled items are 64 dp (61.6 dp at 412 dp); they widen past 64 dp only
+when a label needs it and the window has room, so a long translation on a
+wide split-screen window keeps its labels instead of compacting.
 
 ### EN6. Rail: expanded 220 dp / collapsed 96 dp, remembered per device (decision)
 
@@ -167,6 +170,11 @@ Deviations:
   `primaryContainer`, to stay distinct from the tonal selection pill.
 - **No hide-on-scroll** for the floating bar; it hides only for the
   keyboard (EN8).
+- **The rail starts below the workspace app bar.** The mock aligns the
+  menu button with the page title; in the app the workspace `AppBar`
+  (search on Home, title elsewhere) spans the full width above the shell,
+  so the rail begins under it. Moving the app bar into the pane is a larger
+  workspace change, left out of this one.
 
 ## Risks / Trade-offs
 
