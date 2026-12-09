@@ -9,6 +9,26 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get all_servers => '所有伺服器';
+
+  @override
+  String server_menu(String label) {
+    return '伺服器 $label：切換或設定';
+  }
+
+  @override
+  String get ask_hermes => '詢問 Hermes';
+
+  @override
+  String get search_chats_and_projects => '搜尋聊天和專案';
+
+  @override
+  String get no_chats_or_projects_match => '沒有符合的聊天或專案。';
+
+  @override
+  String get new_chat_action => '新聊天';
+
+  @override
   String get summarizing_conversation => '正在总结对话…';
 
   @override
@@ -7038,6 +7058,26 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hans`).
 class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
+
+  @override
+  String get all_servers => '所有服务器';
+
+  @override
+  String server_menu(String label) {
+    return '服务器 $label：切换或设置';
+  }
+
+  @override
+  String get ask_hermes => '询问 Hermes';
+
+  @override
+  String get search_chats_and_projects => '搜索聊天和项目';
+
+  @override
+  String get no_chats_or_projects_match => '没有匹配的聊天或项目。';
+
+  @override
+  String get new_chat_action => '新聊天';
 
   @override
   String get summarizing_conversation => '正在总结对话…';

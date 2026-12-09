@@ -1,5 +1,11 @@
 {
   "@@locale": "zh_Hans",
+  "all_servers": "所有服务器",
+  "server_menu": "服务器 {label}：切换或设置",
+  "ask_hermes": "询问 Hermes",
+  "search_chats_and_projects": "搜索聊天和项目",
+  "no_chats_or_projects_match": "没有匹配的聊天或项目。",
+  "new_chat_action": "新聊天",
   "summarizing_conversation": "正在总结对话…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "一次性问题。将在 72 小时后自动归档；任何值得保留的内容都会被记住。",
   "ai_full_text": "AI + 全文",

@@ -9,6 +9,26 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get all_servers => 'すべてのサーバー';
+
+  @override
+  String server_menu(String label) {
+    return 'サーバー $label：切り替えまたは設定';
+  }
+
+  @override
+  String get ask_hermes => 'Hermes に聞く';
+
+  @override
+  String get search_chats_and_projects => 'チャットとプロジェクトを検索';
+
+  @override
+  String get no_chats_or_projects_match => '一致するチャットやプロジェクトはありません。';
+
+  @override
+  String get new_chat_action => '新しいチャット';
+
+  @override
   String get summarizing_conversation => '会話を要約しています…';
 
   @override

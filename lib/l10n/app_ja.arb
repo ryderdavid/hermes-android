@@ -1,5 +1,11 @@
 {
   "@@locale": "ja",
+  "all_servers": "すべてのサーバー",
+  "server_menu": "サーバー {label}：切り替えまたは設定",
+  "ask_hermes": "Hermes に聞く",
+  "search_chats_and_projects": "チャットとプロジェクトを検索",
+  "no_chats_or_projects_match": "一致するチャットやプロジェクトはありません。",
+  "new_chat_action": "新しいチャット",
   "summarizing_conversation": "会話を要約しています…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "単発の質問用。72時間後に自動アーカイブされますが、残す価値のある内容は記憶されます。",
   "ai_full_text": "AI + 全文",

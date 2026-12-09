@@ -9,6 +9,26 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get all_servers => '모든 서버';
+
+  @override
+  String server_menu(String label) {
+    return '서버 $label: 전환 또는 설정';
+  }
+
+  @override
+  String get ask_hermes => 'Hermes에게 묻기';
+
+  @override
+  String get search_chats_and_projects => '채팅 및 프로젝트 검색';
+
+  @override
+  String get no_chats_or_projects_match => '일치하는 채팅이나 프로젝트가 없습니다.';
+
+  @override
+  String get new_chat_action => '새 채팅';
+
+  @override
   String get summarizing_conversation => '대화를 요약하는 중…';
 
   @override

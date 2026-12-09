@@ -1,5 +1,19 @@
 {
   "@@locale": "en",
+  "all_servers": "All servers",
+  "server_menu": "Server {label}: switch or settings",
+  "ask_hermes": "Ask Hermes",
+  "search_chats_and_projects": "Search chats and projects",
+  "no_chats_or_projects_match": "No chats or projects match.",
+  "new_chat_action": "New chat",
+  "@server_menu": {
+    "description": "Tooltip on the server avatar in the page header.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "summarizing_conversation": "Summarizing conversation…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "A one-off question. Archives itself after 72 hours; anything worth keeping is still remembered.",
   "ai_full_text": "AI + full-text",

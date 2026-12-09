@@ -1,5 +1,11 @@
 {
   "@@locale": "ko",
+  "all_servers": "모든 서버",
+  "server_menu": "서버 {label}: 전환 또는 설정",
+  "ask_hermes": "Hermes에게 묻기",
+  "search_chats_and_projects": "채팅 및 프로젝트 검색",
+  "no_chats_or_projects_match": "일치하는 채팅이나 프로젝트가 없습니다.",
+  "new_chat_action": "새 채팅",
   "summarizing_conversation": "대화를 요약하는 중…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "일회성 질문입니다. 72시간 후에 자동으로 보관 처리되며, 보관할 가치가 있는 내용은 기억에 유지됩니다.",
   "ai_full_text": "AI + 전문 검색",

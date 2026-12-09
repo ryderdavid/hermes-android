@@ -114,6 +114,42 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @all_servers.
+  ///
+  /// In en, this message translates to:
+  /// **'All servers'**
+  String get all_servers;
+
+  /// Tooltip on the server avatar in the page header.
+  ///
+  /// In en, this message translates to:
+  /// **'Server {label}: switch or settings'**
+  String server_menu(String label);
+
+  /// No description provided for @ask_hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Hermes'**
+  String get ask_hermes;
+
+  /// No description provided for @search_chats_and_projects.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats and projects'**
+  String get search_chats_and_projects;
+
+  /// No description provided for @no_chats_or_projects_match.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats or projects match.'**
+  String get no_chats_or_projects_match;
+
+  /// No description provided for @new_chat_action.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get new_chat_action;
+
   /// No description provided for @summarizing_conversation.
   ///
   /// In en, this message translates to:

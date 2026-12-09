@@ -1,5 +1,11 @@
 {
   "@@locale": "ru",
+  "all_servers": "Все серверы",
+  "server_menu": "Сервер {label}: переключить или настройки",
+  "ask_hermes": "Спросить Hermes",
+  "search_chats_and_projects": "Искать чаты и проекты",
+  "no_chats_or_projects_match": "Нет подходящих чатов или проектов.",
+  "new_chat_action": "Новый чат",
   "summarizing_conversation": "Подводим итоги разговора…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "Разовый вопрос. Автоматически архивируется через 72 часа; всё, что стоит сохранить, останется в памяти.",
   "ai_full_text": "ИИ + полный текст",

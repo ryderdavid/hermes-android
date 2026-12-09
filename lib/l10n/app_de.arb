@@ -1,5 +1,11 @@
 {
   "@@locale": "de",
+  "all_servers": "Alle Server",
+  "server_menu": "Server {label}: wechseln oder Einstellungen",
+  "ask_hermes": "Hermes fragen",
+  "search_chats_and_projects": "Chats und Projekte durchsuchen",
+  "no_chats_or_projects_match": "Keine Chats oder Projekte gefunden.",
+  "new_chat_action": "Neuer Chat",
   "summarizing_conversation": "Unterhaltung wird zusammengefasst…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "Eine einmalige Frage. Wird nach 72 Stunden automatisch archiviert; alles, was es wert ist, bleibt im Gedächtnis.",
   "ai_full_text": "KI + Volltext",

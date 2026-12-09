@@ -9,6 +9,26 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get all_servers => 'Все серверы';
+
+  @override
+  String server_menu(String label) {
+    return 'Сервер $label: переключить или настройки';
+  }
+
+  @override
+  String get ask_hermes => 'Спросить Hermes';
+
+  @override
+  String get search_chats_and_projects => 'Искать чаты и проекты';
+
+  @override
+  String get no_chats_or_projects_match => 'Нет подходящих чатов или проектов.';
+
+  @override
+  String get new_chat_action => 'Новый чат';
+
+  @override
   String get summarizing_conversation => 'Подводим итоги разговора…';
 
   @override

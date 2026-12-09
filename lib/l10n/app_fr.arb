@@ -1,5 +1,11 @@
 {
   "@@locale": "fr",
+  "all_servers": "Tous les serveurs",
+  "server_menu": "Serveur {label} : changer ou paramètres",
+  "ask_hermes": "Demander à Hermes",
+  "search_chats_and_projects": "Rechercher des discussions et des projets",
+  "no_chats_or_projects_match": "Aucune discussion ni aucun projet ne correspond.",
+  "new_chat_action": "Nouvelle discussion",
   "summarizing_conversation": "Résumé de la conversation en cours…",
   "a_one_off_question_archives_itself_after_72_hours_anything": "Une question ponctuelle. S'archive automatiquement après 72 heures ; tout ce qui mérite d'être conservé reste en mémoire.",
   "ai_full_text": "IA + texte intégral",

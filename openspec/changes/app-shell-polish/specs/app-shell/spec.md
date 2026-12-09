@@ -55,8 +55,8 @@ Project rows SHALL NOT show server folder paths.
 
 ### Requirement: Unfolded layout
 At widths of 720dp and over, the navigation rail SHALL run the full height at the leading edge
-and each pane SHALL draw its header beside it. Home and Chats SHALL show the list and the open
-chat side by side, keeping the rail visible. Chat message text SHALL be capped at 720dp wide.
+and each pane SHALL draw its header beside it. At 840dp and over, Home and Chats SHALL show the
+list and the open chat side by side, keeping the rail visible. Chat message text SHALL be capped at 720dp wide.
 
 #### Scenario: Open a chat unfolded
 - **WHEN** the user opens a chat from Chats on the unfolded screen

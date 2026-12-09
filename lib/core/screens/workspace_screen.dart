@@ -36,7 +36,6 @@ import '../services/server_folder_source.dart';
 import '../services/quick_chat_store.dart';
 import '../services/remote_files_client.dart';
 import '../services/shared_attachment_preparer.dart';
-import '../expressive/expressive.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/activity_feed.dart';
 import '../utils/home_turn_signals.dart';
@@ -44,6 +43,8 @@ import '../utils/new_chat_options.dart';
 import '../widgets/activity_pane.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/hermes_shell.dart';
+import '../widgets/hermes_page_header.dart';
+import '../widgets/home_dock.dart';
 import '../widgets/home_pane.dart';
 import '../widgets/more_pane.dart';
 import '../widgets/new_chat_sheet.dart';
@@ -103,6 +104,14 @@ typedef WorkspaceActivityFeedLoader =
 /// itself rather than an icon that another widget could also draw.
 const Key kWorkspaceNewChatButtonKey = Key('workspace-new-chat');
 
+/// From this width (M3's expanded window class) Home and Chats show the
+/// chat beside the list. Narrower, the chat beside a 360dp list would be
+/// too cramped for its own header.
+const double kWorkspaceListDetailBreakpoint = 840;
+
+/// Home's inbox action in the page header.
+const Key kWorkspaceInboxButtonKey = Key('workspace-inbox');
+
 /// Generates the id a new chat is created under. Injectable so a test can pin
 /// it; the app uses the same generator the session list already uses.
 typedef NewChatSessionIdFactory = String Function();
@@ -122,11 +131,13 @@ Widget buildWorkspaceChatScreen({
   String? projectName,
   String? projectWorkingDirectory,
   bool isQuickChat = false,
+  bool autofocusComposer = false,
   String? initialComposerText,
   List<AttachmentDraft> initialAttachmentDrafts = const [],
   GatewayTurnApplicationController? turnApplicationController,
 }) {
   return ChatScreen(
+    autofocusComposer: autofocusComposer,
     connection: connection,
     session: session,
     projectId: projectId,
@@ -282,6 +293,21 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   /// The destination currently on screen. The New button is a Home
   /// affordance: over Projects or More it would be ambiguous what it creates.
   HermesDestination _destination = HermesDestination.home;
+
+  /// The saved servers, for the avatar menu. Loaded once; the current
+  /// connection alone until then.
+  List<SavedConnection> _servers = const [];
+
+  /// The newest session list Home read, for the Home search sheet.
+  List<Session> _searchSessions = const [];
+
+  /// The chat pane beside the list on the unfolded screen, one per list
+  /// destination (each pane stays mounted, so they cannot share a navigator).
+  final _homeDetailKey = GlobalKey<NavigatorState>();
+  final _chatsDetailKey = GlobalKey<NavigatorState>();
+
+  /// Whether Home and Chats show the list and the chat side by side.
+  bool _listDetail = false;
 
   /// The last known attention/running signals. Home ranks with these; an
   /// empty value simply means everything falls back to `Continue working`.
@@ -592,6 +618,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     required int generation,
     required bool complete,
   }) {
+    if (complete || _searchSessions.isEmpty) _searchSessions = sessions;
     // Cache the titles for Activity. Done here rather than in a second
     // request: the journal knows what ran, the session list knows what it
     // was called, and only one of the two costs a round trip.
@@ -755,6 +782,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   void initState() {
     super.initState();
     _initialization = _initialize();
+    unawaited(_loadServers());
     final legacyText = widget.initialSharedText?.trim();
     final sharedPayload =
         widget.initialSharedPayload ??
@@ -809,7 +837,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
   }
 
-  Future<void> _startQuickChat() async {
+  Future<void> _startQuickChat({bool autofocusComposer = false}) async {
     await _initialization;
     if (!mounted) return;
     final draft = buildNewChatDraft(
@@ -831,7 +859,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       } catch (_) {}
     }
     if (!mounted) return;
-    await _finishNewChat(draft);
+    await _finishNewChat(draft, autofocusComposer: autofocusComposer);
   }
 
   Future<void> _startSharedChat(AndroidSharePayload payload) async {
@@ -994,7 +1022,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
   }
 
-  Widget _pane(BuildContext context, HermesDestination destination) {
+  Widget _pane(BuildContext context, HermesDestination destination) =>
+      _framed(destination, _paneContent(context, destination));
+
+  Widget _paneContent(BuildContext context, HermesDestination destination) {
     switch (destination) {
       case HermesDestination.chats:
         final preview =
@@ -1051,33 +1082,56 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           folderSource: _folderSource,
         );
       case HermesDestination.home:
-        return HomePane(
-          key: _homeKey,
-          loadSessions: _loadHome,
-          loadProgressiveSessions: widget.sessionsLoader == null
-              ? _loadHomeProgressively
-              : null,
-          attention: _turnSignals.attention,
-          running: _turnSignals.running,
-          archived: _archivedQuickChats,
-          onOpenSession: _openSession,
+        return Stack(
+          children: [
+            Positioned.fill(child: _homePane()),
+            Positioned(
+              left: HermesSpacing.md,
+              right: HermesSpacing.md,
+              bottom: HermesSpacing.md,
+              child: HomeDock(
+                // "Ask Hermes" is the fastest way in: an unfiled Quick chat,
+                // keyboard up. Project chats start from Chats' + or a project.
+                onCompose: () =>
+                    unawaited(_startQuickChat(autofocusComposer: true)),
+                onSearch: () => unawaited(_openHomeSearch()),
+              ),
+            ),
+          ],
         );
       case HermesDestination.activity:
-        return ActivityPane(
-          key: _activityKey,
-          loadFeed: _loadActivity,
-          onOpenItem: _openActivityItem,
-        );
+        return _activityPane();
       case HermesDestination.more:
-        return MorePane(
-          sections: buildMoreSections(
-            dashboardReachable: _dashboardReachable,
-            l10n: context.l10n,
-          ),
-          onSelect: _openMoreEntry,
-        );
+        return _morePane();
     }
   }
+
+  Widget _homePane() => HomePane(
+    key: _homeKey,
+    bottomInset: HomeDock.height + HermesSpacing.md,
+    loadSessions: _loadHome,
+    loadProgressiveSessions: widget.sessionsLoader == null
+        ? _loadHomeProgressively
+        : null,
+    attention: _turnSignals.attention,
+    running: _turnSignals.running,
+    archived: _archivedQuickChats,
+    onOpenSession: _openSession,
+  );
+
+  Widget _activityPane() => ActivityPane(
+    key: _activityKey,
+    loadFeed: _loadActivity,
+    onOpenItem: _openActivityItem,
+  );
+
+  Widget _morePane() => MorePane(
+    sections: buildMoreSections(
+      dashboardReachable: _dashboardReachable,
+      l10n: context.l10n,
+    ),
+    onSelect: _openMoreEntry,
+  );
 
   /// The dashboard only exists when the connection names a host to reach it
   /// on. Without one, every dashboard-backed entry is disabled *with a reason*
@@ -1124,6 +1178,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     String? projectName,
     String? projectWorkingDirectory,
     bool isQuickChat = false,
+    bool autofocusComposer = false,
     String? initialComposerText,
     List<AttachmentDraft> initialAttachmentDrafts = const [],
   }) async {
@@ -1134,10 +1189,20 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
 
     final builder = widget.sessionScreenBuilder;
+    // Unfolded, Home and Chats open the chat beside the list, replacing any
+    // chat already there, and the rail stays visible.
+    final detail = !_listDetail
+        ? null
+        : switch (_destination) {
+            HermesDestination.home => _homeDetailKey.currentState,
+            HermesDestination.chats => _chatsDetailKey.currentState,
+            _ => null,
+          };
+    detail?.popUntil((route) => route.isFirst);
     // Restorable, so the chat comes back after the process ends; a restore
     // rebuilds it from the ids alone (restorable_routes.dart).
     await pushRestorableChat(
-      Navigator.of(context),
+      detail ?? Navigator.of(context),
       connection: widget.connection,
       session: session,
       projectId: projectId,
@@ -1153,6 +1218,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             projectName: projectName,
             projectWorkingDirectory: projectWorkingDirectory,
             isQuickChat: isQuickChat,
+            autofocusComposer: autofocusComposer,
             initialComposerText: initialComposerText,
             initialAttachmentDrafts: initialAttachmentDrafts,
             turnApplicationController: widget.turnApplicationController,
@@ -1393,6 +1459,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   /// a Project header; ask the user to add a folder first.
   Future<void> _finishNewChat(
     NewChatDraft draft, {
+    bool autofocusComposer = false,
     String? initialComposerText,
     List<AttachmentDraft> initialAttachmentDrafts = const [],
   }) async {
@@ -1419,6 +1486,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       projectName: draft.projectName,
       projectWorkingDirectory: draft.projectWorkingDirectory,
       isQuickChat: draft.isQuick,
+      autofocusComposer: autofocusComposer,
       initialComposerText: initialComposerText,
       initialAttachmentDrafts: initialAttachmentDrafts,
     );
@@ -1756,91 +1824,151 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
   }
 
-  /// Home leads with a Material 3 Expressive search bar that opens the
-  /// global chat search; the inbox sits inside it.
-  Widget _buildHomeSearchBar(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: Tooltip(
-        message: l10n.search_all_chats,
-        excludeFromSemantics: true,
-        child: SearchBar(
-          hintText: l10n.search_connection(widget.connection.label),
-          elevation: const WidgetStatePropertyAll(0),
-          backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),
-          constraints: const BoxConstraints(minHeight: 56, maxHeight: 56),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.only(left: 16, right: 4),
-          ),
-          leading: Icon(HermesIcons.search, color: scheme.onSurfaceVariant),
-          onTap: () => _openWorkspaceSessionView(WorkspaceSessionView.search),
-          // Read-only: tapping hands off to the Chats search field.
-          keyboardType: TextInputType.none,
-          trailing: [
-            IconButton(
-              tooltip: _inboxActionCount == 0
-                  ? l10n.open_inbox
-                  : l10n.open_inbox_2(_inboxActionCount),
-              onPressed: _openInbox,
-              icon: Badge(
-                isLabelVisible: _inboxActionCount > 0,
-                label: Text('$_inboxActionCount'),
-                child: const Icon(HermesIcons.inbox),
-              ),
-            ),
-            Semantics(
-              label: widget.connection.label,
-              child: ShapeMark(
-                style: MarkStyle.forKey(widget.connection.id),
-                label: widget.connection.label,
-                size: 36,
-              ),
-            ),
-          ],
+  Future<void> _loadServers() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final servers = ConnectionManager(prefs).getConnections();
+      if (mounted) setState(() => _servers = servers);
+    } catch (_) {
+      // The menu falls back to the current server alone.
+    }
+  }
+
+  /// Opens another server's workspace in place of this one.
+  void _switchServer(SavedConnection server) {
+    final navigator = Navigator.of(context);
+    unawaited(
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setString('last_connection_id', server.id),
+      ),
+    );
+    navigator.pop();
+    unawaited(
+      pushRestorableWorkspace(
+        navigator,
+        connection: server,
+        builder: (_) => WorkspaceScreen(
+          connection: server,
+          turnApplicationController: widget.turnApplicationController,
+          sessionsRefreshInterval: widget.sessionsRefreshInterval,
         ),
       ),
     );
   }
 
-  /// Other destinations: the destination name, emphasized and left-aligned,
-  /// with the connection as the Material 3 Expressive app bar subtitle.
-  Widget _buildDestinationTitle(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          _destination.label(context.l10n),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Text(
-          widget.connection.label,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+  Widget _serverAvatar() => HermesServerAvatar(
+    connection: widget.connection,
+    servers: _servers.isEmpty ? [widget.connection] : _servers,
+    onSwitch: _switchServer,
+    onAllServers: () => unawaited(Navigator.of(context).maybePop()),
+    onSettings: () => _push(SettingsScreen(connection: widget.connection)),
+  );
+
+  List<Widget> _headerActions(HermesDestination destination) {
+    final l10n = context.l10n;
+    return switch (destination) {
+      HermesDestination.home => [
+        IconButton(
+          key: kWorkspaceInboxButtonKey,
+          tooltip: _inboxActionCount == 0
+              ? l10n.open_inbox
+              : l10n.open_inbox_2(_inboxActionCount),
+          onPressed: _openInbox,
+          icon: Badge(
+            isLabelVisible: _inboxActionCount > 0,
+            label: Text('$_inboxActionCount'),
+            child: const Icon(HermesIcons.inbox),
           ),
         ),
       ],
+      HermesDestination.chats => [
+        IconButton(
+          key: kWorkspaceNewChatButtonKey,
+          tooltip: l10n.new_chat_action,
+          onPressed: () => unawaited(_startNewChat()),
+          icon: const Icon(HermesIcons.add),
+        ),
+      ],
+      _ => const [],
+    };
+  }
+
+  /// A main tab's page: the shared header over its content. Unfolded, Home
+  /// and Chats put the chat beside that column.
+  Widget _framed(HermesDestination destination, Widget content) {
+    final column = Column(
+      children: [
+        HermesPageHeader(
+          title: destination.label(context.l10n),
+          actions: _headerActions(destination),
+          avatar: _serverAvatar(),
+        ),
+        Expanded(child: content),
+      ],
     );
+    final detailKey = switch (destination) {
+      HermesDestination.home => _homeDetailKey,
+      HermesDestination.chats => _chatsDetailKey,
+      _ => null,
+    };
+    if (!_listDetail || detailKey == null) return column;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final listWidth = (constraints.maxWidth * 0.45).clamp(360.0, 440.0);
+        return Row(
+          children: [
+            SizedBox(width: listWidth, child: column),
+            VerticalDivider(width: 1, color: HermesTokens.of(context).border),
+            Expanded(child: _DetailPane(navigatorKey: detailKey)),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Search from Home: a sheet over the lower half that filters the chats
+  /// and projects already loaded as the user types.
+  Future<void> _openHomeSearch() async {
+    final sessions = _searchSessions;
+    final projects =
+        _repository?.current.projects
+            .where((project) => !project.archived)
+            .toList() ??
+        const <HermesProject>[];
+    final picked = await showModalBottomSheet<HomeSearchResult>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => HomeSearchSheet(sessions: sessions, projects: projects),
+    );
+    if (picked == null || !mounted) return;
+    if (picked.fullSearchQuery != null) {
+      _openWorkspaceSessionView(WorkspaceSessionView.search);
+      return;
+    }
+    final repository = _repository;
+    if (picked.session != null) {
+      unawaited(
+        _openSession(
+          picked.session!,
+          projectName: _chatProjectLabels[picked.session!.id],
+        ),
+      );
+    } else if (picked.project != null && repository != null) {
+      unawaited(_openProject(repository, picked.project!.id));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = HermesTokens.of(context);
+    _listDetail =
+        MediaQuery.sizeOf(context).width >= kWorkspaceListDetailBreakpoint;
 
+    // No app bar: each main tab draws the shared header itself, so on the
+    // unfolded screen the rail runs the full height beside it.
     return Scaffold(
       backgroundColor: tokens.surface,
-      appBar: AppBar(
-        toolbarHeight: 72,
-        titleSpacing: _destination == HermesDestination.home ? 4 : null,
-        title: _destination == HermesDestination.home
-            ? _buildHomeSearchBar(context)
-            : _buildDestinationTitle(context),
-      ),
       body: HeaderNoticeArea(
         child: _withChatIcons(
           context,
@@ -1855,20 +1983,42 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             },
             onDestinationChanged: (destination) =>
                 setState(() => _destination = destination),
-            // The FAB belongs to the shell, not to this Scaffold: above the shell
-            // it would float over the bottom bar and swallow taps on More.
-            floatingActionButton:
-                _destination == HermesDestination.home ||
-                    _destination == HermesDestination.chats
-                ? FloatingActionButton.extended(
-                    key: kWorkspaceNewChatButtonKey,
-                    onPressed: () => unawaited(_startNewChat()),
-                    icon: const Icon(HermesIcons.add),
-                    label: Text(context.l10n.new_label),
-                  )
-                : null,
             builder: _pane,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The chat side of the unfolded list and detail layout: a navigator of its
+/// own whose first page is an empty prompt, so a chat's back arrow (or the
+/// system back) returns here instead of leaving the workspace.
+class _DetailPane extends StatelessWidget {
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  const _DetailPane({required this.navigatorKey});
+
+  @override
+  Widget build(BuildContext context) {
+    return NavigatorPopHandler(
+      onPopWithResult: (_) => navigatorKey.currentState?.maybePop(),
+      child: Navigator(
+        key: navigatorKey,
+        onGenerateRoute: (_) => PageRouteBuilder<void>(
+          pageBuilder: (context, _, _) {
+            final tokens = HermesTokens.of(context);
+            return ColoredBox(
+              color: tokens.surface,
+              child: Center(
+                child: Icon(
+                  HermesIcons.chatBubble,
+                  size: 48,
+                  color: tokens.muted.withValues(alpha: 0.5),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

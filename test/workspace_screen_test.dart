@@ -25,6 +25,9 @@ import 'package:hermes_android/core/widgets/activity_pane.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/widgets/home_pane.dart';
+import 'package:hermes_android/core/widgets/home_dock.dart';
+import 'package:hermes_android/core/widgets/new_chat_sheet.dart';
+import 'package:hermes_android/core/widgets/hermes_page_header.dart';
 import 'package:hermes_android/core/widgets/more_pane.dart';
 import 'package:hermes_android/core/widgets/projects_pane.dart';
 import 'package:hermes_android/core/widgets/project_detail_screen.dart';
@@ -286,6 +289,17 @@ class _ControllableTurnSession extends InertTurnApplicationSession {
   }
 }
 
+/// Opens the new-chat chooser from the Chats header, its only home now that
+/// Home's composer starts a Quick chat directly (app-shell-polish).
+Future<void> _tapNew(WidgetTester tester) async {
+  final chats = find.text('Chats');
+  if (find.byKey(kWorkspaceNewChatButtonKey).evaluate().isEmpty) {
+    await tester.tap(chats.last);
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+  }
+  await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+}
+
 void main() {
   late AppLocalizations l10n;
 
@@ -458,7 +472,141 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.textContaining('Miniserver'), findsWidgets);
+    // The server lives in the header avatar (app-shell-polish): its mark and
+    // its tooltip carry the name.
+    expect(find.byKey(kHermesServerAvatarKey), findsOneWidget);
+    expect(find.byTooltip(l10n.server_menu('Miniserver')), findsOneWidget);
+  });
+
+  group('shared main-tab header', () {
+    testWidgets('every main tab has a title, an avatar and no back arrow', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+
+      for (final destination in HermesDestination.values) {
+        await tester.tap(find.text(destination.label(l10n)).last);
+        await settle(tester);
+        final header = find.byType(HermesPageHeader);
+        expect(header, findsOneWidget, reason: destination.name);
+        expect(
+          tester.widget<HermesPageHeader>(header).title,
+          destination.label(l10n),
+        );
+        expect(find.byKey(kHermesServerAvatarKey), findsOneWidget);
+        expect(find.byType(BackButton), findsNothing);
+        expect(find.byType(AppBar), findsNothing);
+      }
+    });
+
+    testWidgets('the avatar menu offers the servers and Settings', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+
+      await tester.tap(find.byKey(kHermesServerAvatarKey));
+      await settle(tester);
+
+      expect(find.widgetWithText(MenuItemButton, 'Miniserver'), findsOneWidget);
+      expect(
+        find.widgetWithText(MenuItemButton, l10n.all_servers),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(MenuItemButton, l10n.settings),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('unfolded, a Home chat opens beside the list', (tester) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: [_session(id: 's1', title: 'Roadmap slice')],
+        sessionScreenBuilder: (session) =>
+            Scaffold(body: Center(child: Text('chat:${session.id}'))),
+        size: const Size(1000, 800),
+      );
+      await settle(tester);
+
+      await tester.tap(find.text('Roadmap slice'));
+      await settle(tester);
+
+      expect(find.text('chat:s1'), findsOneWidget);
+      // The list and the rail stay on screen beside the chat.
+      expect(find.text('Roadmap slice'), findsOneWidget);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('chat:s1')).dx,
+        greaterThan(tester.getTopRight(find.text('Roadmap slice')).dx),
+      );
+    });
+
+    testWidgets('below 840dp a Home chat opens full screen', (tester) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: [_session(id: 's1', title: 'Roadmap slice')],
+        sessionScreenBuilder: (session) =>
+            Scaffold(body: Center(child: Text('chat:${session.id}'))),
+        size: const Size(800, 800),
+      );
+      await settle(tester);
+
+      await tester.tap(find.text('Roadmap slice'));
+      await settle(tester);
+
+      expect(find.text('chat:s1'), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    });
+
+    testWidgets('Ask Hermes opens a Quick chat with the keyboard up', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+
+      await tester.tap(find.byKey(kHomeDockComposeKey));
+      await settle(tester);
+
+      expect(find.byType(NewChatSheet), findsNothing);
+      final chat = tester.widget<ChatScreen>(find.byType(ChatScreen));
+      expect(chat.isQuickChat, isTrue);
+      expect(chat.autofocusComposer, isTrue);
+    });
+
+    testWidgets('Home has the dock and no floating button', (tester) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+
+      expect(find.byType(HomeDock), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byKey(kWorkspaceInboxButtonKey), findsOneWidget);
+    });
   });
 
   testWidgets('the Projects destination renders live projects', (tester) async {
@@ -726,30 +874,46 @@ void main() {
     expect(find.textContaining('Home — Coming next'), findsNothing);
   });
 
-  testWidgets('Home search opens the focused global Chats search', (
+  testWidgets('Home search filters chats in a sheet and opens the pick', (
     tester,
   ) async {
+    final opened = <String>[];
     await _pump(
       tester,
       connection: _connection(desktopGatewayUrl: 'https://host:8642'),
       repository: await _repository([]),
-      sessions: [_session(id: 's1', title: 'Searchable chat')],
+      sessions: [
+        _session(id: 's1', title: 'Searchable chat'),
+        _session(id: 's2', title: 'Other work'),
+      ],
+      openedSessions: opened,
     );
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Search all chats'));
+    await tester.tap(find.byKey(kHomeDockSearchKey));
     await settle(tester);
 
-    expect(find.byType(WorkspaceSessionsScreen), findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Search')),
-      findsOneWidget,
-    );
-    expect(find.byKey(kWorkspaceSessionSearchKey), findsOneWidget);
+    expect(find.byType(HomeSearchSheet), findsOneWidget);
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
       isTrue,
     );
+
+    await tester.enterText(find.byType(EditableText), 'search');
+    await settle(tester);
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(HomeSearchSheet),
+      matching: find.text(text),
+    );
+    expect(inSheet('Searchable chat'), findsOneWidget);
+    expect(inSheet('Other work'), findsNothing);
+    // The way into the full search (message text, AI) stays offered.
+    expect(find.byKey(kHomeSearchAllChatsKey), findsOneWidget);
+
+    await tester.tap(inSheet('Searchable chat'));
+    await settle(tester);
+
+    expect(opened, ['s1']);
   });
 
   testWidgets('Home opens an actionable Inbox with a count', (tester) async {
@@ -1523,7 +1687,7 @@ void main() {
   });
 
   group('the global New button', () {
-    testWidgets('is offered on Home and Chats', (tester) async {
+    testWidgets('Home offers the dock, Chats the chooser', (tester) async {
       await _pump(
         tester,
         connection: _connection(desktopGatewayUrl: 'https://host:8642'),
@@ -1532,7 +1696,9 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.byKey(kWorkspaceNewChatButtonKey), findsOneWidget);
+      // Home starts chats from its dock; the chooser lives on Chats.
+      expect(find.byKey(kHomeDockComposeKey), findsOneWidget);
+      expect(find.byKey(kWorkspaceNewChatButtonKey), findsNothing);
 
       await tester.tap(find.text(HermesDestination.chats.label(l10n)).last);
       await settle(tester);
@@ -1575,7 +1741,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
 
       for (final mode in NewChatMode.values) {
@@ -1591,7 +1757,7 @@ void main() {
       await _pump(tester, connection: _connection(), sessions: const []);
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
 
       expect(find.text(NewChatMode.projectChat.label(l10n)), findsOneWidget);
@@ -1624,7 +1790,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       await tester.tap(find.text(NewChatMode.quickChat.label(l10n)));
       await settle(tester);
@@ -1672,7 +1838,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       await tester.tap(find.text(NewChatMode.projectChat.label(l10n)));
       await settle(tester);
@@ -1710,7 +1876,7 @@ void main() {
         );
         await settle(tester);
 
-        await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+        await _tapNew(tester);
         await settle(tester);
         await tester.tap(find.text(NewChatMode.projectChat.label(l10n)));
         await settle(tester);
@@ -1744,7 +1910,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       await tester.tap(find.text(NewChatMode.projectChat.label(l10n)));
       await settle(tester);
@@ -1774,7 +1940,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       await tester.tap(find.text(NewChatMode.projectChat.label(l10n)));
       await settle(tester);
@@ -1793,7 +1959,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       Navigator.of(
         tester.element(find.text(NewChatMode.quickChat.label(l10n))),
@@ -1815,7 +1981,7 @@ void main() {
       await settle(tester);
 
       for (var i = 0; i < 2; i++) {
-        await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+        await _tapNew(tester);
         await settle(tester);
         await tester.tap(find.text(NewChatMode.quickChat.label(l10n)));
         await settle(tester);
@@ -1831,7 +1997,7 @@ void main() {
       await _pump(tester, connection: _connection(), sessions: const []);
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       await tester.tap(find.text(NewChatMode.quickChat.label(l10n)));
       await tester.pump();
@@ -2201,7 +2367,7 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await settle(tester);
       await tester.tap(find.text(NewChatMode.projectChat.label(l10n)));
       await settle(tester);

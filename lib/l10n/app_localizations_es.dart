@@ -9,6 +9,26 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get all_servers => 'Todos los servidores';
+
+  @override
+  String server_menu(String label) {
+    return 'Servidor $label: cambiar o ajustes';
+  }
+
+  @override
+  String get ask_hermes => 'Pregunta a Hermes';
+
+  @override
+  String get search_chats_and_projects => 'Buscar chats y proyectos';
+
+  @override
+  String get no_chats_or_projects_match => 'Ningún chat ni proyecto coincide.';
+
+  @override
+  String get new_chat_action => 'Nuevo chat';
+
+  @override
   String get summarizing_conversation => 'Resumiendo la conversación…';
 
   @override

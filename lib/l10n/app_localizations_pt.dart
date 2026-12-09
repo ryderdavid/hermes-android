@@ -9,6 +9,27 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get all_servers => 'Todos os servidores';
+
+  @override
+  String server_menu(String label) {
+    return 'Servidor $label: mudar ou definições';
+  }
+
+  @override
+  String get ask_hermes => 'Perguntar ao Hermes';
+
+  @override
+  String get search_chats_and_projects => 'Pesquisar conversas e projetos';
+
+  @override
+  String get no_chats_or_projects_match =>
+      'Nenhuma conversa ou projeto corresponde.';
+
+  @override
+  String get new_chat_action => 'Nova conversa';
+
+  @override
   String get summarizing_conversation => 'Resumindo a conversa…';
 
   @override
@@ -7275,6 +7296,27 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get all_servers => 'Todos os servidores';
+
+  @override
+  String server_menu(String label) {
+    return 'Servidor $label: trocar ou configurações';
+  }
+
+  @override
+  String get ask_hermes => 'Pergunte ao Hermes';
+
+  @override
+  String get search_chats_and_projects => 'Pesquisar conversas e projetos';
+
+  @override
+  String get no_chats_or_projects_match =>
+      'Nenhuma conversa ou projeto corresponde.';
+
+  @override
+  String get new_chat_action => 'Nova conversa';
 
   @override
   String get summarizing_conversation => 'Resumindo a conversa…';
