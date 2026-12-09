@@ -27,9 +27,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get ai_assisted_filing => 'AIによる仕分け';
-
-  @override
   String get api_key => 'APIキー';
 
   @override
@@ -128,9 +125,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get archived_quick_chats => 'アーカイブ済みクイックチャット';
 
   @override
-  String get artifacts_attachments_and_generated_media => '成果物、添付ファイル、生成メディア';
-
-  @override
   String get ask_ai_to_find_a_conversation => 'AIに会話を探させる';
 
   @override
@@ -208,10 +202,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browse_server_files => 'サーバーファイルを閲覧';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'プロジェクトの背後にあるminiserverフォルダを閲覧';
-
-  @override
   String get cancel => 'キャンセル';
 
   @override
@@ -252,6 +242,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get chats_that_are_not_assigned_to_a_project =>
       'プロジェクトに割り当てられていないチャット';
+
+  @override
+  String get more_files_subtitle => 'プロジェクトのフォルダー';
+
+  @override
+  String get more_archived_quick_subtitle => '復元できる以前のクイックチャット';
+
+  @override
+  String get more_assets_subtitle => 'チャットの添付ファイルとメディア';
+
+  @override
+  String get more_memory_subtitle => 'Hermes があなたについて覚えていること';
+
+  @override
+  String get more_dashboard_subtitle => 'その他すべてはウェブダッシュボードで';
+
+  @override
+  String get not_available_yet => 'まだ利用できません';
+
+  @override
+  String get activity_empty_title => '現在実行中のものはありません';
+
+  @override
+  String get activity_empty_body => '処理中のチャットや、あなたの対応を待っているチャットがここに表示されます。';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -523,10 +537,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cron_run => 'Cron実行';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '端末間の並び順と、取り消し可能な一括整理';
-
-  @override
   String get current_profile_default => '現在のプロファイルのデフォルト';
 
   @override
@@ -640,9 +650,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you => 'Hermesが記憶している永続的な情報';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       'プロジェクト内の永続的な作業。Desktopと共有されます。';
 
@@ -684,10 +691,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       'すべての会話はすでにプロジェクトに割り当てられています。';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'まだネイティブ対応していないすべての機能（認証済みWebダッシュボード）';
 
   @override
   String get explain_the_attached_content_clearly => '添付コンテンツをわかりやすく説明して。';
@@ -1028,20 +1031,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_projects => '案件';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermesゲートウェイに訂正対応の仕分けコントラクトが必要です。';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       '到達可能なHermesダッシュボードが必要です。この接続のホスト・ポート・認証情報を確認してください。';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermesゲートウェイに永続的なピン順序・バッチ変更・取り消しのコントラクトが必要です。';
 
   @override
   String get needs_you => '対応が必要';
@@ -1154,10 +1145,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get no_text_shared => '共有されたテキストはありません';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '保留中・実行中・最近完了したターンはありません。開始した作業はここに表示されます。';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed =>
       '入力が必要なターンや失敗したターンはありません。';
 
@@ -1173,9 +1160,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nothing_here => 'ここには何もありません';
-
-  @override
-  String get nothing_is_running => '実行中のものはありません';
 
   @override
   String get nothing_needs_you => '対応が必要なものはありません';
@@ -1226,9 +1210,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '任意。メモリ/Cron/スキル/設定タブで使用します。空欄のままにすると、デフォルトのダッシュボードポート（9119）をログインなしで使用します。';
 
   @override
-  String get organization => '整理';
-
-  @override
   String get other_answer => 'その他の回答';
 
   @override
@@ -1242,9 +1223,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phone_or_tablet => 'スマホまたはタブレット';
-
-  @override
-  String get pin_batch_and_undo => 'ピン留め・一括操作・取り消し';
 
   @override
   String get plugin_notifications => 'プラグイン通知';
@@ -1468,10 +1446,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get review_local_spaces => 'ローカルスペースを確認';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '保持期間を過ぎたクイックチャットを確認または昇格';
 
   @override
   String get review_the_attached_content => '添付コンテンツを確認して。';
@@ -1774,10 +1748,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => '送信済み、Hermesの応答待ち';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'プロジェクトを提案し、あなたの修正から学習します';
 
   @override
   String get summarize_the_attached_content => '添付コンテンツを要約して。';

@@ -31,6 +31,7 @@ import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
+
 /// Reads the timeline. Injectable so the pane can be tested — and later
 /// re-pointed at a cache or a gateway feed — without reaching for a journal.
 typedef ActivityFeedLoader = Future<ActivityFeed> Function();
@@ -117,8 +118,9 @@ class ActivityPaneState extends State<ActivityPane> {
       if (_error != null) {
         return ErrorState(
           title: context.l10n.could_not_read_activity,
-          message:
-              context.l10n.activity_reads_the_durable_turn_journal_to_know_what_hermes,
+          message: context
+              .l10n
+              .activity_reads_the_durable_turn_journal_to_know_what_hermes,
           onRetry: _load,
         );
       }
@@ -156,10 +158,10 @@ class ActivityPaneState extends State<ActivityPane> {
                     : HermesIcons.bolt,
                 title: widget.actionableOnly
                     ? context.l10n.inbox_is_clear
-                    : context.l10n.nothing_is_running,
+                    : context.l10n.activity_empty_title,
                 message: widget.actionableOnly
                     ? context.l10n.no_turn_needs_your_input_or_has_failed
-                    : context.l10n.no_turn_is_blocked_in_flight_or_recently_finished_work,
+                    : context.l10n.activity_empty_body,
               ),
             )
           else
@@ -171,10 +173,7 @@ class ActivityPaneState extends State<ActivityPane> {
 
   List<Widget> _group(ActivityGroup group) {
     return [
-      SectionHeader(
-        title: group.title(context.l10n),
-        count: group.totalCount,
-      ),
+      SectionHeader(title: group.title(context.l10n), count: group.totalCount),
       SegmentedListGroup(
         padding: const EdgeInsets.fromLTRB(
           HermesSpacing.lg,
@@ -185,12 +184,12 @@ class ActivityPaneState extends State<ActivityPane> {
         children: [
           for (final item in group.items)
             _ActivityItemCard(
-            item: item,
-            now: _now,
-            onTap: widget.onOpenItem == null
-                ? null
-                : () => widget.onOpenItem!(item),
-          ),
+              item: item,
+              now: _now,
+              onTap: widget.onOpenItem == null
+                  ? null
+                  : () => widget.onOpenItem!(item),
+            ),
         ],
       ),
       if (group.overflow > 0) _OverflowNote(count: group.overflow),
@@ -286,7 +285,9 @@ class _ActivityItemCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  title == null || title.isEmpty ? context.l10n.untitled_chat : title,
+                  title == null || title.isEmpty
+                      ? context.l10n.untitled_chat
+                      : title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.section.copyWith(

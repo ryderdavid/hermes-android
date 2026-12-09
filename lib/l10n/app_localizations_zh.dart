@@ -27,9 +27,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get ai_assisted_filing => 'AI 辅助归档';
-
-  @override
   String get api_key => 'API 密钥';
 
   @override
@@ -128,9 +125,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archived_quick_chats => '已归档的快速聊天';
 
   @override
-  String get artifacts_attachments_and_generated_media => '构件、附件和生成的内容';
-
-  @override
   String get ask_ai_to_find_a_conversation => '让 AI 查找对话';
 
   @override
@@ -207,10 +201,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get browse_server_files => '浏览服务器文件';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      '浏览项目背后的 miniserver 文件夹';
-
-  @override
   String get cancel => '取消';
 
   @override
@@ -250,6 +240,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chats_that_are_not_assigned_to_a_project => '未分配至项目的聊天';
+
+  @override
+  String get more_files_subtitle => '项目背后的文件夹';
+
+  @override
+  String get more_archived_quick_subtitle => '可以恢复的较早快速聊天';
+
+  @override
+  String get more_assets_subtitle => '聊天中的附件和媒体';
+
+  @override
+  String get more_memory_subtitle => 'Hermes 记住的关于你的信息';
+
+  @override
+  String get more_dashboard_subtitle => '其他所有内容，请在网页仪表板中查看';
+
+  @override
+  String get not_available_yet => '暂不可用';
+
+  @override
+  String get activity_empty_title => '目前没有正在运行的内容';
+
+  @override
+  String get activity_empty_body => '正在处理或等待你回复的聊天会显示在这里。';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -520,10 +534,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cron_run => 'Cron 运行';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '跨设备排序与可撤销的批量整理';
-
-  @override
   String get current_profile_default => '当前配置档案默认值';
 
   @override
@@ -635,9 +645,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you => 'Hermes 记录的关于你的持久事实';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       '项目内的持久工作内容，已与 Desktop 共享。';
 
@@ -678,10 +685,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       '所有对话均已分配至某个项目。';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      '所有尚未原生支持的功能，均可在已认证的 Web 仪表盘中查看';
 
   @override
   String get explain_the_attached_content_clearly => '清晰解释附件内容。';
@@ -1021,20 +1024,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_projects => '项目';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备支持纠错感知的文件归档契约。';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       '需要可访问的 Hermes 仪表盘。请检查此连接的主机、端口和凭据。';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备服务端权威的资产索引。';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermes 网关中需要具备持久化的置顶排序、批量变更和撤销契约。';
 
   @override
   String get needs_you => '需要你';
@@ -1146,10 +1137,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get no_text_shared => '未共享文本';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '没有被阻塞、进行中或最近完成的轮次。你开始的工作会显示在这里。';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed => '没有需要你输入或失败的轮次。';
 
   @override
@@ -1164,9 +1151,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nothing_here => '这里什么也没有';
-
-  @override
-  String get nothing_is_running => '没有正在运行的内容';
 
   @override
   String get nothing_needs_you => '一切正常，无需处理';
@@ -1215,9 +1199,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '可选。用于“记忆”、“Cron”、“技能”、“设置”标签页。留空则使用默认仪表盘端口（9119）且无需登录。';
 
   @override
-  String get organization => '组织';
-
-  @override
   String get other_answer => '其他回答';
 
   @override
@@ -1231,9 +1212,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phone_or_tablet => '手机或平板电脑';
-
-  @override
-  String get pin_batch_and_undo => '置顶、批量操作与撤销';
 
   @override
   String get plugin_notifications => '插件通知';
@@ -1455,10 +1433,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get review_local_spaces => '检查本地空间';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '查看或提升超出保留期限的快速聊天';
 
   @override
   String get review_the_attached_content => '查看附件内容。';
@@ -1758,10 +1732,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => '已提交，等待 Hermes 响应';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      '建议项目并从你的更正中学习';
 
   @override
   String get summarize_the_attached_content => '总结附件内容。';
@@ -7058,9 +7028,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get ai_assisted_filing => 'AI 辅助归档';
-
-  @override
   String get api_key => 'API 密钥';
 
   @override
@@ -7159,9 +7126,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get archived_quick_chats => '已归档的快速聊天';
 
   @override
-  String get artifacts_attachments_and_generated_media => '构件、附件和生成的内容';
-
-  @override
   String get ask_ai_to_find_a_conversation => '让 AI 查找对话';
 
   @override
@@ -7238,10 +7202,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get browse_server_files => '浏览服务器文件';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      '浏览项目背后的 miniserver 文件夹';
-
-  @override
   String get cancel => '取消';
 
   @override
@@ -7281,6 +7241,30 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chats_that_are_not_assigned_to_a_project => '未分配至项目的聊天';
+
+  @override
+  String get more_files_subtitle => '项目背后的文件夹';
+
+  @override
+  String get more_archived_quick_subtitle => '可以恢复的较早快速聊天';
+
+  @override
+  String get more_assets_subtitle => '聊天中的附件和媒体';
+
+  @override
+  String get more_memory_subtitle => 'Hermes 记住的关于你的信息';
+
+  @override
+  String get more_dashboard_subtitle => '其他所有内容，请在网页仪表板中查看';
+
+  @override
+  String get not_available_yet => '暂不可用';
+
+  @override
+  String get activity_empty_title => '目前没有正在运行的内容';
+
+  @override
+  String get activity_empty_body => '正在处理或等待你回复的聊天会显示在这里。';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -7545,10 +7529,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cron_run => 'Cron 运行';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      '跨设备排序与可撤销的批量整理';
-
-  @override
   String get current_profile_default => '当前配置档案默认值';
 
   @override
@@ -7660,9 +7640,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you => 'Hermes 记录的关于你的持久事实';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       '项目内的持久工作内容，已与 Desktop 共享。';
 
@@ -7703,10 +7680,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       '所有对话均已分配至某个项目。';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      '所有尚未原生支持的功能，均可在已认证的 Web 仪表盘中查看';
 
   @override
   String get explain_the_attached_content_clearly => '清晰解释附件内容。';
@@ -8046,20 +8019,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nav_projects => '项目';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备支持纠错感知的文件归档契约。';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       '需要可访问的 Hermes 仪表盘。请检查此连接的主机、端口和凭据。';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Hermes 网关中需要具备服务端权威的资产索引。';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Hermes 网关中需要具备持久化的置顶排序、批量变更和撤销契约。';
 
   @override
   String get needs_you => '需要你';
@@ -8171,10 +8132,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get no_text_shared => '未共享文本';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      '没有被阻塞、进行中或最近完成的轮次。你开始的工作会显示在这里。';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed => '没有需要你输入或失败的轮次。';
 
   @override
@@ -8189,9 +8146,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nothing_here => '这里什么也没有';
-
-  @override
-  String get nothing_is_running => '没有正在运行的内容';
 
   @override
   String get nothing_needs_you => '一切正常，无需处理';
@@ -8240,9 +8194,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '可选。用于“记忆”、“Cron”、“技能”、“设置”标签页。留空则使用默认仪表盘端口（9119）且无需登录。';
 
   @override
-  String get organization => '组织';
-
-  @override
   String get other_answer => '其他回答';
 
   @override
@@ -8256,9 +8207,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get phone_or_tablet => '手机或平板电脑';
-
-  @override
-  String get pin_batch_and_undo => '置顶、批量操作与撤销';
 
   @override
   String get plugin_notifications => '插件通知';
@@ -8480,10 +8428,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get review_local_spaces => '检查本地空间';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      '查看或提升超出保留期限的快速聊天';
 
   @override
   String get review_the_attached_content => '查看附件内容。';
@@ -8720,10 +8664,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get submitted_waiting_for_hermes => '已提交，等待 Hermes 响应';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      '建议项目并从你的更正中学习';
 
   @override
   String get summarize_the_attached_content => '总结附件内容。';

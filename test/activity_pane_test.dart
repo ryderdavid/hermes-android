@@ -211,7 +211,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EmptyState), findsOneWidget);
-    expect(find.text('Nothing is running'), findsOneWidget);
+    expect(find.text('Nothing running right now'), findsOneWidget);
   });
 
   testWidgets('Inbox mode only shows work that needs action', (tester) async {

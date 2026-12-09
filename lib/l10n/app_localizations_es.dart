@@ -27,9 +27,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ai_assisted_filing => 'Archivado asistido por IA';
-
-  @override
   String get api_key => 'Clave de API';
 
   @override
@@ -131,10 +128,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get archived_quick_chats => 'Chats rápidos archivados';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      'Artefactos, adjuntos y contenido generado';
-
-  @override
   String get ask_ai_to_find_a_conversation =>
       'Pedir a la IA que busque una conversación';
 
@@ -216,10 +209,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get browse_server_files => 'Explorar archivos del servidor';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'Explora las carpetas de miniserver detrás de tus proyectos';
-
-  @override
   String get cancel => 'Cancelar';
 
   @override
@@ -260,6 +249,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chats_that_are_not_assigned_to_a_project =>
       'Chats que no están asignados a un proyecto';
+
+  @override
+  String get more_files_subtitle => 'Carpetas detrás de tus proyectos';
+
+  @override
+  String get more_archived_quick_subtitle =>
+      'Chats rápidos antiguos que puedes restaurar';
+
+  @override
+  String get more_assets_subtitle =>
+      'Adjuntos y contenido multimedia de tus chats';
+
+  @override
+  String get more_memory_subtitle => 'Lo que Hermes recuerda de ti';
+
+  @override
+  String get more_dashboard_subtitle => 'Todo lo demás, en el panel web';
+
+  @override
+  String get not_available_yet => 'Aún no disponible';
+
+  @override
+  String get activity_empty_title => 'No hay nada en curso ahora mismo';
+
+  @override
+  String get activity_empty_body =>
+      'Aquí aparecen los chats que están trabajando o esperándote.';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -541,10 +557,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cron_run => 'Ejecución de Cron';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      'Ordenación entre dispositivos y organización masiva reversible';
-
-  @override
   String get current_profile_default =>
       'Valor predeterminado del perfil actual';
 
@@ -663,10 +675,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you =>
-      'Datos duraderos que Hermes guarda sobre ti';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       'Trabajo duradero dentro de uno de tus proyectos, compartido con Desktop.';
 
@@ -709,10 +717,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       'Todas las conversaciones ya están asignadas a un proyecto.';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'Todo lo que aún no es nativo, en el panel web autenticado';
 
   @override
   String get explain_the_attached_content_clearly =>
@@ -1061,20 +1065,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nav_projects => 'Proyectos';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Requiere un contrato de archivado con corrección de errores en el Gateway de Hermes.';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       'Requiere un panel de Hermes accesible. Comprueba el host, el puerto y las credenciales de esta conexión.';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Requiere un índice de recursos autoritativo del servidor en el Gateway de Hermes.';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Requiere contratos de orden de fijados, mutación por lotes y deshacer en el Gateway de Hermes.';
 
   @override
   String get needs_you => 'Te necesita';
@@ -1189,10 +1181,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get no_text_shared => 'No se compartió texto';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      'Ningún turno está bloqueado, en curso o finalizado recientemente. El trabajo que inicies aparecerá aquí.';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed =>
       'Ningún turno necesita tu entrada ni ha fallado.';
 
@@ -1209,9 +1197,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nothing_here => 'No hay nada aquí';
-
-  @override
-  String get nothing_is_running => 'No hay nada en ejecución';
 
   @override
   String get nothing_needs_you => 'Nada te necesita';
@@ -1263,9 +1248,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Opcional. Para las pestañas Memoria/Cron/Habilidades/Ajustes. Déjalo en blanco para usar el puerto predeterminado del panel (9119) sin inicio de sesión.';
 
   @override
-  String get organization => 'Organización';
-
-  @override
   String get other_answer => 'Otra respuesta';
 
   @override
@@ -1279,9 +1261,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phone_or_tablet => 'Teléfono o tableta';
-
-  @override
-  String get pin_batch_and_undo => 'Fijar, por lotes y deshacer';
 
   @override
   String get plugin_notifications => 'Notificaciones de complementos';
@@ -1508,10 +1487,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get review_local_spaces => 'Revisar espacios locales';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      'Revisar o promover chats rápidos que superaron su período de retención';
 
   @override
   String get review_the_attached_content => 'Revisa el contenido adjunto.';
@@ -1821,10 +1796,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => 'Enviado, esperando a Hermes';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'Sugerir proyectos y aprender de tus correcciones';
 
   @override
   String get summarize_the_attached_content => 'Resume el contenido adjunto.';

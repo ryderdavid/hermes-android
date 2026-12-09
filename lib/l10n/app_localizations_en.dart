@@ -27,9 +27,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ai_assisted_filing => 'AI-assisted filing';
-
-  @override
   String get api_key => 'API Key';
 
   @override
@@ -130,10 +127,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archived_quick_chats => 'Archived quick chats';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      'Artifacts, attachments, and generated media';
-
-  @override
   String get ask_ai_to_find_a_conversation => 'Ask AI to find a conversation';
 
   @override
@@ -213,10 +206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browse_server_files => 'Browse server files';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'Browse the miniserver folders behind your projects';
-
-  @override
   String get cancel => 'Cancel';
 
   @override
@@ -256,7 +245,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chats_that_are_not_assigned_to_a_project =>
-      'Chats that are not assigned to a Project';
+      'Chats that are not assigned to a project';
+
+  @override
+  String get more_files_subtitle => 'Folders behind your projects';
+
+  @override
+  String get more_archived_quick_subtitle =>
+      'Older quick chats you can restore';
+
+  @override
+  String get more_assets_subtitle => 'Attachments and media from your chats';
+
+  @override
+  String get more_memory_subtitle => 'What Hermes remembers about you';
+
+  @override
+  String get more_dashboard_subtitle => 'Everything else, in the web dashboard';
+
+  @override
+  String get not_available_yet => 'Not available yet';
+
+  @override
+  String get activity_empty_title => 'Nothing running right now';
+
+  @override
+  String get activity_empty_body =>
+      'Chats that are working, or waiting on you, show up here.';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -535,10 +550,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cron_run => 'Cron run';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      'Cross-device ordering and reversible bulk organization';
-
-  @override
   String get current_profile_default => 'Current profile default';
 
   @override
@@ -653,10 +664,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you =>
-      'Durable facts Hermes keeps about you';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       'Durable work inside one of your projects, shared with Desktop.';
 
@@ -699,10 +706,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       'Every conversation is already assigned to a Project.';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'Everything not yet native, in the authenticated web dashboard';
 
   @override
   String get explain_the_attached_content_clearly =>
@@ -1048,20 +1051,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_projects => 'Projects';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Needs a correction-aware filing contract in the Hermes Gateway.';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       'Needs a reachable Hermes dashboard. Check the host, port, and credentials of this connection.';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Needs a server-authoritative Assets index in the Hermes Gateway.';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Needs durable pin ordering, batch mutation, and undo contracts in the Hermes Gateway.';
 
   @override
   String get needs_you => 'Needs you';
@@ -1175,10 +1166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_text_shared => 'No text shared';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      'No turn is blocked, in flight, or recently finished. Work you start will show up here.';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed =>
       'No turn needs your input or has failed.';
 
@@ -1195,9 +1182,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothing_here => 'Nothing here';
-
-  @override
-  String get nothing_is_running => 'Nothing is running';
 
   @override
   String get nothing_needs_you => 'Nothing needs you';
@@ -1249,9 +1233,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional. For the Memory/Cron/Skills/Settings tabs. Leave blank to use the default dashboard port (9119) with no login.';
 
   @override
-  String get organization => 'Organization';
-
-  @override
   String get other_answer => 'Other answer';
 
   @override
@@ -1265,9 +1246,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phone_or_tablet => 'Phone or tablet';
-
-  @override
-  String get pin_batch_and_undo => 'Pin, batch and undo';
 
   @override
   String get plugin_notifications => 'Plugin notifications';
@@ -1494,10 +1472,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get review_local_spaces => 'Review local spaces';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      'Review or promote quick chats past their retention period';
 
   @override
   String get review_the_attached_content => 'Review the attached content.';
@@ -1805,10 +1779,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => 'Submitted, waiting for Hermes';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'Suggest Projects and learn from your corrections';
 
   @override
   String get summarize_the_attached_content =>

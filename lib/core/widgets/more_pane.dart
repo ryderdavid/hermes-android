@@ -9,9 +9,9 @@
 ///
 /// Two rules drive this file:
 ///
-/// 1. **Never hide a capability.** A surface that is not built yet is listed
-///    as `Coming next`, and a surface the server cannot serve is listed as
-///    disabled *with a precise reason* — never removed from the list.
+/// 1. **Plain words only.** A surface the server cannot serve is listed as
+///    disabled with a short reason in user terms, never an implementation
+///    note. Roadmap-only ideas with no surface at all are not listed.
 /// 2. **Explain, do not crash.** Availability is data, so tests can assert it
 ///    without pumping a widget, and the pane simply renders it.
 library;
@@ -24,6 +24,7 @@ import 'hermes_components.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
+
 /// Whether a More entry can be opened right now, and why not when it cannot.
 enum MoreEntryAvailability {
   /// Usable now.
@@ -105,13 +106,13 @@ List<MoreSection> buildMoreSections({
         MoreEntry(
           id: 'archived-quick',
           title: l10n.archived_quick_chats,
-          subtitle: l10n.review_or_promote_quick_chats_past_their_retention_period,
+          subtitle: l10n.more_archived_quick_subtitle,
           icon: HermesIcons.archive,
         ),
         MoreEntry(
           id: 'files',
           title: l10n.files,
-          subtitle: l10n.browse_the_miniserver_folders_behind_your_projects,
+          subtitle: l10n.more_files_subtitle,
           icon: HermesIcons.folderOpen,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
@@ -119,34 +120,10 @@ List<MoreSection> buildMoreSections({
         MoreEntry(
           id: 'assets',
           title: l10n.assets,
-          subtitle: l10n.artifacts_attachments_and_generated_media,
+          subtitle: l10n.more_assets_subtitle,
           icon: HermesIcons.image,
           availability: MoreEntryAvailability.unavailable,
-          unavailableReason:
-              l10n.needs_a_server_authoritative_assets_index_in_the_hermes_gateway,
-        ),
-      ],
-    ),
-    MoreSection(
-      title: l10n.organization,
-      entries: [
-        MoreEntry(
-          id: 'pin-batch-undo',
-          title: l10n.pin_batch_and_undo,
-          subtitle: l10n.cross_device_ordering_and_reversible_bulk_organization,
-          icon: HermesIcons.pushPin,
-          availability: MoreEntryAvailability.unavailable,
-          unavailableReason:
-              l10n.needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in,
-        ),
-        MoreEntry(
-          id: 'ai-filing',
-          title: l10n.ai_assisted_filing,
-          subtitle: l10n.suggest_projects_and_learn_from_your_corrections,
-          icon: HermesIcons.autoFixHigh,
-          availability: MoreEntryAvailability.unavailable,
-          unavailableReason:
-              l10n.needs_a_correction_aware_filing_contract_in_the_hermes_gateway,
+          unavailableReason: l10n.not_available_yet,
         ),
       ],
     ),
@@ -172,7 +149,7 @@ List<MoreSection> buildMoreSections({
         MoreEntry(
           id: 'memory',
           title: l10n.memory,
-          subtitle: l10n.durable_facts_hermes_keeps_about_you,
+          subtitle: l10n.more_memory_subtitle,
           icon: HermesIcons.psychology,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
@@ -191,8 +168,7 @@ List<MoreSection> buildMoreSections({
         MoreEntry(
           id: 'dashboard',
           title: l10n.open_the_hermes_dashboard,
-          subtitle:
-              l10n.everything_not_yet_native_in_the_authenticated_web_dashboard,
+          subtitle: l10n.more_dashboard_subtitle,
           icon: HermesIcons.openInNew,
           availability: dashboardBacked(),
           unavailableReason: dashboardReason(),
