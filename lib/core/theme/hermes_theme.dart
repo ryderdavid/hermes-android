@@ -713,11 +713,20 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
       shape: const RoundedRectangleBorder(borderRadius: HermesRadius.sheet),
     ),
+    // Owner deviation from M3E (nav-accent-selection): no indicator
+    // container; the selected destination is primary with a semibold label.
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: scheme.surface,
-      indicatorColor: scheme.secondaryContainer,
-      selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
+      useIndicator: false,
+      selectedIconTheme: IconThemeData(color: scheme.primary),
       unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
+      selectedLabelTextStyle: tokens.typography.label.copyWith(
+        color: scheme.primary,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: tokens.typography.label.copyWith(
+        color: scheme.onSurfaceVariant,
+      ),
     ),
     // The bar must keep every label on one line. At the 12sp label ramp the
     // longest catalogue entries overflow their destination and wrap — ja
@@ -727,14 +736,16 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
     navigationBarTheme: NavigationBarThemeData(
       height: 64,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      // Owner deviation from M3E (nav-accent-selection): no pill. The
+      // selected icon and label are primary, the label semibold.
       indicatorShape: const StadiumBorder(),
       backgroundColor: scheme.surfaceContainer,
-      indicatorColor: scheme.secondaryContainer,
+      indicatorColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? scheme.onSecondaryContainer
+              ? scheme.primary
               : scheme.onSurfaceVariant,
         ),
       ),
@@ -743,8 +754,11 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
           fontSize: 11,
           letterSpacing: 0,
           height: 1.2,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : null,
           color: states.contains(WidgetState.selected)
-              ? scheme.onSurface
+              ? scheme.primary
               : scheme.onSurfaceVariant,
         );
       }),
