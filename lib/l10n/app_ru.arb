@@ -43,7 +43,7 @@
   "archived_quick_chats": "Архивированные быстрые чаты",
   "ask_ai_to_find_a_conversation": "Попросить ИИ найти диалог",
   "assets": "Ресурсы",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Ресурсам нужен серверный авторитетный индекс в шлюзе Hermes, прежде чем их можно будет показывать по проектам.",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Файлы и медиа из чатов этого проекта появятся здесь, когда Hermes начнёт это поддерживать.",
   "assets_unavailable": "Ресурсы недоступны",
   "attach_image_or_file": "Прикрепить изображение или файл",
   "attachment_drafts": "Черновики вложений",

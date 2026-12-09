@@ -43,7 +43,7 @@
   "archived_quick_chats": "Discussions rapides archivées",
   "ask_ai_to_find_a_conversation": "Demander à l'IA de trouver une discussion",
   "assets": "Ressources",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Les ressources nécessitent un index faisant autorité côté serveur dans la passerelle Hermes avant de pouvoir être affichées par projet.",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Les fichiers et médias des discussions de ce projet apparaîtront ici dès que Hermes le prendra en charge.",
   "assets_unavailable": "Ressources indisponibles",
   "attach_image_or_file": "Joindre une image ou un fichier",
   "attachment_drafts": "Brouillons de pièces jointes",

@@ -155,7 +155,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Ресурсам нужен серверный авторитетный индекс в шлюзе Hermes, прежде чем их можно будет показывать по проектам.';
+      'Файлы и медиа из чатов этого проекта появятся здесь, когда Hermes начнёт это поддерживать.';
 
   @override
   String get assets_unavailable => 'Ресурсы недоступны';

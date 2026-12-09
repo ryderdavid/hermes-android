@@ -151,7 +151,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      '에셋을 프로젝트별로 표시하려면 Hermes 게이트웨이에 서버 권한 에셋 색인이 필요합니다.';
+      'Hermes가 지원하면 이 프로젝트 채팅의 파일과 미디어가 여기에 표시됩니다.';
 
   @override
   String get assets_unavailable => '에셋을 사용할 수 없음';

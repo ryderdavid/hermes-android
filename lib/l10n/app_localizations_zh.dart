@@ -152,7 +152,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      '资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。';
+      'Hermes 支援後，此專案聊天中的檔案和媒體會顯示在這裡。';
 
   @override
   String get assets_unavailable => '资产不可用';
@@ -7173,7 +7173,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      '资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。';
+      'Hermes 支持后，此项目聊天中的文件和媒体会显示在这里。';
 
   @override
   String get assets_unavailable => '资产不可用';

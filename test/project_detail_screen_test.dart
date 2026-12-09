@@ -443,7 +443,7 @@ void main() {
     expect(find.textContaining('hermes-android'), findsWidgets);
   });
 
-  testWidgets('Assets tab explains the missing server index', (tester) async {
+  testWidgets('Assets tab says plainly that assets are not here yet', (tester) async {
     await _pump(
       tester,
       load: ({required refresh}) async => ProjectSessionsView(
@@ -458,7 +458,7 @@ void main() {
     await _go(tester, ProjectDestination.assets);
 
     expect(
-      find.textContaining('server-authoritative Assets index'),
+      find.textContaining('once Hermes supports it'),
       findsOneWidget,
     );
   });

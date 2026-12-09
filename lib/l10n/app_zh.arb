@@ -43,7 +43,7 @@
   "archived_quick_chats": "已归档的快速聊天",
   "ask_ai_to_find_a_conversation": "让 AI 查找对话",
   "assets": "资产",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "资产需要在 Hermes 网关中建立服务器权威资产索引，然后才能按项目显示。",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Hermes 支援後，此專案聊天中的檔案和媒體會顯示在這裡。",
   "assets_unavailable": "资产不可用",
   "attach_image_or_file": "附加图片或文件",
   "attachment_drafts": "附件草稿",

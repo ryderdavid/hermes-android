@@ -43,7 +43,7 @@
   "archived_quick_chats": "アーカイブ済みクイックチャット",
   "ask_ai_to_find_a_conversation": "AIに会話を探させる",
   "assets": "アセット",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "プロジェクトごとに表示するには、Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Hermes が対応すると、このプロジェクトのチャットのファイルとメディアがここに表示されます。",
   "assets_unavailable": "アセットを利用できません",
   "attach_image_or_file": "画像またはファイルを添付",
   "attachment_drafts": "添付ドラフト",

@@ -51,7 +51,7 @@
   "archived_quick_chats": "Archived quick chats",
   "ask_ai_to_find_a_conversation": "Ask AI to find a conversation",
   "assets": "Assets",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Assets need a server-authoritative Assets index in the Hermes Gateway before they can be shown per project.",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Files and media from this project's chats will show here once Hermes supports it.",
   "assets_unavailable": "Assets unavailable",
   "attach_image_or_file": "Attach image or file",
   "attachment_drafts": "Attachment drafts",

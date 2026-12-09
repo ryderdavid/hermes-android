@@ -157,7 +157,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Assets benötigen einen serverautoritativen Index im Hermes-Gateway, bevor sie pro Projekt angezeigt werden können.';
+      'Dateien und Medien aus den Chats dieses Projekts erscheinen hier, sobald Hermes das unterstützt.';
 
   @override
   String get assets_unavailable => 'Assets nicht verfügbar';

@@ -375,7 +375,7 @@ abstract class AppLocalizations {
   /// No description provided for @assets_need_a_server_authoritative_assets_index_in_the_hermes.
   ///
   /// In en, this message translates to:
-  /// **'Assets need a server-authoritative Assets index in the Hermes Gateway before they can be shown per project.'**
+  /// **'Files and media from this project\'s chats will show here once Hermes supports it.'**
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes;
 
   /// No description provided for @assets_unavailable.

@@ -157,7 +157,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Os recursos precisam de um índice autoritativo do servidor no Gateway do Hermes antes de serem exibidos por projeto.';
+      'Os ficheiros e multimédia das conversas deste projeto aparecerão aqui quando o Hermes o suportar.';
 
   @override
   String get assets_unavailable => 'Recursos indisponíveis';
@@ -7416,7 +7416,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Os recursos precisam de um índice autoritativo do servidor no Gateway do Hermes antes de serem exibidos por projeto.';
+      'Os arquivos e mídias das conversas deste projeto aparecerão aqui quando o Hermes oferecer suporte.';
 
   @override
   String get assets_unavailable => 'Recursos indisponíveis';

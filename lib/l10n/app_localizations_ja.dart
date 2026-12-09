@@ -152,7 +152,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'プロジェクトごとに表示するには、Hermesゲートウェイにサーバー権威のアセットインデックスが必要です。';
+      'Hermes が対応すると、このプロジェクトのチャットのファイルとメディアがここに表示されます。';
 
   @override
   String get assets_unavailable => 'アセットを利用できません';

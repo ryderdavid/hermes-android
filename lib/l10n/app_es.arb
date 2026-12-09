@@ -43,7 +43,7 @@
   "archived_quick_chats": "Chats rápidos archivados",
   "ask_ai_to_find_a_conversation": "Pedir a la IA que busque una conversación",
   "assets": "Recursos",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Los recursos necesitan un índice autoritativo del servidor en el Gateway de Hermes para poder mostrarse por proyecto.",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Los archivos y medios de los chats de este proyecto aparecerán aquí cuando Hermes lo admita.",
   "assets_unavailable": "Recursos no disponibles",
   "attach_image_or_file": "Adjuntar imagen o archivo",
   "attachment_drafts": "Borradores de adjuntos",

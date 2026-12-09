@@ -43,7 +43,7 @@
   "archived_quick_chats": "Archivierte Schnellchats",
   "ask_ai_to_find_a_conversation": "KI bitten, eine Unterhaltung zu finden",
   "assets": "Assets",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Assets benötigen einen serverautoritativen Index im Hermes-Gateway, bevor sie pro Projekt angezeigt werden können.",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Dateien und Medien aus den Chats dieses Projekts erscheinen hier, sobald Hermes das unterstützt.",
   "assets_unavailable": "Assets nicht verfügbar",
   "attach_image_or_file": "Bild oder Datei anhängen",
   "attachment_drafts": "Anhangsentwürfe",

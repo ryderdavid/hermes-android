@@ -43,7 +43,7 @@
   "archived_quick_chats": "보관된 빠른 채팅",
   "ask_ai_to_find_a_conversation": "AI에게 대화 찾기 요청",
   "assets": "에셋",
-  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "에셋을 프로젝트별로 표시하려면 Hermes 게이트웨이에 서버 권한 에셋 색인이 필요합니다.",
+  "assets_need_a_server_authoritative_assets_index_in_the_hermes": "Hermes가 지원하면 이 프로젝트 채팅의 파일과 미디어가 여기에 표시됩니다.",
   "assets_unavailable": "에셋을 사용할 수 없음",
   "attach_image_or_file": "이미지 또는 파일 첨부",
   "attachment_drafts": "첨부 파일 초안",
