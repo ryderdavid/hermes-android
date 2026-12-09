@@ -100,6 +100,35 @@ Lists (`segmented_list.dart`): `SegmentedListGroup`, `SegmentedTile` and
 and `M3EListAvatar`. The library item shows one title line and at most two
 subtitle lines; `subtitleMaxLines` above 2 has no effect.
 
+Buttons (`buttons.dart`, composer, theme):
+
+- `hermesTheme` sets `StyleVariant.material3Expressive` on the filled,
+  elevated, outlined and icon button themes and drops their own size,
+  padding and shape, so the library's press morph applies. Text and
+  segmented buttons have no expressive variant in material_ui. The
+  bundled-Material copy has no `StyleVariant`; the generator strips it and
+  those widgets keep M3 defaults.
+- `ConnectedButtonGroup` lays out its own row of the library's connected
+  `M3EButton`s instead of using `M3EButtonGroup`: the group fixes each
+  segment's height, which makes a small segment's touch target 40dp, below
+  the 48dp floor, and its connected type always stretches across the row.
+  `ConnectedButtonView` stays as the 48dp, labelled wrapper. Icon-only
+  segments use material_ui `Tooltip` (the library's `M3ETooltip` does not
+  open on long-press).
+- `SplitButton` is a thin adapter over `M3ESplitButton.filled` with
+  `M3EMenuEntry` items; its height is capped because the library stretches
+  in loose constraints. The approval dialog shows its sending indicator
+  beside the button (the library button has no slot for it).
+- Composer controls are material_ui `IconButton.filled`/`.filledTonal` on
+  the expressive variant at the 44dp the chat-composer spec requires; Stop
+  is the `square` shape variant (12dp corners, was 14).
+- `ChatEndAffordanceMotion` (show and hide springs) and an `AnimatedSize`
+  stay around `M3EExtendedFab`: the library has an appear morph but no hide
+  or retargeting, and jumps to a new width when the label changes.
+- Deviation: material_ui animates an icon button's shape change with its
+  own short curve, not a spring, so Send→Stop no longer springs (no caller
+  switches that button between the two today).
+
 Not yet converted: the app's own rows inside segmented groups (settings
 rows, home, project and activity cards, chat rows) still draw their own
 containers; moving them to `M3EListItem` is a follow-up.

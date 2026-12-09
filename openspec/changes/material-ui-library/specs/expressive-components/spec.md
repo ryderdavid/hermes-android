@@ -34,8 +34,12 @@ motion.
 ## MODIFIED Requirements
 
 ### Requirement: Spring motion
-Shape and position changes on primary controls (Send/Stop, connected-button selection, theme changes) SHALL animate with the library's Material 3 Expressive spring tokens rather than fixed-duration easing.
+Shape and position changes on primary controls (connected-button selection, theme changes, navigation selection) SHALL animate with the library's Material 3 Expressive spring tokens rather than fixed-duration easing. Icon buttons change shape with the motion material_ui gives the expressive variant.
+
+#### Scenario: Connected button selected
+- **WHEN** the user selects a button in a connected group
+- **THEN** its corners morph to fully round with the library's motion
 
 #### Scenario: Send becomes Stop
 - **WHEN** a turn starts
-- **THEN** the send button changes shape with a library spring as its icon changes to Stop
+- **THEN** the send button becomes the square Stop shape with material_ui's icon button shape motion
