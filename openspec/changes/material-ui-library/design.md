@@ -50,8 +50,59 @@ bundled Material library. Effects on `scripts/sync-upstream.sh`:
 
 ## Remaining custom widgets
 
-(Filled in from the conversion; each with the reason the library cannot
-cover it.)
+Each stays because the libraries cannot cover it (material_ui 1.13,
+material_3_expressive 1.2.4).
+
+Motion, shapes, progress (`lib/core/expressive/`):
+
+- `SpringCurve`: material_ui has spring tokens (`Springs.expressive*`, which
+  `HermesSprings` now aliases) but no curve form, and implicit animations
+  take only a curve.
+- `SpringValueBuilder`, `SpringColorBuilder`, `SpringReveal`,
+  `SpringSwitcher`: neither library has spring-driven builder widgets. They
+  run on the library's spring tokens.
+- `showSpringDialog` (a2ui sequence and diagram views): `M3EDialog` would add
+  dialog insets around full-view content and has no reduced-motion path.
+- `ExpressiveMorphPainter` / `LoadingClock`: a busy project mark needs the
+  morph as a filled background under a glyph; material_ui keeps `Morph`
+  private, so the painter draws the library's `MaterialShapeBorder`
+  interpolation on androidx's loading timing.
+- `ExpressiveShape` remains as a name for the marks; every value is a
+  `MaterialShapes` shape. "soft" (the unassigned mark) is the rounded
+  `square`, the nearest library shape.
+- `ExpressiveLoadingIndicator`, `WavyProgressIndicator`: thin adapters over
+  `M3ELoadingIndicator` and `M3EProgressIndicator.linearWavy`, kept for the
+  20dp size (the library accepts 24–240dp only) and to stop the wave when
+  progress is known or motion is reduced.
+
+Navigation (`hermes_shell.dart`, `project_detail_screen.dart`):
+
+- `HermesNavigationTheme` configures the M3E bar and rail for the accent
+  selection (`nav-accent-selection`): the bar's selected colours are
+  methods on its theme, so a small theme subclass overrides them.
+- Bar label fitting along the font's width axis, 10/9sp labels and a 1.3×
+  text-scale cap: the library's 12sp labels with no cap wrap in long
+  locales.
+- `autoLayout: false`: the library's side-by-side items from 600dp overflow
+  five destinations below 720dp, where the rail takes over.
+- Badges through `M3EBadge(maxCount: 99)` (the library caps at 999+), and
+  spoken labels with "Tab n of 5" and the badge count, as before.
+- Reduced motion: the library pops the selected icon regardless, so the
+  theme swaps in an instant spring when animations are off.
+- Project screen bottom inset: the M3E bar reads the raw view padding and
+  ignores a `MediaQuery` override, so it sits in a padded backdrop.
+- Extended FAB: wrapped in `Semantics(excludeSemantics)` (the library speaks
+  only the label's first word) and capped at 1.5× text (its label does not
+  shrink).
+
+Lists (`segmented_list.dart`): `SegmentedListGroup`, `SegmentedTile` and
+`TonalIcon` are adapters over `M3EList`, `M3EListItem`/`M3EListRowSurface`
+and `M3EListAvatar`. The library item shows one title line and at most two
+subtitle lines; `subtitleMaxLines` above 2 has no effect.
+
+Not yet converted: the app's own rows inside segmented groups (settings
+rows, home, project and activity cards, chat rows) still draw their own
+containers; moving them to `M3EListItem` is a follow-up.
 
 ## Follow-ups
 
