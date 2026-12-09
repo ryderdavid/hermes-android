@@ -45,6 +45,6 @@ this change ("spec: keys-settings"). Depends on hermes-agent-e0r being deployed.
 
 ## 5. Acceptance
 
-- [ ] 5.1 Move the Fastmail key from `.env` to 1Password through the Keys page on the Fold8; the
+- [x] 5.1 Move the Fastmail key from `.env` to 1Password through the Keys page on the Fold8; the
   server keeps working and the `.env` line is gone. (Ryder eyes-on.)
 - [ ] 5.2 Replace a key from Hermes.app and confirm the owner reconnects without a gateway restart.
