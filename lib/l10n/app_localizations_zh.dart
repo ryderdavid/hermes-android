@@ -7033,12 +7033,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner 未通过检查，因此密钥仍保留在 .env 中。';
   }
-
-  @override
-  String get nav_collapse_navigation => '收起导航';
-
-  @override
-  String get nav_expand_navigation => '展开导航';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -12735,10 +12729,4 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String keys_move_undone_body(String owner) {
     return '$owner 未通过检查，因此密钥仍保留在 .env 中。';
   }
-
-  @override
-  String get nav_collapse_navigation => '收起导航';
-
-  @override
-  String get nav_expand_navigation => '展开导航';
 }

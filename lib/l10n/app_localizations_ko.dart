@@ -7082,10 +7082,4 @@ class AppLocalizationsKo extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner 확인에 실패하여 키는 .env에 그대로 남습니다.';
   }
-
-  @override
-  String get nav_collapse_navigation => '탐색 접기';
-
-  @override
-  String get nav_expand_navigation => '탐색 펼치기';
 }

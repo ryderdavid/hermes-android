@@ -322,11 +322,7 @@ class _ProjectsPaneState extends State<ProjectsPane>
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
-          // Clears the FAB and the floating navigation bar
-          // (expressive-navigation EN7).
-          padding: EdgeInsets.only(
-            bottom: 96 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: const EdgeInsets.only(bottom: 96),
           children: [
             if (view.isStale) _OfflineBanner(error: view.error),
             SectionHeader(
@@ -417,9 +413,7 @@ class _CompatibilityMode extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRetry,
       child: ListView(
-        padding: EdgeInsets.only(
-          bottom: HermesSpacing.xl + MediaQuery.paddingOf(context).bottom,
-        ),
+        padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           SectionHeader(title: context.l10n.compatibility_mode),
           Padding(

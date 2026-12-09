@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'core/widgets/hermes_components.dart';
 import 'core/widgets/keyboard_inset_guard.dart';
-import 'core/widgets/nav_rail_preference.dart';
 import 'core/widgets/pending_approvals_inbox.dart';
 import 'core/services/pending_approval_inbox.dart';
 import 'core/services/app_notices.dart';
@@ -340,7 +339,6 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     ChatIconPreferences(widget.connManager.prefs).read();
     SurfacesPreferenceStore(widget.connManager.prefs).read();
     SurfaceInspectorPreferenceStore(widget.connManager.prefs).read();
-    NavRailPreferences(widget.connManager.prefs).read();
     _turnApplicationController = GatewayTurnApplicationController();
     _approvalNotice = ApprovalNoticeController();
     // The keep-alive follows the work: a turn settling (or starting) while

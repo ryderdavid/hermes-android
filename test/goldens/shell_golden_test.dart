@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
-import 'package:hermes_android/core/widgets/nav_rail_preference.dart';
 
 import 'app_golden_harness.dart';
 import 'golden_harness.dart';
@@ -18,7 +17,7 @@ class _FakePane extends StatelessWidget {
       appBar: AppBar(title: Text(destination.name)),
       body: ListView(
         children: [
-          for (var i = 1; i <= 12; i++)
+          for (var i = 1; i <= 4; i++)
             ListTile(
               leading: const Icon(HermesIcons.chatBubble),
               title: Text('Conversation $i'),
@@ -32,26 +31,16 @@ class _FakePane extends StatelessWidget {
 
 void main() {
   for (final variant in goldenMatrix) {
-    // Cover (floating bar + docked new chat) and unfolded (expressive rail,
-    // expanded and collapsed): openspec expressive-navigation.
-    for (final (form, size, railExpanded) in [
-      ('phone', goldenPhoneSize, true),
-      ('tablet', const Size(1280, 800), true),
-      ('unfolded', const Size(884, 1000), true),
-      ('unfolded_collapsed', const Size(884, 1000), false),
+    for (final (form, size) in [
+      ('phone', goldenPhoneSize),
+      ('tablet', const Size(1280, 800)),
     ]) {
       testWidgets('shell $form ${variant.name}', (tester) async {
-        navRailExpanded.value = railExpanded;
-        addTearDown(() => navRailExpanded.value = true);
         await pumpGolden(
           tester,
           HermesShell(
             initialDestination: HermesDestination.home,
-            badges: const {
-              HermesDestination.home: 3,
-              HermesDestination.activity: 1,
-            },
-            onNewChat: () {},
+            badges: const {HermesDestination.activity: 3},
             builder: (context, destination) => _FakePane(destination),
           ),
           variant: variant,

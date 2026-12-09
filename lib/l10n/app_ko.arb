@@ -1716,7 +1716,5 @@
   "keys_moving": "이동하는 중…",
   "keys_moved": "1Password로 이동했습니다",
   "keys_move_undone": "이동을 되돌렸습니다",
-  "keys_move_undone_body": "{owner} 확인에 실패하여 키는 .env에 그대로 남습니다.",
-  "nav_collapse_navigation": "탐색 접기",
-  "nav_expand_navigation": "탐색 펼치기"
+  "keys_move_undone_body": "{owner} 확인에 실패하여 키는 .env에 그대로 남습니다."
 }

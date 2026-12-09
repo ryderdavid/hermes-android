@@ -11644,18 +11644,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{owner} failed its check, so the key stays in .env.'**
   String keys_move_undone_body(String owner);
-
-  /// Tooltip and screen-reader label of the rail menu button while the rail is expanded.
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse navigation'**
-  String get nav_collapse_navigation;
-
-  /// Tooltip and screen-reader label of the rail menu button while the rail is collapsed.
-  ///
-  /// In en, this message translates to:
-  /// **'Expand navigation'**
-  String get nav_expand_navigation;
 }
 
 class _AppLocalizationsDelegate

@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/connection.dart';
 import 'package:hermes_android/core/screens/workspace_screen.dart';
@@ -141,9 +140,7 @@ void main() {
       final completePageRequests = requested
           .where((uri) => uri.queryParameters['limit'] == '100')
           .length;
-      await tester.tap(
-        find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
-      );
+      await tester.tap(find.text('Chats').last);
       await tester.pump();
       // Home's complete list is already in memory. Chats must be usable
       // before the optional Projects/archived metadata completes, without
@@ -269,9 +266,7 @@ void main() {
     fullPage.complete(_page(List.generate(3, _row)));
     await settle(tester);
     expect(find.text('New chat'), findsOneWidget);
-    await tester.tap(
-      find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
-    );
+    await tester.tap(find.text('Chats').last);
     await settle(tester);
     expect(
       find.descendant(
@@ -280,9 +275,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(
-      find.byKey(HermesShell.destinationKey(HermesDestination.home)),
-    );
+    await tester.tap(find.text('Home').last);
     await settle(tester);
     unawaited(home.refresh());
     await settle(tester);
@@ -340,9 +333,7 @@ void main() {
       hasLength(2),
     );
 
-    await tester.tap(
-      find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
-    );
+    await tester.tap(find.text('Chats').last);
     await tester.pump();
     expect(
       find.descendant(
@@ -407,9 +398,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));
-    await tester.tap(
-      find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
-    );
+    await tester.tap(find.text('Chats').last);
     await tester.pump();
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.byType(EmptyState), findsNothing);
