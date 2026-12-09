@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/config_backup_service.dart';
 import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/l10n_test_utils.dart';
+import 'support/either_material.dart';
 
 Future<SurfaceLocalStateStore> _store({String scope = 'conn-a'}) async {
   final store = SurfaceLocalStateStore(
@@ -19,7 +20,7 @@ Future<SurfaceLocalStateStore> _store({String scope = 'conn-a'}) async {
 }
 
 String _field(WidgetTester tester, int index) =>
-    tester.widget<TextField>(find.byType(TextField).at(index)).controller!.text;
+    (tester.widget(anyTextField.at(index)) as dynamic).controller!.text;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -280,8 +281,8 @@ void main() {
       final store = await _store();
       final envelope = a2uiEnvelope(a2uiCalculator());
       await pumpA2ui(tester, envelope, localState: store);
-      await tester.enterText(find.byType(TextField).at(0), '10');
-      await tester.enterText(find.byType(TextField).at(1), '7');
+      await tester.enterText(anyTextField.at(0), '10');
+      await tester.enterText(anyTextField.at(1), '7');
       await tester.pump();
       expect(find.text('Sum: 17'), findsOneWidget);
 
@@ -289,7 +290,7 @@ void main() {
       await tester.pumpWidget(
         testAppWithL10n(const Scaffold(body: Text('scrolled away'))),
       );
-      expect(find.byType(TextField), findsNothing);
+      expect(anyTextField, findsNothing);
 
       await pumpA2ui(tester, envelope, localState: store);
       expect(_field(tester, 0), '10');
@@ -305,7 +306,7 @@ void main() {
       final store = await _store();
       final envelope = a2uiEnvelope(a2uiCalculator());
       await pumpA2ui(tester, envelope, localState: store);
-      await tester.enterText(find.byType(TextField).at(0), '10');
+      await tester.enterText(anyTextField.at(0), '10');
       await tester.pump();
 
       tester.view.physicalSize = const Size(892, 412);
@@ -322,8 +323,8 @@ void main() {
       final envelope = a2uiEnvelope(a2uiCalculator());
       final first = await tester.runAsync(_store);
       await pumpA2ui(tester, envelope, localState: first);
-      await tester.enterText(find.byType(TextField).at(0), '10');
-      await tester.enterText(find.byType(TextField).at(1), '7');
+      await tester.enterText(anyTextField.at(0), '10');
+      await tester.enterText(anyTextField.at(1), '7');
       await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.runAsync(first!.flush);
@@ -343,7 +344,7 @@ void main() {
     ) async {
       final store = await _store();
       await pumpA2ui(tester, a2uiEnvelope(a2uiCalculator()), localState: store);
-      await tester.enterText(find.byType(TextField).at(0), '10');
+      await tester.enterText(anyTextField.at(0), '10');
       await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:hermes_android/core/widgets/home_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/connection.dart';
@@ -20,6 +20,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _filed = Session(
@@ -216,96 +217,103 @@ void main() {
   }
 
   for (final chat in [_filed, _loose]) {
-    testWidgets('All menu moves ${chat.id} persistently and keeps row metadata', (
-      tester,
-    ) async {
-      await pumpWorkspace(tester);
-      // Populate both caches before the move; revisit must fetch fresh membership.
-      await repository.projectSessions('a');
-      await repository.projectSessions('b');
-      await _openMove(tester, chat.title, l10n);
-      expect(find.byType(ProjectPickerSheet), findsOneWidget);
-      expect(gateway.moves, isEmpty);
-      final picker = find.byType(ProjectPickerSheet);
-      if (chat == _filed) {
+    testWidgets(
+      'All menu moves ${chat.id} persistently and keeps row metadata',
+      (tester) async {
+        await pumpWorkspace(tester);
+        // Populate both caches before the move; revisit must fetch fresh membership.
+        await repository.projectSessions('a');
+        await repository.projectSessions('b');
+        await _openMove(tester, chat.title, l10n);
+        expect(find.byType(ProjectPickerSheet), findsOneWidget);
+        expect(gateway.moves, isEmpty);
+        final picker = find.byType(ProjectPickerSheet);
+        if (chat == _filed) {
+          expect(
+            find.descendant(of: picker, matching: find.text('Project a')),
+            findsNothing,
+          );
+        }
         expect(
-          find.descendant(of: picker, matching: find.text('Project a')),
+          find.descendant(of: picker, matching: find.text('Project archived')),
           findsNothing,
         );
-      }
-      expect(
-        find.descendant(of: picker, matching: find.text('Project archived')),
-        findsNothing,
-      );
-      final folderless = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Project folderless'),
-      );
-      expect(folderless.enabled, isFalse);
-      expect(
-        find.text(l10n.this_project_has_no_folder_to_open_the_chat_in),
-        findsOneWidget,
-      );
-      await tester.tap(find.widgetWithText(ListTile, 'Project folderless'));
-      await tester.pump();
-      expect(gateway.moves, isEmpty);
-      expect(find.byType(ProjectPickerSheet), findsOneWidget);
-      await tester.tap(find.widgetWithText(ListTile, 'Project b'));
-      await tester.pumpAndSettle();
-      expect(gateway.moves.toList(), [
-        {'session_key': chat.id, 'cwd': '/srv/b'},
-      ]);
-      expect(
-        gateway.calls.any((call) => call.method == 'projects.assign_session'),
-        isFalse,
-      );
-      expect(
-        find.descendant(of: _row(chat.title), matching: find.text('Project b')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: _row(chat.title),
-          matching: find.text(chat.preview),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: _row(chat.title),
-          matching: find.byIcon(HermesIcons.pushPinFill),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        (await LocalChatPinStore(preferences, connectionId: 'moves').load()),
-        contains(chat.id),
-      );
-      expect(
-        (await repository.projectSessions('b')).sessions.map((s) => s.id),
-        contains(chat.id),
-      );
-      expect(
-        (await repository.projectSessions('a')).sessions.map((s) => s.id),
-        isNot(contains(chat.id)),
-      );
-      await tester.tap(
-        find.widgetWithText(ConnectedButtonView, l10n.unassigned),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(chat.title), findsNothing);
-      await tester.tap(
-        find.widgetWithText(ConnectedButtonView, l10n.filter_all),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(chat.title), findsOneWidget);
-      // A new screen instance reads durable ownership from the fake server.
-      await tester.pumpWidget(const SizedBox());
-      await pumpWorkspace(tester);
-      expect(
-        find.descendant(of: _row(chat.title), matching: find.text('Project b')),
-        findsOneWidget,
-      );
-    });
+        final folderless = tester.widget<ListTile>(
+          find.widgetWithText(ListTile, 'Project folderless'),
+        );
+        expect(folderless.enabled, isFalse);
+        expect(
+          find.text(l10n.this_project_has_no_folder_to_open_the_chat_in),
+          findsOneWidget,
+        );
+        await tester.tap(find.widgetWithText(ListTile, 'Project folderless'));
+        await tester.pump();
+        expect(gateway.moves, isEmpty);
+        expect(find.byType(ProjectPickerSheet), findsOneWidget);
+        await tester.tap(find.widgetWithText(ListTile, 'Project b'));
+        await tester.pumpAndSettle();
+        expect(gateway.moves.toList(), [
+          {'session_key': chat.id, 'cwd': '/srv/b'},
+        ]);
+        expect(
+          gateway.calls.any((call) => call.method == 'projects.assign_session'),
+          isFalse,
+        );
+        expect(
+          find.descendant(
+            of: _row(chat.title),
+            matching: find.text('Project b'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: _row(chat.title),
+            matching: find.text(chat.preview),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: _row(chat.title),
+            matching: find.byIcon(HermesIcons.pushPinFill),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          (await LocalChatPinStore(preferences, connectionId: 'moves').load()),
+          contains(chat.id),
+        );
+        expect(
+          (await repository.projectSessions('b')).sessions.map((s) => s.id),
+          contains(chat.id),
+        );
+        expect(
+          (await repository.projectSessions('a')).sessions.map((s) => s.id),
+          isNot(contains(chat.id)),
+        );
+        await tester.tap(
+          find.widgetWithText(ConnectedButtonView, l10n.unassigned),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(chat.title), findsNothing);
+        await tester.tap(
+          find.widgetWithText(ConnectedButtonView, l10n.filter_all),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(chat.title), findsOneWidget);
+        // A new screen instance reads durable ownership from the fake server.
+        await tester.pumpWidget(const SizedBox());
+        await pumpWorkspace(tester);
+        expect(
+          find.descendant(
+            of: _row(chat.title),
+            matching: find.text('Project b'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   }
 
   testWidgets(
@@ -363,10 +371,10 @@ void main() {
     tester,
   ) async {
     await pumpWorkspace(tester);
-    final button = tester.widget<PopupMenuButton<String>>(
+    final button = tester.widget<ExpressiveMenuButton<String>>(
       find.descendant(
         of: _row(_filed.title),
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     await _openMove(tester, _filed.title, l10n);
@@ -406,10 +414,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     // Drive the other row while the first RPC is pending. Its spinner must
     // not make pumpAndSettle wait forever while opening the second popup.
-    final otherMenu = tester.widget<PopupMenuButton<String>>(
+    final otherMenu = tester.widget<ExpressiveMenuButton<String>>(
       find.descendant(
         of: _row(_loose.title),
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     otherMenu.onSelected!('move');

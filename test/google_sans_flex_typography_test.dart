@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,9 +109,8 @@ void main() {
     for (final brightness in Brightness.values) {
       test('${brightness.name}: every role is Google Sans Flex at the '
           'expected size, weight, line height and tracking', () {
-        final m3 = Typography.material2021(
-          platform: defaultTargetPlatform,
-        ).englishLike;
+        final m3 = Typography.material2021(platform: defaultTargetPlatform)
+            .englishLike;
         // What Theme.of hands widgets: the theme's colored text merged with
         // the M3 geometry.
         final theme = ThemeData.localize(hermesTheme(brightness), m3);
@@ -168,9 +167,8 @@ void main() {
       'the token ramp uses the UI face; mono and wordmark are unchanged',
       () {
         final ramp = HermesTypography.ramp(Brightness.dark);
-        final m3 = Typography.material2021(
-          platform: defaultTargetPlatform,
-        ).englishLike;
+        final m3 = Typography.material2021(platform: defaultTargetPlatform)
+            .englishLike;
         for (final style in [
           ramp.display,
           ramp.title,
@@ -249,9 +247,8 @@ void main() {
   testWidgets('weights follow the wght axis, italic slants, and uncovered '
       'scripts fall back to Roboto', (tester) async {
     await tester.runAsync(_loadRealFonts);
-    final body = hermesTheme(
-      Brightness.light,
-    ).textTheme.bodyMedium!.copyWith(fontSize: 24);
+    final body = hermesTheme(Brightness.light).textTheme.bodyMedium!
+        .copyWith(fontSize: 24);
     const sample = 'Hermes hamburgefonstiv 0123';
 
     await tester.runAsync(() async {

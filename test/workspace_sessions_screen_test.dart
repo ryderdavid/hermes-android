@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -11,10 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
+
 import 'support/animation_settle.dart';
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
+
 import 'support/app_notice_host.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Session _session(
@@ -865,9 +869,12 @@ void main() {
         expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
         await tester.tap(find.byTooltip(l10n.chat_actions));
         await tester.pump();
+        // The menu's spring starts on its first frame: one more frame for
+        // the entries to build.
         await tester.pump(kThemeAnimationDuration);
-        final renameItem = tester.widget<PopupMenuItem<String>>(
-          find.widgetWithText(PopupMenuItem<String>, l10n.rename),
+        await tester.pump(kThemeAnimationDuration);
+        final renameItem = tester.widget<M3EMenuItem>(
+          find.widgetWithText(M3EMenuItem, l10n.rename),
         );
         expect(renameItem.enabled, isFalse);
         await tester.tap(find.text(l10n.rename));

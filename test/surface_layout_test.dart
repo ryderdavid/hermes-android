@@ -1,7 +1,7 @@
 // How a surface card is laid out: the title inside the container, a width cap
 // on wide panes, metrics side by side that wrap when narrow, fields with
 // their labels clear of the field and of each other, and readable text.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -9,6 +9,10 @@ import 'package:hermes_android/core/widgets/surface_card.dart';
 
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
+import 'support/either_material.dart';
+
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
 
 Future<void> _pumpAt(
   WidgetTester tester,
@@ -81,7 +85,7 @@ void main() {
     tester,
   ) async {
     await _pumpAt(tester, const Size(412, 892), a2uiForm(), title: 'Backup');
-    final fields = find.byType(TextField);
+    final fields = anyTextField;
     expect(fields, findsNWidgets(2));
     final first = tester.getRect(fields.at(0));
     final second = tester.getRect(fields.at(1));
@@ -94,15 +98,13 @@ void main() {
     expect(timeLabel.top, greaterThanOrEqualTo(first.bottom));
     expect(second.top - first.bottom, greaterThanOrEqualTo(24));
     // The field is the app's filled input, not a bare underline.
-    final decoration = tester
-        .widget<InputDecorator>(
-          find.descendant(
-            of: fields.at(1),
-            matching: find.byType(InputDecorator),
-          ),
-        )
-        .decoration;
-    expect(decoration.labelText, isNull);
+    final decorator = tester.widget(
+      find.descendant(
+        of: fields.at(1),
+        matching: findEither<InputDecorator, legacy.InputDecorator>(),
+      ),
+    );
+    expect((decorator as dynamic).decoration.labelText, isNull);
     // The label still names the field for a screen reader.
     expect(find.bySemanticsLabel('Time'), findsWidgets);
   });

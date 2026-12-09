@@ -3,7 +3,7 @@
 // and drag, the host routing, and a canvas that keeps its size.
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/workspace/surface_workspace.dart';
 import 'package:hermes_android/core/surfaces/workspace/workspace_chat_drawer.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -29,6 +29,7 @@ import 'support/sequence_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/fixture_gateway.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Android accessibility guidelines checked on real screens, in light and

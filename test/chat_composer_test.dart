@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -9,6 +10,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/composer_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<ComposerScaffoldState> _pump(
@@ -407,26 +409,28 @@ void main() {
     expect(find.byType(IconButton), findsNWidgets(3));
   });
 
-  testWidgets('Stop springs to a rounded square; Send is round', (
-    tester,
-  ) async {
+  testWidgets('Stop is a rounded square; Send is round', (tester) async {
     final host = ComposerHost(text: 'Hi');
     final state = await _pump(tester, host);
-    double radius(IconData icon) {
-      final button = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, icon),
-      );
-      final shape =
-          button.style!.shape!.resolve(<WidgetState>{})!
-              as RoundedRectangleBorder;
-      return (shape.borderRadius as BorderRadius).topLeft.x;
-    }
+    // The rendered shape, from the theme's Material 3 Expressive variant.
+    ShapeBorder shape(IconData icon) => tester
+        .widget<Material>(
+          find
+              .descendant(
+                of: find.widgetWithIcon(IconButton, icon),
+                matching: find.byType(Material),
+              )
+              .first,
+        )
+        .shape!;
 
-    expect(radius(HermesIcons.sendFill), ChatComposer.controlSize / 2);
+    expect(shape(HermesIcons.sendFill), isA<StadiumBorder>());
     state.update(() => host.streaming = true);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(radius(HermesIcons.stopFill), closeTo(14, 0.5));
+    final stop = shape(HermesIcons.stopFill) as RoundedRectangleBorder;
+    // The Expressive square shape at the small size: 12dp corners.
+    expect((stop.borderRadius as BorderRadius).topLeft.x, 12);
   });
 
   testWidgets('keeps upstream field behaviour: Enter is a newline', (
@@ -455,9 +459,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: hermesTheme(Brightness.light),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(scale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
             child: child!,
           ),
           home: ComposerScaffold(host: ComposerHost()),

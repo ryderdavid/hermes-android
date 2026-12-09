@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/services/agent_threads_controller.dart';
 import 'package:hermes_android/core/services/coordinator_mode_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,8 +25,10 @@ Future<void> _openMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-CheckedPopupMenuItem<String> _item(WidgetTester tester) =>
-    tester.widget<CheckedPopupMenuItem<String>>(find.byKey(_menuItem));
+/// The key rides on the entry's leading checkbox (M3E entries take no key).
+M3EMenuItem _item(WidgetTester tester) => tester.widget<M3EMenuItem>(
+  find.ancestor(of: find.byKey(_menuItem), matching: find.byType(M3EMenuItem)),
+);
 
 Future<CoordinatorModeStore> _store() async =>
     CoordinatorModeStore(await SharedPreferences.getInstance());
@@ -43,7 +46,7 @@ void main() {
     await _openMenu(tester);
 
     expect(_item(tester).enabled, isTrue);
-    expect(_item(tester).checked, isFalse);
+    expect(_item(tester).selected, isFalse);
     expect(find.text('Coordinator mode'), findsOneWidget);
     expect(find.text('Hand long work to threads'), findsOneWidget);
     expect(gateway.callCount('mode'), 0);
@@ -68,7 +71,7 @@ void main() {
     );
 
     await _openMenu(tester);
-    expect(_item(tester).checked, isTrue);
+    expect(_item(tester).selected, isTrue);
 
     // And off again.
     await tester.tap(find.byKey(_menuItem));
@@ -100,7 +103,7 @@ void main() {
       'mode true',
     ]);
     await _openMenu(tester);
-    expect(_item(tester).checked, isTrue);
+    expect(_item(tester).selected, isTrue);
   });
 
   testWidgets('a gateway without the capability: disabled, with the reason', (
@@ -119,7 +122,7 @@ void main() {
     await _openMenu(tester);
 
     expect(_item(tester).enabled, isFalse);
-    expect(_item(tester).checked, isFalse);
+    expect(_item(tester).selected, isFalse);
     expect(find.text('The gateway must be updated'), findsOneWidget);
     expect(find.text('Hand long work to threads'), findsNothing);
 
@@ -157,7 +160,7 @@ void main() {
     expect(_label, findsNothing);
     expect(gateway.calls, contains('mode true'));
     await _openMenu(tester);
-    expect(_item(tester).checked, isTrue);
+    expect(_item(tester).selected, isTrue);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     // The chat now has its own value.

@@ -2,7 +2,7 @@
 // "Quick chat" for a quick chat, the project as a tonal pill, the project
 // breathing while the chat binds to it (still under reduced motion), and
 // its text contrast in every shipped theme.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/chat_header.dart';
@@ -12,6 +12,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'goldens/golden_harness.dart' show goldenMatrix;
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<void> _pump(
@@ -89,9 +90,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _pump(tester, project: 'Hermes Android');
 
-    final scheme = Theme.of(
-      tester.element(find.byType(ChatTitleBlock)),
-    ).colorScheme;
+    final scheme = Theme.of(tester.element(find.byType(ChatTitleBlock)))
+        .colorScheme;
     final label = tester.widget<Text>(
       find.byKey(const Key('chat-title-project')),
     );

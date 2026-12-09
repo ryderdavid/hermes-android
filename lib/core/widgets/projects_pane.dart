@@ -9,7 +9,10 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EFab, M3EFabSize;
+import 'package:material_ui/material_ui.dart';
+
 import '../expressive/expressive.dart';
 
 import '../models/hermes_project.dart';
@@ -314,10 +317,15 @@ class _ProjectsPaneState extends State<ProjectsPane>
 
     return Scaffold(
       backgroundColor: tokens.surface,
-      floatingActionButton: FloatingActionButton(
-        onPressed: _createProject,
-        tooltip: context.l10n.new_project,
-        child: const Icon(HermesIcons.add),
+      // One node for TalkBack: M3EFab's tooltip otherwise adds an
+      // unlabelled long-press node around the labelled button.
+      floatingActionButton: MergeSemantics(
+        child: M3EFab(
+          size: M3EFabSize.regular,
+          onPressed: _createProject,
+          tooltip: context.l10n.new_project,
+          icon: const Icon(HermesIcons.add),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: _refresh,
@@ -646,8 +654,7 @@ class _ProjectCard extends StatelessWidget {
               label: context.l10n.active,
             ),
           ],
-          PopupMenuButton<String>(
-            icon: const Icon(HermesIcons.moreVert),
+          ExpressiveMenuButton<String>(
             key: Key('project-actions-${project.id}'),
             tooltip: context.l10n.project_actions,
             onSelected: (action) {
@@ -660,21 +667,21 @@ class _ProjectCard extends StatelessWidget {
                   onRestore?.call();
               }
             },
-            itemBuilder: (_) => [
+            entries: (_) => [
               if (onRename != null)
-                PopupMenuItem(
+                M3EMenuEntry(
                   value: 'rename',
-                  child: Text(context.l10n.rename_project),
+                  label: context.l10n.rename_project,
                 ),
               if (onArchive != null)
-                PopupMenuItem(
+                M3EMenuEntry(
                   value: 'archive',
-                  child: Text(context.l10n.archive_project),
+                  label: context.l10n.archive_project,
                 ),
               if (onRestore != null)
-                PopupMenuItem(
+                M3EMenuEntry(
                   value: 'restore',
-                  child: Text(context.l10n.restore_project),
+                  label: context.l10n.restore_project,
                 ),
             ],
           ),

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../expressive/buttons.dart';
+import '../../expressive/menu.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// How a [MockFitGroup] draws its choices in the room it has.
@@ -86,24 +88,22 @@ class MockFitGroup<T> extends StatelessWidget {
     return Semantics(
       container: true,
       label: semanticsLabel,
-      child: MenuAnchor(
-        menuChildren: [
+      child: ExpressiveMenuAnchor<T>(
+        position: M3EMenuAnchorPosition.bottomStart,
+        selectedValue: selected,
+        onSelected: onSelected,
+        entries: (_) => [
           for (final b in buttons)
-            MenuItemButton(
-              key: b.key,
-              leadingIcon: Icon(b.icon),
-              trailingIcon: b.value == selected
+            M3EMenuSelectable(
+              value: b.value as Object,
+              label: b.label,
+              leading: Icon(b.icon, key: b.key),
+              trailing: b.value == selected
                   ? const Icon(HermesIcons.check)
                   : null,
-              onPressed: () => onSelected(b.value),
-              child: Semantics(
-                selected: b.value == selected,
-                inMutuallyExclusiveGroup: true,
-                child: Text(b.label),
-              ),
             ),
         ],
-        builder: (context, controller, _) => ConstrainedBox(
+        builder: (context, open, _) => ConstrainedBox(
           constraints: BoxConstraints(maxWidth: room.clamp(0, double.infinity)),
           child: FilledButton.tonal(
             key: Key('$id-menu'),
@@ -111,8 +111,7 @@ class MockFitGroup<T> extends StatelessWidget {
               minimumSize: const Size.square(kMinInteractiveDimension),
               padding: const EdgeInsets.symmetric(horizontal: 12),
             ),
-            onPressed: () =>
-                controller.isOpen ? controller.close() : controller.open(),
+            onPressed: open,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

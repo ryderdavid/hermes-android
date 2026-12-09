@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../trusted_host/trusted_host_controller.dart';
 import '../../trusted_host/webview_start_up.dart';

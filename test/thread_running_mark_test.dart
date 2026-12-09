@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
 import 'package:hermes_android/core/expressive/shapes.dart';
@@ -198,9 +198,8 @@ void main() {
     test('a sentence older than 30 s gives way to the running purpose', () {
       expect(running(stepAt: at).currentAction(_now), 'Waiting on the agy run');
       expect(
-        running(
-          stepAt: _now.subtract(const Duration(seconds: 10)),
-        ).currentAction(_now),
+        running(stepAt: _now.subtract(const Duration(seconds: 10)))
+            .currentAction(_now),
         'Checking the page count',
       );
     });

@@ -4,7 +4,7 @@
 // Chinese and Portuguese outside Brazil — are never served another variant's
 // catalogue.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 
@@ -41,7 +41,10 @@ void main() {
       expect(
         _resolve(const [
           Locale.fromSubtags(
-              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+            languageCode: 'zh',
+            scriptCode: 'Hans',
+            countryCode: 'CN',
+          ),
         ]),
         hans,
       );
@@ -68,10 +71,7 @@ void main() {
         _resolve(const [Locale('zh', 'TW'), Locale('ja')]),
         const Locale('ja'),
       );
-      expect(
-        _resolve(const [Locale('ar'), Locale('de')]),
-        const Locale('de'),
-      );
+      expect(_resolve(const [Locale('ar'), Locale('de')]), const Locale('de'));
     });
   });
 
@@ -92,8 +92,9 @@ void main() {
     expect(find.text('en'), findsOneWidget);
   });
 
-  testWidgets('a Traditional Chinese device locale renders English, not Hans',
-      (tester) async {
+  testWidgets('a Traditional Chinese device locale renders English, not Hans', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('zh', 'TW'),

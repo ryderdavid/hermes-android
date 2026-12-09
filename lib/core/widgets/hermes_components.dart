@@ -5,7 +5,7 @@
 /// `docs/ANDROID_DAILY_DRIVER_ROADMAP.md` ("Interface overhaul").
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../expressive/segmented_list.dart';
 import '../theme/hermes_theme.dart';

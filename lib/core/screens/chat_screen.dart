@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart'
     show
         RenderSliverMultiBoxAdaptor,
@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart'
         SliverMultiBoxAdaptorParentData;
 import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, FocusSemanticEvent, SemanticsService;
+
 import '../artifacts/artifact_full_view.dart';
 import '../artifacts/chat_visual_controller.dart';
 import '../artifacts/chat_visual_scope.dart';
@@ -28,6 +29,7 @@ import '../widgets/text_only_turn_mark.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/scope_decision_card.dart';
 import '../widgets/session_name_dialog.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -146,11 +148,13 @@ import '../widgets/thread_tray.dart';
 import '../widgets/turn_fold.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import '../chat_icons/chat_icon_labeller.dart';
 import '../chat_icons/chat_icon_store.dart';
 import '../chat_icons/chat_mark.dart';
 import '../../main.dart';
 import 'restorable_routes.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The user's bubble sits on the scheme's primary container with its paired
@@ -235,24 +239,23 @@ typedef _MockSend = ({
 });
 
 @visibleForTesting
-typedef TestRemotePromptSubmit =
-    Future<void> Function({
-      required String sessionId,
-      required String text,
-      required StreamCallback onEvent,
-      required void Function() onSent,
-    });
+typedef TestRemotePromptSubmit = Future<void> Function({
+  required String sessionId,
+  required String text,
+  required StreamCallback onEvent,
+  required void Function() onSent,
+});
 
 @visibleForTesting
-typedef TestRemotePromptSurfaceContext =
-    void Function(Map<String, dynamic>? surfaceContext);
+typedef TestRemotePromptSurfaceContext = void Function(
+  Map<String, dynamic>? surfaceContext,
+);
 
 @visibleForTesting
-typedef TestRemoteAttachmentUpload =
-    Future<AttachmentUploadReceipt> Function({
-      required AttachmentDraft draft,
-      required String dataUrl,
-    });
+typedef TestRemoteAttachmentUpload = Future<AttachmentUploadReceipt> Function({
+  required AttachmentDraft draft,
+  required String dataUrl,
+});
 
 /// Loads the gateway's authoritative chat-to-Project placement in tests.
 @visibleForTesting
@@ -306,11 +309,10 @@ ChatProjectHeaderResolution resolveChatProjectHeader(
 }
 
 @visibleForTesting
-typedef TestComposerDraftReader =
-    Future<String?> Function({
-      required String connectionId,
-      required String sessionId,
-    });
+typedef TestComposerDraftReader = Future<String?> Function({
+  required String connectionId,
+  required String sessionId,
+});
 
 /// Mutable holder that lets a test reach the ChatScreen's Desktop
 /// connection-state handler when no real gateway is configured. The screen
@@ -8579,6 +8581,31 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// The Coordinator mode toggle of the chat menu. Disabled, with the
+  /// reason, on a gateway that does not offer the mode. Before the gateway
+  /// has said what it offers, nothing is claimed about it: "must be
+  /// updated" would be a guess.
+  M3EMenuNode _coordinatorMenuEntry(BuildContext context) {
+    final l10n = context.l10n;
+    final available = _threads.coordinatorAvailable;
+    final checked = _threads.coordinatorActive;
+    return M3EMenuToggleable(
+      label: l10n.coordinator_mode,
+      checked: checked,
+      enabled: available,
+      supportingText: available || _threads.support.known
+          ? (available
+                ? l10n.coordinator_mode_subtitle
+                : l10n.coordinator_mode_unavailable)
+          : null,
+      leading: ExpressiveMenu.checkbox(
+        checked: checked,
+        key: const Key('chat-menu-coordinator'),
+      ),
+      onChanged: (_) => unawaited(_threads.onMenuSelected(context)),
+    );
+  }
+
   Widget _buildChat(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -8588,75 +8615,65 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         toolbarHeight: _chatTitleToolbarHeight,
         title: _buildAppBarTitle(context),
         actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(HermesIcons.moreVert),
+          ExpressiveMenuButton<String>(
             tooltip: context.l10n.chat_actions,
             onSelected: (action) {
-              if (action == 'spoken') _toggleVoiceReply();
               if (action == 'refresh' && !_pendingReattachResync) {
                 _fetchMessages();
               }
               if (action == 'export') _exportConversation();
               if (action == 'rename') unawaited(_renameSession());
-              if (action == ChatThreadsBinding.menuValue) {
-                unawaited(_threads.onMenuSelected(context));
-              }
               if (action == 'new_canvas') unawaited(_newCanvas()); // canvas
               if (action == 'threads') {
                 _threads.closeTray();
                 unawaited(_threads.openThreadsSheet(context));
               }
             },
-            itemBuilder: (_) => [
+            entries: (_) => [
               // Spoken replies moved here from the composer (design D7).
-              CheckedPopupMenuItem(
-                value: 'spoken',
+              M3EMenuToggleable(
+                label: context.l10n.spoken_replies,
                 checked: _voiceReplyEnabled,
-                child: Text(context.l10n.spoken_replies),
+                leading: ExpressiveMenu.checkbox(checked: _voiceReplyEnabled),
+                onChanged: (_) => _toggleVoiceReply(),
               ),
               if (_threads.showsThreads)
-                PopupMenuItem(
-                  key: const Key('chat-menu-threads'),
+                M3EMenuEntry(
                   value: 'threads',
-                  child: ListTile(
-                    leading: const Icon(HermesIcons.callSplit),
-                    title: Text(context.l10n.threads_title),
+                  leading: const Icon(
+                    HermesIcons.callSplit,
+                    key: Key('chat-menu-threads'),
                   ),
+                  label: context.l10n.threads_title,
                 ),
-              _threads.buildMenuItem(context),
+              _coordinatorMenuEntry(context),
               // canvas: only when the setting is on and the gateway serves
               // `ui.canvas.create`.
               if (_offersNewCanvas)
-                PopupMenuItem(
-                  key: const Key('chat-menu-new-canvas'),
+                M3EMenuEntry(
                   value: 'new_canvas',
-                  child: ListTile(
-                    leading: const Icon(HermesIcons.draw),
-                    title: Text(context.l10n.canvas_new),
+                  leading: const Icon(
+                    HermesIcons.draw,
+                    key: Key('chat-menu-new-canvas'),
                   ),
+                  label: context.l10n.canvas_new,
                 ),
-              PopupMenuItem(
+              M3EMenuEntry(
                 value: 'rename',
                 enabled: _canRename,
-                child: ListTile(
-                  leading: Icon(HermesIcons.edit),
-                  title: Text(context.l10n.rename),
-                ),
+                leading: const Icon(HermesIcons.edit),
+                label: context.l10n.rename,
               ),
-              PopupMenuItem(
+              M3EMenuEntry(
                 value: 'refresh',
                 enabled: !_pendingReattachResync,
-                child: ListTile(
-                  leading: Icon(HermesIcons.refresh),
-                  title: Text(context.l10n.refresh),
-                ),
+                leading: const Icon(HermesIcons.refresh),
+                label: context.l10n.refresh,
               ),
-              PopupMenuItem(
+              M3EMenuEntry(
                 value: 'export',
-                child: ListTile(
-                  leading: Icon(HermesIcons.iosShare),
-                  title: Text(context.l10n.export_share),
-                ),
+                leading: const Icon(HermesIcons.iosShare),
+                label: context.l10n.export_share,
               ),
             ],
           ),
@@ -9317,9 +9334,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       } else if (role == 'assistant' &&
           !isReviewSummaryRow(message) &&
           message['_gateway_pending_response'] != true &&
-          stripToolResultText(
-            messageContentToText(message['content']),
-          ).trim().isNotEmpty) {
+          stripToolResultText(messageContentToText(message['content']))
+              .trim()
+              .isNotEmpty) {
         candidate = message;
       }
     }
@@ -9585,9 +9602,8 @@ class MessageBubble extends StatelessWidget {
           : prose?.copyWith(color: assistantTextColor)),
       code: TextStyle(
         backgroundColor: isUser
-            ? hermesUserMessageForeground(
-                theme.colorScheme,
-              ).withValues(alpha: 0.12)
+            ? hermesUserMessageForeground(theme.colorScheme)
+                  .withValues(alpha: 0.12)
             : theme.colorScheme.surfaceContainerHighest,
         fontFamily: 'monospace',
         fontSize: 14 * 0.85,
@@ -9625,9 +9641,8 @@ class MessageBubble extends StatelessWidget {
         border: Border(
           left: BorderSide(
             color: isUser
-                ? hermesUserMessageForeground(
-                    theme.colorScheme,
-                  ).withValues(alpha: 0.65)
+                ? hermesUserMessageForeground(theme.colorScheme)
+                      .withValues(alpha: 0.65)
                 : theme.colorScheme.primary,
             width: 3,
           ),
@@ -9999,9 +10014,8 @@ class MessageBubble extends StatelessWidget {
               isUser ? 'You' : 'Hermes',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: isUser
-                    ? hermesUserMessageForeground(
-                        theme.colorScheme,
-                      ).withValues(alpha: 0.75)
+                    ? hermesUserMessageForeground(theme.colorScheme)
+                          .withValues(alpha: 0.75)
                     : theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
@@ -10052,9 +10066,8 @@ class MessageBubble extends StatelessWidget {
               key: ReplyQuoteView.sentKey,
               quote: replyQuote!,
               maxLines: 4,
-              background: hermesUserMessageForeground(
-                theme.colorScheme,
-              ).withValues(alpha: 0.08),
+              background: hermesUserMessageForeground(theme.colorScheme)
+                  .withValues(alpha: 0.08),
               foreground: hermesUserMessageForeground(theme.colorScheme),
             ),
           ),

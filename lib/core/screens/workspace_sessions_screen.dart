@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widgets/model_progress_line.dart';
 import '../models/session.dart';
@@ -14,8 +14,10 @@ import '../widgets/hermes_shell.dart';
 import '../widgets/session_name_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import '../chat_icons/chat_mark.dart';
 import '../widgets/approval_notice.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const kWorkspaceSessionSearchKey = Key('workspace-session-search');
@@ -209,8 +211,10 @@ typedef WorkspaceSessionsLoader = Future<WorkspaceSessionsData> Function();
 
 /// Saves a title remotely and returns the authoritative saved title.
 /// Failures throw without changing the visible conversation.
-typedef WorkspaceSessionRenamer =
-    Future<String> Function(Session session, String title);
+typedef WorkspaceSessionRenamer = Future<String> Function(
+  Session session,
+  String title,
+);
 
 /// Moves a session and returns the destination Project label. Returning the
 /// label lets the row update ownership and presentation in one state change,
@@ -508,8 +512,8 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
     final rename = widget.onRename;
     if (rename == null || !_renameDialogs.add(session.id)) return;
     try {
-      // PopupMenuButton reports its selection before the popup route has
-      // finished teardown. Do not autofocus a dialog during that transition.
+      // The menu reports its selection while it is still closing. Do not
+      // autofocus a dialog during that transition.
       await Future<void>.delayed(kThemeAnimationDuration);
       if (!mounted) return;
       final current = _currentSession(session.id);
@@ -956,8 +960,7 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
           if (widget.pinStore != null ||
               widget.onRename != null ||
               widget.onPromote != null)
-            PopupMenuButton<String>(
-              icon: const Icon(HermesIcons.moreVert),
+            ExpressiveMenuButton<String>(
               tooltip: context.l10n.chat_actions,
               onSelected: (action) {
                 switch (action) {
@@ -969,27 +972,25 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
                     unawaited(_promote(session, fromMenu: true));
                 }
               },
-              itemBuilder: (_) => [
+              entries: (_) => [
                 if (widget.onRename != null)
-                  PopupMenuItem(
+                  M3EMenuEntry(
                     value: 'rename',
                     enabled: !_renaming.contains(session.id),
-                    child: Text(context.l10n.rename),
+                    label: context.l10n.rename,
                   ),
                 if (widget.onPromote != null && !isMachineSession(session))
-                  PopupMenuItem(
+                  M3EMenuEntry(
                     value: 'move',
                     enabled: !_promoting.contains(session.id),
-                    child: Text(context.l10n.move_to_project),
+                    label: context.l10n.move_to_project,
                   ),
                 if (widget.pinStore != null)
-                  PopupMenuItem(
+                  M3EMenuEntry(
                     value: 'pin',
-                    child: Text(
-                      locallyPinned
-                          ? context.l10n.unpin_on_this_device
-                          : context.l10n.pin_on_this_device,
-                    ),
+                    label: locallyPinned
+                        ? context.l10n.unpin_on_this_device
+                        : context.l10n.pin_on_this_device,
                   ),
               ],
             ),

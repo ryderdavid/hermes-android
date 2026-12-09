@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart' show M3EFab;
 import 'package:hermes_android/core/screens/cron_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 
@@ -32,7 +33,12 @@ void main() {
         CronScreen(connection: _offline),
         variant: variant,
       );
-      await tester.tap(find.byTooltip('Add new cron job'));
+      // M3EFab's tooltip is the library's, not a material Tooltip.
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is M3EFab && w.tooltip == 'Add new cron job',
+        ),
+      );
       await tester.pumpAndSettle();
       await matchGolden(tester, 'fields/cron_editor_${variant.name}.png');
     });

@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:crypto/crypto.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_catalog.dart';
@@ -18,6 +18,7 @@ import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
 
 import 'support/a2ui_harness.dart';
+import 'support/either_material.dart';
 
 const _root = 'test/fixtures/ui_surfaces/gateway';
 
@@ -432,7 +433,7 @@ void main() {
       // 12 and 30.
       expect(texts, containsAll(['42', '-18', '360', '0.40', '30', '40.0']));
 
-      await tester.enterText(find.byType(TextField).first, '60');
+      await tester.enterText(anyTextField.first, '60');
       await tester.pump();
       expect(visibleTexts(tester), containsAll(['90', '30', '1,800', '2.00']));
     });

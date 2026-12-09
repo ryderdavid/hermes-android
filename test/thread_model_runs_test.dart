@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/model_run.dart';
 import 'package:hermes_android/core/screens/thread_screen.dart';
@@ -10,6 +10,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 final _now = DateTime.utc(2026, 12, 5, 14, 34);
@@ -95,17 +96,13 @@ void main() {
     test('the roster, finished rows, events and transcript all carry it', () {
       final rows = [_carbon];
       expect(
-        ThreadRosterRow.parse({
-          'subagent_id': 'a',
-          'model_runs': rows,
-        })!.modelRuns,
+        ThreadRosterRow.parse({'subagent_id': 'a', 'model_runs': rows})!
+            .modelRuns,
         hasLength(1),
       );
       expect(
-        ThreadFinishedRow.parse({
-          'subagent_id': 'a',
-          'model_runs': rows,
-        })!.modelRuns,
+        ThreadFinishedRow.parse({'subagent_id': 'a', 'model_runs': rows})!
+            .modelRuns,
         hasLength(1),
       );
       expect(
@@ -116,10 +113,8 @@ void main() {
         hasLength(1),
       );
       expect(
-        ThreadTranscriptSnapshot.parse({
-          'available': true,
-          'model_runs': rows,
-        }).modelRuns,
+        ThreadTranscriptSnapshot.parse({'available': true, 'model_runs': rows})
+            .modelRuns,
         hasLength(1),
       );
     });

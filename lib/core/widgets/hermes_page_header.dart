@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../expressive/menu.dart';
 import '../expressive/shapes.dart';
@@ -93,60 +93,56 @@ class HermesServerAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // The app's Expressive menu (as in the thread picker and Copy pill):
-    // servers, then Settings, on one surface that unfolds from the avatar;
-    // the current server a filled pill, not a greyed row.
-    return Builder(
-      builder: (trigger) => IconButton(
-        key: kHermesServerAvatarKey,
-        tooltip: l10n.server_menu(connection.label),
-        onPressed: () => showExpressiveMenu(
-          trigger,
-          menuKey: kHermesServerMenuKey,
-          sections: (context, close) => [
-            [
-              for (final server in servers)
-                MenuItemButton(
+    // The app's Expressive menu (material_3_expressive's menu): the servers,
+    // then Settings, on two surfaces that spring open from the avatar; the
+    // current server a filled pill, not a greyed row or a check.
+    return ExpressiveMenuAnchor<Object>(
+      menuKey: kHermesServerMenuKey,
+      selectedValue: connection.id,
+      onSelected: (value) {
+        if (value == _allServers) return onAllServers();
+        if (value == _settings) return onSettings();
+        // Picking the current server just closes the menu.
+        if (value == connection.id) return;
+        for (final server in servers) {
+          if (server.id == value) return onSwitch(server);
+        }
+      },
+      entries: (context) => [
+        M3EMenuGroup(
+          children: [
+            for (final server in servers)
+              M3EMenuSelectable(
+                label: server.label,
+                value: server.id,
+                leading: ShapeMark(
                   key: ValueKey('server-menu-${server.id}'),
-                  style: ExpressiveMenu.itemStyle(
-                    context,
-                    selected: server.id == connection.id,
-                  ),
-                  leadingIcon: ShapeMark(
-                    style: MarkStyle.forKey(server.id),
-                    label: server.label,
-                    size: 24,
-                  ),
-                  onPressed: () {
-                    close();
-                    // Picking the current server just closes the menu.
-                    if (server.id != connection.id) onSwitch(server);
-                  },
-                  child: Text(server.label),
+                  style: MarkStyle.forKey(server.id),
+                  label: server.label,
+                  size: 24,
                 ),
-              MenuItemButton(
-                style: ExpressiveMenu.itemStyle(context),
-                leadingIcon: const Icon(HermesIcons.dns),
-                onPressed: () {
-                  close();
-                  onAllServers();
-                },
-                child: Text(l10n.all_servers),
               ),
-            ],
-            [
-              MenuItemButton(
-                style: ExpressiveMenu.itemStyle(context),
-                leadingIcon: const Icon(HermesIcons.settings),
-                onPressed: () {
-                  close();
-                  onSettings();
-                },
-                child: Text(l10n.settings),
-              ),
-            ],
+            M3EMenuEntry(
+              label: l10n.all_servers,
+              value: _allServers,
+              leading: const Icon(HermesIcons.dns),
+            ),
           ],
         ),
+        M3EMenuGroup(
+          children: [
+            M3EMenuEntry(
+              label: l10n.settings,
+              value: _settings,
+              leading: const Icon(HermesIcons.settings),
+            ),
+          ],
+        ),
+      ],
+      builder: (context, open, _) => IconButton(
+        key: kHermesServerAvatarKey,
+        tooltip: l10n.server_menu(connection.label),
+        onPressed: open,
         icon: ShapeMark(
           style: MarkStyle.forKey(connection.id),
           label: connection.label,
@@ -155,4 +151,8 @@ class HermesServerAvatar extends StatelessWidget {
       ),
     );
   }
+
+  // Menu values for the two fixed entries; servers are chosen by id.
+  static const _allServers = #allServers;
+  static const _settings = #settings;
 }

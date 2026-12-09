@@ -8,7 +8,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -26,6 +26,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/inert_turn_application_session.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _sessionId = 'connection-card-session';

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 final _now = DateTime.utc(2026, 11, 11, 14, 34);
@@ -734,8 +735,7 @@ void main() {
       await _pump(
         tester,
         goal: '',
-        tail:
-            '14:32:05 tool     | -> terminal({"command": "flutter pub deps"})\n',
+        tail: '14:32:05 tool     | -> terminal({"command": "flutter pub deps"})\n',
       );
 
       expect(find.text('Task from the coordinator'), findsOneWidget);

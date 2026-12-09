@@ -19,7 +19,7 @@
 /// `Icons.` out of the rest of `lib/`.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Font families declared in pubspec.yaml (assets/fonts/phosphor/).
 const String _regular = 'PhosphorRegular';

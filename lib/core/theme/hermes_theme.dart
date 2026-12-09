@@ -10,7 +10,7 @@ import 'dart:math' as math;
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'hermes_icons.dart';
@@ -549,10 +549,12 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
     fontFamilyFallback: HermesTypography.uiFamilyFallback(brightness),
   );
 
-  // Material 3 buttons: 40dp tall, 24dp side padding, fully rounded, inside a
-  // 48dp touch target. Colors come from each button type's M3 defaults.
+  // Filled, elevated and outlined buttons and icon buttons use material_ui's
+  // Material 3 Expressive variant: its small size (40dp tall, inside a 48dp
+  // touch target), round shape that morphs on press, and colours from each
+  // button type's defaults. Text and segmented buttons have no Expressive
+  // variant yet and keep the Material 3 40dp stadium.
   const buttonMinimumSize = Size(64, 40);
-  const buttonPadding = EdgeInsets.symmetric(horizontal: 24);
   const buttonShape = StadiumBorder();
 
   // Filled text fields: tonal container, no resting outline, a primary
@@ -587,26 +589,17 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       centerTitle: false,
       systemOverlayStyle: hermesSystemUiStyle(scheme),
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: buttonMinimumSize,
-        padding: buttonPadding,
-        shape: buttonShape,
-      ),
+    filledButtonTheme: const FilledButtonThemeData(
+      variant: StyleVariant.material3Expressive,
     ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        minimumSize: buttonMinimumSize,
-        padding: buttonPadding,
-        shape: buttonShape,
-      ),
+    elevatedButtonTheme: const ElevatedButtonThemeData(
+      variant: StyleVariant.material3Expressive,
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: buttonMinimumSize,
-        padding: buttonPadding,
-        shape: buttonShape,
-      ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+      variant: StyleVariant.material3Expressive,
+    ),
+    iconButtonTheme: const IconButtonThemeData(
+      variant: StyleVariant.material3Expressive,
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(

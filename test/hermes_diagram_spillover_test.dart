@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/app_notices.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_diagram.dart';
@@ -22,24 +22,20 @@ import 'support/l10n_test_utils.dart';
 
 SurfaceEnvelope _fixture(String name) => SurfaceEnvelope.parse(
   (jsonDecode(
-        File(
-          'test/fixtures/ui_surfaces/gateway/render/$name.json',
-        ).readAsStringSync(),
-      )
-      as Map<String, dynamic>)['envelope'],
+    File('test/fixtures/ui_surfaces/gateway/render/$name.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>)['envelope'],
 )!;
 
 /// The gateway's 200-node fixture with its edges made up to the schema's
 /// 400, each added one from a stage to the one three after it.
 SurfaceEnvelope _fixture200With400Edges() {
-  final json =
-      jsonDecode(
-            File(
-              'test/fixtures/ui_surfaces/gateway/render/'
-              'valid_diagram_200_nodes_v1_1.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final json = jsonDecode(
+    File(
+      'test/fixtures/ui_surfaces/gateway/render/'
+      'valid_diagram_200_nodes_v1_1.json',
+    ).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final envelope = json['envelope'] as Map<String, dynamic>;
   final messages = (envelope['payload'] as Map)['messages'] as List;
   final components =
@@ -313,9 +309,8 @@ void main() {
         }
         // The store holds the filled canvas at once, for the page's `init`.
         expect(
-          CanvasDocument.ofPayload(
-            binding.store.envelope(canvasId)!.payload,
-          )!.elements,
+          CanvasDocument.ofPayload(binding.store.envelope(canvasId)!.payload)!
+              .elements,
           hasLength(102),
         );
         final fills = gateway.applied.length;
@@ -435,9 +430,8 @@ void main() {
           diagramLayoutMark: 'right',
         });
         expect(
-          CanvasDocument.ofPayload(
-            restarted.store.envelope(canvasId)!.payload,
-          )!.elements,
+          CanvasDocument.ofPayload(restarted.store.envelope(canvasId)!.payload)!
+              .elements,
           hasLength(499),
         );
 

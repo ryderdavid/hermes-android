@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
@@ -11,6 +11,7 @@ import '../widgets/approval_notice.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/route_labels.dart';
 import '../widgets/settings_group.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Settings → Model → Gemini (openspec gemini-chat-routes GR20,
@@ -214,7 +215,9 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
+      appBar: largeFlexibleAppBar(
+        context,
+        title: l10n.gemini_settings_title,
         actions: [
           IconButton(
             icon: const Icon(HermesIcons.refresh),
@@ -239,10 +242,6 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
         HermesSpacing.xl,
       ),
       children: [
-        LargeHeader(
-          title: l10n.gemini_settings_title,
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
-        ),
         if (routes == null)
           ErrorState(
             title: l10n.failed_to_load_settings,
@@ -507,9 +506,8 @@ class _GeminiSettingsScreenState extends State<GeminiSettingsScreen> {
                   Expanded(
                     child: Text(
                       l10n.gemini_key_works,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: scheme.onSurface),
                     ),
                   ),
                 ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../expressive/expressive.dart';
 import '../models/gateway_approval.dart';
@@ -277,52 +277,40 @@ class _GatewayApprovalDialogState extends State<GatewayApprovalDialog> {
                               )
                             : Icon(_iconFor(GatewayApprovalChoice.deny)),
                         label: Text(_labelFor(GatewayApprovalChoice.deny)),
+                        // The Expressive medium size: 56dp, level with
+                        // the split button.
                         style: OutlinedButton.styleFrom(
                           foregroundColor: scheme.error,
-                          minimumSize: const Size(0, 56),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          shape: const StadiumBorder(),
+                          sizeVariant: ButtonSizeVariant.medium,
+                        ),
+                      ),
+                    // While a grant is being sent the split button is
+                    // disabled and the loading indicator sits beside it.
+                    if (primary != null &&
+                        busy &&
+                        _submitting != GatewayApprovalChoice.deny)
+                      const SizedBox(
+                        height: 56,
+                        child: ExpressiveLoadingIndicator(
+                          size: 24,
+                          contained: false,
                         ),
                       ),
                     if (primary != null)
                       SplitButton(
-                        primaryKey: Key('approval-${primary.wireValue}'),
                         label: _labelFor(primary),
+                        icon: _iconFor(primary),
                         onPressed: busy ? null : () => _respond(primary),
-                        menuTooltip: others.isEmpty
-                            ? null
-                            : context.l10n.more_approval_options,
-                        menuKey: const Key('approval-more'),
+                        menuTooltip: context.l10n.more_approval_options,
                         items: [
                           for (final choice in others)
                             SplitButtonItem(
-                              key: Key('approval-${choice.wireValue}'),
                               label: _labelFor(choice),
                               subtitle: _scopeFor(choice),
                               icon: _iconFor(choice),
                               onPressed: busy ? null : () => _respond(choice),
                             ),
                         ],
-                        child: busy && _submitting != GatewayApprovalChoice.deny
-                            ? ExpressiveLoadingIndicator(
-                                size: 24,
-                                contained: false,
-                                color: scheme.onPrimary,
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(_iconFor(primary), size: 20),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      _labelFor(primary),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
                       ),
                   ],
                 ),

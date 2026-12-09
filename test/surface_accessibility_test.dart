@@ -1,7 +1,7 @@
 // Android accessibility guidelines on surface cards: the fallback card and a
 // real A2UI card with fields, a button and the Hermes components, in light
 // and dark for both seeds.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
@@ -147,8 +147,14 @@ void main() {
       a2uiSurfaceCard(a2uiEnvelope(_dashboard())),
     );
 
-    expect(find.bySemanticsLabel('CPU: 23%, +4.2% up, Source not stated'), findsOneWidget);
-    expect(find.bySemanticsLabel('Memory: 41 GB, as of 14:02, Source not stated'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('CPU: 23%, +4.2% up, Source not stated'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Memory: 41 GB, as of 14:02, Source not stated'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('Tests, OK'), findsOneWidget);
     expect(find.bySemanticsLabel('Lint, Warning, 3 warnings'), findsOneWidget);
     expect(find.bySemanticsLabel('Deploy, Error'), findsOneWidget);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/services/attachment_draft_service.dart';
@@ -37,8 +37,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) => Column(
@@ -80,7 +80,10 @@ void main() {
         IconButton,
         HermesIcons.arrowUpward,
       );
-      final nextButtons = find.widgetWithIcon(IconButton, HermesIcons.arrowDownward);
+      final nextButtons = find.widgetWithIcon(
+        IconButton,
+        HermesIcons.arrowDownward,
+      );
       expect(
         tester.widget<IconButton>(previousButtons.at(0)).onPressed,
         isNull,
@@ -125,8 +128,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: AttachmentDraftTile(
             draft: AttachmentDraft(
@@ -162,8 +165,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: AttachmentDraftTile(
             draft: AttachmentDraft(
@@ -215,12 +218,11 @@ void main() {
       tester.view.physicalSize = Size(width, 640);
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(2)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(2)),
             child: child!,
           ),
           home: Scaffold(
@@ -246,7 +248,9 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(
-        tester.getSize(find.widgetWithIcon(IconButton, HermesIcons.close).first),
+        tester.getSize(
+          find.widgetWithIcon(IconButton, HermesIcons.close).first,
+        ),
         const Size(48, 48),
       );
     }

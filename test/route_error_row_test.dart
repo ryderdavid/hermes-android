@@ -1,6 +1,6 @@
 // Chat error rows and route notes for the Gemini routes (openspec
 // gemini-chat-routes task 6.4, GR11, GR15, GR4).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -140,8 +140,7 @@ void main() {
     testWidgets('a route note is one line with no title', (tester) async {
       const note = GatewayNotice(
         kind: GatewayNoticeKind.route,
-        text:
-            "Antigravity started a fresh session and was given this chat's recent messages.",
+        text: "Antigravity started a fresh session and was given this chat's recent messages.",
       );
       await _pump(tester, ActivityRow.notice(notice: note));
       expect(

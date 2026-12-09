@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EExtendedFab;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
@@ -451,8 +453,7 @@ void main() {
           {'role': 'user', 'content': 'stay in history'},
           {
             'role': 'assistant',
-            'content':
-                'first materialized delta and a second delta of the same message',
+            'content': 'first materialized delta and a second delta of the same message',
           },
         ]);
         await tester.pumpAndSettle();
@@ -1450,7 +1451,9 @@ ScrollController _chatListController(WidgetTester tester) {
 }
 
 String? _indicatorText(WidgetTester tester) {
-  return tester.widget<Text>(find.byKey(ChatEndAffordance.countKey)).data;
+  return tester
+      .widget<M3EExtendedFab>(find.byKey(ChatEndAffordance.buttonKey))
+      .label;
 }
 
 SemanticsNode _goToEndSemantics(WidgetTester tester) {

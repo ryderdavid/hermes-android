@@ -3,16 +3,18 @@
 // text, focus order, diagram structure as text and a live theme switch. The
 // Android guideline matrix for every surface is in
 // accessibility_guidelines_test.dart.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/core/theme/legacy_material.dart';
 
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/catalog_payloads.dart';
+import 'support/either_material.dart';
 
 final _schemes = <String, ThemeData>{
   for (final brightness in Brightness.values)
@@ -52,10 +54,9 @@ Future<void> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       theme: theme,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: LegacyMaterialBridge(child: child!),
       ),
       home: Scaffold(
         body: ListView(
@@ -263,10 +264,7 @@ void main() {
       'it shows, and a tap that opens the picker', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, _schemes.values.first, inputsSurface());
-    final field = find.ancestor(
-      of: find.text('Start'),
-      matching: find.byType(InkWell),
-    );
+    final field = find.ancestor(of: find.text('Start'), matching: anyInkWell);
     final data = tester.getSemantics(field.first).getSemanticsData();
     expect(data.label, contains('Start'));
     expect(data.label, contains('2026'));
@@ -277,7 +275,7 @@ void main() {
       SemanticsAction.tap,
     );
     await tester.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(anyDatePickerDialog, findsOneWidget);
     handle.dispose();
   });
 
@@ -290,10 +288,7 @@ void main() {
       _schemes.values.first,
       inputsSurface().copyWith(status: SurfaceStatus.answered),
     );
-    final field = find.ancestor(
-      of: find.text('Start'),
-      matching: find.byType(InkWell),
-    );
+    final field = find.ancestor(of: find.text('Start'), matching: anyInkWell);
     final data = tester.getSemantics(field.first).getSemanticsData();
     expect(data.label, contains('2026'));
     expect(data.flagsCollection.isButton, isFalse);
@@ -328,6 +323,7 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: _schemes.values.first,
+            builder: (context, child) => LegacyMaterialBridge(child: child!),
             home: MediaQuery(
               data: MediaQueryData(disableAnimations: reduced),
               child: Scaffold(
@@ -363,6 +359,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: value,
+          builder: (context, child) => LegacyMaterialBridge(child: child!),
           home: Scaffold(
             body: ListView(children: [a2uiSurfaceCard(inputsSurface())]),
           ),
@@ -370,12 +367,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Weekly');
+    await tester.enterText(anyTextField.first, 'Weekly');
     await tester.pumpAndSettle();
 
     Color sliderColor() =>
-        SliderTheme.of(tester.element(find.byType(Slider))).activeTrackColor ??
-        Theme.of(tester.element(find.byType(Slider))).colorScheme.primary;
+        SliderTheme.of(tester.element(anySlider)).activeTrackColor ??
+        Theme.of(tester.element(anySlider)).colorScheme.primary;
     final before = sliderColor();
 
     theme.value = _schemes['dark gold']!;

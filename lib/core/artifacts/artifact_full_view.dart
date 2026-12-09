@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../l10n/l10n.dart';
 import '../services/remote_files_client.dart';
 import '../theme/hermes_theme.dart';
+import '../theme/legacy_material.dart';
 import '../utils/html_artifact_preview.dart';
 import '../utils/media_tags.dart';
 import '../widgets/html_artifact_preview.dart';
@@ -221,7 +222,7 @@ class FullViewReply extends StatelessWidget {
 /// quote fill fail the 4.5:1 text floor (hmy-b9hc.17).
 MarkdownStyleSheet fullViewReplyStyleSheet(ThemeData theme) {
   final scheme = theme.colorScheme;
-  final sheet = MarkdownStyleSheet.fromTheme(theme);
+  final sheet = MarkdownStyleSheet.fromTheme(legacyThemeOf(theme));
   return sheet.copyWith(
     a: TextStyle(color: scheme.primary),
     // Same inline code and code block fill as chat messages.

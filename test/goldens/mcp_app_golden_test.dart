@@ -1,7 +1,7 @@
 // MCP Apps on the phone (openspec mcp-apps-host, task 3.4): the app
 // surface card with "Open on the Mac", the per-server opt-in page and its
 // risk dialog, across the golden matrix (light, dark, pure black).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/mcp_apps_settings_screen.dart';
 import 'package:hermes_android/core/surfaces/mcp_app/mcp_app_binding.dart';

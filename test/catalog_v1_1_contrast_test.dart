@@ -18,7 +18,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_support.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_walkthrough.dart';
@@ -194,22 +194,19 @@ Future<void> _pump(
 
 SurfaceEnvelope _fixture(String name) => SurfaceEnvelope.parse(
   (jsonDecode(
-        File(
-          'test/fixtures/ui_surfaces/gateway/render/$name.json',
-        ).readAsStringSync(),
-      )
-      as Map<String, dynamic>)['envelope'],
+    File('test/fixtures/ui_surfaces/gateway/render/$name.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>)['envelope'],
 )!;
 
 /// The 200-node fixture with 400 edges: the poster says some are left out.
 SurfaceEnvelope _fourHundredEdges() {
   final envelope =
       (jsonDecode(
-                File(
-                  'test/fixtures/ui_surfaces/gateway/render/valid_diagram_200_nodes_v1_1.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>)['envelope']
+            File(
+              'test/fixtures/ui_surfaces/gateway/render/valid_diagram_200_nodes_v1_1.json',
+            ).readAsStringSync(),
+          ) as Map<String, dynamic>)['envelope']
           as Map<String, dynamic>;
   final messages = (envelope['payload'] as Map)['messages'] as List;
   final components =

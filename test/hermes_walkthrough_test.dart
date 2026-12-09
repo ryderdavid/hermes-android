@@ -1,7 +1,7 @@
 // Walkthrough frames on Diagram and Sequence (openspec hermes-catalog-v1-1,
 // design C3-D6, task 5.2): drawn from the gateway's fixtures by the real
 // renderer.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_catalog_checks.dart';

@@ -2,7 +2,7 @@
 // source chip under every Chart, Metric and Sparkline, estimates drawn
 // dashed and labelled, interval bands, and what a screen reader is told.
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_provenance.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';

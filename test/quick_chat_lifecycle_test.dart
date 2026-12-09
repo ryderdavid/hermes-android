@@ -13,7 +13,7 @@
 ///    records it, and starting a Project chat records nothing.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/connection.dart';
 import 'package:hermes_android/core/models/session.dart';
@@ -25,7 +25,9 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/home_digest.dart';
 import 'package:hermes_android/core/utils/new_chat_options.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 final _now = DateTime.utc(2026, 8, 29, 12);

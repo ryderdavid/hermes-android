@@ -1,7 +1,7 @@
 // hmy-b9hc.4.6: a first render the lint rules refused has no mock and no
 // Studio. It is drawn at its mock_render call with the failing rules and the
 // waive action (design MS3b, "A refused first render").
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';

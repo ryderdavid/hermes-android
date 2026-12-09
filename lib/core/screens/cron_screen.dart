@@ -7,7 +7,10 @@
 //      PUT /api/cron/jobs/{id} — update existing job
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EFab, M3EFabSize;
+import 'package:material_ui/material_ui.dart';
+
 import '../widgets/hermes_components.dart';
 import '../theme/hermes_theme.dart';
 
@@ -18,9 +21,10 @@ import '../utils/relative_time.dart';
 import 'restorable_routes.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
-import '../expressive/loading.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class CronScreen extends StatefulWidget {
@@ -532,10 +536,15 @@ class _CronScreenState extends State<CronScreen> {
         ],
       ),
       body: HeaderNoticeArea(child: _buildBody()),
-      floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.add_new_cron_job,
-        onPressed: _loading ? null : _showAddJobDialog,
-        child: const Icon(HermesIcons.add),
+      // One node for TalkBack: M3EFab's tooltip otherwise adds an
+      // unlabelled long-press node around the labelled button.
+      floatingActionButton: MergeSemantics(
+        child: M3EFab(
+          size: M3EFabSize.regular,
+          tooltip: context.l10n.add_new_cron_job,
+          onPressed: _loading ? null : _showAddJobDialog,
+          icon: const Icon(HermesIcons.add),
+        ),
       ),
     );
   }
@@ -642,85 +651,53 @@ class _CronScreenState extends State<CronScreen> {
                             ),
                             margin: const EdgeInsets.only(right: 4),
                             decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.secondaryContainer,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .secondaryContainer,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               'script',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSecondaryContainer,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSecondaryContainer,
                               ),
                             ),
                           ),
-                        PopupMenuButton<String>(
-                          icon: const Icon(HermesIcons.moreVert),
+                        ExpressiveMenuButton<String>(
                           onSelected: (action) {
                             if (action == 'trigger') _triggerJob(job);
                             if (action == 'edit') _showEditJobDialog(job);
                             if (action == 'toggle') _togglePause(job);
                             if (action == 'delete') _deleteJob(job);
                           },
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
+                          entries: (_) => [
+                            M3EMenuEntry(
                               value: 'trigger',
-                              child: Row(
-                                children: [
-                                  Icon(HermesIcons.playArrow, size: 18),
-                                  SizedBox(width: 8),
-                                  Text(context.l10n.trigger_now),
-                                ],
-                              ),
+                              label: context.l10n.trigger_now,
+                              leading: const Icon(HermesIcons.playArrow),
                             ),
-                            PopupMenuItem(
+                            M3EMenuEntry(
                               value: 'edit',
-                              child: Row(
-                                children: [
-                                  Icon(HermesIcons.edit, size: 18),
-                                  SizedBox(width: 8),
-                                  Text(context.l10n.edit),
-                                ],
-                              ),
+                              label: context.l10n.edit,
+                              leading: const Icon(HermesIcons.edit),
                             ),
-                            PopupMenuItem(
+                            M3EMenuEntry(
                               value: 'toggle',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    paused
-                                        ? HermesIcons.playArrow
-                                        : HermesIcons.pause,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(paused ? 'Resume' : 'Pause'),
-                                ],
+                              label: paused ? 'Resume' : 'Pause',
+                              leading: Icon(
+                                paused
+                                    ? HermesIcons.playArrow
+                                    : HermesIcons.pause,
                               ),
                             ),
-                            PopupMenuItem(
+                            M3EMenuEntry(
                               value: 'delete',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    HermesIcons.delete,
-                                    size: 18,
-                                    color: Theme.of(context).colorScheme.error,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    context.l10n.delete,
-                                    style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.error,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              label: context.l10n.delete,
+                              leading: const Icon(HermesIcons.delete),
+                              isDestructive: true,
                             ),
                           ],
                         ),
@@ -745,9 +722,9 @@ class _CronScreenState extends State<CronScreen> {
                           Icon(
                             HermesIcons.schedule,
                             size: 14,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
@@ -756,9 +733,9 @@ class _CronScreenState extends State<CronScreen> {
                               style: TextStyle(
                                 fontFamily: 'monospace',
                                 fontSize: 12,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),

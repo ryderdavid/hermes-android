@@ -10,7 +10,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/html_artifact_preview.dart';
 import 'package:integration_test/integration_test.dart';
@@ -131,7 +131,7 @@ void main() {
       udp.close();
     });
     final address = (await NetworkInterface.list())
-        .expand((i) => i.addresses)
+        .expand<InternetAddress>((i) => i.addresses)
         .firstWhere(
           (a) => a.type == InternetAddressType.IPv4 && !a.isLoopback,
           orElse: () => InternetAddress.loopbackIPv4,

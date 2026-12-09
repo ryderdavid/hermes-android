@@ -12,15 +12,17 @@
 // Workflow's focus and trail carry over. "Fail reads" makes every read
 // fail, as a dropped connection would; nothing reads or changes a live job.
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/models/kanban_board.dart';
+import '../core/expressive/menu.dart';
 import '../core/screens/kanban_board_screen.dart';
 import '../core/theme/hermes_theme.dart';
 import '../l10n/app_localizations.dart';
 import 'kanban_workflow/kanban_workflow_fixture.dart';
 import 'kanban_workflow/kanban_workflow_models.dart';
 import 'kanban_workflow/kanban_workflow_view.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() => runApp(
@@ -80,15 +82,19 @@ class _KanbanWorkflowPreviewAppState extends State<KanbanWorkflowPreviewApp> {
         builder: (context, child) => Banner(
           message: 'PREVIEW',
           location: BannerLocation.topEnd,
-          child: Stack(
-            children: [
-              child!,
-              Positioned(
-                left: 16,
-                bottom: 16,
-                child: SafeArea(child: KanbanWorkflowReplayMenu(replay)),
-              ),
-            ],
+          // The replay menu sits above the app's Navigator, so it gets an
+          // overlay of its own to open in.
+          child: Overlay.wrap(
+            child: Stack(
+              children: [
+                child!,
+                Positioned(
+                  left: 16,
+                  bottom: 16,
+                  child: SafeArea(child: KanbanWorkflowReplayMenu(replay)),
+                ),
+              ],
+            ),
           ),
         ),
         home: KanbanWorkflowBoardHost(replay: replay),
@@ -157,34 +163,41 @@ class KanbanWorkflowReplayMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: replay,
-      builder: (context, _) => PopupMenuButton<Object>(
-        icon: const Icon(HermesIcons.moreVert),
+      builder: (context, _) => ExpressiveMenuAnchor<KanbanWorkflowStep>(
         key: key_,
-        tooltip: 'Replay step',
-        onSelected: (value) {
-          if (value is KanbanWorkflowStep) replay.step = value;
-          if (value == 'fail') replay.readsFail = !replay.readsFail;
-        },
-        itemBuilder: (_) => [
-          for (final step in KanbanWorkflowStep.values)
-            CheckedPopupMenuItem<Object>(
-              value: step,
-              checked: step == replay.step,
-              child: Text('${step.index + 1}. ${step.name}'),
-            ),
-          const PopupMenuDivider(),
-          CheckedPopupMenuItem<Object>(
-            value: 'fail',
-            checked: replay.readsFail,
-            child: const Text('Fail reads (connection lost)'),
+        position: M3EMenuAnchorPosition.topStart,
+        selectedValue: replay.step,
+        onSelected: (step) => replay.step = step,
+        entries: (_) => [
+          M3EMenuGroup(
+            children: [
+              for (final step in KanbanWorkflowStep.values)
+                M3EMenuSelectable(
+                  value: step,
+                  label: '${step.index + 1}. ${step.name}',
+                  leading: ExpressiveMenu.check(selected: step == replay.step),
+                ),
+            ],
+          ),
+          M3EMenuGroup(
+            children: [
+              M3EMenuToggleable(
+                label: 'Fail reads (connection lost)',
+                checked: replay.readsFail,
+                leading: ExpressiveMenu.checkbox(checked: replay.readsFail),
+                onChanged: (fail) => replay.readsFail = fail,
+              ),
+            ],
           ),
         ],
-        child: Chip(
+        builder: (context, open, _) => ActionChip(
+          tooltip: 'Replay step',
           avatar: Icon(
             replay.readsFail ? HermesIcons.cloudOff : HermesIcons.science,
             size: 18,
           ),
           label: Text('Step ${replay.step.index + 1}: ${replay.step.name}'),
+          onPressed: open,
         ),
       ),
     );

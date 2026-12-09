@@ -1,6 +1,6 @@
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/a2ui_surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_catalog.dart';
@@ -11,6 +11,7 @@ import 'package:hermes_android/core/surfaces/surface_wire.dart';
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/surface_fixtures.dart';
+import 'support/either_material.dart';
 
 const _fallback = 'Three options; B is cheapest. (as of 14:02)';
 
@@ -138,13 +139,12 @@ void main() {
               schema: component.schema,
               allowedParents: component.allowedParents,
               allowedChildren: component.allowedChildren,
-              builder:
-                  (
-                    BuildContext context,
-                    ComponentNode<ComponentImplementation> node,
-                    ComponentProps props,
-                    ChildWidgetBuilder buildChild,
-                  ) => throw StateError('renderer bug'),
+              builder: (
+                BuildContext context,
+                ComponentNode<ComponentImplementation> node,
+                ComponentProps props,
+                ChildWidgetBuilder buildChild,
+              ) => throw StateError('renderer bug'),
             )
           else
             component,
@@ -285,7 +285,7 @@ void main() {
   ) async {
     final first = a2uiCalculator();
     final probe = await pumpA2ui(tester, a2uiEnvelope(first));
-    await tester.enterText(find.byType(TextField).first, '10');
+    await tester.enterText(anyTextField.first, '10');
     await tester.pump();
     expect(find.text('Sum: 13'), findsOneWidget);
 

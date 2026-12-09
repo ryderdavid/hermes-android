@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -73,11 +73,11 @@ void main() {
 
   Finder row(String title) =>
       find.ancestor(of: find.text(title), matching: find.byType(HermesCard));
-  PopupMenuButton<String> menu(WidgetTester tester, String title) =>
-      tester.widget<PopupMenuButton<String>>(
+  ExpressiveMenuButton<String> menu(WidgetTester tester, String title) =>
+      tester.widget<ExpressiveMenuButton<String>>(
         find.descendant(
           of: row(title),
-          matching: find.byType(PopupMenuButton<String>),
+          matching: find.byType(ExpressiveMenuButton<String>),
         ),
       );
   Future<void> pumpBrowser(
@@ -375,9 +375,9 @@ void main() {
       final firstItems = menu(
         tester,
         _chat.title,
-      ).itemBuilder(tester.element(row(_chat.title)));
+      ).entries(tester.element(row(_chat.title)));
       expect(
-        (firstItems.whereType<PopupMenuItem<String>>().singleWhere(
+        (firstItems.whereType<M3EMenuEntry>().singleWhere(
           (item) => item.value == 'move',
         )).enabled,
         isFalse,

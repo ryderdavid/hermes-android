@@ -4,7 +4,7 @@
 // 0%, 80% and 100%, the "Use the Gemini API for" switches, and German.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gemini_routes.dart';
 import 'package:hermes_android/core/screens/gemini_settings_screen.dart';

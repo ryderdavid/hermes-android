@@ -19,7 +19,7 @@
 #   EXPECTED_GIT_SHA=<40-hex-sha> scripts/build_private_arm64_release.sh [--check-only] [--require-signing]
 #
 # Optional environment overrides (defaults match pinned build environment):
-#   SHARED_FLUTTER_SDK   (default: /Users/ryder/development/flutter)
+#   SHARED_FLUTTER_SDK   (default: /Users/ryder/development/flutter-3.50.2)
 #   SHARED_PUB_CACHE     (default: /Users/ryder/.pub-cache)
 #   ANDROID_STUDIO_JBR   (default: /Applications/Android Studio.app/Contents/jbr/Contents/Home)
 #   ANDROID_SDK_ROOT_PIN (default: /Users/ryder/Library/Android/sdk)
@@ -85,20 +85,20 @@ REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$REPO_ROOT"
 
 # Pinned build contract
-EXPECTED_FLUTTER_VERSION="3.44.0"
-EXPECTED_FLUTTER_REV="559ffa3f75e7402d65a8def9c28389a9b2e6fe42"
+EXPECTED_FLUTTER_VERSION="3.50.2"
+EXPECTED_FLUTTER_REV="7ba05ddf9b7af365a5d690bd7c42718d74a17a75"
 EXPECTED_JBR_VERSION="21.0.10"
 EXPECTED_ANDROID_PLATFORM="android-36"
 EXPECTED_BUILD_TOOLS="36.0.0"
-EXPECTED_PUBSPEC_LOCK_SHA256="e3104f2c7da048ea68ded355412d3e652e438a5c82453621cf3fb98e21020015"
+EXPECTED_PUBSPEC_LOCK_SHA256="0060db97665ee03dbe4a00baedf8e1545f516144cf90b15c4aae3917c25aa092"
 EXPECTED_PACKAGE="com.ryderdavid.hermes_you"
-EXPECTED_VERSION_NAME="2.1.31-you.112"
-EXPECTED_BASE_CODE="2284"
-EXPECTED_ARM64_CODE="22842"
+EXPECTED_VERSION_NAME="2.1.31-you.113"
+EXPECTED_BASE_CODE="2285"
+EXPECTED_ARM64_CODE="22852"
 EXPECTED_ABI="arm64-v8a"
 EXPECTED_CERT_SHA256="e0d6ddb5d4098972dcf88dfd23df5e01552874614762413ee00bb98fa405bb24"
 
-SHARED_FLUTTER_SDK="${SHARED_FLUTTER_SDK:-/Users/ryder/development/flutter}"
+SHARED_FLUTTER_SDK="${SHARED_FLUTTER_SDK:-/Users/ryder/development/flutter-3.50.2}"
 SHARED_PUB_CACHE="${SHARED_PUB_CACHE:-/Users/ryder/.pub-cache}"
 ANDROID_STUDIO_JBR="${ANDROID_STUDIO_JBR:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
 ANDROID_SDK_ROOT_PIN="${ANDROID_SDK_ROOT_PIN:-/Users/ryder/Library/Android/sdk}"
@@ -331,7 +331,7 @@ trap finish_build EXIT
 purge_apk_outputs
 BUILD_START_MARKER=$(mktemp "$PRIVATE_TMP/apk-build-start.XXXXXX")
 
-# No --no-pub here: in Flutter 3.44 it also skips regenerating the plugin
+# No --no-pub here: in Flutter 3.44+ it also skips regenerating the plugin
 # registrant in release mode, so the debug registrant from step 4 would still
 # name dev-only plugins (integration_test) that Gradle leaves out of release
 # builds. pub get is already up to date at this point, and the handoff check

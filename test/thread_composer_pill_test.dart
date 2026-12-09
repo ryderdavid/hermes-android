@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/shapes.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -115,9 +115,8 @@ void main() {
         'Push or keep local?',
       );
       final scheme = _scheme(tester);
-      final warning = HermesTokens.of(
-        tester.element(find.byType(Scaffold)),
-      ).warning;
+      final warning = HermesTokens.of(tester.element(find.byType(Scaffold)))
+          .warning;
       expect(_pillColor(tester), Color.lerp(warning, scheme.surface, 0.78));
       await tester.tap(find.byKey(ThreadAnswerButton.buttonKey));
       expect(answered, ['q']);

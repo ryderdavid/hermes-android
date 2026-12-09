@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
 import 'measure_size.dart';
 import 'transcript_edge_fade.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // Shared pieces of the floating composer (design: floating composer, mock
@@ -361,9 +361,9 @@ class _ComposerTextFieldState extends State<ComposerTextField> {
             child: RichText(
               text: TextSpan(
                 text: draft ?? widget.foldedHint ?? widget.hintText,
-                style: DefaultTextStyle.of(
-                  context,
-                ).style.merge(theme.textTheme.bodyLarge).copyWith(color: color),
+                style: DefaultTextStyle.of(context).style
+                    .merge(theme.textTheme.bodyLarge)
+                    .copyWith(color: color),
               ),
               textScaler: MediaQuery.textScalerOf(context),
               maxLines: 1,
@@ -380,9 +380,8 @@ class _ComposerTextFieldState extends State<ComposerTextField> {
   /// of text with the field's vertical padding when larger text needs more.
   double _foldedHeight(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyLarge;
-    final line = MediaQuery.textScalerOf(
-      context,
-    ).scale((style?.fontSize ?? 16) * (style?.height ?? 1.5));
+    final line = MediaQuery.textScalerOf(context)
+        .scale((style?.fontSize ?? 16) * (style?.height ?? 1.5));
     return line + 20 > widget.minHeight ? line + 20 : widget.minHeight;
   }
 
@@ -447,10 +446,17 @@ class _ComposerTextFieldState extends State<ComposerTextField> {
 
 /// The 44dp control style shared by the composer's round buttons, inside a
 /// padded 48dp touch target.
+///
+/// The buttons are material_ui [IconButton]s on the theme's Material 3
+/// Expressive variant, which gives them their shape: round at rest
+/// ([ButtonShapeVariant.round]) or a rounded square
+/// ([ButtonShapeVariant.square]), morphing to a smaller corner while
+/// pressed. Only the 44dp size (the composer design, between the small
+/// and medium tokens) and optional colours are set here.
 ButtonStyle composerControlStyle({
   Color? background,
   Color? foreground,
-  OutlinedBorder? shape,
+  ButtonShapeVariant shapeVariant = ButtonShapeVariant.round,
 }) => IconButton.styleFrom(
   backgroundColor: background,
   foregroundColor: foreground,
@@ -459,7 +465,7 @@ ButtonStyle composerControlStyle({
   maximumSize: const Size.square(FloatingComposerCard.controlSize),
   padding: EdgeInsets.zero,
   tapTargetSize: MaterialTapTargetSize.padded,
-  shape: shape,
+  shapeVariant: shapeVariant,
 );
 
 /// A secondary round composer control (attach, stop a thread): a tonal
@@ -497,6 +503,8 @@ class ComposerIconButton extends StatelessWidget {
         icon: Icon(icon),
         onPressed: onPressed,
         tooltip: tooltip,
+        // The composer's controls sit on the card's surface tones, like
+        // the model pill beside them.
         style: composerControlStyle(
           background: scheme.surfaceContainerHigh,
           foreground: scheme.onSurface,
@@ -506,9 +514,10 @@ class ComposerIconButton extends StatelessWidget {
   }
 }
 
-/// The composer's primary action: a round Send that springs to a rounded
+/// The composer's primary action: a round Send that becomes a rounded
 /// square Stop while [streaming], so the change of meaning shows in the
-/// shape as well as the icon.
+/// shape as well as the icon. It is one Expressive [IconButton] whose shape
+/// variant changes, so the library animates the corner change.
 ///
 /// Send looks disabled until [textController] holds text (or
 /// [hasExtraContent]) and [onSend] is set; a null [onSend] disables it.
@@ -539,68 +548,50 @@ class ComposerSendButton extends StatelessWidget {
   /// Tooltip of Send; defaults to "Send".
   final String? sendTooltip;
 
-  /// Key for the Send [IconButton].
+  /// Key for the inner [IconButton].
   final Key? buttonKey;
-
-  static const double _controlSize = FloatingComposerCard.controlSize;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SpringValueBuilder(
-      value: streaming ? 14 : _controlSize / 2,
-      spring: HermesSprings.spatialFast,
-      builder: (context, radius, _) {
-        final shape = RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            radius.clamp(0, _controlSize / 2),
-          ),
-        );
-        return Semantics(
-          label: streaming
-              ? context.l10n.stop_response
-              : sendLabel ?? context.l10n.send_message,
-          button: true,
-          enabled: streaming || onSend != null,
-          excludeSemantics: true,
-          // excludeSemantics drops the inner IconButton's tap action, so the
-          // merged node must re-declare it: without it the button reports as
-          // a non-clickable button to Android accessibility services
-          // (TalkBack, voice keyboards pressing Send via ACTION_CLICK).
-          onTap: streaming ? onStop : onSend,
-          child: streaming
-              ? IconButton.filled(
-                  icon: const Icon(HermesIcons.stopFill),
-                  onPressed: onStop,
-                  tooltip: context.l10n.stop_response,
-                  style: composerControlStyle(shape: shape),
-                )
-              : ListenableBuilder(
-                  listenable: textController,
-                  builder: (context, _) {
-                    final hasContent =
-                        textController.text.trim().isNotEmpty ||
-                        hasExtraContent;
-                    final looksEnabled = onSend != null && hasContent;
-                    return IconButton.filled(
-                      key: buttonKey,
-                      icon: const Icon(HermesIcons.sendFill),
-                      onPressed: onSend,
-                      tooltip: sendTooltip ?? context.l10n.send,
-                      style: looksEnabled
-                          ? composerControlStyle(shape: shape)
-                          : composerControlStyle(
-                              shape: shape,
-                              background: scheme.surfaceContainerHighest,
-                              foreground: scheme.onSurface.withValues(
-                                alpha: 0.38,
-                              ),
-                            ),
-                    );
-                  },
-                ),
-        );
-      },
+    return Semantics(
+      label: streaming
+          ? context.l10n.stop_response
+          : sendLabel ?? context.l10n.send_message,
+      button: true,
+      enabled: streaming || onSend != null,
+      excludeSemantics: true,
+      // excludeSemantics drops the inner IconButton's tap action, so the
+      // merged node must re-declare it: without it the button reports as a
+      // non-clickable button to Android accessibility services (TalkBack,
+      // voice keyboards pressing Send via ACTION_CLICK).
+      onTap: streaming ? onStop : onSend,
+      child: ListenableBuilder(
+        listenable: textController,
+        builder: (context, _) {
+          final hasContent =
+              textController.text.trim().isNotEmpty || hasExtraContent;
+          final looksEnabled = streaming || (onSend != null && hasContent);
+          final shapeVariant = streaming
+              ? ButtonShapeVariant.square
+              : ButtonShapeVariant.round;
+          return IconButton.filled(
+            key: buttonKey,
+            icon: Icon(streaming ? HermesIcons.stopFill : HermesIcons.sendFill),
+            onPressed: streaming ? onStop : onSend,
+            tooltip: streaming
+                ? context.l10n.stop_response
+                : sendTooltip ?? context.l10n.send,
+            style: looksEnabled
+                ? composerControlStyle(shapeVariant: shapeVariant)
+                : composerControlStyle(
+                    shapeVariant: shapeVariant,
+                    background: scheme.surfaceContainerHighest,
+                    foreground: scheme.onSurface.withValues(alpha: 0.38),
+                  ),
+          );
+        },
+      ),
     );
   }
 }

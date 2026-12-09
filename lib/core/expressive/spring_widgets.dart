@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 
 import 'springs.dart';
@@ -8,10 +8,15 @@ import 'springs.dart';
 /// Spring-driven widgets for M3 Expressive motion (hmy-3ylg).
 ///
 /// Unlike an implicit animation played on a curve, each of these keeps a
-/// controller running on a [SpringSimulation]. A new target mid-flight
+/// controller running on a [SpringSimulation] of one of material_ui's
+/// [Springs] (through the [HermesSprings] aliases). A new target mid-flight
 /// starts a new spring from the current value and velocity, as Compose's
 /// `Animatable.animateTo` does, so reversing is smooth. Under reduced
 /// motion they jump to the target.
+///
+/// material_ui ships the spring tokens but no widgets that animate a value,
+/// a colour, a reveal or a switch on them, so these stay as small wrappers
+/// over [AnimationController.animateWith].
 
 /// Starts [spring] on [controller] from where it is now, carrying its
 /// velocity, landing exactly on [target].
@@ -256,12 +261,11 @@ class _SpringRevealState extends State<SpringReveal>
 
 /// Builds one child of a [SpringSwitcher] from its springs: [size] (spatial;
 /// may overshoot 1) and [fade] (effects; stays within 0–1).
-typedef SpringSwitcherTransitionBuilder =
-    Widget Function(
-      Widget child,
-      Animation<double> size,
-      Animation<double> fade,
-    );
+typedef SpringSwitcherTransitionBuilder = Widget Function(
+  Widget child,
+  Animation<double> size,
+  Animation<double> fade,
+);
 
 /// Like [AnimatedSwitcher], but each child enters and leaves on springs:
 /// [sizeSpring] for its size and [fadeSpring] for its opacity. A child that

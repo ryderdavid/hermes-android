@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
@@ -18,6 +18,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _composerKey = Key('chat-message-composer');
@@ -411,13 +412,12 @@ void main() {
     final turn = Completer<void>();
     await _pumpChat(
       tester,
-      remoteSubmit:
-          ({
-            required sessionId,
-            required text,
-            required onEvent,
-            required onSent,
-          }) => turn.future,
+      remoteSubmit: ({
+        required sessionId,
+        required text,
+        required onEvent,
+        required onSent,
+      }) => turn.future,
     );
     await tester.enterText(find.byKey(_composerKey), 'Rejected prompt');
     await tester.tap(find.byTooltip('Send'));
@@ -537,13 +537,12 @@ void main() {
       final turn = Completer<void>();
       await _pumpChat(
         tester,
-        remoteSubmit:
-            ({
-              required sessionId,
-              required text,
-              required onEvent,
-              required onSent,
-            }) => turn.future,
+        remoteSubmit: ({
+          required sessionId,
+          required text,
+          required onEvent,
+          required onSent,
+        }) => turn.future,
       );
       await tester.enterText(find.byKey(_composerKey), 'Rejected prompt');
       await tester.tap(find.byTooltip('Send'));

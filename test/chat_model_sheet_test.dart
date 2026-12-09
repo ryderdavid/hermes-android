@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hermes_android/core/models/context_window.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -60,9 +61,8 @@ Future<_Result> _open(
       supportedLocales: AppLocalizations.supportedLocales,
       theme: hermesTheme(Brightness.light),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Builder(
@@ -100,12 +100,18 @@ Future<_Result> _open(
 
 final _effortPill = find.byKey(ChatModelSheet.effortGroupKey);
 
-// RadioMenuButton hands its key on to its MenuItemButton: take the outer.
+/// The key rides on the entry's leading check slot (M3E entries take no
+/// key); the entry is its M3EMenuItem.
 Finder _effortItemFinder(String effort) =>
-    find.byKey(ChatModelSheet.effortKey(effort)).first;
+    find.byKey(ChatModelSheet.effortKey(effort));
 
-RadioMenuButton<String> _effortItem(WidgetTester tester, String effort) =>
-    tester.widget<RadioMenuButton<String>>(_effortItemFinder(effort));
+M3EMenuItem _effortItem(WidgetTester tester, String effort) =>
+    tester.widget<M3EMenuItem>(
+      find.ancestor(
+        of: _effortItemFinder(effort),
+        matching: find.byType(M3EMenuItem),
+      ),
+    );
 
 Future<void> _openEffortMenu(WidgetTester tester) async {
   await tester.tap(_effortPill);
@@ -416,11 +422,8 @@ void main() {
     await _openEffortMenu(tester);
     expect(find.text('Thinking effort'), findsOneWidget);
     // Every level the app already supports, nothing invented.
-    expect(
-      find.byType(RadioMenuButton<String>),
-      findsNWidgets(_efforts.length),
-    );
-    expect(_effortItem(tester, 'medium').groupValue, 'medium');
+    expect(find.byType(M3EMenuItem), findsNWidgets(_efforts.length));
+    expect(_effortItem(tester, 'medium').selected, isTrue);
     // The menu opens above the pill, inside the sheet.
     expect(
       tester.getRect(_effortItemFinder('ultra')).bottom,
@@ -437,13 +440,14 @@ void main() {
     await tester.tap(_effortItemFinder('high'));
     await tester.pumpAndSettle();
     // The menu closes and the pill shows the new level.
-    expect(find.byType(RadioMenuButton<String>), findsNothing);
+    expect(find.byType(M3EMenuItem), findsNothing);
     expect(
       find.descendant(of: _effortPill, matching: find.text('High')),
       findsOneWidget,
     );
     await _openEffortMenu(tester);
-    expect(_effortItem(tester, 'high').groupValue, 'high');
+    expect(_effortItem(tester, 'high').selected, isTrue);
+    expect(_effortItem(tester, 'medium').selected, isFalse);
     await tester.tapAt(const Offset(206, 300)); // Dismiss over the list.
     await tester.pumpAndSettle();
 

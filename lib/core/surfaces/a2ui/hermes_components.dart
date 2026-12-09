@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode, ResolvedBinding;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_flutter/basic_catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../theme/legacy_material.dart';
 import '../../theme/hermes_theme.dart';
 import '../../widgets/back_gesture_inset.dart';
 import 'hermes_charts.dart';
@@ -19,6 +20,7 @@ import 'hermes_sequence.dart';
 import 'hermes_support.dart';
 import 'hermes_surface_scope.dart';
 import '../../expressive/loading.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Widget builders for the Hermes catalog, by component name.
@@ -565,9 +567,13 @@ Widget _buildText(
   );
   return Theme(
     data: theme.copyWith(textTheme: tuned),
-    child: Builder(
-      builder: (inner) =>
-          BasicComponents.text.builder(inner, node, props, buildChild),
+    // a2ui's Text reads the bundled Material theme: carry the tuning over.
+    child: LegacyMaterialBridge(
+      localizations: false,
+      child: Builder(
+        builder: (inner) =>
+            BasicComponents.text.builder(inner, node, props, buildChild),
+      ),
     ),
   );
 }

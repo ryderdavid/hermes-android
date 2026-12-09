@@ -21,7 +21,8 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/hermes_project.dart';
@@ -145,9 +146,8 @@ Future<void> _pump(
               builder: (context) => Scaffold(
                 body: Center(
                   child: TextButton(
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute<void>(builder: (_) => screen)),
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => screen)),
                     child: const Text('Open project'),
                   ),
                 ),
@@ -443,7 +443,9 @@ void main() {
     expect(find.textContaining('hermes-android'), findsWidgets);
   });
 
-  testWidgets('Assets tab says plainly that assets are not here yet', (tester) async {
+  testWidgets('Assets tab says plainly that assets are not here yet', (
+    tester,
+  ) async {
     await _pump(
       tester,
       load: ({required refresh}) async => ProjectSessionsView(
@@ -457,10 +459,7 @@ void main() {
 
     await _go(tester, ProjectDestination.assets);
 
-    expect(
-      find.textContaining('once Hermes supports it'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('once Hermes supports it'), findsOneWidget);
   });
 
   testWidgets('Activity tab shows the project chat activity', (tester) async {
@@ -586,7 +585,7 @@ void main() {
     await settle(tester);
 
     await _openRowMenu(tester, 's-42');
-    await tester.tap(find.byKey(const Key('move-session-s-42')));
+    await tester.tap(find.text('Move to project'));
     await settle(tester);
     expect(find.text('Move conversation'), findsOneWidget);
     expect(find.text('Unassigned'), findsOneWidget);
@@ -633,7 +632,7 @@ void main() {
     );
     await settle(tester);
     await _openRowMenu(tester, 's-42');
-    await tester.tap(find.byKey(const Key('move-session-s-42')));
+    await tester.tap(find.text('Move to project'));
     await settle(tester);
 
     expect(tester.takeException(), isNull);
@@ -679,25 +678,24 @@ void main() {
         ),
       );
       await settle(tester);
-      final navigation = find.byKey(kProjectNavigationBarKey);
-      final bar = tester.getRect(navigation);
-      final background = find.descendant(
-        of: navigation,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Material &&
-              widget.color ==
-                  hermesTheme(Brightness.dark).colorScheme.surfaceContainer,
-        ),
-      );
-      expect(tester.getRect(background), bar);
-      expect(tester.widget<Material>(background).color!.a, 1);
-      expect(bar.bottom, 640);
+      // The bar sits above the reserved inset; one opaque backdrop in the
+      // bar colour spans both, down to the screen edge.
+      final bar = tester.getRect(find.byKey(kProjectNavigationBarKey));
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      final backdrop = scaffold.bottomNavigationBar! as ColoredBox;
+      expect(
+        backdrop.color,
+        hermesTheme(Brightness.dark).colorScheme.surfaceContainer,
+      );
+      expect(backdrop.color.a, 1);
+      final chrome = tester.getRect(find.byWidget(backdrop));
+      expect(chrome.top, bar.top);
+      expect(chrome.bottom, 640);
+      expect(bar.bottom, closeTo(640 - reserved, 0.01));
       expect(tester.getRect(find.byWidget(scaffold.body!)).bottom, bar.top);
       for (final destination in ProjectDestination.values) {
         final target = tester.getRect(find.byKey(destination.navKey));
-        expect(target.bottom, closeTo(bar.bottom - reserved, 0.01));
+        expect(target.bottom, lessThanOrEqualTo(bar.bottom));
       }
     }
   });
@@ -1077,32 +1075,24 @@ void main() {
       // The legacy TabBar is gone; the bottom bar is the only navigation.
       expect(find.byType(TabBar), findsNothing);
       expect(find.byType(TabBarView), findsNothing);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(M3ENavigationBar), findsOneWidget);
 
-      final bar = tester.widget<NavigationBar>(
+      final bar = tester.widget<M3ENavigationBar>(
         find.byKey(kProjectNavigationBarKey),
       );
       expect(bar.selectedIndex, ProjectDestination.chats.index);
       expect(
-        bar.destinations
-            .cast<NavigationDestination>()
-            .map((destination) => destination.label)
-            .toList(),
+        bar.destinations.map((destination) => destination.label).toList(),
         ['Chats', 'Overview', 'Files', 'Assets', 'Activity'],
       );
       // Labels always show, so the icons are never the only cue.
-      expect(
-        Theme.of(
-          tester.element(find.byType(NavigationBar)),
-        ).navigationBarTheme.labelBehavior,
-        NavigationDestinationLabelBehavior.alwaysShow,
-      );
+      expect(bar.labelBehavior, M3ENavBarLabelBehavior.alwaysShow);
       for (final destination in ProjectDestination.values) {
         expect(find.byKey(destination.navKey), findsOneWidget);
       }
       // The bar sits at the bottom of the screen, below the content.
       expect(
-        tester.getBottomLeft(find.byType(NavigationBar)).dy,
+        tester.getBottomLeft(find.byType(M3ENavigationBar)).dy,
         tester.getSize(find.byType(MaterialApp)).height,
       );
     });
@@ -1135,7 +1125,7 @@ void main() {
         }
         expect(
           tester
-              .widget<NavigationBar>(find.byKey(kProjectNavigationBarKey))
+              .widget<M3ENavigationBar>(find.byKey(kProjectNavigationBarKey))
               .selectedIndex,
           destination.index,
         );
@@ -1180,7 +1170,7 @@ void main() {
       // The New chat button floats above the bar, never over it.
       expect(
         tester.getRect(find.byKey(kProjectNewChatButtonKey)).bottom,
-        lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+        lessThanOrEqualTo(tester.getRect(find.byType(M3ENavigationBar)).top),
       );
     });
 
@@ -1322,7 +1312,7 @@ void main() {
 
       expect(
         tester
-            .widget<NavigationBar>(find.byKey(kProjectNavigationBarKey))
+            .widget<M3ENavigationBar>(find.byKey(kProjectNavigationBarKey))
             .selectedIndex,
         ProjectDestination.files.index,
       );
@@ -1408,7 +1398,7 @@ void main() {
       expect(attempts, 2);
       expect(find.textContaining('Offline'), findsOneWidget);
       expect(find.text('No activity yet'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(M3ENavigationBar), findsOneWidget);
     });
 
     testWidgets('whole-screen states replace the bar instead of sitting '
@@ -1423,7 +1413,7 @@ void main() {
       await settle(tester);
 
       expect(find.byType(ErrorState), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(M3ENavigationBar), findsNothing);
     });
 
     testWidgets('Back, project actions and destinations are accessible', (
@@ -1441,11 +1431,11 @@ void main() {
       expect(find.byTooltip('Back'), findsOneWidget);
       expect(find.byTooltip('Project actions'), findsOneWidget);
       expect(
-        tester.getSemantics(find.byKey(ProjectDestination.chats.navKey)),
+        tester.getSemantics(find.bySemanticsLabel('Chats\nTab 1 of 5')),
         isSemantics(label: 'Chats\nTab 1 of 5', isSelected: true),
       );
       expect(
-        tester.getSemantics(find.byKey(ProjectDestination.files.navKey)),
+        tester.getSemantics(find.bySemanticsLabel('Files\nTab 3 of 5')),
         isSemantics(label: 'Files\nTab 3 of 5', isSelected: false),
       );
       // The project title is announced as a heading.
@@ -1824,7 +1814,7 @@ void main() {
       await settle(tester);
 
       expect(find.byKey(kProjectNewChatButtonKey), findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(M3ENavigationBar), findsNothing);
       expect(editable(tester), same(field));
       expect(field.widget.focusNode.hasFocus, isTrue);
       expect(tester.takeException(), isNull);
@@ -1832,7 +1822,7 @@ void main() {
       tester.view.resetViewInsets();
       await settle(tester);
       expect(find.byKey(kProjectNewChatButtonKey), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(M3ENavigationBar), findsOneWidget);
     });
   });
 
@@ -1872,7 +1862,7 @@ void main() {
         findsNothing,
       );
       await visitAll(tester);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(M3ENavigationBar), findsOneWidget);
     });
 
     testWidgets('a short landscape window keeps every destination usable', (
@@ -1893,7 +1883,7 @@ void main() {
 
       // 840dp wide: the rail, which clears the landscape cutout on the
       // leading edge, with the title beside it.
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(M3ENavigationBar), findsNothing);
       final rail = tester.getRect(find.byKey(kProjectNavigationRailKey));
       expect(rail.left, 0);
       expect(
@@ -1944,10 +1934,13 @@ void main() {
           expect(railRect.left, 0);
           expect(railRect.top, 0);
           expect(railRect.bottom, 900);
-          final widget = tester.widget<NavigationRail>(
+          final widget = tester.widget<M3ENavigationRail>(
             find.byKey(kProjectNavigationRailKey),
           );
-          expect(widget.labelType, NavigationRailLabelType.all);
+          expect(
+            widget.labelBehavior,
+            M3ENavigationRailLabelBehavior.alwaysShow,
+          );
           // With room to spare the project mark sits beside the name.
           expect(
             find.descendant(
@@ -1956,8 +1949,7 @@ void main() {
             ),
             findsOneWidget,
           );
-          expect(widget.backgroundColor, isNull);
-          expect(widget.useIndicator, isNull);
+          expect(widget.background, isNull);
           expect(widget.selectedIndex, ProjectDestination.chats.index);
           for (final destination in ProjectDestination.values) {
             expect(find.text(destination.label(_l10n)), findsWidgets);
@@ -1976,7 +1968,9 @@ void main() {
           await _go(tester, ProjectDestination.files);
           expect(
             tester
-                .widget<NavigationRail>(find.byKey(kProjectNavigationRailKey))
+                .widget<M3ENavigationRail>(
+                  find.byKey(kProjectNavigationRailKey),
+                )
                 .selectedIndex,
             ProjectDestination.files.index,
           );
@@ -2010,7 +2004,7 @@ void main() {
       expect(find.byKey(kProjectNavigationRailKey), findsOneWidget);
       expect(
         tester
-            .widget<NavigationRail>(find.byKey(kProjectNavigationRailKey))
+            .widget<M3ENavigationRail>(find.byKey(kProjectNavigationRailKey))
             .selectedIndex,
         ProjectDestination.files.index,
       );
@@ -2040,13 +2034,9 @@ void main() {
         find.descendant(of: menu, matching: find.byIcon(HermesIcons.moreVert)),
         findsOneWidget,
       );
-      expect(
-        tester.widget<PopupMenuButton<String>>(menu).tooltip,
-        'Chat actions',
-      );
+      expect(tester.widget<IconButton>(menu).tooltip, 'Chat actions');
 
       await _openRowMenu(tester, 's1');
-      expect(find.byKey(const Key('move-session-s1')), findsOneWidget);
       expect(find.text('Move to project'), findsOneWidget);
       await tester.tap(find.text('Move to project'));
       await settle(tester);

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../expressive/expressive.dart';
 import '../l10n/l10n.dart';
@@ -8,6 +8,7 @@ import '../services/connection_manager.dart' show DashboardClient;
 import '../surfaces/mcp_app/mcp_app_preference.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/settings_group.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Where the Settings page reads the gateway's MCP server names.
@@ -139,7 +140,9 @@ class _McpAppsSettingsScreenState extends State<McpAppsSettingsScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: largeFlexibleAppBar(
+        context,
+        title: l10n.mcp_apps_setting_title,
         actions: [
           IconButton(
             icon: const Icon(HermesIcons.refresh),
@@ -162,10 +165,6 @@ class _McpAppsSettingsScreenState extends State<McpAppsSettingsScreen> {
               HermesSpacing.xl,
             ),
             children: [
-              LargeHeader(
-                title: l10n.mcp_apps_setting_title,
-                padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.md),
-              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
                 child: Text(

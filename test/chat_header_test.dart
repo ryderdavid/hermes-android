@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/models/chat_connection_status.dart';
@@ -113,15 +113,13 @@ void main() {
 
   test('zero counters are omitted', () {
     expect(
-      threadSummarySegments(
-        const ThreadCounts(total: 10, done: 10),
-      ).map((segment) => (segment.kind, segment.count)),
+      threadSummarySegments(const ThreadCounts(total: 10, done: 10))
+          .map((segment) => (segment.kind, segment.count)),
       [(ThreadSummaryKind.finished, 10)],
     );
     expect(
-      threadSummarySegments(
-        const ThreadCounts(total: 3, running: 1, failed: 2),
-      ).map((segment) => segment.kind),
+      threadSummarySegments(const ThreadCounts(total: 3, running: 1, failed: 2))
+          .map((segment) => segment.kind),
       [ThreadSummaryKind.working, ThreadSummaryKind.failed],
     );
   });

@@ -4,9 +4,10 @@
 // android-canvas-chat-drawer).
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
@@ -82,7 +83,7 @@ Future<FakeCanvasGateway> _pumpChat(WidgetTester tester, Size size) async {
 }
 
 Future<void> _createFromMenu(WidgetTester tester, String title) async {
-  await tester.tap(find.byType(PopupMenuButton<String>));
+  await tester.tap(find.byType(ExpressiveMenuButton<String>));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('chat-menu-new-canvas')));
   await tester.pumpAndSettle();

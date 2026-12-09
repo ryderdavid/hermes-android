@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/turn_fold.dart';
 
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<void> _pump(WidgetTester tester, Widget line) async {
@@ -62,9 +63,8 @@ void main() {
         failureCount: 2,
       ),
     );
-    final danger = HermesTokens.of(
-      tester.element(find.byType(TurnFoldLine)),
-    ).danger;
+    final danger = HermesTokens.of(tester.element(find.byType(TurnFoldLine)))
+        .danger;
     expect(tester.widget<Icon>(find.byIcon(HermesIcons.error)).color, danger);
     expect(tester.widget<Text>(find.text('2 failed')).style!.color, danger);
   });

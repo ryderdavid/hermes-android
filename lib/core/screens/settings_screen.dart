@@ -1,11 +1,14 @@
 // Settings screen for model selection, theme toggle, and app info.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../widgets/surface_inspector_setting_tile.dart';
 import '../widgets/hermes_components.dart';
+
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../services/app_notices.dart';
 import '../services/config_backup_io.dart';
 import '../services/config_backup_service.dart';
@@ -24,15 +27,19 @@ import '../widgets/agent_credential_card.dart';
 import '../widgets/project_discovery_policy_tile.dart';
 import '../widgets/settings_group.dart';
 import '../../main.dart';
+
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../services/app_update_service.dart';
 import '../widgets/coordinator_default_tile.dart';
 import '../widgets/surfaces_setting_tile.dart';
 import '../widgets/update_available_dialog.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import '../widgets/approval_notice.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -173,7 +180,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: largeFlexibleAppBar(
+        context,
+        title: context.l10n.settings,
         actions: [
           IconButton(
             icon: const Icon(HermesIcons.refresh),
@@ -196,7 +205,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return ListView(
         padding: _listPadding,
         children: [
-          _buildHeader(),
           ErrorState(
             title: context.l10n.failed_to_load_settings,
             message: _error!,
@@ -212,7 +220,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListView(
       padding: _listPadding,
       children: [
-        _buildHeader(),
         _ConnectionCard(connection: widget.connection),
         const SizedBox(height: HermesSpacing.xl),
         AgentCredentialCard(connection: widget.connection),
@@ -324,11 +331,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     HermesSpacing.xl,
   );
 
-  Widget _buildHeader() => LargeHeader(
-    title: context.l10n.settings,
-    padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.lg),
-  );
-
   /// The profile's default model: what it is now and the pickers to change
   /// it, as one tile.
   Widget _buildModelTile() {
@@ -386,9 +388,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                         ),
                       ),

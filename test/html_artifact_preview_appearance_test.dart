@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/html_poster.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
@@ -51,9 +51,9 @@ class _FakeController extends PlatformWebViewController {
   /// The last scheme any script set, or null when none ran.
   String? get lastScriptScheme {
     if (scripts.isEmpty) return null;
-    return RegExp(
-      "setAttribute\\('data-hermes-color-scheme','(light|dark)'\\)",
-    ).firstMatch(scripts.last)?.group(1);
+    return RegExp("setAttribute\\('data-hermes-color-scheme','(light|dark)'\\)")
+        .firstMatch(scripts.last)
+        ?.group(1);
   }
 
   void finishLoad() => navigation?.onPageFinished?.call('about:blank');

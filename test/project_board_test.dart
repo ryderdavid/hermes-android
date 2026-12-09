@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/project_board.dart';
 import 'package:hermes_android/core/screens/project_board_screen.dart';
@@ -39,15 +39,12 @@ void main() {
       },
     );
 
-    test(
-      'phase keys map to the seven board phases; an unknown key keeps its label',
-      () {
-        expect(livePhaseOf('running'), LivePhase.working);
-        expect(livePhaseOf('integrating'), LivePhase.landing);
-        expect(livePhaseOf('parked'), LivePhase.needsYou);
-        expect(livePhaseOf('something_new'), LivePhase.other);
-      },
-    );
+    test('phase keys map to the seven board phases; an unknown key keeps its label', () {
+      expect(livePhaseOf('running'), LivePhase.working);
+      expect(livePhaseOf('integrating'), LivePhase.landing);
+      expect(livePhaseOf('parked'), LivePhase.needsYou);
+      expect(livePhaseOf('something_new'), LivePhase.other);
+    });
 
     test('a journey step without a state is not reported, never done', () {
       final journey = CardJourney.fromJson({
@@ -122,21 +119,18 @@ void main() {
       board.dispose();
     });
 
-    test(
-      'an older Hermes is "not available", and is not asked about runs as if it had them',
-      () async {
-        final gw = FakeGateway();
-        final board = ProjectBoardController(
-          client: ProjectBoardClient(gw.call),
-          projectId: 'p1',
-          clock: pbClock,
-        );
-        await board.refresh();
-        expect(board.load, BoardLoad.unsupported);
-        expect(board.live.cards, isEmpty);
-        board.dispose();
-      },
-    );
+    test('an older Hermes is "not available", and is not asked about runs as if it had them', () async {
+      final gw = FakeGateway();
+      final board = ProjectBoardController(
+        client: ProjectBoardClient(gw.call),
+        projectId: 'p1',
+        clock: pbClock,
+      );
+      await board.refresh();
+      expect(board.load, BoardLoad.unsupported);
+      expect(board.live.cards, isEmpty);
+      board.dispose();
+    });
 
     test('no .beads is its own state', () async {
       final gw = FakeGateway()

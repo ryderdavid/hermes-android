@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
@@ -15,6 +15,7 @@ import 'package:hermes_android/core/widgets/improvement_bubble.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Purpose-first tool rows, action icons and described improvement cards

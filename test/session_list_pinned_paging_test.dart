@@ -9,7 +9,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/connection.dart';
 import 'package:hermes_android/core/screens/session_list_screen.dart';
@@ -25,8 +25,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/inert_turn_application_session.dart';
 import 'support/l10n_test_utils.dart';
-import 'package:hermes_android/l10n/app_localizations.dart';
 
+import 'package:hermes_android/l10n/app_localizations.dart';
 
 const _now = 1750000000.0;
 
@@ -254,8 +254,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: SessionListScreen(
             connection: _connection('paging-1'),
             turnApplicationController: controller,
@@ -344,8 +344,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: SessionListScreen(
               connection: _connection('paging-inwin'),
               turnApplicationController: controller,
@@ -412,8 +412,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: SessionListScreen(
             connection: _connection('paging-inwin-later'),
             turnApplicationController: controller,
@@ -492,8 +492,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: SessionListScreen(
               connection: _connection('paging-pinonly'),
               turnApplicationController: controller,
@@ -537,9 +537,9 @@ void main() {
         // Both assignments survive. Explicit session deletion removes its
         // own assignment, but an exhausted live OFFSET scan cannot safely do
         // so because activity may move a row into an already-scanned prefix.
-        final stored =
-            jsonDecode(prefs.getString('chat_spaces_v1_paging-pinonly')!)
-                as Map<String, dynamic>;
+        final stored = jsonDecode(
+          prefs.getString('chat_spaces_v1_paging-pinonly')!,
+        ) as Map<String, dynamic>;
         final assignments = Map<String, dynamic>.from(
           stored['assignments'] as Map,
         );
@@ -579,8 +579,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: SessionListScreen(
               connection: _connection('paging-generation'),
               turnApplicationController: controller,
@@ -674,8 +674,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: hermesTheme(Brightness.dark),
           home: WorkspaceScreen(
             connection: _connection('paging-2'),
@@ -806,8 +806,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: hermesTheme(Brightness.dark),
             home: WorkspaceScreen(
               connection: _connection('paging-inwin-home'),

@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/utils/activity_feed.dart';
 import 'package:hermes_android/core/widgets/activity_pane.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
-import 'support/l10n_test_utils.dart';
-import 'package:hermes_android/l10n/app_localizations.dart';
 
+import 'support/l10n_test_utils.dart';
+
+import 'package:hermes_android/l10n/app_localizations.dart';
 
 final _now = DateTime.utc(2026, 8, 28, 12, 0, 0);
 

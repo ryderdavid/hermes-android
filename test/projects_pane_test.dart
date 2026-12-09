@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart' show M3EFab;
 import 'package:hermes_android/core/services/chat_space_store.dart';
 import 'package:hermes_android/core/services/projects_gateway_client.dart';
 import 'package:hermes_android/core/services/projects_repository.dart';
@@ -15,7 +16,9 @@ import 'package:hermes_android/core/widgets/server_folder_picker.dart';
 import 'package:hermes_android/core/widgets/space_migration_preview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+
 import 'support/app_notice_host.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Map<String, dynamic> _projectJson({
@@ -250,9 +253,8 @@ Future<void> _pumpPane(
       theme: hermesTheme(brightness),
       home: Builder(
         builder: (context) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: HermesPaneVisibility(
             active: active,
             child: () {
@@ -831,6 +833,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byType(M3EFab), findsNothing);
     expect(find.text('Create a project'), findsNothing);
     expect(gateway.projects, isEmpty);
   });

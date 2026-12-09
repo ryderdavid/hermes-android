@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3ETooltip;
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 
@@ -48,9 +50,8 @@ void main() {
       const curve = SpringCurve(HermesSprings.spatialFast);
       expect(curve.transform(0), 0);
       expect(curve.transform(1), 1);
-      final peak = [
-        for (var t = 0.0; t <= 1; t += 0.01) curve.transform(t),
-      ].reduce((a, b) => a > b ? a : b);
+      final peak = [for (var t = 0.0; t <= 1; t += 0.01) curve.transform(t)]
+          .reduce((a, b) => a > b ? a : b);
       expect(peak, greaterThan(1.0));
     });
 
@@ -277,7 +278,6 @@ void main() {
       tester,
       SplitButton(
         label: 'Allow once',
-        primaryKey: const Key('primary'),
         menuTooltip: 'More options',
         onPressed: () => pressed.add('once'),
         items: [
@@ -288,8 +288,9 @@ void main() {
         ],
       ),
     );
-    await tester.tap(find.byKey(const Key('primary')));
-    await tester.tap(find.byTooltip('More options'));
+    await tester.tap(find.text('Allow once'));
+    await tester.pumpAndSettle();
+    await tester.tap(_m3eTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Always allow'));
     await tester.pumpAndSettle();
@@ -313,3 +314,8 @@ void main() {
     expect(find.text('G'), findsOneWidget);
   });
 }
+
+/// The split button's menu half, found by the library tooltip it carries.
+Finder _m3eTooltip(String message) => find.byWidgetPredicate(
+  (widget) => widget is M3ETooltip && widget.message == message,
+);

@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/session.dart';
 import '../services/app_notices.dart';
 import '../services/chat_space_store.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 class SpacesScreen extends StatefulWidget {
@@ -221,20 +223,17 @@ class _SpacesScreenState extends State<SpacesScreen> {
                       detail: _activityLabel(
                         state.latestActivityFor(widget.sessions, space.id),
                       ),
-                      trailing: PopupMenuButton<String>(
-                        icon: const Icon(HermesIcons.moreVert),
+                      trailing: ExpressiveMenuButton<String>(
                         key: Key('space-menu-${space.id}'),
                         tooltip: context.l10n.space_actions,
                         onSelected: (action) {
                           if (action == 'rename') _renameSpace(space);
                         },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
+                        entries: (_) => [
+                          M3EMenuEntry(
                             value: 'rename',
-                            child: ListTile(
-                              leading: Icon(HermesIcons.edit),
-                              title: Text(context.l10n.rename),
-                            ),
+                            leading: const Icon(HermesIcons.edit),
+                            label: context.l10n.rename,
                           ),
                         ],
                       ),

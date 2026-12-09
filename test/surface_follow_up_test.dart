@@ -3,7 +3,7 @@
 // bubble and none of the action's labelled text.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
+import 'support/either_material.dart';
 
 const _cardKey = Key('surface-card-$a2uiSurfaceId');
 const _hiddenText =
@@ -156,13 +157,10 @@ Future<void> _pumpChat(
 }
 
 bool _enabled(WidgetTester tester, String label) => tester
-    .widget<ButtonStyleButton>(
-      find.ancestor(
-        of: find.text(label),
-        matching: find.bySubtype<ButtonStyleButton>(),
-      ),
+    .widget<Widget>(
+      find.ancestor(of: find.text(label), matching: anyButtonStyleButton),
     )
-    .enabled;
+    .eitherEnabled;
 
 void main() {
   setUp(() {

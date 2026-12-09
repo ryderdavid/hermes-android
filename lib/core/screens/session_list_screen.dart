@@ -1,10 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EFab, M3EFabSize;
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/hermes_theme.dart';
 import '../widgets/hermes_components.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/session_search_hit.dart';
 import '../services/app_notices.dart';
 import '../services/ai_search_query_rewriter.dart';
@@ -27,9 +32,10 @@ import 'skills_screen.dart';
 import 'workspace_screen.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import '../expressive/expressive.dart';
 import '../widgets/approval_notice.dart';
-import '../expressive/loading.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 export '../widgets/session_name_dialog.dart' show showSessionNameDialog;
@@ -530,37 +536,27 @@ class _SessionListScreenState extends State<SessionListScreen> {
     );
   }
 
-  PopupMenuButton<String> _buildProfileSelector() {
-    return PopupMenuButton<String>(
+  Widget _buildProfileSelector() {
+    return ExpressiveMenuButton<String>(
       tooltip: context.l10n.switch_profile,
       icon: const Icon(HermesIcons.accountTree),
       onSelected: _switchProfile,
-      itemBuilder: (context) => [
-        PopupMenuItem<String>(
-          enabled: false,
-          child: Text(
-            context.l10n.profile,
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
-        ..._profiles.map(
-          (profile) => PopupMenuItem<String>(
-            value: profile.id,
-            child: Row(
-              children: [
-                Icon(
+      selectedValue: widget.connection.id,
+      entries: (context) => [
+        M3EMenuGroup(
+          label: context.l10n.profile,
+          children: [
+            for (final profile in _profiles)
+              M3EMenuSelectable(
+                value: profile.id,
+                label: profile.label,
+                leading: Icon(
                   profile.id == widget.connection.id
                       ? HermesIcons.checkCircleFill
                       : HermesIcons.circle,
-                  size: 18,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(profile.label, overflow: TextOverflow.ellipsis),
-                ),
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
       ],
     );
@@ -686,8 +682,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
   }
 
   Future<void> _handleSessionAction(String action, Session session) async {
-    // PopupMenuButton invokes this while its route is still being removed.
-    // Defer route-producing actions so Flutter has completed that teardown.
+    // The menu reports the choice while it is still closing. Defer
+    // route-producing actions until it has gone.
     await Future<void>.delayed(kThemeAnimationDuration);
     if (!mounted) return;
     switch (action) {
@@ -1106,10 +1102,15 @@ class _SessionListScreenState extends State<SessionListScreen> {
         ],
       ),
       drawer: _buildDrawer(),
-      floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.new_chat,
-        onPressed: _createNewSession,
-        child: const Icon(HermesIcons.chat),
+      // One node for TalkBack: M3EFab's tooltip otherwise adds an
+      // unlabelled long-press node around the labelled button.
+      floatingActionButton: MergeSemantics(
+        child: M3EFab(
+          size: M3EFabSize.regular,
+          tooltip: context.l10n.new_chat,
+          onPressed: _createNewSession,
+          icon: const Icon(HermesIcons.chat),
+        ),
       ),
       body: HeaderNoticeArea(child: _buildBody()),
     );
@@ -1407,7 +1408,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
                                 ? null
                                 : _showAiModelSelector,
                           ),
-                        PopupMenuButton<SessionSearchMode>(
+                        ExpressiveMenuButton<SessionSearchMode>(
                           tooltip: context.l10n.search_mode,
                           icon: Icon(
                             aiMode
@@ -1416,49 +1417,37 @@ class _SessionListScreenState extends State<SessionListScreen> {
                                 ? HermesIcons.manageSearch
                                 : HermesIcons.phoneAndroid,
                           ),
+                          width: 280,
                           onSelected: _setSearchMode,
-                          itemBuilder: (_) => [
-                            CheckedPopupMenuItem(
+                          entries: (_) => [
+                            M3EMenuSelectable(
                               value: SessionSearchMode.local,
-                              checked: !serverMode,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(HermesIcons.phoneAndroid),
-                                title: Text(context.l10n.on_device),
-                                subtitle: Text(
+                              selected: !serverMode,
+                              leading: const Icon(HermesIcons.phoneAndroid),
+                              label: context.l10n.on_device,
+                              supportingText:
                                   context.l10n.titles_previews_and_models,
-                                ),
-                              ),
                             ),
-                            CheckedPopupMenuItem(
+                            M3EMenuSelectable(
                               value: SessionSearchMode.server,
                               enabled: _serverSearchAvailable,
-                              checked: _searchMode == SessionSearchMode.server,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(HermesIcons.manageSearch),
-                                title: Text(context.l10n.full_text),
-                                subtitle: Text(
+                              selected: _searchMode == SessionSearchMode.server,
+                              leading: const Icon(HermesIcons.manageSearch),
+                              label: context.l10n.full_text,
+                              supportingText:
                                   context.l10n.all_stored_message_content,
-                                ),
-                              ),
                             ),
-                            CheckedPopupMenuItem(
+                            M3EMenuSelectable(
                               value: SessionSearchMode.ai,
                               enabled: _serverSearchAvailable,
-                              checked: aiMode,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(HermesIcons.autoAwesome),
-                                title: Text(context.l10n.ai_full_text),
-                                subtitle: Text(
-                                  _aiSearchModel == null
-                                      ? context
-                                            .l10n
-                                            .choose_a_small_model_to_rewrite_queries
-                                      : '${_aiSearchModel!.provider} • ${_aiSearchModel!.model}',
-                                ),
-                              ),
+                              selected: aiMode,
+                              leading: const Icon(HermesIcons.autoAwesome),
+                              label: context.l10n.ai_full_text,
+                              supportingText: _aiSearchModel == null
+                                  ? context
+                                        .l10n
+                                        .choose_a_small_model_to_rewrite_queries
+                                  : '${_aiSearchModel!.provider} • ${_aiSearchModel!.model}',
                             ),
                           ],
                         ),
@@ -1502,18 +1491,18 @@ class _SessionListScreenState extends State<SessionListScreen> {
                             children: [
                               Icon(
                                 HermesIcons.error,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onErrorContainer,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   _searchError!,
                                   style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onErrorContainer,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onErrorContainer,
                                   ),
                                 ),
                               ),
@@ -1582,55 +1571,42 @@ class _SessionListScreenState extends State<SessionListScreen> {
                         height: 20,
                         child: ExpressiveLoadingIndicator(contained: false),
                       )
-                    : PopupMenuButton<String>(
-                        icon: const Icon(HermesIcons.moreVert),
+                    : ExpressiveMenuButton<String>(
                         tooltip: context.l10n.chat_actions,
                         onSelected: (action) =>
                             _handleSessionAction(action, session),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
+                        entries: (_) => [
+                          M3EMenuEntry(
                             value: 'pin',
-                            child: ListTile(
-                              leading: Icon(
-                                locallyPinned
-                                    ? HermesIcons.pushPin
-                                    : HermesIcons.pushPinFill,
-                              ),
-                              title: Text(
-                                locallyPinned
-                                    ? context.l10n.unpin_on_this_device
-                                    : context.l10n.pin_on_this_device,
-                              ),
+                            leading: Icon(
+                              locallyPinned
+                                  ? HermesIcons.pushPin
+                                  : HermesIcons.pushPinFill,
                             ),
+                            label: locallyPinned
+                                ? context.l10n.unpin_on_this_device
+                                : context.l10n.pin_on_this_device,
                           ),
-                          PopupMenuItem(
+                          M3EMenuEntry(
                             value: 'move',
-                            child: ListTile(
-                              leading: Icon(HermesIcons.driveFileMove),
-                              title: Text(context.l10n.move_to_space),
-                            ),
+                            leading: const Icon(HermesIcons.driveFileMove),
+                            label: context.l10n.move_to_space,
                           ),
-                          PopupMenuItem(
+                          M3EMenuEntry(
                             value: 'rename',
-                            child: ListTile(
-                              leading: Icon(HermesIcons.edit),
-                              title: Text(context.l10n.rename),
-                            ),
+                            leading: const Icon(HermesIcons.edit),
+                            label: context.l10n.rename,
                           ),
                           if (_desktopGateway != null)
-                            PopupMenuItem(
+                            M3EMenuEntry(
                               value: 'branch',
-                              child: ListTile(
-                                leading: Icon(HermesIcons.callSplit),
-                                title: Text(context.l10n.branch),
-                              ),
+                              leading: const Icon(HermesIcons.callSplit),
+                              label: context.l10n.branch,
                             ),
-                          PopupMenuItem(
+                          M3EMenuEntry(
                             value: 'delete',
-                            child: ListTile(
-                              leading: Icon(HermesIcons.delete),
-                              title: Text(context.l10n.delete),
-                            ),
+                            leading: const Icon(HermesIcons.delete),
+                            label: context.l10n.delete,
                           ),
                         ],
                       ),

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
+import 'package:hermes_android/core/theme/legacy_material.dart';
 
 /// Loads the generated localizations for tests.
 ///
@@ -17,6 +18,9 @@ Widget testAppWithL10n(Widget child, {Locale locale = const Locale('en')}) {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: preferredSupportedLocales(),
     localeListResolutionCallback: resolvePreferredLocale,
+    // As the app does: packages on the bundled Material library (a2ui's
+    // date picker) read its theme and localizations through the bridge.
+    builder: (context, child) => LegacyMaterialBridge(child: child!),
     home: child,
   );
 }

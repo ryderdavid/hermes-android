@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
@@ -1855,13 +1855,9 @@ void main() {
   // the TUI gateway's own frames (tool.purpose after message.complete, the
   // real review.summary) and every history read of the same stored chat.
   group('recorded backend contract', () {
-    final contract =
-        jsonDecode(
-              File(
-                'test/fixtures/semantic_activity_contract.json',
-              ).readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final contract = jsonDecode(
+      File('test/fixtures/semantic_activity_contract.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     List<Map<String, dynamic>> rows(String key) => [
       for (final row in contract[key] as List) Map<String, dynamic>.from(row),
     ];

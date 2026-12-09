@@ -1,7 +1,7 @@
 // surface-guardrails-and-baseline task 2.3: a turn whose surface call the
 // gateway refused for a local model (a tool row marked `text_only`, contract
 // section 6) shows one line of secondary text under its reply.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';

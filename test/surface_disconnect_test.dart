@@ -4,7 +4,7 @@
 // newer revision or a removal.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -25,6 +25,7 @@ import 'support/a2ui_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/l10n_test_utils.dart';
+import 'support/either_material.dart';
 
 const _cardKey = Key('surface-card-$a2uiSurfaceId');
 
@@ -171,7 +172,7 @@ void main() {
       expect(find.byKey(_cardKey), findsOneWidget);
       expect(find.text('Sum: 5'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField).at(0), '10');
+      await tester.enterText(anyTextField.at(0), '10');
       await tester.pump();
       expect(find.text('Sum: 13'), findsOneWidget);
 
@@ -184,7 +185,7 @@ void main() {
 
       // It still computes on the device, and asks the gateway for nothing.
       final readsBefore = gateway.reads.length;
-      await tester.enterText(find.byType(TextField).at(1), '2.5');
+      await tester.enterText(anyTextField.at(1), '2.5');
       await tester.pump();
       expect(find.text('Sum: 12.5'), findsOneWidget);
       expect(gateway.reads.length, readsBefore);
@@ -272,7 +273,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Sum: 5'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).at(0), '7');
+      await tester.enterText(anyTextField.at(0), '7');
       await tester.pump();
       expect(find.text('Sum: 10'), findsOneWidget);
 
@@ -367,7 +368,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(_cardKey), findsOneWidget);
     expect(find.byType(TurnFoldLine), findsNothing);
-    await tester.enterText(find.byType(TextField).first, '40');
+    await tester.enterText(anyTextField.first, '40');
     await tester.pump();
     expect(find.text('Sum: 43'), findsOneWidget);
     expect(gateway.actions, isEmpty);

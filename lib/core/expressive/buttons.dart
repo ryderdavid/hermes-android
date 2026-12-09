@@ -1,10 +1,5 @@
-import 'dart:ui' show lerpDouble;
-
-import 'package:flutter/material.dart';
-
-import 'spring_widgets.dart';
-import 'springs.dart';
-import 'package:hermes_android/core/theme/hermes_icons.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One choice in a [ConnectedButtonGroup].
 @immutable
@@ -23,8 +18,15 @@ class ConnectedButton<T> {
 }
 
 /// A Material 3 Expressive connected button group: single-select toggle
-/// buttons 2dp apart. The selected button fills and springs to fully round;
-/// the others keep small inner corners.
+/// buttons 2dp apart, each a material_3_expressive [M3EButton] in its
+/// connected-group mode (tonal toggle colours; the selected button springs
+/// to fully round, the others keep small inner corners and morph on press).
+///
+/// The segments are laid out here rather than by `M3EButtonGroup`: that
+/// group clamps every segment's hit area to its visual height (40dp for the
+/// small size), below the app's 48dp touch targets, and always stretches a
+/// connected group across a bounded row. Each segment here keeps a 48dp
+/// target around the library's 40dp button.
 class ConnectedButtonGroup<T> extends StatelessWidget {
   const ConnectedButtonGroup({
     required this.buttons,
@@ -52,19 +54,31 @@ class ConnectedButtonGroup<T> extends StatelessWidget {
   final bool iconOnly;
   final String? semanticsLabel;
 
-  /// The width a group of [buttons] lays out at, with a segment selected
-  /// and at rest, measured from the type and padding [ConnectedButtonView]
-  /// uses; lets a caller choose labels, icons or a menu before building.
+  /// The library's size token for the small button, at [height].
+  static M3EButtonSize sizeFor(double height) => height == 40
+      ? M3EButtonSize.sm
+      : M3EButtonSize.sm.copyWith(height: height);
+
+  /// The width a group of [buttons] lays out at, measured from the
+  /// library button's padding, icon and label type; lets a caller choose
+  /// labels, icons or a menu before building.
   static double naturalWidth<T>(
     BuildContext context,
     List<ConnectedButton<T>> buttons, {
     bool iconOnly = false,
   }) {
-    final gaps = 2.0 * (buttons.length - 1);
-    if (iconOnly) return kMinInteractiveDimension * buttons.length + gaps;
-    final style = DefaultTextStyle.of(
-      context,
-    ).style.merge(ConnectedButtonView.labelStyle(Theme.of(context)));
+    final m3e = M3ETheme.of(context);
+    final gaps = m3e.buttonGroupTheme.connectedGap * (buttons.length - 1);
+    final floor = m3e.buttonTheme.minWidthFloor;
+    if (iconOnly) {
+      return (floor > kMinInteractiveDimension
+                  ? floor
+                  : kMinInteractiveDimension) *
+              buttons.length +
+          gaps;
+    }
+    final m = m3e.buttonTheme.measurements(M3EButtonSize.sm);
+    final style = m3e.typeScale.labelMedium;
     var width = gaps;
     for (final button in buttons) {
       final painter = TextPainter(
@@ -73,25 +87,20 @@ class ConnectedButtonGroup<T> extends StatelessWidget {
         textScaler: MediaQuery.textScalerOf(context),
         maxLines: 1,
       )..layout();
-      width += painter.maxIntrinsicWidth.ceilToDouble() + 2 * 16;
-      if (button.icon != null) width += _iconWidth;
+      var segment = painter.maxIntrinsicWidth.ceilToDouble() + 2 * m.hPadding;
+      if (button.icon != null) segment += m.iconSize + m.iconGap;
+      width += segment < floor ? floor : segment;
       painter.dispose();
     }
-    // The selected segment grows 2dp a side and, without an icon of its
-    // own, gains the check.
-    width += 2 * 2;
-    if (buttons.any((b) => b.icon == null)) width += _iconWidth;
     return width;
   }
 
-  /// An 18dp icon and the 6dp gap after it.
-  static const double _iconWidth = 18 + 6;
-
   @override
   Widget build(BuildContext context) {
+    final gap = M3ETheme.of(context).buttonGroupTheme.connectedGap;
     final children = <Widget>[];
     for (var i = 0; i < buttons.length; i++) {
-      if (i > 0) children.add(const SizedBox(width: 2));
+      if (i > 0) children.add(SizedBox(width: gap));
       final button = ConnectedButtonView(
         key: buttons[i].key,
         label: buttons[i].label,
@@ -109,16 +118,18 @@ class ConnectedButtonGroup<T> extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       container: semanticsLabel != null,
-      child: Row(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        children: children,
+      child: FocusTraversalGroup(
+        child: Row(
+          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+          children: children,
+        ),
       ),
     );
   }
 }
 
-/// One button of a [ConnectedButtonGroup]; public so tests can read
-/// [selected].
+/// One button of a [ConnectedButtonGroup]: a connected [M3EButton] inside a
+/// 48dp target. Public so tests can read [selected].
 class ConnectedButtonView extends StatelessWidget {
   const ConnectedButtonView({
     required this.label,
@@ -147,21 +158,8 @@ class ConnectedButtonView extends StatelessWidget {
   final double height;
   final VoidCallback onTap;
 
-  /// The label's type: `labelLarge` w600.
-  static TextStyle? labelStyle(ThemeData theme) =>
-      theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600);
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final full = Radius.circular(height / 2);
-    const inner = Radius.circular(8);
-    final resting = BorderRadius.horizontal(
-      left: first ? full : inner,
-      right: last ? full : inner,
-    );
-    final fg = selected ? scheme.onSecondary : scheme.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: selected,
@@ -169,71 +167,24 @@ class ConnectedButtonView extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: _tooltip(
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: SizedBox(
-            height: height < 48 ? 48 : height,
-            width: iconOnly ? kMinInteractiveDimension : null,
-            child: Center(
-              // Shape and padding on the fast spatial spring, the fill on the
-              // default effects spring; both retarget if tapped mid-way.
-              child: SpringValueBuilder(
-                value: selected ? 1 : 0,
-                spring: HermesSprings.spatialFast,
-                builder: (context, t, child) => SpringColorBuilder(
-                  color: selected
-                      ? scheme.secondary
-                      : scheme.surfaceContainerHighest,
-                  builder: (context, fill, child) => Container(
-                    height: height,
-                    width: iconOnly
-                        ? kMinInteractiveDimension
-                        : (expand ? double.infinity : null),
-                    alignment: iconOnly ? Alignment.center : null,
-                    padding: iconOnly
-                        ? null
-                        : EdgeInsets.symmetric(
-                            horizontal: lerpDouble(16, 18, t)!,
-                          ),
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: BorderRadius.lerp(
-                        resting,
-                        BorderRadius.all(full),
-                        t,
-                      ),
-                    ),
-                    child: child,
-                  ),
-                  child: child,
-                ),
-                child: iconOnly
-                    ? Icon(icon, size: 24, color: fg)
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (selected || icon != null) ...[
-                            Icon(
-                              selected ? HermesIcons.check : icon,
-                              size: 18,
-                              color: fg,
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Flexible(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: labelStyle(theme)?.copyWith(color: fg),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
+      child: SizedBox(
+        height: height < kMinInteractiveDimension
+            ? kMinInteractiveDimension
+            : height,
+        width: expand ? double.infinity : null,
+        child: _tooltip(
+          M3EButton(
+            onPressed: onTap,
+            isSelected: selected,
+            style: M3EButtonStyle.tonal,
+            size: ConnectedButtonGroup.sizeFor(height),
+            isGroupConnected: true,
+            isFirstInGroup: first,
+            isLastInGroup: last,
+            icon: icon == null ? null : Icon(icon),
+            label: iconOnly ? null : Text(label),
+            decoration: const M3EButtonDecoration(
+              tapTargetSize: MaterialTapTargetSize.padded,
             ),
           ),
         ),
@@ -254,7 +205,6 @@ class SplitButtonItem {
   const SplitButtonItem({
     required this.label,
     required this.onPressed,
-    this.key,
     this.destructive = false,
     this.subtitle,
     this.icon,
@@ -262,7 +212,6 @@ class SplitButtonItem {
 
   final String label;
   final VoidCallback? onPressed;
-  final Key? key;
   final bool destructive;
 
   /// A second line saying what the choice does.
@@ -270,130 +219,74 @@ class SplitButtonItem {
   final IconData? icon;
 }
 
-/// A Material 3 Expressive split button: a filled primary action joined to a
-/// menu button holding the alternatives.
+/// A Material 3 Expressive split button: material_3_expressive's filled
+/// [M3ESplitButton], its primary action joined to a menu of the
+/// alternatives. Without [items] it is a plain filled button.
 class SplitButton extends StatelessWidget {
   const SplitButton({
     required this.label,
     required this.onPressed,
     required this.items,
-    this.primaryKey,
+    this.icon,
     this.menuTooltip,
-    this.height = 56,
-    this.child,
-    this.menuKey,
+    this.size = M3EButtonSize.md,
     super.key,
   });
 
   final String label;
+
+  /// The primary action; null disables the whole button.
   final VoidCallback? onPressed;
   final List<SplitButtonItem> items;
-  final Key? primaryKey;
+
+  /// Leading icon of the primary action.
+  final IconData? icon;
   final String? menuTooltip;
-  final double height;
 
-  /// Replaces the label (a progress indicator while submitting).
-  final Widget? child;
-
-  /// Key for the menu (trailing) half.
-  final Key? menuKey;
+  /// The library's size token; 56dp medium by default.
+  final M3EButtonSize size;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final outer = Radius.circular(height / 2);
-    const inner = Radius.circular(8);
-    final style = FilledButton.styleFrom(
-      minimumSize: Size(0, height),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-    );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: FilledButton(
-            key: primaryKey,
-            onPressed: onPressed,
-            style: style.copyWith(
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.horizontal(
-                    left: outer,
-                    right: items.isEmpty ? outer : inner,
-                  ),
-                ),
-              ),
-            ),
-            child:
-                child ??
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    if (items.isEmpty) {
+      return M3EButton.filled(
+        onPressed: onPressed,
+        size: size,
+        icon: icon == null ? null : Icon(icon),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      );
+    }
+    // The split button's segments centre themselves in whatever height
+    // they are offered; hold it to the button's own height (or the touch
+    // target) so a loose parent cannot stretch them.
+    final splitTheme = M3ETheme.of(context).splitButtonTheme;
+    final height = splitTheme.splitHeight(size);
+    final maxHeight = height > splitTheme.minTapTarget
+        ? height
+        : splitTheme.minTapTarget;
+    final button = M3ESplitButton<int>.filled(
+      label: label,
+      leadingIcon: icon,
+      size: size,
+      enabled: onPressed != null,
+      onPressed: onPressed,
+      trailingTooltip: menuTooltip,
+      items: null,
+      m3eMenuBuilder: (context) => [
+        for (final item in items)
+          M3EMenuEntry(
+            label: item.label,
+            supportingText: item.subtitle,
+            leading: item.icon == null ? null : Icon(item.icon),
+            isDestructive: item.destructive,
+            enabled: item.onPressed != null,
+            onPressed: item.onPressed,
           ),
-        ),
-        if (items.isNotEmpty) ...[
-          const SizedBox(width: 2),
-          MenuAnchor(
-            menuChildren: [
-              for (final item in items)
-                MenuItemButton(
-                  key: item.key,
-                  onPressed: item.onPressed,
-                  leadingIcon: item.icon == null ? null : Icon(item.icon),
-                  style: item.destructive
-                      ? MenuItemButton.styleFrom(foregroundColor: scheme.error)
-                      : null,
-                  child: item.subtitle == null
-                      ? Text(item.label)
-                      : ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 280),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(item.label),
-                                Text(
-                                  item.subtitle!,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                ),
-            ],
-            builder: (context, controller, _) => FilledButton(
-              key: menuKey,
-              onPressed:
-                  onPressed == null && items.every((i) => i.onPressed == null)
-                  ? null
-                  : () => controller.isOpen
-                        ? controller.close()
-                        : controller.open(),
-              style: style.copyWith(
-                padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                minimumSize: WidgetStatePropertyAll(Size(height - 4, height)),
-                shape: WidgetStatePropertyAll(
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.horizontal(
-                      left: inner,
-                      right: outer,
-                    ),
-                  ),
-                ),
-              ),
-              child: Tooltip(
-                message: menuTooltip ?? '',
-                excludeFromSemantics: menuTooltip == null,
-                child: const Icon(HermesIcons.arrowDropDown),
-              ),
-            ),
-          ),
-        ],
       ],
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: button,
     );
   }
 }

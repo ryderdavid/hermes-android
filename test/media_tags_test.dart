@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -197,11 +197,9 @@ void main() {
           '/deck.pptx',
           '/cfg/settings.yaml',
         ]) {
-          expect(
-            render(splitMediaTags('MEDIA:$path')),
-            ['CARD:$path'],
-            reason: 'missing gateway ext for $path',
-          );
+          expect(render(splitMediaTags('MEDIA:$path')), [
+            'CARD:$path',
+          ], reason: 'missing gateway ext for $path');
         }
       },
     );
@@ -236,9 +234,8 @@ void main() {
     test('artifact href decoding is lossless and malformed input is inert', () {
       const path = '/tmp/a #100%?.pdf';
       final markdown = inlineMediaTagsAsLinks('see MEDIA:"$path" now');
-      final href = RegExp(
-        r'\((media-artifact://[^)]+)\)',
-      ).firstMatch(markdown)![1]!;
+      final href = RegExp(r'\((media-artifact://[^)]+)\)')
+          .firstMatch(markdown)![1]!;
       expect(mediaPathFromArtifactHref(href), path);
       expect(mediaPathFromArtifactHref('media-artifact://%ZZ'), isNull);
       expect(mediaPathFromArtifactHref('media-artifact://word'), isNull);

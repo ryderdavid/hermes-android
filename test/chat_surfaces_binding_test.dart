@@ -1,7 +1,7 @@
 // The surface card as the chat draws it: ChatSurfacesBinding, its store and
 // the real A2UI renderer over a scripted gateway.
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/chat_visual_scope.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
@@ -100,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(A2uiSurface), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'cheapest');
+    await tester.enterText(find.byType(EditableText), 'cheapest');
     await tester.pump();
     await tester.tap(find.text('Pick B'));
     await tester.pumpAndSettle();
@@ -128,7 +128,7 @@ void main() {
         'surface': _wire(_surface()),
       });
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'cheapest');
+      await tester.enterText(find.byType(EditableText), 'cheapest');
       await tester.pump(const Duration(milliseconds: 20));
       await tester.runAsync(first.localState.flush);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -195,7 +195,7 @@ void main() {
         'surface': _wire(_surface()),
       });
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'cheapest');
+      await tester.enterText(find.byType(EditableText), 'cheapest');
       await tester.pump();
       binding.applyEvent(SurfaceEventType.snapshot, {
         'surface': _wire(_surface(revision: 2)),
@@ -300,7 +300,7 @@ void main() {
       ),
     );
     final first = await _pump(tester, gateway, item: item);
-    await tester.enterText(find.byType(TextField), 'keep this');
+    await tester.enterText(find.byType(EditableText), 'keep this');
     await tester.pump();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(first.localState.flush);
@@ -330,7 +330,7 @@ void main() {
       ),
     );
     final first = await _pump(tester, gateway, item: item);
-    await tester.enterText(find.byType(TextField), 'cheapest');
+    await tester.enterText(find.byType(EditableText), 'cheapest');
     await tester.pump();
     await tester.tap(find.text('Pick B'));
     await tester.pumpAndSettle();

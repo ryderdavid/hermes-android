@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
@@ -10,6 +10,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_surfaces.dart';
 import 'support/workspace_demo.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// A chat stand-in with state of its own.
@@ -82,9 +83,9 @@ Future<SurfaceWorkspaceController> _pump(
               builder: (context) => Scaffold(
                 body: TextButton(
                   key: const Key('open-chat'),
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute<void>(builder: host)),
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: host)),
                   child: const Text('Sessions'),
                 ),
               ),

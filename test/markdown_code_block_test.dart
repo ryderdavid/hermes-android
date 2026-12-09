@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,7 @@ import 'package:hermes_android/core/utils/code_highlight.dart';
 import 'package:hermes_android/core/widgets/markdown_code_block.dart';
 
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _python =

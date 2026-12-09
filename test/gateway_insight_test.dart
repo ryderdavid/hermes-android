@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_insight.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
@@ -127,19 +127,23 @@ void main() {
     });
 
     test('merges subagent progress into its stable activity', () {
-      final started =
-          GatewaySubagentActivity.fromGatewayEvent('subagent.start', {
-            'subagent_id': 'child-1',
-            'goal': 'Inspect Android transport',
-            'task_index': 1,
-            'task_count': 2,
-          })!;
-      final completed =
-          GatewaySubagentActivity.fromGatewayEvent('subagent.complete', {
-            'subagent_id': 'child-1',
-            'goal': 'Inspect Android transport',
-            'summary': 'Transport inspected.',
-          })!;
+      final started = GatewaySubagentActivity.fromGatewayEvent(
+        'subagent.start',
+        {
+          'subagent_id': 'child-1',
+          'goal': 'Inspect Android transport',
+          'task_index': 1,
+          'task_count': 2,
+        },
+      )!;
+      final completed = GatewaySubagentActivity.fromGatewayEvent(
+        'subagent.complete',
+        {
+          'subagent_id': 'child-1',
+          'goal': 'Inspect Android transport',
+          'summary': 'Transport inspected.',
+        },
+      )!;
 
       final merged = started.merge(completed);
       expect(merged.id, 'child-1');
@@ -202,8 +206,7 @@ void main() {
                     context,
                     step: const ChatActivityStep.reasoning(
                       id: 'reasoning:1',
-                      reasoning:
-                          'Verified the complete gateway contract.\nThen the rest.',
+                      reasoning: 'Verified the complete gateway contract.\nThen the rest.',
                     ),
                     messages: const [],
                   ),
