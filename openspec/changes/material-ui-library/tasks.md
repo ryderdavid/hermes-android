@@ -26,5 +26,5 @@ Repository: hermes-material, branch `feat/flutter-3-50-material-ui`. Bead: `hmy-
 
 ## 4. Release
 
-- [ ] 4.1 Goldens regenerated and reviewed; device-density renders shown to Ryder
-- [ ] 4.2 Full checks; release 2.1.31-you.113; install on the Fold8
+- [x] 4.1 Goldens regenerated and reviewed; device-density renders shown to Ryder
+- [x] 4.2 Full checks; release 2.1.31-you.113; install on the Fold8
