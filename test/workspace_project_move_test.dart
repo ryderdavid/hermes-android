@@ -371,10 +371,10 @@ void main() {
     tester,
   ) async {
     await pumpWorkspace(tester);
-    final button = tester.widget<PopupMenuButton<String>>(
+    final button = tester.widget<ExpressiveMenuButton<String>>(
       find.descendant(
         of: _row(_filed.title),
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     await _openMove(tester, _filed.title, l10n);
@@ -414,10 +414,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     // Drive the other row while the first RPC is pending. Its spinner must
     // not make pumpAndSettle wait forever while opening the second popup.
-    final otherMenu = tester.widget<PopupMenuButton<String>>(
+    final otherMenu = tester.widget<ExpressiveMenuButton<String>>(
       find.descendant(
         of: _row(_loose.title),
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     otherMenu.onSelected!('move');

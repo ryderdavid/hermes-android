@@ -82,7 +82,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: oldRow,
-          matching: find.byType(PopupMenuButton<String>),
+          matching: find.byType(ExpressiveMenuButton<String>),
         ),
       );
       await tester.pumpAndSettle();
@@ -120,7 +120,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: reopenedRow,
-          matching: find.byType(PopupMenuButton<String>),
+          matching: find.byType(ExpressiveMenuButton<String>),
         ),
       );
       await tester.pumpAndSettle();
@@ -187,7 +187,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: tipRow,
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     await tester.pumpAndSettle();
@@ -261,7 +261,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: oldTile,
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     await tester.pumpAndSettle();
@@ -295,7 +295,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: pinnedTile,
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(ExpressiveMenuButton<String>),
       ),
     );
     await tester.pumpAndSettle();

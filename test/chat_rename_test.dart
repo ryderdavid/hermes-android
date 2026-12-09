@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/expressive/menu.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -271,10 +272,10 @@ void main() {
     expect(writes, 1);
     await tester.tap(find.byTooltip('Chat actions'));
     await tester.pumpAndSettle();
-    final item = tester.widget<PopupMenuItem<String>>(
+    final item = tester.widget<M3EMenuItem>(
       find.ancestor(
         of: find.text('Rename'),
-        matching: find.byType(PopupMenuItem<String>),
+        matching: find.byType(M3EMenuItem),
       ),
     );
     expect(item.enabled, isFalse);

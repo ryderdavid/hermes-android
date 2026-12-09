@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EFab, M3EFabSize;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -42,7 +44,6 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'core/expressive/expressive.dart';
 import 'core/surfaces/surfaces_preference.dart';
 import 'core/chat_icons/chat_icon_settings.dart';
-import 'core/expressive/loading.dart';
 
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
@@ -1386,8 +1387,7 @@ class HomeScreenState extends State<HomeScreen> {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        trailing: PopupMenuButton<String>(
-          icon: const Icon(HermesIcons.moreVert),
+        trailing: ExpressiveMenuButton<String>(
           onSelected: (v) async {
             if (v == 'delete') {
               try {
@@ -1414,25 +1414,17 @@ class HomeScreenState extends State<HomeScreen> {
               _showDashboardAuthDialog(conn);
             }
           },
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: 'edit',
-              child: Text(context.l10n.edit_connection),
-            ),
-            PopupMenuItem(
-              value: 'apikey',
-              child: Text(context.l10n.update_api_key),
-            ),
-            PopupMenuItem(
+          entries: (_) => [
+            M3EMenuEntry(value: 'edit', label: context.l10n.edit_connection),
+            M3EMenuEntry(value: 'apikey', label: context.l10n.update_api_key),
+            M3EMenuEntry(
               value: 'dashboard',
-              child: Text(context.l10n.dashboard_proxy_settings),
+              label: context.l10n.dashboard_proxy_settings,
             ),
-            PopupMenuItem(
+            M3EMenuEntry(
               value: 'delete',
-              child: Text(
-                context.l10n.delete,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              label: context.l10n.delete,
+              isDestructive: true,
             ),
           ],
         ),
@@ -1515,10 +1507,15 @@ class HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.add_connection,
-        onPressed: _showAddDialog,
-        child: const Icon(HermesIcons.add),
+      // One node for TalkBack: M3EFab's tooltip otherwise adds an
+      // unlabelled long-press node around the labelled button.
+      floatingActionButton: MergeSemantics(
+        child: M3EFab(
+          size: M3EFabSize.regular,
+          tooltip: context.l10n.add_connection,
+          onPressed: _showAddDialog,
+          icon: const Icon(HermesIcons.add),
+        ),
       ),
     );
   }
