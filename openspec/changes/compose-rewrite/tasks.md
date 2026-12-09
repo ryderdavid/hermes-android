@@ -34,7 +34,7 @@ Epic `hmy-ip8t`; close beads with "spec: compose-rewrite".
 
 ## 7. Release (hmy-ip8t.7)
 - [x] 7.1 Lint/tests green, signed release APK (fork key) from a pushed commit
-- [ ] 7.2 Tag the build (`v3.0.0-compose.N`) and publish it when it first goes onto a device
+- [x] 7.2 Tag the build (`v3.0.0-compose.N`) and publish it when it first goes onto a device
 
 ## 8. Parity features (hmy-ip8t.9+)
 - [x] 8.1 Agent threads and project boards
