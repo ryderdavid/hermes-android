@@ -17,11 +17,12 @@ Repository: hermes-material, branch `feat/flutter-3-50-material-ui`. Bead: `hmy-
 
 ## 3. Components
 
-- [ ] 3.1 Springs, shapes, loading and progress from the libraries
-- [ ] 3.2 Buttons, button groups, split button, composer buttons; expressive variant in the theme
-- [ ] 3.3 Menus (server menu, overflow menus) and FABs
-- [ ] 3.4 Navigation bar and rail, large header, segmented lists
-- [ ] 3.5 Remaining custom widgets listed with reasons in design.md
+- [x] 3.1 Springs, shapes, loading and progress from the libraries
+- [x] 3.2 Buttons, button groups, split button, composer buttons; expressive variant in the theme
+- [x] 3.3 Menus (server menu, overflow menus) and FABs
+- [x] 3.4 Navigation bar and rail, large header, segmented lists
+- [x] 3.5 Large headers become the M3E large flexible app bar
+- [x] 3.6 Remaining custom widgets listed with reasons in design.md
 
 ## 4. Release
 

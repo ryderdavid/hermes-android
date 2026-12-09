@@ -129,6 +129,44 @@ Buttons (`buttons.dart`, composer, theme):
   own short curve, not a spring, so Send→Stop no longer springs (no caller
   switches that button between the two today).
 
+Menus and FABs (`menu.dart`, screens):
+
+- `showExpressiveMenu`, `ExpressiveMenuAnchor` and `ExpressiveMenuButton`
+  (in place of PopupMenuButton) are thin adapters over the library's
+  `M3EMenuPopup`, the popup behind `M3EMenu`/`showM3EMenu`. They exist
+  because `showM3EMenu` builds the popup under the root overlay's theme,
+  where the app cannot apply its recorded selection colour
+  (secondaryContainer, `real-menu-dock`); they also open without the spring
+  under reduced motion, keep the menu's width on narrow screens (the
+  library's placement throws below about 260dp), and tell screen readers
+  which row is selected or checked (the library's row sets no such
+  semantics).
+- Entries pass Phosphor icons as their leading widget (the library's
+  default check and box are Material glyphs); keys that tests use ride on
+  that leading widget, since library entries take no key.
+- Library rows are one line; long supporting text is cut off.
+- `ExpressiveMenuSurface` and `ExpressiveMenuTransition` remain for the
+  message copy pill, which is not a list menu and for which the library
+  exposes no menu surface widget.
+- The text-selection toolbar in `message_selection_area.dart` is the
+  platform's adaptive selection toolbar, not a menu.
+- FABs are `M3EFab` (56dp, primary container) wrapped in `MergeSemantics`:
+  the library's tooltip adds an unlabelled long-press node.
+- Known library issue: menu rows read their label twice (bead
+  `hmy-3rfl.6`).
+
+Large headers (settings, appearance, Gemini, MCP apps, keys, key detail):
+
+- Each screen's app bar and in-content `LargeHeader` became one
+  `M3EAppBar.top(variant: largeFlexible)` from `largeFlexibleAppBar()`
+  (`large_app_bar.dart`), which collapses from 120dp to 64dp on scroll.
+- The back button is the framework `BackButton`, shown when the route can
+  be dismissed: the library's implied back button has no accessible label.
+- The title is one line scaled down to fit: the library lets the large
+  title wrap but keeps the bar height, so a second line overflowed.
+- Key detail keeps its 56dp icon in the content: the bar has no slot for
+  an icon beside the headline.
+
 Not yet converted: the app's own rows inside segmented groups (settings
 rows, home, project and activity cards, chat rows) still draw their own
 containers; moving them to `M3EListItem` is a follow-up.
