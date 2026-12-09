@@ -4400,6 +4400,8 @@
   "@keys_error_nonce": {"description": "keys.set refused a used or expired nonce."},
   "keys_error_write_failed": "Couldn't save to 1Password. Nothing changed.",
   "@keys_error_write_failed": {"description": "keys.set failed and was rolled back."},
+  "keys_error_move_failed": "Couldn't store the key in 1Password. Nothing changed; it's still in .env.",
+  "@keys_error_move_failed": {"description": "keys.move_to_1password failed and was rolled back; the key stays in .env. Keep 1Password and .env untranslated."},
   "keys_error_not_hermes": "Hermes didn't create this 1Password item, so it won't change it.",
   "@keys_error_not_hermes": {"description": "keys.set refused: the vault item is not tagged hermes."},
   "keys_error_nothing_to_restore": "There's no previous key to restore any more.",

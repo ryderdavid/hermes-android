@@ -7038,6 +7038,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keys_error_write_failed => '1Password에 저장하지 못했습니다. 변경된 것은 없습니다.';
 
   @override
+  String get keys_error_move_failed =>
+      '키를 1Password에 저장하지 못했습니다. 변경된 것은 없으며 키는 .env에 그대로 있습니다.';
+
+  @override
   String get keys_error_not_hermes =>
       '이 1Password 항목은 Hermes가 만든 것이 아니므로 변경하지 않습니다.';
 

@@ -119,6 +119,7 @@ class FakeKeysSource implements KeysSource {
     this.setError,
     this.restoreError,
     this.moveOutcome = 'moved',
+    this.moveError,
     this.signInJson,
     this.signInUnsupported = false,
   });
@@ -135,6 +136,9 @@ class FakeKeysSource implements KeysSource {
 
   /// `outcome` keys.move_to_1password answers.
   final String moveOutcome;
+
+  /// The error keys.move_to_1password throws instead, when set.
+  final Object? moveError;
   final Map<String, dynamic>? signInJson;
   final bool signInUnsupported;
 
@@ -189,6 +193,7 @@ class FakeKeysSource implements KeysSource {
   @override
   Future<KeyWriteResult> moveTo1Password(String id, String nonce) async {
     writes.add('keys.move_to_1password $id $nonce');
+    if (moveError != null) throw moveError!;
     return KeyWriteResult.fromJson({
       'outcome': moveOutcome,
       'message': moveOutcome == 'undone' ? 'YNAB answered 401.' : '',
