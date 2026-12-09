@@ -135,6 +135,11 @@ correct.
 - **Claude:** streams once the provider plugin passes argument fragments
   through (task 2.0). Until then it uses the SS6 snapshot.
 - **Codex:** streams; needs its own listener hook on the Codex assembler.
+- **Gemini API (route B):** allowed to stream, but Gemini sends each
+  call's arguments whole in one event (task 5.6), so the card appears
+  whole about half a second before the turn's last event, after the
+  model has finished thinking. No skeleton phase and no head start worth
+  designing for; nothing to fix in Hermes.
 - **Antigravity:** snapshot only, permanently: ACP has no argument-delta
   message. Its chat sessions first need the surface tools, which
   `surface-mcp-bridge` provides.
@@ -167,7 +172,9 @@ for the SDK to add Express streaming: the SDK already has it.
 Code reading only, 2026-12-06, live checkout `~/.hermes/hermes-agent` at
 `3aa321a417` (line numbers are from that commit) and the installed plugin
 `~/.hermes/plugins/claude-subscription-directsdk-experimental` 0.3.4. No
-live probe was run. "Deltas" means fragments of a tool call's arguments
+live probe was run for those three rows; the Gemini API row was measured
+live on 2026-12-08 (gemini-chat-routes task 5.6; raw evidence in
+`~/Code/handoffs/iui-build/gemini-5-6/`). "Deltas" means fragments of a tool call's arguments
 that reach Hermes before the call is finished.
 
 | Route | Deltas before call ends | Granularity | Listener point | Streaming on in config | Work needed if no |
@@ -175,6 +182,7 @@ that reach Hermes before the call is finished.
 | Claude (`claude-subscription-directsdk-experimental`, Opus/Sonnet 5.5) | **No.** Claude Code sends them, the plugin drops them | Upstream: token-sized `input_json_delta`. Hermes today: whole call, once, at turn end | None today. After the fix: `agent/chat_completion_helpers.py:3180` (`tool_calls.feed(tc_delta)`, name known on first fragment) | Yes (`model.streaming` unset = on; `agent/agent_init.py:1140`) | Plugin change in `directsdk.py`: on `content_block_start` (tool_use) and `input_json_delta` (now discarded at `:994`) yield OpenAI `tool_calls` delta chunks (index, id, name without the `mcp__hermes__` prefix, `arguments` fragment); stop re-sending the full calls in the final chunk (`:1096`) or they double up in the accumulator. About 40–80 lines plus tests (guess). The plugin is Nous' upstream code installed under `~/.hermes/plugins`: carry it as a local patch or send upstream |
 | Antigravity (`antigravity-acp`, gemini-4-neon) | **No, and `ui_render` is not reachable** | n/a | n/a | n/a (own runtime, `api_mode antigravity_acp`) | agy runs the whole turn with no Hermes tools: chat sessions get `{"mcpServers": {}}` (`agent/transports/antigravity_acp_seal.py:212`). Cards would first need a Hermes MCP server carrying `ui_render` (as run workers get one for `web_search`). Even then ACP reports a tool call as `tool_call` / `tool_call_update` with whole `rawInput` (`agent/transports/antigravity_acp_projector.py:125-142`); ACP has no argument-delta message, and the MCP server receives finished arguments. Snapshot only (SS6); a protocol limit, not fixable in Hermes |
 | Codex (`openai-codex`, gpt-6.2-sol, `codex_responses`) | **Yes** (code path present; live arrival not probed) | Token-sized `response.function_call_arguments.delta`; name from `response.output_item.added` | `agent/codex_runtime.py:980-988` (`_CodexResponseAssembler._on_function_call`, appends to `pending["arguments"]`); name at `:913` (`_on_item_added`). Raw-event hook: `on_event` in `_consume_codex_event_stream` (`:1139`, wired at `:1426`) | Yes: Codex always streams, even on the non-streaming path (`agent/chat_completion_helpers.py:770`) | None in transport; add a per-call listener hook in the assembler |
+| Gemini API (route B, `gemini`, gemini-4-neon; also gemini-4-carbon, gemini-4-hydrogen) | **No** (measured 2026-12-08, gemini-chat-routes task 5.6) | Whole call in one SSE event: complete `args`, no `partialArgs`, after all thinking, about 0.5 s before the final `STOP` event (0–0.6 s). Six calls, 1.1–8.2 KB of arguments, every one in a single event. `streamFunctionCallArguments: true` in `functionCallingConfig` is accepted but changes nothing | `agent/gemini_native_adapter.py` `translate_stream_event` (one `tool_calls` delta per event, name and id included); then `_ToolCallAccumulator` like other chat-completions routes | Yes (native `streamGenerateContent?alt=sse` via `MeteredGeminiClient`) | None. The route keeps `ui.surface.stream` (GR17): the card arrives as one part and appears whole, then commits. Revisit if Google starts sending `partialArgs` here |
 
 Findings:
 
