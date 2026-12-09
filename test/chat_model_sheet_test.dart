@@ -159,6 +159,90 @@ void main() {
     expect(result.selection, isNull);
   });
 
+  // Regression (hmy-d9wg): opening the sheet while the keyboard closes
+  // grew the sheet, pinned the search header and rebuilt the list with its
+  // controller attached twice; the error box flipped the pin back each frame.
+  testWidgets('opening while the keyboard closes settles with a usable list', (
+    tester,
+  ) async {
+    final choices = _manyChoices(30);
+    tester.view.physicalSize = const Size(1248, 1972);
+    tester.view.devicePixelRatio = 2.8125;
+    tester.view.padding = const FakeViewPadding(top: 110, bottom: 60);
+    tester.view.viewPadding = tester.view.padding;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.reset);
+    final result = _Result();
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: hermesTheme(Brightness.light),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () async {
+                  result.selection = await ChatModelSheet.show(
+                    context,
+                    builder: (_) => ChatModelSheet(
+                      choices: choices,
+                      effortOptions: _efforts,
+                      initialEffort: 'medium',
+                      initialChoice: choices[21],
+                      defaultChoice: choices.first,
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    for (final inset in [700.0, 450.0, 200.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(find.byType(ErrorWidget), findsNothing);
+
+    // The list is live: some row is on screen and a tap applies it.
+    final visible = choices
+        .where(
+          (choice) => find
+              .byKey(ChatModelSheet.rowKey(choice))
+              .hitTestable()
+              .evaluate()
+              .isNotEmpty,
+        )
+        .toList();
+    expect(visible, isNotEmpty);
+    await tester.tap(find.byKey(ChatModelSheet.rowKey(visible.first)));
+    await tester.tap(_apply);
+    await tester.pumpAndSettle();
+    expect(result.selection?.choice, visible.first);
+  });
+
+  testWidgets('dragging the list closes the keyboard while search is pinned', (
+    tester,
+  ) async {
+    await _open(tester, choices: _manyChoices());
+    await tester.tap(_search);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(_search).focusNode?.hasFocus, isTrue);
+    await tester.drag(_models, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(_search).focusNode?.hasFocus, isFalse);
+  });
+
   testWidgets('the title scrolls away; search, chips and headers stay pinned', (
     tester,
   ) async {

@@ -355,6 +355,15 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
     setState(() => _searchExtent = size.height);
   }
 
+  bool _dismissKeyboardOnDrag(ScrollUpdateNotification notification) {
+    if (_pinSearch &&
+        notification.dragDetails != null &&
+        _searchFocus.hasFocus) {
+      _searchFocus.unfocus();
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -385,34 +394,40 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
                   child: _buildSearchHeader(context, view, pinned: pinned),
                 ),
               );
-              return CustomScrollView(
-                controller: _listController,
-                keyboardDismissBehavior: pinned
-                    ? ScrollViewKeyboardDismissBehavior.onDrag
-                    : ScrollViewKeyboardDismissBehavior.manual,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: KeyedSubtree(
-                      key: _titleKey,
-                      child: MeasureSize(
-                        onChange: _onTitleSize,
-                        child: _buildTitle(context),
+              // Dismiss the keyboard on drag only while search is pinned.
+              // Handled here, not with keyboardDismissBehavior: ScrollView
+              // builds a different tree for onDrag, so flipping it rebuilds
+              // the Scrollable and briefly attaches the controller twice.
+              return NotificationListener<ScrollUpdateNotification>(
+                onNotification: _dismissKeyboardOnDrag,
+                child: CustomScrollView(
+                  controller: _listController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.manual,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: KeyedSubtree(
+                        key: _titleKey,
+                        child: MeasureSize(
+                          onChange: _onTitleSize,
+                          child: _buildTitle(context),
+                        ),
                       ),
                     ),
-                  ),
-                  if (pinned)
-                    PinnedHeaderSliver(child: search)
-                  else
-                    SliverToBoxAdapter(child: search),
-                  if (view.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _buildEmpty(context),
-                    )
-                  else
-                    ..._buildModelSlivers(context, view),
-                  _buildScrollRoom(),
-                ],
+                    if (pinned)
+                      PinnedHeaderSliver(child: search)
+                    else
+                      SliverToBoxAdapter(child: search),
+                    if (view.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildEmpty(context),
+                      )
+                    else
+                      ..._buildModelSlivers(context, view),
+                    _buildScrollRoom(),
+                  ],
+                ),
               );
             },
           ),
@@ -589,8 +604,10 @@ class _ChatModelSheetState extends State<ChatModelSheet> {
         final stuck =
             pinned &&
             _titleExtent > 0 &&
+            // While a rebuilt list attaches, the controller can briefly
+            // hold two positions: read the newest one, never `offset`.
             _listController.hasClients &&
-            _listController.offset >= _titleExtent - 0.5;
+            _listController.positions.last.pixels >= _titleExtent - 0.5;
         return Container(
           color: scheme.surfaceContainerLow,
           foregroundDecoration: BoxDecoration(
