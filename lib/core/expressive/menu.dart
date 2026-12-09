@@ -4,8 +4,11 @@ import 'dart:math' as math;
 import 'package:material_3_expressive/material_3_expressive.dart'
     show
         M3EMenuAnchorPosition,
+        M3EMenuGroup,
         M3EMenuNode,
         M3EMenuPopup,
+        M3EMenuSelectable,
+        M3EMenuToggleable,
         M3EMenuTheme,
         M3ETheme,
         M3EThemeData,
@@ -212,7 +215,7 @@ Future<T?> showExpressiveMenu<T>(
         key: menuKey,
         child: M3EMenuPopup<T>(
           anchor: anchor,
-          children: entries,
+          children: _withStateSemantics(entries, selectedValue),
           position: position,
           selectedValue: selectedValue,
           preferredWidth: menuWidth,
@@ -228,6 +231,54 @@ Future<T?> showExpressiveMenu<T>(
   Overlay.of(trigger, rootOverlay: true).insert(entry);
   return completer.future;
 }
+
+/// [entries] with each selectable and toggle row's state told to a screen
+/// reader. The library's menu row draws the selected fill and check but
+/// sets no selected or checked semantics, so the state rides on the row's
+/// leading widget, which merges into the row's node.
+List<M3EMenuNode> _withStateSemantics(
+  List<M3EMenuNode> entries,
+  Object? selectedValue,
+) => [
+  for (final node in entries)
+    switch (node) {
+      final M3EMenuSelectable n when n.leading != null => M3EMenuSelectable(
+        label: n.label,
+        value: n.value,
+        leading: Semantics(
+          selected:
+              n.selected || (selectedValue != null && selectedValue == n.value),
+          inMutuallyExclusiveGroup: true,
+          child: n.leading,
+        ),
+        trailing: n.trailing,
+        trailingText: n.trailingText,
+        badge: n.badge,
+        supportingText: n.supportingText,
+        selected: n.selected,
+        onPressed: n.onPressed,
+        enabled: n.enabled,
+        shape: n.shape,
+      ),
+      final M3EMenuToggleable n when n.leading != null => M3EMenuToggleable(
+        label: n.label,
+        checked: n.checked,
+        leading: Semantics(checked: n.checked, child: n.leading),
+        trailing: n.trailing,
+        trailingText: n.trailingText,
+        badge: n.badge,
+        supportingText: n.supportingText,
+        onChanged: n.onChanged,
+        enabled: n.enabled,
+        shape: n.shape,
+      ),
+      final M3EMenuGroup n => M3EMenuGroup(
+        label: n.label,
+        children: _withStateSemantics(n.children, selectedValue),
+      ),
+      _ => node,
+    },
+];
 
 /// Builds the widget that opens an [ExpressiveMenuAnchor]'s menu. [open]
 /// opens it; [isOpen] is true while it is showing.
