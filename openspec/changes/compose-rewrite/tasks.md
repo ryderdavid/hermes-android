@@ -33,4 +33,5 @@ Epic `hmy-ip8t`; close beads with "spec: compose-rewrite".
 - [x] 6.2 Share target and launcher shortcut
 
 ## 7. Release (hmy-ip8t.7)
-- [ ] 7.1 Lint/tests green, signed arm64 release APK, tag
+- [x] 7.1 Lint/tests green, signed release APK (fork key) from a pushed commit
+- [ ] 7.2 Tag `v3.0.0-compose.1` and publish it when it first goes onto a device
