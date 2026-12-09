@@ -22,6 +22,14 @@ secrets in Keystore-sealed storage, and reopen the last server at launch.
 - **WHEN** the person saves a gateway whose key is refused
 - **THEN** the form shows that the key was refused and nothing is saved
 
+#### Scenario: Leave with unsaved edits
+- **WHEN** the person changes a gateway's details and goes back without saving
+- **THEN** the client asks whether to discard the changes, and keeps editing unless they choose Discard
+
+#### Scenario: Password-protected dashboard
+- **WHEN** the dashboard requires a username and password and the sign-in expires
+- **THEN** the client signs in again with the saved details and the chat reconnects without the person acting
+
 ### Requirement: Chat
 The client SHALL stream replies (socket or SSE), show tool activity, reasoning and markdown
 with code blocks, show approval, question and secret requests as cards answered only by an
