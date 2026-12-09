@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hermes_android/core/widgets/hermes_page_header.dart';
 import 'package:hermes_android/core/widgets/home_pane.dart';
+import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -227,8 +228,9 @@ void main() {
       });
     }
 
-    // The server menu: two Expressive groups (servers, Settings), the
-    // current server a filled tertiary pill, anchored under the avatar.
+    // The server menu: the app's Expressive menu (one surface, servers and
+    // Settings as sections), the current server a filled tertiary pill,
+    // anchored under the avatar over Home-like rows.
     if (variant.name == 'dark_blue' || variant.name == 'light_blue') {
       testWidgets('server menu ${variant.name}', (tester) async {
         SavedConnection server(String id, String label) => SavedConnection(
@@ -253,7 +255,25 @@ void main() {
                 onSettings: () {},
               ),
             ),
-            body: const SizedBox.expand(),
+            body: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final title in [
+                  'Irrigation schedule',
+                  'Quarterly budget note',
+                  'Rename the media folders',
+                  'Plan the garden beds',
+                  'Print queue is stuck',
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: HermesCard(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(title),
+                    ),
+                  ),
+              ],
+            ),
           ),
           variant: variant,
         );

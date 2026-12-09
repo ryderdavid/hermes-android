@@ -720,13 +720,27 @@ void main() {
       await tester.tap(find.byKey(kHermesServerAvatarKey));
       await settle(tester);
 
-      // Servers and Settings are two rounded groups, no divider line.
-      expect(find.byType(ExpressiveMenuGroup), findsNWidgets(2));
+      // One Expressive menu surface that unfolds from the avatar; servers
+      // and Settings separated by space, no divider line.
+      final menuFinder = find.byKey(kHermesServerMenuKey);
+      expect(menuFinder, findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(ExpressiveMenuGroup),
-          matching: find.byType(Divider),
+        find.ancestor(
+          of: menuFinder,
+          matching: find.byType(ExpressiveMenuSurface),
         ),
+        findsNothing,
+      );
+      expect(tester.widget(menuFinder), isA<ExpressiveMenuSurface>());
+      expect(
+        find.ancestor(
+          of: menuFinder,
+          matching: find.byType(ExpressiveMenuTransition),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: menuFinder, matching: find.byType(Divider)),
         findsNothing,
       );
       // The current server is a filled pill at full strength, not disabled.
@@ -747,7 +761,7 @@ void main() {
       );
       // Anchored under the avatar, end edges aligned.
       final avatar = tester.getRect(find.byKey(kHermesServerAvatarKey));
-      final menu = tester.getRect(find.byType(ExpressiveMenuGroup).first);
+      final menu = tester.getRect(menuFinder);
       expect(menu.right, moreOrLessEquals(avatar.right, epsilon: 1));
       expect(menu.top, greaterThanOrEqualTo(avatar.bottom));
     });

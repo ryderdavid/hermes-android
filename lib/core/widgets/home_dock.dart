@@ -48,94 +48,63 @@ class HomeDock extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // Same margins and navigation reserve as the chat's composer card.
-    final navigation = FloatingComposerCard.navigationInsetOf(context);
-    return SafeArea(
-      top: false,
-      bottom: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          FloatingComposerCard.sideMargin,
-          FloatingComposerCard.topMargin,
-          FloatingComposerCard.sideMargin,
-          navigation + FloatingComposerCard.bottomMargin,
-        ),
-        child: SizedBox(
-          height: height,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  label: l10n.ask_hermes,
-                  excludeSemantics: true,
-                  child: DecoratedBox(
-                    decoration: FloatingComposerCard.decorationFor(scheme),
-                    child: Material(
-                      key: composeKey,
-                      type: MaterialType.transparency,
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(FloatingComposerCard.cardRadius),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: onCompose,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: 20,
-                            end: FloatingComposerCard.cardPadding,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  l10n.ask_hermes,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                              SizedBox.square(
-                                dimension: FloatingComposerCard.controlSize,
-                                child: Icon(
-                                  HermesIcons.mic,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+    // The chat composer's own frame and surface, in a pill and a circle.
+    return FloatingComposerFrame(
+      child: SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: l10n.ask_hermes,
+                excludeSemantics: true,
+                child: FloatingComposerSurface(
+                  key: composeKey,
+                  onTap: onCompose,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 20,
+                    end: FloatingComposerCard.cardPadding,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.ask_hermes,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ),
-                    ),
+                      SizedBox.square(
+                        dimension: FloatingComposerCard.controlSize,
+                        child: Icon(
+                          HermesIcons.mic,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: HermesSpacing.sm),
-              SizedBox.square(
-                dimension: height,
-                child: DecoratedBox(
-                  decoration: FloatingComposerCard.decorationFor(
-                    scheme,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: IconButton(
-                      key: kHomeDockSearchKey,
-                      tooltip: l10n.search_chats_and_projects,
-                      onPressed: onSearch,
-                      icon: Icon(HermesIcons.search, color: scheme.onSurface),
-                    ),
-                  ),
+            ),
+            const SizedBox(width: HermesSpacing.sm),
+            SizedBox.square(
+              dimension: height,
+              child: FloatingComposerSurface(
+                circle: true,
+                child: IconButton(
+                  key: kHomeDockSearchKey,
+                  tooltip: l10n.search_chats_and_projects,
+                  onPressed: onSearch,
+                  icon: Icon(HermesIcons.search, color: scheme.onSurface),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

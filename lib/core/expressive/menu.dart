@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// The Material 3 Expressive menu surface, first shipped by the chat's
@@ -73,94 +75,43 @@ class ExpressiveMenuTransition extends StatelessWidget {
   }
 }
 
-/// Where an [ExpressiveMenuGroup] sits in a grouped menu: its outer corners
-/// are the container's, the corners facing a neighbour the group's.
-enum ExpressiveMenuGroupPosition { standalone, first, middle, last }
-
-/// How an Expressive vertical menu separates its sections.
-enum ExpressiveMenuSeparator {
-  /// Separate rounded segments with a 2dp gap (M3E "vertical menu with gap").
-  gap,
-
-  /// One container with a divider between sections (M3E "vertical menu with
-  /// divider").
-  divider,
-}
-
-/// The Material 3 Expressive vertical menu (m3.material.io, Menus, specs),
-/// for a [MenuAnchor]. Flutter 3.44 has none (the `m3e_menu` package needs
-/// Flutter 3.47 and `material_ui`), so this is the app's one shared
-/// definition. Values are the published "Menus - Common" tokens: standard
-/// colours (surfaceContainerLow; the selected item tertiaryContainer with
-/// onTertiaryContainer), container 16dp, group 8dp, gap 2dp, item 44dp with
-/// 16dp leading/trailing space, 12dp between, 20dp icons, item 4dp and
-/// selected item 12dp. The container elevation token is not published as
-/// text; 3 follows the menu default.
+/// Items and sections of a menu on an [ExpressiveMenuSurface], opened with
+/// [showExpressiveMenu]. Items are inset from the surface edge so the
+/// selected item's filled pill floats with corners concentric to the
+/// surface's.
 abstract final class ExpressiveMenu {
-  /// Menu container corner (the outer corners).
-  static const double outerRadius = 16;
-
-  /// Group corner, used where a group faces its neighbour across the gap.
-  static const double innerRadius = 8;
-
-  /// Space between groups.
-  static const double groupGap = 2;
-
-  /// Corner of an item's hover and press highlight.
-  static const double itemRadius = 4;
-
-  /// Corner of the selected item's filled container.
-  static const double selectedItemRadius = 12;
+  /// Padding between the surface edge and its items.
+  static const double inset = 8;
 
   /// Item height.
-  static const double itemHeight = 44;
+  static const double itemHeight = 48;
 
-  /// Inset of items from the container edge, so the selected pill floats.
-  static const double itemInset = 4;
+  /// Corner of an item's highlight and the selected pill: concentric with
+  /// the surface ([ExpressiveMenuSurface.radius] minus [inset]).
+  static const double itemRadius = ExpressiveMenuSurface.radius - inset;
 
-  /// Leading and trailing space from the container edge to content.
-  static const double contentSpace = 16;
-
-  /// Leading and trailing icon size.
-  static const double iconSize = 20;
-
-  /// Container elevation.
-  static const double elevation = 3;
+  /// Space between sections: plain surface, no divider line.
+  static const double sectionGap = 8;
 
   /// Default menu width (M3 menus run 112 to 280dp).
-  static const double width = 224;
+  static const double width = 240;
 
-  /// The [MenuAnchor] style for an Expressive menu: the anchor draws nothing
-  /// of its own, the groups are the surfaces. The menu opens at the
-  /// trigger's end-bottom corner; see [anchorOffset].
-  static MenuStyle anchorStyle() => const MenuStyle(
-    backgroundColor: WidgetStatePropertyAll(Colors.transparent),
-    surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-    shadowColor: WidgetStatePropertyAll(Colors.transparent),
-    elevation: WidgetStatePropertyAll(0),
-    padding: WidgetStatePropertyAll(EdgeInsets.zero),
-    alignment: AlignmentDirectional.bottomEnd,
-  );
+  /// Space between the trigger and the menu.
+  static const double anchorGap = 4;
 
-  /// Offset that puts a [menuWidth] menu's end edge on its trigger's end
-  /// edge, 4dp below it.
-  static Offset anchorOffset({double menuWidth = width}) =>
-      Offset(-menuWidth, 4);
+  /// Opening is quick and settles without overshoot; closing is quicker.
+  static const Duration openDuration = Duration(milliseconds: 200);
+  static const Duration closeDuration = Duration(milliseconds: 120);
 
   /// Style for a [MenuItemButton] in an Expressive menu. [selected] fills it
   /// with the tertiary container, text on-container at full strength.
   static ButtonStyle itemStyle(BuildContext context, {bool selected = false}) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     return MenuItemButton.styleFrom(
       minimumSize: const Size(0, itemHeight),
-      padding: const EdgeInsets.symmetric(horizontal: contentSpace - itemInset),
-      iconSize: iconSize,
-      textStyle: theme.textTheme.labelLarge,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(
-          Radius.circular(selected ? selectedItemRadius : itemRadius),
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(itemRadius)),
       ),
       backgroundColor: selected ? scheme.tertiaryContainer : null,
       foregroundColor: selected ? scheme.onTertiaryContainer : scheme.onSurface,
@@ -171,99 +122,187 @@ abstract final class ExpressiveMenu {
   }
 }
 
-/// One section of an Expressive vertical menu with gaps: its own rounded
-/// surface, items inset inside it.
-class ExpressiveMenuGroup extends StatelessWidget {
-  const ExpressiveMenuGroup({
-    super.key,
-    required this.position,
-    required this.children,
-    this.elevation = ExpressiveMenu.elevation,
+/// Builds a menu's sections; call [close] before acting on a choice.
+typedef ExpressiveMenuBuilder =
+    List<List<Widget>> Function(BuildContext context, VoidCallback close);
+
+/// Opens an Expressive menu under [trigger] (the button's context), its end
+/// edge on the trigger's end edge, or above it when there is no room below.
+/// It is the app's one menu, as in the thread picker and the Copy pill: one
+/// [ExpressiveMenuSurface] that unfolds from the trigger
+/// ([ExpressiveMenuTransition]). Any touch outside it, Back or Esc closes it.
+Future<void> showExpressiveMenu(
+  BuildContext trigger, {
+  required ExpressiveMenuBuilder sections,
+  double width = ExpressiveMenu.width,
+  Key? menuKey,
+}) {
+  final navigator = Navigator.of(trigger, rootNavigator: true);
+  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+  final box = trigger.findRenderObject()! as RenderBox;
+  return navigator.push(
+    _ExpressiveMenuRoute(
+      anchor: box.localToGlobal(Offset.zero, ancestor: overlay) & box.size,
+      sections: sections,
+      width: width,
+      menuKey: menuKey,
+      textDirection: Directionality.of(trigger),
+      barrierLabel: MaterialLocalizations.of(trigger).modalBarrierDismissLabel,
+      reducedMotion: MediaQuery.disableAnimationsOf(trigger),
+    ),
+  );
+}
+
+class _ExpressiveMenuRoute extends PopupRoute<void> {
+  _ExpressiveMenuRoute({
+    required this.anchor,
+    required this.sections,
+    required this.width,
+    required this.menuKey,
+    required this.textDirection,
+    required this.barrierLabel,
+    required this.reducedMotion,
   });
 
-  final ExpressiveMenuGroupPosition position;
-  final List<Widget> children;
-  final double elevation;
+  final Rect anchor;
+  final ExpressiveMenuBuilder sections;
+  final double width;
+  final Key? menuKey;
+  final TextDirection textDirection;
+  final bool reducedMotion;
 
-  /// The group's shape for [position].
-  static RoundedRectangleBorder shapeFor(ExpressiveMenuGroupPosition position) {
-    const outer = Radius.circular(ExpressiveMenu.outerRadius);
-    const inner = Radius.circular(ExpressiveMenu.innerRadius);
-    final (top, bottom) = switch (position) {
-      ExpressiveMenuGroupPosition.standalone => (outer, outer),
-      ExpressiveMenuGroupPosition.first => (outer, inner),
-      ExpressiveMenuGroupPosition.middle => (inner, inner),
-      ExpressiveMenuGroupPosition.last => (inner, outer),
-    };
-    return RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: top, bottom: bottom),
-    );
-  }
+  @override
+  final String barrierLabel;
 
-  /// Positions for [count] groups in order.
-  static List<ExpressiveMenuGroupPosition> positionsFor(int count) => [
-    for (var i = 0; i < count; i++)
-      count == 1
-          ? ExpressiveMenuGroupPosition.standalone
-          : i == 0
-          ? ExpressiveMenuGroupPosition.first
-          : i == count - 1
-          ? ExpressiveMenuGroupPosition.last
-          : ExpressiveMenuGroupPosition.middle,
-  ];
+  @override
+  Color? get barrierColor => null;
 
-  /// [groups] as menu children, [width] wide, separated per [separator]:
-  /// with gaps, each group is its own surface casting its own shadow and the
-  /// gap shows what is behind the menu; with a divider, one container.
-  static List<Widget> layout(
-    List<List<Widget>> groups, {
-    double width = ExpressiveMenu.width,
-    ExpressiveMenuSeparator separator = ExpressiveMenuSeparator.gap,
-  }) {
-    if (separator == ExpressiveMenuSeparator.divider) {
-      return [
-        SizedBox(
-          width: width,
-          child: ExpressiveMenuGroup(
-            position: ExpressiveMenuGroupPosition.standalone,
-            children: [
-              for (var i = 0; i < groups.length; i++) ...[
-                if (i > 0) const Divider(height: 17, thickness: 1),
-                ...groups[i],
-              ],
-            ],
-          ),
-        ),
-      ];
-    }
-    final positions = positionsFor(groups.length);
-    return [
-      for (var i = 0; i < groups.length; i++) ...[
-        if (i > 0) const SizedBox(height: ExpressiveMenu.groupGap),
-        SizedBox(
-          width: width,
-          child: ExpressiveMenuGroup(
-            position: positions[i],
-            children: groups[i],
-          ),
-        ),
-      ],
-    ];
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Duration get transitionDuration =>
+      reducedMotion ? Duration.zero : ExpressiveMenu.openDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      reducedMotion ? Duration.zero : ExpressiveMenu.closeDuration;
+
+  void _close() {
+    if (isCurrent) navigator?.pop();
   }
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainerLow,
-    elevation: elevation,
-    shape: shapeFor(position),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(ExpressiveMenu.itemInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final padding = MediaQuery.paddingOf(context);
+    final groups = sections(context, _close);
+    final rtl = textDirection == TextDirection.rtl;
+    // Items are a fixed height, so the menu's height is known up front.
+    final itemCount = groups.fold<int>(0, (n, g) => n + g.length);
+    final height =
+        2 * ExpressiveMenu.inset +
+        itemCount * ExpressiveMenu.itemHeight +
+        (groups.length - 1) * ExpressiveMenu.sectionGap;
+    final below =
+        anchor.bottom + ExpressiveMenu.anchorGap + height <=
+        MediaQuery.sizeOf(context).height - padding.bottom;
+    return CustomSingleChildLayout(
+      delegate: _MenuLayout(
+        anchor: anchor,
+        padding: padding,
+        rtl: rtl,
+        below: below,
       ),
-    ),
-  );
+      child: Builder(
+        builder: (context) {
+          return ExpressiveMenuTransition(
+            animation: animation,
+            reducedMotion: reducedMotion,
+            curve: Easing.emphasizedDecelerate,
+            reverseCurve: Easing.emphasizedAccelerate,
+            alignment: switch ((below, rtl)) {
+              (true, false) => Alignment.topRight,
+              (true, true) => Alignment.topLeft,
+              (false, false) => Alignment.bottomRight,
+              (false, true) => Alignment.bottomLeft,
+            },
+            beginScaleY: 0.8,
+            child: SizedBox(
+              width: width,
+              child: ExpressiveMenuSurface(
+                key: menuKey,
+                child: Padding(
+                  padding: const EdgeInsets.all(ExpressiveMenu.inset),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < groups.length; i++) ...[
+                        if (i > 0)
+                          const SizedBox(height: ExpressiveMenu.sectionGap),
+                        ...groups[i],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MenuLayout extends SingleChildLayoutDelegate {
+  _MenuLayout({
+    required this.anchor,
+    required this.padding,
+    required this.rtl,
+    required this.below,
+  });
+
+  final Rect anchor;
+  final EdgeInsets padding;
+  final bool rtl;
+  final bool below;
+
+  static const double _margin = 8;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(
+        constraints.biggest,
+      ).deflate(padding + const EdgeInsets.all(_margin));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final minX = padding.left + _margin;
+    final maxX = math.max(
+      minX,
+      size.width - padding.right - _margin - childSize.width,
+    );
+    final x = (rtl ? anchor.left : anchor.right - childSize.width).clamp(
+      minX,
+      maxX,
+    );
+    final y = below
+        ? anchor.bottom + ExpressiveMenu.anchorGap
+        : math.max(
+            padding.top + _margin,
+            anchor.top - ExpressiveMenu.anchorGap - childSize.height,
+          );
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(_MenuLayout old) =>
+      old.anchor != anchor ||
+      old.padding != padding ||
+      old.rtl != rtl ||
+      old.below != below;
 }

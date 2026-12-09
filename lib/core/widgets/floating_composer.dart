@@ -139,9 +139,35 @@ class FloatingComposerCard extends StatelessWidget {
   }
 
   @override
+  Widget build(BuildContext context) => FloatingComposerFrame(
+    maxHeight: maxHeight,
+    compact: compact,
+    child: FloatingComposerSurface(
+      surfaceKey: cardKey,
+      padding: EdgeInsets.all(compact ? 2.0 : cardPadding),
+      child: child,
+    ),
+  );
+}
+
+/// Where a floating composer sits: the card's side margins, the gap above
+/// it and the bottom margin plus [FloatingComposerCard.navigationInsetOf].
+/// The chat's [FloatingComposerCard] and Home's dock are both framed by it.
+class FloatingComposerFrame extends StatelessWidget {
+  const FloatingComposerFrame({
+    required this.child,
+    this.maxHeight = double.infinity,
+    this.compact = false,
+    super.key,
+  });
+
+  final Widget child;
+  final double maxHeight;
+  final bool compact;
+
+  @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final navigation = navigationInsetOf(context);
+    final navigation = FloatingComposerCard.navigationInsetOf(context);
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: SafeArea(
@@ -149,20 +175,69 @@ class FloatingComposerCard extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            sideMargin,
-            compact ? 0 : topMargin,
-            sideMargin,
-            navigation + (compact ? 4 : bottomMargin),
+            FloatingComposerCard.sideMargin,
+            compact ? 0 : FloatingComposerCard.topMargin,
+            FloatingComposerCard.sideMargin,
+            navigation + (compact ? 4 : FloatingComposerCard.bottomMargin),
           ),
-          child: DecoratedBox(
-            key: cardKey,
-            decoration: decorationFor(scheme),
-            child: Padding(
-              padding: EdgeInsets.all(compact ? 2.0 : cardPadding),
-              child: child,
-            ),
-          ),
+          child: child,
         ),
+      ),
+    );
+  }
+}
+
+/// The composer's surface: colour, hairline outline, corner and shadow
+/// ([FloatingComposerCard.decorationFor]), rounded or [circle]. With
+/// [onTap] it is one tappable surface whose ripple keeps its shape.
+class FloatingComposerSurface extends StatelessWidget {
+  const FloatingComposerSurface({
+    required this.child,
+    this.circle = false,
+    this.onTap,
+    this.padding = EdgeInsets.zero,
+    this.surfaceKey,
+    super.key,
+  });
+
+  /// Key on the decorated surface itself.
+  final Key? surfaceKey;
+  final Widget child;
+  final bool circle;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final decoration = FloatingComposerCard.decorationFor(
+      scheme,
+      shape: circle ? BoxShape.circle : BoxShape.rectangle,
+    );
+    Widget content = Padding(padding: padding, child: child);
+    // A plain surface (the chat's card) draws nothing over its content.
+    if (onTap == null && !circle) {
+      return DecoratedBox(
+        key: surfaceKey,
+        decoration: decoration,
+        child: content,
+      );
+    }
+    if (onTap != null) content = InkWell(onTap: onTap, child: content);
+    return DecoratedBox(
+      key: surfaceKey,
+      decoration: decoration,
+      child: Material(
+        type: MaterialType.transparency,
+        shape: circle
+            ? const CircleBorder()
+            : const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(FloatingComposerCard.cardRadius),
+                ),
+              ),
+        clipBehavior: Clip.antiAlias,
+        child: content,
       ),
     );
   }
